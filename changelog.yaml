@@ -199,3 +199,12 @@ entries:
     verification:
       - "Swapping \"5 kg ... 10 dollars\" to \"10 kg ... 5 dollars\" and \"30 min ... 5 days\" to \"5 min ... 30 days\" now fail; equivalent spellings pass, including \"5kg\", which the old check rejected."
       - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_word_edges
+    summary: Stop the unslop preservation check accepting a value inside a longer word
+    status: verified
+    changes:
+      - The direct match in validate_preservation.py, in both unslop copies, also stops at word edges, so "5 m" is no longer found inside "5 miles" (Codex review on PR 6).
+    verification:
+      - "\"5 m\" to \"5 miles\" now fails; \"5 m\" to \"5 meters\", names, quotes and the earlier number, unit and date cases give the same results as before (13 cases)."
+      - validate_traceability.py --base origin/main passes.
