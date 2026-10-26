@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 DOC-0003
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 DOC-0003
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 2
+revision: 3
 document: architecture
 status: draft
 title: Architecture
@@ -47,4 +47,24 @@ items:
   history:
   - revision: 1
     summary: Choose repository skills referenced from seat briefs for the role workflows.
+  evidence: []
+- id: ARC-0003
+  revision: 1
+  kind: infrastructure_component
+  title: Vendored writing skills in both skill folders
+  description: unslop (theclaymethod/unslop v2.3.0) and humanizer (blader/humanizer v3.1.0), both MIT, are copied
+    from Job_Sniper into .agents/skills/ for Codex and .claude/skills/ for Claude Code, as Job_Sniper does. Each keeps
+    its VENDORED.md with source commit and licence. The only local change is a trace comment per file; JSON and
+    licence files are mapped as manifests. Updates re-copy from upstream.
+  status: accepted
+  origin_ids:
+  - BRN-0003
+  links:
+  - id: REQ-0003
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the writing-skills requirement.
+  history:
+  - revision: 1
+    summary: Choose vendored copies in both skill folders.
   evidence: []

@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 DOC-0002
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 DOC-0002
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
-revision: 2
+revision: 3
 document: product_requirements
 status: draft
 title: Product requirements
@@ -49,4 +49,23 @@ items:
   history:
   - revision: 1
     summary: Define the role-workflow requirement; implemented by the four role skills.
+  evidence: []
+- id: REQ-0003
+  revision: 1
+  kind: infrastructure_requirement
+  title: Agents can load unslop and humanizer from the repository
+  description: Claude Code sessions and Codex agents working in Capsuleer can load the unslop and humanizer skills
+    from the repository, unchanged from their vendored upstream versions apart from trace annotations, with their
+    provenance and licence recorded.
+  status: implemented
+  origin_ids:
+  - BRN-0003
+  links:
+  - id: BRN-0003
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against owner's request for the writing skills.
+  history:
+  - revision: 1
+    summary: Define the writing-skills requirement; implemented by vendoring both skills.
   evidence: []

@@ -59,3 +59,15 @@ entries:
     remaining_work:
       - owner to review the test results; seat changes wait for InterChat's lead (active task dev_team_rollout).
       - The developer test runs hung on a stray empty python3 command in two reruns, a model quirk on this PC rather than the skill.
+  - date: "2026-10-26"
+    task_id: writing_skills
+    summary: Vendor the unslop and humanizer writing skills from Job_Sniper
+    status: verified
+    changes:
+      - Copy unslop (theclaymethod/unslop v2.3.0) and humanizer (blader/humanizer v3.1.0), both MIT, into .agents/skills/ and .claude/skills/, matching Job_Sniper; the only local change is a trace comment per file (ARC-0003).
+      - Record BRN/REQ/ARC/IMP-0003 and map all 118 files.
+    verification:
+      - The copies match Job_Sniper's file for file before annotation.
+      - unslop's banned_phrase_scan.py flags planted AI phrases, and check_packs.py gives the same output as Job_Sniper's copy.
+      - skill-creator quick_validate passes for humanizer (in UTF-8 mode); unslop reports two Claude Code frontmatter keys (argument-hint, user-invocable), the same as upstream, left unchanged.
+      - validate_traceability.py --base origin/main passes (14 items, 217 files).

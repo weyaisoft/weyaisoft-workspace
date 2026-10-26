@@ -1042,6 +1042,1071 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
   reviewed_sha256: 4dfbec141e39d0611ddf400adc9c7432945fa8abb271ab5cdd3dcf2379f36d79
+- path: .agents/skills/humanizer/LICENSE
+  role: support
+  mode: manifest
+  reason: Vendored writing skill data or licence file; JSON and plain licence text can't hold a trace
+    comment.
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96
+- path: .agents/skills/humanizer/SKILL.md
+  role: implementation
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 617a2b354536ae07a9d797a8ec1eb3a25b3a49a1f2b5b8ac456e142ff8e4cc35
+- path: .agents/skills/humanizer/VENDORED.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: a128bc7d4da98dd7b4b510f84b898bbbde290d72b69beeba6564da14cb9d6d2b
+- path: .agents/skills/unslop/SKILL.md
+  role: implementation
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: f4c6fcffff48f32ea9fc81f2f9ffa6201dfbec46fa963f8e9866558c60fb911e
+- path: .agents/skills/unslop/VENDORED.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: cc690949fd9767bfeae3edf51527c8899cd803002adc7ad7bdc23cd90aa9a82a
+- path: .agents/skills/unslop/assets/examples/before-after-article.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: fc4d579932f30f9e51116581769f3777db8bc3bd5f5314c488d30da519a2cb35
+- path: .agents/skills/unslop/assets/examples/before-after-linkedin.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 43b20ee2e4fdf1f0f4b97585721be1af2f91ca60e2691c02d0e166f93f6c829e
+- path: .agents/skills/unslop/assets/examples/before-after-sales.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 6ae3b2dd7f7b9c666caa99bf6f0a5a270d8543529ce0e4cf100aadc4acef95f0
+- path: .agents/skills/unslop/evals/fixtures/silhouette/human_reference.json
+  role: support
+  mode: manifest
+  reason: Vendored writing skill data or licence file; JSON and plain licence text can't hold a trace
+    comment.
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: a7d088484a6f4b13f2b017217351621958c92d76e1082dadd46a02beeec752e5
+- path: .agents/skills/unslop/presets/crisp-human.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: c6e0025882997a43ba0f2868cafa8bac0f5fb3132997477e26dca2faf6acab9a
+- path: .agents/skills/unslop/presets/expert-human.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 5d893a5b84a4934f9343ead4bbba0b080516baa7bf1dde23c5120a648379512f
+- path: .agents/skills/unslop/presets/story-lean.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 06dc33663e8b19b4871aacc7125db179c50ebffcfe3462cdace3d821206e176f
+- path: .agents/skills/unslop/presets/warm-human.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 85edc5a4768fcc639ca8c32e1ccec3fa1d26f73418e5968362b99d95248f332a
+- path: .agents/skills/unslop/references/calibrate.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 0038b3968641f1165a952c95b98ee6bd4349510648c1a069ce8eb4391aee70b6
+- path: .agents/skills/unslop/references/commands/cleanup.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 35d855478f1198bcbb967b9f36bf8c4441f31bbba748157688383f600be47a35
+- path: .agents/skills/unslop/references/commands/contribute.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: d9eda84850f10e202e886c119fd67944043f181e57d89edde479e7960e028fa5
+- path: .agents/skills/unslop/references/commands/mimic.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: b488c97dbc6fa32078662a68fa277c763454474aa954c7fcdaaff55f6bf90424
+- path: .agents/skills/unslop/references/commands/rewrite.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 94f479533d691d51de88fcd09251b891d4f02dbe41a204c91817f4efd735c0f7
+- path: .agents/skills/unslop/references/commands/teach.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: b8c7a49e1483760d8897aecd25f5097067a02deab6dca9d1feeeb332abbf0e52
+- path: .agents/skills/unslop/references/contribute.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 582fde9f45319fafb10d0ad0ced0ec198c85ca1d85c3bc532fc87980992180f4
+- path: .agents/skills/unslop/references/core-contract.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 561ed08df11cbcdf2b878e2506fb37996c89eeca154c598cfbc9fe0970ed9791
+- path: .agents/skills/unslop/references/edit-library.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 62fe47604c3d81ae42082bbfcb60baec97df5a07626c3ca48c18d24fd28215e8
+- path: .agents/skills/unslop/references/fact-preservation.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: f25530150e4680479f1b57549ad2983e01686fd6ca0f105fe0f67e40f20934a4
+- path: .agents/skills/unslop/references/harvest.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: c064f8c67405acf36e26d7fc96dd3725e2ca4cdc0ca2e58c7036173c832ec9cc
+- path: .agents/skills/unslop/references/maintenance.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 0bdb758d0276e33dbca410b9a721738611ab1ddfaf281e6fdb0a55e3b40866a1
+- path: .agents/skills/unslop/references/mimic.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: c02ed40d29ef80caa9df6fa61ae626bdd0342e22bead0e41a14635c6fa07faa2
+- path: .agents/skills/unslop/references/packs/manifest.json
+  role: support
+  mode: manifest
+  reason: Vendored writing skill data or licence file; JSON and plain licence text can't hold a trace
+    comment.
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: b881ef804202ad66f9bcc90b5e7ae06d67fc88d10fe090d4b30c79c21f99e3d9
+- path: .agents/skills/unslop/references/packs/pack-facts.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 3989d674a670319a4f611421c7e22dec9af89751b859dbf12422402244780747
+- path: .agents/skills/unslop/references/packs/pack-phrases-core.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 8074f5596d2c002d7cbcef661f6d0be0bfbafeb81777963f14a5abe7bf55f8f7
+- path: .agents/skills/unslop/references/packs/pack-register-guards.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 66e3c888160605f8262ff39139c564b2a42e11292324dfd4d6e8ed2190a3cd60
+- path: .agents/skills/unslop/references/packs/pack-structure.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 779b86ffe4e5fe18d67de9e517e7a926ac86d77441b4f1e1e57039e5784b0e57
+- path: .agents/skills/unslop/references/packs/pack-voice.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: ee5f71ec27d524cd98d60357e2b23d29f31b19c17733f43b38049f5fec2485ff
+- path: .agents/skills/unslop/references/personality-guide.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 8a5910d3a6107544be1c175d12d0f58fdc9d0238d6e85d0c46660bc855aab64e
+- path: .agents/skills/unslop/references/pipeline.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 942dca16ca7252231d1b3ecd5ed2f16bb6464253315e80ef58f1e707e84a88aa
+- path: .agents/skills/unslop/references/refresh.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 766902f86e2e510883d5ac5d82c772a1fc34ed2a37417d73573c93595b3f5b58
+- path: .agents/skills/unslop/references/rewrite-examples.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 2188ea96956cfef86e33e770eae70e0c645f20e6709f070f2a1ed8e6cac02c26
+- path: .agents/skills/unslop/references/rubric.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 18d8b6fc6c1e489872516ec74a8237df912891e34fbb72f5dc89b1ad4b6ed0a0
+- path: .agents/skills/unslop/references/taboo-phrases.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 9086ec0564b728441b0630c165081e705e0e5d845ed83f85ca3cef21795d7b97
+- path: .agents/skills/unslop/scripts/_lang.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 1effd5160b526936d27b97f60d0d1d44ee09be1bb532f0572d225dce8a01f3fa
+- path: .agents/skills/unslop/scripts/banned_phrase_scan.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: e1afbd5e946526992099c5387d60aa7c4d52b7dd34c93f67063819af72421161
+- path: .agents/skills/unslop/scripts/calibrate_pairs.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: df368909a1dad8ea176391d9cd0d45386b98a3d038b568fd75338fb1fe550a1a
+- path: .agents/skills/unslop/scripts/calibrate_score.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: ba9bf6af802d1d75cc9684400f5cf3907fac027333076e63ed78c821cd7c80d1
+- path: .agents/skills/unslop/scripts/check_packs.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 35c1ade12deed8fc69f73ed5af9559a30167dacfcb00053a56b8455b138cc1b5
+- path: .agents/skills/unslop/scripts/check_suggestions.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: ac14ba236ed6453771d4c076f6ab02b8220f6983fa1233c1fdaa1d23b5eefa9e
+- path: .agents/skills/unslop/scripts/contribute.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: f520365c18b31726d485e24c01bac6204e3987c5718562c9a4be761238da5457
+- path: .agents/skills/unslop/scripts/diff_check.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 4d87cc9ace34fd9adc3e987c9ccf172df08850c9b1904040d5ebf9f3296ff40f
+- path: .agents/skills/unslop/scripts/extract_constraints.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 0488c8a7503ff225faa2cd6c53c872e50938556f28bc32aaaaff1353cc7f58ed
+- path: .agents/skills/unslop/scripts/harvest_classify.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 8b2625a718769a3ad50077344bae8a725471484b57f013ad3e3f5d81cee80569
+- path: .agents/skills/unslop/scripts/harvest_samples.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 3bc3ecd96af7c8495edb613e0cd404e61af4700c64859c9dbeddd686e3ca522c
+- path: .agents/skills/unslop/scripts/readability_metrics.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: a5a537d560ce898d76ee788d591cd39a96fa358a9cff2d2965428748d949a72f
+- path: .agents/skills/unslop/scripts/refresh_status.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 00861d53258747cebfbb6113b22b752b9cc314c87bd5ab4fd42ca1471d73ba36
+- path: .agents/skills/unslop/scripts/silhouette_scan.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 40abc9bc2eac1a0a2dd2dfde1c695cc9a61cb8d64cb059c0bdddcfc8f484384d
+- path: .agents/skills/unslop/scripts/structure_scan.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 81e70d705c3c2038c2a92a7390841135cb37b5edbbcc5d3aedc8d76b3c18b614
+- path: .agents/skills/unslop/scripts/suggest.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: f294526da322e3605fa82593e39c5c7812d8cb0e2fecc1c833bf983c2e0cf7d4
+- path: .agents/skills/unslop/scripts/validate_preservation.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: eec76ab2a75a54eb583fac64753148133612a345e05e309a081505e1b5c1ead4
+- path: .agents/skills/unslop/scripts/voice_card.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 6402cbf7cf7cb1ff3bb40a7d04ea76cc29900706311f43daf12cc257cc162c65
+- path: .agents/skills/unslop/scripts/voice_profile.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 11c30dbe2ad5f1e8fc6d1beaf05aeae78e8fb803992d4631025307b570cbf232
+- path: .agents/skills/unslop/scripts/voice_score.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 6ae5090607d9da0adc6d11b05f2f80500b50f2fbe3773510ce4ff8d161adb5f1
+- path: .agents/skills/unslop/scripts/wiki_sync.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 89c3c26c688d4e0a4458b58d3efbc1ad6563d1e53113b8d61c2e112cdb22f3af
 - path: .claude/skills/capsuleer-lead/SKILL.md
   role: implementation
   mode: inline
@@ -1459,6 +2524,1071 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
   reviewed_sha256: c8aadd1c21b2bf1073f1f8aa2ce081a03a3fb02b33c8b65e82d55dff00469c80
+- path: .claude/skills/humanizer/LICENSE
+  role: support
+  mode: manifest
+  reason: Vendored writing skill data or licence file; JSON and plain licence text can't hold a trace
+    comment.
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96
+- path: .claude/skills/humanizer/SKILL.md
+  role: implementation
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 617a2b354536ae07a9d797a8ec1eb3a25b3a49a1f2b5b8ac456e142ff8e4cc35
+- path: .claude/skills/humanizer/VENDORED.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: a128bc7d4da98dd7b4b510f84b898bbbde290d72b69beeba6564da14cb9d6d2b
+- path: .claude/skills/unslop/SKILL.md
+  role: implementation
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: f4c6fcffff48f32ea9fc81f2f9ffa6201dfbec46fa963f8e9866558c60fb911e
+- path: .claude/skills/unslop/VENDORED.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: cc690949fd9767bfeae3edf51527c8899cd803002adc7ad7bdc23cd90aa9a82a
+- path: .claude/skills/unslop/assets/examples/before-after-article.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: fc4d579932f30f9e51116581769f3777db8bc3bd5f5314c488d30da519a2cb35
+- path: .claude/skills/unslop/assets/examples/before-after-linkedin.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 43b20ee2e4fdf1f0f4b97585721be1af2f91ca60e2691c02d0e166f93f6c829e
+- path: .claude/skills/unslop/assets/examples/before-after-sales.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 6ae3b2dd7f7b9c666caa99bf6f0a5a270d8543529ce0e4cf100aadc4acef95f0
+- path: .claude/skills/unslop/evals/fixtures/silhouette/human_reference.json
+  role: support
+  mode: manifest
+  reason: Vendored writing skill data or licence file; JSON and plain licence text can't hold a trace
+    comment.
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: a7d088484a6f4b13f2b017217351621958c92d76e1082dadd46a02beeec752e5
+- path: .claude/skills/unslop/presets/crisp-human.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: c6e0025882997a43ba0f2868cafa8bac0f5fb3132997477e26dca2faf6acab9a
+- path: .claude/skills/unslop/presets/expert-human.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 5d893a5b84a4934f9343ead4bbba0b080516baa7bf1dde23c5120a648379512f
+- path: .claude/skills/unslop/presets/story-lean.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 06dc33663e8b19b4871aacc7125db179c50ebffcfe3462cdace3d821206e176f
+- path: .claude/skills/unslop/presets/warm-human.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 85edc5a4768fcc639ca8c32e1ccec3fa1d26f73418e5968362b99d95248f332a
+- path: .claude/skills/unslop/references/calibrate.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 0038b3968641f1165a952c95b98ee6bd4349510648c1a069ce8eb4391aee70b6
+- path: .claude/skills/unslop/references/commands/cleanup.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 35d855478f1198bcbb967b9f36bf8c4441f31bbba748157688383f600be47a35
+- path: .claude/skills/unslop/references/commands/contribute.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: d9eda84850f10e202e886c119fd67944043f181e57d89edde479e7960e028fa5
+- path: .claude/skills/unslop/references/commands/mimic.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: b488c97dbc6fa32078662a68fa277c763454474aa954c7fcdaaff55f6bf90424
+- path: .claude/skills/unslop/references/commands/rewrite.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 94f479533d691d51de88fcd09251b891d4f02dbe41a204c91817f4efd735c0f7
+- path: .claude/skills/unslop/references/commands/teach.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: b8c7a49e1483760d8897aecd25f5097067a02deab6dca9d1feeeb332abbf0e52
+- path: .claude/skills/unslop/references/contribute.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 582fde9f45319fafb10d0ad0ced0ec198c85ca1d85c3bc532fc87980992180f4
+- path: .claude/skills/unslop/references/core-contract.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 561ed08df11cbcdf2b878e2506fb37996c89eeca154c598cfbc9fe0970ed9791
+- path: .claude/skills/unslop/references/edit-library.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 62fe47604c3d81ae42082bbfcb60baec97df5a07626c3ca48c18d24fd28215e8
+- path: .claude/skills/unslop/references/fact-preservation.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: f25530150e4680479f1b57549ad2983e01686fd6ca0f105fe0f67e40f20934a4
+- path: .claude/skills/unslop/references/harvest.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: c064f8c67405acf36e26d7fc96dd3725e2ca4cdc0ca2e58c7036173c832ec9cc
+- path: .claude/skills/unslop/references/maintenance.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 0bdb758d0276e33dbca410b9a721738611ab1ddfaf281e6fdb0a55e3b40866a1
+- path: .claude/skills/unslop/references/mimic.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: c02ed40d29ef80caa9df6fa61ae626bdd0342e22bead0e41a14635c6fa07faa2
+- path: .claude/skills/unslop/references/packs/manifest.json
+  role: support
+  mode: manifest
+  reason: Vendored writing skill data or licence file; JSON and plain licence text can't hold a trace
+    comment.
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: b881ef804202ad66f9bcc90b5e7ae06d67fc88d10fe090d4b30c79c21f99e3d9
+- path: .claude/skills/unslop/references/packs/pack-facts.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 3989d674a670319a4f611421c7e22dec9af89751b859dbf12422402244780747
+- path: .claude/skills/unslop/references/packs/pack-phrases-core.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 8074f5596d2c002d7cbcef661f6d0be0bfbafeb81777963f14a5abe7bf55f8f7
+- path: .claude/skills/unslop/references/packs/pack-register-guards.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 66e3c888160605f8262ff39139c564b2a42e11292324dfd4d6e8ed2190a3cd60
+- path: .claude/skills/unslop/references/packs/pack-structure.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 779b86ffe4e5fe18d67de9e517e7a926ac86d77441b4f1e1e57039e5784b0e57
+- path: .claude/skills/unslop/references/packs/pack-voice.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: ee5f71ec27d524cd98d60357e2b23d29f31b19c17733f43b38049f5fec2485ff
+- path: .claude/skills/unslop/references/personality-guide.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 8a5910d3a6107544be1c175d12d0f58fdc9d0238d6e85d0c46660bc855aab64e
+- path: .claude/skills/unslop/references/pipeline.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 942dca16ca7252231d1b3ecd5ed2f16bb6464253315e80ef58f1e707e84a88aa
+- path: .claude/skills/unslop/references/refresh.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 766902f86e2e510883d5ac5d82c772a1fc34ed2a37417d73573c93595b3f5b58
+- path: .claude/skills/unslop/references/rewrite-examples.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 2188ea96956cfef86e33e770eae70e0c645f20e6709f070f2a1ed8e6cac02c26
+- path: .claude/skills/unslop/references/rubric.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 18d8b6fc6c1e489872516ec74a8237df912891e34fbb72f5dc89b1ad4b6ed0a0
+- path: .claude/skills/unslop/references/taboo-phrases.md
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 9086ec0564b728441b0630c165081e705e0e5d845ed83f85ca3cef21795d7b97
+- path: .claude/skills/unslop/scripts/_lang.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 1effd5160b526936d27b97f60d0d1d44ee09be1bb532f0572d225dce8a01f3fa
+- path: .claude/skills/unslop/scripts/banned_phrase_scan.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: e1afbd5e946526992099c5387d60aa7c4d52b7dd34c93f67063819af72421161
+- path: .claude/skills/unslop/scripts/calibrate_pairs.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: df368909a1dad8ea176391d9cd0d45386b98a3d038b568fd75338fb1fe550a1a
+- path: .claude/skills/unslop/scripts/calibrate_score.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: ba9bf6af802d1d75cc9684400f5cf3907fac027333076e63ed78c821cd7c80d1
+- path: .claude/skills/unslop/scripts/check_packs.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 35c1ade12deed8fc69f73ed5af9559a30167dacfcb00053a56b8455b138cc1b5
+- path: .claude/skills/unslop/scripts/check_suggestions.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: ac14ba236ed6453771d4c076f6ab02b8220f6983fa1233c1fdaa1d23b5eefa9e
+- path: .claude/skills/unslop/scripts/contribute.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: f520365c18b31726d485e24c01bac6204e3987c5718562c9a4be761238da5457
+- path: .claude/skills/unslop/scripts/diff_check.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 4d87cc9ace34fd9adc3e987c9ccf172df08850c9b1904040d5ebf9f3296ff40f
+- path: .claude/skills/unslop/scripts/extract_constraints.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 0488c8a7503ff225faa2cd6c53c872e50938556f28bc32aaaaff1353cc7f58ed
+- path: .claude/skills/unslop/scripts/harvest_classify.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 8b2625a718769a3ad50077344bae8a725471484b57f013ad3e3f5d81cee80569
+- path: .claude/skills/unslop/scripts/harvest_samples.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 3bc3ecd96af7c8495edb613e0cd404e61af4700c64859c9dbeddd686e3ca522c
+- path: .claude/skills/unslop/scripts/readability_metrics.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: a5a537d560ce898d76ee788d591cd39a96fa358a9cff2d2965428748d949a72f
+- path: .claude/skills/unslop/scripts/refresh_status.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 00861d53258747cebfbb6113b22b752b9cc314c87bd5ab4fd42ca1471d73ba36
+- path: .claude/skills/unslop/scripts/silhouette_scan.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 40abc9bc2eac1a0a2dd2dfde1c695cc9a61cb8d64cb059c0bdddcfc8f484384d
+- path: .claude/skills/unslop/scripts/structure_scan.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 81e70d705c3c2038c2a92a7390841135cb37b5edbbcc5d3aedc8d76b3c18b614
+- path: .claude/skills/unslop/scripts/suggest.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: f294526da322e3605fa82593e39c5c7812d8cb0e2fecc1c833bf983c2e0cf7d4
+- path: .claude/skills/unslop/scripts/validate_preservation.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: eec76ab2a75a54eb583fac64753148133612a345e05e309a081505e1b5c1ead4
+- path: .claude/skills/unslop/scripts/voice_card.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 6402cbf7cf7cb1ff3bb40a7d04ea76cc29900706311f43daf12cc257cc162c65
+- path: .claude/skills/unslop/scripts/voice_profile.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 11c30dbe2ad5f1e8fc6d1beaf05aeae78e8fb803992d4631025307b570cbf232
+- path: .claude/skills/unslop/scripts/voice_score.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 6ae5090607d9da0adc6d11b05f2f80500b50f2fbe3773510ce4ff8d161adb5f1
+- path: .claude/skills/unslop/scripts/wiki_sync.py
+  role: support
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 89c3c26c688d4e0a4458b58d3efbc1ad6563d1e53113b8d61c2e112cdb22f3af
 - path: .env.example
   role: support
   mode: manifest
@@ -1656,10 +3786,22 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0003
-    reviewed_revision: 2
-    review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: ff0e4f856f393852c8b73a536f80306299d08db6e2c1b97cc2b10c3ed597675a
+    reviewed_revision: 3
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 25f716ff7264fbddffa91aaa828bbdbf8e54df5f7ef82afee743acee01e8ae61
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -1689,10 +3831,22 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0001
-    reviewed_revision: 2
+    reviewed_revision: 3
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: a41a4ee320a69a9e592e6bea03f8b7f04fc7b6e5208883469c4572d3fb2cedab
+  reviewed_sha256: 87ef5f87c723caa4a99c6f420a33ab94adeac4f01dc584e2ee9af3329925647f
 - path: PRD/implementation.yaml
   role: planning
   mode: inline
@@ -1725,10 +3879,22 @@ files:
   - id: TST-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0004
-    reviewed_revision: 2
+    reviewed_revision: 3
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 7b1b6eccc50080ea0e740863574591b83f6a3838c8bf99ed95718d7b8ac10cb3
+  reviewed_sha256: 0cd7a8262c8bfaeda1ff6bb0ba57f443071eb608f4572deed9570925e958fc92
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -1758,10 +3924,22 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0002
-    reviewed_revision: 2
+    reviewed_revision: 3
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: c253eac4489431deb5ba3fa768a89f7881c8e56c9fcb131f22efeb834ad970c5
+  reviewed_sha256: 2c2637a7a22716d40c5de8ecdbfa8318d52683ea006a8d8eb9eda88d0a6748b3
 - path: PRD/traceability.yaml
   role: planning
   mode: inline
@@ -1846,7 +4024,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 2f2420f59d49701beed397da5925cd48c2ed735512d5d2ae0ecc42c336ac11f3
+  reviewed_sha256: d170b9fb0113c0e63d21ada8518077e0fd56fe9d8479c18d0667ed345078da84
 - path: decisions.yaml
   role: support
   mode: inline
@@ -1882,7 +4060,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6fe665d697dacded9dc101c67ac0f693c8bb37f68dc3770f86a59f09dad5f659
+  reviewed_sha256: fbf65666d40604d097b0c5cf2363c4387641f550d2c6479b73e904084bd64ee7
 - path: patterns.yaml
   role: support
   mode: inline

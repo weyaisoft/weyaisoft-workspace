@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 DOC-0001
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 DOC-0001
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0001
-revision: 2
+revision: 3
 document: brainstorm
 status: draft
 title: Brainstorm
@@ -37,4 +37,18 @@ items:
   history:
   - revision: 1
     summary: Record owner's request for a dev team with per-role workflows.
+  evidence: []
+- id: BRN-0003
+  revision: 1
+  kind: infrastructure_idea
+  title: Check written output for AI tells with shared writing skills
+  description: owner asked for the unslop and humanizer skills used in Job_Sniper, so agents writing user-facing prose,
+    pull requests and records can find and remove AI writing patterns, as AGENTS.md's writing rules expect.
+  status: accepted
+  origin_ids:
+  - BRN-0003
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's request for the unslop and humanizer skills.
   evidence: []

@@ -74,6 +74,8 @@ preferences:
   - id: uk_display
     description: Use GBP for selected UK display values and 24-hour Europe/London times where applicable. Preserve source currency and UTC timestamps in exports; label conversions and timezone boundaries.
 open_questions:
+  - id: unslop_commit_reference
+    question: AGENTS.md (from App_Shell) says to commit using an `unslop-commit` skill, which doesn't exist here, in Job_Sniper or in installed skills. Drop that reference, or write commit messages with the vendored unslop skill instead?
   - id: product_purpose
     question: What is Capsuleer for? Its purpose, users and first-release scope are not recorded; the first brainstorm items (BRN-0002 onwards) depend on the answer.
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
