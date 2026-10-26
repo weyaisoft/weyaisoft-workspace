@@ -6456,9 +6456,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0001
-    reviewed_revision: 7
-    review_note: 'Reviewed revision 7: adds BRN-0007 to BRN-0014 and REQ-0007 to REQ-0011 for the capsule
-      logic brainstorm.'
+    reviewed_revision: 8
+    review_note: 'Reviewed revision 8: adds BRN-0018 and REQ-0013, the platform vision.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6547,7 +6546,31 @@ files:
   - id: REQ-0012
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 1811a507e55f8393fa06ca490f7be3b685617fd219b6459c93b06b8b9e22c2cf
+  - id: BRN-0018
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0013
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  reviewed_sha256: 939fd46527bc5b08aa442fd2cccdef5a7a36a05c90d44a00231ca34e9d899efd
+- path: PRD/fork-capabilities.md
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0018 REQ-0013 BRN-0007 REQ-0007).
+  references:
+  - id: BRN-0018
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0013
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: f4dc1a1762553a81eea8489e613dcc2faff1334b87438fcda99175a9ad360190
 - path: PRD/implementation.yaml
   role: planning
   mode: inline
@@ -6684,9 +6707,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0002
-    reviewed_revision: 7
-    review_note: 'Reviewed revision 7: adds BRN-0007 to BRN-0014 and REQ-0007 to REQ-0011 for the capsule
-      logic brainstorm.'
+    reviewed_revision: 8
+    review_note: 'Reviewed revision 8: adds BRN-0018 and REQ-0013, the platform vision.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6775,7 +6797,13 @@ files:
   - id: REQ-0012
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 93aebffc058da5d253bbad040b302076c7aee6677ef6f5672cc8f88378d6a3ff
+  - id: BRN-0018
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0013
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  reviewed_sha256: 462e1bcea87815358d88ad269794ae76904e8d12401afc4e87c16a7ed5c2c7bd
 - path: PRD/traceability.yaml
   role: planning
   mode: inline
@@ -8182,7 +8210,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 360bde2e7384975b42367343405d522e605a03ab82ff8266de87e0d3cd11bbda
+  reviewed_sha256: 704430dc27339422347e28314c99344b603cf2eea8c6e19055061dae36498b38
 - path: patterns.yaml
   role: support
   mode: inline

@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 DOC-0001
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 DOC-0001
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0001
-revision: 7
+revision: 8
 document: brainstorm
 status: draft
 title: Brainstorm
@@ -262,4 +262,20 @@ items:
   history:
   - revision: 1
     summary: Record owner's 3D app map idea as a draft.
+  evidence: []
+- id: BRN-0018
+  revision: 1
+  kind: product_vision
+  title: Everything is a capsule - a platform where agents build a world around themselves while people watch or join in
+  description: Capsules are the building blocks of creation, not just a way to make app shells. On the Fork, agents
+    build a world out of capsules - screens, logic, scripts, apps - while a person watches it change live or takes
+    part. Each agent works on its own branch of the world (a Fork worldline), and what it builds is reviewed as a
+    diff and promoted into the shared world. The idea grew out of TradeSniper-V2's app shell, whose lessons it keeps.
+  status: accepted
+  origin_ids:
+  - BRN-0018
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's platform vision, with the Fork features it stands on mapped in PRD/fork-capabilities.md.
   evidence: []
