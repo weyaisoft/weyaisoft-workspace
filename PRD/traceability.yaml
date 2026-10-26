@@ -6374,8 +6374,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0003
-    reviewed_revision: 7
-    review_note: 'Reviewed revision 7: adds ARC-0006 for the Git hooks.'
+    reviewed_revision: 8
+    review_note: 'Reviewed revision 8: adds the first release - the agent harness made of capsules (BRN-0021,
+      REQ-0016 to REQ-0020, ARC-0007 to ARC-0010).'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6413,7 +6414,46 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: 216656f7e92793e0148986b121ae6d68d6d92263667099992333a0b2a8e71d84
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0013
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0018
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0021
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0016
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0017
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0018
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0019
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0020
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: ARC-0007
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: ARC-0008
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: ARC-0009
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: ARC-0010
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  reviewed_sha256: a2d602dac6e63046b87eac92b1fbcf640340a07a86ada007cda2dbd873f173ff
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -6456,8 +6496,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0001
-    reviewed_revision: 9
-    review_note: 'Reviewed revision 9: adds BRN-0020 and REQ-0015, capsule caches.'
+    reviewed_revision: 10
+    review_note: 'Reviewed revision 10: adds the first release - the agent harness made of capsules (BRN-0021,
+      REQ-0016 to REQ-0020, ARC-0007 to ARC-0010).'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6564,7 +6605,10 @@ files:
   - id: REQ-0015
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: bc43e0369aacc9ee179bc0b2bec2a0a283642107b66dda4862c83c3c88de1bf3
+  - id: BRN-0021
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  reviewed_sha256: f70d15afa94de2c0cb3afcd839e7f0fe4a2113e5c83a684207dd29d1ccd088b3
 - path: PRD/fork-capabilities.md
   role: support
   mode: inline
@@ -6719,8 +6763,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0002
-    reviewed_revision: 9
-    review_note: 'Reviewed revision 9: adds BRN-0020 and REQ-0015, capsule caches.'
+    reviewed_revision: 10
+    review_note: 'Reviewed revision 10: adds the first release - the agent harness made of capsules (BRN-0021,
+      REQ-0016 to REQ-0020, ARC-0007 to ARC-0010).'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6827,7 +6872,25 @@ files:
   - id: REQ-0015
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 88c52d93b4e13c72a4ad9882f98b9be1f4b835ee2a46a6c225a6007fe8d333b6
+  - id: BRN-0021
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0016
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0017
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0018
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0019
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0020
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  reviewed_sha256: c2ea0f9a703881d79acfdd8cfb6bf5507c251676fc8e8e065f7ac44ecf63d14b
 - path: PRD/traceability.yaml
   role: planning
   mode: inline
@@ -6863,7 +6926,7 @@ files:
   - id: REQ-0013
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: ee12f7d2b69a20cf98cd9ce038beaacfcdc0e18168bd717a4465fe3c5874db06
+  reviewed_sha256: 43c2ac65e8f9511c073c9e87ffedb01476aaa34b4ae686777824ce80c240c94e
 - path: README.md
   role: support
   mode: inline
@@ -8672,7 +8735,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b07b50cf11347c147af02e4838a3db16c42fff74fd1f24bf9435f93a6d49ebaf
+  reviewed_sha256: f407e138022cab8737f787f95a54d000f300ca03e22b45d9ca2fef00d972b15c
 - path: patterns.yaml
   role: support
   mode: inline

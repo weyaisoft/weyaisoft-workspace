@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 DOC-0003
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0013 BRN-0018 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 ARC-0007 ARC-0008 ARC-0009 ARC-0010 DOC-0003
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 7
+revision: 8
 document: architecture
 status: draft
 title: Architecture
@@ -137,4 +137,103 @@ items:
   history:
   - revision: 1
     summary: Choose a secrets check on commit and the pull request checks on push.
+  evidence: []
+- id: ARC-0007
+  revision: 1
+  kind: product_component
+  title: A world and its agents on Fork databases
+  description: A world's capsules live in its own capsule-store database; market data and any strategy runtime live in
+    separate databases and are never branched. Each agent gets databases under its own name prefix through a hosting
+    grant and builds on a worldline of one of them, since a worldline is one database and holds 256 MiB of a fixed
+    512 MiB per database by default. Accepted work reaches the world by worldline promotion once build 94 is live and
+    Capsuleer is granted; until then by the agent's checked tools copying reviewed capsules into the world.
+  status: draft
+  origin_ids:
+  - BRN-0018
+  - BRN-0021
+  links:
+  - id: REQ-0016
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the first release's outcome.
+  - id: REQ-0019
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against watching, review and promotion.
+  history:
+  - revision: 1
+    summary: Draft the database layout from the Fork lead's answers (PRD/fork-capabilities.md).
+  evidence: []
+- id: ARC-0008
+  revision: 1
+  kind: product_component
+  title: The agent as capsules, with tools as checked Fork reducers
+  description: An agent capsule names its skill capsules, tool capsules and routine scripts. Each tool is a Fork reducer
+    that applies the schema rules before it writes and returns refusals with reasons, exposed to the agent through the
+    Fork's tool surface (UTCP). The agent's mind is pluggable but acts only through those tools - a local model server
+    called from a Fork procedure (OpenAI-compatible, such as Qwen on the RX 7900 XTX), or a subscription agent (Claude
+    Code or Codex, run like InterChat's seats) outside the Fork. Its room is a Native Constructs room and its record is
+    capsules. Needs spikes before acceptance - S1, a procedure calling a local model within the Fork's procedure limits
+    (30 s default, 180 s maximum per call); S2, a subscription agent driving the tool capsules over UTCP.
+  status: draft
+  origin_ids:
+  - BRN-0021
+  links:
+  - id: REQ-0017
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the agent being made of capsules.
+  - id: REQ-0018
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against acting only through checked tools.
+  - id: REQ-0020
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the record of attempts.
+  history:
+  - revision: 1
+    summary: Draft the agent runtime for owner to check, with its two spikes.
+  evidence: []
+- id: ARC-0009
+  revision: 1
+  kind: product_component
+  title: One set of schema rules, in Rust, used everywhere
+  description: The schema rules run in the tool reducers, in the app and in the repository's checks. To avoid
+    TradeSniper's drifting copies, they are implemented once, in Rust, and compiled for the Fork modules and to
+    WebAssembly for the app and the checks; validate.mjs's valid and refused examples become that implementation's
+    test suite, and Rust and TypeScript types are generated from the schemas. Needs spike S3 - the Rust rules pass the
+    current 27 valid and 53 refused examples.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0021
+  links:
+  - id: REQ-0018
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against every write being checked by the schema rules.
+  history:
+  - revision: 1
+    summary: Draft one implementation of the schema rules, for owner to check.
+  evidence: []
+- id: ARC-0010
+  revision: 1
+  kind: product_component
+  title: The first app's screens as capsules
+  description: A Rust and TypeScript app (React and Vite, through the Fork's SDK) whose screens are capsules - the live
+    world being built, the agent's room, the review of a change (capsules added, changed and removed, each accepted or
+    rejected) and the agent's record. Every screen reads by subscription and renders from its local cache.
+  status: draft
+  origin_ids:
+  - BRN-0018
+  - BRN-0021
+  links:
+  - id: REQ-0019
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against watching, talking and review.
+  history:
+  - revision: 1
+    summary: Draft the first app's screens for owner to check.
   evidence: []

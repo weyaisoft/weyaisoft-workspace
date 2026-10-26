@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 DOC-0002
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 DOC-0002
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
-revision: 9
+revision: 10
 document: product_requirements
 status: draft
 title: Product requirements
@@ -304,4 +304,118 @@ items:
   history:
   - revision: 1
     summary: Define the cache op.
+  evidence: []
+- id: REQ-0016
+  revision: 1
+  kind: product_requirement
+  title: First release - ask an agent for something, watch it build it out of capsules, review it and keep it
+  description: owner asks the agent in Capsuleer for something. It builds it out of capsules in its own space while
+    he watches live, he reviews the change and accepts or rejects it, and what he accepts joins his world and works
+    with real data. Acceptance - from one request, the agent produces a working result that owner accepts; every
+    capsule in it passes the schema rules, states its intent and is made by the agent; the request's record shows
+    what was built and what the agent couldn't do.
+  status: draft
+  origin_ids:
+  - BRN-0018
+  - BRN-0021
+  links:
+  - id: BRN-0021
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against owner's first app.
+  - id: BRN-0018
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the platform vision it first delivers.
+  history:
+  - revision: 1
+    summary: Draft the first release's outcome and acceptance for owner to check.
+  evidence: []
+- id: REQ-0017
+  revision: 1
+  kind: product_requirement
+  title: The agent is made of capsules
+  description: The agent, the skill and instructions it starts from, its tools, its routines, its conversation room
+    and its record of attempts are all capsules that pass the schema rules, so they can be seen, versioned and changed
+    like anything else in the world. Only the call to the model is outside.
+  status: draft
+  origin_ids:
+  - BRN-0021
+  links:
+  - id: BRN-0021
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the harness-as-capsules table owner confirmed.
+  history:
+  - revision: 1
+    summary: Draft for owner to check.
+  evidence: []
+- id: REQ-0018
+  revision: 1
+  kind: product_requirement
+  title: The agent acts only through its tool capsules, inside its own space
+  description: The agent creates, wires, changes, tests and explains capsules only through its tools. Every write is
+    checked by the schema rules and a refusal comes back to the agent with its reason. It can write only to its own
+    databases; anything that would move money needs approval. Its model runs on owner's subscriptions or locally,
+    never on an API key. A failed model call or tool step is reported in its room, never left silent.
+  status: draft
+  origin_ids:
+  - BRN-0021
+  links:
+  - id: BRN-0021
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the agent's tools and boundaries.
+  history:
+  - revision: 1
+    summary: Draft for owner to check.
+  evidence: []
+- id: REQ-0019
+  revision: 1
+  kind: product_requirement
+  title: owner watches the agent build, talks to it, and reviews each change before it joins his world
+  description: Capsuleer shows the agent's work live as it happens, its room where owner and the agent talk, and a
+    review of each change as a diff of capsules added, changed and removed, which owner accepts or rejects. Accepted
+    work joins his world through the Fork's worldline promotion once build 94 is live; until then through the same
+    checked tool path from the agent's own database. Screens read by subscription, never by polling.
+  status: draft
+  origin_ids:
+  - BRN-0018
+  - BRN-0021
+  links:
+  - id: BRN-0021
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against watching and approving in the first app.
+  - id: BRN-0018
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against people watching or joining in.
+  history:
+  - revision: 1
+    summary: Draft for owner to check.
+  evidence: []
+- id: REQ-0020
+  revision: 1
+  kind: product_requirement
+  title: Every request leaves a record of what the agent tried, built and couldn't do
+  description: For each request, Capsuleer keeps, as capsules, what was asked, each attempt and refusal with its
+    reason, what was built and accepted, and the things the agent wanted to do but the platform couldn't. That record
+    is the experiment's result and the list of gaps in the capsule platform.
+  status: draft
+  origin_ids:
+  - BRN-0013
+  - BRN-0021
+  links:
+  - id: BRN-0021
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the first app as an experiment in AI behaviour.
+  - id: BRN-0013
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the one-capsule experiment it directs.
+  history:
+  - revision: 1
+    summary: Draft for owner to check.
   evidence: []

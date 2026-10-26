@@ -147,3 +147,6 @@ Looked at in the running app (`http://127.0.0.1:5180`, owner's Chrome) and its m
   CHG-0013), a capsule SDK and schemas (CHG-0042, now capsuleer-schemas), code, terminal and browser capsules
   (CHG-0021, CHG-0022, CHG-0020), automations, agent voices and avatars, and a Tauri desktop app (CHG-0031, deferred).
   Waiting on owner there: monetising as free, personal, business and enterprise (CHG-0086).
+
+owner on the CHG-0077 harness (2026-10-26): it was a standard Python harness, a generic tool loop outside the world,
+so it isn't the basis for Capsuleer's. Capsuleer's harness is made of capsules (BRN-0021).
