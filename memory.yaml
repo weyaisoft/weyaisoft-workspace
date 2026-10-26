@@ -36,6 +36,7 @@ interchat:
       model: gpt-6.1-sol
       sandbox: read-only
       checks: true
+  merge_suite: D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests -f (runs in the main checkout on ticket merge; needs that venv, see PRD/README.md).
   gpu: This project books no GPU work.
 context:
   - id: method_source

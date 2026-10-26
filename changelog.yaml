@@ -37,7 +37,9 @@ entries:
     changes:
       - Create team capsuleer (bus interchat-capsuleer) covering D:/Projects/Capsuleer, leads Capsuleer and owner.
       - Assign roles cap-dev developer, cap-review reviewer and cap-qa qa, and add matching Codex seats in InterChat's workers settings (cap-dev in a worktree; cap-review and cap-qa read-only with checks; cap-review takes the review lane).
+      - Replace the team's default merge suite (InterChat's own tests folder) with Capsuleer's regression tests in the validation venv.
     verification:
+      - The new merge suite command passes all 45 tests from the repo root, and the capsuleer rules applied and verified at revision 166.
       - chat.py team show capsuleer lists the repo, leads, roles and the three seats; the four interchat seats are unchanged.
     remaining_work:
       - The seats run once InterChat's worker supervisor picks them up; starting it is for InterChat's lead or owner.
