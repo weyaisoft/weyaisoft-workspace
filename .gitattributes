@@ -1,3 +1,4 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0006 REQ-0006 ARC-0006 IMP-0006
 *.sh text eol=lf
+.githooks/* text eol=lf
 *.bundle binary

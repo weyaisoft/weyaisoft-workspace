@@ -6113,7 +6113,7 @@ files:
 - path: .gitattributes
   role: support
   mode: inline
-  reason: Keeps shell scripts LF so they run under bash from a Windows checkout.
+  reason: Keeps shell scripts and the Git hook shims LF so they run under sh from a Windows checkout.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -6127,7 +6127,19 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b7ff25d9c3822676814e2a820b8b3b621600d2b87b9c89f047d60b319f71be0d
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Reviewed against owner's question about Git hooks.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the commit and push hook requirement.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the shims plus script design.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered hooks, script and tests.
+  reviewed_sha256: 514996910a1f9a8272a0e763965ecf19f435e4b9dcccaec70386ac5508f314b2
 - path: .githooks/pre-commit
   role: implementation
   mode: inline
