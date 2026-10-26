@@ -348,3 +348,20 @@ entries:
       - 14 hook tests and the full suite of 94 pass (unittest -f, Python 3.14), and the hook and housekeeping tests pass on Linux with Python 3.11.18 and 3.12.3 (WSL); the secret patterns match nothing in the 348 tracked files.
       - Live in this clone - a staged fake GitHub token was refused with its value masked; the pre-push shim run on HEAD passed the validator and the regression tests in 45.3 s; freshly checked-out shims have LF endings (.gitattributes).
       - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: capsule_logic_schemas
+    summary: Record the capsule logic brainstorm and add schemas for variables, select and fallback, reuse, scripts, apps and groups
+    status: verified
+    changes:
+      - Brainstorm items BRN-0007 to BRN-0017 and requirements REQ-0007 to REQ-0012. Accepted - the v1 schema set as the foundation, shared variables, select and fallback, reuse by reference, scripts as capsules (owner's direction), app and group capsules. Drafts - connectors as capsules, the one-capsule AI experiment, a findings backlog (InterChat has no such board yet, Lobby 21), the 3D app map.
+      - capsuleer-schemas/ now holds the v1 set from TradeSniper-V2, with trace notes.
+      - capsule.schema.json - a variable binding source; ops select, fallback, variable, use, script and the script steps trigger, branch, loop (max_iterations required, at most 100000), set, return and effect (moves_money needs needs_approval); a script's flow.
+      - catalogue/core.json - core types variable, use, step, script, app and group, and renderers app and group; programs' nodes host takes variables and uses.
+      - validate.mjs - op-given ports; variable bindings (shared only, matching type); select and fallback shapes; for_each item types; triggers; one script per variable; uses pinned to an existing revision and never cycling; flow checks (one step per exit, every step reachable, no cycles, triggers only start); effects that move money need approval; local variables and steps only in their containers; components' own ports wired from inside; apps have no home; groups transparent to hosts and to programs and scripts.
+      - README documents the new pieces, with connectors and the 3D map listed as open.
+    verification:
+      - node validate.mjs passes - 13 schemas, 114 settings, 17 renderers, 22 types, 25 valid examples together, and all 40 refused examples refused for their stated reasons (12 new, one per new rule).
+      - validate_traceability.py --base origin/main passes.
+    remaining_work:
+      - Nothing runs these yet; they are the contract for the runtime and the Fork's database.
+      - Per-person and shared overrides of a variable's value are not modelled; a variable's value is its own, changed only by set steps.

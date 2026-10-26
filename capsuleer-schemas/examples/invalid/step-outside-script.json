@@ -1,0 +1,58 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "so",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "so.p",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "so"
+   },
+   "text": {
+    "title_key": "capsule.so.p.title"
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "so.p.fork",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "so"
+   },
+   "text": {
+    "title_key": "capsule.so.p.fork.title"
+   },
+   "home": {
+    "capsule": "so.p",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "branch"
+    }
+   }
+  }
+ ]
+}

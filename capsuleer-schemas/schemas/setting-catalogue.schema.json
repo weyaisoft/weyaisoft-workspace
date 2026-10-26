@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:setting-catalogue:1",
+  "title": "Capsuleer setting catalogue",
+  "description": "The one list of every setting any capsule can have. Versioned as a whole; a setting is never removed, only deprecated with its replacement, so stored values always have a definition.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "settings"],
+  "properties": {
+    "schema": { "const": "capsuleer/setting-catalogue@1" },
+    "version": { "type": "integer", "minimum": 1 },
+    "settings": {
+      "type": "array", "minItems": 1, "maxItems": 4096,
+      "items": { "$ref": "urn:capsuleer:setting-definition:1#/$defs/SettingDefinition" }
+    }
+  }
+}

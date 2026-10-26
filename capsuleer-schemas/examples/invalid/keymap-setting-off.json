@@ -1,0 +1,71 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "ko",
+ "version": "1.0.0",
+ "publisher": "x",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ko.keys",
+   "type": {
+    "id": "keymap",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ko"
+   },
+   "text": {
+    "title_key": "capsule.ko.keys.title"
+   },
+   "values": {
+    "content.keymap.bindings": {
+     "bindings": [
+      {
+       "trigger": {
+        "kind": "chord",
+        "chord": {
+         "modifiers": [
+          "alt"
+         ],
+         "key": "j"
+        }
+       },
+       "target": {
+        "kind": "setting",
+        "setting": "content.table.page_size",
+        "do": "step",
+        "step": 10
+       },
+       "scope": "focused"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ko.button",
+   "type": {
+    "id": "control",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ko"
+   },
+   "text": {
+    "title_key": "capsule.ko.button.title"
+   },
+   "values": {
+    "interaction.keymap": "ko.keys"
+   }
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "pools.lost",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.pools.lost.title"
+ },
+ "values": {
+  "interaction.menu": "menus.nowhere"
+ }
+}

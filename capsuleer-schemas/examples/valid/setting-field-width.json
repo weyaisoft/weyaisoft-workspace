@@ -1,0 +1,27 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "fields.pools-main-layout-width",
+ "type": {
+  "id": "setting_field",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.fields.pools-main-layout-width.title"
+ },
+ "family": {
+  "of": "fields",
+  "binding": {
+   "kind": "setting",
+   "key": "pools.main/layout.width"
+  }
+ },
+ "home": {
+  "capsule": "pools",
+  "host": "main"
+ }
+}

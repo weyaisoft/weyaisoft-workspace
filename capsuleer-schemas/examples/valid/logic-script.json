@@ -1,0 +1,743 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "alerts",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "alerts.count",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "alerts"
+   },
+   "text": {
+    "title_key": "capsule.alerts.count.title"
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     },
+     "value": "0",
+     "scope": "shared"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "alerts.log",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "alerts"
+   },
+   "text": {
+    "title_key": "capsule.alerts.log.title"
+   },
+   "logic": {
+    "op": {
+     "name": "script"
+    }
+   },
+   "ports": [
+    {
+     "name": "logged",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "flow": [
+    {
+     "from": "alerts.log.start",
+     "exit": "next",
+     "to": "alerts.log.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "alerts.log.yes",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "alerts.log.end",
+      "port": "logged"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "alerts.log.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "alerts"
+   },
+   "text": {
+    "title_key": "capsule.alerts.log.start.title"
+   },
+   "home": {
+    "capsule": "alerts.log",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "alerts.log.yes",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "alerts"
+   },
+   "text": {
+    "title_key": "capsule.alerts.log.yes.title"
+   },
+   "home": {
+    "capsule": "alerts.log",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "bool"
+     },
+     "value": true
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "alerts.log.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "alerts"
+   },
+   "text": {
+    "title_key": "capsule.alerts.log.end.title"
+   },
+   "home": {
+    "capsule": "alerts.log",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "ports": [
+    {
+     "name": "logged",
+     "direction": "in",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "alerts.on_alert",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "alerts"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.title"
+   },
+   "logic": {
+    "op": {
+     "name": "script"
+    }
+   },
+   "flow": [
+    {
+     "from": "alerts.on_alert.start",
+     "exit": "next",
+     "to": "alerts.on_alert.bump"
+    },
+    {
+     "from": "alerts.on_alert.bump",
+     "exit": "next",
+     "to": "alerts.on_alert.big"
+    },
+    {
+     "from": "alerts.on_alert.big",
+     "exit": "then",
+     "to": "alerts.on_alert.each"
+    },
+    {
+     "from": "alerts.on_alert.each",
+     "exit": "body",
+     "to": "alerts.on_alert.tell"
+    },
+    {
+     "from": "alerts.on_alert.each",
+     "exit": "done",
+     "to": "alerts.on_alert.end"
+    },
+    {
+     "from": "alerts.on_alert.big",
+     "exit": "else",
+     "to": "alerts.on_alert.log"
+    },
+    {
+     "from": "alerts.on_alert.log",
+     "exit": "next",
+     "to": "alerts.on_alert.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "alerts.on_alert.one",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "alerts.on_alert.add",
+      "port": "b"
+     }
+    },
+    {
+     "from": {
+      "capsule": "alerts.on_alert.add",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "alerts.on_alert.bump",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "alerts.on_alert.add",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "alerts.on_alert.over",
+      "port": "a"
+     }
+    },
+    {
+     "from": {
+      "capsule": "alerts.on_alert.ten",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "alerts.on_alert.over",
+      "port": "b"
+     }
+    },
+    {
+     "from": {
+      "capsule": "alerts.on_alert.over",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "alerts.on_alert.big",
+      "port": "when"
+     }
+    },
+    {
+     "from": {
+      "capsule": "alerts.on_alert.start",
+      "port": "who"
+     },
+     "to": {
+      "capsule": "alerts.on_alert.each",
+      "port": "items"
+     }
+    },
+    {
+     "from": {
+      "capsule": "alerts.on_alert.each",
+      "port": "item"
+     },
+     "to": {
+      "capsule": "alerts.on_alert.tell",
+      "port": "to"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "alerts.on_alert.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "alerts"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.start.title"
+   },
+   "home": {
+    "capsule": "alerts.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "event",
+     "ref": "pool.alert"
+    }
+   },
+   "ports": [
+    {
+     "name": "who",
+     "direction": "out",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "max_items": 16
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "alerts.on_alert.one",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "alerts"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.one.title"
+   },
+   "home": {
+    "capsule": "alerts.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     },
+     "value": "1"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "alerts.on_alert.ten",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "alerts"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.ten.title"
+   },
+   "home": {
+    "capsule": "alerts.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     },
+     "value": "10"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "alerts.on_alert.add",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "alerts"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.add.title"
+   },
+   "home": {
+    "capsule": "alerts.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "math",
+     "fn": "add"
+    }
+   },
+   "ports": [
+    {
+     "name": "a",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     }
+    },
+    {
+     "name": "b",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "port": "a",
+     "source": {
+      "kind": "variable",
+      "ref": "alerts.count"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "alerts.on_alert.over",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "alerts"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.over.title"
+   },
+   "home": {
+    "capsule": "alerts.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "compare",
+     "cmp": "gt"
+    }
+   },
+   "ports": [
+    {
+     "name": "a",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     }
+    },
+    {
+     "name": "b",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "alerts.on_alert.bump",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "alerts"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.bump.title"
+   },
+   "home": {
+    "capsule": "alerts.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "alerts.count"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "alerts.on_alert.big",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "alerts"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.big.title"
+   },
+   "home": {
+    "capsule": "alerts.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "branch"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "alerts.on_alert.each",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "alerts"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.each.title"
+   },
+   "home": {
+    "capsule": "alerts.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "loop",
+     "kind": "for_each",
+     "max_iterations": 16
+    }
+   },
+   "ports": [
+    {
+     "name": "items",
+     "direction": "in",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "max_items": 16
+     }
+    },
+    {
+     "name": "item",
+     "direction": "out",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "alerts.on_alert.tell",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "alerts"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.tell.title"
+   },
+   "home": {
+    "capsule": "alerts.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "notify",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "ports": [
+    {
+     "name": "to",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "alerts.on_alert.log",
+   "type": {
+    "id": "use",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "alerts"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.log.title"
+   },
+   "home": {
+    "capsule": "alerts.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "use",
+     "component": "alerts.log",
+     "revision": 1
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "alerts.on_alert.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "alerts"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.end.title"
+   },
+   "home": {
+    "capsule": "alerts.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   }
+  }
+ ]
+}

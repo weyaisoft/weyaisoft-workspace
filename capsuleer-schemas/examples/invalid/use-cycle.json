@@ -1,0 +1,60 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "uc",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "uc.p",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "uc"
+   },
+   "text": {
+    "title_key": "capsule.uc.p.title"
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "uc.p.self",
+   "type": {
+    "id": "use",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "uc"
+   },
+   "text": {
+    "title_key": "capsule.uc.p.self.title"
+   },
+   "home": {
+    "capsule": "uc.p",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "use",
+     "component": "uc.p",
+     "revision": 1
+    }
+   }
+  }
+ ]
+}

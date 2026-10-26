@@ -2635,7 +2635,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: d119c2c0e87846f5b26587d26276d5665b55771bf7eaa1e1c92197fbcabcbcb6
+  reviewed_sha256: 1d9ed9b822061bbcec4475b88b65b52f2c7620ac27c98c4cb6c27c1c92abd7a7
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -6271,7 +6271,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: aa94c3097d638f8a710a45ab6765609544ae44eb89b72eaa0100eb468a9090db
+  reviewed_sha256: 4b7cf989f7228189c38a198c0cd05ca95b4bb0897a618360cbe85e2d614d75fc
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -6456,8 +6456,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0001
-    reviewed_revision: 6
-    review_note: 'Reviewed revision 6: adds BRN-0006 for the Git hooks.'
+    reviewed_revision: 7
+    review_note: 'Reviewed revision 7: adds BRN-0007 to BRN-0014 and REQ-0007 to REQ-0011 for the capsule
+      logic brainstorm.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6495,7 +6496,58 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: 087309efcdfa9faddf6fc15e5a181148bf4af10d5398ac2127196fbf4ab3de82
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0013
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0014
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0010
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0017
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  reviewed_sha256: 1811a507e55f8393fa06ca490f7be3b685617fd219b6459c93b06b8b9e22c2cf
 - path: PRD/implementation.yaml
   role: planning
   mode: inline
@@ -6632,8 +6684,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0002
-    reviewed_revision: 6
-    review_note: 'Reviewed revision 6: adds REQ-0006 for the Git hooks.'
+    reviewed_revision: 7
+    review_note: 'Reviewed revision 7: adds BRN-0007 to BRN-0014 and REQ-0007 to REQ-0011 for the capsule
+      logic brainstorm.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6671,7 +6724,58 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: b3dc311f7d31fb699d869d3410346d749e5fcea5fab6077315a09c7789765768
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0013
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0014
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0010
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0017
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  reviewed_sha256: 93aebffc058da5d253bbad040b302076c7aee6677ef6f5672cc8f88378d6a3ff
 - path: PRD/traceability.yaml
   role: planning
   mode: inline
@@ -6739,6 +6843,1292 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
   reviewed_sha256: 7387086dfda3d5bc177ad2f6d16ddf538af8e7767c5c947392546d9f020c7c29
+- path: capsuleer-schemas/README.md
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010
+    REQ-0010 BRN-0011 REQ-0011).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed against owner's connector idea; the README lists it as open.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed against owner's app capsule.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed against owner's group capsule.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Reviewed against the app and group requirement.
+  - id: BRN-0017
+    reviewed_revision: 1
+    review_note: Reviewed against owner's 3D app map idea; the README lists it as open.
+  reviewed_sha256: de09d59a8ee6a3764a3b690fc9431a683273199b29cfbd654dc92172b067bc8e
+- path: capsuleer-schemas/catalogue/core.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed against owner's app capsule.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed against owner's group capsule.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Reviewed against the app and group requirement.
+  reviewed_sha256: 5821e93d6997ef2bbd46627e5966c87450e177a55ce869f13c5a74a76e180880
+- path: capsuleer-schemas/catalogue/settings.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 02047d09737285085caeb3076e32072d385ade2221694f506dba9a7eecb831ed
+- path: capsuleer-schemas/examples/invalid/app-with-home.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 74cba73f6d4022cb5ca3b78fe2f405fb732f9ea95fc290272d6d4ab97ebae5ed
+- path: capsuleer-schemas/examples/invalid/design-unknown-part.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: ea8faeca65944db1b240b3aac3e0f89524a486b5637d2695ae7badbfd6ab53b9
+- path: capsuleer-schemas/examples/invalid/effect-money-unapproved.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: b6c915235298909efdfaf3d8d0a125805a373150f153b38858efaf72948e89bd
+- path: capsuleer-schemas/examples/invalid/expect.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: cf2ae9f04cf5a86e463f74c6c93f810da43ec0192bc44c6853ae1a8dd66654ca
+- path: capsuleer-schemas/examples/invalid/family-id-prefix.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: a291456bea98fffd96159446575a33eb52610dc609483a0e906299c395255509
+- path: capsuleer-schemas/examples/invalid/flow-cycle.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 2ba70827afbc07ae5c8b5d0180fb902614c1f9110b10de148f6bed58ee8fc87e
+- path: capsuleer-schemas/examples/invalid/group-host-refuses.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 4fcc67a63c3e41d275ff34c40cfb2b95d9fdef2202b22914867ca59973e39aa0
+- path: capsuleer-schemas/examples/invalid/home-loop.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 5fcf334b24e5a5526fc51598995ba7a538dfaf36706d0df7cced5480fdba24ec
+- path: capsuleer-schemas/examples/invalid/keymap-clash.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 2ccfd2f9172573a8cbb42fec34d866a1b5cd249ddef3e26be1f2f630b4182d68
+- path: capsuleer-schemas/examples/invalid/keymap-global-clash.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: be25ce4b71233f8a3b9ca9bc4fe7eb4dad3a3174cb080054c68db15751895d4f
+- path: capsuleer-schemas/examples/invalid/keymap-reserved.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: b30e1910e405ca13e2839a1f428705357aec17953003e7fb59cdacfdea03fdae
+- path: capsuleer-schemas/examples/invalid/keymap-setting-off.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 55f620205e53ba869988e33fec397e75f44b5a2cf2e2c2c515eb2187c43fef71
+- path: capsuleer-schemas/examples/invalid/keymap-toggle-not-bool.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 754603c7c502ace2a52975593da303d34b09ac56c5eb76fd43c458762b5225d8
+- path: capsuleer-schemas/examples/invalid/keymap-wheel-not-steppable.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 2c5faa3627b66a64d63721fc707ce05711f59853263d1e36f0aadbce98061193
+- path: capsuleer-schemas/examples/invalid/locked-setting-value.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: b2b25e44d88c2fa4484a76df9854304781b3934947499f99d77962c177a4513a
+- path: capsuleer-schemas/examples/invalid/loop-no-limit.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: d071c717d353356a295c223452f5cda9a029481b2663fe2544b721b145b6e380
+- path: capsuleer-schemas/examples/invalid/menu-link-loop.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 78e06c283481cfdc272eebf3a43af06562d1426fe0322dd47085b90f6c410311
+- path: capsuleer-schemas/examples/invalid/menu-link-not-menu.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 0a46f28084e67939c6eb82d657115532e318916d8da916c52cf996a5da5178d1
+- path: capsuleer-schemas/examples/invalid/menu-missing.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: e3ddfc14f53bce3f4227e8620f7a103cc5dde6ab1289e77f12fc6a854dbd41c2
+- path: capsuleer-schemas/examples/invalid/menu-setting-off.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: dcda7b4018696fa5c0d1d68075863e4f44d6d8737a0ddb579d508f97844dd8ba
+- path: capsuleer-schemas/examples/invalid/menu-toggle-not-bool.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 61a95f33ae221dc0cb20251ab27f3d01eded74f052f420cab679b8e8730d773c
+- path: capsuleer-schemas/examples/invalid/menu-too-deep.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 7cc8071dbd8d6dc13c117951ed3039badcbeac34dcdcf203347833e439913ed8
+- path: capsuleer-schemas/examples/invalid/menu-unknown-setting.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 02956ddb6a1e7122284e0fc12f65635eff2890b21840cdcd191346690f204bd8
+- path: capsuleer-schemas/examples/invalid/name-too-long.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 521b922e787a0fad1e063b47794f3be9b2314f870fe9eb5755b3448b39f55561
+- path: capsuleer-schemas/examples/invalid/package-needs-renderer.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 886153d4984d09b30c290c03e010a5dd3f5647fd68d08cde9767717c176d055f
+- path: capsuleer-schemas/examples/invalid/package-with-script.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: dd07b72dda8932075b34469726d5353ca9572d0ee26cf8a1beca37d844b5b32c
+- path: capsuleer-schemas/examples/invalid/personal-system-setting.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 5a640ebd92e602268cce4acf70fe7087b6b0494964b656a84965394d17f3cb2d
+- path: capsuleer-schemas/examples/invalid/select-type-mismatch.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 51ea7c878a71dd5eb30594f1f7cdb3f23d3716af69e41b5b5b6b49e899c617e0
+- path: capsuleer-schemas/examples/invalid/step-outside-script.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 43fa5178fed64b36c87ea9577b63bbac62ccafde614259e97451ec6c7756a110
+- path: capsuleer-schemas/examples/invalid/step-unreachable.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 00d4d9807af354d86334c0bdfd03a50faaad5e6046e2678c60ccfe2f6da9aa70
+- path: capsuleer-schemas/examples/invalid/token-wrong-kind.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 81cd196a343f7b5f4687d677e6eb645524ec97a588beb1626641cf018816969a
+- path: capsuleer-schemas/examples/invalid/type-unknown-setting.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 0d31f18bbfca13d242858029053628d496a2688db2937cf08eec1d7e1149f5c3
+- path: capsuleer-schemas/examples/invalid/use-cycle.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 3499148c1aebb848ef3dd4ff5ef7b1865b2aa233c3508b9d4dc028ad26e38c50
+- path: capsuleer-schemas/examples/invalid/use-future-revision.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: e14c32d839c5d563c0d27018bc195513e87503e13f2ffc03d133c16d4559ce4a
+- path: capsuleer-schemas/examples/invalid/variable-local-binding.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: dcb5dc6e1a5b918406c693c9f1f5328acdc0295824a8dcd1b73d58fbfc8d04bc
+- path: capsuleer-schemas/examples/invalid/variable-two-writers.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 544771556bf4f0e7bfe6846c59f713acf2cb7e5416386ec8f49aada6216eac30
+- path: capsuleer-schemas/examples/invalid/verdict-not-bool.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: df247e71b37dddeda980c089c8e6db68b5847be6d8a5ce126e26ed4ac3999dd1
+- path: capsuleer-schemas/examples/invalid/width-out-of-range.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 9834c0210192b7f542502e28ec1b6868f4b4fcbe6af9198f593c5eef055ea1ad
+- path: capsuleer-schemas/examples/invalid/wire-loop.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 6eb627edf317a8aac2db88d9daabfb2e23e1231547e60a7e6bf4ad5753c63409
+- path: capsuleer-schemas/examples/invalid/wire-two-writers.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: da3d41892ac1c7f2e11603583ddb0911b0c0d18c1911d1409af67633c3615465
+- path: capsuleer-schemas/examples/invalid/wire-unit-mismatch.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: fe2bbc9e557b522ab4c3717cdc9ecd621fcde49c49a94297a3065d1afc29f0d7
+- path: capsuleer-schemas/examples/valid/bar-left.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: e8887edce8b4479c52e59a60bda2a645d672df4cd4bddefb4ff75fd558ec4244
+- path: capsuleer-schemas/examples/valid/cell-family.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 69c196c06f1449c0e3bd3f977d09dfd66abbcf9373fd6af4313b6b85073ded0f
+- path: capsuleer-schemas/examples/valid/cell-liquidity.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 1023dbb62c2f341a7f147f6d79111c54d2f5558ef89519a08776aa8bcd764012
+- path: capsuleer-schemas/examples/valid/keymap-tables.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: bea94cc483336dac32f67852fe82f08fe65acca057b33e7c9f18ef15634b6dd6
+- path: capsuleer-schemas/examples/valid/logic-script.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 14028920f53757fbff4571f7102a7414fe98339cf9cccaa2eba47ab0df88af29
+- path: capsuleer-schemas/examples/valid/logic-use-component.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: d0638972aaf8f3c31f16ae4db6cfc566418f4bdeda152bc86cc3534abcdffbd6
+- path: capsuleer-schemas/examples/valid/logic-variables-select.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: b2151ae41d0b7516d79fcad2e03dec2bb2858b6e89912416f50dbcf87ebc9dc5
+- path: capsuleer-schemas/examples/valid/menu-layout.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: e2b58a2f779b1cb8b9ca53d731d7b5bcf93e97876447302654ccb36378ad2ee0
+- path: capsuleer-schemas/examples/valid/menu-place.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 79a64057e48191fb237340b903c15d1997b82eb0c3ec3d4f35d40d7221163178
+- path: capsuleer-schemas/examples/valid/menu-tables.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: e98a42465cd78e4d6c7b603b87d4d0647b333cf0ac369388391beb91ed5dadd1
+- path: capsuleer-schemas/examples/valid/migration-catalogue-2.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: f97af94684bc81791ae2e15c3154710f7d30c7daef20c6d2de66903115710223
+- path: capsuleer-schemas/examples/valid/package-acme.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 7537677e6e70b8632907b8c37b27a6cee210f5d47abdaf761a95cf5b52e33662
+- path: capsuleer-schemas/examples/valid/page-pools.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 9131ea272b33095f04a8fb62a4bfc0982e137b325d65188d124e564cde4f370c
+- path: capsuleer-schemas/examples/valid/panel-header.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 176565082f5657fdecc70c3d9a61077b8a00ff1ac8740ac610a30fe204e2570a
+- path: capsuleer-schemas/examples/valid/program-s5.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: da86a3d166a7f755f4d36275e606f8aea32a9f03f66cc91829b99d18273f9b80
+- path: capsuleer-schemas/examples/valid/rule-gate.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 40707060de414106ac48579bfe7790ae2f724dd065ff92effc6f595327fccdb2
+- path: capsuleer-schemas/examples/valid/rule-minimum.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: bbd68352e6c98d37c3e15024dc2d08c74170ca90ddc9e148c7829edf5ffff23a
+- path: capsuleer-schemas/examples/valid/setting-field-family.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 9492c7e632668a4aa85bedb2f2ce24321f456127f01d9e8bef8758c61cade13a
+- path: capsuleer-schemas/examples/valid/setting-field-width.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 913d973533427a029f7e68d768e73afd0756705015c1d84d2586d6eefe9368c1
+- path: capsuleer-schemas/examples/valid/tab-base.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: a01352488efb0747397f3248f1271071c2c5a5fa001a53d3dc1c4eb6ea3e6db7
+- path: capsuleer-schemas/examples/valid/tab-family.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: c597b11a8b709bc61cd9dee46c20240731881071ec86f0c147460729b153980c
+- path: capsuleer-schemas/examples/valid/table-pools.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 613a8b23eee35f978bc64a934d2be39ea192f2611ef84ee226003a3557bacab8
+- path: capsuleer-schemas/examples/valid/value-override-opacity.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 18a65cc1edf28dd48e1dee203c329c736fd7fd137fa0c33a63d9542290619b19
+- path: capsuleer-schemas/examples/valid/value-personal-width.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 4940c3409bca0cfa4e1e5b8ae7488daecda043a08c764d7b88a0baaf64ae9627
+- path: capsuleer-schemas/examples/valid/value-system-limit.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 0369d85eb9bb9438323a833e545da63a9923da18e837eaf01ba4c0e9d89cf85f
+- path: capsuleer-schemas/inventory/module-and-records.md
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 REQ-0007).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 94210476fcb9a0a99942fd900631d881088f217673debde11e969962aa34c5bc
+- path: capsuleer-schemas/inventory/ui.md
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 REQ-0007).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 7472b66efc2e6e01b892872bf8b1f6a08f95a3f5d0ec1aa67214dbbebb172799
+- path: capsuleer-schemas/schemas/capsule-type.schema.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: ec1f9372be55585ca2ea99dcf374a9191b0320db470189d9618ac49fff73b4ce
+- path: capsuleer-schemas/schemas/capsule.schema.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: b5d727991004cb7455100dfada59bc99c8a8ef55678f6839664c10a68f74a793
+- path: capsuleer-schemas/schemas/core.schema.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: c63730f064d2cbcf66c62fbb009122269fd43e9148b08c3a8e7c12d120366db7
+- path: capsuleer-schemas/schemas/design.schema.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 4fc818f76ad46304d8918028d468a9ff5285c602fedec044b2633fd0b25b9c4f
+- path: capsuleer-schemas/schemas/keymap.schema.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: b4cf4ea2850d0279ea43292c7c296638a082893435abf62ded14ff70a37eb5f5
+- path: capsuleer-schemas/schemas/menu.schema.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: be428f651dd693509277700a03487a8eb7972ddea42456fa1aea3d7150558f80
+- path: capsuleer-schemas/schemas/migration.schema.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 3633a0ba400602fb6955154de4c642cf3b72e3d62980aa95e1f92492ec9d7e61
+- path: capsuleer-schemas/schemas/package.schema.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 568f7603bfa93cbe656929d614d5a194e72ef717b46467dc97e1e2afb9b2c5dd
+- path: capsuleer-schemas/schemas/setting-catalogue.schema.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 36e1aff38f1f65f22614fa2deced9a7c6eed55824bdee6e4eef7dfcdd9ac1036
+- path: capsuleer-schemas/schemas/setting-definition.schema.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 3bad4d21fa7d1273148a96dd2adbe25105a055a902d5862a55e7c0df7d6db8c7
+- path: capsuleer-schemas/schemas/setting-value.schema.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 6878c3629e901da596e5b47eb7a4196108850640e6ac2447db750c43eb288ec2
+- path: capsuleer-schemas/schemas/theme.schema.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: c8eaea7fb11e4235f08c54bd017a533e8cefb8558ac871ae9df785883aa06ce7
+- path: capsuleer-schemas/schemas/value-types.schema.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 0eb8a6b156ff0776348e74ae8ba2f9a8babacd2925e9684270a052036d4639b2
+- path: capsuleer-schemas/themes/dark.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 8ae52c0a70ac02c8f3110e54480c84fec045792ab9227c362f0e9acbd0fe73c9
+- path: capsuleer-schemas/validate.mjs
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010
+    REQ-0010 BRN-0011 REQ-0011).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed against owner's app capsule.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed against owner's group capsule.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Reviewed against the app and group requirement.
+  reviewed_sha256: d83e384df3ebac10747fc59f955a7e5e7c7d7bb1dfc0448510a4bc426baf1dea
 - path: changelog.yaml
   role: support
   mode: inline
@@ -6756,7 +8146,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: dbe51b4382b833dffe71c4034ebc9464bbbbdc4a06743e534d9608becfbf4f7e
+  reviewed_sha256: ae3cfdfe96bfb9e4a77e7830820084eb339c194e82992ccc4ae2bb1b4f9768aa
 - path: decisions.yaml
   role: support
   mode: inline
@@ -6774,7 +8164,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 460e537ed6ac0dde44b10c95594395b3a98f0654ba6c6f8814762d4da43a7ef0
+  reviewed_sha256: eed008bfe4b5e710c452a75b989fa1c9596fa1f0c20124b839f9658e894eb172
 - path: memory.yaml
   role: support
   mode: inline
@@ -6792,7 +8182,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 2c1c471fcf05c2e4dbf8f4ce671ea4e47086b3338d706e8c874aa4cce945e2e3
+  reviewed_sha256: c03793aa42c587e570cb63f8f36c65ac7272646bc4e4526d8e4ec29c476f7c2e
 - path: patterns.yaml
   role: support
   mode: inline

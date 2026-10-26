@@ -1,0 +1,24 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "header",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.header.title"
+ },
+ "home": {
+  "capsule": "pools",
+  "host": "main"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "behaviour.foldable": false
+ }
+}

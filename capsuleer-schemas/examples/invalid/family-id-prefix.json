@@ -1,0 +1,23 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "base-tab",
+ "type": {
+  "id": "tab",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.base-tab.title"
+ },
+ "family": {
+  "of": "header.tabs",
+  "binding": {
+   "kind": "chain",
+   "key": "base"
+  }
+ }
+}

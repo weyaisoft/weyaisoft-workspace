@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:design:1",
+  "title": "Capsuleer Design: per-part styling",
+  "description": "A capsule type declares named parts (frame, head, title, body...). The setting design.parts maps part names to a PartStyle. Only these properties exist, so a style can restyle a part but cannot move it out of its placement, hide controls or run code. No free-text CSS. A value is a literal or a theme token reference, so switching theme still restyles a part unless a literal is pinned. Layering: theme, then capsule type defaults, then the capsule.",
+  "$defs": {
+    "TokenRef": {
+      "type": "object", "additionalProperties": false, "required": ["token"],
+      "properties": { "token": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } }
+    },
+    "Colour": {
+      "oneOf": [
+        { "type": "string", "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$" },
+        { "$ref": "#/$defs/TokenRef" }
+      ]
+    },
+    "Px": {
+      "oneOf": [
+        { "type": "integer", "minimum": 0, "maximum": 400 },
+        { "$ref": "#/$defs/TokenRef" }
+      ]
+    },
+    "Box": {
+      "description": "Top, right, bottom, left in px; one number applies to all four.",
+      "oneOf": [
+        { "$ref": "#/$defs/Px" },
+        { "type": "array", "minItems": 4, "maxItems": 4, "items": { "$ref": "#/$defs/Px" } }
+      ]
+    },
+    "Properties": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "background": { "$ref": "#/$defs/Colour" },
+        "text_colour": { "$ref": "#/$defs/Colour" },
+        "border_width": { "$ref": "#/$defs/Box" },
+        "border_style": { "enum": ["none", "solid", "dashed", "dotted", "double"] },
+        "border_colour": { "$ref": "#/$defs/Colour" },
+        "radius": { "$ref": "#/$defs/Box" },
+        "shadow": { "oneOf": [ { "enum": ["none", "standard", "deep", "glow"] }, { "$ref": "#/$defs/TokenRef" } ] },
+        "font_family": { "oneOf": [ { "enum": ["inter", "system", "serif", "mono"] }, { "$ref": "#/$defs/TokenRef" } ] },
+        "font_size": { "oneOf": [ { "type": "integer", "minimum": 8, "maximum": 72 }, { "$ref": "#/$defs/TokenRef" } ] },
+        "font_weight": { "enum": [300, 400, 500, 600, 700, 800] },
+        "letter_spacing": { "type": "integer", "minimum": -5, "maximum": 20 },
+        "text_transform": { "enum": ["none", "upper", "lower", "capitalise"] },
+        "padding": { "$ref": "#/$defs/Box" },
+        "opacity": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "blur": { "type": "integer", "minimum": 0, "maximum": 40 },
+        "animation": { "description": "A named effect from the animation library; never custom keyframes.", "oneOf": [ { "enum": ["none", "pulse", "glow", "shimmer", "fade_in", "slide_in"] }, { "$ref": "#/$defs/TokenRef" } ] },
+        "animation_ms": { "type": "integer", "minimum": 100, "maximum": 10000 }
+      }
+    },
+    "PartStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "base": { "$ref": "#/$defs/Properties" },
+        "hover": { "$ref": "#/$defs/Properties" },
+        "active": { "$ref": "#/$defs/Properties" },
+        "focus": { "$ref": "#/$defs/Properties" },
+        "selected": { "$ref": "#/$defs/Properties" },
+        "disabled": { "$ref": "#/$defs/Properties" }
+      }
+    },
+    "Part": {
+      "description": "A named, stylable part a capsule type exposes. The name is a stable target, never a CSS class.",
+      "type": "object", "additionalProperties": false, "required": ["name", "label_key"],
+      "properties": {
+        "name": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+        "label_key": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+        "states": { "type": "array", "uniqueItems": true, "items": { "enum": ["hover", "active", "focus", "selected", "disabled"] } }
+      }
+    }
+  }
+}

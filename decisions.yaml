@@ -133,3 +133,12 @@ decisions:
     consequences:
       - Hook changes go through review and the Traceability check like any other code.
       - If an outside collaborator is added, move the hooks to an installed copy outside the worktree and run branch tests only in CI.
+  - id: push_and_merge_without_asking
+    date: "2026-10-26"
+    title: Push and merge at meaningful checkpoints, without asking
+    status: accepted
+    context: The lead kept asking owner before pushing and merging, because the global CLAUDE.md said "never push unless I ask" and the lead skill, written by the lead, said owner approves every merge. owner never made either rule and was being asked about work that was obviously ready.
+    decision: Commit each finished logical unit. At meaningful checkpoints (a coherent, worthwhile body of work that is done and checked, not every small change) the lead pushes the branch, opens a pull request and merges it once the required checks pass and review findings that affect real use are fixed. owner is not asked first. Force-pushes and rewriting shared history stay off.
+    consequences:
+      - AGENTS.md, the lead skill and the global CLAUDE.md say so; seats and sub-agents still don't push.
+      - Review rounds end once real defects are fixed (pattern review_rounds_converge).

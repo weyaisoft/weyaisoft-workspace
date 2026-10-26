@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:theme:1",
+  "title": "Capsuleer theme",
+  "description": "A theme is a set of named tokens. Design part styles and appearance settings refer to tokens by name; a theme switch changes every part that refers to a token. Each token has a kind so a colour token can't be used as a size.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "version", "label_key", "tokens"],
+  "properties": {
+    "schema": { "const": "capsuleer/theme@1" },
+    "id": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+    "version": { "type": "integer", "minimum": 1 },
+    "label_key": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+    "colour_scheme": { "enum": ["dark", "light"] },
+    "tokens": {
+      "type": "object", "minProperties": 1, "maxProperties": 512,
+      "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+      "additionalProperties": {
+        "oneOf": [
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "colour" }, "value": { "type": "string", "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$" } } },
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "px" }, "value": { "type": "integer", "minimum": 0, "maximum": 400 } } },
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "font" }, "value": { "enum": ["inter", "system", "serif", "mono"] } } },
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "shadow" }, "value": { "enum": ["none", "standard", "deep", "glow"] } } },
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "font_size" }, "value": { "type": "integer", "minimum": 8, "maximum": 72 } } },
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "animation" }, "value": { "enum": ["none", "pulse", "glow", "shimmer", "fade_in", "slide_in"] } } }
+        ]
+      }
+    }
+  }
+}

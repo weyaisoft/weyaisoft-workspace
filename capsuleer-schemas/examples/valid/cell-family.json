@@ -1,0 +1,16 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "cells",
+ "type": {
+  "id": "cell",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.cells.title"
+ }
+}

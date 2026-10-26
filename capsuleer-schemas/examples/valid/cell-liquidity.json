@@ -1,0 +1,46 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "cells.liquidity",
+ "type": {
+  "id": "cell",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.cells.liquidity.title"
+ },
+ "home": {
+  "capsule": "strategy.s5",
+  "host": "nodes"
+ },
+ "family": {
+  "of": "cells",
+  "binding": {
+   "kind": "cell",
+   "key": "pool_state.liquidity_usd_cents"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "usd_cents"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "value",
+   "source": {
+    "kind": "table_field",
+    "ref": "pool_state.liquidity_usd_cents"
+   }
+  }
+ ]
+}

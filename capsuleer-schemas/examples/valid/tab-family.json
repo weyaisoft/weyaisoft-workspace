@@ -1,0 +1,20 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "header.tabs",
+ "type": {
+  "id": "tab",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.header.tabs.title"
+ },
+ "home": {
+  "capsule": "header",
+  "host": "children"
+ }
+}

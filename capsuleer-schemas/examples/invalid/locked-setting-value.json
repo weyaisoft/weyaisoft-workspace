@@ -1,0 +1,19 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "pools.button",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.pools.button.title"
+ },
+ "values": {
+  "behaviour.foldable": true
+ }
+}

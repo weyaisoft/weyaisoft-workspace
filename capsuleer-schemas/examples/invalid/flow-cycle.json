@@ -1,0 +1,132 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "fc",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "fc.s",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "fc"
+   },
+   "text": {
+    "title_key": "capsule.fc.s.title"
+   },
+   "logic": {
+    "op": {
+     "name": "script"
+    }
+   },
+   "flow": [
+    {
+     "from": "fc.s.go",
+     "exit": "next",
+     "to": "fc.s.a"
+    },
+    {
+     "from": "fc.s.a",
+     "exit": "next",
+     "to": "fc.s.b"
+    },
+    {
+     "from": "fc.s.b",
+     "exit": "next",
+     "to": "fc.s.a"
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "fc.s.go",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "fc"
+   },
+   "text": {
+    "title_key": "capsule.fc.s.go.title"
+   },
+   "home": {
+    "capsule": "fc.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "fc.s.a",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "fc"
+   },
+   "text": {
+    "title_key": "capsule.fc.s.a.title"
+   },
+   "home": {
+    "capsule": "fc.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "ping",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "fc.s.b",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "fc"
+   },
+   "text": {
+    "title_key": "capsule.fc.s.b.title"
+   },
+   "home": {
+    "capsule": "fc.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "pong",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   }
+  }
+ ]
+}

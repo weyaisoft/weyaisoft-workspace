@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:keymap:1",
+  "title": "Capsuleer hotkeys (keymap)",
+  "description": "A keymap is a capsule (type keymap) whose setting content.keymap.bindings holds its bindings. Every capsule names the keymap it uses in interaction.keymap, so keymaps layer like every value (type default, the capsule's own, shared, personal, override) and can be shared between capsules. A binding joins a trigger (key combination, key sequence, hold keys and turn the mouse wheel, hold keys and click, long press) to a target that makes sense: a built-in action, any setting (toggle, cycle, step or set it), a menu capsule (open it) or any capsule (show, focus, open, pop out). Scope: global works anywhere in the app; focused only while the capsule using this keymap, or one inside it, has focus; hovered only while the pointer is over it. The same trigger can't be bound twice where both would be active, and keys the browser or operating system keep for themselves are refused.",
+  "$defs": {
+    "Modifier": { "enum": ["ctrl", "alt", "shift", "meta"] },
+    "Key": {
+      "description": "One key: a letter, digit, F1-F24, or a named key.",
+      "type": "string",
+      "pattern": "^([a-z0-9]|f([1-9]|1[0-9]|2[0-4])|escape|enter|space|tab|backspace|delete|insert|home|end|page_up|page_down|up|down|left|right|minus|equals|comma|period|slash|backslash|semicolon|quote|backquote|bracket_left|bracket_right|context_menu)$"
+    },
+    "Chord": {
+      "type": "object", "additionalProperties": false, "required": ["key"],
+      "properties": {
+        "modifiers": { "type": "array", "uniqueItems": true, "maxItems": 4, "items": { "$ref": "#/$defs/Modifier" } },
+        "key": { "$ref": "#/$defs/Key" }
+      }
+    },
+    "Trigger": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["kind", "chord"], "properties": {
+          "kind": { "const": "chord" }, "chord": { "$ref": "#/$defs/Chord" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "steps"], "properties": {
+          "kind": { "const": "sequence" },
+          "steps": { "description": "Pressed one after another within a second, e.g. g then p.", "type": "array", "minItems": 2, "maxItems": 3, "items": { "$ref": "#/$defs/Chord" } } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "hold"], "properties": {
+          "kind": { "const": "hold_wheel" },
+          "hold": { "description": "Keys held while the mouse wheel turns; each notch steps the target once (up = back, down = forward).", "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": { "$ref": "#/$defs/Modifier" } },
+          "preview": { "description": "Show what each step will do while the keys are held; act when they are let go (the layout switcher's behaviour). Without it, every notch acts at once.", "type": "boolean" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "hold", "button"], "properties": {
+          "kind": { "const": "hold_click" },
+          "hold": { "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": { "$ref": "#/$defs/Modifier" } },
+          "button": { "enum": ["left", "middle", "right"] } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "ms"], "properties": {
+          "kind": { "const": "long_press" }, "ms": { "type": "integer", "minimum": 200, "maximum": 3000 } } }
+      ]
+    },
+    "Action": {
+      "description": "Built-in actions. The right-click menu's actions (settings, move, fold, rename, help, hide, restore, delete, pin, explorer, activate, behaviours), plus: focus, open_menu (the capsule's own menu), close, and the steppable switches switch_layout, switch_page, switch_tab, switch_theme and zoom, which a held wheel or a key steps forward or back.",
+      "enum": ["settings", "move", "fold", "rename", "help", "hide", "restore", "delete", "pin", "explorer", "activate", "behaviours",
+               "focus", "open_menu", "close", "switch_layout", "switch_page", "switch_tab", "switch_theme", "zoom"]
+    },
+    "Target": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["kind", "action"], "properties": {
+          "kind": { "const": "action" }, "action": { "$ref": "#/$defs/Action" },
+          "direction": { "description": "For a switch on a key: which way it steps.", "enum": ["forward", "back"] },
+          "capsule": { "description": "Which capsule it acts on; default the capsule using this keymap (or the one with focus, for global bindings).", "type": "string", "maxLength": 160 } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "setting", "do"], "properties": {
+          "kind": { "const": "setting" },
+          "setting": { "type": "string", "maxLength": 96 },
+          "do": { "description": "toggle: an on/off setting; cycle: the next choice; step: a number up or down by step; set: to value.", "enum": ["toggle", "cycle", "step", "set"] },
+          "step": { "description": "For step: how much each press or notch changes it (a whole number or exact decimal).", "oneOf": [ { "type": "integer" }, { "$ref": "urn:capsuleer:value-types:1#/$defs/Decimal" } ] },
+          "direction": { "enum": ["forward", "back"] },
+          "value": { "description": "For set: checked against the setting's value type." },
+          "scope": { "enum": ["shared", "personal"] },
+          "capsule": { "type": "string", "maxLength": 160 } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "menu"], "properties": {
+          "kind": { "const": "menu" }, "menu": { "description": "A menu capsule, opened at the pointer.", "type": "string", "maxLength": 160 } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "capsule", "do"], "properties": {
+          "kind": { "const": "capsule" }, "capsule": { "type": "string", "maxLength": 160 },
+          "do": { "enum": ["show", "focus", "open", "pop_out", "toggle_shown"] } } }
+      ]
+    },
+    "Binding": {
+      "type": "object", "additionalProperties": false, "required": ["trigger", "target", "scope"],
+      "properties": {
+        "trigger": { "$ref": "#/$defs/Trigger" },
+        "target": { "$ref": "#/$defs/Target" },
+        "scope": { "enum": ["global", "focused", "hovered"] },
+        "label_key": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+        "enabled": { "type": "boolean" }
+      }
+    },
+    "Keymap": {
+      "type": "object", "additionalProperties": false, "required": ["bindings"],
+      "properties": { "bindings": { "type": "array", "maxItems": 128, "items": { "$ref": "#/$defs/Binding" } } }
+    }
+  }
+}

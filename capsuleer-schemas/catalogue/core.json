@@ -1,0 +1,2559 @@
+{
+ "schema": "capsuleer/core@1",
+ "version": 1,
+ "renderers": [
+  {
+   "id": "page",
+   "version": 1,
+   "forms": [
+    "full"
+   ],
+   "purpose": "A whole page: holds the page-level capsules in its main host."
+  },
+  {
+   "id": "bar",
+   "version": 1,
+   "forms": [
+    "full",
+    "compact",
+    "icon"
+   ],
+   "purpose": "An edge bar: rail, strip, panel or expanded, holding capsules."
+  },
+  {
+   "id": "dock",
+   "version": 1,
+   "forms": [
+    "full",
+    "compact"
+   ],
+   "purpose": "A tabbed holder: one child shown at a time, the rest as tabs or icons."
+  },
+  {
+   "id": "frame",
+   "version": 1,
+   "forms": [
+    "full",
+    "compact",
+    "icon",
+    "plain",
+    "inline",
+    "control",
+    "line",
+    "toolbar"
+   ],
+   "purpose": "The standard capsule frame: heading, status line, body, toolbar, fold and edges, drawing its children."
+  },
+  {
+   "id": "control",
+   "version": 1,
+   "forms": [
+    "control",
+    "inline",
+    "icon",
+    "toolbar"
+   ],
+   "purpose": "A small control drawn as itself: button, switch, value, chip."
+  },
+  {
+   "id": "tab",
+   "version": 1,
+   "forms": [
+    "control",
+    "inline"
+   ],
+   "purpose": "A tab that selects what its family stands for."
+  },
+  {
+   "id": "table",
+   "version": 1,
+   "forms": [
+    "full",
+    "compact",
+    "icon"
+   ],
+   "purpose": "A data table: columns, sort, filters, pins, paging, row details."
+  },
+  {
+   "id": "chart",
+   "version": 1,
+   "forms": [
+    "full",
+    "compact",
+    "icon"
+   ],
+   "purpose": "A time-series chart: series, axes, legend, crosshair, ranges."
+  },
+  {
+   "id": "text",
+   "version": 1,
+   "forms": [
+    "full",
+    "compact",
+    "line",
+    "plain"
+   ],
+   "purpose": "Text from the text table with placeholders filled."
+  },
+  {
+   "id": "setting_field",
+   "version": 1,
+   "forms": [
+    "control",
+    "inline",
+    "full"
+   ],
+   "purpose": "One setting as an editor: label, value, provenance, reset."
+  },
+  {
+   "id": "cell",
+   "version": 1,
+   "forms": [
+    "control",
+    "line",
+    "inline"
+   ],
+   "purpose": "One data value from a table field, with its unit and state."
+  },
+  {
+   "id": "logic_node",
+   "version": 1,
+   "forms": [
+    "control",
+    "full",
+    "icon"
+   ],
+   "purpose": "A logic capsule drawn as a node with its ports."
+  },
+  {
+   "id": "logic_graph",
+   "version": 1,
+   "forms": [
+    "full",
+    "compact",
+    "icon"
+   ],
+   "purpose": "A program: its child nodes and wires on a canvas."
+  },
+  {
+   "id": "menu",
+   "version": 1,
+   "forms": [
+    "full",
+    "control",
+    "icon"
+   ],
+   "purpose": "A right-click menu: actions, settings as toggles, pickers or fields, part styles, submenus."
+  },
+  {
+   "id": "keymap",
+   "version": 1,
+   "forms": [
+    "full",
+    "icon"
+   ],
+   "purpose": "A keymap's cheat sheet: every binding, its keys and what it does, with clashes marked."
+  },
+  {
+   "id": "app",
+   "version": 1,
+   "forms": [
+    "full"
+   ],
+   "purpose": "The whole app: the root that holds every capsule the app is made of, drawing its current page and bars."
+  },
+  {
+   "id": "group",
+   "version": 1,
+   "forms": [
+    "full",
+    "compact",
+    "plain"
+   ],
+   "purpose": "An organising container: draws its members, with an optional label and fold, and adds no behaviour."
+  }
+ ],
+ "types": [
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "app",
+   "version": 1,
+   "label_key": "type.app",
+   "purpose": "The root of an app: every capsule the app is made of sits under it. It has no home of its own.",
+   "renderer": "app",
+   "forms": [
+    "full"
+   ],
+   "defaults": {
+    "lifecycle.removable": false,
+    "behaviour.foldable": false
+   },
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "logic.bypassed": "off",
+    "group:placement": "locked",
+    "lifecycle.protected": "locked",
+    "behaviour.foldable": "off",
+    "behaviour.pop_out": "off",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "page",
+     "label_key": "part.page"
+    },
+    {
+     "name": "gap",
+     "label_key": "part.gap"
+    }
+   ],
+   "locked_reason_key": "type.app.locked_reason",
+   "hosts": [
+    {
+     "name": "contents",
+     "label_key": "host.contents",
+     "accepts": [
+      "*"
+     ],
+     "max_children": 1024,
+     "arrangement": "stack"
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "group",
+   "version": 1,
+   "label_key": "type.group",
+   "purpose": "Organises a set of capsules into a neat container. It adds no behaviour: its members count as its parent's for hosts and for programs and scripts.",
+   "renderer": "group",
+   "forms": [
+    "full",
+    "compact",
+    "plain"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "logic.bypassed": "off",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "frame",
+     "label_key": "part.frame",
+     "states": [
+      "hover",
+      "focus",
+      "selected"
+     ]
+    },
+    {
+     "name": "head",
+     "label_key": "part.head"
+    },
+    {
+     "name": "title",
+     "label_key": "part.title"
+    },
+    {
+     "name": "status_line",
+     "label_key": "part.status_line"
+    },
+    {
+     "name": "follows_chip",
+     "label_key": "part.follows_chip"
+    },
+    {
+     "name": "body",
+     "label_key": "part.body"
+    },
+    {
+     "name": "toolbar",
+     "label_key": "part.toolbar"
+    },
+    {
+     "name": "grip",
+     "label_key": "part.grip",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "fold_toggle",
+     "label_key": "part.fold_toggle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "edges",
+     "label_key": "part.edges"
+    },
+    {
+     "name": "resize_handle",
+     "label_key": "part.resize_handle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "count_badge",
+     "label_key": "part.count_badge"
+    },
+    {
+     "name": "icon",
+     "label_key": "part.icon"
+    },
+    {
+     "name": "cog",
+     "label_key": "part.cog",
+     "states": [
+      "hover",
+      "active"
+     ]
+    }
+   ],
+   "locked_reason_key": "type.group.locked_reason",
+   "hosts": [
+    {
+     "name": "members",
+     "label_key": "host.members",
+     "accepts": [
+      "*"
+     ],
+     "max_children": 1024,
+     "arrangement": "column"
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "page",
+   "version": 1,
+   "label_key": "type.page",
+   "purpose": "A page: the main area a navigation entry opens.",
+   "renderer": "page",
+   "forms": [
+    "full"
+   ],
+   "defaults": {
+    "lifecycle.removable": false,
+    "behaviour.foldable": false
+   },
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "logic.bypassed": "off",
+    "group:placement": "locked",
+    "lifecycle.protected": "locked",
+    "behaviour.foldable": "off",
+    "behaviour.pop_out": "off",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "page",
+     "label_key": "part.page"
+    },
+    {
+     "name": "gap",
+     "label_key": "part.gap"
+    }
+   ],
+   "locked_reason_key": "type.page.locked_reason",
+   "hosts": [
+    {
+     "name": "main",
+     "label_key": "host.main",
+     "accepts": [
+      "*"
+     ],
+     "max_children": 512,
+     "arrangement": "column"
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "bar",
+   "version": 1,
+   "label_key": "type.bar",
+   "purpose": "An edge bar that holds capsules; can be a rail, a strip, a panel or expanded.",
+   "renderer": "bar",
+   "forms": [
+    "full",
+    "compact",
+    "icon"
+   ],
+   "defaults": {
+    "placement.moves": "nowhere",
+    "layout.resizable": true
+   },
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "logic.bypassed": "off",
+    "layout.width": "off",
+    "layout.height": "off",
+    "layout.min_width": "off",
+    "layout.max_width": "off",
+    "layout.min_height": "off",
+    "layout.max_height": "off",
+    "layout.resize_x": "off",
+    "placement.moves": "locked",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "bar",
+     "label_key": "part.bar"
+    },
+    {
+     "name": "bar_head",
+     "label_key": "part.bar_head"
+    },
+    {
+     "name": "bar_name",
+     "label_key": "part.bar_name"
+    },
+    {
+     "name": "toggle",
+     "label_key": "part.toggle"
+    },
+    {
+     "name": "rail",
+     "label_key": "part.rail"
+    },
+    {
+     "name": "strip",
+     "label_key": "part.strip"
+    },
+    {
+     "name": "separator",
+     "label_key": "part.separator"
+    },
+    {
+     "name": "resize_handle",
+     "label_key": "part.resize_handle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    }
+   ],
+   "locked_reason_key": "type.bar.locked_reason",
+   "hosts": [
+    {
+     "name": "body",
+     "label_key": "host.body",
+     "accepts": [
+      "*"
+     ],
+     "max_children": 256,
+     "arrangement": "column"
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "dock",
+   "version": 1,
+   "label_key": "type.dock",
+   "purpose": "A dock: shows one child at a time with the others as tabs or icons.",
+   "renderer": "dock",
+   "forms": [
+    "full",
+    "compact"
+   ],
+   "defaults": {
+    "behaviour.tabs": true
+   },
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "logic.bypassed": "off",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "frame",
+     "label_key": "part.frame",
+     "states": [
+      "hover",
+      "focus",
+      "selected"
+     ]
+    },
+    {
+     "name": "head",
+     "label_key": "part.head"
+    },
+    {
+     "name": "title",
+     "label_key": "part.title"
+    },
+    {
+     "name": "status_line",
+     "label_key": "part.status_line"
+    },
+    {
+     "name": "follows_chip",
+     "label_key": "part.follows_chip"
+    },
+    {
+     "name": "body",
+     "label_key": "part.body"
+    },
+    {
+     "name": "toolbar",
+     "label_key": "part.toolbar"
+    },
+    {
+     "name": "grip",
+     "label_key": "part.grip",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "fold_toggle",
+     "label_key": "part.fold_toggle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "edges",
+     "label_key": "part.edges"
+    },
+    {
+     "name": "resize_handle",
+     "label_key": "part.resize_handle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "count_badge",
+     "label_key": "part.count_badge"
+    },
+    {
+     "name": "icon",
+     "label_key": "part.icon"
+    },
+    {
+     "name": "cog",
+     "label_key": "part.cog",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "tab",
+     "label_key": "part.tab"
+    },
+    {
+     "name": "tab_selected",
+     "label_key": "part.tab_selected"
+    }
+   ],
+   "locked_reason_key": "type.dock.locked_reason",
+   "hosts": [
+    {
+     "name": "tabs",
+     "label_key": "host.tabs",
+     "accepts": [
+      "*"
+     ],
+     "max_children": 64,
+     "arrangement": "tabs"
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "panel",
+   "version": 1,
+   "label_key": "type.panel",
+   "purpose": "The standard capsule: a framed panel that can hold children.",
+   "renderer": "frame",
+   "forms": [
+    "full",
+    "compact",
+    "icon",
+    "plain",
+    "line"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "logic.bypassed": "off",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "frame",
+     "label_key": "part.frame",
+     "states": [
+      "hover",
+      "focus",
+      "selected"
+     ]
+    },
+    {
+     "name": "head",
+     "label_key": "part.head"
+    },
+    {
+     "name": "title",
+     "label_key": "part.title"
+    },
+    {
+     "name": "status_line",
+     "label_key": "part.status_line"
+    },
+    {
+     "name": "follows_chip",
+     "label_key": "part.follows_chip"
+    },
+    {
+     "name": "body",
+     "label_key": "part.body"
+    },
+    {
+     "name": "toolbar",
+     "label_key": "part.toolbar"
+    },
+    {
+     "name": "grip",
+     "label_key": "part.grip",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "fold_toggle",
+     "label_key": "part.fold_toggle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "edges",
+     "label_key": "part.edges"
+    },
+    {
+     "name": "resize_handle",
+     "label_key": "part.resize_handle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "count_badge",
+     "label_key": "part.count_badge"
+    },
+    {
+     "name": "icon",
+     "label_key": "part.icon"
+    },
+    {
+     "name": "cog",
+     "label_key": "part.cog",
+     "states": [
+      "hover",
+      "active"
+     ]
+    }
+   ],
+   "locked_reason_key": "type.panel.locked_reason",
+   "hosts": [
+    {
+     "name": "children",
+     "label_key": "host.children",
+     "accepts": [
+      "*"
+     ],
+     "max_children": 256,
+     "arrangement": "column"
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "control",
+   "version": 1,
+   "label_key": "type.control",
+   "purpose": "A small control drawn as itself: button, switch, value or chip.",
+   "renderer": "control",
+   "forms": [
+    "control",
+    "inline",
+    "icon",
+    "toolbar"
+   ],
+   "defaults": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "appearance.frameless": true
+   },
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "logic.bypassed": "off",
+    "behaviour.foldable": "locked",
+    "behaviour.pop_out": "locked",
+    "appearance.frameless": "locked",
+    "layout.resizable": "locked",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "control",
+     "label_key": "part.control"
+    },
+    {
+     "name": "icon",
+     "label_key": "part.icon"
+    },
+    {
+     "name": "label",
+     "label_key": "part.label"
+    },
+    {
+     "name": "count_badge",
+     "label_key": "part.count_badge"
+    }
+   ],
+   "locked_reason_key": "type.control.locked_reason"
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "tab",
+   "version": 1,
+   "label_key": "type.tab",
+   "purpose": "A tab; its family makes one per chain or page it stands for.",
+   "renderer": "tab",
+   "forms": [
+    "control",
+    "inline"
+   ],
+   "defaults": {
+    "behaviour.foldable": false,
+    "appearance.frameless": true
+   },
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "logic.bypassed": "off",
+    "behaviour.foldable": "locked",
+    "appearance.frameless": "locked",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "tab",
+     "label_key": "part.tab"
+    },
+    {
+     "name": "tab_selected",
+     "label_key": "part.tab_selected"
+    },
+    {
+     "name": "label",
+     "label_key": "part.label"
+    },
+    {
+     "name": "count_badge",
+     "label_key": "part.count_badge"
+    }
+   ],
+   "locked_reason_key": "type.tab.locked_reason",
+   "family": {
+    "binds_to": "chain",
+    "max_members": 64
+   }
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "table",
+   "version": 1,
+   "label_key": "type.table",
+   "purpose": "A data table capsule.",
+   "renderer": "table",
+   "forms": [
+    "full",
+    "compact",
+    "icon"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "logic.bypassed": "off",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "frame",
+     "label_key": "part.frame",
+     "states": [
+      "hover",
+      "focus",
+      "selected"
+     ]
+    },
+    {
+     "name": "head",
+     "label_key": "part.head"
+    },
+    {
+     "name": "title",
+     "label_key": "part.title"
+    },
+    {
+     "name": "status_line",
+     "label_key": "part.status_line"
+    },
+    {
+     "name": "follows_chip",
+     "label_key": "part.follows_chip"
+    },
+    {
+     "name": "body",
+     "label_key": "part.body"
+    },
+    {
+     "name": "toolbar",
+     "label_key": "part.toolbar"
+    },
+    {
+     "name": "grip",
+     "label_key": "part.grip",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "fold_toggle",
+     "label_key": "part.fold_toggle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "edges",
+     "label_key": "part.edges"
+    },
+    {
+     "name": "resize_handle",
+     "label_key": "part.resize_handle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "count_badge",
+     "label_key": "part.count_badge"
+    },
+    {
+     "name": "icon",
+     "label_key": "part.icon"
+    },
+    {
+     "name": "cog",
+     "label_key": "part.cog",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "table",
+     "label_key": "part.table"
+    },
+    {
+     "name": "header_cell",
+     "label_key": "part.header_cell"
+    },
+    {
+     "name": "row",
+     "label_key": "part.row"
+    },
+    {
+     "name": "cell",
+     "label_key": "part.cell"
+    },
+    {
+     "name": "pinned_row",
+     "label_key": "part.pinned_row"
+    },
+    {
+     "name": "pager",
+     "label_key": "part.pager"
+    },
+    {
+     "name": "chip",
+     "label_key": "part.chip"
+    },
+    {
+     "name": "badge",
+     "label_key": "part.badge"
+    },
+    {
+     "name": "empty_state",
+     "label_key": "part.empty_state"
+    }
+   ],
+   "locked_reason_key": "type.table.locked_reason",
+   "hosts": [
+    {
+     "name": "toolbar",
+     "label_key": "host.toolbar",
+     "accepts": [
+      "control"
+     ],
+     "max_children": 32,
+     "arrangement": "row"
+    },
+    {
+     "name": "filters",
+     "label_key": "host.filters",
+     "accepts": [
+      "control",
+      "setting_field"
+     ],
+     "max_children": 64,
+     "arrangement": "row"
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "chart",
+   "version": 1,
+   "label_key": "type.chart",
+   "purpose": "A chart capsule.",
+   "renderer": "chart",
+   "forms": [
+    "full",
+    "compact",
+    "icon"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "logic.bypassed": "off",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "frame",
+     "label_key": "part.frame",
+     "states": [
+      "hover",
+      "focus",
+      "selected"
+     ]
+    },
+    {
+     "name": "head",
+     "label_key": "part.head"
+    },
+    {
+     "name": "title",
+     "label_key": "part.title"
+    },
+    {
+     "name": "status_line",
+     "label_key": "part.status_line"
+    },
+    {
+     "name": "follows_chip",
+     "label_key": "part.follows_chip"
+    },
+    {
+     "name": "body",
+     "label_key": "part.body"
+    },
+    {
+     "name": "toolbar",
+     "label_key": "part.toolbar"
+    },
+    {
+     "name": "grip",
+     "label_key": "part.grip",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "fold_toggle",
+     "label_key": "part.fold_toggle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "edges",
+     "label_key": "part.edges"
+    },
+    {
+     "name": "resize_handle",
+     "label_key": "part.resize_handle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "count_badge",
+     "label_key": "part.count_badge"
+    },
+    {
+     "name": "icon",
+     "label_key": "part.icon"
+    },
+    {
+     "name": "cog",
+     "label_key": "part.cog",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "chart",
+     "label_key": "part.chart"
+    },
+    {
+     "name": "axis",
+     "label_key": "part.axis"
+    },
+    {
+     "name": "grid",
+     "label_key": "part.grid"
+    },
+    {
+     "name": "series",
+     "label_key": "part.series"
+    },
+    {
+     "name": "legend",
+     "label_key": "part.legend"
+    },
+    {
+     "name": "crosshair",
+     "label_key": "part.crosshair"
+    }
+   ],
+   "locked_reason_key": "type.chart.locked_reason",
+   "hosts": [
+    {
+     "name": "toolbar",
+     "label_key": "host.toolbar",
+     "accepts": [
+      "control"
+     ],
+     "max_children": 32,
+     "arrangement": "row"
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "text",
+   "version": 1,
+   "label_key": "type.text",
+   "purpose": "A text capsule (titles, notices, help).",
+   "renderer": "text",
+   "forms": [
+    "full",
+    "compact",
+    "line",
+    "plain"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "logic.bypassed": "off",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "frame",
+     "label_key": "part.frame",
+     "states": [
+      "hover",
+      "focus",
+      "selected"
+     ]
+    },
+    {
+     "name": "head",
+     "label_key": "part.head"
+    },
+    {
+     "name": "title",
+     "label_key": "part.title"
+    },
+    {
+     "name": "status_line",
+     "label_key": "part.status_line"
+    },
+    {
+     "name": "follows_chip",
+     "label_key": "part.follows_chip"
+    },
+    {
+     "name": "body",
+     "label_key": "part.body"
+    },
+    {
+     "name": "toolbar",
+     "label_key": "part.toolbar"
+    },
+    {
+     "name": "grip",
+     "label_key": "part.grip",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "fold_toggle",
+     "label_key": "part.fold_toggle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "edges",
+     "label_key": "part.edges"
+    },
+    {
+     "name": "resize_handle",
+     "label_key": "part.resize_handle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "count_badge",
+     "label_key": "part.count_badge"
+    },
+    {
+     "name": "icon",
+     "label_key": "part.icon"
+    },
+    {
+     "name": "cog",
+     "label_key": "part.cog",
+     "states": [
+      "hover",
+      "active"
+     ]
+    }
+   ],
+   "locked_reason_key": "type.text.locked_reason"
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "setting_field",
+   "version": 1,
+   "label_key": "type.setting_field",
+   "purpose": "One setting as its own capsule; summoned onto any page and returned home.",
+   "renderer": "setting_field",
+   "forms": [
+    "control",
+    "inline",
+    "full"
+   ],
+   "defaults": {
+    "settings.summonable": false
+   },
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "logic.bypassed": "off",
+    "settings.summonable": "locked",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "field",
+     "label_key": "part.field"
+    },
+    {
+     "name": "label",
+     "label_key": "part.label"
+    },
+    {
+     "name": "value",
+     "label_key": "part.value"
+    },
+    {
+     "name": "provenance_tag",
+     "label_key": "part.provenance_tag"
+    },
+    {
+     "name": "reset_link",
+     "label_key": "part.reset_link"
+    },
+    {
+     "name": "refusal",
+     "label_key": "part.refusal"
+    }
+   ],
+   "locked_reason_key": "type.setting_field.locked_reason",
+   "family": {
+    "binds_to": "setting",
+    "max_members": 4096
+   }
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "cell",
+   "version": 1,
+   "label_key": "type.cell",
+   "purpose": "One data value from a table field; can feed logic.",
+   "renderer": "cell",
+   "forms": [
+    "control",
+    "line",
+    "inline"
+   ],
+   "defaults": {
+    "behaviour.foldable": false
+   },
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "logic.bypassed": "off",
+    "behaviour.foldable": "off",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "cell",
+     "label_key": "part.cell"
+    },
+    {
+     "name": "value",
+     "label_key": "part.value"
+    },
+    {
+     "name": "unit",
+     "label_key": "part.unit"
+    },
+    {
+     "name": "state_dot",
+     "label_key": "part.state_dot"
+    }
+   ],
+   "locked_reason_key": "type.cell.locked_reason",
+   "family": {
+    "binds_to": "cell",
+    "max_members": 100000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "rule",
+   "version": 1,
+   "label_key": "type.rule",
+   "purpose": "A logic capsule: runs one op from the strategy engine on its ports.",
+   "renderer": "logic_node",
+   "forms": [
+    "control",
+    "full",
+    "icon"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "group:logic": "on",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "node",
+     "label_key": "part.node"
+    },
+    {
+     "name": "port",
+     "label_key": "part.port"
+    },
+    {
+     "name": "label",
+     "label_key": "part.label"
+    },
+    {
+     "name": "state_dot",
+     "label_key": "part.state_dot"
+    }
+   ],
+   "locked_reason_key": "type.rule.locked_reason"
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "program",
+   "version": 1,
+   "label_key": "type.program",
+   "purpose": "A program: a wired set of logic and data capsules with a boolean verdict (a strategy).",
+   "renderer": "logic_graph",
+   "forms": [
+    "full",
+    "compact",
+    "icon"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "group:logic": "on",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "frame",
+     "label_key": "part.frame",
+     "states": [
+      "hover",
+      "focus",
+      "selected"
+     ]
+    },
+    {
+     "name": "head",
+     "label_key": "part.head"
+    },
+    {
+     "name": "title",
+     "label_key": "part.title"
+    },
+    {
+     "name": "status_line",
+     "label_key": "part.status_line"
+    },
+    {
+     "name": "follows_chip",
+     "label_key": "part.follows_chip"
+    },
+    {
+     "name": "body",
+     "label_key": "part.body"
+    },
+    {
+     "name": "toolbar",
+     "label_key": "part.toolbar"
+    },
+    {
+     "name": "grip",
+     "label_key": "part.grip",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "fold_toggle",
+     "label_key": "part.fold_toggle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "edges",
+     "label_key": "part.edges"
+    },
+    {
+     "name": "resize_handle",
+     "label_key": "part.resize_handle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "count_badge",
+     "label_key": "part.count_badge"
+    },
+    {
+     "name": "icon",
+     "label_key": "part.icon"
+    },
+    {
+     "name": "cog",
+     "label_key": "part.cog",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "canvas",
+     "label_key": "part.canvas"
+    },
+    {
+     "name": "node",
+     "label_key": "part.node"
+    },
+    {
+     "name": "wire",
+     "label_key": "part.wire"
+    },
+    {
+     "name": "progress_wire",
+     "label_key": "part.progress_wire"
+    },
+    {
+     "name": "port",
+     "label_key": "part.port"
+    }
+   ],
+   "locked_reason_key": "type.program.locked_reason",
+   "hosts": [
+    {
+     "name": "nodes",
+     "label_key": "host.nodes",
+     "accepts": [
+      "rule",
+      "cell",
+      "program",
+      "variable",
+      "use"
+     ],
+     "max_children": 500,
+     "arrangement": "free"
+    }
+   ],
+   "logic": {
+    "op": "program"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "variable",
+   "version": 1,
+   "label_key": "type.variable",
+   "purpose": "A named, typed value, local to a program or script or shared; read by wire or binding, set only by one script's set steps.",
+   "renderer": "logic_node",
+   "forms": [
+    "control",
+    "full",
+    "icon"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "group:logic": "on",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "node",
+     "label_key": "part.node"
+    },
+    {
+     "name": "port",
+     "label_key": "part.port"
+    },
+    {
+     "name": "label",
+     "label_key": "part.label"
+    },
+    {
+     "name": "state_dot",
+     "label_key": "part.state_dot"
+    }
+   ],
+   "locked_reason_key": "type.variable.locked_reason",
+   "logic": {
+    "op": "variable"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "use",
+   "version": 1,
+   "label_key": "type.use",
+   "purpose": "A program or script used by reference, pinned to a revision, with exactly its interface ports.",
+   "renderer": "logic_node",
+   "forms": [
+    "control",
+    "full",
+    "icon"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "group:logic": "on",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "node",
+     "label_key": "part.node"
+    },
+    {
+     "name": "port",
+     "label_key": "part.port"
+    },
+    {
+     "name": "label",
+     "label_key": "part.label"
+    },
+    {
+     "name": "state_dot",
+     "label_key": "part.state_dot"
+    }
+   ],
+   "locked_reason_key": "type.use.locked_reason",
+   "logic": {
+    "op": "use"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "step",
+   "version": 1,
+   "label_key": "type.step",
+   "purpose": "A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow.",
+   "renderer": "logic_node",
+   "forms": [
+    "control",
+    "full",
+    "icon"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "group:logic": "on",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "node",
+     "label_key": "part.node"
+    },
+    {
+     "name": "port",
+     "label_key": "part.port"
+    },
+    {
+     "name": "label",
+     "label_key": "part.label"
+    },
+    {
+     "name": "state_dot",
+     "label_key": "part.state_dot"
+    }
+   ],
+   "locked_reason_key": "type.step.locked_reason"
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "script",
+   "version": 1,
+   "label_key": "type.script",
+   "purpose": "A script: steps joined by flow from a trigger, with rules, cells, variables and uses as its values. A capsule of capsules, with no foreign code.",
+   "renderer": "logic_graph",
+   "forms": [
+    "full",
+    "compact",
+    "icon"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "group:logic": "on",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "frame",
+     "label_key": "part.frame",
+     "states": [
+      "hover",
+      "focus",
+      "selected"
+     ]
+    },
+    {
+     "name": "head",
+     "label_key": "part.head"
+    },
+    {
+     "name": "title",
+     "label_key": "part.title"
+    },
+    {
+     "name": "status_line",
+     "label_key": "part.status_line"
+    },
+    {
+     "name": "follows_chip",
+     "label_key": "part.follows_chip"
+    },
+    {
+     "name": "body",
+     "label_key": "part.body"
+    },
+    {
+     "name": "toolbar",
+     "label_key": "part.toolbar"
+    },
+    {
+     "name": "grip",
+     "label_key": "part.grip",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "fold_toggle",
+     "label_key": "part.fold_toggle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "edges",
+     "label_key": "part.edges"
+    },
+    {
+     "name": "resize_handle",
+     "label_key": "part.resize_handle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "count_badge",
+     "label_key": "part.count_badge"
+    },
+    {
+     "name": "icon",
+     "label_key": "part.icon"
+    },
+    {
+     "name": "cog",
+     "label_key": "part.cog",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "canvas",
+     "label_key": "part.canvas"
+    },
+    {
+     "name": "node",
+     "label_key": "part.node"
+    },
+    {
+     "name": "wire",
+     "label_key": "part.wire"
+    },
+    {
+     "name": "progress_wire",
+     "label_key": "part.progress_wire"
+    },
+    {
+     "name": "port",
+     "label_key": "part.port"
+    }
+   ],
+   "locked_reason_key": "type.script.locked_reason",
+   "hosts": [
+    {
+     "name": "steps",
+     "label_key": "host.steps",
+     "accepts": [
+      "rule",
+      "cell",
+      "variable",
+      "use",
+      "step"
+     ],
+     "max_children": 500,
+     "arrangement": "free"
+    }
+   ],
+   "logic": {
+    "op": "script"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "menu",
+   "version": 1,
+   "label_key": "type.menu",
+   "purpose": "A right-click menu as a capsule: opened at the pointer, anchored, or pinned on a page as a palette.",
+   "renderer": "menu",
+   "forms": [
+    "full",
+    "control",
+    "icon"
+   ],
+   "defaults": {
+    "behaviour.foldable": false,
+    "appearance.show_title": false
+   },
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "logic.bypassed": "off",
+    "interaction.menu": "off",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "menu",
+     "label_key": "part.menu"
+    },
+    {
+     "name": "item",
+     "label_key": "part.item",
+     "states": [
+      "hover",
+      "active",
+      "disabled"
+     ]
+    },
+    {
+     "name": "label",
+     "label_key": "part.label"
+    },
+    {
+     "name": "icon",
+     "label_key": "part.icon"
+    },
+    {
+     "name": "hotkey_hint",
+     "label_key": "part.hotkey_hint"
+    },
+    {
+     "name": "toggle",
+     "label_key": "part.toggle"
+    },
+    {
+     "name": "check",
+     "label_key": "part.check"
+    },
+    {
+     "name": "separator",
+     "label_key": "part.separator"
+    },
+    {
+     "name": "submenu_arrow",
+     "label_key": "part.submenu_arrow"
+    },
+    {
+     "name": "section_title",
+     "label_key": "part.section_title"
+    }
+   ],
+   "locked_reason_key": "type.menu.locked_reason"
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "keymap",
+   "version": 1,
+   "label_key": "type.keymap",
+   "purpose": "Hotkeys as a capsule: a set of bindings any capsule can use, shown as a cheat sheet.",
+   "renderer": "keymap",
+   "forms": [
+    "full",
+    "icon"
+   ],
+   "defaults": {
+    "behaviour.foldable": false
+   },
+   "locked_reason_key": "type.keymap.locked_reason",
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "interaction.keymap": "off",
+    "interaction.menu": "on",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "logic.bypassed": "off"
+   },
+   "parts": [
+    {
+     "name": "sheet",
+     "label_key": "part.sheet"
+    },
+    {
+     "name": "binding",
+     "label_key": "part.binding"
+    },
+    {
+     "name": "keys",
+     "label_key": "part.keys"
+    },
+    {
+     "name": "key_cap",
+     "label_key": "part.key_cap"
+    },
+    {
+     "name": "action",
+     "label_key": "part.action"
+    },
+    {
+     "name": "clash",
+     "label_key": "part.clash"
+    },
+    {
+     "name": "section_title",
+     "label_key": "part.section_title"
+    }
+   ]
+  }
+ ],
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "menus.default",
+   "type": {
+    "id": "menu",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "text": {
+    "title_key": "capsule.menus.default.title"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "keymaps.default",
+   "type": {
+    "id": "keymap",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "text": {
+    "title_key": "capsule.keymaps.default.title"
+   },
+   "values": {
+    "content.keymap.bindings": {
+     "bindings": [
+      {
+       "trigger": {
+        "kind": "hold_wheel",
+        "hold": [
+         "ctrl",
+         "alt"
+        ],
+        "preview": true
+       },
+       "target": {
+        "kind": "action",
+        "action": "switch_layout"
+       },
+       "scope": "global",
+       "label_key": "keys.switch_layout"
+      },
+      {
+       "trigger": {
+        "kind": "chord",
+        "chord": {
+         "modifiers": [],
+         "key": "context_menu"
+        }
+       },
+       "target": {
+        "kind": "action",
+        "action": "open_menu"
+       },
+       "scope": "focused",
+       "label_key": "keys.open_menu"
+      },
+      {
+       "trigger": {
+        "kind": "chord",
+        "chord": {
+         "modifiers": [
+          "shift"
+         ],
+         "key": "f10"
+        }
+       },
+       "target": {
+        "kind": "action",
+        "action": "open_menu"
+       },
+       "scope": "focused",
+       "label_key": "keys.open_menu"
+      },
+      {
+       "trigger": {
+        "kind": "chord",
+        "chord": {
+         "modifiers": [
+          "ctrl",
+          "shift"
+         ],
+         "key": "d"
+        }
+       },
+       "target": {
+        "kind": "setting",
+        "setting": "appearance.debug_colour",
+        "do": "cycle"
+       },
+       "scope": "global",
+       "label_key": "keys.debug"
+      },
+      {
+       "trigger": {
+        "kind": "chord",
+        "chord": {
+         "modifiers": [],
+         "key": "escape"
+        }
+       },
+       "target": {
+        "kind": "action",
+        "action": "close"
+       },
+       "scope": "focused",
+       "label_key": "keys.close"
+      },
+      {
+       "trigger": {
+        "kind": "chord",
+        "chord": {
+         "modifiers": [],
+         "key": "f1"
+        }
+       },
+       "target": {
+        "kind": "action",
+        "action": "help"
+       },
+       "scope": "focused",
+       "label_key": "keys.help"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
