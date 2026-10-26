@@ -325,11 +325,11 @@ entries:
     changes:
       - scripts/housekeeping.py (standard library, every child process hidden) reports temp/ entries by retention (protected, claimed in temp/retention.json, referenced by a record, expired, stale, fresh, or holding a worktree), Git branches and worktrees, Claude Code session scratch and processes, and tidies only the categories named with --apply.
       - Removals move to a dated quarantine folder under %LOCALAPPDATA%/housekeeping/<project> with a log of where each came from; only --apply purge deletes, after 14 days. Worktree folders are quarantined with their ignored files before their branches are deleted, and only when clean, merged and inside a stale or expired temp/ entry.
-      - Only this repository's abandoned processes (orphaned multiprocessing workers, bare interpreters stuck on stdin) are stopped; other owners' are reported and detached services only counted.
+      - Only this repository's abandoned processes (orphaned multiprocessing workers, bare interpreters stuck on stdin) are stopped; other owners' are reported and detached services only counted. Ownership matches the repository path as a whole path, so a sibling such as Capsuleer-Other isn't ours, and a worktree is judged by its checked-out commit, so a detached HEAD with unmerged commits is kept (Codex review on PR 10).
       - .claude/skills/housekeeping (made with skill-creator) with three test cases; BRN-0005, REQ-0005, ARC-0005, IMP-0005 and TST-0005.
       - Claimed temp/traceability-venv (always), temp/skills-workspace, temp/incoming, temp/team-dash and temp/resolve_stack.py in this checkout's temp/retention.json.
     verification:
-      - 15 housekeeping tests and the full suite of 74 pass (unittest -f, Python 3.14); quick_validate passes.
+      - 17 housekeeping tests and the full suite of 76 pass (unittest -f, Python 3.14); quick_validate passes.
       - They also pass on Linux as CI runs them (Ubuntu 24.04 under WSL, Python 3.11.18 and 3.12.3), after the process check stopped resolving the Windows repo path into a Linux one and built its Windows form from the string, which Python 3.11 needs.
       - Each case ran three times with and without the skill (Opus 5.5 high): 48 of 48 checks with it, 47 of 48 without; 747.2 s and 776,535 tokens in total with it against 1141.7 s and 873,855 without. Results in temp/skills-workspace/housekeeping-workspace/iteration-1.
       - The baseline runs found five script faults (possible hard delete through the Recycle Bin, branches deleted before worktrees, git worktree remove deleting ignored files, worktrees inside kept folders marked removable, temp/ entries holding worktrees swept); each is fixed and has a test.
