@@ -6128,6 +6128,42 @@ files:
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
   reviewed_sha256: b7ff25d9c3822676814e2a820b8b3b621600d2b87b9c89f047d60b319f71be0d
+- path: .githooks/pre-commit
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0006 REQ-0006 ARC-0006 IMP-0006).
+  references:
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 8452a2cd89efb2064ca3fdc865cba373fda74f29e69b5408bfcca8895fce1437
+- path: .githooks/pre-push
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0006 REQ-0006 ARC-0006 IMP-0006).
+  references:
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 8452a2cd89efb2064ca3fdc865cba373fda74f29e69b5408bfcca8895fce1437
 - path: .github/dependabot.yml
   role: support
   mode: inline
@@ -6211,7 +6247,19 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: bd4c4f252c43382ea973be989c2601d39552ab7300bf2da4c8f634e0e3de5dc4
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Reviewed against owner's question about Git hooks.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the commit and push hook requirement.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the shims plus script design.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered hooks, script and tests.
+  reviewed_sha256: aa94c3097d638f8a710a45ab6765609544ae44eb89b72eaa0100eb468a9090db
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -6259,7 +6307,19 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b2b4bc34b3c88f4ea55d6f6ac3ddb7c42960fe0b96c01c9a524b2d8843a7b581
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Reviewed against owner's question about Git hooks.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the commit and push hook requirement.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the shims plus script design.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered hooks, script and tests.
+  reviewed_sha256: 77b9f8291e3796f284a9d1939a0d1361010396a0881031f8f59168c6667d59ab
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -6302,8 +6362,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0003
-    reviewed_revision: 6
-    review_note: 'Reviewed revision 6: adds ARC-0005 for housekeeping.'
+    reviewed_revision: 7
+    review_note: 'Reviewed revision 7: adds ARC-0006 for the Git hooks.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6329,7 +6389,19 @@ files:
   - id: IMP-0005
     reviewed_revision: 1
     review_note: Reviewed against the delivered script, tests and skill.
-  reviewed_sha256: ed361ac2a2de27e462f0585aebadb874111793dc7dc51020cc5a71d8d4348036
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Reviewed against owner's question about Git hooks.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the commit and push hook requirement.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the shims plus script design.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered hooks, script and tests.
+  reviewed_sha256: d9cbf154e857168aa5b4254e4682b05f12482817182f5350779fa50ac32b79ff
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -6372,8 +6444,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0001
-    reviewed_revision: 5
-    review_note: 'Reviewed revision 5: adds BRN-0005 for housekeeping.'
+    reviewed_revision: 6
+    review_note: 'Reviewed revision 6: adds BRN-0006 for the Git hooks.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6399,7 +6471,19 @@ files:
   - id: IMP-0005
     reviewed_revision: 1
     review_note: Reviewed against the delivered script, tests and skill.
-  reviewed_sha256: 37678b0bf9c4cd2190e6bf3a54162448577de3ad7556b6da71e7da09bf077978
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Reviewed against owner's question about Git hooks.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the commit and push hook requirement.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the shims plus script design.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered hooks, script and tests.
+  reviewed_sha256: 087309efcdfa9faddf6fc15e5a181148bf4af10d5398ac2127196fbf4ab3de82
 - path: PRD/implementation.yaml
   role: planning
   mode: inline
@@ -6445,8 +6529,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0004
-    reviewed_revision: 7
-    review_note: 'Reviewed revision 7: adds IMP-0005, TST-0005 for housekeeping.'
+    reviewed_revision: 8
+    review_note: 'Reviewed revision 8: adds IMP-0006, TST-0006 for the Git hooks.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6478,7 +6562,22 @@ files:
   - id: ARC-0005
     reviewed_revision: 1
     review_note: Reviewed against the report-first script plus skill design.
-  reviewed_sha256: 8091cac07d8c16092426db594469c1d0a19213b3a82c9211dc3a1231a88d013a
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Reviewed against owner's question about Git hooks.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the commit and push hook requirement.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the shims plus script design.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered hooks, script and tests.
+  - id: TST-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the Git hook acceptance test.
+  reviewed_sha256: 42b992aa731d353a927f7a0393197b91471782b3a409ea8e6e6b4800961d13f0
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -6521,8 +6620,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0002
-    reviewed_revision: 5
-    review_note: 'Reviewed revision 5: adds REQ-0005 for housekeeping.'
+    reviewed_revision: 6
+    review_note: 'Reviewed revision 6: adds REQ-0006 for the Git hooks.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6548,7 +6647,19 @@ files:
   - id: IMP-0005
     reviewed_revision: 1
     review_note: Reviewed against the delivered script, tests and skill.
-  reviewed_sha256: 7a15c80448dc4a5fff3cbc99a35a93f34510ed5ece8b6eb79453945bb1858b37
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Reviewed against owner's question about Git hooks.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the commit and push hook requirement.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the shims plus script design.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered hooks, script and tests.
+  reviewed_sha256: b3dc311f7d31fb699d869d3410346d749e5fcea5fab6077315a09c7789765768
 - path: PRD/traceability.yaml
   role: planning
   mode: inline
@@ -6633,7 +6744,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: e2690d2873bc158664a983e18fd7211632cc0e2a1b62bfd58b56774d5468eed6
+  reviewed_sha256: 2537ca52d76f98d2057e86d9f5e972afc7bea1702d3002bb1ba3905662d7791d
 - path: decisions.yaml
   role: support
   mode: inline
@@ -6669,7 +6780,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 09817cd94a976d01a8fea37a27cfba1a3128615e15c4dbf72bea7a7aba4e5c65
+  reviewed_sha256: 6d05114e6a72a19c5b0aa623924925c88d1fc66de57b3ec4367b286039da5e4b
 - path: patterns.yaml
   role: support
   mode: inline
@@ -6706,6 +6817,24 @@ files:
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
   reviewed_sha256: b0dd46717513433b130c3e6f75f5107e789f7805a8749b633a86c7a610397876
+- path: scripts/git_hooks.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0006 REQ-0006 ARC-0006 IMP-0006).
+  references:
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: d6bd25c3b6caa239492493ca1385e633f0f2a1e0945e2cfbb1abc3af5a970410
 - path: scripts/housekeeping.py
   role: implementation
   mode: inline
@@ -6797,6 +6926,27 @@ files:
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   reviewed_sha256: 8b68930c0c202d3e93f6f627e2dcf2e28ea37bd8757b8b8cf5d7065ad28afb91
+- path: scripts/tests/test_git_hooks.py
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0006 REQ-0006 ARC-0006 IMP-0006 TST-0006).
+  references:
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 5574f9acd1a274c65a8e2b8f38644ae4bd1e06627be6cb85984cc8c08c9864a7
 - path: scripts/tests/test_housekeeping.py
   role: test
   mode: inline

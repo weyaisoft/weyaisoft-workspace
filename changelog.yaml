@@ -334,3 +334,15 @@ entries:
       - The baseline runs found five script faults (possible hard delete through the Recycle Bin, branches deleted before worktrees, git worktree remove deleting ignored files, worktrees inside kept folders marked removable, temp/ entries holding worktrees swept); each is fixed and has a test.
       - On this repo the fixture worktree inside temp/skills-workspace is kept, and 10 abandoned multiprocessing workers (parent 11328, started 12:41 UK time (GMT), owner unknown) are reported, not stopped.
       - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: git_hooks
+    summary: Add Git hooks that refuse secrets on commit and run the pull request checks on push
+    status: verified
+    changes:
+      - .githooks/pre-commit and .githooks/pre-push run scripts/git_hooks.py with the main checkout's validation venv, found through the common Git directory so worktrees share it; without the venv they stop and say how to make it.
+      - pre-commit scans only the staged additions and file names for private keys, GitHub, AWS, Google and Slack tokens, sk- API keys, quoted credential assignments and secrets files (.env, .pem, .key, id_rsa...), naming file and line and masking the value; `pragma: allowlist secret` marks a deliberate example.
+      - pre-push runs validate_traceability.py --base origin/main and the fail-fast regression tests when the pushed commit is the clean checked-out HEAD; other pushes pass with a note and stay covered by the pull request check.
+      - core.hooksPath set to .githooks in this clone; PRD/README.md says how to turn the hooks on and AGENTS.md says never to bypass them. BRN-0006, REQ-0006, ARC-0006, IMP-0006 and TST-0006.
+    verification:
+      - 8 hook tests and the full suite of 82 pass (unittest -f, Python 3.14); the secret patterns match nothing in the 348 tracked files.
+      - validate_traceability.py --base origin/main passes.

@@ -1,4 +1,4 @@
-<!-- trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 -->
+<!-- trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0006 REQ-0006 ARC-0006 IMP-0006 -->
 # Planning and traceability
 
 Every substantive planning entry is an item with a permanent ID. Each item is
@@ -150,6 +150,15 @@ temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests 
 ```
 
 On Linux, the environment executable is `temp/traceability-venv/bin/python`.
+
+Then turn on the Git hooks once per clone (every worktree of the clone shares them):
+
+```powershell
+git config core.hooksPath .githooks
+```
+
+`pre-commit` refuses staged lines or files that look like secrets. `pre-push` runs the two checks above when the
+pushed commit is the clean checked-out HEAD. Both use this environment's Python and stop if it is missing.
 Fetch the base branch before comparing. Without `--base`, validation explicitly
 reports that it did not check history. The CI workflow supplies the PR base SHA
 (or previous main SHA on push), runs validation first, and stops on the first

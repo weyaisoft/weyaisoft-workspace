@@ -1,0 +1,13 @@
+#!/bin/sh
+# trace: BRN-0006 REQ-0006 ARC-0006 IMP-0006
+# Runs scripts/git_hooks.py with the main checkout's validation venv, which worktrees share. A bare `python` can hang
+# on Windows, so there is no fallback: without the venv the hook stops and says how to make it.
+hook=$(basename "$0")
+main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+for py in "$main/temp/traceability-venv/Scripts/python.exe" "$main/temp/traceability-venv/bin/python"; do
+  if [ -x "$py" ]; then
+    exec "$py" -B "$(git rev-parse --show-toplevel)/scripts/git_hooks.py" "$hook"
+  fi
+done
+echo "$hook: no validation venv at $main/temp/traceability-venv; create it as PRD/README.md describes" >&2
+exit 1
