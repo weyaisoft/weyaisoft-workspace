@@ -49,5 +49,7 @@
  "setting-not-in-ledger.json": "isn't in the setting ledger",
  "setting-removed.json": "is in the ledger but gone from the catalogue",
  "migration-gap.json": "the chain has a gap: no migration from version 2",
- "catalogue-version-no-migration.json": "is at version 3 but has no migration from 2 to 3"
+ "catalogue-version-no-migration.json": "is at version 3 but has no migration from 2 to 3",
+ "cache-type-mismatch.json": "cache's inputs and output must share one value type",
+ "cache-no-age.json": "missing \"max_age_ms\""
 }

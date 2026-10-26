@@ -1,0 +1,245 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "feed",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "feed.watch",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "feed"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "feed"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.feed.watch.title",
+    "intent": "Flags a pool whose price has stayed above a floor, riding out short feed gaps.",
+    "description": "A program that caches the pool's live price for up to five seconds, so a brief gap in the price feed keeps the last known price instead of stopping the check, then compares it with a fixed floor."
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   },
+   "verdict": {
+    "capsule": "feed.watch.above",
+    "port": "out"
+   },
+   "wires": [
+    {
+     "from": {
+      "capsule": "feed.watch.price",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "feed.watch.above",
+      "port": "a"
+     }
+    },
+    {
+     "from": {
+      "capsule": "feed.watch.floor",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "feed.watch.above",
+      "port": "b"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "feed.watch.price",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "feed"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "feed"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.feed.watch.price.title",
+    "intent": "Keeps the pool price usable through feed gaps of up to five seconds.",
+    "description": "Passes the live price through and remembers it; while the feed is missing it gives the last known price until that is five seconds old, then gives unknown."
+   },
+   "home": {
+    "capsule": "feed.watch",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "cache",
+     "max_age_ms": 5000
+    }
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "port": "value",
+     "source": {
+      "kind": "table_field",
+      "ref": "pool_state.price_usd_cents"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "feed.watch.floor",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "feed"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "feed"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.feed.watch.floor.title",
+    "intent": "The price floor the watched pool must stay above.",
+    "description": "Holds the fixed floor of 100 US cents that the cached price is compared with."
+   },
+   "home": {
+    "capsule": "feed.watch",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     },
+     "value": "100"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "feed.watch.above",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "feed"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "feed"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.feed.watch.above.title",
+    "intent": "Decides whether the cached price is at or above the floor.",
+    "description": "Compares the cached price with the floor and gives true when it is at least the floor."
+   },
+   "home": {
+    "capsule": "feed.watch",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "compare",
+     "cmp": "ge"
+    }
+   },
+   "ports": [
+    {
+     "name": "a",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     }
+    },
+    {
+     "name": "b",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ]
+  }
+ ],
+ "text": {
+  "capsule.feed.watch.title": "Price watch",
+  "capsule.feed.watch.price.title": "Cached price",
+  "capsule.feed.watch.floor.title": "Price floor",
+  "capsule.feed.watch.above.title": "Above floor"
+ }
+}

@@ -135,7 +135,7 @@
     },
     "OpName": {
       "enum": ["program", "input", "const", "disabled", "clock", "compare", "range", "member", "math", "clamp", "round", "convert", "all", "any", "not", "count_in_window", "timer", "cycle", "latch", "sample", "peak", "emit",
-        "select", "fallback", "variable", "use", "script", "trigger", "branch", "loop", "set", "return", "effect"]
+        "select", "fallback", "cache", "variable", "use", "script", "trigger", "branch", "loop", "set", "return", "effect"]
     },
     "Op": {
       "description": "The strategy engine's vocabulary (22 ops, carried over unchanged in meaning), plus: select and fallback (value choices); variable (a named value); use (a program or script by reference); script (a capsule of steps); and the script steps trigger, branch, loop, set, return and effect.",
@@ -143,6 +143,9 @@
         { "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "enum": ["program", "disabled", "clock", "clamp", "all", "any", "not", "latch", "sample", "peak"] } } },
         { "description": "select: inputs when (true/false), then and else, output out; gives then when when is a known true, else otherwise. fallback: inputs value and otherwise, output out; gives value when it is known, otherwise when it is unknown or an error. Inputs and output share one value type. script: a capsule of steps; branch: exits then or else on its when input; return: ends the script, its inputs giving the script's outputs.",
           "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "enum": ["select", "fallback", "script", "branch", "return"] } } },
+        { "description": "Input value, output out, one value type. Passes value through and remembers it; while value is unknown or an error, keeps giving the last known value until it is older than max_age_ms, then gives unknown. Stateful, like sample, so a loop may run through it.",
+          "type": "object", "additionalProperties": false, "required": ["name", "max_age_ms"],
+          "properties": { "name": { "const": "cache" }, "max_age_ms": { "type": "integer", "minimum": 1, "maximum": 86400000 } } },
         { "description": "A named value, read through its value output (by wire) or by a variable binding. local: only inside the program or script it lives in. shared: anywhere. value is its starting value; only set steps in one script change it at runtime.",
           "type": "object", "additionalProperties": false, "required": ["name", "value_type", "value", "scope"],
           "properties": { "name": { "const": "variable" }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" }, "value": {}, "scope": { "enum": ["local", "shared"] } } },
