@@ -6577,7 +6577,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 5dd45dfbe3a3af6de9e4d079498f922557f558d09f4f1b16bfed7980f47ea80c
+  reviewed_sha256: 642c2dddaf973e7a8cf3385ba354d3b6f7fc6a5ca2840563d43e052e68c9a103
 - path: PRD/implementation.yaml
   role: planning
   mode: inline
