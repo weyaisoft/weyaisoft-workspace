@@ -1132,7 +1132,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: 86a257505c6af6575658926756d0ef258dc21ebb955370ead59fb6f1de4862e9
+  reviewed_sha256: 8fe21b09077d87c2206333115f3448ec77e5c39f00d7c624c6e105da2480d693
 - path: .agents/skills/unslop/assets/examples/before-after-article.md
   role: support
   mode: inline
@@ -1644,6 +1644,24 @@ files:
     so it is mapped from its source rather than annotated.
   generated_from:
   - .agents/skills/unslop/VENDORED.md
+- path: .agents/skills/unslop/evals/mimic_stats.py
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 378122d947bdbfe5611697367bf3e8ec1c6f81a531ff92552d9e585121c3772a
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
 - path: .agents/skills/unslop/evals/run_mimic_refine.py
   role: support
   references:
@@ -3500,7 +3518,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: 86a257505c6af6575658926756d0ef258dc21ebb955370ead59fb6f1de4862e9
+  reviewed_sha256: 8fe21b09077d87c2206333115f3448ec77e5c39f00d7c624c6e105da2480d693
 - path: .claude/skills/unslop/assets/examples/before-after-article.md
   role: support
   mode: inline
@@ -4012,6 +4030,24 @@ files:
     so it is mapped from its source rather than annotated.
   generated_from:
   - .agents/skills/unslop/evals/fixtures/voice/impostors/imp12.md
+- path: .claude/skills/unslop/evals/mimic_stats.py
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 378122d947bdbfe5611697367bf3e8ec1c6f81a531ff92552d9e585121c3772a
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
 - path: .claude/skills/unslop/evals/run_mimic_refine.py
   role: support
   references:
@@ -5439,7 +5475,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 93d5de266dd11cc6cf87f3c57d73ba825d0024367dcbf9b6aa20ebb40f8ef66d
+  reviewed_sha256: bdd559f9b1fa14c65738df800a149be9a558c1fc358f039e1f55458e8b9c3541
 - path: decisions.yaml
   role: support
   mode: inline
