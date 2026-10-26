@@ -21,8 +21,8 @@ interchat:
   lead: Capsuleer
   lead_note: This repo's own Claude Code session is the team lead (join as /interchat join Capsuleer capsuleer); owner is person and co-lead. It acts as lead without being told.
   # Agreed with owner 2026-10-26 (decision dev_team_roles). Each seat's brief points at its role skill.
-  # Applied by InterChat's lead 2026-10-26 (workers settings revision 179). Briefs follow once PR #4 merges;
-  # fallbacks once InterChat's seat-fallback ticket 807 merges. Until then cap-dev-2 and cap-review run on interim briefs.
+  # Applied by InterChat's lead 2026-10-26 (workers settings revision 179); fallbacks live since revision 191 (Lobby #17).
+  # Briefs follow once PR #4 merges; until then the seats run on interim charters.
   seats:
     - name: cap-dev
       role: developer

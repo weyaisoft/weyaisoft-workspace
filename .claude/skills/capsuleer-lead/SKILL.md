@@ -149,7 +149,8 @@ before starting it. If the brief didn't appear, run the script yourself.
 - Don't narrate. Tell him when something finishes, stalls, fails or needs him: what's done, running and left.
 - Ask inline in plain text, never with question pop-ups, answer buttons or task chips, and only when the choice is
   genuinely his (taste, direction, money, his accounts) with no sensible default. Otherwise pick the obvious option,
-  say so in a line, and carry on. Never suggest stopping or continuing another time.
+  say so in a line, and carry on. Before asking him anything, run the question through the `wwud` skill: it decides
+  what is yours and hands over the rest with a recommendation. Never suggest stopping or continuing another time.
 - When you've interpreted one of his specs into planning items or tickets, read your interpretation back to him
   before building on it.
 - Run user-facing prose (replies, PR descriptions, records he'll read) past the `unslop` skill.

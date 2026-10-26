@@ -304,3 +304,17 @@ entries:
       - validate_traceability.py --base origin/main passes.
     remaining_work:
       - The 65 regression cases live in temp/preservation_cases.py, which is scratch; making them a repository test needs a test item for the vendored skills (none exists yet).
+  - date: "2026-10-26"
+    task_id: wwud_skill
+    summary: Add the wwud ("what would you do") skill so the lead answers questions itself and hands owner only his
+    status: verified
+    changes:
+      - .claude/skills/wwud/SKILL.md, made with skill-creator. Before asking owner, the lead lists the questions, checks the records and facts, keeps a question for him only when it is his (taste, direction, new spend, his accounts or hardware), has no sensible default and is costly to get wrong, decides the rest with whichever of proper, robust, efficient, in scope, realistic, responsive and accurate fit, records lasting choices and acts.
+      - Three test cases under .claude/skills/wwud/evals; the lead skill and CLAUDE.md point at wwud before any question to owner.
+      - memory.yaml's interchat comment no longer says seat fallbacks wait on ticket 807 (live since workers settings revision 191).
+    verification:
+      - quick_validate passes. Each case ran three times with and without the skill (Opus 5.5 high lead) - 45 of 45 checks passed with it, 44 of 45 without.
+      - With the skill, all 3 schema runs found that a running strategy's pin must also cover the schema revision (0 of 3 without), and 2 of 3 port answers found 5173 already used by two other projects on this PC (0 of 3 without). It took 478.5 s and 81 tool calls in total against 284.8 s and 48.
+      - validate_traceability.py --base origin/main passes.
+    remaining_work:
+      - The baseline already decides most questions because the global CLAUDE.md says to keep moving, so the checks barely separate the two; the gain is in how much is checked before deciding.
