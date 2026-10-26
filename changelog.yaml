@@ -97,3 +97,14 @@ entries:
       - validate_traceability.py --base origin/main passes (19 items, 241 files); all five skills pass quick_validate.
     remaining_work:
       - The hook takes effect in the next Claude Code session in this repo; this session started before it existed.
+  - date: "2026-10-26"
+    task_id: unslop_runtime_files
+    summary: Add the unslop files the mimic and structure-climb workflows need, and fix the mimic voice-score command
+    status: verified
+    changes:
+      - Copy evals/run_mimic_refine.py, evals/run_structure_climb.py, evals/fixtures/voice/impostors/ and evals/fixtures/climb/ from theclaymethod/unslop at 17ed39c into both unslop copies (Codex review on PR 5); data files stay byte-identical and are mapped as manifest or generated.
+      - references/commands/mimic.md step 4 now passes --impostors and --seed, which voice_score.py requires.
+    verification:
+      - The documented voice_score command failed with "the following arguments are required" and the fixed one scored a sample.
+      - run_structure_climb.py with the mock generator converged from 5 violations to 0 in 3 rounds.
+      - validate_traceability.py --base origin/main passes (14 items, 266 files).

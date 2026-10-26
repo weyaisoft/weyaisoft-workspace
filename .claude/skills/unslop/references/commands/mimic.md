@@ -24,7 +24,7 @@ anatomy, scoring, and failure modes.
    ```
 4. Score the voice:
    ```bash
-   python3 scripts/voice_score.py --profile profile.json "$OUTPUT_FILE"
+   python3 scripts/voice_score.py --profile profile.json --impostors evals/fixtures/voice/impostors --seed 7 "$OUTPUT_FILE"
    ```
 
 ## The rule
