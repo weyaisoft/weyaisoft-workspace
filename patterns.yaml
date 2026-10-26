@@ -77,3 +77,9 @@ patterns:
     approach: Fall back to the other engine's closest match at the same effort, or a step up (decision fallback_rule). Copying a role's old fallback can quietly drop both model and effort.
     examples:
       - An Opus 5.5 high seat was first given GPT-6.1 Sol medium as fallback; corrected to GPT-6 Astra high.
+  - id: pipe_hides_exit_code
+    name: Don't chain on a command whose output goes through a pipe
+    context: Shell one-liners that validate, then commit and push with &&.
+    approach: A pipeline's exit status is its last command's, so `validator | tr ... && git commit` commits even when the validator fails. Run the gate on its own (or with `set -o pipefail`) and chain on that.
+    examples:
+      - An invalid memory.yaml (an unquoted value with a colon followed by a space) was committed and pushed to PR 6 because the validator's output went through tr (2026-10-26); fixed in the next commit.
