@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 DOC-0002
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 DOC-0002
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
-revision: 4
+revision: 5
 document: product_requirements
 status: draft
 title: Product requirements
@@ -87,4 +87,24 @@ items:
   history:
   - revision: 1
     summary: Define the records procedure; implemented by the records skill and the mapping script.
+  evidence: []
+- id: REQ-0005
+  revision: 1
+  kind: infrastructure_requirement
+  title: Leftovers are found, judged and tidied without losing anything still needed
+  description: The lead can list scratch in temp/, merged branches and worktrees, Claude Code session scratch and
+    abandoned processes, with each entry's reason to keep or remove it. Nothing changes unless a category is named;
+    removals can be undone until a separate purge step deletes them after a grace period; evidence named by a
+    record, unmerged work, and other projects' processes are never removed or stopped.
+  status: implemented
+  origin_ids:
+  - BRN-0005
+  links:
+  - id: BRN-0005
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against owner's request for cleanup, retention and process housekeeping.
+  history:
+  - revision: 1
+    summary: Define housekeeping; implemented by scripts/housekeeping.py and the housekeeping skill.
   evidence: []

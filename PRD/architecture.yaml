@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 DOC-0003
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 DOC-0003
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 5
+revision: 6
 document: architecture
 status: draft
 title: Architecture
@@ -91,4 +91,29 @@ items:
     summary: Choose a lead skill plus a mapping script that never advances reviews.
   - revision: 2
     summary: Add a SessionStart hook that briefs each session on the records.
+  evidence: []
+- id: ARC-0005
+  revision: 1
+  kind: infrastructure_component
+  title: scripts/housekeeping.py plus the housekeeping skill
+  description: A standard-library script reports temp/ entries (protected, claimed through temp/retention.json,
+    expired, referenced by a tracked record, stale or fresh), Git branches and worktrees, session scratch under
+    %TEMP%/claude/<project>, and processes (running from the repository, abandoned, or detached services, which are
+    only counted). --apply names the categories to tidy. Removals, worktree folders included, move to a dated
+    quarantine folder outside the project with a log of where each came from, and only --apply purge deletes them,
+    after 14 days. A worktree is removed only when it is clean, merged and its temp/ entry is stale or expired, and
+    before its branch is deleted. Only this repository's abandoned processes are stopped; every child process starts
+    hidden. The lead's skill in
+    .claude/skills/housekeeping says how to judge each line.
+  status: accepted
+  origin_ids:
+  - BRN-0005
+  links:
+  - id: REQ-0005
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the housekeeping requirement.
+  history:
+  - revision: 1
+    summary: Choose a report-first script with an apply per category, plus a lead skill.
   evidence: []

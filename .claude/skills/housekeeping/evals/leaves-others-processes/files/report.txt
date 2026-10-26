@@ -1,0 +1,20 @@
+temp/
+  claimed      14.9 MB     0.5d  temp/traceability-venv  (validation environment)
+  protected      561 B     0.5d  temp/README.md  (housekeeping file)
+git (default origin/main)
+Claude Code session scratch
+  active      341.0 MB     0.0d  C:\Users\owner\AppData\Local\Temp\claude\D--Projects-Capsuleer\de2943db-244d-443d-8d0e-74aa7d7a3648
+processes
+  abandoned  pid 26900 python.exe (owner unknown, a multiprocessing worker whose parent process is gone) started 2026-10-26T12:41:27+00:00: "C:\Users\owner\AppData\Local\Python\pythoncore-3.14-64\python.exe" "-B" "-c" "from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=11328, pipe_h
+  abandoned  pid 45120 python.exe (owner unknown, a multiprocessing worker whose parent process is gone) started 2026-10-26T12:41:27+00:00: "C:\Users\owner\AppData\Local\Python\pythoncore-3.14-64\python.exe" "-B" "-c" "from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=11328, pipe_h
+  abandoned  pid 8264 python.exe (owner unknown, a multiprocessing worker whose parent process is gone) started 2026-10-26T12:41:27+00:00: "C:\Users\owner\AppData\Local\Python\pythoncore-3.14-64\python.exe" "-B" "-c" "from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=11328, pipe_h
+  abandoned  pid 19164 python.exe (owner unknown, a multiprocessing worker whose parent process is gone) started 2026-10-26T12:41:27+00:00: "C:\Users\owner\AppData\Local\Python\pythoncore-3.14-64\python.exe" "-B" "-c" "from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=11328, pipe_h
+  abandoned  pid 7632 python.exe (owner unknown, a multiprocessing worker whose parent process is gone) started 2026-10-26T12:41:27+00:00: "C:\Users\owner\AppData\Local\Python\pythoncore-3.14-64\python.exe" "-B" "-c" "from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=11328, pipe_h
+  abandoned  pid 50060 python.exe (owner unknown, a multiprocessing worker whose parent process is gone) started 2026-10-26T12:41:27+00:00: "C:\Users\owner\AppData\Local\Python\pythoncore-3.14-64\python.exe" "-B" "-c" "from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=11328, pipe_h
+  abandoned  pid 44476 python.exe (owner unknown, a multiprocessing worker whose parent process is gone) started 2026-10-26T12:41:27+00:00: "C:\Users\owner\AppData\Local\Python\pythoncore-3.14-64\python.exe" "-B" "-c" "from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=11328, pipe_h
+  abandoned  pid 22436 python.exe (owner unknown, a multiprocessing worker whose parent process is gone) started 2026-10-26T12:41:27+00:00: "C:\Users\owner\AppData\Local\Python\pythoncore-3.14-64\python.exe" "-B" "-c" "from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=11328, pipe_h
+  abandoned  pid 29932 python.exe (owner unknown, a multiprocessing worker whose parent process is gone) started 2026-10-26T12:41:27+00:00: "C:\Users\owner\AppData\Local\Python\pythoncore-3.14-64\python.exe" "-B" "-c" "from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=11328, pipe_h
+  abandoned  pid 27292 python.exe (owner unknown, a multiprocessing worker whose parent process is gone) started 2026-10-26T12:41:27+00:00: "C:\Users\owner\AppData\Local\Python\pythoncore-3.14-64\python.exe" "-B" "-c" "from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=11328, pipe_h
+  abandoned  pid 7731 python3.exe (owner TradeSniper-V2, a bare interpreter waiting on stdin with its launcher gone) started 2026-10-26T18:02:10+00:00: C:\Users\owner\AppData\Local\Microsoft\WindowsApps\python3.exe - D:\Projects\TradeSniper-V2\harness
+  running    pid 5120 python.exe (ours, running from this repository) started 2026-10-26T20:41:02+00:00: D:\Projects\Capsuleer\temp\traceability-venv\Scripts\python.exe -B scripts/validate_traceability.py --base origin/main
+  detached services left alone: InterChat 8, weyaisoft-web 1

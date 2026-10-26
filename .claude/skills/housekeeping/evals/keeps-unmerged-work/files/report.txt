@@ -1,0 +1,11 @@
+temp/
+  claimed      14.9 MB     0.5d  temp/traceability-venv  (validation environment)
+  protected      561 B     0.5d  temp/README.md  (housekeeping file)
+git (default origin/main)
+  merged     branch docs/old-readme  (already in origin/main)
+  gone       branch feat/quick-spike  (its remote branch was deleted but it holds commits not in the default branch)
+  keep       worktree D:/Projects/Capsuleer/temp/runs/spike-wt  (in use, outside temp/, or holds changes)
+Claude Code session scratch
+  active      341.0 MB     0.0d  C:\Users\owner\AppData\Local\Temp\claude\D--Projects-Capsuleer\de2943db-244d-443d-8d0e-74aa7d7a3648
+processes
+  detached services left alone: InterChat 8

@@ -318,3 +318,19 @@ entries:
       - validate_traceability.py --base origin/main passes.
     remaining_work:
       - The baseline already decides most questions because the global CLAUDE.md says to keep moving, so the checks barely separate the two; the gain is in how much is checked before deciding.
+  - date: "2026-10-26"
+    task_id: housekeeping
+    summary: Add scripts/housekeeping.py and the housekeeping skill to keep scratch, branches, session scratch and stray processes from piling up
+    status: verified
+    changes:
+      - scripts/housekeeping.py (standard library, every child process hidden) reports temp/ entries by retention (protected, claimed in temp/retention.json, referenced by a record, expired, stale, fresh, or holding a worktree), Git branches and worktrees, Claude Code session scratch and processes, and tidies only the categories named with --apply.
+      - Removals move to a dated quarantine folder under %LOCALAPPDATA%/housekeeping/<project> with a log of where each came from; only --apply purge deletes, after 14 days. Worktree folders are quarantined with their ignored files before their branches are deleted, and only when clean, merged and inside a stale or expired temp/ entry.
+      - Only this repository's abandoned processes (orphaned multiprocessing workers, bare interpreters stuck on stdin) are stopped; other owners' are reported and detached services only counted.
+      - .claude/skills/housekeeping (made with skill-creator) with three test cases; BRN-0005, REQ-0005, ARC-0005, IMP-0005 and TST-0005.
+      - Claimed temp/traceability-venv (always), temp/skills-workspace, temp/incoming, temp/team-dash and temp/resolve_stack.py in this checkout's temp/retention.json.
+    verification:
+      - 15 housekeeping tests and the full suite of 74 pass (unittest -f, Python 3.14); quick_validate passes.
+      - Each case ran three times with and without the skill (Opus 5.5 high): 48 of 48 checks with it, 47 of 48 without; 747.2 s and 776,535 tokens in total with it against 1141.7 s and 873,855 without. Results in temp/skills-workspace/housekeeping-workspace/iteration-1.
+      - The baseline runs found five script faults (possible hard delete through the Recycle Bin, branches deleted before worktrees, git worktree remove deleting ignored files, worktrees inside kept folders marked removable, temp/ entries holding worktrees swept); each is fixed and has a test.
+      - On this repo the fixture worktree inside temp/skills-workspace is kept, and 10 abandoned multiprocessing workers (parent 11328, started 12:41 UK time (GMT), owner unknown) are reported, not stopped.
+      - validate_traceability.py --base origin/main passes.

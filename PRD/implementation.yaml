@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004 DOC-0004
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005 DOC-0004
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 6
+revision: 7
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -182,4 +182,54 @@ items:
     result: pass
   - path: scripts/tests/test_session_brief.py
     check: python -m unittest discover -s scripts/tests -f (58 tests passed under Python 3.14, 3 of them for session_brief.py)
+    result: pass
+- id: IMP-0005
+  revision: 1
+  kind: infrastructure_delivery
+  title: Write the housekeeping script, its tests and the skill
+  description: Add scripts/housekeeping.py, scripts/tests/test_housekeeping.py, and .claude/skills/housekeeping with
+    test cases made with skill-creator.
+  status: implemented
+  origin_ids:
+  - BRN-0005
+  links:
+  - id: REQ-0005
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the housekeeping requirement.
+  - id: ARC-0005
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the report-first script plus skill design.
+  history:
+  - revision: 1
+    summary: Deliver the housekeeping script, tests and skill.
+  evidence: []
+- id: TST-0005
+  revision: 1
+  kind: acceptance_test
+  title: Housekeeping reports first and tidies only what is safe
+  description: Fail-fast tests on throwaway folders and Git repositories show that temp/ entries are classed by
+    claim, record reference and age; claims refuse bad input; --apply temp moves only stale and expired entries; a
+    report alone changes nothing; only merged branches are deleted and eval fixtures are kept; old session folders are
+    stale; and processes are split into running, abandoned and detached, with only this repository's abandoned ones
+    stoppable.
+  status: verified
+  origin_ids:
+  - BRN-0005
+  links:
+  - id: REQ-0005
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the housekeeping requirement.
+  - id: IMP-0005
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered script, tests and skill.
+  history:
+  - revision: 1
+    summary: Verify the housekeeping script with 15 tests.
+  evidence:
+  - path: scripts/tests/test_housekeeping.py
+    check: python -m unittest discover -s scripts/tests -f (74 tests passed under Python 3.14, 15 for housekeeping.py)
     result: pass
