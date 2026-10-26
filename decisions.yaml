@@ -86,3 +86,11 @@ decisions:
     decision: Until ticket 809 is live, the lead pushes the seat's branch and opens a pull request at sign-off, signs off only with the Traceability check green and no unresolved Codex findings, and never uses ticket merge. owner approves every merge.
     consequences:
       - Codex's review becomes an input to sign-off; a finding sends the ticket back for another round.
+  - id: frontend_model
+    date: "2026-10-26"
+    title: Front-end, UI and 3D work uses Claude Opus 5.5 on high
+    status: accepted
+    context: owner's stated preference for front-end, UI and 3D work.
+    decision: The agents.json role `frontend` runs Claude Opus 5.5 at high effort for that work, and the lead routes UI and 3D tickets to the Opus developer seat (cap-dev-2).
+    consequences:
+      - Until Claude seats can run commands (sandboxed on linux-host, InterChat ticket 811), UI tests and screenshots for those tickets are run by GPT QA or the lead.

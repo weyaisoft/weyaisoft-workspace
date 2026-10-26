@@ -114,6 +114,16 @@
           "high"
         ]
       }
+    },
+    "frontend": {
+      "platform": "claude",
+      "model": "opus",
+      "effort": [
+        "high",
+        "high"
+      ],
+      "runs": "worktree",
+      "use": "Front-end, UI and 3D work (owner's preference: Claude Opus 5.5 on high)."
     }
   }
 }

@@ -5421,7 +5421,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 88adde56ebd7b40ee0c7ebd30138285be3d8606cbf616b2c02bb6b07e3035d4e
+  reviewed_sha256: 6dd770431dc0c42f2fd03168042d7a6a6b9fd0e3ccfedf4b3d803e2e2277beaa
 - path: changelog.yaml
   role: support
   mode: inline
@@ -5457,7 +5457,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: f16602c4b9588790f51535a8b195594a1e16a7e4effe1bdf46fe6a05cdd49895
+  reviewed_sha256: 7d2e487bfc7a89695d361a34ca31fbb1c0a9fe33c750ee585d7514ffbdffad12
 - path: memory.yaml
   role: support
   mode: inline
