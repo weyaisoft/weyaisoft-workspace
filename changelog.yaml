@@ -226,3 +226,12 @@ entries:
       - validate_traceability.py --base origin/main passes.
     remaining_work:
       - Upstream's extractor also reads an ISO date's "2026-06" as a number range, so "2026-06-15" rewritten as "June 15, 2026" still fails; left as upstream behaviour.
+  - date: "2026-10-26"
+    task_id: unslop_measurement_units
+    summary: Match a measurement's number and unit together in the unslop preservation check
+    status: verified
+    changes:
+      - validate_preservation.py in both unslop copies finds a measurement only where its number sits next to one of its unit's spellings ("5 kg", "5kg", "5-kg", "5 kilograms", "20 degrees celsius"), not the number and unit separately (Codex review on PR 8).
+    verification:
+      - "Swapping \"5 kg ... 10 dollars\" to \"10 kg ... 5 dollars\" and \"30 min ... 5 days\" to \"5 min ... 30 days\" now fail; equivalent spellings pass, including \"5kg\", which the old check rejected."
+      - validate_traceability.py --base origin/main passes.

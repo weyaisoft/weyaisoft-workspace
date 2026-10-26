@@ -232,9 +232,11 @@ def find_constraint_in_text(constraint: Constraint, text: str) -> bool:
             return False
         number, units = parts
         clean_text = text.replace(",", "").lower()
-        if not re.search(r'(?<![\d.])' + re.escape(number.replace(",", "")) + r'(?![\d.])', clean_text):
-            return False
-        return any(re.search(r'(?<!\w)' + re.escape(unit) + r'(?!\w)', clean_text) for unit in units)
+        # The number and its unit must sit together ("5 kg", "5kg", "5-kg", "5 kilograms",
+        # "5 degrees celsius"): found apart, they may belong to different facts.
+        num = r'(?<![\d.])' + re.escape(number.replace(",", "")) + r'(?![\d.])'
+        return any(re.search(num + r'\s*-?\s*(?:degrees?\s+)?' + re.escape(unit) + r'(?!\w)', clean_text)
+                   for unit in units)
 
     if ctype == "range":
         return _numbers_match_exactly(value, text, r'(?<![\d.])(\d+\.?\d*)(?![\d.])')
