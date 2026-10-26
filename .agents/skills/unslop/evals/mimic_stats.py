@@ -138,7 +138,10 @@ def analyze(items, seed):
     mean_delta = statistics.mean(d) if d else 0.0
     ci_low, ci_high = bca_ci(d, seed) if n >= 2 else (0.0, 0.0)
     p = sign_flip_p(d, seed) if n >= 1 else 1.0
-    improved = bool(n >= 2 and ci_low > 0 and p < 0.05)
+    # Zero variance (every delta identical) is degenerate: the CI collapses to a point,
+    # so it never confirms a win, as the docstring and references/mimic.md promise.
+    varied = n >= 2 and statistics.pstdev(d) > 0
+    improved = bool(varied and ci_low > 0 and p < 0.05)
     return {
         "n": n,
         "mean_delta": mean_delta,
