@@ -161,3 +161,14 @@ entries:
     verification:
       - "\"5 m\" to \"5 miles\" now fails; \"5 m\" to \"5 meters\", names, quotes and the earlier number, unit and date cases give the same results as before (13 cases)."
       - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_times_and_refine_warnings
+    summary: Compare times with their seconds and zone, and keep drift warnings in the mimic refine report
+    status: verified
+    changes:
+      - validate_preservation.py in both unslop copies compares each time with its seconds, am/pm and time zone, and checks every time in the rewrite rather than only the first (Codex review on PR 7).
+      - run_mimic_refine.py in both copies keeps the validator's warnings on each candidate, reports the chosen candidate's as best_candidate_warnings and counts them in the summary line (Codex review on PR 8).
+    verification:
+      - "14:30 UTC to 14:30 PST and 14:30:15 to 14:30:45 now fail; 9:15 PM to 9:15pm and reordered times still pass; the earlier unit, date and 5 m to 5 mm cases are unchanged (13 cases)."
+      - A refine run whose candidate drops "not" now reports the negation warning on the candidate and in the summary.
+      - validate_traceability.py --base origin/main passes.
