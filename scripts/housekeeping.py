@@ -368,7 +368,8 @@ def abandoned(cmd, orphan, alive):
 
 def windows_forms(path):
     """A path as it may appear in a Windows command line, with either slash; process listing is Windows-only."""
-    win = PureWindowsPath(Path(path).resolve() if os.name == "nt" else path)
+    # From the string: before Python 3.12, a POSIX path object loses its root in the conversion (D:Projects).
+    win = PureWindowsPath(str(Path(path).resolve()) if os.name == "nt" else str(path))
     return {str(win).lower(), win.as_posix().lower()}
 
 

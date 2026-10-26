@@ -330,7 +330,7 @@ entries:
       - Claimed temp/traceability-venv (always), temp/skills-workspace, temp/incoming, temp/team-dash and temp/resolve_stack.py in this checkout's temp/retention.json.
     verification:
       - 15 housekeeping tests and the full suite of 74 pass (unittest -f, Python 3.14); quick_validate passes.
-      - They also pass on Linux as CI runs them (Ubuntu 24.04 under WSL, Python 3.12.3), after the process check stopped resolving the Windows repo path into a Linux one.
+      - They also pass on Linux as CI runs them (Ubuntu 24.04 under WSL, Python 3.11.18 and 3.12.3), after the process check stopped resolving the Windows repo path into a Linux one and built its Windows form from the string, which Python 3.11 needs.
       - Each case ran three times with and without the skill (Opus 5.5 high): 48 of 48 checks with it, 47 of 48 without; 747.2 s and 776,535 tokens in total with it against 1141.7 s and 873,855 without. Results in temp/skills-workspace/housekeeping-workspace/iteration-1.
       - The baseline runs found five script faults (possible hard delete through the Recycle Bin, branches deleted before worktrees, git worktree remove deleting ignored files, worktrees inside kept folders marked removable, temp/ entries holding worktrees swept); each is fixed and has a test.
       - On this repo the fixture worktree inside temp/skills-workspace is kept, and 10 abandoned multiprocessing workers (parent 11328, started 12:41 UK time (GMT), owner unknown) are reported, not stopped.
