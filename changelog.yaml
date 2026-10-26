@@ -211,3 +211,14 @@ entries:
     verification:
       - All 59 cases from the PR 5-8 review rounds give the expected result in both copies; the original vendored code also accepted "5-10 kg" to "5 to 10 kg", and it still passes; the mock climb still converges 5 to 0 in 3 rounds.
       - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_money
+    summary: Keep dollars as dollars and read magnitude words whole in the unslop preservation check
+    status: verified
+    changes:
+      - In both unslop copies, a money constraint only matches a dollar amount ("$5", "$5M", "5 dollars", "1.5 million USD"), so "$5" to "€5" fails, and k/m/b count as magnitudes only as whole words, so an unchanged "$5 monthly" or "$5 before tax" passes again (Codex review on PRs 5 and 8).
+    verification:
+      - All 65 cases from the PR 5-8 review rounds give the expected result in both copies; the mock climb still converges 5 to 0 in 3 rounds.
+      - validate_traceability.py --base origin/main passes.
+    remaining_work:
+      - The 65 regression cases live in temp/preservation_cases.py, which is scratch; making them a repository test needs a test item for the vendored skills (none exists yet).
