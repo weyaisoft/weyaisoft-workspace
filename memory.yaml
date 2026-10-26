@@ -90,6 +90,5 @@ active_tasks:
       - Role skills and test cases on PRs 4-7 (REQ-0002, IMP-0002); the seats are live in InterChat's workers settings with their fallbacks (InterChat ticket 807 merged, 2026-10-26).
     blockers:
       - The role skills reach main only when owner merges PRs 1, 4, 5, 6 and 7 in order; the seats' live charters don't point at their skills until the recorded briefs are applied after that.
-      - The live fallbacks for cap-dev-2 and cap-review still name GPT-6 Astra; InterChat's lead was asked to switch them to GPT-6.1 Sol high (Lobby #16; decision no_gpt6_astra).
       - Claude seats can't run tests until InterChat ticket 811 (sandboxed shell on linux-host) ships; it was at sign-off on 2026-10-26.
       - InterChat's GitHub PR flow (ticket 809) is merged but needs the lead's live pilot with owner on a scratch repository before Capsuleer opts in; until then the lead opens PRs by hand at sign-off.

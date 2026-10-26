@@ -5475,7 +5475,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 2eb8d8aca95c87d5d7b743317fc09eb88af4e191dcda87f93e526c1c410be437
+  reviewed_sha256: b04545246d143feb8607b6a9f81a869828d5c5f5021f983df689ae13ff1c6b5c
 - path: decisions.yaml
   role: support
   mode: inline
@@ -5511,7 +5511,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0e70ecfa17efbce1a3496b7589440430de0b94d19c9745050f9ff177cfd64e6d
+  reviewed_sha256: 264062a88cea82ab1b752bca4244cc9f7ef9310caace9a277d205a741cd0434e
 - path: patterns.yaml
   role: support
   mode: inline
