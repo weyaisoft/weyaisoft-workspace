@@ -85,6 +85,7 @@ patterns:
     approach: A pipeline's exit status is its last command's, so `validator | tr ... && git commit` commits even when the validator fails. Run the gate on its own (or with `set -o pipefail`) and chain on that.
     examples:
       - An invalid memory.yaml (an unquoted value with a colon followed by a space) was committed and pushed to PR 6 because the validator's output went through tr (2026-10-26); fixed in the next commit.
+      - Again on docs/first-app - the validator piped through tail failed on ARC-0008's origins and the commit ran anyway (2026-10-26); caught on reading the output, fixed in the next commit before any push.
   - id: unchecked_derived_fact
     name: Check derived facts against their source before stating them
     context: Summaries, read-backs and reports that state dates, ages, counts or versions.

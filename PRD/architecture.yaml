@@ -177,6 +177,7 @@ items:
     (30 s default, 180 s maximum per call); S2, a subscription agent driving the tool capsules over UTCP.
   status: draft
   origin_ids:
+  - BRN-0013
   - BRN-0021
   links:
   - id: REQ-0017
@@ -206,7 +207,6 @@ items:
     current 27 valid and 53 refused examples.
   status: draft
   origin_ids:
-  - BRN-0007
   - BRN-0021
   links:
   - id: REQ-0018
