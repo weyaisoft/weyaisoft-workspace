@@ -2617,7 +2617,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 08d53203c86ae560c3489170adf75a12131ca2a04191e43521172ce2105e27af
+  reviewed_sha256: bb7d5bb7ffe17db224a870be503cb0c249b95910c9aa2a19b57de7269292a4c8
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -3035,7 +3035,7 @@ files:
     reviewed_revision: 2
     review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
       points; this file still fits.'
-  reviewed_sha256: 1c31e5dce673e8ba0cf0fc6e579e8b6fe2e5f4c153214d29a421e45896c3609a
+  reviewed_sha256: 454fcc4d61c2c8668500f94dc835416027d9427529f7cfb3de207945e95b9193
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/case.yaml
   role: test
   mode: inline
@@ -5068,7 +5068,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: e2696018e74e2b092e43048ccfd991aae8313cba7ed076b0e600b5dad2669a9f
+  reviewed_sha256: bd4c4f252c43382ea973be989c2601d39552ab7300bf2da4c8f634e0e3de5dc4
 - path: CLAUDE.md
   role: support
   mode: inline

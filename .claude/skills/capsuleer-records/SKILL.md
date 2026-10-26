@@ -87,8 +87,8 @@ replacement to it with `supersedes`.
 
 ## House rules for what goes in a record
 
-- **Fact-check each entry.** Every date, count, version, commit, ID and result in it must match where you saw it
-  this session; derived figures are recalculated from those sources. Anything you can't match is cut or marked
+- **Check facts twice, speak them once.** Every date, count, version, commit, ID and result in it must match where you saw it
+  this session; derived figures are recalculated from those sources, and the entry is checked again once written. Anything you can't match is cut or marked
   unverified.
 - **Record what was verified.** Check the live state before writing it down (`git fetch` and confirm a merge commit
   is on `origin/main`, run the check you're citing). If you can't, write that it's as reported and unverified.

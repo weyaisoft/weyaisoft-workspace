@@ -106,7 +106,7 @@
 ## Evidence and data integrity
 
 - Record enough inputs, configuration, versions, and timestamps to reproduce significant measurements or calculations. Identify missing inputs explicitly; do not substitute later observations and present them as original evidence.
-- Fact-check before sending: before any update, record, document, PR description or stage result goes out, list its concrete facts (dates, ages, counts, versions, IDs, durations, statuses, numbers) and match each to where it was seen in this session. Work out derived facts (ages, differences, totals) from those sources, never from memory or a nearby value. Cut or mark "unverified" anything that can't be matched.
+- Check facts twice, speak them once: before any update, record, document, PR description or stage result goes out, list its concrete facts (dates, ages, counts, versions, IDs, durations, statuses, numbers) and match each to where it was seen in this session. Work out derived facts (ages, differences, totals) from those sources, never from memory or a nearby value. Check the final text a second time just before sending. Cut or mark "unverified" anything that can't be matched.
 - Distinguish modeled, simulated, and directly observed results. A check at one point in time does not prove later behavior. State coverage, approximation methods, and unavailable checks.
 - Missing evidence means unknown, not success or failure. Apply retrospective corrections consistently and retain an audit trail linking the original result to the correction.
 - For accounting or aggregate data, reconcile components before reporting totals. Preserve losses and exceptional states; avoid double-counting costs or treating corrections as gains.
