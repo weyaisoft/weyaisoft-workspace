@@ -51,7 +51,8 @@ def shorten(text: str, limit: int = 72) -> str:
 
 
 def run_scanner(command: list[str], text: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(command, input=text, capture_output=True, text=True, cwd=ROOT, timeout=30)
+    return subprocess.run(command, input=text, capture_output=True, text=True, cwd=ROOT, timeout=30,
+                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
 def scanner_findings(text: str) -> list[dict[str, object]]:
@@ -246,6 +247,7 @@ def run_row(row: dict[str, object]) -> subprocess.CompletedProcess[str]:
         text=True,
         cwd=ROOT,
         timeout=30,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
 
 
@@ -305,7 +307,8 @@ def verify_bundle(bundle: Path, run_gates: bool = True) -> tuple[bool, str]:
         gate_results[0] = "red-first: already green; proposed pattern appears active"
     if run_gates:
         for command in GATE_COMMANDS:
-            proc = subprocess.run(command, capture_output=True, text=True, cwd=ROOT, timeout=120)
+            proc = subprocess.run(command, capture_output=True, text=True, cwd=ROOT, timeout=120,
+                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             gate_results.append(
                 "### "
                 + " ".join(command)

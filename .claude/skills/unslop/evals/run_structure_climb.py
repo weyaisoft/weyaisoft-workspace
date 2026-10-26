@@ -387,6 +387,7 @@ def generate(generate_cmd: str, prompt: str, round_index: int) -> str:
     proc = subprocess.run(
         shlex.split(generate_cmd), input=prompt, text=True,
         capture_output=True, env=env,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     if proc.returncode != 0:
         raise RuntimeError(f"generate-cmd failed ({proc.returncode}): {proc.stderr.strip()[:300]}")

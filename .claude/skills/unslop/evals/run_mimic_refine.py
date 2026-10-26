@@ -210,6 +210,7 @@ def generate_candidate(generate_cmd, prompt, iter_index):
     proc = subprocess.run(
         shlex.split(generate_cmd), input=prompt, text=True,
         capture_output=True, env=env,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     if proc.returncode != 0:
         raise RuntimeError(f"generate-cmd failed ({proc.returncode}): {proc.stderr}")

@@ -82,3 +82,12 @@ entries:
       - The documented voice_score command failed with "the following arguments are required" and the fixed one scored a sample.
       - run_structure_climb.py with the mock generator converged from 5 violations to 0 in 3 rounds.
       - validate_traceability.py --base origin/main passes (14 items, 266 files).
+  - date: "2026-10-26"
+    task_id: unslop_hidden_children
+    summary: Start the vendored unslop helpers' child processes hidden
+    status: verified
+    changes:
+      - Every subprocess.run call in run_mimic_refine.py, run_structure_climb.py, contribute.py and refresh_status.py, in both unslop copies, passes creationflags CREATE_NO_WINDOW (0 off Windows), per the hard rule on visible windows (Codex review on PRs 6 and 7).
+    verification:
+      - All eight files compile and both copies stay identical; run_structure_climb.py with the mock generator converged from 5 violations to 0 in 3 rounds in each copy.
+      - validate_traceability.py --base origin/main passes.
