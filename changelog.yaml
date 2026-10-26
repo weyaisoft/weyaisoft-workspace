@@ -17,3 +17,16 @@ entries:
     evidence:
       - scripts/tests/test_traceability.py
       - PRD/traceability.yaml
+  - date: "2026-10-26"
+    task_id: publish_repository
+    summary: Publish Capsuleer to a private GitHub repository and protect main like App_Shell
+    status: verified
+    changes:
+      - Create private repository weyaisoft/Capsuleer with remote origin and default branch main.
+      - Protect main with an up-to-date pull request requirement and the Traceability check from the GitHub Actions app, applied to administrators; force pushes and branch deletion are disabled.
+      - Skip the history comparison in CI only on the push that creates a branch, where GitHub reports an all-zero base.
+    verification:
+      - GitHub Actions run 40301121909 passed validation of all 29 mapped files and all 45 regression tests under Python 3.11.
+      - The branch protection API reports the required Traceability check (app 15368), strict mode, administrator enforcement and no force pushes or deletions.
+    evidence:
+      - https://github.com/weyaisoft/Capsuleer/actions/runs/40301121909
