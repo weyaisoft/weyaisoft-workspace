@@ -205,6 +205,32 @@ class HousekeepingTests(unittest.TestCase):
         self.assertEqual((row["status"], row["branch"]), ("keep", None))
         self.assertIn("detached HEAD", row["reason"])
 
+    def test_a_merged_worktree_inside_a_removable_one_moves_with_it(self):
+        parent = self.repo_with_worktree("runs", 30)
+        child = parent / "temp" / "child"  # inside the parent's ignored temp/, so the parent stays clean
+        self.git("worktree", "add", "-q", "--detach", str(child), "main")
+        age(self.temp / "runs", 30)
+        rows = lambda: {Path(w["path"]).resolve(): w for w in hk.classify_git(self.root)["worktrees"]}
+        self.assertEqual({rows()[p.resolve()]["status"] for p in (parent, child)}, {"removable"})
+        hk.apply(self.root, {"git": hk.classify_git(self.root)}, {"git"}, quarantine=self.quarantine)
+        self.assertFalse(parent.exists())  # the merged child went with its parent, without an error
+
+    def test_a_worktree_holding_an_unmerged_worktree_is_kept(self):
+        parent = self.repo_with_worktree("runs", 30)
+        child = parent / "temp" / "child"
+        self.git("worktree", "add", "-q", "--detach", str(child), "main")
+        (child / "only-here.txt").write_text("x\n", encoding="utf-8")
+        self.git("add", "only-here.txt", cwd=child)
+        self.git("commit", "-q", "-m", "only on the nested detached HEAD", cwd=child)
+        age(self.temp / "runs", 30)
+        report = {"git": hk.classify_git(self.root)}
+        rows = {Path(w["path"]).resolve(): w for w in report["git"]["worktrees"]}
+        self.assertEqual(rows[child.resolve()]["status"], "keep")
+        self.assertEqual(rows[parent.resolve()]["status"], "keep")
+        self.assertIn("holds kept worktree", rows[parent.resolve()]["reason"])
+        hk.apply(self.root, report, {"git"}, quarantine=self.quarantine)
+        self.assertTrue((child / "only-here.txt").exists())
+
     def test_purge_deletes_only_quarantine_older_than_the_grace_period(self):
         for name in ("2020-01-01", date.today().isoformat(), "not-a-date"):
             (self.quarantine / name).mkdir(parents=True)

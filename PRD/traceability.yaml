@@ -6589,7 +6589,7 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Reviewed against the Git hook acceptance test.
-  reviewed_sha256: c954a7339e9bf977e4e639e07fae9b5a0d6bb0e80753d6a302b6afa4cdba3dab
+  reviewed_sha256: 6579271129a89fa54b534a885ffa2badfac5c12dfe6ae3921ed43c034830da4d
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -6756,7 +6756,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: ebec25862040c968b0b1525ad30581913f3e79fa922ff254fe33264cd3eb3478
+  reviewed_sha256: 8c17ff61c14a8b40f0c46e3289bdc4af8204785f406beb8c2f9ee8236efa970c
 - path: decisions.yaml
   role: support
   mode: inline
@@ -6864,7 +6864,7 @@ files:
   - id: IMP-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: dc2de59d41dc049f29baf919cbc486e5a01c3feb0cff8411618fe84627629523
+  reviewed_sha256: e729d63b5c87171c7f79e79c181a0c393abca77802f4101c8b439fc5357b168e
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
@@ -6979,7 +6979,7 @@ files:
   - id: TST-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: c35864a9edfb41e788ffaa9d9fabd03d962271aa3e582b9c2419d605c013afe2
+  reviewed_sha256: a2c47bb77f30303feb49f5c1a3561c521ec7080f90968b51d2a6b16aab9a9c1d
 - path: scripts/tests/test_map_new_files.py
   role: test
   mode: inline
