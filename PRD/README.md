@@ -1,0 +1,163 @@
+<!-- trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 -->
+# Planning and traceability
+
+Every substantive planning entry is an item with a permanent ID. Each item is
+defined once; other records link to it. The initial records describe the
+user-requested traceability infrastructure.
+Product planning has not started; add Capsuleer's first
+brainstorm items from `BRN-0002`.
+
+| File | Item prefix | Examples of item kinds |
+| --- | --- | --- |
+| `brainstorm.yaml` | `BRN` | Idea, question, assumption, research finding |
+| `prd.yaml` | `REQ` | Requirement, goal, constraint, risk, acceptance criterion |
+| `architecture.yaml` | `ARC` | Component, interface, data model, design constraint |
+| `implementation.yaml` | `IMP`, `TST` | Delivery task, migration, acceptance test |
+
+Documents have `DOC` IDs. `kind` describes an item's purpose. Put long explanations
+in YAML multiline `description` fields; do not bury separately actionable items
+in prose. IDs, review notes, revision history, and evidence are record metadata,
+not additional product items requiring their own IDs.
+
+Keep accepted intent separate from optional designs. When an accepted entry contains
+an unapproved mechanism or alternative, retain the accepted behaviour on its existing
+ID and move the option to a linked `draft` item. Use `kind: open_question` for a
+decision awaiting an answer. A link to a draft does not approve that draft. Preserve
+identity, state, permissions and other agreed boundaries when splitting records.
+
+Record behavioural dependencies in `links`, not only in prose. Check representative
+impact results after changing the graph. A glossary entry may refer readers to its
+derived behaviours without depending on them; adding reverse links would create
+cycles. Add dependencies where a change requires downstream review, rather than
+connecting every mention of a related topic.
+
+## Create and link items
+
+Allocate the next unused number for the relevant prefix, with at least four
+digits. Check the shared branch before allocating; concurrent branches may still
+collide, and validation must resolve that before merge. Never rename or reuse an
+existing ID. Start revisions at 1 with a matching history entry.
+
+Each link contains `id`, `relation`, `reviewed_revision`, and a meaningful
+`review_note`. These are the supported relationships:
+
+- `derives_from`: brainstorm to brainstorm, or requirement to brainstorm/requirement.
+- `implements`: architecture to requirement; implementation to requirement and architecture.
+- `verifies`: test to requirement.
+- `depends_on`: same-stage dependency, or test to implementation/test.
+- `supersedes`: replacement to a retired item of the same stage.
+
+Links point upstream. Every active architecture item implements a requirement;
+every implementation item links to both requirement and architecture; every test
+verifies a requirement. Dependencies cannot contain cycles. `origin_ids` must
+list exactly the brainstorm items reachable through the dependency links,
+including the item's own ID for brainstorm records.
+
+A split gets new IDs with links to the earlier item where appropriate. When
+retiring the earlier item, replace active dependencies on it, preserve the
+record, and use `supersedes` for the historical relationship. Historical
+replacement links do not introduce active dependencies or supply origin links.
+
+## Revisions and impact
+
+When an item's meaning, status, dependencies, origins, or evidence changes,
+increase its revision and append a history entry describing why. Never rewrite
+old history entries. Changing a link's `reviewed_revision` and `review_note`
+alone does not change the dependent item's contract and does not require an
+item revision bump. The containing document's revision still increases whenever
+its parsed content changes.
+
+Retired items may retain stale historical reviews, but no record may claim a
+review of an upstream revision that does not exist.
+
+Run impact analysis before changing upstream behavior:
+
+```powershell
+python scripts/validate_traceability.py --impact BRN-0001
+```
+
+This reports affected item IDs and files, permits stale revision reviews, and
+lists files whose content hashes have not yet been refreshed.
+It is not a passing validation result. Resolve each stale review by inspecting
+the change, updating downstream work if needed, and recording the upstream
+revision reviewed. A review note may explain that no downstream change was
+needed. Do not automatically advance review versions or revise product behavior.
+
+Validation against a Git baseline detects unchanged revision numbers, rewritten
+history, removed IDs, and reuse of retired IDs. The initial migration from the
+empty starters has no previous IDs to preserve. Later PRs compare against their
+base commit; CI checks the proposed merge result so conflicting ID allocations
+on separate branches are caught before integration.
+
+## Files, code, and tests
+
+`traceability.yaml` maps every tracked or new nonignored file to reviewed item
+revisions. Use exact repository-relative paths; broad wildcard exemptions are not
+supported. Every file references its brainstorm origin and requirement. Files
+with role `implementation` also reference an `IMP`; test files reference a `TST`.
+An artifact referencing an `IMP` or `TST` must also reference every requirement
+that item directly implements or verifies. A shared brainstorm origin alone
+does not establish that a file satisfies a requirement.
+
+Comment-capable files use `mode: inline` and a `trace:` comment in their native
+comment syntax. The union of annotated IDs must equal the file mapping. Put a
+declaration near the top; annotate individual functions, classes, or significant
+blocks when a file serves different requirements. The current tool validates
+file coverage and annotation IDs; review must assess whether block placement is
+accurate and sufficiently detailed.
+
+JSON, binary assets, empty environment examples, and lockfiles can use
+`mode: manifest` with an explanation. Generated files use `mode: generated` and
+explicit `generated_from` paths; their source chain must be acyclic. Ignored
+scratch files and dependencies are outside inventory, but files already tracked
+remain in scope even when a later ignore rule matches them. Traceability does
+not make it acceptable to commit secrets.
+
+Each mapping records a `reviewed_sha256` digest. File changes invalidate that
+review even if their ID comments stay unchanged. Text hashes normalize CRLF to
+LF so Windows checkouts and Linux CI agree. The artifact map alone uses a null
+digest to avoid hashing itself; its schema, links, and annotations are checked.
+
+After reviewing changed files and their links, explicitly record current hashes:
+
+```powershell
+python scripts/update_trace_hashes.py
+```
+
+This updates hashes only. It does not add missing mappings, repair IDs, or
+advance reviewed revisions. Read its diff before publishing; a digest records
+which content was reviewed, not proof that a human or model reviewed it well.
+
+`draft` and `accepted` items do not need downstream implementation. An
+`implemented` requirement needs architecture, a completed implementation, and a
+mapped implementation artifact. A `verified` requirement additionally needs a
+verified test item with a mapped test artifact. Every verified item needs an
+evidence path and the passing check performed. Evidence files must be mapped,
+durable repository files, not ignored scratch output. An existing test source
+plus its exact successful invocation is suitable for reproducible checks;
+time-sensitive external observations should retain their actual evidence.
+
+## Run the checks
+
+Python 3.11 or newer is supported. Install pinned validation dependencies into
+a virtual environment under `temp/` and use that environment's Python:
+
+```powershell
+python -m venv temp/traceability-venv
+temp/traceability-venv/Scripts/python.exe -m pip install -r scripts/requirements.lock
+temp/traceability-venv/Scripts/python.exe scripts/validate_traceability.py --base origin/main
+temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests -f
+```
+
+On Linux, the environment executable is `temp/traceability-venv/bin/python`.
+Fetch the base branch before comparing. Without `--base`, validation explicitly
+reports that it did not check history. The CI workflow supplies the PR base SHA
+(or previous main SHA on push), runs validation first, and stops on the first
+failing check. Update the direct requirements and lock together when changing
+dependencies, then verify them in a clean environment.
+
+The CI job is named `Traceability`. It becomes a merge gate only after GitHub
+branch protection or a ruleset requires that check. Local checks and workflow
+files alone do not prevent a permitted user from bypassing them. Schema and
+link checks cannot prove that code satisfies a requirement; tests and review
+remain necessary.

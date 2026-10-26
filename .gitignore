@@ -1,0 +1,90 @@
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Dependencies and virtual environments
+node_modules/
+.pnp.*
+.venv/
+venv/
+__pypackages__/
+
+# Build output and generated framework files
+/dist/
+/build/
+/out/
+/target/
+.next/
+.nuxt/
+.output/
+.svelte-kit/
+*.tsbuildinfo
+
+# Caches
+.cache/
+.parcel-cache/
+.turbo/
+.vite/
+.eslintcache
+.stylelintcache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+*.egg-info/
+.ipynb_checkpoints/
+
+# Test coverage and generated test output
+coverage/
+htmlcov/
+.coverage
+.coverage.*
+.nyc_output/
+playwright-report/
+test-results/
+
+# Sub-agent worktrees and local Claude Code settings
+/.claude/worktrees/
+/.claude/settings.local.json
+
+# Editor and IDE local state
+.idea/
+.vs/
+*.suo
+*.user
+*.sln.docstates
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+# OS files
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Scratch workspace; retain the directory guide
+/temp/*
+!/temp/README.md
+
+# Keep dependency lockfiles, shared configuration, schemas, and source assets tracked.

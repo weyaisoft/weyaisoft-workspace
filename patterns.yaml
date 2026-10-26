@@ -1,0 +1,17 @@
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
+# Add recurring patterns with id, name, context, approach, and examples.
+version: 1
+patterns:
+  - id: traceability_boundary_checks
+    name: Validate retained evidence and the complete dependency chain
+    context: Implementing the repository traceability validator.
+    approach: Require evidence to be explicitly mapped, and confirm that an implementation's linked architecture supports its requirements. Existing paths and individually valid IDs are insufficient.
+    examples:
+      - Reject verified evidence that exists only in ignored scratch storage.
+      - Reject an implementation whose architecture supports an unrelated requirement.
+  - id: review_metadata_is_not_automatic_approval
+    name: Keep impact analysis separate from recording review completion
+    context: Updating upstream planning items and file review hashes.
+    approach: Allow impact analysis with stale content hashes, but keep final validation strict. Hash refresh must preserve ID annotations and never advance reviewed revisions.
+    examples:
+      - Report changed upstream files as unreviewed while showing their downstream impact.

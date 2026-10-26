@@ -1,0 +1,541 @@
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
+schema_version: 1
+files:
+- path: .env.example
+  role: support
+  mode: manifest
+  reason: Empty environment variable example; do not add runtime secrets.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+- path: .gitattributes
+  role: support
+  mode: inline
+  reason: Keeps shell scripts LF so they run under bash from a Windows checkout.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: 3076e3ed147e12f851797c280d9690b35bec5b338d8e0b49f41410e814ea4147
+- path: .github/dependabot.yml
+  role: support
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: 54ae50b29953a6b818eafe9e15dbd266ff312072b865b4e64c592d35c414135f
+- path: .github/workflows/traceability.yml
+  role: support
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: dac6dfae7eb189ac22025cc916280443e0c4858db48b92d15f0ee274cea74e94
+- path: .gitignore
+  role: support
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: 0d2c6b4e75a0acc37287368885139ed33f1328f3debb082b3fac65675a33765c
+- path: AGENTS.md
+  role: support
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: b897f3f2c0041f745cc965494d96f1492fbbb2a239ef1bb0e4c9af262737d547
+- path: CLAUDE.md
+  role: support
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: 8e09796e1636465b3185350c9d78d36eb1d575cdbadccbad2877db65c7208425
+- path: PRD/README.md
+  role: support
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: b2b4bc34b3c88f4ea55d6f6ac3ddb7c42960fe0b96c01c9a524b2d8843a7b581
+- path: PRD/architecture.yaml
+  role: planning
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: DOC-0003
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: dd59ca0cebea900fad72ab52213fc11145ca258989a38997c9d43de45e66fe74
+- path: PRD/brainstorm.yaml
+  role: planning
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: DOC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: 57170d7dfc32129664d6b738c504d3d71bdcf629f7787002a1f30934efea421e
+- path: PRD/implementation.yaml
+  role: planning
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: DOC-0004
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: 1312a70a8c38ca24ee9086fb64a9aa980b82a8ee8f49a78174b3cbabd1561bcc
+- path: PRD/prd.yaml
+  role: planning
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: DOC-0002
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: 309d583a594c3cdf64885e8aa1cf5898a831f7d294d7efa51b3b8c89b7c26a3d
+- path: PRD/traceability.yaml
+  role: planning
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: null
+- path: README.md
+  role: support
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: 30eb9cd33d40c3a6aba7002774158742955c70478d352e28fb89bd38e1512bd5
+- path: agents.json
+  role: support
+  mode: manifest
+  reason: Sub-agent roles, models and efforts for the roadshow-progress mod; JSON cannot hold a trace
+    comment. Contains no credentials.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: c45d3c32dcfb132b75149fd1b3a77fbbb62e4a10efd21f1535ec9be7d013c5f0
+- path: changelog.yaml
+  role: support
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: 6b60afeadcf963ea8441b4c7a0d6ada9f479ab8b0eda89c24f3117783a689768
+- path: decisions.yaml
+  role: support
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: c457d302f248300a1c15023705c8ee50d5c35769d59eda1eb39a13ee06bab043
+- path: memory.yaml
+  role: support
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: 832ca0c7f527af659f1a758b25bdb83fda745987d7e2503e7971f022d6e7da6f
+- path: patterns.yaml
+  role: support
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: d04344cfbc4e0bb1d9a3eef1334e759a75c8825204149958fa5a7c7d3c322bfb
+- path: scripts/README.md
+  role: support
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: b0dd46717513433b130c3e6f75f5107e789f7805a8749b633a86c7a610397876
+- path: scripts/requirements.lock
+  role: support
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: 49162e48bd94362c5a37fdd11c1ee02e9a8f8cc6ad24cd0bd47aedd19219d3f2
+- path: scripts/requirements.txt
+  role: support
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: 304fa416ee4176a89319129557e4b9b36f16fb17ad5e3f03b58ef74536259d23
+- path: scripts/tests/test_traceability.py
+  role: test
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: TST-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: ecc967c0bee18b25ce0039b7aa635ccd0aa3f2e1bfede080a5cec2d1b57b9ce1
+- path: scripts/update_trace_hashes.py
+  role: implementation
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: 38ff2eca874bcba2b94bf329a70fa8df2afb7c5f3e3df09ebb996856254969be
+- path: scripts/validate_traceability.py
+  role: implementation
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: ead4b26202a5a4e5afe231fef8b644a7fa132e82cc0b44193e1ad45bb201c736
+- path: temp/README.md
+  role: support
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: ac7dd5441b463dfcad6fec0a081a31818fb2375720de5d5ea92b8ec7bf254d12
+- path: templates/README.md
+  role: support
+  mode: inline
+  reason: Authored repository infrastructure under the traceability requirement.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: dbceeb9b0d94eb5fe5fcdb75467ea805bba6c4115604eb1f247318e2d3d6b9b5
+- path: templates/schemas/planning.schema.json
+  role: support
+  mode: manifest
+  reason: JSON format uses this explicit mapping and schema $comment.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: eff684de223cd79f22d0367789cd770b96390320ea3e889b57d261441791ad87
+- path: templates/schemas/traceability.schema.json
+  role: support
+  mode: manifest
+  reason: JSON format uses this explicit mapping and schema $comment.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
+  reviewed_sha256: 5ae97d85e4cec7c0cbaae4d637afa81ec1279a1b19c6fd87e4681050213f5f59

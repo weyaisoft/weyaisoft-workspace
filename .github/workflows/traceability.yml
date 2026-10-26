@@ -1,0 +1,35 @@
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
+name: Traceability
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  traceability:
+    name: Traceability
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.11'
+      - name: Install validation dependencies
+        run: python -m pip install --disable-pip-version-check -r scripts/requirements.lock
+      - name: Validate records, revisions, and file coverage
+        env:
+          TRACE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        # The push that creates a branch reports an all-zero "before" SHA; there is no history to compare.
+        run: |
+          if [ -z "${TRACE_BASE//0/}" ]; then
+            python scripts/validate_traceability.py
+          else
+            python scripts/validate_traceability.py --base "$TRACE_BASE"
+          fi
+      - name: Run regression tests
+        run: python -m unittest discover -s scripts/tests -f

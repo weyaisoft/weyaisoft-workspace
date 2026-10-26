@@ -1,0 +1,38 @@
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
+# Durable project context. Keep credentials in .env.
+version: 1
+project: Capsuleer
+project_name_status: working_title
+repository:
+  url: https://github.com/weyaisoft/Capsuleer
+  visibility: private
+  remote: origin
+  default_branch: main
+  required_checks_enforced: true
+  required_check: Traceability
+  required_check_app: github-actions
+  enforcement_note: Matches App_Shell. main requires an up-to-date pull request and the Traceability check
+    from GitHub Actions. Rules apply to administrators; force pushes and branch deletion are disabled.
+context:
+  - id: method_source
+    description: The planning, tracking, agent and Git method is adopted from D:/Projects/App_Shell (decision adopt_app_shell_method). Its validator and schemas are copies; port later App_Shell fixes deliberately.
+  - id: planning_documents
+    description: Product planning has not started. PRD/ holds only the shared traceability infrastructure items (BRN-0001, REQ-0001, ARC-0001, IMP-0001, TST-0001).
+    files:
+      - PRD/brainstorm.yaml
+      - PRD/prd.yaml
+      - PRD/architecture.yaml
+      - PRD/implementation.yaml
+      - PRD/traceability.yaml
+      - PRD/README.md
+  - id: traceability_validation
+    description: The PRD files use permanent IDs and reviewed revisions. Validate with scripts/validate_traceability.py and follow PRD/README.md when changing records or file mappings.
+preferences:
+  - id: uk_display
+    description: Use GBP for selected UK display values and 24-hour Europe/London times where applicable. Preserve source currency and UTC timestamps in exports; label conversions and timezone boundaries.
+open_questions:
+  - id: product_purpose
+    question: What is Capsuleer for? Its purpose, users and first-release scope are not recorded; the first brainstorm items (BRN-0002 onwards) depend on the answer.
+# Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
+# Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
+active_tasks: []

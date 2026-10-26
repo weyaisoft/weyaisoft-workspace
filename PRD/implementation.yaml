@@ -1,0 +1,57 @@
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 DOC-0004
+# Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
+schema_version: 1
+id: DOC-0004
+revision: 1
+document: implementation_plan
+status: draft
+title: Implementation and verification
+items:
+- id: IMP-0001
+  revision: 1
+  kind: infrastructure_delivery
+  title: Add schemas, validator, tests, documentation, and CI
+  description: Implement scripts/validate_traceability.py, templates/schemas, regression tests, the PR
+    workflow, and usage rules. Keep live task progress in memory.yaml; this item describes delivery scope.
+  status: implemented
+  origin_ids:
+  - BRN-0001
+  links:
+  - id: REQ-0001
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the requirement as adopted from App_Shell.
+  - id: ARC-0001
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the architecture as adopted from App_Shell.
+  history:
+  - revision: 1
+    summary: Adopt App_Shell's traceability infrastructure at the user's request.
+  evidence: []
+- id: TST-0001
+  revision: 1
+  kind: acceptance_test
+  title: Reject invalid traces and preserve valid revision workflows
+  description: Run fail-fast isolated regression tests for schemas, duplicate keys and IDs, dependency
+    links, cycles, origins, stale reviews, file coverage, annotations, revision history, retirement, and
+    stage-aware completion.
+  status: verified
+  origin_ids:
+  - BRN-0001
+  links:
+  - id: REQ-0001
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the requirement as adopted from App_Shell.
+  - id: IMP-0001
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Reviewed against the delivery scope as adopted from App_Shell.
+  history:
+  - revision: 1
+    summary: Adopt App_Shell's regression tests and confirm all 45 pass in this repository.
+  evidence:
+  - path: scripts/tests/test_traceability.py
+    check: python -m unittest discover -s scripts/tests -f (45 tests passed under Python 3.14)
+    result: pass

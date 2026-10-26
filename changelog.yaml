@@ -1,0 +1,19 @@
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
+# Add entries with date, summary, and changes.
+version: 1
+entries:
+  - date: "2026-10-26"
+    task_id: initialize_repository
+    summary: Initialise Git and adopt App_Shell's planning, tracking and agent method
+    status: verified
+    changes:
+      - Initialise Git on main with App_Shell's ignore rules, attributes and empty environment example.
+      - Copy AGENTS.md, PRD/README.md, the traceability schemas, validator, hash refresh, regression tests, CI workflow and agents.json; remove App_Shell-specific product text.
+      - Add CLAUDE.md, which loads AGENTS.md, and a README entry point.
+      - Start the PRD records with only the shared traceability infrastructure items and map every file in PRD/traceability.yaml.
+    verification:
+      - All 45 regression tests pass under Python 3.14 with fail-fast enabled.
+      - scripts/validate_traceability.py passes with every tracked file mapped (no Git baseline exists yet).
+    evidence:
+      - scripts/tests/test_traceability.py
+      - PRD/traceability.yaml

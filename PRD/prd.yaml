@@ -1,0 +1,32 @@
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 DOC-0002
+# Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
+schema_version: 1
+id: DOC-0002
+revision: 1
+document: product_requirements
+status: draft
+title: Product requirements
+items:
+- id: REQ-0001
+  revision: 1
+  kind: infrastructure_requirement
+  title: Validate identity, lineage, revision reviews, and file coverage
+  description: Reject duplicate IDs, broken or cyclic dependencies, wrong origin lists, stale reviews,
+    unrecorded item changes, removed IDs, and uncovered tracked files. Draft ideas may exist without code.
+    Completed requirements need implementation artifacts; verified requirements also need acceptance tests
+    and evidence. Keep non-commentable and generated files traceable through explicit mappings.
+  status: verified
+  origin_ids:
+  - BRN-0001
+  links:
+  - id: BRN-0001
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the traceability design adopted from App_Shell.
+  history:
+  - revision: 1
+    summary: Adopt App_Shell's verified validator and confirm its 45 regression tests pass in this repository.
+  evidence:
+  - path: scripts/tests/test_traceability.py
+    check: python -m unittest discover -s scripts/tests -f (45 tests passed under Python 3.14)
+    result: pass

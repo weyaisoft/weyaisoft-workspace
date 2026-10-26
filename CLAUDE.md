@@ -1,0 +1,15 @@
+<!-- trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 -->
+# Claude Code instructions
+
+@AGENTS.md
+
+`AGENTS.md` holds the repository rules for every agent (Claude Code and Codex). Change shared rules there, not
+here, so both read the same version. Add only Claude-specific notes below.
+
+## Claude-specific notes
+
+- Start each session by reading `memory.yaml` (active tasks, open questions, repository settings) as `AGENTS.md`
+  describes. Project facts live in the YAML records, not in Claude Code's own memory directory.
+- Run sub-agents as `roadshow-progress:<role>-<effort>` agent types using the roles in `agents.json`; load the
+  `roadshow-progress:sub-agents` skill before delegating.
+- Use the validation environment in `temp/traceability-venv` (see `PRD/README.md`) for traceability checks.

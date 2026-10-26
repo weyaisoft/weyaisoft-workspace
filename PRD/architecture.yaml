@@ -1,0 +1,29 @@
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 DOC-0003
+# Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
+schema_version: 1
+id: DOC-0003
+revision: 1
+document: architecture
+status: draft
+title: Architecture
+items:
+- id: ARC-0001
+  revision: 1
+  kind: infrastructure_component
+  title: Schema-validated planning records and an explicit artifact map
+  description: Define items once in their owning PRD document. Use JSON Schema for structural checks and
+    a read-only Python validator for graph, Git-baseline, artifact, and completion checks. Inline trace
+    comments agree with exact file mappings. CI validates PR merge results against the base commit; impact
+    mode reports affected items and files.
+  status: accepted
+  origin_ids:
+  - BRN-0001
+  links:
+  - id: REQ-0001
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the requirement as adopted from App_Shell.
+  history:
+  - revision: 1
+    summary: Adopt App_Shell's traceability infrastructure at the user's request.
+  evidence: []

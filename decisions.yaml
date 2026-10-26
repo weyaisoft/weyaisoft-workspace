@@ -1,0 +1,53 @@
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
+# Add decisions with id, date, title, status, context, decision, and consequences.
+# Suggested statuses: proposed, accepted, superseded.
+version: 1
+decisions:
+  - id: adopt_app_shell_method
+    date: "2026-10-26"
+    title: Adopt App_Shell's planning, tracking and Git method
+    status: accepted
+    context: The user asked for Capsuleer to work the way App_Shell does, including its Git workflow and remote.
+    decision: Copy App_Shell's generic kit (AGENTS.md, PRD/README.md, schemas, validator, hash refresh, regression tests, CI workflow, agents.json) unchanged except for project names and App_Shell-specific product text. Start Capsuleer's own planning records empty apart from the shared traceability infrastructure items.
+    consequences:
+      - App_Shell product items, contracts and Rust checks are not carried over.
+      - Validator fixes made in App_Shell later are not picked up automatically; port them deliberately.
+  - id: enforce_traceability_on_main
+    date: "2026-10-26"
+    title: Require the Traceability check before merging into main
+    status: accepted
+    context: App_Shell protects main this way; the user asked for the same remote workflow here.
+    decision: Require an up-to-date pull request and the Traceability check from the GitHub Actions app on main, including for administrators. Disable force pushes and branch deletion.
+    consequences:
+      - The repository stays private.
+      - No additional approving reviewer is required for this solo workflow.
+      - All changes after the initial commit reach main through pull requests.
+  - id: traceability_ids_and_revisions
+    date: "2026-10-26"
+    title: Use permanent IDs and explicit reviewed dependency revisions
+    status: accepted
+    context: Adopted from App_Shell, where the user requested traceability from brainstorm through planning to every file and code, including branched relationships and downstream impact of changes.
+    decision: Define stage-specific items once, retain brainstorm origins, use revision-aware links and append-only histories, and map files to reviewed IDs and content hashes. Schemas and a read-only validator check the graph and Git baseline.
+    consequences:
+      - Upstream changes require downstream review, not automatic behavior changes.
+      - Inline annotations cover authored source; explicit mappings cover non-commentable and generated files.
+      - Draft work can lack implementation; implemented and verified requirements require appropriate artifacts and evidence.
+  - id: planning_documents
+    date: "2026-10-26"
+    title: Separate exploration, requirements, design, and implementation planning
+    status: accepted
+    context: Adopted from App_Shell's PRD folder of YAML planning documents.
+    decision: Use four YAML planning documents in PRD/ with references between requirements, components, and planned phases.
+    consequences:
+      - Ideas remain exploratory until explicitly adopted as requirements.
+      - Active task status stays in memory.yaml to avoid duplicate tracking.
+      - Longer prose can use YAML multiline fields.
+  - id: yaml_tracking
+    date: "2026-10-26"
+    title: Use YAML files for project context and tracking
+    status: accepted
+    context: Adopted from App_Shell.
+    decision: Keep active tasks in memory.yaml, completed changes in changelog.yaml, durable choices in decisions.yaml, and reusable lessons in patterns.yaml. CLAUDE.md loads AGENTS.md so Claude Code and Codex share one rule set.
+    consequences:
+      - No parallel Markdown tracker is required.
+      - Completed task evidence must be retained before removing the active task.
