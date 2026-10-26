@@ -33,7 +33,7 @@ PATTERNS: dict[str, str] = {
     "currency": r"\$[\d,]+\.?\d*[KMBkmb]?(?:\s*(?:million|billion|thousand))?",
 
     # Percentages
-    "percentage": r"[-\u2212]?\d+\.?\d*%",
+    "percentage": r"(?<![\w.])[-\u2212]?\d+\.?\d*%",
 
     # ISO dates
     "date_iso": r"\d{4}-\d{2}-\d{2}",
@@ -54,7 +54,7 @@ PATTERNS: dict[str, str] = {
     "magnitude_number": r"\b\d[\d,]*\.?\d*\s+(?:thousand|million|billion|trillion)\b",
 
     # Measurements with units
-    "measurement": r"\d+\.?\d*\s*(?:°C|°F|degrees?\s*(?:C|F|Celsius|Fahrenheit)?|ms|s|sec|min|hr|hour|day|week|month|year|KB|MB|GB|TB|PB|kg|g|lb|oz|m|km|mi|ft|in|cm|mm|px|em|rem|%)\b",
+    "measurement": r"(?<![\w.])[-\u2212]?\d+\.?\d*\s*(?:°C|°F|degrees?\s*(?:C|F|Celsius|Fahrenheit)?|ms|s|sec|min|hr|hour|day|week|month|year|KB|MB|GB|TB|PB|kg|g|lb|oz|m|km|mi|ft|in|cm|mm|px|em|rem|%)\b",
 
     # Phone numbers (capture the whole number, before "range" can grab a slice)
     "phone": r"\b(?:\+?1[-.\s]?)?(?:\(\d{3}\)\s*|\d{3}[-.\s])\d{3}[-.\s]\d{4}\b",
