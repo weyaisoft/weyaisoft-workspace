@@ -58,7 +58,7 @@ def parse_money(token: str) -> float | None:
     Magnitude is part of the fact, so the two must not compare equal.
     """
     m = re.search(
-        r'([\d,]+\.?\d*)\s*(k|m|b|thousand|million|billion)?',
+        r'([\d,]+\.?\d*)(?:\s*(k|m|b|thousand|million|billion)\b)?',
         token.lower().replace("$", ""),
     )
     if not m or not m.group(1).strip(","):
@@ -219,8 +219,12 @@ def find_constraint_in_text(constraint: Constraint, text: str) -> bool:
         target = parse_money(value)
         if target is None:
             return False
+        # Only dollar amounts count ("$5", "$5M", "5 dollars", "1.5 million USD"), and a
+        # magnitude must be a whole word: "$5 monthly" is five dollars, "€5" is not "$5".
         for token in re.findall(
-            r'\$?[\d,]+\.?\d*\s*(?:k|m|b|thousand|million|billion)?', text, re.IGNORECASE
+            r'\$\s?[\d,]+\.?\d*(?:\s*(?:k|m|b|thousand|million|billion)\b)?'
+            r'|\b[\d,]+\.?\d*(?:\s*(?:thousand|million|billion)\b)?\s*(?:dollars?|usd)\b',
+            text, re.IGNORECASE
         ):
             amount = parse_money(token)
             if amount is not None and abs(amount - target) < 0.01:
