@@ -15,3 +15,65 @@ patterns:
     approach: Allow impact analysis with stale content hashes, but keep final validation strict. Hash refresh must preserve ID annotations and never advance reviewed revisions.
     examples:
       - Report changed upstream files as unreviewed while showing their downstream impact.
+  - id: bare_python_hangs
+    name: Call the validation venv's Python by its full path
+    context: Agents running checks or snippets on this PC.
+    approach: Use temp/traceability-venv/Scripts/python.exe by full path for every command. The system Python lacks PyYAML and jsonschema, and an empty `python3 -` heredoc sits at an interactive prompt until the call times out.
+    examples:
+      - Two developer test runs took 172-192s instead of about 60s after a stray `python3 -` hung (2026-10-26).
+      - A lead test run's relative venv path failed inside a fixture checkout, which has no temp/ venv.
+  - id: trace_map_rewrap_churn
+    name: Write PRD/traceability.yaml in one format, or edit it in place
+    context: Scripts or agents rewriting the whole file map.
+    approach: Dump with update_trace_hashes.py's settings (yaml.safe_dump, sort_keys=False, width=100), as scripts/map_new_files.py does, or add entries with the Edit tool. A different width re-wraps every entry and buries the real change in the diff.
+    examples:
+      - A helper writing at width 110 against the hash script's 100 re-wrapped the map on every run.
+  - id: trace_header_matches_map_entry
+    name: New items in a PRD document go in its trace header and its map entry together
+    context: Adding planning items or raising a PRD document's revision.
+    approach: When a document gains items, add their IDs to its `# trace:` header and to its entry in PRD/traceability.yaml, and move the entry's DOC reference to the new revision once checked. map_new_files.py only maps new files, so this is by hand.
+    examples:
+      - The validator failed with "inline IDs differ from artifact mapping" after 0004 items were added to the header only.
+      - Without the records skill, a lead added items but left them out of both the header and the map; the validator didn't notice.
+  - id: ids_clash_across_branches
+    name: Allocate planning IDs against every open branch, not just the checkout
+    context: Several feature branches each adding planning items before any merges.
+    approach: Before taking the next number, look at origin/main and the other branches (git grep across refs). An ID free in your checkout can already be taken on a branch that merges first.
+    examples:
+      - Without the records skill a lead took BRN/REQ-0002, already used on feat/dev-team-workflows; with it, the lead chose 0005.
+  - id: reproducible_skill_fixtures
+    name: Keep skill test fixtures in the repository, not in local branches
+    context: Skill test cases that run against prepared git histories.
+    approach: Store fixture branches in templates/fixtures/skill-evals.bundle, which keeps their commit IDs, and say in each case.yaml how to load it. Local-only branches can't be rerun on another checkout.
+    examples:
+      - Codex review on PR 4 found the role-skill cases unrunnable on a fresh clone; the bundle fixed it.
+  - id: clean_skill_baselines
+    name: Keep the skill out of the baseline run
+    context: Running a skill's test cases with and without it.
+    approach: Cut fixtures from a commit before the skill existed, and tell baseline agents not to load capsuleer-* skills. Skills in the agent's working folder or a shared repo can otherwise leak into the baseline.
+    examples:
+      - A baseline lead loaded InterChat's tickets skill on its own; a with-skill run read other branches' planning IDs through shared refs.
+  - id: git_paths_need_z
+    name: Read git file lists NUL-separated, and expect binary files
+    context: Scripts that walk the repository's files.
+    approach: Use `git ls-files -z` and split on NUL; plain output quotes names with non-ASCII characters. Read files as text only after catching UnicodeDecodeError, and report binaries rather than stopping.
+    examples:
+      - map_new_files.py skipped café.py and crashed on a PNG until fixed after Codex review on PR 6.
+  - id: define_result_fields
+    name: Say exactly what each result field means
+    context: Seat answers with both an outcome and a verdict.
+    approach: Define outcome as "did the stage get done" and verdict as "pass or fail". Undefined, agents put the verdict in outcome or invent values.
+    examples:
+      - QA test runs wrote outcome 'fail' and 'pass' until the skills defined it; reruns then wrote 'done'.
+  - id: passing_remark_is_not_approval
+    name: Don't build on a plan the person hasn't seen and confirmed
+    context: Setting up teams, seats or anything that is owner's choice.
+    approach: Ask the specific questions (role, engine, model, effort per member) and wait for a yes to the whole plan. A passing remark like "you're the lead, right?" isn't approval.
+    examples:
+      - The capsuleer team was created with all-GPT seats at medium effort that owner hadn't chosen (2026-10-26); the InterChat team-setup skill now asks member by member.
+  - id: fallback_never_weaker
+    name: A fallback model is never weaker than the one it replaces
+    context: Choosing fallbacks for seats or helper agents.
+    approach: Fall back to the other engine's closest match at the same effort, or a step up (decision fallback_rule). Copying a role's old fallback can quietly drop both model and effort.
+    examples:
+      - An Opus 5.5 high seat was first given GPT-6.1 Sol medium as fallback; corrected to GPT-6 Astra high.
