@@ -6413,7 +6413,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: 12010ef847a6affbb79b6a82ccf0e936b6f903cc35b39e3228b2678a20cb89d9
+  reviewed_sha256: 216656f7e92793e0148986b121ae6d68d6d92263667099992333a0b2a8e71d84
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -6589,7 +6589,7 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Reviewed against the Git hook acceptance test.
-  reviewed_sha256: a2818276d497cfd2b05bd9f452b5fcc673efe173ba900d39632b66eea0ad7f90
+  reviewed_sha256: c0154e41655e2dba59c83bf449eed7d526f450ac50529d7be9f10d58f27d73d7
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -6756,7 +6756,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 50bd57f60e8eb79294df08f51d0d49d631cb05de765e7e920123526e00a50ca7
+  reviewed_sha256: d9db313c86856ed57d894899186cb2b529269167a8a56a7239665271a30cdb91
 - path: decisions.yaml
   role: support
   mode: inline
@@ -6864,7 +6864,7 @@ files:
   - id: IMP-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: fe2bfb8949ab3f1973cd5705ce66f78a2451970ceb6ee778c1dd22aa9462f6a1
+  reviewed_sha256: 3e0610b4ddbb0b57c6d905d2edb769a1d8317eb5e2ce3c4a8347962bf475276d
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
@@ -6979,7 +6979,7 @@ files:
   - id: TST-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 27681996b3908e2937e468f038a1e2cc7fc522c05cce301be036db9038529f05
+  reviewed_sha256: 8df23df636568559faa9edba79dd1d22bf8f0bce00c16ce09db94611911bb923
 - path: scripts/tests/test_map_new_files.py
   role: test
   mode: inline

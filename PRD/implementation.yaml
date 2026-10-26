@@ -230,10 +230,10 @@ items:
     review_note: Reviewed against the delivered script, tests and skill.
   history:
   - revision: 1
-    summary: Verify the housekeeping script with 19 tests.
+    summary: Verify the housekeeping script with 21 tests.
   evidence:
   - path: scripts/tests/test_housekeeping.py
-    check: python -m unittest discover -s scripts/tests -f (78 tests passed under Python 3.14, 19 for housekeeping.py)
+    check: python -m unittest discover -s scripts/tests -f (80 tests passed under Python 3.14, 21 for housekeeping.py)
     result: pass
 - id: IMP-0006
   revision: 1

@@ -189,6 +189,15 @@ class HousekeepingTests(unittest.TestCase):
         self.assertTrue((wt / "spike.txt").exists())
         self.assertIn("wt-branch", self.git("branch", "--format=%(refname:short)").split())
 
+    def test_untracked_files_keep_a_worktree_whatever_the_status_setting(self):
+        wt = self.repo_with_worktree("runs", 30)
+        self.git("config", "status.showUntrackedFiles", "no")
+        (wt / "unfinished.py").write_text("work in progress\n", encoding="utf-8")
+        age(self.temp / "runs", 30)
+        row = {Path(w["path"]).resolve(): w for w in hk.classify_git(self.root)["worktrees"]}[wt.resolve()]
+        self.assertEqual(row["status"], "keep")
+        self.assertIn("untracked", row["reason"])
+
     def test_detached_worktree_is_kept_while_its_commit_is_unmerged(self):
         self.repo_with_worktree("runs", 30)  # sets up the repository; this test adds its own detached worktree
         wt = self.temp / "detached" / "wt"

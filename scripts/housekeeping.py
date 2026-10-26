@@ -257,6 +257,13 @@ def list_worktrees(root):
     return worktrees
 
 
+def dirty(path):
+    """True when a worktree holds anything uncommitted, untracked files included whatever status.showUntrackedFiles
+    says, or when Git can't tell: unknown counts as dirty."""
+    result = run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=path)
+    return result.returncode != 0 or bool(result.stdout.strip())
+
+
 def classify_git(root, temp_rows=None, worktrees=None):
     """Branches and worktrees. A worktree is removable only when it is clean, its branch is merged, and the temp/
     entry it sits in is stale or expired by its own retention (so a claimed or referenced folder keeps it)."""
@@ -295,8 +302,8 @@ def classify_git(root, temp_rows=None, worktrees=None):
             status, why = "keep", "outside temp/"
         elif held not in ("stale", "expired"):
             status, why = "keep", f"temp/{entry} is {held}"
-        elif run(["git", "status", "--porcelain"], cwd=path).stdout.strip():
-            status, why = "keep", "holds uncommitted changes"
+        elif dirty(path):
+            status, why = "keep", "holds uncommitted or untracked changes, or its status couldn't be read"
         elif not base or not wt["head"] or run(["git", "merge-base", "--is-ancestor", wt["head"], base],
                                                cwd=root).returncode:
             # Judge the commit checked out, not the branch name: a detached HEAD has no branch to check.
