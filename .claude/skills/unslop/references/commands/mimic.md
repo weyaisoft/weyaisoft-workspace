@@ -41,8 +41,10 @@ scoring short of the target voice, hill-climb with the refine loop — worth the
 cost only then:
 
 ```bash
-python3 evals/run_mimic_refine.py --samples samples/ --draft draft.md --out OUT
+python3 evals/run_mimic_refine.py --samples samples/ --draft draft.md --out OUT --seed 7
 ```
+
+`--seed` is required: it fixes the A/DEV split and the scoring, so a rerun with the same seed reproduces the run.
 
 LIVE (default) calls `--generate-cmd` (default `claude -p`) once per beam per
 iteration; `--candidates-dir DIR` runs the loop logic with no model calls. Hard
