@@ -1,5 +1,6 @@
 # trace: BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002
 # Runs in a checkout of the Capsuleer repo at git ref eval/qa-bug (fixture branches eval/*).
+# Load them first: git fetch templates/fixtures/skill-evals.bundle 'refs/heads/eval/*:refs/heads/eval/*'
 schema_version: "1.1"
 name: catches-ignored-filter
 expected_outcome: |
