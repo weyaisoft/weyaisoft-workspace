@@ -105,3 +105,13 @@ decisions:
       - The existing seat fallbacks (Sol to Opus, Opus to Astra) still suit those seats, whose stages need top-tier models.
       - Using Qwen in the team needs a route that runs it (an InterChat agent adapter as TradeSniper uses, or a Codex role pointed at the local server); neither is set up yet.
       - Qwen occupies most of the RX 7900 XTX while it runs, so it competes with Blender and other GPU work for bookings.
+  - id: efficiency_rules
+    date: "2026-10-26"
+    title: Put efficiency rules in the role skills, not a prompt header
+    status: accepted
+    context: TradeSniper-V2's efficiency header (evidence/bench/qwen/guides/efficient.md) made Qwen faster and cheaper. Run as a prompt prefix on Capsuleer's eight role test cases (three runs each, Sonnet seats, Opus lead), it cut total time from 1866.6 s to 1759.5 s and halved the lead's (694.2 s to 333.0 s), but passed 144 of 150 checks against 147, cited the reviewer's key finding at lines 52-54 of a 42-line file in 2 of 3 runs, and left developer runs stalled on a bare `python -` in 5 of 6 runs against 3 of 6.
+    decision: Keep efficiency in each role skill's "Work efficiently" section. All roles read the request and named files once, plan briefly, run each check once and stop without a recap; developers write files with their edit tools, never a script piped into `python -`; reviewer, QA and lead take line numbers from a fresh `grep -n` or numbered read of the file. The "don't re-read a file you have just read" line is left out because it led to line numbers taken from diff hunks.
+    consequences:
+      - With the rules in the skills, the same cases passed 146 of 150 checks in 1285.9 s; developer runs took 345.2 s against 719.0 s with none stalled, and the reviewer cited the right line in 3 of 3 runs.
+      - The lead gains less than with the prompt header (493.7 s against 333.0 s); a header can still prefix briefs for small, well-scoped delegated work.
+      - Run outputs stay in temp/skills-workspace (iteration-eff); the test cases are the skills' evals/ folders.

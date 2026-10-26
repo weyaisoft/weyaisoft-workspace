@@ -73,14 +73,18 @@ something you didn't see pass.
 A stage is a turn someone waits on, and every extra read, command or line of code is something the reviewer and QA
 have to check too. So:
 
-- **Read what the change touches, not the repository.** The ticket, the items it cites, the files in its scope and
-  their direct callers or tests. Skip the tracking records and unrelated scripts.
+- **Read what the change touches, once, not the repository.** The ticket, the items it cites, the files in its scope
+  and their direct callers or tests. Don't list or explore the rest of the folder, and skip the tracking records and
+  unrelated scripts.
+- **Plan in a sentence or two, then write each file in one edit.**
 - **Write the smallest change that meets the done line.** Reuse existing helpers (for example the validator's loader)
   instead of writing new ones; add no options, layers or generality the ticket didn't ask for.
 - **Check cheapest first, once.** Run the new or changed tests first, fix, rerun only what failed, then run the hash
   refresh and the two gates (validator and merge suite) once at the end. Put independent commands in one call.
 - **Always call the validation Python by its full path**, for scripts and one-off snippets alike. A bare `python` or
   `python3` can be a different interpreter without the dependencies, or sit waiting at an interactive prompt.
+- **Write files with your edit tools, never with a script piped into `python -`.** On this PC a bare `python -` or
+  `python3 -` can be the Windows Store stub, which waits for input and hangs the turn for minutes.
 - **Edit `PRD/traceability.yaml` with the Edit tool**, adding your entries in path order, rather than rewriting the
   whole file with a script: a rewrite re-wraps unrelated entries and bloats the diff the reviewer has to read.
 - **Stop when the done line holds.** Polishing beyond it is out of scope, and a long summary costs the reviewer time:

@@ -129,3 +129,17 @@ entries:
       - patterns.yaml records the failure that prompted it (unchecked_derived_fact).
     verification:
       - All five skills pass quick_validate; validate_traceability.py --base origin/main passes (19 items, 289 files).
+  - date: "2026-10-26"
+    task_id: efficiency_rules
+    summary: Test TradeSniper's efficiency header on the team's role skills and keep a tuned version in the skills
+    status: verified
+    changes:
+      - The lead, developer, reviewer and QA skills' "Work efficiently" sections now say to read the request and named files once, plan briefly, run each check once and stop without a recap.
+      - The developer skill says to write files with the edit tools, never a script piped into a bare `python -`; the reviewer, QA and lead skills say to take line numbers from a fresh `grep -n` or numbered read of the file.
+      - decisions.yaml records efficiency_rules; patterns.yaml adds lines_from_the_file and a new example under bare_python_hangs.
+    verification:
+      - All eight role test cases ran three times each in three conditions (old skills, old skills with the header as a prompt prefix, new skills); 147, 144 and 146 of 150 checks passed, in 1866.6 s, 1759.5 s and 1285.9 s.
+      - With the new skills, developer runs took 345.2 s against 719.0 s with none of 6 stalled, the reviewer cited the right line in 3 of 3 runs, and the lead took 493.7 s against 694.2 s.
+      - All four skills pass quick_validate.
+    remaining_work:
+      - In 1 of 3 runs on the new lead skill the reply to owner left out that the merge waits for his approval (also 1 of 3 with the header, 0 of 3 before).

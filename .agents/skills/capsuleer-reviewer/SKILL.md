@@ -73,10 +73,12 @@ Report each command and how it ended. If you can't run commands (a Claude seat h
 
 ## Work efficiently
 
-Review the change, not the repository: the diff, the ticket and the items it cites, and the code the diff calls or is
-called by. Run commands to prove or rule out a specific finding, and the two repository checks once; don't rerun
+Review the change, not the repository: read the diff, the ticket and the items it cites once, and the code the diff
+calls or is called by; don't list or explore the rest of the folder. Take every line number in a finding from a fresh
+`grep -n` or numbered read of the file in this checkout, never from a diff hunk's numbering or from memory: the lines
+are checked, and a wrong one sends the developer to the wrong place. Run commands to prove or rule out a specific finding, and the two repository checks once; don't rerun
 what already answered the question. Report each problem once, most serious first, and leave out nits that don't
-change the verdict: a short, ranked list gets fixed in one round, and a long one costs two. Efficiency is also on your
+change the verdict: a short, ranked list gets fixed in one round, and a long one costs two. When the verdict is clear, stop and answer the fields, with no recap. Efficiency is also on your
 checklist for the code itself: needless work in a loop, repeated reads of the same file, or a hand-rolled copy of an
 existing helper are findings when they matter.
 

@@ -22,6 +22,7 @@ patterns:
     examples:
       - Two developer test runs took 172-192s instead of about 60s after a stray `python3 -` hung (2026-10-26).
       - A lead test run's relative venv path failed inside a fixture checkout, which has no temp/ venv.
+      - Developer test runs that wrote files by piping a script into a bare `python -` stalled for about two minutes in 3 of 6 runs, and in 5 of 6 under a "one edit per file" efficiency header. After the developer skill said to write files with the edit tools, 0 of 6 stalled (decision efficiency_rules, 2026-10-26).
   - id: trace_map_rewrap_churn
     name: Write PRD/traceability.yaml in one format, or edit it in place
     context: Scripts or agents rewriting the whole file map.
@@ -90,3 +91,9 @@ patterns:
     approach: Before sending, list the concrete facts and match each to where it was seen in this session; recalculate ages and differences from those sources. Values on a neighbouring page or from memory are the usual source of a confident wrong fact.
     examples:
       - The Fork's low-latency guide (Updated 2026-10-26, commit 40ac463 the same day) was described to owner as "a week old"; the date was probably taken from the sibling App Hosting page (Updated 2026-10-20) (2026-10-26).
+  - id: lines_from_the_file
+    name: Take a finding's line numbers from the file, not the diff
+    context: Review, QA and sign-off findings that cite file lines.
+    approach: Get line numbers from a fresh `grep -n` or numbered read of the file in the checkout. Line numbers in `git show` output count lines of the diff, not of the file, and a rule against re-reading files pushes agents to cite from the diff.
+    examples:
+      - Under an efficiency header saying "don't re-read a file you have just read", a reviewer cited lines 52-54 of a 42-line file for an inverted filter on line 28 in 2 of 3 runs; without it, 3 of 3 cited the right lines (2026-10-26).

@@ -18,7 +18,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 413ff35cc8c14fd5238f142b32f1cc81b95d089d4ccd99f1b27091b5663c2dce
+  reviewed_sha256: 00a6af2b214d6711404300d9d143146b77d7e0a17685905675b858fffdca58ca
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
@@ -414,7 +414,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 7769045297978f843c1a5e5ebdea1b6734946d576bdb8090dc5b79a1f0b31d41
+  reviewed_sha256: 6b7fb6629f4f497844a90a766add27929ebdc27c4d0b33acb2b438705f06d780
 - path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/case.yaml
   role: test
   mode: inline
@@ -726,7 +726,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 2bbda0964920e60927e58d06e885454b415e0ec3ea45aa1211d88cc193bff627
+  reviewed_sha256: 6017f7d93b4c774a2f3ddea21546c2cdfac77db6efd912bc159161ef9f5a6bd8
 - path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/case.yaml
   role: test
   mode: inline
@@ -2617,7 +2617,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: c423b8fd83b2b876ddd7e7816052ed250f168673ec8a05a09dc2d5017382d114
+  reviewed_sha256: 5dadd17a894b3ba67b1b9d62f217632ef0f25de51af69f374f7d85e6aef3d0a9
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -5439,7 +5439,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 25a7fd90f79727b3bdb826581cf21c67c3199edbb97e207a7c922807f1dfe316
+  reviewed_sha256: 34f8f6dbfe5ca1d0e337c85ec7d328102095f94139c393059baa7787ea336cf2
 - path: decisions.yaml
   role: support
   mode: inline
@@ -5457,7 +5457,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6fa5336a9549e02e8c451003185d0060fbb7b473efa859877426eef0937cc53f
+  reviewed_sha256: bd8792841cd662dcae1e7e560ef6ac8ea44268d9647e7326867c45dda97c0ccd
 - path: memory.yaml
   role: support
   mode: inline
@@ -5493,7 +5493,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 7b12105e39ddeced60825f3b59719f53ca154f6a8a2d5c64230765c69b9d64b9
+  reviewed_sha256: 3572e45eb5a78efd0fac0c80716c5f11a149b25d9be60f581ddb739c690c6b7d
 - path: scripts/README.md
   role: support
   mode: inline

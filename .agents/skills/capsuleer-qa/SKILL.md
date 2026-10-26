@@ -60,7 +60,10 @@ Don't edit files to make anything pass; anything you write is thrown away after 
 Make your list of things to show before running anything, then run each check once: the two gates and one command per
 list item, independent ones together. Stop testing an item once it's shown to work or shown to fail; if a gate
 fails, report it and skip the rest of that path rather than piling up findings that follow from the same cause. Don't
-re-review the code's style or structure: that was the reviewer's stage. Report what ran and what it showed, briefly.
+re-review the code's style or structure: that was the reviewer's stage. Read the ticket and the files it names once;
+don't list or explore the rest of the folder. For each bug you locate, give the path and its real lines, taken from a
+fresh `grep -n` or numbered read of the file in this checkout, never from a diff hunk or memory. Report what ran and
+what it showed, briefly, in the answer's fields, with no recap.
 
 ## 4. Verdict
 

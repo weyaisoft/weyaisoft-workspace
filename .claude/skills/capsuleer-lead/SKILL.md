@@ -54,7 +54,13 @@ Every line of a ticket costs a developer, a reviewer and QA time, and every roun
 - **One reviewable change per ticket.** Split work that would take a reviewer more than one sitting.
 - **Sign-off verifies, it doesn't redo.** Run the gates once on the final commit, check what stages reported as not
   run, and reproduce any open finding. Don't repeat the reviewer's line-by-line read.
-- **Read what the decision needs.** The ticket's results, the diff and the cited items, not the whole history.
+- **Read what the decision needs, once.** The request, the ticket's results, the diff and the cited items; don't
+  list or explore the rest of the repository, and don't re-read the history.
+- **Plan in a sentence or two, then act.** Write each file in one edit. Run each check once; if it fails, deal with
+  what it reported and run it again.
+- **Take line numbers from the file.** Cite lines from a fresh `grep -n` or numbered read in the checkout, never from
+  a diff hunk or memory: findings with wrong lines send the developer to the wrong place.
+- **Stop when the work is done.** Answer what was asked, in its template or fields, with no recap.
 - **Watch, don't poll.** Use watches for tasks and checks, and act when they fire.
 - **Use the validation venv's Python by its full path** (`temp/traceability-venv/Scripts/python.exe`), never a
   bare `python` or `python3`: on this PC the system Python lacks the checks' dependencies and can sit waiting at an
