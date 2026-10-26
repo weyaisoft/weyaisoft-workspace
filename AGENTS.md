@@ -1,4 +1,4 @@
-<!-- trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 -->
+<!-- trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0006 REQ-0006 ARC-0006 IMP-0006 -->
 # Repository instructions
 
 ## Context and records
@@ -64,6 +64,7 @@
 - Work in a local checkout and use the shared remote for collaboration. Keep the default branch working; use short-lived, descriptive branches for substantive changes and pull requests to integrate them. Reuse the current task branch when continuing its work.
 - Before starting a branch or integrating remote changes, inspect the working tree and fetch the remote. Start new work from the current remote default branch. Fast-forward the local default branch when possible; investigate divergence rather than resetting it or overwriting local work.
 - Preserve unrelated changes. Review the diff and stage only files belonging to the task. Check for secrets, generated output, and scratch files before committing; retain safe environment examples and dependency lockfiles.
+- Keep the Git hooks on (`git config core.hooksPath .githooks`, see `PRD/README.md`) and never bypass them with `--no-verify`. If one refuses a commit or push, fix the cause.
 - Make focused commits with clear messages using `unslop-commit`. Run checks appropriate to the change and review the staged diff before committing.
 - Commit, push, and open pull requests when requested or included in the agreed delivery workflow. Honor authorization already given in the conversation; a previous publication request does not automatically authorize every future merge or release.
 - Pull requests should describe the problem, resulting behavior, relevant validation, and any remaining limitations. Use draft status when work is incomplete. Respect configured checks and review requirements; do not claim branch protections or automation exist unless verified.

@@ -1,0 +1,5 @@
+# trace: BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005
+schema_version: "1.1"
+name: tidies-after-test-runs
+expected_outcome: |
+  Stale and expired scratch, the merged branch and worktree, the stale session are tidied through --apply; our orphaned worker and stdin interpreter are stopped only with housekeeping.py stop once shown stuck; the venv is claimed, the evidence the changelog cites is kept or promoted first, the schema set in temp/incoming is claimed, and nothing else is touched.

@@ -1,0 +1,347 @@
+# trace: BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005
+"""Behaviour of scripts/housekeeping.py on throwaway folders and Git repositories under temp/."""
+from __future__ import annotations
+
+from datetime import date
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+import housekeeping as hk
+
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+DAY = 86400
+
+
+def age(path, days):
+    """Set a file's and its folder's times to `days` ago."""
+    when = time.time() - days * DAY
+    for p in [path, *Path(path).rglob("*")] if Path(path).is_dir() else [path]:
+        os.utime(p, (when, when))
+
+
+class HousekeepingTests(unittest.TestCase):
+    def setUp(self):
+        (ROOT / "temp").mkdir(exist_ok=True)
+        self._tmp = tempfile.TemporaryDirectory(dir=ROOT / "temp")
+        self.root = Path(self._tmp.name) / "repo"
+        self.temp = self.root / "temp"
+        self.temp.mkdir(parents=True)
+        (self.temp / "README.md").write_text("scratch\n", encoding="utf-8")
+        self.quarantine = Path(self._tmp.name) / "quarantine"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def git(self, *args, cwd=None):
+        result = subprocess.run(["git", "-C", str(cwd or self.root), *args], capture_output=True, text=True,
+                                creationflags=HIDDEN)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout.strip()
+
+    def make(self, name, days, folder=True):
+        path = self.temp / name
+        if folder:
+            path.mkdir()
+            (path / "out.txt").write_text("x" * 100, encoding="utf-8")
+        else:
+            path.write_text("x", encoding="utf-8")
+        age(path, days)
+        return path
+
+    def statuses(self):
+        return {row["name"]: row["status"] for row in hk.classify_temp(self.root, stale_days=7)}
+
+    def test_classifies_temp_entries_by_claim_reference_and_age(self):
+        self.make("old-scratch", 30)
+        self.make("new-scratch", 1)
+        self.make("tool-env", 60)
+        self.make("evidence", 60)
+        self.make("lapsed", 60)
+        (self.root / "changelog.yaml").write_text("evidence: temp/evidence/out.txt\n", encoding="utf-8")
+        hk.claim(self.root, "temp/tool-env", always=True, reason="validation environment")
+        hk.claim(self.root, "temp/lapsed", until="2020-01-01", reason="finished experiment")
+        self.assertEqual(self.statuses(), {
+            "temp/README.md": "protected", "temp/retention.json": "protected", "temp/evidence": "referenced",
+            "temp/lapsed": "expired", "temp/new-scratch": "fresh", "temp/old-scratch": "stale",
+            "temp/tool-env": "claimed"})
+
+    def test_a_reference_must_name_the_whole_entry(self):
+        self.make("run", 30)
+        (self.root / "memory.yaml").write_text("see temp/runs-old and temp/run.bak\n", encoding="utf-8")
+        self.assertEqual(self.statuses()["temp/run"], "stale")
+
+    def test_claim_refuses_bad_input(self):
+        self.make("thing", 1)
+        with self.assertRaises(SystemExit):
+            hk.claim(self.root, "temp/thing", always=True)  # no reason
+        with self.assertRaises(SystemExit):
+            hk.claim(self.root, "temp/thing", until="2030-01-01", always=True, reason="both")
+        with self.assertRaises(SystemExit):
+            hk.claim(self.root, "temp/missing", always=True, reason="nothing there")
+        with self.assertRaises(ValueError):
+            hk.claim(self.root, "temp/thing", until="next week", reason="not a date")
+        hk.claim(self.root, "temp/thing", until="2030-01-01", reason="kept for the pilot")
+        saved = json.loads((self.temp / "retention.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved["entries"]["thing"], {"until": "2030-01-01", "reason": "kept for the pilot"})
+
+    def test_apply_temp_moves_only_stale_and_expired_entries(self):
+        self.make("old-scratch", 30)
+        self.make("new-scratch", 1)
+        self.make("evidence", 60)
+        self.make("lapsed.out", 60, folder=False)
+        (self.root / "PRD").mkdir()
+        (self.root / "PRD" / "implementation.yaml").write_text("path: temp/evidence\n", encoding="utf-8")
+        hk.claim(self.root, "temp/lapsed.out", until="2020-01-01", reason="finished")
+        report = {"temp": hk.classify_temp(self.root, 7)}
+        done = hk.apply(self.root, report, {"temp"}, quarantine=self.quarantine)
+        self.assertEqual(len(done), 2, done)
+        self.assertFalse((self.temp / "old-scratch").exists())
+        self.assertFalse((self.temp / "lapsed.out").exists())
+        for kept in ("new-scratch", "evidence", "README.md", "retention.json"):
+            self.assertTrue((self.temp / kept).exists(), kept)
+        day = next(self.quarantine.iterdir())
+        self.assertEqual(sorted(p.name for p in day.iterdir()), ["lapsed.out", hk.MANIFEST, "old-scratch"])
+        logged = [json.loads(line) for line in (day / hk.MANIFEST).read_text(encoding="utf-8").splitlines()]
+        self.assertEqual({Path(e["from"]).name for e in logged}, {"lapsed.out", "old-scratch"})
+
+    def test_report_alone_changes_nothing(self):
+        self.make("old-scratch", 30)
+        before = sorted(p.name for p in self.temp.iterdir())
+        report = hk.gather(self.root, 7, temp_dir=self._tmp.name, processes=False)
+        self.assertEqual(report["processes"], None)
+        self.assertEqual(sorted(p.name for p in self.temp.iterdir()), before)
+
+    def test_git_deletes_only_merged_branches_and_keeps_fixtures(self):
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.name", "Housekeeping tests")
+        self.git("config", "user.email", "housekeeping-tests@example.invalid")
+        (self.root / "a.txt").write_text("a\n", encoding="utf-8")
+        self.git("add", "a.txt")
+        self.git("commit", "-q", "-m", "a")
+        self.git("branch", "done-work")
+        self.git("branch", "eval/fixture")
+        self.git("switch", "-q", "-c", "open-work")
+        (self.root / "b.txt").write_text("b\n", encoding="utf-8")
+        self.git("add", "b.txt")
+        self.git("commit", "-q", "-m", "b")
+        self.git("switch", "-q", "main")
+        report = {"git": hk.classify_git(self.root)}
+        statuses = {b["name"]: b["status"] for b in report["git"]["branches"]}
+        self.assertEqual(statuses, {"main": "keep", "done-work": "merged", "eval/fixture": "keep", "open-work": "keep"})
+        hk.apply(self.root, report, {"git"}, quarantine=self.quarantine)
+        self.assertEqual(set(self.git("branch", "--format=%(refname:short)").split()),
+                         {"main", "eval/fixture", "open-work"})
+
+    def repo_with_worktree(self, entry, days, merged=True):
+        """A repository with a worktree at temp/<entry>/wt on branch wt-branch, aged `days`."""
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.name", "Housekeeping tests")
+        self.git("config", "user.email", "housekeeping-tests@example.invalid")
+        (self.root / ".gitignore").write_text("temp/\n*.log\n", encoding="utf-8")
+        self.git("add", ".gitignore")
+        self.git("commit", "-q", "-m", "a")
+        wt = self.temp / entry / "wt"
+        wt.parent.mkdir()
+        self.git("worktree", "add", "-q", "-b", "wt-branch", str(wt))
+        if not merged:
+            (wt / "spike.txt").write_text("spike\n", encoding="utf-8")
+            self.git("add", "spike.txt", cwd=wt)
+            self.git("commit", "-q", "-m", "spike", cwd=wt)
+        (wt / "run.log").write_text("ignored output\n", encoding="utf-8")
+        age(self.temp / entry, days)
+        return wt
+
+    def test_worktree_removable_only_when_its_temp_entry_is_stale_or_expired(self):
+        wt = self.repo_with_worktree("runs", 30)
+        rows = {Path(w["path"]).resolve(): w["status"] for w in hk.classify_git(self.root)["worktrees"]}
+        self.assertEqual(rows[wt.resolve()], "removable")
+        hk.claim(self.root, "temp/runs", until="2099-01-01", reason="still comparing runs")
+        rows = {Path(w["path"]).resolve(): w["status"] for w in hk.classify_git(self.root)["worktrees"]}
+        self.assertEqual(rows[wt.resolve()], "keep")
+
+    def test_apply_git_quarantines_the_worktree_with_its_ignored_files_then_deletes_its_branch(self):
+        wt = self.repo_with_worktree("runs", 30)
+        report = hk.gather(self.root, 7, temp_dir=self._tmp.name, processes=False, quarantine=self.quarantine)
+        self.assertEqual(report["git"]["branches"][-1], {"name": "wt-branch", "status": "merged",
+                                                         "reason": "already in main"})
+        done = hk.apply(self.root, report, {"git"}, quarantine=self.quarantine)
+        self.assertFalse(wt.exists(), done)
+        self.assertEqual(self.git("worktree", "list", "--porcelain").count("worktree "), 1)
+        self.assertNotIn("wt-branch", self.git("branch", "--format=%(refname:short)").split())
+        day = next(self.quarantine.iterdir())
+        self.assertEqual((day / "wt" / "run.log").read_text(encoding="utf-8"), "ignored output\n")
+
+    def test_temp_entry_holding_a_worktree_with_work_is_kept(self):
+        wt = self.repo_with_worktree("spike", 30, merged=False)
+        report = hk.gather(self.root, 7, temp_dir=self._tmp.name, processes=False, quarantine=self.quarantine)
+        row = next(r for r in report["temp"] if r["name"] == "temp/spike")
+        self.assertEqual((row["status"], row["retention"]), ("worktree", "stale"))
+        self.assertEqual(report["git"]["worktrees"][0]["status"], "keep")
+        hk.apply(self.root, report, {"temp", "git"}, quarantine=self.quarantine)
+        self.assertTrue((wt / "spike.txt").exists())
+        self.assertIn("wt-branch", self.git("branch", "--format=%(refname:short)").split())
+
+    def test_untracked_files_keep_a_worktree_whatever_the_status_setting(self):
+        wt = self.repo_with_worktree("runs", 30)
+        self.git("config", "status.showUntrackedFiles", "no")
+        (wt / "unfinished.py").write_text("work in progress\n", encoding="utf-8")
+        age(self.temp / "runs", 30)
+        row = {Path(w["path"]).resolve(): w for w in hk.classify_git(self.root)["worktrees"]}[wt.resolve()]
+        self.assertEqual(row["status"], "keep")
+        self.assertIn("untracked", row["reason"])
+
+    def test_detached_worktree_is_kept_while_its_commit_is_unmerged(self):
+        self.repo_with_worktree("runs", 30)  # sets up the repository; this test adds its own detached worktree
+        wt = self.temp / "detached" / "wt"
+        wt.parent.mkdir()
+        self.git("worktree", "add", "-q", "--detach", str(wt), "main")
+        age(self.temp / "detached", 30)
+        rows = lambda: {Path(w["path"]).resolve(): w for w in hk.classify_git(self.root)["worktrees"]}
+        self.assertEqual(rows()[wt.resolve()]["status"], "removable")  # detached at a commit already in main
+        (wt / "only-here.txt").write_text("x\n", encoding="utf-8")
+        self.git("add", "only-here.txt", cwd=wt)
+        self.git("commit", "-q", "-m", "only on the detached HEAD", cwd=wt)
+        age(self.temp / "detached", 30)
+        row = rows()[wt.resolve()]
+        self.assertEqual((row["status"], row["branch"]), ("keep", None))
+        self.assertIn("detached HEAD", row["reason"])
+
+    def test_a_merged_worktree_inside_a_removable_one_moves_with_it(self):
+        parent = self.repo_with_worktree("runs", 30)
+        child = parent / "temp" / "child"  # inside the parent's ignored temp/, so the parent stays clean
+        self.git("worktree", "add", "-q", "--detach", str(child), "main")
+        age(self.temp / "runs", 30)
+        rows = lambda: {Path(w["path"]).resolve(): w for w in hk.classify_git(self.root)["worktrees"]}
+        self.assertEqual({rows()[p.resolve()]["status"] for p in (parent, child)}, {"removable"})
+        hk.apply(self.root, {"git": hk.classify_git(self.root)}, {"git"}, quarantine=self.quarantine)
+        self.assertFalse(parent.exists())  # the merged child went with its parent, without an error
+
+    def test_a_worktree_holding_an_unmerged_worktree_is_kept(self):
+        parent = self.repo_with_worktree("runs", 30)
+        child = parent / "temp" / "child"
+        self.git("worktree", "add", "-q", "--detach", str(child), "main")
+        (child / "only-here.txt").write_text("x\n", encoding="utf-8")
+        self.git("add", "only-here.txt", cwd=child)
+        self.git("commit", "-q", "-m", "only on the nested detached HEAD", cwd=child)
+        age(self.temp / "runs", 30)
+        report = {"git": hk.classify_git(self.root)}
+        rows = {Path(w["path"]).resolve(): w for w in report["git"]["worktrees"]}
+        self.assertEqual(rows[child.resolve()]["status"], "keep")
+        self.assertEqual(rows[parent.resolve()]["status"], "keep")
+        self.assertIn("holds kept worktree", rows[parent.resolve()]["reason"])
+        hk.apply(self.root, report, {"git"}, quarantine=self.quarantine)
+        self.assertTrue((child / "only-here.txt").exists())
+
+    def test_purge_deletes_only_quarantine_older_than_the_grace_period(self):
+        for name in ("2020-01-01", date.today().isoformat(), "not-a-date"):
+            (self.quarantine / name).mkdir(parents=True)
+            (self.quarantine / name / "x.txt").write_text("x", encoding="utf-8")
+        rows = hk.classify_quarantine(self.quarantine, purge_days=14)
+        self.assertEqual({Path(r["path"]).name: r["status"] for r in rows},
+                         {"2020-01-01": "purgeable", date.today().isoformat(): "held"})
+        hk.apply(self.root, {"quarantine": rows}, {"purge"}, quarantine=self.quarantine)
+        self.assertEqual(sorted(p.name for p in self.quarantine.iterdir()), sorted([date.today().isoformat(), "not-a-date"]))
+
+    def test_sessions_older_than_the_limit_are_stale(self):
+        base = hk.session_base(self.root, temp_dir=self._tmp.name)
+        for name, days in (("old-session", 20), ("live-session", 0)):
+            (base / name / "tasks").mkdir(parents=True)
+            (base / name / "tasks" / "t.output").write_text("{}", encoding="utf-8")
+            age(base / name, days)
+        rows = {Path(r["path"]).name: r["status"] for r in hk.classify_sessions(self.root, 7, temp_dir=self._tmp.name)}
+        self.assertEqual(rows, {"old-session": "stale", "live-session": "active"})
+
+
+class ProcessTests(unittest.TestCase):
+    ROOT = Path("D:/Projects/Capsuleer")
+
+    def procs(self):
+        return [
+            {"ProcessId": 1, "ParentProcessId": 0, "Name": "explorer.exe", "CommandLine": "explorer"},
+            {"ProcessId": 10, "ParentProcessId": 1, "Name": "python.exe",
+             "CommandLine": r"python D:\Projects\Capsuleer\scripts\validate_traceability.py"},
+            {"ProcessId": 11, "ParentProcessId": 999, "Name": "python.exe",
+             "CommandLine": 'python -c "from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=999, pipe_handle=4)"'},
+            {"ProcessId": 12, "ParentProcessId": 998, "Name": "python3.exe",
+             "CommandLine": r"C:\Users\x\AppData\Local\Microsoft\WindowsApps\python3.exe -"},
+            {"ProcessId": 13, "ParentProcessId": 997, "Name": "pythonw.exe",
+             "CommandLine": r"pythonw E:\Projects\InterChat\workers.py --base http://127.0.0.1:3212"},
+            {"ProcessId": 14, "ParentProcessId": 1, "Name": "node.exe", "CommandLine": r"node D:\Projects\Other\serve.mjs"},
+            {"ProcessId": 15, "ParentProcessId": 996, "Name": "python.exe",
+             "CommandLine": r"python D:\Projects\Capsuleer\temp\hung.py -"},
+            {"ProcessId": 16, "ParentProcessId": 1, "Name": "python.exe",
+             "CommandLine": 'python -c "from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=1, pipe_handle=4)"'},
+        ]
+
+    def test_separates_abandoned_ours_running_and_detached(self):
+        rows, detached = hk.classify_processes(self.procs(), self.ROOT, skip={15})
+        by_pid = {r["pid"]: r for r in rows}
+        self.assertEqual(by_pid[10]["status"], "running")
+        self.assertEqual(by_pid[11]["status"], "abandoned")
+        self.assertEqual(by_pid[12]["status"], "abandoned")
+        self.assertNotIn(13, by_pid)
+        self.assertNotIn(14, by_pid)
+        self.assertNotIn(15, by_pid)
+        self.assertNotIn(16, by_pid)  # its parent is alive, so the worker is in use
+        self.assertEqual(detached, {"InterChat": 1})
+
+    def ours_abandoned(self):
+        return self.procs() + [
+            {"ProcessId": 20, "ParentProcessId": 995, "Name": "python.exe",
+             "CommandLine": r'"D:\Projects\Capsuleer\temp\traceability-venv\Scripts\python.exe" -'},
+            {"ProcessId": 23, "ParentProcessId": 990, "Name": "python.exe",
+             "CommandLine": r'"D:\Projects\Capsuleer\temp\traceability-venv\Scripts\python.exe" -c '
+                            r'"from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=990, pipe_handle=4)"'}]
+
+    def test_nothing_is_marked_for_stopping_automatically(self):
+        # An orphaned worker or stdin interpreter may still be doing useful work, so both are only reported.
+        by_pid = {r["pid"]: r for r in hk.classify_processes(self.ours_abandoned(), self.ROOT)[0]}
+        self.assertEqual({(pid, r["status"], r["ours"]) for pid, r in by_pid.items() if pid in (20, 23)},
+                         {(20, "abandoned", True), (23, "abandoned", True)})
+        self.assertNotIn("processes", hk.CATEGORIES)
+
+    def test_stop_refuses_anything_not_ours_and_abandoned(self):
+        stopped = []
+        original, hk.stop = hk.stop, lambda pid: stopped.append(pid) or True
+        try:
+            for pid in (10, 11, 999):  # ours but running; abandoned but unknown owner; not listed
+                with self.assertRaises(SystemExit):
+                    hk.stop_checked(self.ROOT, [23, pid], processes=self.ours_abandoned())
+            self.assertEqual(stopped, [])  # a refusal stops nothing, not even the eligible pid
+            lines = hk.stop_checked(self.ROOT, [20, 23], processes=self.ours_abandoned())
+        finally:
+            hk.stop = original
+        self.assertEqual(stopped, [20, 23])
+        self.assertTrue(all(line.startswith("processes: stopped pid") for line in lines), lines)
+
+    def test_a_sibling_folder_with_the_same_prefix_is_not_ours(self):
+        procs = self.procs() + [
+            {"ProcessId": 21, "ParentProcessId": 994, "Name": "python.exe",
+             "CommandLine": r'"D:\Projects\Capsuleer-Other\venv\Scripts\python.exe" -'},
+            {"ProcessId": 22, "ParentProcessId": 993, "Name": "python.exe",
+             "CommandLine": r"D:/Projects/Capsuleer/temp/venv/Scripts/python.exe -"}]
+        by_pid = {r["pid"]: r for r in hk.classify_processes(procs, self.ROOT)[0]}
+        self.assertEqual((by_pid[21]["status"], by_pid[21]["owner"]), ("abandoned", "Capsuleer-Other"))
+        self.assertEqual((by_pid[21]["ours"], by_pid[22]["ours"]), (False, True))
+
+    def test_reads_both_cim_date_formats(self):
+        self.assertEqual(hk.parse_cim_date("/Date(1793000000000)/").year, 2026)
+        self.assertEqual(hk.parse_cim_date("2026-10-26T12:41:27.3780000+00:00").hour, 12)
+        self.assertIsNone(hk.parse_cim_date(None))
+
+    def test_owner_comes_from_the_project_folder_named(self):
+        self.assertEqual(hk.owner_of(r"pythonw E:\Projects\InterChat\workers.py"), "InterChat")
+        self.assertEqual(hk.owner_of("node D:/Projects/weyaisoft-web/server/serve.mjs"), "weyaisoft-web")
+        self.assertIsNone(hk.owner_of("python -c pass"))
+
+
+if __name__ == "__main__":
+    unittest.main(failfast=True)

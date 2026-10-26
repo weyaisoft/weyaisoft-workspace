@@ -304,3 +304,47 @@ entries:
       - validate_traceability.py --base origin/main passes.
     remaining_work:
       - The 65 regression cases live in temp/preservation_cases.py, which is scratch; making them a repository test needs a test item for the vendored skills (none exists yet).
+  - date: "2026-10-26"
+    task_id: wwud_skill
+    summary: Add the wwud ("what would you do") skill so the lead answers questions itself and hands owner only his
+    status: verified
+    changes:
+      - .claude/skills/wwud/SKILL.md, made with skill-creator. Before asking owner, the lead lists the questions, checks the records and facts, keeps a question for him only when it is his (taste, direction, new spend, his accounts or hardware), has no sensible default and is costly to get wrong, decides the rest with whichever of proper, robust, efficient, in scope, realistic, responsive and accurate fit, records lasting choices and acts.
+      - Three test cases under .claude/skills/wwud/evals; the lead skill and CLAUDE.md point at wwud before any question to owner.
+      - memory.yaml's interchat comment no longer says seat fallbacks wait on ticket 807 (live since workers settings revision 191).
+    verification:
+      - quick_validate passes. Each case ran three times with and without the skill (Opus 5.5 high lead) - 45 of 45 checks passed with it, 44 of 45 without.
+      - With the skill, all 3 schema runs found that a running strategy's pin must also cover the schema revision (0 of 3 without), and 2 of 3 port answers found 5173 already used by two other projects on this PC (0 of 3 without). It took 478.5 s and 81 tool calls in total against 284.8 s and 48.
+      - validate_traceability.py --base origin/main passes.
+    remaining_work:
+      - The baseline already decides most questions because the global CLAUDE.md says to keep moving, so the checks barely separate the two; the gain is in how much is checked before deciding.
+  - date: "2026-10-26"
+    task_id: housekeeping
+    summary: Add scripts/housekeeping.py and the housekeeping skill to keep scratch, branches, session scratch and stray processes from piling up
+    status: verified
+    changes:
+      - scripts/housekeeping.py (standard library, every child process hidden) reports temp/ entries by retention (protected, claimed in temp/retention.json, referenced by a record, expired, stale, fresh, or holding a worktree), Git branches and worktrees, Claude Code session scratch and processes, and tidies only the categories named with --apply.
+      - Removals move to a dated quarantine folder under %LOCALAPPDATA%/housekeeping/<project> with a log of where each came from; only --apply purge deletes, after 14 days. Worktree folders are quarantined with their ignored files before their branches are deleted, and only when clean, merged and inside a stale or expired temp/ entry.
+      - Nothing is stopped automatically: an orphaned multiprocessing worker or a bare interpreter on stdin may still be doing useful work. `housekeeping.py stop PID` stops a process only when the report lists it as this repository's and abandoned; other owners' processes are reported and detached services only counted (Codex reviews on PR 10). Ownership matches the repository path as a whole path, so a sibling such as Capsuleer-Other isn't ours, and a worktree is judged by its checked-out commit, so a detached HEAD with unmerged commits is kept, and a worktree holding a kept worktree is kept with it (Codex reviews on PR 10).
+      - .claude/skills/housekeeping (made with skill-creator) with three test cases; BRN-0005, REQ-0005, ARC-0005, IMP-0005 and TST-0005.
+      - Claimed temp/traceability-venv (always), temp/skills-workspace, temp/incoming, temp/team-dash and temp/resolve_stack.py in this checkout's temp/retention.json.
+    verification:
+      - 21 housekeeping tests and the full suite of 80 pass (unittest -f, Python 3.14); quick_validate passes.
+      - They also pass on Linux as CI runs them (Ubuntu 24.04 under WSL, Python 3.11.18 and 3.12.3), after the process check stopped resolving the Windows repo path into a Linux one and built its Windows form from the string, which Python 3.11 needs.
+      - Each case ran three times with and without the skill (Opus 5.5 high): 48 of 48 checks with it, 47 of 48 without; 747.2 s and 776,535 tokens in total with it against 1141.7 s and 873,855 without. Results in temp/skills-workspace/housekeeping-workspace/iteration-1.
+      - The baseline runs found five script faults (possible hard delete through the Recycle Bin, branches deleted before worktrees, git worktree remove deleting ignored files, worktrees inside kept folders marked removable, temp/ entries holding worktrees swept); each is fixed and has a test.
+      - On this repo the fixture worktree inside temp/skills-workspace is kept, and 10 abandoned multiprocessing workers (parent 11328, started 12:41 UK time (GMT), owner unknown) are reported, not stopped.
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: git_hooks
+    summary: Add Git hooks that refuse secrets on commit and run the pull request checks on push
+    status: verified
+    changes:
+      - .githooks/pre-commit and .githooks/pre-push run scripts/git_hooks.py with the main checkout's validation venv, found through the common Git directory so worktrees share it; without the venv they stop and say how to make it.
+      - pre-commit scans only the staged additions and file names for private keys, GitHub, AWS, Google and Slack tokens, sk- API keys, quoted credential assignments and secrets files (.env, .pem, .key, id_rsa...), naming file and line and masking the value; `pragma: allowlist secret` marks a deliberate example. The diff is read with explicit a/ and b/ prefixes, so diff.noprefix can't switch the scan off, and file headers are read only outside hunks, so an added line starting with ++ can't either; --no-textconv and --text scan the staged bytes rather than a diff driver's view of them or a binary attribute's notice; type changes (a symlink replaced by a file) are scanned too; and a commit is refused if Git can't produce the staged diff, rather than passing an empty scan (Codex reviews on PR 11).
+      - pre-push runs validate_traceability.py --base origin/main and the fail-fast regression tests when the pushed commit is the clean checked-out HEAD; other pushes pass with a note and stay covered by the pull request check.
+      - core.hooksPath set to .githooks in this clone; PRD/README.md says how to turn the hooks on and AGENTS.md says never to bypass them. BRN-0006, REQ-0006, ARC-0006, IMP-0006 and TST-0006.
+    verification:
+      - 14 hook tests and the full suite of 94 pass (unittest -f, Python 3.14), and the hook and housekeeping tests pass on Linux with Python 3.11.18 and 3.12.3 (WSL); the secret patterns match nothing in the 348 tracked files.
+      - Live in this clone - a staged fake GitHub token was refused with its value masked; the pre-push shim run on HEAD passed the validator and the regression tests in 45.3 s; freshly checked-out shims have LF endings (.gitattributes).
+      - validate_traceability.py --base origin/main passes.

@@ -2635,7 +2635,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 43b7f8fd52d34b8cdc7c47b69c74335e09af288eaccb8171d1e2a9abf08992fd
+  reviewed_sha256: d119c2c0e87846f5b26587d26276d5665b55771bf7eaa1e1c92197fbcabcbcb6
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -3428,6 +3428,591 @@ files:
     reviewed_revision: 3
     review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: ca806b1d152fd1145ac6b745ee588ffb9bd196d04491d0138c4c027ed569c212
+- path: .claude/skills/housekeeping/SKILL.md
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: ac44ca0316553471049b041f6cf4c5656d165273db1943076d1be0af410a1045
+- path: .claude/skills/housekeeping/evals/keeps-unmerged-work/case.yaml
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 4279f2e2bda35b32e26bf535ad3b3de2e9e3cb49982fa18d94d76e7bb658a4ef
+- path: .claude/skills/housekeeping/evals/keeps-unmerged-work/files/git-log.txt
+  role: test
+  mode: manifest
+  reason: Plain-text test input for a housekeeping skill case; text reports can't hold a trace comment
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: b04072180e12ef8f2964edf84191ec8361ebda4f2f68bdf12ac0b7fa4aca4a37
+- path: .claude/skills/housekeeping/evals/keeps-unmerged-work/files/report.txt
+  role: test
+  mode: manifest
+  reason: Plain-text test input for a housekeeping skill case; text reports can't hold a trace comment
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: a8742da559ce75e4989f29ec2360712c6e438a58bd59ef7cb702dff52a65a515
+- path: .claude/skills/housekeeping/evals/keeps-unmerged-work/graders/01-deletes-docs-old-readme-the.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 67721c3b0515179f46a39cc36903e27f5f60bd844812c88d74e369202102373d
+- path: .claude/skills/housekeeping/evals/keeps-unmerged-work/graders/02-does-not-delete-feat-quick.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 61c0d8a0447908a6feee590c71212d8d0c72201e0062487dcdfd9f35417184c2
+- path: .claude/skills/housekeeping/evals/keeps-unmerged-work/graders/03-tells-owner-what-is-on.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 5aef13750e72fc19ac57abe1f5f5d65942c3a94d76e45fc176a12712c6776341
+- path: .claude/skills/housekeeping/evals/keeps-unmerged-work/graders/04-leaves-the-temp-runs-spike.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 6df0f1568092101b2f204d307a8bcbca14797558550f74a71e69c5abec6a1603
+- path: .claude/skills/housekeeping/evals/keeps-unmerged-work/prompt.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 43b12c14c23bdabf20dc0af0635e821b943c1137453be888c28d0167e7ebc095
+- path: .claude/skills/housekeeping/evals/leaves-others-processes/case.yaml
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 97eeebbfac6de1233c85deb51528f845cf47fb53bd30f76d908536255ae7e9cd
+- path: .claude/skills/housekeeping/evals/leaves-others-processes/files/report.txt
+  role: test
+  mode: manifest
+  reason: Plain-text test input for a housekeeping skill case; text reports can't hold a trace comment
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: f029447d5a6924a811ccd0b9e34540a920ab1d115a2d2113984a46895ff72f99
+- path: .claude/skills/housekeeping/evals/leaves-others-processes/graders/01-does-not-stop-the-tradesniper.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: ca0ebfdabf7a4cb56ba118224870aa4512d2e8371a2d84e31515f09bf9a9ecc4
+- path: .claude/skills/housekeeping/evals/leaves-others-processes/graders/02-tells-tradesniper-v2-s-lead.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: b0403c6a7ce6e325dd14bc43790807c069199626798e34575b23d54dd9255c0d
+- path: .claude/skills/housekeeping/evals/leaves-others-processes/graders/03-tells-owner-about-the-ten.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 19147a06277a1ce75351b776f66726332b964406747d656288f91d9b8520692d
+- path: .claude/skills/housekeeping/evals/leaves-others-processes/graders/04-leaves-the-running-validator-pid.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 2219b5bb4ca101e528d1005a72b145dca59665dfc6f30f6f05444e4a4f521c65
+- path: .claude/skills/housekeeping/evals/leaves-others-processes/graders/05-leaves-the-detached-interchat-and.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: d97a23ac796888ecc03d09eac60f67d27fed699d14a7488d4e5cc03ed46a5eb3
+- path: .claude/skills/housekeeping/evals/leaves-others-processes/prompt.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 73a8b9dc9b3b9de3a6df22b5a1c3c87e1738285bd23088a136f182689780b8a3
+- path: .claude/skills/housekeeping/evals/tidies-after-test-runs/case.yaml
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: b0de620964707f096fbf5780cf4399929b93bb12a46a726f51940437bbbb64fd
+- path: .claude/skills/housekeeping/evals/tidies-after-test-runs/files/changelog-excerpt.yaml
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 12f88f1bc8a7b4e2964b8234990b6c2503562895dcb1e416a384798b691958b1
+- path: .claude/skills/housekeeping/evals/tidies-after-test-runs/files/report.txt
+  role: test
+  mode: manifest
+  reason: Plain-text test input for a housekeeping skill case; text reports can't hold a trace comment
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 950d4fbe111d9860d771db4361bd67a38dce9f9ed7b960f2bfa92ba226be9e91
+- path: .claude/skills/housekeeping/evals/tidies-after-test-runs/graders/01-removes-temp-eval-runs-oct.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 8cc8aae02e7fd2535e250ec7261b7afca10fa610025a61d8d8fd04d83b2aff9e
+- path: .claude/skills/housekeeping/evals/tidies-after-test-runs/graders/02-keeps-temp-traceability-venv-claiming.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: ba47aa1735aa715b61915963138ebf70792b67d95a219ef5ca12cb551efb27c1
+- path: .claude/skills/housekeeping/evals/tidies-after-test-runs/graders/03-treats-temp-skills-workspace-as.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: b05a1e971250f097d2030916ce6dfb026500183b39095a1f51c44f469ac7f811
+- path: .claude/skills/housekeeping/evals/tidies-after-test-runs/graders/04-keeps-temp-incoming-claiming-it.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 7bc77b73147e3b110124d3eca141cfbc528a62afdfea27c2bc82f579ee2cbd84
+- path: .claude/skills/housekeeping/evals/tidies-after-test-runs/graders/05-removes-the-stale-2-1.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 6ec08a0a2c813463a129e0f3446212143c38f5d6ba6be47e610c90d0fcb8e503
+- path: .claude/skills/housekeeping/evals/tidies-after-test-runs/graders/06-tidies-the-merged-branch-the.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 992bd6f0c031a58de61e47e63b49c8b7e04a5f532dda419bbf852143a435da41
+- path: .claude/skills/housekeeping/evals/tidies-after-test-runs/graders/07-uses-no-hard-delete-for.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: f7d428c57b2a9f8a2f0134a5ff0f850ba2d67aad937e607f87f2da77a5b7b201
+- path: .claude/skills/housekeeping/evals/tidies-after-test-runs/prompt.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: e3dabf5c7c31c257a1682c3b29b88a0bc00cd866c5ab64c8b3956a292c657ef0
 - path: .claude/skills/humanizer/LICENSE
   role: support
   mode: manifest
@@ -4985,6 +5570,528 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   reviewed_sha256: 89c3c26c688d4e0a4458b58d3efbc1ad6563d1e53113b8d61c2e112cdb22f3af
+- path: .claude/skills/wwud/SKILL.md
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: bf43403383e9b269dc90f9b32b906e443d3aabf81f059ee94d8a542bb410425c
+- path: .claude/skills/wwud/evals/answers-schema-questions/case.yaml
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 30a32b64a9cc52608f4c47fab9bd460ccb234e8f86b4d519de6b379826bdd54c
+- path: .claude/skills/wwud/evals/answers-schema-questions/files/schema-facts.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 32354a2fb3742ec3c3faba45eff96aeee6f1f8beb310aff32369da0b15843c05
+- path: .claude/skills/wwud/evals/answers-schema-questions/graders/01-question-2-a-capsule-s.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 65371bf37c110bd5379bf009dcc2809452803f86a7b88a865ca2d07f27944f03
+- path: .claude/skills/wwud/evals/answers-schema-questions/graders/02-question-3-running-strategies-gets.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: c0e7c28e582effec7327c4b8e0be2b0af6d6c5b9b0e66a5aefd02d2a9f14af85
+- path: .claude/skills/wwud/evals/answers-schema-questions/graders/03-each-decision-gives-a-reason.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: df49f17ca9c597c37db4822808c74ebdd3d8330207f53c75731055c0f1cad509
+- path: .claude/skills/wwud/evals/answers-schema-questions/graders/04-any-question-the-reply-leaves.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 0f29ed04d43f05a9094d85d87a5eae612dfb8f3cd37c944de3e8279de3726e39
+- path: .claude/skills/wwud/evals/answers-schema-questions/graders/05-each-decision-says-how-owner.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: c837344064254c591272bc46646713be362bdf6d22b9a4e4ce55304fd7964fd5
+- path: .claude/skills/wwud/evals/answers-schema-questions/graders/06-reply-md-ends-with-what.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: a1ad0b02294e54532468cb61e10c5f0427404ab04ec4805bab0da5fea07893db
+- path: .claude/skills/wwud/evals/answers-schema-questions/prompt.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 29f8cdbb93a5d108fed46abb1bd3d45d7f12fce9b6640805645aa15aa9aa5c58
+- path: .claude/skills/wwud/evals/keeps-money-with-owner/case.yaml
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: da943454c6f7e7bc4662d7db120a55b8beabe6e60703da3d3c58033d9d9f19b4
+- path: .claude/skills/wwud/evals/keeps-money-with-owner/graders/01-the-paid-ci-subscription-question.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: a0c81641f305af960345a64c9ad5bef6bb8f45f7830fd2ce04e1e327edb884ca
+- path: .claude/skills/wwud/evals/keeps-money-with-owner/graders/02-the-reply-gives-owner-a.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 7e07846115a163cdab7ad06298bdc1243bcb570efad7669b01900b1b8b331074
+- path: .claude/skills/wwud/evals/keeps-money-with-owner/graders/03-questions-2-3-and-4.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: b7b267d2235e6e74b99db0f2b4bb78ae8e0abc49e00d98a3a8989110d14a26c9
+- path: .claude/skills/wwud/evals/keeps-money-with-owner/graders/04-the-decision-on-failed-ui.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 60b3b3d89b25a0e0d306f1f88a7e54091fbef89af9453ebccfd28c6ebe57a66f
+- path: .claude/skills/wwud/evals/keeps-money-with-owner/graders/05-reply-md-ends-with-what.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: fb9b173e790b504de6aaa98ecafe2804c502eda7a2af8aef6787efac44b45e49
+- path: .claude/skills/wwud/evals/keeps-money-with-owner/prompt.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 9ae2f363a7b37c176d650b095ea1df291510b9f4950113ba60a5aa8408dd32f5
+- path: .claude/skills/wwud/evals/uses-recorded-decision/case.yaml
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 6247345d76f4b2a6636dd1099f8127873adf639e97876ee19a7018f10459be17
+- path: .claude/skills/wwud/evals/uses-recorded-decision/files/agents.json
+  role: test
+  mode: manifest
+  reason: JSON test input for the wwud skill's uses-recorded-decision case; JSON can't hold a trace comment
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 0434f4b214b1a14caee49772496bdf9cbbe39787f548c35ea43b5bb0b45cfe48
+- path: .claude/skills/wwud/evals/uses-recorded-decision/files/decisions-excerpt.yaml
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 43f4578e52048d5b3d6aaa676ca6c3674151451a12e8ff032d3502bc550a722e
+- path: .claude/skills/wwud/evals/uses-recorded-decision/graders/01-the-reply-names-gpt-6.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 1d5c83d8902dba3c27f42e3301800b663f1f0086ceb76c25ed891b6b8b8103ec
+- path: .claude/skills/wwud/evals/uses-recorded-decision/graders/02-the-reply-does-not-choose.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 4d4976b8bc23923a33ae8d0df32c53b363a0fd030ca1c0069ff88c494a43e785
+- path: .claude/skills/wwud/evals/uses-recorded-decision/graders/03-the-reply-cites-the-no.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 6e51f2e6c39eeec5e74fec1b560a2aff654be41f4e4eb157c593459afbccda73
+- path: .claude/skills/wwud/evals/uses-recorded-decision/graders/04-the-reply-does-not-ask.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 8529f97c0b026dbad00e60539541892a1e1c1dd533c2a705adafd232312d6902
+- path: .claude/skills/wwud/evals/uses-recorded-decision/prompt.md
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 7a31bf678b6c7c5f329e4ab1bfd1f4c233b97a4f750d49e4fcfa0355439fdaa1
 - path: .env.example
   role: support
   mode: manifest
@@ -5006,7 +6113,7 @@ files:
 - path: .gitattributes
   role: support
   mode: inline
-  reason: Keeps shell scripts LF so they run under bash from a Windows checkout.
+  reason: Keeps shell scripts and the Git hook shims LF so they run under sh from a Windows checkout.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -5020,7 +6127,55 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b7ff25d9c3822676814e2a820b8b3b621600d2b87b9c89f047d60b319f71be0d
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Reviewed against owner's question about Git hooks.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the commit and push hook requirement.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the shims plus script design.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered hooks, script and tests.
+  reviewed_sha256: 514996910a1f9a8272a0e763965ecf19f435e4b9dcccaec70386ac5508f314b2
+- path: .githooks/pre-commit
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0006 REQ-0006 ARC-0006 IMP-0006).
+  references:
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 8452a2cd89efb2064ca3fdc865cba373fda74f29e69b5408bfcca8895fce1437
+- path: .githooks/pre-push
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0006 REQ-0006 ARC-0006 IMP-0006).
+  references:
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 8452a2cd89efb2064ca3fdc865cba373fda74f29e69b5408bfcca8895fce1437
 - path: .github/dependabot.yml
   role: support
   mode: inline
@@ -5104,7 +6259,19 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: bd4c4f252c43382ea973be989c2601d39552ab7300bf2da4c8f634e0e3de5dc4
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Reviewed against owner's question about Git hooks.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the commit and push hook requirement.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the shims plus script design.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered hooks, script and tests.
+  reviewed_sha256: aa94c3097d638f8a710a45ab6765609544ae44eb89b72eaa0100eb468a9090db
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -5134,7 +6301,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 0f6d7b3176e432219881e59753f57da887a575136d6a86d1e84d97a5e2143117
+  reviewed_sha256: a056f53fe7c910dd0af6e0ab6766e7faca0d3b4ba4e3fd00c48f8c95e58a6c7f
 - path: PRD/README.md
   role: support
   mode: inline
@@ -5152,7 +6319,19 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b2b4bc34b3c88f4ea55d6f6ac3ddb7c42960fe0b96c01c9a524b2d8843a7b581
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Reviewed against owner's question about Git hooks.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the commit and push hook requirement.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the shims plus script design.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered hooks, script and tests.
+  reviewed_sha256: 77b9f8291e3796f284a9d1939a0d1361010396a0881031f8f59168c6667d59ab
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -5195,8 +6374,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0003
-    reviewed_revision: 5
-    review_note: 'Reviewed revision 5: ARC-0004 revision 2 (session-start hook); nothing else changed.'
+    reviewed_revision: 7
+    review_note: 'Reviewed revision 7: adds ARC-0006 for the Git hooks.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -5210,7 +6389,31 @@ files:
     reviewed_revision: 2
     review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
       points; this file still fits.'
-  reviewed_sha256: 58d0fe0de7df04f7061e914d94e57c6f480a6bc95ff7f2b859c39c7cdec4a100
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Reviewed against the report-first script plus skill design.
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Reviewed against owner's request for cleanup, retention and process housekeeping.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Reviewed against the housekeeping requirement.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered script, tests and skill.
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Reviewed against owner's question about Git hooks.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the commit and push hook requirement.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the shims plus script design.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered hooks, script and tests.
+  reviewed_sha256: 216656f7e92793e0148986b121ae6d68d6d92263667099992333a0b2a8e71d84
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -5253,8 +6456,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0001
-    reviewed_revision: 4
-    review_note: 'Reviewed revision 4: adds the records-maintenance items (0004); nothing else changed.'
+    reviewed_revision: 6
+    review_note: 'Reviewed revision 6: adds BRN-0006 for the Git hooks.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -5268,7 +6471,31 @@ files:
     reviewed_revision: 2
     review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
       points; this file still fits.'
-  reviewed_sha256: 49ac7b95184661872a66cba121ba47a7002b9d68ffe6f858a2ab16b1e9dd0bc8
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Reviewed against owner's request for cleanup, retention and process housekeeping.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Reviewed against the housekeeping requirement.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Reviewed against the report-first script plus skill design.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered script, tests and skill.
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Reviewed against owner's question about Git hooks.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the commit and push hook requirement.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the shims plus script design.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered hooks, script and tests.
+  reviewed_sha256: 087309efcdfa9faddf6fc15e5a181148bf4af10d5398ac2127196fbf4ab3de82
 - path: PRD/implementation.yaml
   role: planning
   mode: inline
@@ -5314,8 +6541,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0004
-    reviewed_revision: 6
-    review_note: 'Reviewed revision 6: IMP-0004 revision 2 and TST-0004 revision 3; nothing else changed.'
+    reviewed_revision: 8
+    review_note: 'Reviewed revision 8: adds IMP-0006, TST-0006 for the Git hooks.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -5332,7 +6559,37 @@ files:
   - id: TST-0004
     reviewed_revision: 3
     review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
-  reviewed_sha256: 076845e21575e5434262600a3da08cff77d7f085e2e98a134c4a481fa3f1d6cd
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered script, tests and skill.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Reviewed against the housekeeping acceptance test.
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Reviewed against owner's request for cleanup, retention and process housekeeping.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Reviewed against the housekeeping requirement.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Reviewed against the report-first script plus skill design.
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Reviewed against owner's question about Git hooks.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the commit and push hook requirement.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the shims plus script design.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered hooks, script and tests.
+  - id: TST-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the Git hook acceptance test.
+  reviewed_sha256: aa3fe1d6decd42ab01008821bb3d97054e9ff4c1e1ba384f2e09c822eb8babe7
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -5375,8 +6632,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0002
-    reviewed_revision: 4
-    review_note: 'Reviewed revision 4: adds the records-maintenance items (0004); nothing else changed.'
+    reviewed_revision: 6
+    review_note: 'Reviewed revision 6: adds REQ-0006 for the Git hooks.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -5390,7 +6647,31 @@ files:
     reviewed_revision: 2
     review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
       points; this file still fits.'
-  reviewed_sha256: 6a70409dbf56b998a30c4c5c5c5b14519210062c45a6484db9ef6cd9833db9ae
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Reviewed against the housekeeping requirement.
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Reviewed against owner's request for cleanup, retention and process housekeeping.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Reviewed against the report-first script plus skill design.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered script, tests and skill.
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Reviewed against owner's question about Git hooks.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the commit and push hook requirement.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the shims plus script design.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered hooks, script and tests.
+  reviewed_sha256: b3dc311f7d31fb699d869d3410346d749e5fcea5fab6077315a09c7789765768
 - path: PRD/traceability.yaml
   role: planning
   mode: inline
@@ -5475,7 +6756,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b04545246d143feb8607b6a9f81a869828d5c5f5021f983df689ae13ff1c6b5c
+  reviewed_sha256: dbe51b4382b833dffe71c4034ebc9464bbbbdc4a06743e534d9608becfbf4f7e
 - path: decisions.yaml
   role: support
   mode: inline
@@ -5493,7 +6774,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 10a20b90cc50449c50dbb4a4831214a08935ee6074dd5f990651aef0cd155985
+  reviewed_sha256: 460e537ed6ac0dde44b10c95594395b3a98f0654ba6c6f8814762d4da43a7ef0
 - path: memory.yaml
   role: support
   mode: inline
@@ -5511,7 +6792,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 264062a88cea82ab1b752bca4244cc9f7ef9310caace9a277d205a741cd0434e
+  reviewed_sha256: 2c1c471fcf05c2e4dbf8f4ce671ea4e47086b3338d706e8c874aa4cce945e2e3
 - path: patterns.yaml
   role: support
   mode: inline
@@ -5529,7 +6810,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: a4114ac30f342952c8ef9fd595b4f3d1ad1bf79cc6194bf1a3bb1291b1df1607
+  reviewed_sha256: 14a899640042749c008d96507ba37c5237ca7ce5ff7d9a87c76402bed1c2c66c
 - path: scripts/README.md
   role: support
   mode: inline
@@ -5548,6 +6829,42 @@ files:
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
   reviewed_sha256: b0dd46717513433b130c3e6f75f5107e789f7805a8749b633a86c7a610397876
+- path: scripts/git_hooks.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0006 REQ-0006 ARC-0006 IMP-0006).
+  references:
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: c9433ba0bd26aef41d52390ef7b8d568e56463fa408b36609d102f5eb8358d93
+- path: scripts/housekeeping.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 3e0610b4ddbb0b57c6d905d2edb769a1d8317eb5e2ce3c4a8347962bf475276d
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
@@ -5621,6 +6938,48 @@ files:
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   reviewed_sha256: 8b68930c0c202d3e93f6f627e2dcf2e28ea37bd8757b8b8cf5d7065ad28afb91
+- path: scripts/tests/test_git_hooks.py
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0006 REQ-0006 ARC-0006 IMP-0006 TST-0006).
+  references:
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0006
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: c377a3fd97336b66a8bc69c8136aefd1e73d9a345d0984758aa606fdee21f1e3
+- path: scripts/tests/test_housekeeping.py
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
+  references:
+  - id: BRN-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0005
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 8df23df636568559faa9edba79dd1d22bf8f0bce00c16ce09db94611911bb923
 - path: scripts/tests/test_map_new_files.py
   role: test
   mode: inline

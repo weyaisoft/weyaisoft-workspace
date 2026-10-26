@@ -1,0 +1,10 @@
+# trace: BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002
+decisions:
+  - id: model_per_task
+    status: accepted
+    decision: Choose each model per task, weighing capability on that kind of task, cost and availability. Review,
+      sign-off and security stay on the strongest models. A fallback must be good enough for the task in hand.
+  - id: no_gpt6_astra
+    status: accepted
+    decision: No GPT-6 Astra work at any point, for any role, helper agent or fallback. The Opus 5.5 high seats
+      (cap-dev-2, cap-review) fall back to GPT-6.1 Sol high.

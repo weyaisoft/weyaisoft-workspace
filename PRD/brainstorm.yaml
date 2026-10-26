@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 DOC-0001
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 DOC-0001
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0001
-revision: 4
+revision: 6
 document: brainstorm
 status: draft
 title: Brainstorm
@@ -65,4 +65,32 @@ items:
   history:
   - revision: 1
     summary: Record owner's request for records-maintenance skills.
+  evidence: []
+- id: BRN-0005
+  revision: 1
+  kind: infrastructure_idea
+  title: Housekeeping so scratch, branches, session files and stray processes don't pile up
+  description: owner asked for a cleanup and housekeeping skill covering temp files, scratch, smart retention and
+    stray or zombie processes, so project bloat doesn't build up as the team works.
+  status: accepted
+  origin_ids:
+  - BRN-0005
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's request for housekeeping and retention.
+  evidence: []
+- id: BRN-0006
+  revision: 1
+  kind: infrastructure_idea
+  title: Git hooks that catch secrets and failing checks before work leaves the machine
+  description: owner asked whether the repository has the Git hooks it should. It had none; the only check ran on
+    GitHub after a push.
+  status: accepted
+  origin_ids:
+  - BRN-0006
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's question about Git hooks.
   evidence: []

@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004 DOC-0004
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 TST-0006 DOC-0004
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 6
+revision: 8
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -182,4 +182,107 @@ items:
     result: pass
   - path: scripts/tests/test_session_brief.py
     check: python -m unittest discover -s scripts/tests -f (58 tests passed under Python 3.14, 3 of them for session_brief.py)
+    result: pass
+- id: IMP-0005
+  revision: 1
+  kind: infrastructure_delivery
+  title: Write the housekeeping script, its tests and the skill
+  description: Add scripts/housekeeping.py, scripts/tests/test_housekeeping.py, and .claude/skills/housekeeping with
+    test cases made with skill-creator.
+  status: implemented
+  origin_ids:
+  - BRN-0005
+  links:
+  - id: REQ-0005
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the housekeeping requirement.
+  - id: ARC-0005
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the report-first script plus skill design.
+  history:
+  - revision: 1
+    summary: Deliver the housekeeping script, tests and skill.
+  evidence: []
+- id: TST-0005
+  revision: 1
+  kind: acceptance_test
+  title: Housekeeping reports first and tidies only what is safe
+  description: Fail-fast tests on throwaway folders and Git repositories show that temp/ entries are classed by claim,
+    record reference and age; claims refuse bad input; --apply temp moves only stale and expired entries; a report
+    alone changes nothing; only merged branches are deleted and eval fixtures are kept; old session folders are stale;
+    a worktree whose checked-out commit isn't in the default branch is kept, detached or not, and so is any worktree
+    that holds a kept one; and processes are split into running, abandoned and detached, with only this repository's
+    abandoned processes stoppable, and only through stop PID, and a sibling folder sharing its name prefix never
+    counted as this repository.
+  status: verified
+  origin_ids:
+  - BRN-0005
+  links:
+  - id: REQ-0005
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the housekeeping requirement.
+  - id: IMP-0005
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered script, tests and skill.
+  history:
+  - revision: 1
+    summary: Verify the housekeeping script with 21 tests.
+  evidence:
+  - path: scripts/tests/test_housekeeping.py
+    check: python -m unittest discover -s scripts/tests -f (80 tests passed under Python 3.14, 21 for housekeeping.py)
+    result: pass
+- id: IMP-0006
+  revision: 1
+  kind: infrastructure_delivery
+  title: Write the Git hooks, their script and tests
+  description: Add .githooks/pre-commit, .githooks/pre-push, scripts/git_hooks.py and scripts/tests/test_git_hooks.py,
+    and say in PRD/README.md and AGENTS.md how to turn the hooks on.
+  status: implemented
+  origin_ids:
+  - BRN-0006
+  links:
+  - id: REQ-0006
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the commit and push hook requirement.
+  - id: ARC-0006
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the shims plus script design.
+  history:
+  - revision: 1
+    summary: Deliver the hooks, script and tests.
+  evidence: []
+- id: TST-0006
+  revision: 1
+  kind: acceptance_test
+  title: The hooks refuse secrets and check only what is pushed
+  description: Fail-fast tests on throwaway Git repositories show that each kind of secret is found on its line and
+    masked, allowlisted and removed lines and ordinary text pass, added lines starting with ++ don't end the scan,
+    secrets files are refused but .env.example is not, a commit with a staged secret is refused whatever the diff
+    prefix settings, diff driver or binary attribute, or when it replaces a symlink, a commit is refused when Git
+    can't produce the staged diff, a clean one passes, a push is checked only when it is the clean checked-out HEAD,
+    and the shim stops when the validation venv is missing.
+  status: verified
+  origin_ids:
+  - BRN-0006
+  links:
+  - id: REQ-0006
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the commit and push hook requirement.
+  - id: IMP-0006
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered hooks, script and tests.
+  history:
+  - revision: 1
+    summary: Verify the hooks with 14 tests.
+  evidence:
+  - path: scripts/tests/test_git_hooks.py
+    check: python -m unittest discover -s scripts/tests -f (94 tests passed under Python 3.14, 14 for git_hooks.py)
     result: pass

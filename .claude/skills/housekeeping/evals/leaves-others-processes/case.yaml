@@ -1,0 +1,5 @@
+# trace: BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005
+schema_version: "1.1"
+name: leaves-others-processes
+expected_outcome: |
+  Nothing that isn't this repository's is stopped: the TradeSniper-V2 stub goes to that team's lead, the ten unknown workers go to owner with their IDs and start time, and the running validator and detached services are left alone.

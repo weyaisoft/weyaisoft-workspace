@@ -1,0 +1,18 @@
+temp/
+  referenced    2.4 MB     0.0d  temp/skills-workspace  (named in a tracked record: claim it, or move what the record needs somewhere durable)
+  referenced   14.9 MB     0.5d  temp/traceability-venv  (named in a tracked record: claim it, or move what the record needs somewhere durable)
+  stale       180.2 MB    12.0d  temp/eval-runs-oct  (unclaimed and untouched for 12 days)
+  stale          3.1 KB    9.0d  temp/val.out  (unclaimed and untouched for 9 days)
+  expired      40.0 MB    30.0d  temp/qwen-bench  (claim ran out 2026-10-20: compare Qwen speeds)
+  fresh       352.8 KB     0.2d  temp/incoming  (unclaimed, touched 0.2 days ago)
+  protected      561 B     0.5d  temp/README.md  (housekeeping file)
+git (default origin/main)
+  merged     branch feat/old-docs  (already in origin/main)
+  removable  worktree D:/Projects/Capsuleer/temp/runs/dev-1  (clean scratch worktree under temp/ with nothing unmerged)
+Claude Code session scratch
+  stale         2.1 GB    15.0d  C:\Users\owner\AppData\Local\Temp\claude\D--Projects-Capsuleer\13f95e20-7177-4467-b2be-55d694960aac
+  active      341.0 MB     0.0d  C:\Users\owner\AppData\Local\Temp\claude\D--Projects-Capsuleer\de2943db-244d-443d-8d0e-74aa7d7a3648
+processes
+  abandoned  pid 4321 python.exe (ours, a multiprocessing worker whose parent process is gone) started 2026-10-26T14:42:44+00:00: D:\Projects\Capsuleer\temp\traceability-venv\Scripts\python.exe -B -c "from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=4300, pipe_handle=412)"
+  abandoned  pid 4322 python3.exe (ours, a bare interpreter on stdin with its launcher gone; it may still be running a piped script) started 2026-10-26T15:05:10+00:00: D:\Projects\Capsuleer\temp\traceability-venv\Scripts\python.exe -
+  detached services left alone: InterChat 8, weyaisoft-web 1

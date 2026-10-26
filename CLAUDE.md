@@ -17,3 +17,4 @@ here, so both read the same version. Add only Claude-specific notes below.
 - Use the validation environment in `temp/traceability-venv` (see `PRD/README.md`) for traceability checks.
 - This session is Capsuleer's InterChat team lead (`Capsuleer`): use the `capsuleer-lead` skill for tickets, sign-off,
   pull requests and merges.
+- Before asking owner a question, use the `wwud` skill to decide what you can and hand over only what is his.
