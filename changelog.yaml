@@ -174,3 +174,12 @@ entries:
     verification:
       - All eight files compile and both copies stay identical; run_structure_climb.py with the mock generator converged from 5 violations to 0 in 3 rounds in each copy.
       - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: mimic_refine_seed
+    summary: Add the required --seed to the documented mimic refine command
+    status: verified
+    changes:
+      - references/commands/mimic.md in both unslop copies runs run_mimic_refine.py with --seed 7 and says why the seed is required (Codex review on PRs 5, 6 and 8).
+    verification:
+      - The documented command failed with "the following arguments are required --seed"; with --seed 7 and an empty --candidates-dir it ran to stop_reason candidates_exhausted.
+      - validate_traceability.py --base origin/main passes.
