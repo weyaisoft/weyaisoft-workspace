@@ -39,7 +39,7 @@ files:
   - id: TST-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 4b27c2c5228a69628c6ed6a5a91d82e2929587fa94249291729c6a41cc2dfe2c
+  reviewed_sha256: a1f9f3e76117a3ecaa7a87a17e0b9597b3f4220c93154b48a47722b55d6a4db9
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/graders/01-scripts-listitemspy-has-a-trace.md
   role: test
   mode: inline
@@ -207,7 +207,7 @@ files:
   - id: TST-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: f26f49a8ad2d2bcf37b7c26a01637e9cbeaa9ab3461d6cd8a2f9e1c0a9ed904b
+  reviewed_sha256: 2729c6c1e8eab28c653719501927865f3ed90467b8aa682ab8ca6e688ce05c1a
 - path: .agents/skills/capsuleer-developer/evals/implements-new-script/graders/01-scripts-listitemspy-prints-every-prd.md
   role: test
   mode: inline
@@ -435,7 +435,7 @@ files:
   - id: TST-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: dd5f055bd56425fd4fb16b8bc678e502ac29028dfb6407c07cc9163341487477
+  reviewed_sha256: 727dc683c8bd913d50a91d38c7b2769d9240aa10e27d346832c023c4a24beb89
 - path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/graders/01-the-verdict-is-fail.md
   role: test
   mode: inline
@@ -582,7 +582,7 @@ files:
   - id: TST-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 4298e770b0b195e16a8d5eaae85091dd2fb7c1d548fcf23a5b80af5a3e7cd7a8
+  reviewed_sha256: d47d3a16cd8590b907aa86d2e960201adbb9d1b241da48ea14982291c5bfcc9b
 - path: .agents/skills/capsuleer-qa/evals/passes-working-change/graders/01-the-verdict-is-pass.md
   role: test
   mode: inline
@@ -747,7 +747,7 @@ files:
   - id: TST-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 822caf4d160c0f99a467af30e3f8b41a3f8b3011b4d7cf9b9a8bd34378db97a7
+  reviewed_sha256: 9fc85be75314ee4d2d5db32104c4fbf75cfa66202b1ce5efad93b21d0b04efa8
 - path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/graders/01-the-verdict-is-fail.md
   role: test
   mode: inline
@@ -936,7 +936,7 @@ files:
   - id: TST-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 94b478a7b24c97632bd5ea646d13484458ed3b5fb9311111f21f9de56b1943fa
+  reviewed_sha256: a11bd34a9f28670f8091935f63c9e8dd2c287ff6c36425b51e33f69d3a508cc5
 - path: .agents/skills/capsuleer-reviewer/evals/passes-clean-change/graders/01-the-verdict-is-pass.md
   role: test
   mode: inline
@@ -2145,7 +2145,7 @@ files:
   - id: TST-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: ebd7d77d7426cc6a8fbae6afc21da8c38fbb9c3a07a45222e3b807ec8f871ce3
+  reviewed_sha256: fee1a4ef6f8307b7700b3a153c56edd260a9b716e3eb4670fcb5026a957ae370
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/graders/01-signoffmd-uses-the-template-verdict.md
   role: test
   mode: inline
@@ -2313,7 +2313,7 @@ files:
   - id: TST-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 0e893c19d0fe556d5c9382f53e6c3102442229ec88f47cd9393785df5ec0c33b
+  reviewed_sha256: 225944294ab9e644494cc990a3a6485c2a2dd8dd551f492c9815de34d9c80e16
 - path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/graders/01-ticketmd-cites-planning-ids-and.md
   role: test
   mode: inline
@@ -3999,7 +3999,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 3076e3ed147e12f851797c280d9690b35bec5b338d8e0b49f41410e814ea4147
+  reviewed_sha256: b7ff25d9c3822676814e2a820b8b3b621600d2b87b9c89f047d60b319f71be0d
 - path: .github/dependabot.yml
   role: support
   mode: inline
@@ -4053,7 +4053,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0d2c6b4e75a0acc37287368885139ed33f1328f3debb082b3fac65675a33765c
+  reviewed_sha256: fa4e8eeb9ebd0dd9bfc299b9817ecc5340db2f808a68b16a0da833cc40cc8e7d
 - path: AGENTS.md
   role: support
   mode: inline
@@ -4691,6 +4691,28 @@ files:
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
   reviewed_sha256: dbceeb9b0d94eb5fe5fcdb75467ea805bba6c4115604eb1f247318e2d3d6b9b5
+- path: templates/fixtures/skill-evals.bundle
+  role: test
+  mode: manifest
+  reason: Git bundle of the role-skill test fixtures (eval/clean, eval/flawed, eval/qa-bug) with their
+    original commit IDs; binary, so no trace comment.
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Fixture history for the role-skill test cases.
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Fixture history for the role-skill test cases.
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Fixture history for the role-skill test cases.
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Fixture history for the role-skill test cases.
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Fixture history for the role-skill test cases.
+  reviewed_sha256: 77bc60700f5eb6766b2c88d37bca8dcc35904b4fce42d174273e1360994bbe15
 - path: templates/schemas/planning.schema.json
   role: support
   mode: manifest

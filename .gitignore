@@ -88,3 +88,6 @@ $RECYCLE.BIN/
 !/temp/README.md
 
 # Keep dependency lockfiles, shared configuration, schemas, and source assets tracked.
+
+# unslop voice samples and contribution bundles (private; never committed)
+.unslop/
