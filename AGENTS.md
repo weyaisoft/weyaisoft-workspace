@@ -1,4 +1,4 @@
-<!-- trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 -->
+<!-- trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 -->
 # Repository instructions
 
 ## Context and records
@@ -36,9 +36,11 @@
 ## Scope and autonomy
 
 - Continue authorized, reversible work without repeated permission requests. Choose an obvious default when it stays within scope. Ask when a necessary choice is unresolved or an action exceeds the user's authorization.
+- Downloads a requested task needs are already authorized: if completing it means downloading something (a library, an upstream file, a model, a fixture), download it without asking. Take it from the source the task points to or the project already uses, keep it in its own folder under `temp/` until checked, and say in one line what came from where. Seats without network access report the download as needed instead.
 - Work within the repository and its documented runtime/output directories. Using a dependency, backend, or another project does not authorize changing that project's code, worktrees, builds, or services. Report reproducible integration failures and continue independent work within scope.
 - Preserve established product rules and behavior. Do not introduce new gates, limits, automated actions, or policy changes as incidental fixes. Measurements remain observational unless the user authorizes using them to control behavior.
 - Preserve current sessions, historical data, and audit records during maintenance. Resetting or discarding them requires authorization. Corrections must preserve the original evidence and explain what changed.
+- Hard rule: never launch a terminal, console or window the user can see, whether from your own commands, from code you write, or from tools and services you set up. Start every child process hidden (`CREATE_NO_WINDOW` or `DETACHED_PROCESS` in code, `windowsHide: true` in Node, `-WindowStyle Hidden` for `Start-Process`, `STARTUPINFO` with `SW_HIDE` in Python). If something can't run hidden, launch it off-screen without focus (`STARTF_USEPOSITION` at -32000,-32000 with `SW_SHOWNOACTIVATE`, or minimised with `SW_SHOWMINNOACTIVE`) and say so. Long-running work runs as a background task; no `start` or `wt`. A window flashing up is a bug to trace to its process and fix.
 - Never put credentials in logs, screenshots, documentation, Git history, or chat. Track `.env.example` with variable names and safe placeholders; ignore files containing actual environment secrets.
 - If you commit to carrying out an action, do it before ending the turn or explain the concrete blocker. Do not stop at diagnosis when the requested fix can be completed within scope.
 - End every substantive update with a concrete recommendation and a brief reason, so the user does not have to ask what to do next. Do not merely name the next open item. Complete already authorized work before suggesting further work; if no further action is warranted, say so rather than inventing a task.
@@ -98,11 +100,13 @@
 - Run subagents by role from `agents.json` through the roadshow-progress mod (its `sub-agents` skill has the steps). Use only the models and effort ranges that file authorises, starting at the low end of a role's range. Claude roles run as `roadshow-progress:<role>-<effort>` agent types; GPT roles run through the mod's Codex launcher on the ChatGPT login, falling back to the role's Claude type when Codex is out.
 - Give each worktree agent a brief with `allow` paths and a checkable `done` line. Agents do not edit the tracking records, push or run the slow suites; the main session reviews, merges and records their results. Do not create separate user-visible chats for internal subtasks.
 - InterChat coordination follows the `interchat-protocol` skill: mail, tasks, tickets, handoffs and GPU bookings go through its tools. This project books no GPU work unless `memory.yaml` records otherwise.
+- Capsuleer's InterChat team works by role: each role's workflow is a skill in this repo. Seats read theirs by path: `.agents/skills/capsuleer-developer`, `capsuleer-reviewer` and `capsuleer-qa`. The lead uses `.claude/skills/capsuleer-lead`. `memory.yaml` → `interchat` lists the members, models and fallbacks. Change a role's workflow in its skill (with `skill-creator`), not in a seat's brief.
 - Delegation does not expand authorization. Give agents only the context and access needed, prevent conflicting edits, and stop redundant work.
 
 ## Evidence and data integrity
 
 - Record enough inputs, configuration, versions, and timestamps to reproduce significant measurements or calculations. Identify missing inputs explicitly; do not substitute later observations and present them as original evidence.
+- Check facts twice, speak them once: before any update, record, document, PR description or stage result goes out, list its concrete facts (dates, ages, counts, versions, IDs, durations, statuses, numbers) and match each to where it was seen in this session. Work out derived facts (ages, differences, totals) from those sources, never from memory or a nearby value. Check the final text a second time just before sending. Cut or mark "unverified" anything that can't be matched.
 - Distinguish modeled, simulated, and directly observed results. A check at one point in time does not prove later behavior. State coverage, approximation methods, and unavailable checks.
 - Missing evidence means unknown, not success or failure. Apply retrospective corrections consistently and retain an audit trail linking the original result to the correction.
 - For accounting or aggregate data, reconcile components before reporting totals. Preserve losses and exceptional states; avoid double-counting costs or treating corrections as gains.

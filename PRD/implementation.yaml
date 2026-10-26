@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 DOC-0004
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004 DOC-0004
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 1
+revision: 6
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -54,4 +54,132 @@ items:
   evidence:
   - path: scripts/tests/test_traceability.py
     check: python -m unittest discover -s scripts/tests -f (45 tests passed under Python 3.14)
+    result: pass
+- id: IMP-0002
+  revision: 1
+  kind: infrastructure_delivery
+  title: Write the four role skills and their test cases
+  description: Add capsuleer-developer, capsuleer-reviewer and capsuleer-qa under .agents/skills/ and capsuleer-lead
+    under .claude/skills/, each validated with skill-creator, plus two test cases per skill under evals/.
+  status: implemented
+  origin_ids:
+  - BRN-0002
+  links:
+  - id: REQ-0002
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the role-workflow requirement.
+  - id: ARC-0002
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the repository-skill design.
+  history:
+  - revision: 1
+    summary: Deliver the four role skills and eight test cases.
+  evidence: []
+- id: TST-0002
+  revision: 1
+  kind: acceptance_test
+  title: Run each role skill's test cases with and without the skill
+  description: Run every case in the skills' evals/ folders in a checkout of the case's fixture branch, once with the
+    skill and once without, and grade each assertion. Results are reviewed by owner; the cases and graders are the
+    durable part, run outputs stay in temp/.
+  status: accepted
+  origin_ids:
+  - BRN-0002
+  links:
+  - id: REQ-0002
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the role-workflow requirement.
+  - id: IMP-0002
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered skills and cases.
+  history:
+  - revision: 1
+    summary: Define the with-and-without-skill acceptance runs.
+  evidence: []
+- id: IMP-0003
+  revision: 1
+  kind: infrastructure_delivery
+  title: Vendor unslop and humanizer from Job_Sniper
+  description: Copy both skills from E:/Projects/Job_Sniper (identical in its .agents and .claude folders) into the
+    same two folders here, add trace comments, and map every file.
+  status: implemented
+  origin_ids:
+  - BRN-0003
+  links:
+  - id: REQ-0003
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the writing-skills requirement.
+  - id: ARC-0003
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the vendored-copy design.
+  history:
+  - revision: 1
+    summary: Vendor both skills with trace comments.
+  evidence: []
+- id: IMP-0004
+  revision: 2
+  kind: infrastructure_delivery
+  title: Write the records skill and the mapping script
+  description: Add .claude/skills/capsuleer-records with test cases, scripts/map_new_files.py, and its tests; point the
+    lead skill's records section at the new skill; add scripts/session_brief.py, its tests and the SessionStart hook,
+    and the points in each skill where patterns and decisions are read and lessons recorded.
+  status: implemented
+  origin_ids:
+  - BRN-0004
+  links:
+  - id: REQ-0004
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the records-procedure requirement.
+  - id: ARC-0004
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0004 revision 2; the delivery now includes the hook and brief script it describes.
+  history:
+  - revision: 1
+    summary: Deliver the records skill and mapping script.
+  - revision: 2
+    summary: Add the session-start hook, its script and tests, and read and update points for the records in each skill.
+  evidence: []
+- id: TST-0004
+  revision: 3
+  kind: acceptance_test
+  title: The mapping script adds only new entries and never advances reviews
+  description: Fail-fast tests in isolated Git repositories show that map_new_files.py maps a new file from its trace
+    comment so the validator passes after the hash refresh, maps non-ASCII file names, reports binary files as
+    needing a manifest without stopping, gives test files the test role, leaves existing entries
+    unchanged, refuses files without a trace comment and unknown IDs, requires a reason and IDs for manifest files,
+    reports stale reviews without advancing them, and writes nothing on a dry run; and that session_brief.py lists active tasks, open questions,
+    accepted decisions and patterns and reports missing files.
+  status: verified
+  origin_ids:
+  - BRN-0004
+  links:
+  - id: REQ-0004
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the records-procedure requirement.
+  - id: IMP-0004
+    relation: depends_on
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0004 revision 2; the tests now cover the brief script it adds.
+  history:
+  - revision: 1
+    summary: Verify the mapping script with 8 tests.
+  - revision: 2
+    summary: Add tests for non-ASCII file names and binary files after Codex review on PR 6; 10 tests now.
+  - revision: 3
+    summary: Add 3 tests for session_brief.py; 58 tests in all.
+  evidence:
+  - path: scripts/tests/test_map_new_files.py
+    check: python -m unittest discover -s scripts/tests -f (58 tests passed under Python 3.14, 10 for map_new_files.py and 3 for session_brief.py)
+    result: pass
+  - path: scripts/tests/test_session_brief.py
+    check: python -m unittest discover -s scripts/tests -f (58 tests passed under Python 3.14, 3 of them for session_brief.py)
     result: pass

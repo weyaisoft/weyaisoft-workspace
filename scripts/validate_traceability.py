@@ -69,8 +69,11 @@ def require(condition, message):
         raise TraceError(message)
 
 
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)  # never open a console window on Windows
+
+
 def git(root, *args):
-    result = subprocess.run(["git", "-C", str(root), *args], capture_output=True)
+    result = subprocess.run(["git", "-C", str(root), *args], capture_output=True, creationflags=HIDDEN)
     if result.returncode:
         raise TraceError(f"Git {' '.join(args[:2])} failed: {result.stderr.decode('utf-8', errors='replace').strip()}")
     return result.stdout.decode("utf-8")

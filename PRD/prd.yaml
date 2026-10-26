@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 DOC-0002
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 DOC-0002
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
-revision: 1
+revision: 4
 document: product_requirements
 status: draft
 title: Product requirements
@@ -30,3 +30,61 @@ items:
   - path: scripts/tests/test_traceability.py
     check: python -m unittest discover -s scripts/tests -f (45 tests passed under Python 3.14)
     result: pass
+- id: REQ-0002
+  revision: 1
+  kind: infrastructure_requirement
+  title: Each team role follows a documented workflow that agents can load
+  description: The lead, developer, reviewer and QA roles each have a workflow covering how they take a ticket
+    stage, what they check, how they keep traceability whole, how they work efficiently, and the exact result they
+    return. Seats that run headless can read their workflow from their checkout. Each workflow has realistic test
+    cases that run it with and without the workflow loaded.
+  status: implemented
+  origin_ids:
+  - BRN-0002
+  links:
+  - id: BRN-0002
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against owner's request for a dev team with per-role workflows.
+  history:
+  - revision: 1
+    summary: Define the role-workflow requirement; implemented by the four role skills.
+  evidence: []
+- id: REQ-0003
+  revision: 1
+  kind: infrastructure_requirement
+  title: Agents can load unslop and humanizer from the repository
+  description: Claude Code sessions and Codex agents working in Capsuleer can load the unslop and humanizer skills
+    from the repository, unchanged from their vendored upstream versions apart from trace annotations, with their
+    provenance and licence recorded.
+  status: implemented
+  origin_ids:
+  - BRN-0003
+  links:
+  - id: BRN-0003
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against owner's request for the writing skills.
+  history:
+  - revision: 1
+    summary: Define the writing-skills requirement; implemented by vendoring both skills.
+  evidence: []
+- id: REQ-0004
+  revision: 1
+  kind: infrastructure_requirement
+  title: Records changes follow one documented, checkable procedure
+  description: The lead has a workflow for each kind of records change (planning items, file map, tasks, decisions,
+    lessons, changelog) that keeps them valid for the Traceability check. Mapping new files is automated without ever
+    advancing an existing review; stale reviews are reported for the lead to inspect.
+  status: implemented
+  origin_ids:
+  - BRN-0004
+  links:
+  - id: BRN-0004
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against owner's request for records-maintenance skills.
+  history:
+  - revision: 1
+    summary: Define the records procedure; implemented by the records skill and the mapping script.
+  evidence: []

@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 DOC-0001
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 DOC-0001
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0001
-revision: 1
+revision: 4
 document: brainstorm
 status: draft
 title: Brainstorm
@@ -21,4 +21,48 @@ items:
   history:
   - revision: 1
     summary: Adopt App_Shell's traceability infrastructure at the user's request.
+  evidence: []
+- id: BRN-0002
+  revision: 1
+  kind: infrastructure_idea
+  title: Run the work as a dev team with a defined workflow per role
+  description: 'owner asked for Capsuleer to work like a proper dev team on InterChat: a tech lead (this repo''s
+    Claude Code session), developers, a code reviewer and QA as seats, each following a written workflow for its
+    role, with efficiency built into each, mixed Claude and GPT models with same-strength fallbacks, and GitHub pull
+    requests reviewed by Codex before owner approves each merge.'
+  status: accepted
+  origin_ids:
+  - BRN-0002
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's request for a dev team with per-role workflows.
+  evidence: []
+- id: BRN-0003
+  revision: 1
+  kind: infrastructure_idea
+  title: Check written output for AI tells with shared writing skills
+  description: owner asked for the unslop and humanizer skills used in Job_Sniper, so agents writing user-facing prose,
+    pull requests and records can find and remove AI writing patterns, as AGENTS.md's writing rules expect.
+  status: accepted
+  origin_ids:
+  - BRN-0003
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's request for the unslop and humanizer skills.
+  evidence: []
+- id: BRN-0004
+  revision: 1
+  kind: infrastructure_idea
+  title: A skill and tooling for keeping the records true
+  description: owner asked for skills to update and maintain the PRD, the file map, memory, decisions, patterns and
+    the changelog, in this repository's own YAML format rather than another record system.
+  status: accepted
+  origin_ids:
+  - BRN-0004
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's request for records-maintenance skills.
   evidence: []

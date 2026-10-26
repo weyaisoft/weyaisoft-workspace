@@ -17,3 +17,290 @@ entries:
     evidence:
       - scripts/tests/test_traceability.py
       - PRD/traceability.yaml
+  - date: "2026-10-26"
+    task_id: publish_repository
+    summary: Publish Capsuleer to a private GitHub repository and protect main like App_Shell
+    status: verified
+    changes:
+      - Create private repository weyaisoft/Capsuleer with remote origin and default branch main.
+      - Protect main with an up-to-date pull request requirement and the Traceability check from the GitHub Actions app, applied to administrators; force pushes and branch deletion are disabled.
+      - Skip the history comparison in CI only on the push that creates a branch, where GitHub reports an all-zero base.
+    verification:
+      - GitHub Actions run 40301121909 passed validation of all 29 mapped files and all 45 regression tests under Python 3.11.
+      - The branch protection API reports the required Traceability check (app 15368), strict mode, administrator enforcement and no force pushes or deletions.
+    evidence:
+      - https://github.com/weyaisoft/Capsuleer/actions/runs/40301121909
+  - date: "2026-10-26"
+    task_id: interchat_team
+    summary: Set up Capsuleer's InterChat team with this repo's agent as lead and three GPT-6.1 Sol seats
+    status: verified
+    changes:
+      - Create team capsuleer (bus interchat-capsuleer) covering D:/Projects/Capsuleer, leads Capsuleer and owner.
+      - Assign roles cap-dev developer, cap-review reviewer and cap-qa qa, and add matching Codex seats in InterChat's workers settings (cap-dev in a worktree; cap-review and cap-qa read-only with checks; cap-review takes the review lane).
+      - Replace the team's default merge suite (InterChat's own tests folder) with Capsuleer's regression tests in the validation venv.
+    verification:
+      - The new merge suite command passes all 45 tests from the repo root, and the capsuleer rules applied and verified at revision 166.
+      - chat.py team show capsuleer lists the repo, leads, roles and the three seats; the four interchat seats are unchanged.
+    remaining_work:
+      - The seats run once InterChat's worker supervisor picks them up; starting it is for InterChat's lead or owner.
+  - date: "2026-10-26"
+    task_id: dev_team_role_skills
+    summary: Write a skill for each team role and agree the team's makeup with owner
+    status: verified
+    changes:
+      - Add capsuleer-developer, capsuleer-reviewer and capsuleer-qa (.agents/skills/) and capsuleer-lead (.claude/skills/), each made and validated with skill-creator, each with a section on working efficiently, and two test cases per skill under evals/.
+      - Record BRN-0002, REQ-0002, ARC-0002, IMP-0002 and TST-0002, and map every new file.
+      - Point AGENTS.md and CLAUDE.md at the role skills; record the team, fallback rule, skill location and PR flow in decisions.yaml and memory.yaml.
+      - agents.json: reviewer role on Claude Opus 5.5 (high), new qa role on GPT-6.1 Sol, developer fallback to Opus 5.5 at the same effort.
+    verification:
+      - skill-creator quick_validate passes for all four skills.
+      - Eight test cases run with and without the skill, three iterations (fixtures on local eval/* branches, results in temp/skills-workspace). Final pass rate 98.6% with the skill against 95.8% without; the lead's ticket case 8/9 against 6/9, and 133s against 157s.
+      - validate_traceability.py --base origin/main passes (10 items, 99 files).
+    remaining_work:
+      - owner to review the test results; seat changes wait for InterChat's lead (active task dev_team_rollout).
+      - The developer test runs hung on a stray empty python3 command in two reruns, a model quirk on this PC rather than the skill.
+  - date: "2026-10-26"
+    task_id: writing_skills
+    summary: Vendor the unslop and humanizer writing skills from Job_Sniper
+    status: verified
+    changes:
+      - Copy unslop (theclaymethod/unslop v2.3.0) and humanizer (blader/humanizer v3.1.0), both MIT, into .agents/skills/ and .claude/skills/, matching Job_Sniper; the only local change is a trace comment per file (ARC-0003).
+      - Record BRN/REQ/ARC/IMP-0003 and map all 118 files.
+    verification:
+      - The copies match Job_Sniper's file for file before annotation.
+      - unslop's banned_phrase_scan.py flags planted AI phrases, and check_packs.py gives the same output as Job_Sniper's copy.
+      - skill-creator quick_validate passes for humanizer (in UTF-8 mode); unslop reports two Claude Code frontmatter keys (argument-hint, user-invocable), the same as upstream, left unchanged.
+      - validate_traceability.py --base origin/main passes (14 items, 217 files).
+  - date: "2026-10-26"
+    task_id: records_skill_and_house_rules
+    summary: Add the records skill and file-mapping script, and put owner's standing rules into each role skill
+    status: verified
+    changes:
+      - Add .claude/skills/capsuleer-records and scripts/map_new_files.py with tests (BRN/REQ/ARC/IMP/TST-0004).
+      - Add a house-rules section to each Capsuleer skill with the CLAUDE.md and AGENTS.md rules that apply to that role (root-cause fixes, tests by impact, refusing bad input, hidden processes, subscriptions only, no uninvited caps, GPU pinning, UI checks, how the lead talks to owner, recording only verified state).
+      - Fix map_new_files.py after Codex review on PR 6, so it reads non-ASCII file names and reports binary files instead of stopping.
+    verification:
+      - 55 regression tests pass (10 for map_new_files.py); validate_traceability.py --base origin/main passes (19 items, 238 files).
+      - Records skill test cases, 13/13 checks with the skill against 11/13 without.
+      - Reruns after the house rules: developer new-script case 8/8 in 65s; the lead's ticket case 8/9, with a reply that follows the house rules.
+  - date: "2026-10-26"
+    task_id: records_enforcement
+    summary: Make reading and updating the records part of every session and every role
+    status: verified
+    changes:
+      - A SessionStart hook (.claude/settings.json) runs scripts/session_brief.py, which lists active tasks, open questions, accepted decisions and patterns at the start of every Claude Code session here.
+      - Developer, reviewer and QA skills check patterns.yaml and decisions.yaml for the change in hand and report recurring failures as Lesson lines; the reviewer treats a repeated recorded failure as a finding; the lead cites relevant entries in tickets and records lessons at every sign-off; the records skill extends existing patterns before adding new ones.
+      - Add owner's rule that downloads a requested task needs are already approved to the global CLAUDE.md, Codex's global AGENTS.md, this repo's AGENTS.md and the lead skill.
+      - patterns.yaml gains ten recurring failures from setting up the team.
+    verification:
+      - 58 regression tests pass (3 new for session_brief.py); the hook command runs under system Python and prints valid SessionStart JSON.
+      - validate_traceability.py --base origin/main passes (19 items, 241 files); all five skills pass quick_validate.
+    remaining_work:
+      - The hook takes effect in the next Claude Code session in this repo; this session started before it existed.
+  - date: "2026-10-26"
+    task_id: unslop_runtime_files
+    summary: Add the unslop files the mimic and structure-climb workflows need, and fix the mimic voice-score command
+    status: verified
+    changes:
+      - Copy evals/run_mimic_refine.py, evals/run_structure_climb.py, evals/fixtures/voice/impostors/ and evals/fixtures/climb/ from theclaymethod/unslop at 17ed39c into both unslop copies (Codex review on PR 5); data files stay byte-identical and are mapped as manifest or generated.
+      - references/commands/mimic.md step 4 now passes --impostors and --seed, which voice_score.py requires.
+    verification:
+      - The documented voice_score command failed with "the following arguments are required" and the fixed one scored a sample.
+      - run_structure_climb.py with the mock generator converged from 5 violations to 0 in 3 rounds.
+      - validate_traceability.py --base origin/main passes (14 items, 266 files).
+  - date: "2026-10-26"
+    task_id: hidden_windows_hard_rule
+    summary: Make "no visible terminals or windows" a hard rule everywhere it applies
+    status: verified
+    changes:
+      - The global CLAUDE.md, Codex's global AGENTS.md, this repo's AGENTS.md and all four role skills now say that no terminal, console or window may be launched unhidden, give the hidden-launch flags per language, and allow off-screen without focus only where hiding is impossible.
+      - map_new_files.py and the two new test files start their child processes with CREATE_NO_WINDOW.
+    verification:
+      - 58 regression tests pass; validate_traceability.py --base origin/main passes; all skills pass quick_validate.
+    remaining_work:
+      - The validator and test_traceability.py from App_Shell still start git without the flag (open task hide_validator_child_processes).
+  - date: "2026-10-26"
+    task_id: fact_check_step
+    summary: Add a fact-check step before anything is sent or recorded
+    status: verified
+    changes:
+      - The global CLAUDE.md, Codex's global AGENTS.md, this repo's AGENTS.md and all five Capsuleer skills now require listing each concrete fact, matching it to where it was seen this session, recalculating derived facts from those sources, and cutting or marking anything unmatched.
+      - The reviewer treats a claim that doesn't match its source as a finding; QA copies numbers from output rather than recalling them.
+      - patterns.yaml records the failure that prompted it (unchecked_derived_fact).
+    verification:
+      - All five skills pass quick_validate; validate_traceability.py --base origin/main passes (19 items, 289 files).
+  - date: "2026-10-26"
+    task_id: efficiency_rules
+    summary: Test TradeSniper's efficiency header on the team's role skills and keep a tuned version in the skills
+    status: verified
+    changes:
+      - The lead, developer, reviewer and QA skills' "Work efficiently" sections now say to read the request and named files once, plan briefly, run each check once and stop without a recap.
+      - The developer skill says to write files with the edit tools, never a script piped into a bare `python -`; the reviewer, QA and lead skills say to take line numbers from a fresh `grep -n` or numbered read of the file.
+      - decisions.yaml records efficiency_rules; patterns.yaml adds lines_from_the_file and a new example under bare_python_hangs.
+    verification:
+      - All eight role test cases ran three times each in three conditions (old skills, old skills with the header as a prompt prefix, new skills); 147, 144 and 146 of 150 checks passed, in 1866.6 s, 1759.5 s and 1285.9 s.
+      - With the new skills, developer runs took 345.2 s against 719.0 s with none of 6 stalled, the reviewer cited the right line in 3 of 3 runs, and the lead took 493.7 s against 694.2 s.
+      - All four skills pass quick_validate.
+    remaining_work:
+      - In 1 of 3 runs on the new lead skill the reply to owner left out that the merge waits for his approval (also 1 of 3 with the header, 0 of 3 before).
+  - date: "2026-10-26"
+    task_id: no_gpt6_astra
+    summary: Remove GPT-6 Astra from Capsuleer's models, seats and skills
+    status: verified
+    changes:
+      - agents.json no longer lists gpt-6-astra; memory.yaml and the lead skill's model table use GPT-6.1 Sol high where Astra was the Opus fallback.
+      - decisions.yaml records no_gpt6_astra; patterns.yaml adds inherited_config_is_not_choice.
+    verification:
+      - agents_config.py check reports 6 roles and 0 problems; no file in the working tree mentions Astra except these records of its removal.
+      - InterChat applied the live fallback change in workers settings revision 191 (Lobby #17); read back on 2026-10-26, cap-dev-2 and cap-review fall back to gpt-6.1-sol high and no seat names Astra.
+  - date: "2026-10-26"
+    task_id: hide_validator_child_processes
+    summary: Start git hidden in the traceability validator and its tests
+    status: verified
+    changes:
+      - scripts/validate_traceability.py's git() and test_traceability.py's git() pass creationflags CREATE_NO_WINDOW (0 off Windows), per the hard rule on visible windows.
+      - A new test checks the validator's git() passes the flag.
+    verification:
+      - 59 regression tests pass (unittest discover -s scripts/tests -f); validate_traceability.py --base origin/main passes.
+    remaining_work:
+      - The same two calls are unchanged in App_Shell, which they were copied from; App_Shell isn't on InterChat, so the fix was raised with owner.
+  - date: "2026-10-26"
+    task_id: unslop_hidden_children
+    summary: Start the vendored unslop helpers' child processes hidden
+    status: verified
+    changes:
+      - Every subprocess.run call in run_mimic_refine.py, run_structure_climb.py, contribute.py and refresh_status.py, in both unslop copies, passes creationflags CREATE_NO_WINDOW (0 off Windows), per the hard rule on visible windows (Codex review on PRs 6 and 7).
+    verification:
+      - All eight files compile and both copies stay identical; run_structure_climb.py with the mock generator converged from 5 violations to 0 in 3 rounds in each copy.
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: mimic_refine_seed
+    summary: Add the required --seed to the documented mimic refine command
+    status: verified
+    changes:
+      - references/commands/mimic.md in both unslop copies runs run_mimic_refine.py with --seed 7 and says why the seed is required (Codex review on PRs 5, 6 and 8).
+    verification:
+      - The documented command failed with "the following arguments are required --seed"; with --seed 7 and an empty --candidates-dir it ran to stop_reason candidates_exhausted.
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: preservation_whole_numbers
+    summary: Stop the unslop preservation check accepting a number found inside a different one
+    status: verified
+    changes:
+      - validate_preservation.py in both unslop copies matches a value that starts or ends with a digit only as a whole number, so "5 kg" is not found inside "15 kg", "0.5 kg" or "5.5 kg", nor "12%" inside "112%" (Codex review on PR 7).
+    verification:
+      - Before the fix "5 kg" -> "15 kg" and "12%" -> "112%" passed; after it they fail, while unchanged facts, "12%" -> "12 percent" and "$1.5M" -> "1.5 million dollars" still pass.
+      - validate_traceability.py --base origin/main passes.
+    remaining_work:
+      - The vendored extractor finds no constraint in times such as "3pm", so a changed time is not checked; that is upstream behaviour and was left as it is.
+  - date: "2026-10-26"
+    task_id: vendor_mimic_stats
+    summary: Vendor unslop's mimic_stats.py, which the refine workflow needs to confirm a win
+    status: verified
+    changes:
+      - evals/mimic_stats.py copied into both unslop copies from theclaymethod/unslop at 17ed39c, with only a trace line added; VENDORED.md lists it (Codex review on PR 6).
+    verification:
+      - The copy matches upstream apart from the trace line; it uses only the standard library and starts no processes.
+      - On six paired samples that all improved it reports improved true (p 0.03125, CI 0.083 to 0.123); on a single pair it reports improved false.
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: mimic_stats_zero_variance
+    summary: Stop mimic_stats.py confirming a win when every delta is identical
+    status: verified
+    changes:
+      - evals/mimic_stats.py in both unslop copies requires non-zero variance before reporting improved, as its docstring and references/mimic.md already promise; VENDORED.md notes the local change (Codex review on PR 5).
+    verification:
+      - Six identical gains reported improved true before the fix and false after; varied gains still report true; identical losses, a single pair and no pairs report false.
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_dates_and_drift
+    summary: Compare whole dates in the unslop preservation check, and keep drift warnings in the climb report
+    status: verified
+    changes:
+      - validate_preservation.py in both unslop copies compares full dates as year, month and day, accepting "June 15, 2026", "15 June 2026", "Jun 15th, 2026" and "2026-06-15" as the same date (Codex review on PR 7).
+      - run_structure_climb.py in both copies keeps the validator's semantic-drift warnings in each round, lists them in report.json as preservation_warnings and counts them in the summary line (Codex review on PR 8).
+    verification:
+      - A changed day ("June 15" to "June 16", "2026-06-15" to "2026-06-16"), month or year now fails; equivalent formats and Q3 to "third quarter" still pass.
+      - A climb from "Access is not permitted." to "Access is permitted." reports the negation warning; the mock converge run still converges 5 to 0 in 3 rounds and now reports the hidden warning that round 2 dropped "most".
+      - validate_traceability.py --base origin/main passes.
+    remaining_work:
+      - Upstream's extractor also reads an ISO date's "2026-06" as a number range, so "2026-06-15" rewritten as "June 15, 2026" still fails; left as upstream behaviour.
+  - date: "2026-10-26"
+    task_id: unslop_measurement_units
+    summary: Match a measurement's number and unit together in the unslop preservation check
+    status: verified
+    changes:
+      - validate_preservation.py in both unslop copies finds a measurement only where its number sits next to one of its unit's spellings ("5 kg", "5kg", "5-kg", "5 kilograms", "20 degrees celsius"), not the number and unit separately (Codex review on PR 8).
+    verification:
+      - "Swapping \"5 kg ... 10 dollars\" to \"10 kg ... 5 dollars\" and \"30 min ... 5 days\" to \"5 min ... 30 days\" now fail; equivalent spellings pass, including \"5kg\", which the old check rejected."
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_word_edges
+    summary: Stop the unslop preservation check accepting a value inside a longer word
+    status: verified
+    changes:
+      - The direct match in validate_preservation.py, in both unslop copies, also stops at word edges, so "5 m" is no longer found inside "5 miles" (Codex review on PR 6).
+    verification:
+      - "\"5 m\" to \"5 miles\" now fails; \"5 m\" to \"5 meters\", names, quotes and the earlier number, unit and date cases give the same results as before (13 cases)."
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_times_and_refine_warnings
+    summary: Compare times with their seconds and zone, and keep drift warnings in the mimic refine report
+    status: verified
+    changes:
+      - validate_preservation.py in both unslop copies compares each time with its seconds, am/pm and time zone, and checks every time in the rewrite rather than only the first (Codex review on PR 7).
+      - run_mimic_refine.py in both copies keeps the validator's warnings on each candidate, reports the chosen candidate's as best_candidate_warnings and counts them in the summary line (Codex review on PR 8).
+    verification:
+      - "14:30 UTC to 14:30 PST and 14:30:15 to 14:30:45 now fail; 9:15 PM to 9:15pm and reordered times still pass; the earlier unit, date and 5 m to 5 mm cases are unchanged (13 cases)."
+      - A refine run whose candidate drops "not" now reports the negation warning on the candidate and in the summary.
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_time_edges
+    summary: Keep a time's seconds and its zone from slipping past the unslop preservation check
+    status: verified
+    changes:
+      - The direct match in validate_preservation.py stops a number at ":", "," or "." followed by a digit, so "14:30" is not found inside "14:30:45", in both unslop copies (Codex review on PR 6).
+      - The time pattern in extract_constraints.py captures AM/PM and the zone separately, so "9:30 AM UTC" keeps its zone (Codex review on PR 6).
+    verification:
+      - "14:30 to 14:30:45, 9:30 AM UTC to 9:30 AM PST and 9:30 AM UTC to 9:30 PM UTC now fail; 9:30 AM UTC to 9:30am UTC and the earlier number, unit and date cases give the same results (15 cases); the mock climb still converges 5 to 0 in 3 rounds."
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_typed_quantities
+    summary: Send money, percentages, measurements, dates and times straight to their own checks
+    status: verified
+    changes:
+      - In both unslop copies, validate_preservation.py no longer lets the text-match shortcut accept currency, magnitude numbers, percentages, measurements, times or dates; each goes to its typed comparison, so "$5" is not accepted inside "$5 million" (Codex review on PR 7).
+      - Percentages keep their sign in extraction and comparison, so "-12%" to "12%" fails (Codex review on PR 7); times also recognise PDT, EDT, CDT and MDT (Codex review on PR 8).
+    verification:
+      - All 46 cases from the PR 5-8 review rounds give the expected result in both copies (temp/preservation_cases.py, run against each copy); the mock climb still converges 5 to 0 in 3 rounds.
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_colon_versions
+    summary: Let a version after a colon match again in the unslop preservation check
+    status: verified
+    changes:
+      - The direct match in validate_preservation.py, in both unslop copies, treats a colon or comma as joining numbers only between digits, so the unchanged "python:3.12" passes again while "14:30" still doesn't match inside "14:30:45" (Codex review on PR 5).
+    verification:
+      - All 50 cases from the PR 5-8 review rounds give the expected result in both copies, including "python:3.12" unchanged (passes) and changed to 3.13 (fails).
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_temperatures_and_signs
+    summary: Read spelled-out temperatures whole and keep measurement signs in the unslop preservation check
+    status: verified
+    changes:
+      - _measurement_parts in both unslop copies reads "20 degrees Celsius" as one unit, so the unchanged phrase passes again (Codex review on PR 7).
+      - Measurements keep their sign, including the Unicode minus, in extraction and comparison, so -20°C to 20°C fails; a hyphen inside a range ("5-10 kg", "5-12%") is not read as a minus (Codex review on PR 7).
+    verification:
+      - All 59 cases from the PR 5-8 review rounds give the expected result in both copies; the original vendored code also accepted "5-10 kg" to "5 to 10 kg", and it still passes; the mock climb still converges 5 to 0 in 3 rounds.
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_money
+    summary: Keep dollars as dollars and read magnitude words whole in the unslop preservation check
+    status: verified
+    changes:
+      - In both unslop copies, a money constraint only matches a dollar amount ("$5", "$5M", "5 dollars", "1.5 million USD"), so "$5" to "€5" fails, and k/m/b count as magnitudes only as whole words, so an unchanged "$5 monthly" or "$5 before tax" passes again (Codex review on PRs 5 and 8).
+    verification:
+      - All 65 cases from the PR 5-8 review rounds give the expected result in both copies; the mock climb still converges 5 to 0 in 3 rounds.
+      - validate_traceability.py --base origin/main passes.
+    remaining_work:
+      - The 65 regression cases live in temp/preservation_cases.py, which is scratch; making them a repository test needs a test item for the vendored skills (none exists yet).

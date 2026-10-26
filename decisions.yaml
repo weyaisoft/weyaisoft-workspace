@@ -51,3 +51,76 @@ decisions:
     consequences:
       - No parallel Markdown tracker is required.
       - Completed task evidence must be retained before removing the active task.
+  - id: dev_team_roles
+    date: "2026-10-26"
+    title: Run Capsuleer as a dev team with mixed Claude and GPT seats
+    status: accepted
+    context: owner asked for a proper dev team on InterChat, with Claude and GPT mixed rather than all one engine.
+    decision: owner is product owner and co-lead. This repo's Claude Code session (Capsuleer, Opus 5.5) is tech lead. cap-dev is a developer on GPT-6.1 Sol (medium), cap-dev-2 a developer on Claude Opus 5.5 (high), cap-review the reviewer on Claude Opus 5.5 (high), and cap-qa QA on GPT-6.1 Sol (medium). Codex reviews every pull request on GitHub. owner approves every merge.
+    consequences:
+      - GPT work is reviewed by Claude, and Claude work is tested by GPT QA and Codex, so every change is seen by both model families.
+      - Claude seats can't run tests until they run sandboxed on linux-host; GPT QA or the lead runs them meanwhile.
+  - id: fallback_rule
+    date: "2026-10-26"
+    title: A fallback is the other engine's closest match at the same effort
+    status: superseded
+    superseded_by: model_per_task
+    context: owner rejected falling back from Opus 5.5 on high to a weaker model at lower effort. Published comparisons put Opus 5.5 ahead on most coding benchmarks, GPT-6 Astra as OpenAI's top tier, and GPT-6.1 Sol near Astra on some tasks at about a quarter of the cost.
+    decision: Opus 5.5 falls back to GPT-6 Astra at the same effort; GPT-6.1 Sol falls back to Opus 5.5 at the same effort (a step up, since no reliable Sonnet-to-Sol comparison exists). Never fall back to a weaker model.
+    consequences:
+      - Seat fallbacks are set on each seat in InterChat's workers settings (ticket 807), and their models must be listed under agents.json platforms. roadshow-progress's own role fallbacks only go GPT to Claude, so the lead's Opus helper agents have no GPT fallback yet; that limit is with owner (Lobby #13).
+      - A fallback without a shell can't run tests; stages report those checks as not run and the lead runs them.
+  - id: role_workflow_skills
+    date: "2026-10-26"
+    title: Keep each role's workflow as a skill in the repository
+    status: accepted
+    context: InterChat seats run without host or project skill discovery, and a seat's brief is limited to 2000 bytes.
+    decision: Seat skills live in .agents/skills/ and are read by path from each seat's brief; the lead's skill lives in .claude/skills/. Each was made with skill-creator and has test cases under evals/ (ARC-0002).
+    consequences:
+      - Changing a role's workflow means editing its skill and rerunning its test cases, not editing seat briefs.
+      - Every skill includes how to work efficiently, at owner's request.
+  - id: tickets_reach_main_by_pull_request
+    date: "2026-10-26"
+    title: Ticket work reaches main only through a pull request
+    status: accepted
+    context: InterChat's ticket merge commits onto the local checkout and never pushes, but main is protected. owner approved InterChat's GitHub PR flow (ticket 809).
+    decision: Until ticket 809 is live, the lead pushes the seat's branch and opens a pull request at sign-off, signs off only with the Traceability check green and no unresolved Codex findings, and never uses ticket merge. owner approves every merge.
+    consequences:
+      - Codex's review becomes an input to sign-off; a finding sends the ticket back for another round.
+  - id: frontend_model
+    date: "2026-10-26"
+    title: Front-end, UI and 3D work uses Claude Opus 5.5 on high
+    status: accepted
+    context: owner's stated preference for front-end, UI and 3D work.
+    decision: The agents.json role `frontend` runs Claude Opus 5.5 at high effort for that work, and the lead routes UI and 3D tickets to the Opus developer seat (cap-dev-2).
+    consequences:
+      - Until Claude seats can run commands (sandboxed on linux-host, InterChat ticket 811), UI tests and screenshots for those tickets are run by GPT QA or the lead.
+  - id: model_per_task
+    date: "2026-10-26"
+    title: Right model for the right task at the right time
+    status: accepted
+    context: owner corrected fallback_rule. A model's strength only matters for the task in hand, and a free model has real weight; the local Qwen 3.8 27B passed 9 of 10 versioned coding tasks on the RX 7900 XTX in TradeSniper-V2's benchmark, against 10 of 10 for GPT-6.1 Sol and Claude Sonnet 5.5 (single runs). owner reports it runs at close to 100 tokens per second with MTP on the RX 7900 XTX; TradeSniper-V2's recorded XTX MTP probe (IQ4_XS, 62,976 context, thinking off, 400 output tokens) measured 80.1 tokens per second generation. Its own harness ran the ten tasks in 98.3 s on the XTX against 367.9 s through Codex, and the report rates it promising for small scoped tasks with external grading, not as an unattended default.
+    decision: Choose each model per task, weighing capability on that kind of task, cost and availability. The local Qwen 3.8 27B (free, booked through InterChat on the RX 7900 XTX) is preferred where it has proven itself, such as drafts, boilerplate, mechanical edits, summaries, triage and well-specified coding, with escalation to a stronger model if it fails a round. Hard logic, architecture, review, sign-off and security stay on the strongest models, and UI, front-end and 3D on Claude Opus 5.5 high. A fallback must be good enough for the task in hand. Supersedes fallback_rule.
+    consequences:
+      - The seat fallbacks are Sol to Opus and Opus to GPT-6.1 Sol high (Opus to Astra until decision no_gpt6_astra).
+      - Using Qwen in the team needs a route that runs it (an InterChat agent adapter as TradeSniper uses, or a Codex role pointed at the local server); neither is set up yet.
+      - Qwen occupies most of the RX 7900 XTX while it runs, so it competes with Blender and other GPU work for bookings.
+  - id: efficiency_rules
+    date: "2026-10-26"
+    title: Put efficiency rules in the role skills, not a prompt header
+    status: accepted
+    context: TradeSniper-V2's efficiency header (evidence/bench/qwen/guides/efficient.md) made Qwen faster and cheaper. Run as a prompt prefix on Capsuleer's eight role test cases (three runs each, Sonnet seats, Opus lead), it cut total time from 1866.6 s to 1759.5 s and halved the lead's (694.2 s to 333.0 s), but passed 144 of 150 checks against 147, cited the reviewer's key finding at lines 52-54 of a 42-line file in 2 of 3 runs, and left developer runs stalled on a bare `python -` in 5 of 6 runs against 3 of 6.
+    decision: Keep efficiency in each role skill's "Work efficiently" section. All roles read the request and named files once, plan briefly, run each check once and stop without a recap; developers write files with their edit tools, never a script piped into `python -`; reviewer, QA and lead take line numbers from a fresh `grep -n` or numbered read of the file. The "don't re-read a file you have just read" line is left out because it led to line numbers taken from diff hunks.
+    consequences:
+      - With the rules in the skills, the same cases passed 146 of 150 checks in 1285.9 s; developer runs took 345.2 s against 719.0 s with none stalled, and the reviewer cited the right line in 3 of 3 runs.
+      - The lead gains less than with the prompt header (493.7 s against 333.0 s); a header can still prefix briefs for small, well-scoped delegated work.
+      - Run outputs stay in temp/skills-workspace (iteration-eff); the test cases are the skills' evals/ folders.
+  - id: no_gpt6_astra
+    date: "2026-10-26"
+    title: Never use GPT-6 Astra
+    status: accepted
+    context: GPT-6 Astra came in with App_Shell's agents.json and the lead made it the fallback for both Opus 5.5 seats without asking. owner never authorised it. Claude Opus 5.5 on high is the team's heavy lifter, more capable and cheaper than Astra, and owner notes that GPT-6.1 Sol on high isn't far off Opus 5.5 on Artificial Analysis's benchmarks (as reported by owner, not checked here).
+    decision: No GPT-6 Astra work at any point, for any role, helper agent or fallback. It is removed from agents.json. The Opus 5.5 high seats (cap-dev-2, cap-review) fall back to GPT-6.1 Sol high.
+    consequences:
+      - Hard logic, architecture, front-end and review stay on Opus 5.5 high; when Opus is unavailable they go to GPT-6.1 Sol high.
+      - Models listed in a copied config are not owner's choices; a model is used only when he has named it (pattern inherited_config_is_not_choice).

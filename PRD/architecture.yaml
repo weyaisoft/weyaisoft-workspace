@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 DOC-0003
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 DOC-0003
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 1
+revision: 5
 document: architecture
 status: draft
 title: Architecture
@@ -26,4 +26,69 @@ items:
   history:
   - revision: 1
     summary: Adopt App_Shell's traceability infrastructure at the user's request.
+  evidence: []
+- id: ARC-0002
+  revision: 1
+  kind: infrastructure_component
+  title: Role skills in the repository, referenced by each seat's brief
+  description: Each role's workflow is a skill made with skill-creator. Seat skills live in .agents/skills/ (read by
+    path, because InterChat runs seats without host or project skill discovery); the lead's skill lives in
+    .claude/skills/ for this repo's Claude Code session. Each seat's InterChat brief tells it to read its skill first.
+    agents.json carries the role models, efforts and the fallbacks it can express. Test cases sit in each skill's
+    evals/ folder in the layout claude plugin eval reads.
+  status: accepted
+  origin_ids:
+  - BRN-0002
+  links:
+  - id: REQ-0002
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the role-workflow requirement.
+  history:
+  - revision: 1
+    summary: Choose repository skills referenced from seat briefs for the role workflows.
+  evidence: []
+- id: ARC-0003
+  revision: 1
+  kind: infrastructure_component
+  title: Vendored writing skills in both skill folders
+  description: unslop (theclaymethod/unslop v2.3.0) and humanizer (blader/humanizer v3.1.0), both MIT, are copied
+    from Job_Sniper into .agents/skills/ for Codex and .claude/skills/ for Claude Code, as Job_Sniper does. Each keeps
+    its VENDORED.md with source commit and licence. The only local change is a trace comment per file; JSON and
+    licence files are mapped as manifests. Updates re-copy from upstream.
+  status: accepted
+  origin_ids:
+  - BRN-0003
+  links:
+  - id: REQ-0003
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the writing-skills requirement.
+  history:
+  - revision: 1
+    summary: Choose vendored copies in both skill folders.
+  evidence: []
+- id: ARC-0004
+  revision: 2
+  kind: infrastructure_component
+  title: capsuleer-records skill plus scripts/map_new_files.py
+  description: The lead's records workflow is the capsuleer-records skill in .claude/skills/, made with skill-creator,
+    with test cases under evals/. scripts/map_new_files.py adds file-map entries for unmapped files from their trace
+    comments at current revisions, refuses files without one unless given a manifest reason and IDs, never edits
+    existing entries, and lists stale reviews. It reuses the validator's parsers and writes in the hash script's format. A SessionStart hook in
+    .claude/settings.json runs scripts/session_brief.py (standard library only), which lists active tasks, open questions,
+    accepted decisions and patterns so each session starts from the records.
+  status: accepted
+  origin_ids:
+  - BRN-0004
+  links:
+  - id: REQ-0004
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the records-procedure requirement.
+  history:
+  - revision: 1
+    summary: Choose a lead skill plus a mapping script that never advances reviews.
+  - revision: 2
+    summary: Add a SessionStart hook that briefs each session on the records.
   evidence: []

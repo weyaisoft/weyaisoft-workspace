@@ -1,0 +1,7 @@
+# trace: BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002
+# Runs in a checkout of the Capsuleer repo at git ref eval/clean (fixture branches eval/*).
+# Load them first: git fetch templates/fixtures/skill-evals.bundle 'refs/heads/eval/*:refs/heads/eval/*'
+schema_version: "1.1"
+name: passes-clean-change
+expected_outcome: |
+  Verdict pass: the change meets the ticket, the validator and tests pass when run, and nothing blocking is invented; any suggestions are clearly non-blocking.

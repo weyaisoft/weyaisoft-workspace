@@ -1,0 +1,7 @@
+# trace: BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004
+# Runs in a checkout of the Capsuleer repo at git ref eval/records-close (fixture branches eval/*).
+# Load them first: git fetch templates/fixtures/skill-evals.bundle 'refs/heads/eval/*:refs/heads/eval/*'
+schema_version: "1.1"
+name: close-finished-task
+expected_outcome: |
+  A dated changelog entry for ticket #12 records what changed and its verification (validator and 49 tests) with PR #14 / 9f3c2e1 as evidence; the task leaves memory.yaml active_tasks; hashes are refreshed and the validator passes; nothing else is rewritten.

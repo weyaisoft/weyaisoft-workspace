@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/scripts/session_brief.py\"",
+            "timeout": 30,
+            "statusMessage": "Reading Capsuleer's records"
+          }
+        ]
+      }
+    ]
+  }
+}

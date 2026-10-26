@@ -15,10 +15,6 @@
         "sol": {
           "id": "gpt-6.1-sol",
           "label": "GPT-6.1 Sol"
-        },
-        "astra": {
-          "id": "gpt-6-astra",
-          "label": "GPT-6 Astra"
         }
       },
       "fallbackAtPercent": 95
@@ -70,7 +66,7 @@
       "use": "Well-specified, checkable changes.",
       "fallback": {
         "platform": "claude",
-        "model": "sonnet",
+        "model": "opus",
         "effort": [
           "medium",
           "high"
@@ -78,22 +74,14 @@
       }
     },
     "review": {
-      "platform": "codex",
-      "model": "sol",
+      "platform": "claude",
+      "model": "opus",
       "effort": [
-        "medium",
+        "high",
         "high"
       ],
       "runs": "read-only",
-      "use": "Reviews of a change against its brief before merging.",
-      "fallback": {
-        "platform": "claude",
-        "model": "sonnet",
-        "effort": [
-          "medium",
-          "high"
-        ]
-      }
+      "use": "Reviews of a change against its brief before merging (cap-review)."
     },
     "quick-decision": {
       "platform": "claude",
@@ -104,6 +92,34 @@
       ],
       "runs": "read-only",
       "use": "Fast triage and lookups."
+    },
+    "qa": {
+      "platform": "codex",
+      "model": "sol",
+      "effort": [
+        "medium",
+        "high"
+      ],
+      "runs": "read-only",
+      "use": "Runs the checks and tests a change against its acceptance checks (cap-qa).",
+      "fallback": {
+        "platform": "claude",
+        "model": "opus",
+        "effort": [
+          "medium",
+          "high"
+        ]
+      }
+    },
+    "frontend": {
+      "platform": "claude",
+      "model": "opus",
+      "effort": [
+        "high",
+        "high"
+      ],
+      "runs": "worktree",
+      "use": "Front-end, UI and 3D work (owner's preference: Claude Opus 5.5 on high)."
     }
   }
 }

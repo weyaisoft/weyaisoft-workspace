@@ -13,11 +13,55 @@ repository:
   required_check_app: github-actions
   enforcement_note: Matches App_Shell. main requires an up-to-date pull request and the Traceability check
     from GitHub Actions. Rules apply to administrators; force pushes and branch deletion are disabled.
+interchat:
+  team: capsuleer
+  bus: interchat-capsuleer
+  repos:
+    - D:/Projects/Capsuleer
+  lead: Capsuleer
+  lead_note: This repo's own Claude Code session is the team lead (join as /interchat join Capsuleer capsuleer); owner is person and co-lead. It acts as lead without being told.
+  # Agreed with owner 2026-10-26 (decision dev_team_roles). Each seat's brief points at its role skill.
+  # Applied by InterChat's lead 2026-10-26 (workers settings revision 179). Briefs follow once PR #4 merges;
+  # fallbacks once InterChat's seat-fallback ticket 807 merges. Until then cap-dev-2 and cap-review run on interim briefs.
+  seats:
+    - name: cap-dev
+      role: developer
+      model: gpt-6.1-sol
+      effort: medium
+      fallback: claude-opus-5-5 medium
+      sandbox: worktree
+      brief: Capsuleer developer (GPT-6.1 Sol). Before every turn, read .agents/skills/capsuleer-developer/SKILL.md in your checkout and follow it.
+    - name: cap-dev-2
+      role: developer
+      model: claude-opus-5-5
+      effort: high
+      fallback: gpt-6.1-sol high
+      sandbox: worktree
+      brief: Capsuleer developer (Claude Opus 5.5). Before every turn, read .agents/skills/capsuleer-developer/SKILL.md in your checkout and follow it. You can't run commands; list the checks as not run.
+    - name: cap-review
+      role: reviewer
+      model: claude-opus-5-5
+      effort: high
+      fallback: gpt-6.1-sol high
+      sandbox: read-only
+      lanes: [review]
+      brief: Capsuleer code reviewer (Claude Opus 5.5). Before every turn, read .agents/skills/capsuleer-reviewer/SKILL.md in your checkout and follow it.
+    - name: cap-qa
+      role: qa
+      model: gpt-6.1-sol
+      effort: medium
+      fallback: claude-opus-5-5 medium
+      sandbox: read-only
+      checks: true
+      brief: Capsuleer QA (GPT-6.1 Sol). Before every turn, read .agents/skills/capsuleer-qa/SKILL.md in your checkout and follow it.
+  claude_seats: Claude seats have no shell on Windows (Claude Code's sandbox doesn't run on native Windows), so they can't run tests. owner approved running them sandboxed on linux-host; InterChat is planning it (Lobby #11).
+  merge_suite: D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests -f (runs in the main checkout on ticket merge; needs that venv, see PRD/README.md).
+  gpu: This project books no GPU work.
 context:
   - id: method_source
     description: The planning, tracking, agent and Git method is adopted from D:/Projects/App_Shell (decision adopt_app_shell_method). Its validator and schemas are copies; port later App_Shell fixes deliberately.
   - id: planning_documents
-    description: Product planning has not started. PRD/ holds only the shared traceability infrastructure items (BRN-0001, REQ-0001, ARC-0001, IMP-0001, TST-0001).
+    description: Product planning has not started. PRD/ holds the traceability infrastructure items (BRN/REQ/ARC/IMP/TST-0001) and the dev-team role workflows (BRN/REQ/ARC/IMP/TST-0002).
     files:
       - PRD/brainstorm.yaml
       - PRD/prd.yaml
@@ -31,8 +75,20 @@ preferences:
   - id: uk_display
     description: Use GBP for selected UK display values and 24-hour Europe/London times where applicable. Preserve source currency and UTC timestamps in exports; label conversions and timezone boundaries.
 open_questions:
+  - id: unslop_commit_reference
+    question: AGENTS.md (from App_Shell) says to commit using an `unslop-commit` skill, which doesn't exist here, in Job_Sniper or in installed skills. Drop that reference, or write commit messages with the vendored unslop skill instead? Found 2026-10-26 that Codex's global AGENTS.md names unslop-commit, unslop-review, unslop-file, unslop-reasoning and unslop-help, so they exist on the Codex side but not in Claude Code or this repo.
   - id: product_purpose
-    question: What is Capsuleer for? Its purpose, users and first-release scope are not recorded; the first brainstorm items (BRN-0002 onwards) depend on the answer.
+    question: What is Capsuleer for? Its purpose, users and first-release scope are not recorded; the first product brainstorm items (BRN-0005 onwards; 0002-0004 are team tooling) depend on the answer.
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
-active_tasks: []
+active_tasks:
+  - id: dev_team_rollout
+    outcome: Capsuleer's InterChat team runs as agreed in memory.yaml interchat.seats, each seat following its role skill.
+    status: in_progress
+    acceptance_check: team show capsuleer lists the four seats with their models, efforts and briefs; the role skills are merged to main; owner has reviewed the skill test results.
+    evidence:
+      - Role skills and test cases on PRs 4-7 (REQ-0002, IMP-0002); the seats are live in InterChat's workers settings with their fallbacks (InterChat ticket 807 merged, 2026-10-26).
+    blockers:
+      - The role skills reach main only when owner merges PRs 1, 4, 5, 6 and 7 in order; the seats' live charters don't point at their skills until the recorded briefs are applied after that.
+      - Claude seats can't run tests until InterChat ticket 811 (sandboxed shell on linux-host) ships; it was at sign-off on 2026-10-26.
+      - InterChat's GitHub PR flow (ticket 809) is merged but needs the lead's live pilot with owner on a scratch repository before Capsuleer opts in; until then the lead opens PRs by hand at sign-off.

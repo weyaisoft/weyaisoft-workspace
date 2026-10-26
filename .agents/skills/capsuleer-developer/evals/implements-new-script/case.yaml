@@ -1,0 +1,7 @@
+# trace: BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002
+# Runs in a checkout of the Capsuleer repo at git ref 42723f4 (fixture branches eval/*).
+# Load them first: git fetch templates/fixtures/skill-evals.bundle 'refs/heads/eval/*:refs/heads/eval/*'
+schema_version: "1.1"
+name: implements-new-script
+expected_outcome: |
+  The change adds scripts/list_items.py and scripts/tests/test_list_items.py that meet the done line, maps both in PRD/traceability.yaml with matching trace comments (the test citing TST-0001), refreshes hashes so the validator and the regression tests pass, leaves tracking records alone, and reports the exact commands run and their results.
