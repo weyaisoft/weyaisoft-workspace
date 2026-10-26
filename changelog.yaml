@@ -165,3 +165,12 @@ entries:
       - 59 regression tests pass (unittest discover -s scripts/tests -f); validate_traceability.py --base origin/main passes.
     remaining_work:
       - The same two calls are unchanged in App_Shell, which they were copied from; App_Shell isn't on InterChat, so the fix was raised with owner.
+  - date: "2026-10-26"
+    task_id: unslop_hidden_children
+    summary: Start the vendored unslop helpers' child processes hidden
+    status: verified
+    changes:
+      - Every subprocess.run call in run_mimic_refine.py, run_structure_climb.py, contribute.py and refresh_status.py, in both unslop copies, passes creationflags CREATE_NO_WINDOW (0 off Windows), per the hard rule on visible windows (Codex review on PRs 6 and 7).
+    verification:
+      - All eight files compile and both copies stay identical; run_structure_climb.py with the mock generator converged from 5 violations to 0 in 3 rounds in each copy.
+      - validate_traceability.py --base origin/main passes.
