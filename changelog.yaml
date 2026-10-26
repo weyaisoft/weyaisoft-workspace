@@ -345,4 +345,5 @@ entries:
       - core.hooksPath set to .githooks in this clone; PRD/README.md says how to turn the hooks on and AGENTS.md says never to bypass them. BRN-0006, REQ-0006, ARC-0006, IMP-0006 and TST-0006.
     verification:
       - 8 hook tests and the full suite of 82 pass (unittest -f, Python 3.14); the secret patterns match nothing in the 348 tracked files.
+      - Live in this clone - a staged fake GitHub token was refused with its value masked; the pre-push shim run on HEAD passed the validator and the regression tests in 45.3 s; freshly checked-out shims have LF endings (.gitattributes).
       - validate_traceability.py --base origin/main passes.
