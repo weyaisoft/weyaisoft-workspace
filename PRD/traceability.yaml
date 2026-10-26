@@ -6822,6 +6822,24 @@ files:
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
   reviewed_sha256: null
+- path: PRD/tradesniper-lessons.md
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 REQ-0007 BRN-0018 REQ-0013).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0018
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0013
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 247e7827c09e977e5866f6e990acbd399d47a3ffac741baf08ef02d2565225af
 - path: README.md
   role: support
   mode: inline
@@ -6922,7 +6940,7 @@ files:
   - id: BRN-0017
     reviewed_revision: 1
     review_note: Reviewed against owner's 3D app map idea; the README lists it as open.
-  reviewed_sha256: de09d59a8ee6a3764a3b690fc9431a683273199b29cfbd654dc92172b067bc8e
+  reviewed_sha256: 62e367fde20ae70ec67ac4ad38581f8627f635a1b1faef69c1e3f2ba753ff3c6
 - path: capsuleer-schemas/catalogue/core.json
   role: support
   mode: manifest

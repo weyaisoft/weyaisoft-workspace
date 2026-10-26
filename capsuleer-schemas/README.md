@@ -29,7 +29,7 @@ styled, wired and shipped. Written 26 October 2026 from what was learned in Trad
 |---|---|
 | `schemas/value-types.schema.json` | The building blocks: bool, int (range, unit), exact decimal, text (byte limit, format), choice, colour, length, duration, timestamp, reference, list, map, record, signal, style; units; runtime values known / unknown / error |
 | `schemas/setting-definition.schema.json` | One setting: id, group, value type, default, allowed scopes, labels, dependencies, summonable, versioning |
-| `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`: 113 settings) |
+| `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`: 114 settings) |
 | `schemas/setting-value.schema.json` | One stored value, sparse, with scope, person / locale / chain, revision (compare-and-swap) |
 | `schemas/capsule.schema.json` | **The First Capsule**: identity, family, text keys, home, renderer inputs, ports, bindings, logic op, wires, verdict, script flow, instance values |
 | `schemas/capsule-type.schema.json` | A capsule type: renderer, forms, defaults, policy, Design parts, hosts, fixed ports, family, logic op |
