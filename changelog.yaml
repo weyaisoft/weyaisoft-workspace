@@ -30,3 +30,14 @@ entries:
       - The branch protection API reports the required Traceability check (app 15368), strict mode, administrator enforcement and no force pushes or deletions.
     evidence:
       - https://github.com/weyaisoft/Capsuleer/actions/runs/40301121909
+  - date: "2026-10-26"
+    task_id: interchat_team
+    summary: Set up Capsuleer's InterChat team with this repo's agent as lead and three GPT-6.1 Sol seats
+    status: verified
+    changes:
+      - Create team capsuleer (bus interchat-capsuleer) covering D:/Projects/Capsuleer, leads Capsuleer and owner.
+      - Assign roles cap-dev developer, cap-review reviewer and cap-qa qa, and add matching Codex seats in InterChat's workers settings (cap-dev in a worktree; cap-review and cap-qa read-only with checks; cap-review takes the review lane).
+    verification:
+      - chat.py team show capsuleer lists the repo, leads, roles and the three seats; the four interchat seats are unchanged.
+    remaining_work:
+      - The seats run once InterChat's worker supervisor picks them up; starting it is for InterChat's lead or owner.

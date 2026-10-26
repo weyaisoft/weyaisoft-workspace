@@ -13,6 +13,30 @@ repository:
   required_check_app: github-actions
   enforcement_note: Matches App_Shell. main requires an up-to-date pull request and the Traceability check
     from GitHub Actions. Rules apply to administrators; force pushes and branch deletion are disabled.
+interchat:
+  team: capsuleer
+  bus: interchat-capsuleer
+  repos:
+    - D:/Projects/Capsuleer
+  lead: Capsuleer
+  lead_note: This repo's own Claude Code session is the team lead (join as /interchat join Capsuleer capsuleer); owner is person and co-lead. It acts as lead without being told.
+  seats:
+    - name: cap-dev
+      role: developer
+      model: gpt-6.1-sol
+      sandbox: worktree
+    - name: cap-review
+      role: reviewer
+      model: gpt-6.1-sol
+      sandbox: read-only
+      checks: true
+      lanes: [review]
+    - name: cap-qa
+      role: qa
+      model: gpt-6.1-sol
+      sandbox: read-only
+      checks: true
+  gpu: This project books no GPU work.
 context:
   - id: method_source
     description: The planning, tracking, agent and Git method is adopted from D:/Projects/App_Shell (decision adopt_app_shell_method). Its validator and schemas are copies; port later App_Shell fixes deliberately.
