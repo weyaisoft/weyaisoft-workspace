@@ -275,3 +275,12 @@ entries:
     verification:
       - All 46 cases from the PR 5-8 review rounds give the expected result in both copies (temp/preservation_cases.py, run against each copy); the mock climb still converges 5 to 0 in 3 rounds.
       - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_colon_versions
+    summary: Let a version after a colon match again in the unslop preservation check
+    status: verified
+    changes:
+      - The direct match in validate_preservation.py, in both unslop copies, treats a colon or comma as joining numbers only between digits, so the unchanged "python:3.12" passes again while "14:30" still doesn't match inside "14:30:45" (Codex review on PR 5).
+    verification:
+      - All 50 cases from the PR 5-8 review rounds give the expected result in both copies, including "python:3.12" unchanged (passes) and changed to 3.13 (fails).
+      - validate_traceability.py --base origin/main passes.
