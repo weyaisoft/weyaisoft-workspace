@@ -63,7 +63,8 @@ decisions:
   - id: fallback_rule
     date: "2026-10-26"
     title: A fallback is the other engine's closest match at the same effort
-    status: accepted
+    status: superseded
+    superseded_by: model_per_task
     context: owner rejected falling back from Opus 5.5 on high to a weaker model at lower effort. Published comparisons put Opus 5.5 ahead on most coding benchmarks, GPT-6 Astra as OpenAI's top tier, and GPT-6.1 Sol near Astra on some tasks at about a quarter of the cost.
     decision: Opus 5.5 falls back to GPT-6 Astra at the same effort; GPT-6.1 Sol falls back to Opus 5.5 at the same effort (a step up, since no reliable Sonnet-to-Sol comparison exists). Never fall back to a weaker model.
     consequences:
@@ -94,3 +95,13 @@ decisions:
     decision: The agents.json role `frontend` runs Claude Opus 5.5 at high effort for that work, and the lead routes UI and 3D tickets to the Opus developer seat (cap-dev-2).
     consequences:
       - Until Claude seats can run commands (sandboxed on linux-host, InterChat ticket 811), UI tests and screenshots for those tickets are run by GPT QA or the lead.
+  - id: model_per_task
+    date: "2026-10-26"
+    title: Right model for the right task at the right time
+    status: accepted
+    context: owner corrected fallback_rule. A model's strength only matters for the task in hand, and a free model has real weight; the local Qwen 3.8 27B passed 9 of 10 versioned coding tasks on the RX 7900 XTX in TradeSniper-V2's benchmark, against 10 of 10 for GPT-6.1 Sol and Claude Sonnet 5.5 (single runs).
+    decision: Choose each model per task, weighing capability on that kind of task, cost and availability. The local Qwen 3.8 27B (free, booked through InterChat on the RX 7900 XTX) is preferred where it has proven itself, such as drafts, boilerplate, mechanical edits, summaries, triage and well-specified coding, with escalation to a stronger model if it fails a round. Hard logic, architecture, review, sign-off and security stay on the strongest models, and UI, front-end and 3D on Claude Opus 5.5 high. A fallback must be good enough for the task in hand. Supersedes fallback_rule.
+    consequences:
+      - The existing seat fallbacks (Sol to Opus, Opus to Astra) still suit those seats, whose stages need top-tier models.
+      - Using Qwen in the team needs a route that runs it (an InterChat agent adapter as TradeSniper uses, or a Codex role pointed at the local server); neither is set up yet.
+      - Qwen occupies most of the RX 7900 XTX while it runs, so it competes with Blender and other GPU work for bookings.

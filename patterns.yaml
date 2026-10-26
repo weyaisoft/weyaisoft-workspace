@@ -71,12 +71,13 @@ patterns:
     approach: Ask the specific questions (role, engine, model, effort per member) and wait for a yes to the whole plan. A passing remark like "you're the lead, right?" isn't approval.
     examples:
       - The capsuleer team was created with all-GPT seats at medium effort that owner hadn't chosen (2026-10-26); the InterChat team-setup skill now asks member by member.
-  - id: fallback_never_weaker
-    name: A fallback model is never weaker than the one it replaces
-    context: Choosing fallbacks for seats or helper agents.
-    approach: Fall back to the other engine's closest match at the same effort, or a step up (decision fallback_rule). Copying a role's old fallback can quietly drop both model and effort.
+  - id: fallback_matches_task
+    name: Pick a model, or a fallback, for the task in hand
+    context: Choosing models for seats, helper agents and fallbacks.
+    approach: Judge a model by how well it does this kind of task, and weigh cost and availability; a free local model counts for a lot on tasks it handles well. Don't copy an old fallback without checking it suits the task, and don't rule a model out on overall rank (decision model_per_task).
     examples:
-      - An Opus 5.5 high seat was first given GPT-6.1 Sol medium as fallback; corrected to GPT-6 Astra high.
+      - An Opus 5.5 high seat was first given GPT-6.1 Sol medium as fallback, dropping both model and effort for top-tier work; corrected to GPT-6 Astra high.
+      - The local Qwen 3.8 27B was then ruled out as a fallback on overall rank; owner pointed out it is free and passes most well-specified coding tasks, so it suits those tasks (2026-10-26).
   - id: pipe_hides_exit_code
     name: Don't chain on a command whose output goes through a pipe
     context: Shell one-liners that validate, then commit and push with &&.

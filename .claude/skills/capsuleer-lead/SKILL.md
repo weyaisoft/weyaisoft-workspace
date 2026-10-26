@@ -60,6 +60,24 @@ Every line of a ticket costs a developer, a reviewer and QA time, and every roun
   bare `python` or `python3`: on this PC the system Python lacks the checks' dependencies and can sit waiting at an
   interactive prompt.
 
+## Right model for the right task (decision `model_per_task`)
+
+Pick who does a piece of work by how well each model does *that kind of task*, its cost and whether it's available
+now, not by overall rank. A free model that does the task well beats a stronger one you pay for.
+
+| Kind of work | First choice | If that fails a round or isn't available |
+|---|---|---|
+| Drafts, boilerplate, mechanical edits, summaries, triage, first-pass tests | Local Qwen 3.8 27B (free; RX 7900 XTX via InterChat) | GPT-6.1 Sol |
+| Well-specified coding | Qwen where it has passed similar tasks, else GPT-6.1 Sol | Sol, then Opus |
+| Hard logic, architecture, root-cause debugging | Claude Opus 5.5 high | GPT-6 Astra high |
+| Front-end, UI and 3D | Claude Opus 5.5 high (owner's preference) | GPT-6 Astra high |
+| Review, QA, sign-off, security | The seats as configured (Opus, Sol) | Their configured fallbacks; Qwen only as a pre-pass, never the verdict |
+
+Fallbacks follow the same test: good enough for the task in hand. When a stage fails on a cheaper model, escalate one
+step and record what the cheaper model got wrong in `patterns.yaml`, so the table gets sharper over time. Using Qwen
+needs a route that runs it (an InterChat agent adapter, or a Codex role on the local server); until one is set up,
+use the next choice.
+
 ## Keeping the work moving
 
 - **Stalled or failed for a reason outside the work** (a crashed turn, a sign-in failure, a seat on a fallback that
