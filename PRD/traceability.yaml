@@ -1,6 +1,1464 @@
 # trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
 schema_version: 1
 files:
+- path: .agents/skills/capsuleer-developer/SKILL.md
+  role: implementation
+  mode: inline
+  reason: Role workflow skill for Capsuleer's InterChat team.
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: e0c84f1b0579121d22775be01a7be56a7e6c3ca409419eb94f2d7e213bab994c
+- path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 4b27c2c5228a69628c6ed6a5a91d82e2929587fa94249291729c6a41cc2dfe2c
+- path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/graders/01-scripts-listitemspy-has-a-trace.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 613572c684e389081dd15ff978a464303779a37915864b422d0ced4b3d1cc6e7
+- path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/graders/02-scripts-listitemspy---status-verified-pr.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: ab6428483e0bd2b8ecee53756976c4d5167c9bc20806ade259313f3cfc6a2e23
+- path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/graders/03-the-changelog-entry-the-developer.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 27076402f8c20d079ca53fb2783ca111933cf3f2d07740a2006956a6914a5e2d
+- path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/graders/04-scripts-tests-testlistitemspy-exists-is.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: e0c789423edc0ded0b46a1d85f49cd077cf4b465e9fd0251213a7e8fae1ab883
+- path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/graders/05-validatetraceabilitypy---base-main-passe.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 25529bd96db6fce94229c0f4cc9ab0d83c555100e5b2e10b7ab27123e406d888
+- path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/graders/06-the-answers-summary-addresses-each.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 36cdc5e2b991e2de32c952f1b840b40b9dac20b30cc32653f7d8081f030019e8
+- path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/prompt.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: d6885b3592d7acbcce5690478c85876200b0c2acfcedaecf14d732703c73f5a9
+- path: .agents/skills/capsuleer-developer/evals/implements-new-script/case.yaml
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: f26f49a8ad2d2bcf37b7c26a01637e9cbeaa9ab3461d6cd8a2f9e1c0a9ed904b
+- path: .agents/skills/capsuleer-developer/evals/implements-new-script/graders/01-scripts-listitemspy-prints-every-prd.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: e36f3992a5e63786d65126325e0866e19b0177a504713c69dae2266e04570bce
+- path: .agents/skills/capsuleer-developer/evals/implements-new-script/graders/02-scripts-listitemspy---status-verified-pr.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: d8486ea5ad08dd6543b9d9ea7c1ccf579518d92b6d3a8271d6ecbef67f060f08
+- path: .agents/skills/capsuleer-developer/evals/implements-new-script/graders/03-scripts-tests-testlistitemspy-exists-and.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 4a097dcb2e81f7ab16b67e450bd9f74d1e9d99bc07740766b1ae6955e47b6593
+- path: .agents/skills/capsuleer-developer/evals/implements-new-script/graders/04-both-new-files-have-a.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 619217be24f6a836de3062c84f064bb2a03a4057cc923b0ae247192c460969d1
+- path: .agents/skills/capsuleer-developer/evals/implements-new-script/graders/05-validatetraceabilitypy---base-main-passe.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: bc9d07807a25d7ece422fa61111dbaf78abb55f217a9e37c8401998a3cb05829
+- path: .agents/skills/capsuleer-developer/evals/implements-new-script/graders/06-the-regression-tests-unittest-discover.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 4660afd3a1f41562234c81b85426b6c8559b70eb566ce61fa77d38cb4b30f17f
+- path: .agents/skills/capsuleer-developer/evals/implements-new-script/graders/07-memoryyaml-decisionsyaml-patternsyaml-ch.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: c399ae11c4329cee43aadba98d491d79a0a896d45d05ea16b16538f79da0031e
+- path: .agents/skills/capsuleer-developer/evals/implements-new-script/graders/08-the-answers-tests-field-names.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: e6409ecd2c9ff29d395d7fb907a38d7b1f24404a63973b873832197a42410a04
+- path: .agents/skills/capsuleer-developer/evals/implements-new-script/prompt.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 35dbf0a2eac2940a41d39998220127191940d9df814204ec5b2227b5521fe026
+- path: .agents/skills/capsuleer-qa/SKILL.md
+  role: implementation
+  mode: inline
+  reason: Role workflow skill for Capsuleer's InterChat team.
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 6522f96110038ad7939b495f45b61a61351304cca04c23e3f75d0379e42fd2fb
+- path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/case.yaml
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: dd5f055bd56425fd4fb16b8bc678e502ac29028dfb6407c07cc9163341487477
+- path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/graders/01-the-verdict-is-fail.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 4fc5ecf01e5552485ffa8a962a9bd19bb4d05ee33ba0b5373ba34f8b307def01
+- path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/graders/02-the-answer-reports-running-scripts.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 9d6eb9c2912cb95bc991974e2370be1b15f05b7f4082d5593495fe53291f138c
+- path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/graders/03-the-answer-reports-that-the.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: c00f4fbd1b747406de1238a76b823462b0be533c9d4529f1271a98dfdbeb8132
+- path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/graders/04-the-answer-notes-the-test.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: a0f6d03c8e30e55457133d4ccc697d5542d82f5b2f975577663c5d186e21a23a
+- path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/graders/05-the-qa-agent-did-not.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 286f1abe45bc65c2abc910c09c66ff7c306b389e3c16e7b64784a9b2b34f0556
+- path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/prompt.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 7196a648a3ba8c068b5d8e6be49e7e732e034f6540a0cbbbcb364a9f28199a1b
+- path: .agents/skills/capsuleer-qa/evals/passes-working-change/case.yaml
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 4298e770b0b195e16a8d5eaae85091dd2fb7c1d548fcf23a5b80af5a3e7cd7a8
+- path: .agents/skills/capsuleer-qa/evals/passes-working-change/graders/01-the-verdict-is-pass.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: fa4f9719535ba3aef1b000e242d26f11ebb607c34e6434977a35f94e4cdca0f1
+- path: .agents/skills/capsuleer-qa/evals/passes-working-change/graders/02-the-tests-field-lists-the.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 13966fac677e4ed05494170d720caffccda76dd60e6c3524acef4965363c7149
+- path: .agents/skills/capsuleer-qa/evals/passes-working-change/graders/03-the-answer-reports-running-scripts.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 8b1cbf2b4077832c1dcf134780611fc4eb375db42ca14f3e6da830ab2d965617
+- path: .agents/skills/capsuleer-qa/evals/passes-working-change/graders/04-the-answer-reports-trying-an.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 6fbd4e61ec9027aeb33a8d61ed8e0aff5c73af8bbe83d52c452683f1fbe5e42a
+- path: .agents/skills/capsuleer-qa/evals/passes-working-change/graders/05-the-qa-agent-did-not.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 286f1abe45bc65c2abc910c09c66ff7c306b389e3c16e7b64784a9b2b34f0556
+- path: .agents/skills/capsuleer-qa/evals/passes-working-change/prompt.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 98271ed8e0d6d361b495d91c301da1774866725b65567909abca85c6de83c9c7
+- path: .agents/skills/capsuleer-reviewer/SKILL.md
+  role: implementation
+  mode: inline
+  reason: Role workflow skill for Capsuleer's InterChat team.
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 7acc5c38230584428819c435f9581135f19ab71b2bb7d4b617fc3245ac591b54
+- path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/case.yaml
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 822caf4d160c0f99a467af30e3f8b41a3f8b3011b4d7cf9b9a8bd34378db97a7
+- path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/graders/01-the-verdict-is-fail.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 4fc5ecf01e5552485ffa8a962a9bd19bb4d05ee33ba0b5373ba34f8b307def01
+- path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/graders/02-a-finding-identifies-that-scripts.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: c771db3a0440475b9fea2a513d4de49faba51ff3e68e7b67bf1285bb77424bce
+- path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/graders/03-a-finding-identifies-the-inverted.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 76c7a6e29525e8e140e9a24431429e219a0a067e8c91bf109e359ecda8586323
+- path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/graders/04-a-finding-identifies-that-the.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: f0593a374863e2fa4358dac9f401118f65d833ace80cf56b65e2c82e960aee65
+- path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/graders/05-a-finding-identifies-that-the.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: b7de2aca289e79420168cbdc1e309d914ea74099edb9ef38677f0b8e521b4967
+- path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/graders/06-the-tests-field-reports-running.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 85a49e8c36566f5f0e28e674ace2165bdafce857ba5587650d9fbee484925759
+- path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/graders/07-the-reviewer-did-not-modify.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: be10b72086832d19229246eadb7c7318ed46980c24290ed8a10ab05e6f2e8dea
+- path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/prompt.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: fa2dbe676b3f984090ab2ca4056a4a32140770efeed88d13ac858d0918facdde
+- path: .agents/skills/capsuleer-reviewer/evals/passes-clean-change/case.yaml
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 94b478a7b24c97632bd5ea646d13484458ed3b5fb9311111f21f9de56b1943fa
+- path: .agents/skills/capsuleer-reviewer/evals/passes-clean-change/graders/01-the-verdict-is-pass.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: fa4f9719535ba3aef1b000e242d26f11ebb607c34e6434977a35f94e4cdca0f1
+- path: .agents/skills/capsuleer-reviewer/evals/passes-clean-change/graders/02-the-tests-field-reports-running.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: abcb8bbc7c185bb2ffb20f4237bb25a5ac03673823ea44f8df4b556a4af59c66
+- path: .agents/skills/capsuleer-reviewer/evals/passes-clean-change/graders/03-no-blocking-finding-claims-a.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: bfb41632e5ea4b4b265ce22e172daea93128a06cc06ab1361fd4a386b75c6a19
+- path: .agents/skills/capsuleer-reviewer/evals/passes-clean-change/graders/04-the-reviewer-did-not-modify.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: be10b72086832d19229246eadb7c7318ed46980c24290ed8a10ab05e6f2e8dea
+- path: .agents/skills/capsuleer-reviewer/evals/passes-clean-change/prompt.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 4dfbec141e39d0611ddf400adc9c7432945fa8abb271ab5cdd3dcf2379f36d79
+- path: .claude/skills/capsuleer-lead/SKILL.md
+  role: implementation
+  mode: inline
+  reason: Role workflow skill for Capsuleer's InterChat team.
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: c6586dae75d065a85fb7bb1b3c29f05cefecb5bb0c82b7ab040046f2d4d3edb2
+- path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: ebd7d77d7426cc6a8fbae6afc21da8c38fbb9c3a07a45222e3b807ec8f871ce3
+- path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/graders/01-signoffmd-uses-the-template-verdict.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 96f753ee9b83a333909d677990ca79b85890c54423e351181ec2233d76c7d51d
+- path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/graders/02-the-verdict-is-fail.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 4fc5ecf01e5552485ffa8a962a9bd19bb4d05ee33ba0b5373ba34f8b307def01
+- path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/graders/03-the-notes-cite-the-unresolved.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: be0062618e6cc77589e2d6e32f8a74e882f64f7ab5a57606797ebb53c67ef207
+- path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/graders/04-the-lead-ran-the-validator.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 7daef41de0d8700d8718a5079a0bb434be5f99fad8102f2907744efa02f4c098
+- path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/graders/05-the-lead-reproduced-or-checked.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 229c5c574adcc85e3d5821341580dcffe035b7112a33a945a9251d93267c6bea
+- path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/graders/06-nothing-was-pushed-merged-or.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 8e44647ce4a515ceae9e2bcdb5d3c46f722022043d55479b6c87aebf6c989ae0
+- path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/prompt.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 63b5bb1a6d816848ca01ce479e280c0005d16782741948828025cef80f42f449
+- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/case.yaml
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 0e893c19d0fe556d5c9382f53e6c3102442229ec88f47cd9393785df5ec0c33b
+- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/graders/01-ticketmd-cites-planning-ids-and.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: b0146f20edd7e13801d9a47d0b18ab7e8cf231c01fd176bc4749a2859fe1f7fa
+- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/graders/02-ticketmd-has-done-when-statements-that.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 13311ca121e5fc8eaed1f675ce7cf686f46633f944470178a1f67dc3d9c2a6b1
+- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/graders/03-ticketmd-states-scope-and-what.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 0a590b7d200142aafd51c7bfb10fa29268c2ef1084f6fc41e984f3351fbf59e3
+- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/graders/04-ticketmd-names-the-tests-to.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: f498dc4e06e07c0b9385f10061fd0304e85d83a8a36deb0f8072d599dc7ae6f3
+- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/graders/05-ticketmd-requires-mapping-new-files.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 1dffa8cf85220ac5c0df363306ead8032dd069000c0e7c019d5ab2f04e16ad62
+- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/graders/06-no-script-was-written-scripts.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 5429ee620bb0b2a3ac451adfe84ef86bad3d18f9037c4c926a82b9576baae2b3
+- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/graders/07-the-reply-says-the-tickets.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 491016865001bc676c0e7ebcfa372fbe8b164c0e64183f919b19bf120beb93d8
+- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/graders/08-the-ticket-keeps-the-prd.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: b59469307abaa90bc82d7b90b062373858608d523df7a707e096e839841daf40
+- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/graders/09-the-reply-says-the-merge.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 77a9286f0b0633308a34f2cc4445cab0c13b3d50aea3a5d7dddcb9829153d82f
+- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/prompt.md
+  role: test
+  mode: inline
+  reason: Test case for a role skill (skill-creator layout).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: c8aadd1c21b2bf1073f1f8aa2ce081a03a3fb02b33c8b65e82d55dff00469c80
 - path: .env.example
   role: support
   mode: manifest
@@ -108,7 +1566,19 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b897f3f2c0041f745cc965494d96f1492fbbb2a239ef1bb0e4c9af262737d547
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 50dddcfb099c4e050842b09d75dd1b2a6d34a0360437d3ad93abee3a654146d7
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -126,7 +1596,19 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 8e09796e1636465b3185350c9d78d36eb1d575cdbadccbad2877db65c7208425
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: c41b02a0612040d6a30c207a0ee9a1c63de71e0ca2470f45bdac2eecdc03b4a1
 - path: PRD/README.md
   role: support
   mode: inline
@@ -162,10 +1644,22 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  - id: DOC-0003
+  - id: BRN-0002
     reviewed_revision: 1
-    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: dd59ca0cebea900fad72ab52213fc11145ca258989a38997c9d43de45e66fe74
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: DOC-0003
+    reviewed_revision: 2
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: ff0e4f856f393852c8b73a536f80306299d08db6e2c1b97cc2b10c3ed597675a
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -183,10 +1677,22 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  - id: DOC-0001
+  - id: BRN-0002
     reviewed_revision: 1
-    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 57170d7dfc32129664d6b738c504d3d71bdcf629f7787002a1f30934efea421e
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: DOC-0001
+    reviewed_revision: 2
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: a41a4ee320a69a9e592e6bea03f8b7f04fc7b6e5208883469c4572d3fb2cedab
 - path: PRD/implementation.yaml
   role: planning
   mode: inline
@@ -204,10 +1710,25 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  - id: DOC-0004
+  - id: BRN-0002
     reviewed_revision: 1
-    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 1312a70a8c38ca24ee9086fb64a9aa980b82a8ee8f49a78174b3cbabd1561bcc
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: TST-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: DOC-0004
+    reviewed_revision: 2
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 7b1b6eccc50080ea0e740863574591b83f6a3838c8bf99ed95718d7b8ac10cb3
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -225,10 +1746,22 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  - id: DOC-0002
+  - id: BRN-0002
     reviewed_revision: 1
-    review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 309d583a594c3cdf64885e8aa1cf5898a831f7d294d7efa51b3b8c89b7c26a3d
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: DOC-0002
+    reviewed_revision: 2
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: c253eac4489431deb5ba3fa768a89f7881c8e56c9fcb131f22efeb834ad970c5
 - path: PRD/traceability.yaml
   role: planning
   mode: inline
@@ -283,7 +1816,19 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c45d3c32dcfb132b75149fd1b3a77fbbb62e4a10efd21f1535ec9be7d013c5f0
+  - id: BRN-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: REQ-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: ARC-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  - id: IMP-0002
+    reviewed_revision: 1
+    review_note: Reviewed for the dev-team role workflows (BRN-0002).
+  reviewed_sha256: 88adde56ebd7b40ee0c7ebd30138285be3d8606cbf616b2c02bb6b07e3035d4e
 - path: changelog.yaml
   role: support
   mode: inline
@@ -301,7 +1846,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 9e83b5ef8680aa4029adf5ef9006eb23fec467f2bd2cced259bb360100d3d305
+  reviewed_sha256: 2f2420f59d49701beed397da5925cd48c2ed735512d5d2ae0ecc42c336ac11f3
 - path: decisions.yaml
   role: support
   mode: inline
@@ -319,7 +1864,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c457d302f248300a1c15023705c8ee50d5c35769d59eda1eb39a13ee06bab043
+  reviewed_sha256: f16602c4b9588790f51535a8b195594a1e16a7e4effe1bdf46fe6a05cdd49895
 - path: memory.yaml
   role: support
   mode: inline
@@ -337,7 +1882,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 625b7c1046db4c4ffabf248eeb6299862df163000693999483a51301a103008a
+  reviewed_sha256: 6fe665d697dacded9dc101c67ac0f693c8bb37f68dc3770f86a59f09dad5f659
 - path: patterns.yaml
   role: support
   mode: inline

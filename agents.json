@@ -70,7 +70,7 @@
       "use": "Well-specified, checkable changes.",
       "fallback": {
         "platform": "claude",
-        "model": "sonnet",
+        "model": "opus",
         "effort": [
           "medium",
           "high"
@@ -78,22 +78,14 @@
       }
     },
     "review": {
-      "platform": "codex",
-      "model": "sol",
+      "platform": "claude",
+      "model": "opus",
       "effort": [
-        "medium",
+        "high",
         "high"
       ],
       "runs": "read-only",
-      "use": "Reviews of a change against its brief before merging.",
-      "fallback": {
-        "platform": "claude",
-        "model": "sonnet",
-        "effort": [
-          "medium",
-          "high"
-        ]
-      }
+      "use": "Reviews of a change against its brief before merging (cap-review)."
     },
     "quick-decision": {
       "platform": "claude",
@@ -104,6 +96,24 @@
       ],
       "runs": "read-only",
       "use": "Fast triage and lookups."
+    },
+    "qa": {
+      "platform": "codex",
+      "model": "sol",
+      "effort": [
+        "medium",
+        "high"
+      ],
+      "runs": "read-only",
+      "use": "Runs the checks and tests a change against its acceptance checks (cap-qa).",
+      "fallback": {
+        "platform": "claude",
+        "model": "opus",
+        "effort": [
+          "medium",
+          "high"
+        ]
+      }
     }
   }
 }

@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 DOC-0004
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002 DOC-0004
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 1
+revision: 2
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -55,3 +55,48 @@ items:
   - path: scripts/tests/test_traceability.py
     check: python -m unittest discover -s scripts/tests -f (45 tests passed under Python 3.14)
     result: pass
+- id: IMP-0002
+  revision: 1
+  kind: infrastructure_delivery
+  title: Write the four role skills and their test cases
+  description: Add capsuleer-developer, capsuleer-reviewer and capsuleer-qa under .agents/skills/ and capsuleer-lead
+    under .claude/skills/, each validated with skill-creator, plus two test cases per skill under evals/.
+  status: implemented
+  origin_ids:
+  - BRN-0002
+  links:
+  - id: REQ-0002
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the role-workflow requirement.
+  - id: ARC-0002
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the repository-skill design.
+  history:
+  - revision: 1
+    summary: Deliver the four role skills and eight test cases.
+  evidence: []
+- id: TST-0002
+  revision: 1
+  kind: acceptance_test
+  title: Run each role skill's test cases with and without the skill
+  description: Run every case in the skills' evals/ folders in a checkout of the case's fixture branch, once with the
+    skill and once without, and grade each assertion. Results are reviewed by owner; the cases and graders are the
+    durable part, run outputs stay in temp/.
+  status: accepted
+  origin_ids:
+  - BRN-0002
+  links:
+  - id: REQ-0002
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the role-workflow requirement.
+  - id: IMP-0002
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Reviewed against the delivered skills and cases.
+  history:
+  - revision: 1
+    summary: Define the with-and-without-skill acceptance runs.
+  evidence: []

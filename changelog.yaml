@@ -43,3 +43,19 @@ entries:
       - chat.py team show capsuleer lists the repo, leads, roles and the three seats; the four interchat seats are unchanged.
     remaining_work:
       - The seats run once InterChat's worker supervisor picks them up; starting it is for InterChat's lead or owner.
+  - date: "2026-10-26"
+    task_id: dev_team_role_skills
+    summary: Write a skill for each team role and agree the team's makeup with owner
+    status: verified
+    changes:
+      - Add capsuleer-developer, capsuleer-reviewer and capsuleer-qa (.agents/skills/) and capsuleer-lead (.claude/skills/), each made and validated with skill-creator, each with a section on working efficiently, and two test cases per skill under evals/.
+      - Record BRN-0002, REQ-0002, ARC-0002, IMP-0002 and TST-0002, and map every new file.
+      - Point AGENTS.md and CLAUDE.md at the role skills; record the team, fallback rule, skill location and PR flow in decisions.yaml and memory.yaml.
+      - agents.json: reviewer role on Claude Opus 5.5 (high), new qa role on GPT-6.1 Sol, developer fallback to Opus 5.5 at the same effort.
+    verification:
+      - skill-creator quick_validate passes for all four skills.
+      - Eight test cases run with and without the skill, three iterations (fixtures on local eval/* branches, results in temp/skills-workspace). Final pass rate 98.6% with the skill against 95.8% without; the lead's ticket case 8/9 against 6/9, and 133s against 157s.
+      - validate_traceability.py --base origin/main passes (10 items, 99 files).
+    remaining_work:
+      - owner to review the test results; seat changes wait for InterChat's lead (active task dev_team_rollout).
+      - The developer test runs hung on a stray empty python3 command in two reruns, a model quirk on this PC rather than the skill.

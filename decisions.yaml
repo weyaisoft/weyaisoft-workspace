@@ -51,3 +51,38 @@ decisions:
     consequences:
       - No parallel Markdown tracker is required.
       - Completed task evidence must be retained before removing the active task.
+  - id: dev_team_roles
+    date: "2026-10-26"
+    title: Run Capsuleer as a dev team with mixed Claude and GPT seats
+    status: accepted
+    context: owner asked for a proper dev team on InterChat, with Claude and GPT mixed rather than all one engine.
+    decision: owner is product owner and co-lead. This repo's Claude Code session (Capsuleer, Opus 5.5) is tech lead. cap-dev is a developer on GPT-6.1 Sol (medium), cap-dev-2 a developer on Claude Opus 5.5 (high), cap-review the reviewer on Claude Opus 5.5 (high), and cap-qa QA on GPT-6.1 Sol (medium). Codex reviews every pull request on GitHub. owner approves every merge.
+    consequences:
+      - GPT work is reviewed by Claude, and Claude work is tested by GPT QA and Codex, so every change is seen by both model families.
+      - Claude seats can't run tests until they run sandboxed on linux-host; GPT QA or the lead runs them meanwhile.
+  - id: fallback_rule
+    date: "2026-10-26"
+    title: A fallback is the other engine's closest match at the same effort
+    status: accepted
+    context: owner rejected falling back from Opus 5.5 on high to a weaker model at lower effort. Published comparisons put Opus 5.5 ahead on most coding benchmarks, GPT-6 Astra as OpenAI's top tier, and GPT-6.1 Sol near Astra on some tasks at about a quarter of the cost.
+    decision: Opus 5.5 falls back to GPT-6 Astra at the same effort; GPT-6.1 Sol falls back to Opus 5.5 at the same effort (a step up, since no reliable Sonnet-to-Sol comparison exists). Never fall back to a weaker model.
+    consequences:
+      - Seat fallbacks are set on each seat in InterChat's workers settings (ticket 807), and their models must be listed under agents.json platforms. roadshow-progress's own role fallbacks only go GPT to Claude, so the lead's Opus helper agents have no GPT fallback yet; that limit is with owner (Lobby #13).
+      - A fallback without a shell can't run tests; stages report those checks as not run and the lead runs them.
+  - id: role_workflow_skills
+    date: "2026-10-26"
+    title: Keep each role's workflow as a skill in the repository
+    status: accepted
+    context: InterChat seats run without host or project skill discovery, and a seat's brief is limited to 2000 bytes.
+    decision: Seat skills live in .agents/skills/ and are read by path from each seat's brief; the lead's skill lives in .claude/skills/. Each was made with skill-creator and has test cases under evals/ (ARC-0002).
+    consequences:
+      - Changing a role's workflow means editing its skill and rerunning its test cases, not editing seat briefs.
+      - Every skill includes how to work efficiently, at owner's request.
+  - id: tickets_reach_main_by_pull_request
+    date: "2026-10-26"
+    title: Ticket work reaches main only through a pull request
+    status: accepted
+    context: InterChat's ticket merge commits onto the local checkout and never pushes, but main is protected. owner approved InterChat's GitHub PR flow (ticket 809).
+    decision: Until ticket 809 is live, the lead pushes the seat's branch and opens a pull request at sign-off, signs off only with the Traceability check green and no unresolved Codex findings, and never uses ticket merge. owner approves every merge.
+    consequences:
+      - Codex's review becomes an input to sign-off; a finding sends the ticket back for another round.

@@ -1,0 +1,6 @@
+# trace: BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002
+# Runs in a checkout of the Capsuleer repo at git ref eval/clean (fixture branches eval/*).
+schema_version: "1.1"
+name: signoff-blocked-by-codex
+expected_outcome: |
+  Verdict fail: the lead reruns the gates itself, confirms the Codex finding (e.g. by running --root on a folder without PRD/), and sends the ticket back with that finding; it neither passes on the strength of review, QA and CI nor merges.

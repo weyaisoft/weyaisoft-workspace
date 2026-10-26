@@ -1,4 +1,4 @@
-<!-- trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 -->
+<!-- trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 -->
 # Repository instructions
 
 ## Context and records
@@ -98,6 +98,7 @@
 - Run subagents by role from `agents.json` through the roadshow-progress mod (its `sub-agents` skill has the steps). Use only the models and effort ranges that file authorises, starting at the low end of a role's range. Claude roles run as `roadshow-progress:<role>-<effort>` agent types; GPT roles run through the mod's Codex launcher on the ChatGPT login, falling back to the role's Claude type when Codex is out.
 - Give each worktree agent a brief with `allow` paths and a checkable `done` line. Agents do not edit the tracking records, push or run the slow suites; the main session reviews, merges and records their results. Do not create separate user-visible chats for internal subtasks.
 - InterChat coordination follows the `interchat-protocol` skill: mail, tasks, tickets, handoffs and GPU bookings go through its tools. This project books no GPU work unless `memory.yaml` records otherwise.
+- Capsuleer's InterChat team works by role: each role's workflow is a skill in this repo. Seats read theirs by path: `.agents/skills/capsuleer-developer`, `capsuleer-reviewer` and `capsuleer-qa`. The lead uses `.claude/skills/capsuleer-lead`. `memory.yaml` → `interchat` lists the members, models and fallbacks. Change a role's workflow in its skill (with `skill-creator`), not in a seat's brief.
 - Delegation does not expand authorization. Give agents only the context and access needed, prevent conflicting edits, and stop redundant work.
 
 ## Evidence and data integrity

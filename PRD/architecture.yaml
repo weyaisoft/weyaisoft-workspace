@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 DOC-0003
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 DOC-0003
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 1
+revision: 2
 document: architecture
 status: draft
 title: Architecture
@@ -26,4 +26,25 @@ items:
   history:
   - revision: 1
     summary: Adopt App_Shell's traceability infrastructure at the user's request.
+  evidence: []
+- id: ARC-0002
+  revision: 1
+  kind: infrastructure_component
+  title: Role skills in the repository, referenced by each seat's brief
+  description: Each role's workflow is a skill made with skill-creator. Seat skills live in .agents/skills/ (read by
+    path, because InterChat runs seats without host or project skill discovery); the lead's skill lives in
+    .claude/skills/ for this repo's Claude Code session. Each seat's InterChat brief tells it to read its skill first.
+    agents.json carries the role models, efforts and the fallbacks it can express. Test cases sit in each skill's
+    evals/ folder in the layout claude plugin eval reads.
+  status: accepted
+  origin_ids:
+  - BRN-0002
+  links:
+  - id: REQ-0002
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the role-workflow requirement.
+  history:
+  - revision: 1
+    summary: Choose repository skills referenced from seat briefs for the role workflows.
   evidence: []

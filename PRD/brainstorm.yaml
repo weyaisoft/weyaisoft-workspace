@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 DOC-0001
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 DOC-0001
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0001
-revision: 1
+revision: 2
 document: brainstorm
 status: draft
 title: Brainstorm
@@ -21,4 +21,20 @@ items:
   history:
   - revision: 1
     summary: Adopt App_Shell's traceability infrastructure at the user's request.
+  evidence: []
+- id: BRN-0002
+  revision: 1
+  kind: infrastructure_idea
+  title: Run the work as a dev team with a defined workflow per role
+  description: 'owner asked for Capsuleer to work like a proper dev team on InterChat: a tech lead (this repo''s
+    Claude Code session), developers, a code reviewer and QA as seats, each following a written workflow for its
+    role, with efficiency built into each, mixed Claude and GPT models with same-strength fallbacks, and GitHub pull
+    requests reviewed by Codex before owner approves each merge.'
+  status: accepted
+  origin_ids:
+  - BRN-0002
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's request for a dev team with per-role workflows.
   evidence: []

@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 DOC-0002
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 DOC-0002
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
-revision: 1
+revision: 2
 document: product_requirements
 status: draft
 title: Product requirements
@@ -30,3 +30,23 @@ items:
   - path: scripts/tests/test_traceability.py
     check: python -m unittest discover -s scripts/tests -f (45 tests passed under Python 3.14)
     result: pass
+- id: REQ-0002
+  revision: 1
+  kind: infrastructure_requirement
+  title: Each team role follows a documented workflow that agents can load
+  description: The lead, developer, reviewer and QA roles each have a workflow covering how they take a ticket
+    stage, what they check, how they keep traceability whole, how they work efficiently, and the exact result they
+    return. Seats that run headless can read their workflow from their checkout. Each workflow has realistic test
+    cases that run it with and without the workflow loaded.
+  status: implemented
+  origin_ids:
+  - BRN-0002
+  links:
+  - id: BRN-0002
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against owner's request for a dev team with per-role workflows.
+  history:
+  - revision: 1
+    summary: Define the role-workflow requirement; implemented by the four role skills.
+  evidence: []

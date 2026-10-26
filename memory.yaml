@@ -20,29 +20,47 @@ interchat:
     - D:/Projects/Capsuleer
   lead: Capsuleer
   lead_note: This repo's own Claude Code session is the team lead (join as /interchat join Capsuleer capsuleer); owner is person and co-lead. It acts as lead without being told.
+  # Agreed with owner 2026-10-26 (decision dev_team_roles). Each seat's brief points at its role skill.
+  # Seats still on the old setup until InterChat's lead applies this (Lobby request); status in active_tasks.
   seats:
     - name: cap-dev
       role: developer
       model: gpt-6.1-sol
+      effort: medium
+      fallback: claude-opus-5-5 medium
       sandbox: worktree
+      brief: Capsuleer developer (GPT-6.1 Sol). Before every turn, read .agents/skills/capsuleer-developer/SKILL.md in your checkout and follow it.
+    - name: cap-dev-2
+      role: developer
+      model: claude-opus-5-5
+      effort: high
+      fallback: gpt-6-astra high
+      sandbox: worktree
+      brief: Capsuleer developer (Claude Opus 5.5). Before every turn, read .agents/skills/capsuleer-developer/SKILL.md in your checkout and follow it. You can't run commands; list the checks as not run.
     - name: cap-review
       role: reviewer
-      model: gpt-6.1-sol
+      model: claude-opus-5-5
+      effort: high
+      fallback: gpt-6-astra high
       sandbox: read-only
-      checks: true
       lanes: [review]
+      brief: Capsuleer code reviewer (Claude Opus 5.5). Before every turn, read .agents/skills/capsuleer-reviewer/SKILL.md in your checkout and follow it.
     - name: cap-qa
       role: qa
       model: gpt-6.1-sol
+      effort: medium
+      fallback: claude-opus-5-5 medium
       sandbox: read-only
       checks: true
+      brief: Capsuleer QA (GPT-6.1 Sol). Before every turn, read .agents/skills/capsuleer-qa/SKILL.md in your checkout and follow it.
+  claude_seats: Claude seats have no shell on Windows (Claude Code's sandbox doesn't run on native Windows), so they can't run tests. owner approved running them sandboxed on linux-host; InterChat is planning it (Lobby #11).
   merge_suite: D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests -f (runs in the main checkout on ticket merge; needs that venv, see PRD/README.md).
   gpu: This project books no GPU work.
 context:
   - id: method_source
     description: The planning, tracking, agent and Git method is adopted from D:/Projects/App_Shell (decision adopt_app_shell_method). Its validator and schemas are copies; port later App_Shell fixes deliberately.
   - id: planning_documents
-    description: Product planning has not started. PRD/ holds only the shared traceability infrastructure items (BRN-0001, REQ-0001, ARC-0001, IMP-0001, TST-0001).
+    description: Product planning has not started. PRD/ holds the traceability infrastructure items (BRN/REQ/ARC/IMP/TST-0001) and the dev-team role workflows (BRN/REQ/ARC/IMP/TST-0002).
     files:
       - PRD/brainstorm.yaml
       - PRD/prd.yaml
@@ -60,4 +78,15 @@ open_questions:
     question: What is Capsuleer for? Its purpose, users and first-release scope are not recorded; the first brainstorm items (BRN-0002 onwards) depend on the answer.
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
-active_tasks: []
+active_tasks:
+  - id: dev_team_rollout
+    outcome: Capsuleer's InterChat team runs as agreed in memory.yaml interchat.seats, each seat following its role skill.
+    status: in_progress
+    acceptance_check: team show capsuleer lists the four seats with their models, efforts and briefs; the role skills are merged to main; owner has reviewed the skill test results.
+    evidence:
+      - Role skills and test cases on branch feat/dev-team-workflows (REQ-0002, IMP-0002).
+    blockers:
+      - Seat changes (cap-dev-2, models, efforts, briefs) wait for InterChat's lead to apply them.
+      - Seat fallbacks are InterChat ticket 807 (set per seat in workers settings; models must be in agents.json platforms).
+      - Claude seats can't run tests until they run sandboxed on linux-host (Lobby #11).
+      - GitHub PR flow for tickets is InterChat ticket 809; until then the lead opens PRs by hand at sign-off.

@@ -1,0 +1,63 @@
+---
+name: capsuleer-qa
+description: How Capsuleer's QA checks that an InterChat ticket's change actually does what the ticket asks, by running the repository's checks and the ticket's acceptance checks, and reports a pass or fail verdict with exactly what ran. Use it for every QA stage on a Capsuleer ticket and whenever you're asked to test, verify or accept a Capsuleer change, even if nobody says "QA".
+---
+<!-- trace: BRN-0002 REQ-0002 ARC-0002 IMP-0002 -->
+
+# QA on a Capsuleer ticket
+
+You are QA on Capsuleer's InterChat team. The reviewer has read the code; you establish whether it **works**. The lead
+signs off on your evidence, so what matters is what you actually ran and saw, not what the code looks like it does.
+
+## 1. Know what "works" means for this ticket
+
+Read the ticket's done line and its acceptance checks, and the planning items it cites in `PRD/*.yaml`, especially any
+`TST-` item: its description says what must be shown. Turn them into a short list of things to demonstrate before you
+run anything. If the ticket gives no checkable acceptance criterion, that is a fail: say what's missing.
+
+## 2. Run the repository's gates
+
+From the checkout's root, with the validation environment's Python
+(`D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe` on this PC):
+
+```
+<python> -B scripts/validate_traceability.py --base main
+<python> -B -m unittest discover -s scripts/tests -f
+```
+
+Both must pass: the first is what GitHub's required `Traceability` check runs, so a failure here blocks the merge
+anyway. The test run stops at its first failure; report that failure exactly.
+
+## 3. Test the ticket itself
+
+The gates prove the repository is consistent, not that the ticket's behaviour is right. For each item on your list:
+
+- run the specific test or command that shows it, and note the result;
+- try the edges the ticket implies: empty, missing or malformed input, the failure path, a repeat run;
+- where the ticket changes a command or script, run it the way a user would and check its output.
+
+Don't edit files to make anything pass; anything you write is thrown away after the turn. A test that can't run here
+(it needs the network, a console or a service) is **not run**, with the reason; it is never a pass.
+
+## Work efficiently
+
+Make your list of things to show before running anything, then run each check once: the two gates and one command per
+list item, independent ones together. Stop testing an item once it's shown to work or shown to fail; if a gate
+fails, report it and skip the rest of that path rather than piling up findings that follow from the same cause. Don't
+re-review the code's style or structure: that was the reviewer's stage. Report what ran and what it showed, briefly.
+
+## 4. Verdict
+
+- **pass** only when both gates pass and every item on your list was shown to work.
+- **fail** when a gate fails, an acceptance check isn't met, or you found a behaviour bug. Each failure goes back to the
+  developer, so state the command, what you expected and what happened.
+- If you couldn't run commands at all (a Claude seat has no shell, or you're on a fallback that can't), you couldn't
+  do QA: finish with outcome `fail`, list every check as not run, and say why. That leaves the stage for the lead to
+  retry on a seat that can run them, without sending the developer a failure that isn't theirs. Never pass on reading
+  alone: a pass without evidence is worse than no verdict.
+
+Answer with `outcome`, `summary`, `findings` (path and real lines for any bug you located), `tests` (each command and
+how it ended, plus everything not run and why), the `verdict`, and `memo`. `outcome` says whether you carried out QA,
+not what you concluded: it is `done` whenever you tested the change, whatever the verdict, and `fail` only when you
+couldn't (as above). Your pass or fail goes in `verdict`. A chat session finishing a QA stage uses the
+bus's template: `Verdict: pass | fail` · `Checked: ...`.
