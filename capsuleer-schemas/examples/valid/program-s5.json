@@ -11,7 +11,9 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.strategy.s5.title"
+  "title_key": "capsule.strategy.s5.title",
+  "intent": "The s5 program, shown as an example of the capsule schema.",
+  "description": "An example program capsule: it wires its rules and cells together into a program. A program: a wired set of logic and data capsules with a boolean verdict (a strategy)."
  },
  "logic": {
   "op": {
@@ -43,5 +45,12 @@
  "verdict": {
   "capsule": "strategy.s5.gate",
   "port": "out"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
  }
 }

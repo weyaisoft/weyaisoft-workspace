@@ -21,7 +21,9 @@
     "id": "lib"
    },
    "text": {
-    "title_key": "capsule.lib.min_liq.title"
+    "title_key": "capsule.lib.min_liq.title",
+    "intent": "The min liq program, shown as an example of the capsule schema.",
+    "description": "An example program capsule: it wires its rules and cells together into a program. A program: a wired set of logic and data capsules with a boolean verdict (a strategy)."
    },
    "logic": {
     "op": {
@@ -76,7 +78,14 @@
       "port": "ok"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "lib"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -91,7 +100,9 @@
     "id": "lib"
    },
    "text": {
-    "title_key": "capsule.lib.min_liq.floor.title"
+    "title_key": "capsule.lib.min_liq.floor.title",
+    "intent": "The floor rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it holds the fixed value \"500000\". A logic capsule: runs one op from the strategy engine on its ports."
    },
    "home": {
     "capsule": "lib.min_liq",
@@ -116,7 +127,14 @@
       "unit": "usd_cents"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "lib"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -131,7 +149,9 @@
     "id": "lib"
    },
    "text": {
-    "title_key": "capsule.lib.min_liq.cmp.title"
+    "title_key": "capsule.lib.min_liq.cmp.title",
+    "intent": "The cmp rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it compares its inputs (ge) and gives true or false. A logic capsule: runs one op from the strategy engine on its ports."
    },
    "home": {
     "capsule": "lib.min_liq",
@@ -167,7 +187,14 @@
       "kind": "bool"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "lib"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -182,7 +209,9 @@
     "id": "lib"
    },
    "text": {
-    "title_key": "capsule.lib.s9.title"
+    "title_key": "capsule.lib.s9.title",
+    "intent": "The s9 program, shown as an example of the capsule schema.",
+    "description": "An example program capsule: it wires its rules and cells together into a program. A program: a wired set of logic and data capsules with a boolean verdict (a strategy)."
    },
    "logic": {
     "op": {
@@ -192,6 +221,13 @@
    "verdict": {
     "capsule": "lib.s9.minliq",
     "port": "ok"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "lib"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -207,7 +243,9 @@
     "id": "lib"
    },
    "text": {
-    "title_key": "capsule.lib.s9.minliq.title"
+    "title_key": "capsule.lib.s9.minliq.title",
+    "intent": "The minliq use, shown as an example of the capsule schema.",
+    "description": "An example use capsule: it runs lib.min_liq at revision 1 by reference. A program or script used by reference, pinned to a revision, with exactly its interface ports."
    },
    "home": {
     "capsule": "lib.s9",
@@ -228,7 +266,14 @@
       "ref": "pool_state.liquidity_usd_cents"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "lib"
+    },
+    "created_ms": 1793059200000
+   }
   }
  ]
 }

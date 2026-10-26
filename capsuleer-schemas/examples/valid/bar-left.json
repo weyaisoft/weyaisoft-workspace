@@ -11,11 +11,20 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.bar.left.title"
+  "title_key": "capsule.bar.left.title",
+  "intent": "The left bar, shown as an example of the capsule schema.",
+  "description": "An example bar capsule named left. An edge bar that holds capsules; can be a rail, a strip, a panel or expanded."
  },
  "values": {
   "layout.edge": "left",
   "layout.thickness": 300,
   "behaviour.closed": "rail"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
  }
 }

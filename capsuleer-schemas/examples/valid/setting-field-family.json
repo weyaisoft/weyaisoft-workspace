@@ -11,6 +11,15 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.fields.title"
+  "title_key": "capsule.fields.title",
+  "intent": "The fields setting field, shown as an example of the capsule schema.",
+  "description": "An example setting field capsule named fields. One setting as its own capsule; summoned onto any page and returned home."
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
  }
 }

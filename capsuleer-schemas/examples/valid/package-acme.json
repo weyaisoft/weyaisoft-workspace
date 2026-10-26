@@ -75,10 +75,17 @@
     "id": "acme"
    },
    "origin": {
-    "package": "acme@1.0.0"
+    "made_by": {
+     "kind": "package",
+     "id": "acme"
+    },
+    "package": "acme@1.0.0",
+    "created_ms": 1793059200000
    },
    "text": {
-    "title_key": "acme.heatmap.title"
+    "title_key": "acme.heatmap.title",
+    "intent": "The main acme.heatmap, shown as an example of the capsule schema.",
+    "description": "An example acme.heatmap capsule named main. A acme.heatmap capsule."
    },
    "values": {
     "content.acme.zoom": 12,

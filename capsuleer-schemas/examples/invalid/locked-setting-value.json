@@ -11,9 +11,18 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.pools.button.title"
+  "title_key": "capsule.pools.button.title",
+  "intent": "Test fixture: a control capsule set up for one refused-example case.",
+  "description": "Part of a refused example in capsuleer-schemas: a control capsule named button."
  },
  "values": {
   "behaviour.foldable": true
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
  }
 }

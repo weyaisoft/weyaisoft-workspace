@@ -21,7 +21,9 @@
     "id": "unit"
    },
    "text": {
-    "title_key": "capsule.unit.prog.title"
+    "title_key": "capsule.unit.prog.title",
+    "intent": "Test fixture: a program capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It wires its rules and cells together into a program."
    },
    "logic": {
     "op": {
@@ -39,7 +41,14 @@
       "port": "a"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unit"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -54,7 +63,9 @@
     "id": "unit"
    },
    "text": {
-    "title_key": "capsule.unit.age.title"
+    "title_key": "capsule.unit.age.title",
+    "intent": "Test fixture: a rule capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It holds the fixed value \"60000\"."
    },
    "home": {
     "capsule": "unit.prog",
@@ -79,7 +90,14 @@
       "unit": "ms"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unit"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -94,7 +112,9 @@
     "id": "unit"
    },
    "text": {
-    "title_key": "capsule.unit.gate.title"
+    "title_key": "capsule.unit.gate.title",
+    "intent": "Test fixture: a rule capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It compares its inputs (ge) and gives true or false."
    },
    "home": {
     "capsule": "unit.prog",
@@ -130,7 +150,14 @@
       "kind": "bool"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unit"
+    },
+    "created_ms": 1793059200000
+   }
   }
  ]
 }

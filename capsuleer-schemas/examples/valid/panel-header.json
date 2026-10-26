@@ -11,7 +11,9 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.header.title"
+  "title_key": "capsule.header.title",
+  "intent": "The header panel, shown as an example of the capsule schema.",
+  "description": "An example panel capsule named header. The standard capsule: a framed panel that can hold children."
  },
  "home": {
   "capsule": "pools",
@@ -20,5 +22,12 @@
  "values": {
   "appearance.frameless": true,
   "behaviour.foldable": false
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
  }
 }

@@ -72,6 +72,8 @@ context:
       - PRD/README.md
   - id: traceability_validation
     description: The PRD files use permanent IDs and reviewed revisions. Validate with scripts/validate_traceability.py and follow PRD/README.md when changing records or file mappings.
+  - id: the_fork
+    description: The Fork is owner's fork of SpacetimeDB at D:/Projects/Fork, with its wiki (wiki/index.md) and D:/Projects/Fork-Fabric-Wiki. It has no InterChat team of its own; its interim owner is InterChat's project with lead agent fork-claude2 (InterChat AGENTS.md), so Fork questions go to fork-claude2 through InterChat, raised directly as shared items (chat.py shared add --as Capsuleer --category fork --kind question ...; Lobby 23). Its guide to fast apps is wiki/web/low-latency-apps.md.
 preferences:
   - id: uk_display
     description: Use GBP for selected UK display values and 24-hour Europe/London times where applicable. Preserve source currency and UTC timestamps in exports; label conversions and timezone boundaries.
@@ -79,7 +81,7 @@ open_questions:
   - id: unslop_commit_reference
     question: AGENTS.md (from App_Shell) says to commit using an `unslop-commit` skill, which doesn't exist here, in Job_Sniper or in installed skills. Drop that reference, or write commit messages with the vendored unslop skill instead? Found 2026-10-26 that Codex's global AGENTS.md names unslop-commit, unslop-review, unslop-file, unslop-reasoning and unslop-help, so they exist on the Codex side but not in Claude Code or this repo.
   - id: product_purpose
-    question: What is Capsuleer for? The product brainstorm has started (BRN-0007 to BRN-0017, the capsule model and its logic; 0002-0006 and 0014 are team tooling), but its purpose, users and first-release scope are not recorded yet.
+    question: Who is Capsuleer for first, and what must its first release let them do? The purpose is recorded (BRN-0018, a platform where agents build a world out of capsules while people watch or join in; the capsule model and logic are BRN-0007 to BRN-0017), but its first users and first-release scope are not.
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:

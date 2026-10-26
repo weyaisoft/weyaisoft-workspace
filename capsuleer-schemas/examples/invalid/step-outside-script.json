@@ -21,12 +21,21 @@
     "id": "so"
    },
    "text": {
-    "title_key": "capsule.so.p.title"
+    "title_key": "capsule.so.p.title",
+    "intent": "Test fixture: a program capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It wires its rules and cells together into a program."
    },
    "logic": {
     "op": {
      "name": "program"
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "so"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -42,7 +51,9 @@
     "id": "so"
    },
    "text": {
-    "title_key": "capsule.so.p.fork.title"
+    "title_key": "capsule.so.p.fork.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It takes the then or else path depending on its condition."
    },
    "home": {
     "capsule": "so.p",
@@ -52,6 +63,13 @@
     "op": {
      "name": "branch"
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "so"
+    },
+    "created_ms": 1793059200000
    }
   }
  ]

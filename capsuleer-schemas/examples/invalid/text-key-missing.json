@@ -1,0 +1,37 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "tk",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "tk.box",
+   "type": {
+    "id": "panel",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "tk"
+   },
+   "text": {
+    "title_key": "capsule.tk.box.title",
+    "intent": "Groups the pool controls so an agent can find them in one place.",
+    "description": "A plain panel holding the pool page's controls; it has no logic of its own."
+   },
+   "origin": {
+    "made_by": {
+     "kind": "agent",
+     "id": "tk-builder"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ]
+}

@@ -11,7 +11,9 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.menus.broken.title"
+  "title_key": "capsule.menus.broken.title",
+  "intent": "Test fixture: a menu capsule set up for one refused-example case.",
+  "description": "Part of a refused example in capsuleer-schemas: a menu capsule named broken."
  },
  "values": {
   "content.menu.items": {
@@ -23,5 +25,12 @@
     }
    ]
   }
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
  }
 }

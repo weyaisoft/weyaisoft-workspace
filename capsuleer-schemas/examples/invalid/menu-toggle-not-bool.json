@@ -21,7 +21,9 @@
     "id": "mt"
    },
    "text": {
-    "title_key": "capsule.mt.menu.title"
+    "title_key": "capsule.mt.menu.title",
+    "intent": "Test fixture: a menu capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas: a menu capsule named menu."
    },
    "values": {
     "content.menu.items": {
@@ -33,6 +35,13 @@
       }
      ]
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "mt"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -48,10 +57,19 @@
     "id": "mt"
    },
    "text": {
-    "title_key": "capsule.mt.panel.title"
+    "title_key": "capsule.mt.panel.title",
+    "intent": "Test fixture: a panel capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas: a panel capsule named panel."
    },
    "values": {
     "interaction.menu": "mt.menu"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "mt"
+    },
+    "created_ms": 1793059200000
    }
   }
  ]

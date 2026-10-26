@@ -21,7 +21,9 @@
     "id": "ln"
    },
    "text": {
-    "title_key": "capsule.ln.s.title"
+    "title_key": "capsule.ln.s.title",
+    "intent": "Test fixture: a script capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It runs its steps in order when triggered."
    },
    "logic": {
     "op": {
@@ -34,7 +36,14 @@
      "exit": "next",
      "to": "ln.s.spin"
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ln"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -49,7 +58,9 @@
     "id": "ln"
    },
    "text": {
-    "title_key": "capsule.ln.s.go.title"
+    "title_key": "capsule.ln.s.go.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It starts the script on a call."
    },
    "home": {
     "capsule": "ln.s",
@@ -60,6 +71,13 @@
      "name": "trigger",
      "on": "call"
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ln"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -75,7 +93,9 @@
     "id": "ln"
    },
    "text": {
-    "title_key": "capsule.ln.s.spin.title"
+    "title_key": "capsule.ln.s.spin.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It repeats its body (repeat until), at most an unset number of times."
    },
    "home": {
     "capsule": "ln.s",
@@ -86,6 +106,13 @@
      "name": "loop",
      "kind": "repeat_until"
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ln"
+    },
+    "created_ms": 1793059200000
    }
   }
  ]

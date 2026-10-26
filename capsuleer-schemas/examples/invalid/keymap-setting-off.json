@@ -21,7 +21,9 @@
     "id": "ko"
    },
    "text": {
-    "title_key": "capsule.ko.keys.title"
+    "title_key": "capsule.ko.keys.title",
+    "intent": "Test fixture: a keymap capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas: a keymap capsule named keys."
    },
    "values": {
     "content.keymap.bindings": {
@@ -46,6 +48,13 @@
       }
      ]
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ko"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -61,10 +70,19 @@
     "id": "ko"
    },
    "text": {
-    "title_key": "capsule.ko.button.title"
+    "title_key": "capsule.ko.button.title",
+    "intent": "Test fixture: a control capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas: a control capsule named button."
    },
    "values": {
     "interaction.keymap": "ko.keys"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ko"
+    },
+    "created_ms": 1793059200000
    }
   }
  ]

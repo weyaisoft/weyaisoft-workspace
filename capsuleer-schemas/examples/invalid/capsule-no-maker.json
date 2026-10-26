@@ -1,0 +1,33 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "nm",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nm.box",
+   "type": {
+    "id": "panel",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nm"
+   },
+   "text": {
+    "title_key": "capsule.nm.box.title",
+    "intent": "Groups the pool controls so an agent can find them in one place.",
+    "description": "A plain panel holding the pool page's controls; it has no logic of its own."
+   }
+  }
+ ],
+ "text": {
+  "capsule.nm.box.title": "Pool controls"
+ }
+}

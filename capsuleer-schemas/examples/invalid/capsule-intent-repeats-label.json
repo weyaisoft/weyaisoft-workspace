@@ -1,0 +1,40 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "rl",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "rl.box",
+   "type": {
+    "id": "panel",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "rl"
+   },
+   "text": {
+    "title_key": "capsule.rl.box.title",
+    "intent": "Pool controls for the pools page",
+    "description": "A plain panel holding the pool page's controls; it has no logic of its own."
+   },
+   "origin": {
+    "made_by": {
+     "kind": "agent",
+     "id": "rl-builder"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ],
+ "text": {
+  "capsule.rl.box.title": "Pool controls for the pools page"
+ }
+}

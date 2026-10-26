@@ -1,0 +1,40 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "ph",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ph.box",
+   "type": {
+    "id": "panel",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ph"
+   },
+   "text": {
+    "title_key": "capsule.ph.box.title",
+    "intent": "Groups the pool controls so an agent can find them in one place.",
+    "description": "TODO: describe what this panel holds"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "agent",
+     "id": "ph-builder"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ],
+ "text": {
+  "capsule.ph.box.title": "Pool controls"
+ }
+}

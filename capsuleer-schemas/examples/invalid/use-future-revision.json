@@ -21,12 +21,21 @@
     "id": "uf"
    },
    "text": {
-    "title_key": "capsule.uf.p.title"
+    "title_key": "capsule.uf.p.title",
+    "intent": "Test fixture: a program capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It wires its rules and cells together into a program."
    },
    "logic": {
     "op": {
      "name": "program"
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "uf"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -42,7 +51,9 @@
     "id": "uf"
    },
    "text": {
-    "title_key": "capsule.uf.p.min.title"
+    "title_key": "capsule.uf.p.min.title",
+    "intent": "Test fixture: a use capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It runs lib.min_liq at revision 7 by reference."
    },
    "home": {
     "capsule": "uf.p",
@@ -54,6 +65,13 @@
      "component": "lib.min_liq",
      "revision": 7
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "uf"
+    },
+    "created_ms": 1793059200000
    }
   }
  ]

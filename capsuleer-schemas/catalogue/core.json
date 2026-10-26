@@ -2433,7 +2433,16 @@
     "id": "capsuleer"
    },
    "text": {
-    "title_key": "capsule.menus.default.title"
+    "title_key": "capsule.menus.default.title",
+    "intent": "The menu every capsule offers on right-click, unless its type names another.",
+    "description": "Lists the actions and settings people reach most from a capsule: open, close, move, fold, Help and the cog. Types and packages can point at their own menu instead."
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -2449,7 +2458,9 @@
     "id": "capsuleer"
    },
    "text": {
-    "title_key": "capsule.keymaps.default.title"
+    "title_key": "capsule.keymaps.default.title",
+    "intent": "The hotkeys every capsule can use, unless its type names another keymap.",
+    "description": "Binds the app-wide keys, such as open menu, help, close and switch layout, and is shown as a cheat sheet. Reserved browser and system keys are never bound here."
    },
    "values": {
     "content.keymap.bindings": {
@@ -2553,6 +2564,13 @@
       }
      ]
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
    }
   }
  ]

@@ -11,9 +11,18 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.pools.lost.title"
+  "title_key": "capsule.pools.lost.title",
+  "intent": "Test fixture: a panel capsule set up for one refused-example case.",
+  "description": "Part of a refused example in capsuleer-schemas: a panel capsule named lost."
  },
  "values": {
   "interaction.menu": "menus.nowhere"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
  }
 }

@@ -21,7 +21,9 @@
     "id": "vb"
    },
    "text": {
-    "title_key": "capsule.vb.prog.title"
+    "title_key": "capsule.vb.prog.title",
+    "intent": "Test fixture: a program capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It wires its rules and cells together into a program."
    },
    "logic": {
     "op": {
@@ -31,6 +33,13 @@
    "verdict": {
     "capsule": "vb.amount",
     "port": "out"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "vb"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -46,7 +55,9 @@
     "id": "vb"
    },
    "text": {
-    "title_key": "capsule.vb.amount.title"
+    "title_key": "capsule.vb.amount.title",
+    "intent": "Test fixture: a rule capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It holds the fixed value \"5\"."
    },
    "home": {
     "capsule": "vb.prog",
@@ -71,7 +82,14 @@
       "unit": "usd_cents"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "vb"
+    },
+    "created_ms": 1793059200000
+   }
   }
  ]
 }

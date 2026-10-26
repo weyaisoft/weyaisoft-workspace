@@ -21,7 +21,9 @@
     "id": "kr"
    },
    "text": {
-    "title_key": "capsule.kr.keys.title"
+    "title_key": "capsule.kr.keys.title",
+    "intent": "Test fixture: a keymap capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas: a keymap capsule named keys."
    },
    "values": {
     "content.keymap.bindings": {
@@ -44,6 +46,13 @@
       }
      ]
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "kr"
+    },
+    "created_ms": 1793059200000
    }
   }
  ]

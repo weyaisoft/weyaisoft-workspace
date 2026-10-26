@@ -11,7 +11,9 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.keymaps.tables.title"
+  "title_key": "capsule.keymaps.tables.title",
+  "intent": "The tables keymap, shown as an example of the capsule schema.",
+  "description": "An example keymap capsule named tables. Hotkeys as a capsule: a set of bindings any capsule can use, shown as a cheat sheet."
  },
  "values": {
   "content.keymap.bindings": {
@@ -115,5 +117,12 @@
     }
    }
   }
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
  }
 }

@@ -21,11 +21,20 @@
     "id": "ah"
    },
    "text": {
-    "title_key": "capsule.ah.app.title"
+    "title_key": "capsule.ah.app.title",
+    "intent": "Test fixture: a app capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas: a app capsule named app."
    },
    "home": {
     "capsule": "risk.app",
     "host": "contents"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ah"
+    },
+    "created_ms": 1793059200000
    }
   }
  ]
