@@ -6589,7 +6589,7 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Reviewed against the Git hook acceptance test.
-  reviewed_sha256: af99d0d70bfe178883b9661a39ec6077f94c5437cb12aea69855bd6360732001
+  reviewed_sha256: be6d5c99970704a1671d2981a076b1763c2ac9b93dbe349edf2cfbb231dd7340
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -6756,7 +6756,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6849085dc9fce09e29d02734a2625939cf5db578e203a75d55b058418f5ef25f
+  reviewed_sha256: de6ec86e99087433868c30220c0c9eb7310bebe77d513022fb6b8ad98f9d38a6
 - path: decisions.yaml
   role: support
   mode: inline
@@ -6846,7 +6846,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 5fb7822a686da43f61aa84c2f0a057e36dd8845ed6677d632a63dc449481c490
+  reviewed_sha256: 78a68557eaf2c034b5f16322b8777d35e519048ddc8f8c46ebf0ad49ff6e47ff
 - path: scripts/housekeeping.py
   role: implementation
   mode: inline
@@ -6958,7 +6958,7 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: a7ad53700b94081cb779b53228cb20a4b5d50dce886a3af797410ded61660d17
+  reviewed_sha256: f2d81babd3d25d51c382fffe877fc26ed77bb531a361abc03275f13babbfb496
 - path: scripts/tests/test_housekeeping.py
   role: test
   mode: inline

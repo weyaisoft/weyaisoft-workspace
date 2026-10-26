@@ -74,8 +74,8 @@ class RepoTests(unittest.TestCase):
     def tearDown(self):
         self._tmp.cleanup()
 
-    def git(self, *args, check=True):
-        result = subprocess.run(["git", "-C", str(self.root), *args], capture_output=True, text=True,
+    def git(self, *args, check=True, input=None):
+        result = subprocess.run(["git", "-C", str(self.root), *args], capture_output=True, text=True, input=input,
                                 creationflags=HIDDEN)
         if check:
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -115,6 +115,18 @@ class RepoTests(unittest.TestCase):
         self.git("config", "diff.hide.textconv", "true")  # a driver that shows nothing at all
         (self.root / "settings.py").write_text(f"KEY = '{GITHUB}'\n", encoding="utf-8")
         self.git("add", ".gitattributes", "settings.py")
+        code, out = self.quiet(gh.pre_commit, self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("settings.py:1 looks like a GitHub token", out)
+
+    def test_pre_commit_scans_a_symlink_replaced_by_a_file(self):
+        target = self.git("hash-object", "-w", "--stdin", input="elsewhere.py").stdout.strip()
+        self.git("update-index", "--add", "--cacheinfo", f"120000,{target},settings.py")
+        self.git("commit", "-q", "-m", "settings.py is a symlink")
+        (self.root / "settings.py").write_text(f"KEY = '{GITHUB}'\n", encoding="utf-8")
+        self.git("rm", "-q", "--cached", "settings.py")
+        self.git("add", "settings.py")  # staged as a type change (T): symlink to regular file
+        self.assertIn("T\tsettings.py", self.git("diff", "--cached", "--name-status").stdout)
         code, out = self.quiet(gh.pre_commit, self.root)
         self.assertEqual(code, 1)
         self.assertIn("settings.py:1 looks like a GitHub token", out)

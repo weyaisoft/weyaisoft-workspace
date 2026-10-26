@@ -80,11 +80,11 @@ def secret_files(paths):
 
 
 def pre_commit(root):
-    names = run(["git", "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"], cwd=root).stdout
+    names = run(["git", "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMRT"], cwd=root).stdout
     files = secret_files([p for p in names.split("\0") if p])
     # Explicit prefixes: diff.noprefix or diff.mnemonicPrefix would otherwise change the "+++ b/" headers we parse.
     # --no-textconv: scan the staged bytes, not what a configured diff driver chooses to show.
-    diff = run(["git", "diff", "--cached", "-U0", "--no-color", "--no-ext-diff", "--no-textconv", "--diff-filter=ACMR",
+    diff = run(["git", "diff", "--cached", "-U0", "--no-color", "--no-ext-diff", "--no-textconv", "--diff-filter=ACMRT",
                 "--src-prefix=a/", "--dst-prefix=b/"], cwd=root)
     findings = scan_diff(diff.stdout)
     for path in files:
