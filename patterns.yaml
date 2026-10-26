@@ -115,3 +115,9 @@ patterns:
     approach: Each re-review of a hardened script finds a narrower edge case (Git settings, attributes, file types). Fix what a round finds that affects how the project actually works, answer the rest in the thread, and don't request another review just because a fix landed. Hand the PR to owner for merge; scope is his call, not the reviewer's.
     examples:
       - PRs 10 and 11 (housekeeping, Git hooks) went through about ten Codex rounds in one evening, each finding a smaller case (diff.noprefix, textconv, -diff attributes, showUntrackedFiles); owner called it building a pyramid for a simple skill and some hooks (2026-10-26).
+  - id: escapes_in_generated_code
+    name: Write regexes and escapes with the edit tools, not through a script's string literals
+    context: Patching code with a Python or shell heredoc that writes JavaScript or Python source.
+    approach: Each layer of quoting can turn an escape into a control character - \b in a Python string becomes a backspace, \v a vertical tab - and the result still parses, so nothing fails until the logic is wrong. Put regexes and backslashes in with the Edit tool, or in raw strings, and test the pattern on real and placeholder text before relying on it.
+    examples:
+      - The placeholder check in capsuleer-schemas/validate.mjs came out with backspaces instead of \b, so "lorem ipsum" passed; a test of known placeholders caught it (2026-10-26). The same day a \v in a test fixture path became a vertical tab.

@@ -11,7 +11,9 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.pools.third.title"
+  "title_key": "capsule.pools.third.title",
+  "intent": "Test fixture: a table capsule set up for one refused-example case.",
+  "description": "Part of a refused example in capsuleer-schemas: a table capsule named third."
  },
  "values": {
   "design.parts": {
@@ -23,5 +25,12 @@
     }
    }
   }
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
  }
 }

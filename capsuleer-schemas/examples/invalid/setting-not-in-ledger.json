@@ -1,0 +1,20 @@
+{
+ "schema": "capsuleer/setting-catalogue@1",
+ "version": 1,
+ "settings": [
+  {
+   "id": "layout.unledgered",
+   "group": "layout",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": false,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.unledgered.label",
+   "since": 1
+  }
+ ]
+}

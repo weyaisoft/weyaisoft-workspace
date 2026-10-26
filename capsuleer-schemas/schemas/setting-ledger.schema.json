@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:setting-ledger:1",
+  "title": "Capsuleer setting ledger",
+  "description": "Every setting id the catalogue has ever shipped. A setting is never removed: one in the ledger must still be in the catalogue, and a new catalogue setting must be added here, so a removal can't slip through unnoticed. Retire a setting's values with a migration instead.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "settings"],
+  "properties": {
+    "schema": { "const": "capsuleer/setting-ledger@1" },
+    "settings": { "type": "array", "minItems": 1, "maxItems": 20000, "uniqueItems": true, "items": { "type": "string", "maxLength": 96 } }
+  }
+}

@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "nd",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nd.box",
+   "type": {
+    "id": "panel",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nd"
+   },
+   "text": {
+    "title_key": "capsule.nd.box.title",
+    "intent": "Groups the pool controls so an agent can find them in one place."
+   },
+   "origin": {
+    "made_by": {
+     "kind": "agent",
+     "id": "nd-builder"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ],
+ "text": {
+  "capsule.nd.box.title": "Pool controls"
+ }
+}

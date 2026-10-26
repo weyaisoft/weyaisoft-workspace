@@ -5,7 +5,7 @@
   "description": "The one schema every capsule is an instance of: screen capsules, bars, pages, controls, table cells, setting fields, and strategy data and logic capsules alike. A capsule has every setting in the catalogue; this record holds only what is not a setting (its identity, home, ports, bindings, logic and wires) plus sparse instance values. Groups: identity, text, content, structure, placement, layout, behaviour, lifecycle, appearance, design, interaction, attention, data, logic, settings, access, state. Settings carry the configurable part of every group; see the setting catalogue.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "id", "type", "revision", "owner", "text"],
+  "required": ["schema", "id", "type", "revision", "owner", "origin", "text"],
   "properties": {
     "schema": { "const": "capsuleer/capsule@1" },
     "id": {
@@ -19,11 +19,16 @@
     "revision": { "description": "Identity. Every change makes a new revision; a running strategy pins the revisions it started on, so editing never changes a running bot.", "type": "integer", "minimum": 1 },
     "owner": {
       "type": "object", "additionalProperties": false, "required": ["kind", "id"],
-      "properties": { "kind": { "enum": ["system", "person", "package"] }, "id": { "type": "string", "maxLength": 128 } }
+      "properties": { "kind": { "enum": ["system", "person", "agent", "package"] }, "id": { "type": "string", "maxLength": 128 } }
     },
     "origin": {
-      "type": "object", "additionalProperties": false,
+      "description": "Identity. Who made this capsule and when: a person, an agent, a package or the system. Required on every capsule, so anything an agent builds can be traced to it.",
+      "type": "object", "additionalProperties": false, "required": ["made_by", "created_ms"],
       "properties": {
+        "made_by": {
+          "type": "object", "additionalProperties": false, "required": ["kind", "id"],
+          "properties": { "kind": { "enum": ["system", "person", "agent", "package"] }, "id": { "type": "string", "minLength": 1, "maxLength": 128 } }
+        },
         "package": { "description": "name@version when it came from a package.", "type": "string", "maxLength": 96 },
         "created_ms": { "type": "integer", "minimum": 0 }
       }
@@ -40,10 +45,12 @@
       }
     },
     "text": {
-      "description": "Text. Keys into the text table (per locale); never literal labels. A person's own name for it is the setting text.name.",
+      "description": "Text. The label is a key into the text table (per locale), never literal, and must resolve. intent and description are the maker's own words in the base language, like a commit message: required on every capsule except a family member, which takes its family's. A person's own name for it is the setting text.name.",
       "type": "object", "additionalProperties": false, "required": ["title_key"],
       "properties": {
         "title_key": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+        "intent": { "description": "One line: why this capsule exists, what it is for.", "type": "string", "minLength": 10, "maxLength": 160, "pattern": "^[^\\n\\r]+$" },
+        "description": { "description": "What it does and how it behaves.", "type": "string", "minLength": 20, "maxLength": 1000 },
         "purpose_key": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
         "help_key": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" }
       }

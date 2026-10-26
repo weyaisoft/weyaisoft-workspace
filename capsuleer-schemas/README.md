@@ -1,4 +1,4 @@
-<!-- trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0012 BRN-0015 BRN-0016 REQ-0012 BRN-0017 -->
+<!-- trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0012 BRN-0015 BRN-0016 REQ-0012 BRN-0017 BRN-0019 REQ-0014 -->
 # Capsuleer schema set, version 1 (draft, awaiting the owner's approval)
 
 The foundation for Capsuleer: what a capsule is, every setting it can have, how capsule types work, how capsules are
@@ -29,7 +29,9 @@ styled, wired and shipped. Written 26 October 2026 from what was learned in Trad
 |---|---|
 | `schemas/value-types.schema.json` | The building blocks: bool, int (range, unit), exact decimal, text (byte limit, format), choice, colour, length, duration, timestamp, reference, list, map, record, signal, style; units; runtime values known / unknown / error |
 | `schemas/setting-definition.schema.json` | One setting: id, group, value type, default, allowed scopes, labels, dependencies, summonable, versioning |
-| `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`: 114 settings) |
+| `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`: 113 settings) |
+| `schemas/text.schema.json` | One locale's words for every text key (`catalogue/text.en-GB.json`); every key must resolve in en-GB |
+| `schemas/setting-ledger.schema.json` | Every setting id ever shipped (`catalogue/setting-ledger.json`), so a removed setting is caught |
 | `schemas/setting-value.schema.json` | One stored value, sparse, with scope, person / locale / chain, revision (compare-and-swap) |
 | `schemas/capsule.schema.json` | **The First Capsule**: identity, family, text keys, home, renderer inputs, ports, bindings, logic op, wires, verdict, script flow, instance values |
 | `schemas/capsule-type.schema.json` | A capsule type: renderer, forms, defaults, policy, Design parts, hosts, fixed ports, family, logic op |
@@ -64,6 +66,20 @@ Groups marked * live in the capsule record itself; the others are settings in th
 | Settings | cog shown, fields summonable onto the screen | `settings.summonable` |
 | Access | who sees it, who changes its shared values, consent needed | `access.visible_to` |
 | State | where fold state is kept, empty states, loading delay, reduced motion | `state.fold_kept` |
+
+## What every capsule must say
+
+A capsule is refused unless it says what it is, why it exists and who made it:
+- **id**, **type**, **revision** and **owner**, as before;
+- **label**: its `title_key`, which must have text in en-GB, as every text key must;
+- **intent**: one line on why it exists (10 to 160 characters);
+- **description**: what it does and how it behaves (20 to 1,000 characters);
+- **made by**: `origin.made_by` (a person, an agent, a package or the system) and `origin.created_ms`.
+
+Intent and description are the maker's own words in the base language, like a commit message, so an agent states
+its reason as it builds. Placeholders are refused (TODO, TBD, FIXME, test, n/a, lorem ipsum and the like), and so are
+an intent that only repeats the label and a description that only repeats the intent. A family member (a cell per
+field, a tab per chain) takes its family's intent and description, so thousands of members need no prose of their own.
 
 ## How a value is decided
 
@@ -252,7 +268,7 @@ node validate.mjs
 ```
 
 It checks every schema and refuses any schema keyword it doesn't support, so nothing goes silently unchecked. It
-checks the catalogue and the core types. The 25 valid examples must pass together. Each of the 40 invalid examples
+checks the catalogue and the core types. The 26 valid examples must pass together. Each of the 51 invalid examples
 must be refused for its stated reason:
 
 | Area | Refused examples |
@@ -261,6 +277,8 @@ must be refused for its stated reason:
 | Variables, reuse | two scripts setting one variable, a binding to a local variable, a use of itself, a use pinned past the component's revision |
 | Scripts | a loop with no maximum, an unreachable step, a flow that loops, an unapproved effect that moves money, a step outside a script, select inputs of different types |
 | App and groups | an app with a home, a host refusing a type placed inside a group |
+| Capsule identity | no intent, no description, a placeholder, an intent repeating the label, no maker, a text key with no en-GB text |
+| Catalogue history | a setting newer than its catalogue, a setting missing from the ledger, a ledger setting gone from the catalogue, a gap in the migration chain, a catalogue version with no migration to it |
 | Wiring | units that don't match, two writers on one input, a loop with no stateful op, a verdict that isn't true/false |
 | Settings | an unknown setting in a type's policy, a value for a locked setting, out of range, too many bytes, a personal value for a system setting |
 | Structure | an unknown Design part, a theme token of the wrong kind, a home loop, a family id without its family's prefix |

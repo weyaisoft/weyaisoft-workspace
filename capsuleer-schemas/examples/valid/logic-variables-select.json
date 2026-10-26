@@ -21,7 +21,16 @@
     "id": "risk"
    },
    "text": {
-    "title_key": "capsule.risk.app.title"
+    "title_key": "capsule.risk.app.title",
+    "intent": "The app app, shown as an example of the capsule schema.",
+    "description": "An example app capsule named app. The root of an app: every capsule the app is made of sits under it. It has no home of its own."
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "risk"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -37,7 +46,9 @@
     "id": "risk"
    },
    "text": {
-    "title_key": "capsule.risk.max_slippage.title"
+    "title_key": "capsule.risk.max_slippage.title",
+    "intent": "The max slippage variable, shown as an example of the capsule schema.",
+    "description": "An example variable capsule: it holds a shared named value, starting at \"50\". A named, typed value, local to a program or script or shared; read by wire or binding, set only by one script's set steps."
    },
    "logic": {
     "op": {
@@ -49,6 +60,13 @@
      "value": "50",
      "scope": "shared"
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "risk"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -64,7 +82,9 @@
     "id": "risk"
    },
    "text": {
-    "title_key": "capsule.risk.guard.title"
+    "title_key": "capsule.risk.guard.title",
+    "intent": "The guard program, shown as an example of the capsule schema.",
+    "description": "An example program capsule: it wires its rules and cells together into a program. A program: a wired set of logic and data capsules with a boolean verdict (a strategy)."
    },
    "home": {
     "capsule": "risk.app",
@@ -120,6 +140,13 @@
    "verdict": {
     "capsule": "risk.guard.check",
     "port": "out"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "risk"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -135,7 +162,9 @@
     "id": "risk"
    },
    "text": {
-    "title_key": "capsule.risk.guard.default.title"
+    "title_key": "capsule.risk.guard.default.title",
+    "intent": "The default rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it holds the fixed value \"50\". A logic capsule: runs one op from the strategy engine on its ports."
    },
    "home": {
     "capsule": "risk.guard",
@@ -160,7 +189,14 @@
       "unit": "bp"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "risk"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -175,7 +211,9 @@
     "id": "risk"
    },
    "text": {
-    "title_key": "capsule.risk.guard.tight.title"
+    "title_key": "capsule.risk.guard.tight.title",
+    "intent": "The tight rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it holds the fixed value \"20\". A logic capsule: runs one op from the strategy engine on its ports."
    },
    "home": {
     "capsule": "risk.guard",
@@ -200,7 +238,14 @@
       "unit": "bp"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "risk"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -215,7 +260,9 @@
     "id": "risk"
    },
    "text": {
-    "title_key": "capsule.risk.guard.limit.title"
+    "title_key": "capsule.risk.guard.limit.title",
+    "intent": "The limit rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it gives its value input, or its otherwise input when the value is unknown or an error. A logic capsule: runs one op from the strategy engine on its ports."
    },
    "home": {
     "capsule": "risk.guard",
@@ -260,7 +307,14 @@
       "ref": "risk.max_slippage"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "risk"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -275,7 +329,9 @@
     "id": "risk"
    },
    "text": {
-    "title_key": "capsule.risk.guard.pick.title"
+    "title_key": "capsule.risk.guard.pick.title",
+    "intent": "The pick rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it gives its then input when its condition holds, otherwise its else input. A logic capsule: runs one op from the strategy engine on its ports."
    },
    "home": {
     "capsule": "risk.guard",
@@ -327,7 +383,14 @@
       "ref": "position.calm"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "risk"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -342,11 +405,20 @@
     "id": "risk"
    },
    "text": {
-    "title_key": "capsule.risk.guard.checks.title"
+    "title_key": "capsule.risk.guard.checks.title",
+    "intent": "The checks group, shown as an example of the capsule schema.",
+    "description": "An example group capsule named checks. Organises a set of capsules into a neat container. It adds no behaviour: its members count as its parent's for hosts and for programs and scripts."
    },
    "home": {
     "capsule": "risk.guard",
     "host": "nodes"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "risk"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -362,7 +434,9 @@
     "id": "risk"
    },
    "text": {
-    "title_key": "capsule.risk.guard.check.title"
+    "title_key": "capsule.risk.guard.check.title",
+    "intent": "The check rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it compares its inputs (ge) and gives true or false. A logic capsule: runs one op from the strategy engine on its ports."
    },
    "home": {
     "capsule": "risk.guard.checks",
@@ -407,7 +481,14 @@
       "ref": "quote.slippage_bp"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "risk"
+    },
+    "created_ms": 1793059200000
+   }
   }
  ]
 }

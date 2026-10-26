@@ -21,7 +21,9 @@
     "id": "sm"
    },
    "text": {
-    "title_key": "capsule.sm.pick.title"
+    "title_key": "capsule.sm.pick.title",
+    "intent": "Test fixture: a rule capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It gives its then input when its condition holds, otherwise its else input."
    },
    "logic": {
     "op": {
@@ -60,7 +62,14 @@
       "unit": "bp"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "sm"
+    },
+    "created_ms": 1793059200000
+   }
   }
  ]
 }

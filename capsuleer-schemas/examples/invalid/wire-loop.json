@@ -21,7 +21,9 @@
     "id": "spin"
    },
    "text": {
-    "title_key": "capsule.spin.prog.title"
+    "title_key": "capsule.spin.prog.title",
+    "intent": "Test fixture: a program capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It wires its rules and cells together into a program."
    },
    "logic": {
     "op": {
@@ -49,7 +51,14 @@
       "port": "in"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "spin"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -64,7 +73,9 @@
     "id": "spin"
    },
    "text": {
-    "title_key": "capsule.spin.n1.title"
+    "title_key": "capsule.spin.n1.title",
+    "intent": "Test fixture: a rule capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It runs the not op."
    },
    "home": {
     "capsule": "spin.prog",
@@ -90,7 +101,14 @@
       "kind": "bool"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "spin"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -105,7 +123,9 @@
     "id": "spin"
    },
    "text": {
-    "title_key": "capsule.spin.n2.title"
+    "title_key": "capsule.spin.n2.title",
+    "intent": "Test fixture: a rule capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It runs the not op."
    },
    "home": {
     "capsule": "spin.prog",
@@ -131,7 +151,14 @@
       "kind": "bool"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "spin"
+    },
+    "created_ms": 1793059200000
+   }
   }
  ]
 }

@@ -11,7 +11,9 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.menus.tables.title"
+  "title_key": "capsule.menus.tables.title",
+  "intent": "The tables menu, shown as an example of the capsule schema.",
+  "description": "An example menu capsule named tables. A right-click menu as a capsule: opened at the pointer, anchored, or pinned on a page as a palette."
  },
  "values": {
   "content.menu.items": {
@@ -84,5 +86,12 @@
     }
    }
   }
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
  }
 }

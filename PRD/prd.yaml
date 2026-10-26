@@ -1,4 +1,4 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 DOC-0002
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 DOC-0002
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
@@ -264,4 +264,25 @@ items:
   history:
   - revision: 1
     summary: Draft the platform requirement from the vision; it stays draft until the first release's scope is agreed.
+  evidence: []
+- id: REQ-0014
+  revision: 1
+  kind: product_requirement
+  title: A capsule that doesn't say what it is, why it exists and who made it is refused
+  description: Every capsule has an id, a label whose text exists in en-GB, a one-line intent, a description and a
+    maker (person, agent, package or system) with a time; a family member takes its family's intent and description.
+    Placeholders and text that only repeats the label or intent are refused. Every text key resolves in en-GB; a
+    setting is never removed and never newer than its catalogue; migrations form an unbroken chain to the catalogue's
+    version.
+  status: accepted
+  origin_ids:
+  - BRN-0019
+  links:
+  - id: BRN-0019
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against owner's mandatory fields and the TradeSniper review's recommended checks.
+  history:
+  - revision: 1
+    summary: Define mandatory capsule identity and the catalogue history checks.
   evidence: []

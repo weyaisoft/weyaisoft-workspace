@@ -11,10 +11,19 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.header.tabs.title"
+  "title_key": "capsule.header.tabs.title",
+  "intent": "The tabs tab, shown as an example of the capsule schema.",
+  "description": "An example tab capsule named tabs. A tab; its family makes one per chain or page it stands for."
  },
  "home": {
   "capsule": "header",
   "host": "children"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
  }
 }

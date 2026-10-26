@@ -152,3 +152,12 @@ decisions:
       - The runtime's architecture items build on this.
       - A type checker such as tsc-rs or tsrs can replace the standard one later without changing the code.
       - Fork questions go to its lead, fork-claude2, through InterChat.
+  - id: capsule_identity_rules
+    date: "2026-10-26"
+    title: How the mandatory capsule fields work
+    status: accepted
+    context: owner made id, label, intent and description mandatory and blocking (BRN-0019) and asked the lead to settle the details with WWUD and fold in the TradeSniper review.
+    decision: Made by (origin.made_by with created_ms) is mandatory too, since with agents building every capsule must be traceable to its maker. A family member takes its family's intent and description, so a table's thousands of cell capsules need no prose. Intent and description are the maker's own words on the capsule, not text keys, like a commit message; labels stay text keys and must resolve in en-GB. Placeholders and repeated text are refused. The review's fifth check, that generated copies are fresh, waits for the type generator, since nothing is generated yet. Decided by the lead; owner can overturn any of it.
+    consequences:
+      - capsuleer-schemas gains a text table and a setting ledger, and every capsule and example carries the new fields.
+      - The first base text is generated from each definition; people and agents improve it in place.

@@ -1,0 +1,13 @@
+{
+ "schema": "capsuleer/migration@1",
+ "layer": "setting-catalogue",
+ "from_version": 3,
+ "to_version": 4,
+ "steps": [
+  {
+   "op": "retire_values",
+   "setting": "layout.width",
+   "reason": "Example of a later step."
+  }
+ ]
+}

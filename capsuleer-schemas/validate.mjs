@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0015 BRN-0016 REQ-0012
+// trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0015 BRN-0016 REQ-0012 BRN-0019 REQ-0014
 // Capsuleer schema validator. No dependencies (Node 18+).
 //
 //   node validate.mjs                 check the schemas, the catalogue, core types, every example in examples/valid
@@ -106,6 +106,7 @@ const BY_SCHEMA = {
   'capsuleer/capsule-type@1': 'urn:capsuleer:capsule-type:1', 'capsuleer/capsule@1': 'urn:capsuleer:capsule:1',
   'capsuleer/theme@1': 'urn:capsuleer:theme:1', 'capsuleer/package@1': 'urn:capsuleer:package:1',
   'capsuleer/migration@1': 'urn:capsuleer:migration:1', 'capsuleer/core@1': 'urn:capsuleer:core:1',
+  'capsuleer/text@1': 'urn:capsuleer:text:1', 'capsuleer/setting-ledger@1': 'urn:capsuleer:setting-ledger:1',
 }
 function structure(doc, label) {
   const id = BY_SCHEMA[doc?.schema]
@@ -118,10 +119,31 @@ function structure(doc, label) {
 // ---------- the world: catalogue, core, themes, documents ----------
 const GROUPS = ['identity', 'text', 'content', 'structure', 'placement', 'layout', 'behaviour', 'lifecycle', 'appearance', 'design', 'interaction', 'attention', 'data', 'logic', 'settings', 'access', 'state']
 const STATEFUL = new Set(['latch', 'sample', 'peak', 'timer', 'cycle', 'count_in_window'])
-function newWorld() { return { settings: new Map(), renderers: new Map(), types: new Map(), capsules: new Map(), themes: new Map(), values: [], migrations: [], packages: [] } }
+function newWorld() { return { settings: new Map(), renderers: new Map(), types: new Map(), capsules: new Map(), themes: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null } }
+const BASE_LOCALE = 'en-GB'
+// Every text key a document names (any field ending _key), with where it was named, to check against the text table.
+function collectKeys(world, node, label) {
+  if (Array.isArray(node)) return node.forEach(n => collectKeys(world, n, label))
+  if (!node || typeof node !== 'object') return
+  for (const [k, v] of Object.entries(node)) {
+    if (k.endsWith('_key') && typeof v === 'string') world.keys.push({ key: v, label })
+    else collectKeys(world, v, label)
+  }
+}
+function addText(world, locale, entries, errs, label) {
+  if (!world.text.has(locale)) world.text.set(locale, new Map())
+  const table = world.text.get(locale)
+  for (const [k, v] of Object.entries(entries)) table.has(k) ? errs.push(`${label}: text key ${k} defined twice for ${locale}`) : table.set(k, v)
+}
 function add(world, doc, errs, label) {
   const s = doc.schema
-  if (s === 'capsuleer/setting-catalogue@1') for (const d of doc.settings) addSetting(world, d, errs, label)
+  if (s !== 'capsuleer/text@1') collectKeys(world, doc, label)
+  if (s === 'capsuleer/setting-catalogue@1') {
+    world.catalogues.push({ version: doc.version, ids: doc.settings.map(d => d.id), since: doc.settings.map(d => [d.id, d.since]), label })
+    for (const d of doc.settings) addSetting(world, d, errs, label)
+  }
+  else if (s === 'capsuleer/text@1') addText(world, doc.locale, doc.entries, errs, label)
+  else if (s === 'capsuleer/setting-ledger@1') world.ledger = { ids: doc.settings, label }
   else if (s === 'capsuleer/core@1') { for (const r of doc.renderers) world.renderers.set(r.id, r); for (const t of doc.types) addType(world, t, errs, label); for (const c of doc.capsules ?? []) addCapsule(world, c, errs, label) }
   else if (s === 'capsuleer/capsule-type@1') addType(world, doc, errs, label)
   else if (s === 'capsuleer/capsule@1') addCapsule(world, doc, errs, label)
@@ -134,6 +156,7 @@ function add(world, doc, errs, label) {
     for (const t of doc.types ?? []) addType(world, t, errs, label)
     for (const c of doc.capsules ?? []) addCapsule(world, c, errs, label)
     for (const t of doc.themes ?? []) world.themes.set(t.id, t)
+    if (doc.text) addText(world, BASE_LOCALE, doc.text, errs, label)
   }
 }
 const addSetting = (w, d, errs, label) => w.settings.has(d.id) ? errs.push(`${label}: setting ${d.id} defined twice`) : w.settings.set(d.id, d)
@@ -309,9 +332,13 @@ function resolvedDefault(world, type, settingId) {
 }
 
 // ---------- meaning ----------
+// A value that only holds a place: TODO, TBD, test, lorem ipsum, n/a, dashes or dots.
+const placeholder = v => /^\s*(todo|tbd|tba|test|testing|placeholder|n\/a|none|x+|-+|\.+|\?+)\s*\.?\s*$/i.test(v) ||
+  /\b(TODO|TBD|FIXME)\b/.test(v) || /\b(lorem ipsum|fill (this|me) in)\b/i.test(v)
 function meaning(world) {
   const errs = []
   const E = (label, msg) => errs.push(`${label}: ${msg}`)
+  const base = world.text.get(BASE_LOCALE) ?? new Map()
   for (const [id, d] of world.settings) {
     const L = `setting ${id}`
     if (id.split('.')[0] !== d.group) E(L, `id starts with "${id.split('.')[0]}" but group is "${d.group}"`)
@@ -379,6 +406,15 @@ function meaning(world) {
     const t = world.types.get(c.type.id)
     if (!t) { E(L, `type ${c.type.id} does not exist`); continue }
     if (t.version !== c.type.version) E(L, `type ${c.type.id} is version ${t.version}, not ${c.type.version}`)
+    // Every capsule says what it is and why it exists, except a family member, which takes its family's.
+    if (!c.family) {
+      const { intent, description } = c.text, label = base.get(c.text.title_key)
+      if (!intent) E(L, 'needs an intent: one line on why it exists')
+      if (!description) E(L, 'needs a description: what it does and how it behaves')
+      for (const [name, v] of [['intent', intent], ['description', description]]) if (v && placeholder(v)) E(L, `its ${name} is a placeholder ("${v}")`)
+      if (intent && label && intent.trim().toLowerCase() === label.trim().toLowerCase()) E(L, 'its intent only repeats its label')
+      if (intent && description && intent.trim().toLowerCase() === description.trim().toLowerCase()) E(L, 'its description only repeats its intent')
+    }
     if (c.family) {
       const fam = world.capsules.get(c.family.of)
       if (!fam) E(L, `family ${c.family.of} does not exist`)
@@ -643,6 +679,26 @@ function meaning(world) {
     if (c) { const pol = policyOf(world.types.get(c.type.id), v.setting); if (pol === 'locked' || pol === 'off') E(L, `setting is ${pol} for this capsule's type`) }
     checkValue(world, d.value_type, v.value, L, errs)
   }
+  // Text: every key resolves in the base locale, so no screen shows a raw key (TradeSniper BUG-0111, PAT-0046).
+  for (const { key, label } of world.keys) if (!base.has(key)) E(label, `text key ${key} has no ${BASE_LOCALE} text`)
+  // The catalogue never loses a setting, and no setting claims a version the catalogue hasn't reached.
+  for (const cat of world.catalogues) {
+    for (const [id, since] of cat.since) if (since > cat.version) E(`setting ${id} (${cat.label})`, `is since version ${since}, but the catalogue is only at version ${cat.version}`)
+    if (world.ledger) for (const id of cat.ids) if (!world.ledger.ids.includes(id)) E(`setting ${id} (${cat.label})`, `isn't in the setting ledger; add it there when adding it to the catalogue`)
+  }
+  if (world.ledger) for (const id of world.ledger.ids) if (!world.settings.has(id)) E(`setting ${id} (${world.ledger.label})`, 'is in the ledger but gone from the catalogue; settings are never removed, retire their values with a migration instead')
+  // Migrations: each layer's (and subject's) chain runs from version 1 with no gap, and reaches the catalogue's version.
+  const chains = new Map()
+  for (const { doc: m } of world.migrations) {
+    const k = `${m.layer}${m.subject ? ' ' + m.subject : ''}`
+    chains.set(k, [...(chains.get(k) ?? []), m.from_version])
+  }
+  for (const [k, froms] of chains) {
+    const sorted = [...froms].sort((a, b) => a - b)
+    sorted.forEach((v, i) => { if (v !== i + 1) E(`migrations ${k}`, `the chain has a gap: no migration from version ${i + 1}`) })
+  }
+  const catVersion = Math.max(0, ...world.catalogues.map(c => c.version))
+  for (let v = 2; v <= catVersion; v++) if (!(chains.get('setting-catalogue') ?? []).includes(v - 1)) E('setting catalogue', `is at version ${catVersion} but has no migration from ${v - 1} to ${v}`)
   for (const { doc: m, label } of world.migrations) {
     const L = `migration ${m.layer} ${m.from_version}->${m.to_version} (${label})`
     if (m.to_version !== m.from_version + 1) E(L, 'a migration moves exactly one version')
@@ -677,7 +733,7 @@ function load(files, world, errs) {
     if (!s.length) add(world, doc, errs, basename(f))
   }
 }
-const BASE = [join(ROOT, 'catalogue/settings.json'), join(ROOT, 'catalogue/core.json'), ...jsonFiles(join(ROOT, 'themes'))]
+const BASE = [join(ROOT, 'catalogue/settings.json'), join(ROOT, 'catalogue/setting-ledger.json'), join(ROOT, 'catalogue/text.en-GB.json'), join(ROOT, 'catalogue/core.json'), ...jsonFiles(join(ROOT, 'themes'))]
 const VALID = jsonFiles(join(ROOT, 'examples/valid'))
 const args = process.argv.slice(2)
 let failed = false

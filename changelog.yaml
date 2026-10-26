@@ -365,3 +365,20 @@ entries:
     remaining_work:
       - Nothing runs these yet; they are the contract for the runtime and the Fork's database.
       - Per-person and shared overrides of a variable's value are not modelled; a variable's value is its own, changed only by set steps.
+  - date: "2026-10-26"
+    task_id: capsule_identity
+    summary: Make every capsule say what it is, why it exists and who made it, and add the TradeSniper review's catalogue checks
+    status: verified
+    changes:
+      - BRN-0019, REQ-0014 and decision capsule_identity_rules. Every capsule now needs a label whose text exists in en-GB, a one-line intent, a description and a maker (origin.made_by and created_ms; owners and makers can be agents); a family member takes its family's text; placeholders and repeated text are refused.
+      - New text table (capsuleer/text@1; catalogue/text.en-GB.json, 352 keys) and setting ledger (capsuleer/setting-ledger@1; catalogue/setting-ledger.json, 113 settings); packages can carry their own text.
+      - validate.mjs refuses a text key with no en-GB text, a setting newer than its catalogue, a catalogue setting missing from the ledger, a ledger setting gone from the catalogue, a gap in a migration chain, and a catalogue version with no migration to it.
+      - Every capsule in the core catalogue and the examples carries the new fields; the examples' own keys have text in examples/valid/text.en-GB.json. The first base text is generated from each definition (setting help states its kind, limits and scopes), as a draft to improve.
+      - PRD/tradesniper-lessons.md keeps the review of TradeSniper's app shell; PRD/fork-capabilities.md maps the Fork's features to BRN-0018. The schema README says 113 catalogue settings, which is right; the validator's 114 also counts a setting an example package adds.
+    verification:
+      - node validate.mjs passes - 15 schemas, 26 valid examples together, and all 51 refused examples refused for their stated reasons (11 new, one per new rule).
+      - The placeholder check refuses TODO, tbd., test, n/a, dashes, lorem ipsum and fill-this-in text and accepts real text, including "a todo list".
+      - validate_traceability.py --base origin/main passes.
+    remaining_work:
+      - The check that generated copies are fresh waits for the type generator.
+      - The generated setting help and labels are a first draft.

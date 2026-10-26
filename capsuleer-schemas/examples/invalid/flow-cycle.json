@@ -21,7 +21,9 @@
     "id": "fc"
    },
    "text": {
-    "title_key": "capsule.fc.s.title"
+    "title_key": "capsule.fc.s.title",
+    "intent": "Test fixture: a script capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It runs its steps in order when triggered."
    },
    "logic": {
     "op": {
@@ -44,7 +46,14 @@
      "exit": "next",
      "to": "fc.s.a"
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "fc"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -59,7 +68,9 @@
     "id": "fc"
    },
    "text": {
-    "title_key": "capsule.fc.s.go.title"
+    "title_key": "capsule.fc.s.go.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It starts the script on a call."
    },
    "home": {
     "capsule": "fc.s",
@@ -70,6 +81,13 @@
      "name": "trigger",
      "on": "call"
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "fc"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -85,7 +103,9 @@
     "id": "fc"
    },
    "text": {
-    "title_key": "capsule.fc.s.a.title"
+    "title_key": "capsule.fc.s.a.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It performs the ping action."
    },
    "home": {
     "capsule": "fc.s",
@@ -98,6 +118,13 @@
      "moves_money": false,
      "needs_approval": false
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "fc"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -113,7 +140,9 @@
     "id": "fc"
    },
    "text": {
-    "title_key": "capsule.fc.s.b.title"
+    "title_key": "capsule.fc.s.b.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It performs the pong action."
    },
    "home": {
     "capsule": "fc.s",
@@ -126,6 +155,13 @@
      "moves_money": false,
      "needs_approval": false
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "fc"
+    },
+    "created_ms": 1793059200000
    }
   }
  ]

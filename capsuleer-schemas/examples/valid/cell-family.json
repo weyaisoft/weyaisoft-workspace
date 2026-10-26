@@ -11,6 +11,15 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.cells.title"
+  "title_key": "capsule.cells.title",
+  "intent": "The cells cell, shown as an example of the capsule schema.",
+  "description": "An example cell capsule named cells. One data value from a table field; can feed logic."
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
  }
 }

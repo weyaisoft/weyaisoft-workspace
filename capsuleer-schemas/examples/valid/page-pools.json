@@ -11,6 +11,15 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.pools.title"
+  "title_key": "capsule.pools.title",
+  "intent": "The pools page, shown as an example of the capsule schema.",
+  "description": "An example page capsule named pools. A page: the main area a navigation entry opens."
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
  }
 }

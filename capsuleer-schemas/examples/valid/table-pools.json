@@ -11,7 +11,9 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.pools.main.title"
+  "title_key": "capsule.pools.main.title",
+  "intent": "The main table, shown as an example of the capsule schema.",
+  "description": "An example table capsule named main. A data table capsule."
  },
  "home": {
   "capsule": "pools",
@@ -73,5 +75,12 @@
   ],
   "interaction.menu": "menus.tables",
   "interaction.keymap": "keymaps.tables"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
  }
 }

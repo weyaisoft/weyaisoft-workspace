@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "ni",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ni.box",
+   "type": {
+    "id": "panel",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ni"
+   },
+   "text": {
+    "title_key": "capsule.ni.box.title",
+    "description": "A plain panel holding the pool page's controls; it has no logic of its own."
+   },
+   "origin": {
+    "made_by": {
+     "kind": "agent",
+     "id": "ni-builder"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ],
+ "text": {
+  "capsule.ni.box.title": "Pool controls"
+ }
+}

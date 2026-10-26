@@ -21,7 +21,9 @@
     "id": "em"
    },
    "text": {
-    "title_key": "capsule.em.s.title"
+    "title_key": "capsule.em.s.title",
+    "intent": "Test fixture: a script capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It runs its steps in order when triggered."
    },
    "logic": {
     "op": {
@@ -34,7 +36,14 @@
      "exit": "next",
      "to": "em.s.buy"
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "em"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -49,7 +58,9 @@
     "id": "em"
    },
    "text": {
-    "title_key": "capsule.em.s.go.title"
+    "title_key": "capsule.em.s.go.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It starts the script on a call."
    },
    "home": {
     "capsule": "em.s",
@@ -60,6 +71,13 @@
      "name": "trigger",
      "on": "call"
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "em"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -75,7 +93,9 @@
     "id": "em"
    },
    "text": {
-    "title_key": "capsule.em.s.buy.title"
+    "title_key": "capsule.em.s.buy.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It performs the place_order action."
    },
    "home": {
     "capsule": "em.s",
@@ -88,6 +108,13 @@
      "moves_money": true,
      "needs_approval": false
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "em"
+    },
+    "created_ms": 1793059200000
    }
   }
  ]

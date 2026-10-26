@@ -21,12 +21,21 @@
     "id": "vl"
    },
    "text": {
-    "title_key": "capsule.vl.prog.title"
+    "title_key": "capsule.vl.prog.title",
+    "intent": "Test fixture: a program capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It wires its rules and cells together into a program."
    },
    "logic": {
     "op": {
      "name": "program"
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "vl"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -42,7 +51,9 @@
     "id": "vl"
    },
    "text": {
-    "title_key": "capsule.vl.prog.v.title"
+    "title_key": "capsule.vl.prog.v.title",
+    "intent": "Test fixture: a variable capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It holds a local named value, starting at \"1\"."
    },
    "home": {
     "capsule": "vl.prog",
@@ -58,6 +69,13 @@
      "value": "1",
      "scope": "local"
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "vl"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -73,7 +91,9 @@
     "id": "vl"
    },
    "text": {
-    "title_key": "capsule.vl.other.title"
+    "title_key": "capsule.vl.other.title",
+    "intent": "Test fixture: a rule capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It runs the not op."
    },
    "logic": {
     "op": {
@@ -98,7 +118,14 @@
       "ref": "vl.prog.v"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "vl"
+    },
+    "created_ms": 1793059200000
+   }
   }
  ]
 }

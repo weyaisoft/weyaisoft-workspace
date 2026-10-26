@@ -21,7 +21,9 @@
     "id": "alerts"
    },
    "text": {
-    "title_key": "capsule.alerts.count.title"
+    "title_key": "capsule.alerts.count.title",
+    "intent": "The count variable, shown as an example of the capsule schema.",
+    "description": "An example variable capsule: it holds a shared named value, starting at \"0\". A named, typed value, local to a program or script or shared; read by wire or binding, set only by one script's set steps."
    },
    "logic": {
     "op": {
@@ -33,6 +35,13 @@
      "value": "0",
      "scope": "shared"
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "alerts"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -48,7 +57,9 @@
     "id": "alerts"
    },
    "text": {
-    "title_key": "capsule.alerts.log.title"
+    "title_key": "capsule.alerts.log.title",
+    "intent": "The log script, shown as an example of the capsule schema.",
+    "description": "An example script capsule: it runs its steps in order when triggered. A script: steps joined by flow from a trigger, with rules, cells, variables and uses as its values. A capsule of capsules, with no foreign code."
    },
    "logic": {
     "op": {
@@ -82,7 +93,14 @@
       "port": "logged"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "alerts"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -97,7 +115,9 @@
     "id": "alerts"
    },
    "text": {
-    "title_key": "capsule.alerts.log.start.title"
+    "title_key": "capsule.alerts.log.start.title",
+    "intent": "The start step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it starts the script on a call. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
    },
    "home": {
     "capsule": "alerts.log",
@@ -108,6 +128,13 @@
      "name": "trigger",
      "on": "call"
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "alerts"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -123,7 +150,9 @@
     "id": "alerts"
    },
    "text": {
-    "title_key": "capsule.alerts.log.yes.title"
+    "title_key": "capsule.alerts.log.yes.title",
+    "intent": "The yes rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it holds the fixed value true. A logic capsule: runs one op from the strategy engine on its ports."
    },
    "home": {
     "capsule": "alerts.log",
@@ -146,7 +175,14 @@
       "kind": "bool"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "alerts"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -161,7 +197,9 @@
     "id": "alerts"
    },
    "text": {
-    "title_key": "capsule.alerts.log.end.title"
+    "title_key": "capsule.alerts.log.end.title",
+    "intent": "The end step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it ends the script and gives its outputs. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
    },
    "home": {
     "capsule": "alerts.log",
@@ -180,7 +218,14 @@
       "kind": "bool"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "alerts"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -195,7 +240,9 @@
     "id": "alerts"
    },
    "text": {
-    "title_key": "capsule.alerts.on_alert.title"
+    "title_key": "capsule.alerts.on_alert.title",
+    "intent": "The on alert script, shown as an example of the capsule schema.",
+    "description": "An example script capsule: it runs its steps in order when triggered. A script: steps joined by flow from a trigger, with rules, cells, variables and uses as its values. A capsule of capsules, with no foreign code."
    },
    "logic": {
     "op": {
@@ -310,7 +357,14 @@
       "port": "to"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "alerts"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -325,7 +379,9 @@
     "id": "alerts"
    },
    "text": {
-    "title_key": "capsule.alerts.on_alert.start.title"
+    "title_key": "capsule.alerts.on_alert.start.title",
+    "intent": "The start step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it starts the script on a event (pool.alert). A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
    },
    "home": {
     "capsule": "alerts.on_alert",
@@ -352,7 +408,14 @@
       "max_items": 16
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "alerts"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -367,7 +430,9 @@
     "id": "alerts"
    },
    "text": {
-    "title_key": "capsule.alerts.on_alert.one.title"
+    "title_key": "capsule.alerts.on_alert.one.title",
+    "intent": "The one rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it holds the fixed value \"1\". A logic capsule: runs one op from the strategy engine on its ports."
    },
    "home": {
     "capsule": "alerts.on_alert",
@@ -392,7 +457,14 @@
       "unit": "count"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "alerts"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -407,7 +479,9 @@
     "id": "alerts"
    },
    "text": {
-    "title_key": "capsule.alerts.on_alert.ten.title"
+    "title_key": "capsule.alerts.on_alert.ten.title",
+    "intent": "The ten rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it holds the fixed value \"10\". A logic capsule: runs one op from the strategy engine on its ports."
    },
    "home": {
     "capsule": "alerts.on_alert",
@@ -432,7 +506,14 @@
       "unit": "count"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "alerts"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -447,7 +528,9 @@
     "id": "alerts"
    },
    "text": {
-    "title_key": "capsule.alerts.on_alert.add.title"
+    "title_key": "capsule.alerts.on_alert.add.title",
+    "intent": "The add rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it works out the add of its inputs. A logic capsule: runs one op from the strategy engine on its ports."
    },
    "home": {
     "capsule": "alerts.on_alert",
@@ -493,7 +576,14 @@
       "ref": "alerts.count"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "alerts"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -508,7 +598,9 @@
     "id": "alerts"
    },
    "text": {
-    "title_key": "capsule.alerts.on_alert.over.title"
+    "title_key": "capsule.alerts.on_alert.over.title",
+    "intent": "The over rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it compares its inputs (gt) and gives true or false. A logic capsule: runs one op from the strategy engine on its ports."
    },
    "home": {
     "capsule": "alerts.on_alert",
@@ -544,7 +636,14 @@
       "kind": "bool"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "alerts"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -559,7 +658,9 @@
     "id": "alerts"
    },
    "text": {
-    "title_key": "capsule.alerts.on_alert.bump.title"
+    "title_key": "capsule.alerts.on_alert.bump.title",
+    "intent": "The bump step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it sets the variable alerts.count. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
    },
    "home": {
     "capsule": "alerts.on_alert",
@@ -570,6 +671,13 @@
      "name": "set",
      "variable": "alerts.count"
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "alerts"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -585,7 +693,9 @@
     "id": "alerts"
    },
    "text": {
-    "title_key": "capsule.alerts.on_alert.big.title"
+    "title_key": "capsule.alerts.on_alert.big.title",
+    "intent": "The big step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it takes the then or else path depending on its condition. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
    },
    "home": {
     "capsule": "alerts.on_alert",
@@ -595,6 +705,13 @@
     "op": {
      "name": "branch"
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "alerts"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -610,7 +727,9 @@
     "id": "alerts"
    },
    "text": {
-    "title_key": "capsule.alerts.on_alert.each.title"
+    "title_key": "capsule.alerts.on_alert.each.title",
+    "intent": "The each step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it repeats its body (for each), at most 16 times. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
    },
    "home": {
     "capsule": "alerts.on_alert",
@@ -646,7 +765,14 @@
       "format": "token"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "alerts"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -661,7 +787,9 @@
     "id": "alerts"
    },
    "text": {
-    "title_key": "capsule.alerts.on_alert.tell.title"
+    "title_key": "capsule.alerts.on_alert.tell.title",
+    "intent": "The tell step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it performs the notify action. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
    },
    "home": {
     "capsule": "alerts.on_alert",
@@ -685,7 +813,14 @@
       "format": "token"
      }
     }
-   ]
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "alerts"
+    },
+    "created_ms": 1793059200000
+   }
   },
   {
    "schema": "capsuleer/capsule@1",
@@ -700,7 +835,9 @@
     "id": "alerts"
    },
    "text": {
-    "title_key": "capsule.alerts.on_alert.log.title"
+    "title_key": "capsule.alerts.on_alert.log.title",
+    "intent": "The log use, shown as an example of the capsule schema.",
+    "description": "An example use capsule: it runs alerts.log at revision 1 by reference. A program or script used by reference, pinned to a revision, with exactly its interface ports."
    },
    "home": {
     "capsule": "alerts.on_alert",
@@ -712,6 +849,13 @@
      "component": "alerts.log",
      "revision": 1
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "alerts"
+    },
+    "created_ms": 1793059200000
    }
   },
   {
@@ -727,7 +871,9 @@
     "id": "alerts"
    },
    "text": {
-    "title_key": "capsule.alerts.on_alert.end.title"
+    "title_key": "capsule.alerts.on_alert.end.title",
+    "intent": "The end step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it ends the script and gives its outputs. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
    },
    "home": {
     "capsule": "alerts.on_alert",
@@ -737,6 +883,13 @@
     "op": {
      "name": "return"
     }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "alerts"
+    },
+    "created_ms": 1793059200000
    }
   }
  ]
