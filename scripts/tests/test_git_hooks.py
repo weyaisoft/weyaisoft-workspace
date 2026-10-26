@@ -131,6 +131,14 @@ class RepoTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("settings.py:1 looks like a GitHub token", out)
 
+    def test_pre_commit_refuses_when_git_cannot_produce_the_diff(self):
+        self.git("config", "diff.orderFile", str(self.root / "no-such-order-file"))
+        (self.root / "settings.py").write_text(f"KEY = '{GITHUB}'\n", encoding="utf-8")
+        self.git("add", "settings.py")
+        code, out = self.quiet(gh.pre_commit, self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("couldn't read the staged changes", out)
+
     def test_pre_push_checks_only_a_clean_head(self):
         (self.root / "a.txt").write_text("a\n", encoding="utf-8")
         self.git("add", "a.txt")

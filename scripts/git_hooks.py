@@ -80,12 +80,17 @@ def secret_files(paths):
 
 
 def pre_commit(root):
-    names = run(["git", "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMRT"], cwd=root).stdout
-    files = secret_files([p for p in names.split("\0") if p])
+    names = run(["git", "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMRT"], cwd=root)
     # Explicit prefixes: diff.noprefix or diff.mnemonicPrefix would otherwise change the "+++ b/" headers we parse.
     # --no-textconv: scan the staged bytes, not what a configured diff driver chooses to show.
     diff = run(["git", "diff", "--cached", "-U0", "--no-color", "--no-ext-diff", "--no-textconv", "--diff-filter=ACMRT",
                 "--src-prefix=a/", "--dst-prefix=b/"], cwd=root)
+    for result in (names, diff):
+        if result.returncode:  # an empty diff from a failed command would pass as "no secrets"
+            print(f"pre-commit: couldn't read the staged changes, so nothing was scanned and the commit is refused:\n"
+                  f"{result.stderr.strip()}\nFix the Git error above, then commit again.")
+            return 1
+    files = secret_files([p for p in names.stdout.split("\0") if p])
     findings = scan_diff(diff.stdout)
     for path in files:
         print(f"pre-commit: {path} looks like a secrets file; keep it out of Git (only .env.example is tracked)")
