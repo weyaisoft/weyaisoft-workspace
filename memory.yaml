@@ -21,7 +21,8 @@ interchat:
   lead: Capsuleer
   lead_note: This repo's own Claude Code session is the team lead (join as /interchat join Capsuleer capsuleer); owner is person and co-lead. It acts as lead without being told.
   # Agreed with owner 2026-10-26 (decision dev_team_roles). Each seat's brief points at its role skill.
-  # Seats still on the old setup until InterChat's lead applies this (Lobby request); status in active_tasks.
+  # Applied by InterChat's lead 2026-10-26 (workers settings revision 179). Briefs follow once PR #4 merges;
+  # fallbacks once InterChat's seat-fallback ticket 807 merges. Until then cap-dev-2 and cap-review run on interim briefs.
   seats:
     - name: cap-dev
       role: developer
@@ -88,7 +89,7 @@ active_tasks:
     evidence:
       - Role skills and test cases on branch feat/dev-team-workflows (REQ-0002, IMP-0002).
     blockers:
-      - Seat changes (cap-dev-2, models, efforts, briefs) wait for InterChat's lead to apply them.
+      - Seat briefs wait for PR #4 to merge; seat fallbacks wait for InterChat ticket 807.
       - Seat fallbacks are InterChat ticket 807 (set per seat in workers settings; models must be in agents.json platforms).
       - Claude seats can't run tests until they run sandboxed on linux-host (Lobby #11).
       - GitHub PR flow for tickets is InterChat ticket 809; until then the lead opens PRs by hand at sign-off.

@@ -2562,7 +2562,7 @@ files:
   - id: TST-0004
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: d94f5f78ea1221d8eedad074da3657db5ed903f341bff7d98eb45d8e23445d8e
+  reviewed_sha256: fc6966f1dc2d35d08fc673e7d4ef9a146693d5a3e3d65363fe146665e82b8ec8
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/graders/01-brainstormyaml-gains-exactly-one-new.md
   role: test
   mode: inline
@@ -2751,7 +2751,7 @@ files:
   - id: TST-0004
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: bed258fd208d73db774b5654e501acb76526e6966905da1f54a7b61f7638cae2
+  reviewed_sha256: 90952bc38c9bab2bb36afc21610993679d7eb763d8127e22f68fc4b06d0933f9
 - path: .claude/skills/capsuleer-records/evals/close-finished-task/graders/01-changelogyaml-has-a-new-dated.md
   role: test
   mode: inline
@@ -4486,7 +4486,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: fbf65666d40604d097b0c5cf2363c4387641f550d2c6479b73e904084bd64ee7
+  reviewed_sha256: b48f6fc28e9a0fe424ae3c8fa1a60e2defeaa6e1c51ff9fb1cdf9e629713ee2f
 - path: patterns.yaml
   role: support
   mode: inline
@@ -4694,8 +4694,8 @@ files:
 - path: templates/fixtures/skill-evals.bundle
   role: test
   mode: manifest
-  reason: Git bundle of the role-skill test fixtures (eval/clean, eval/flawed, eval/qa-bug) with their
-    original commit IDs; binary, so no trace comment.
+  reason: Git bundle of the skill test fixtures (eval/clean, eval/flawed, eval/qa-bug, eval/records-close,
+    eval/records-base) with their original commit IDs; binary, so no trace comment.
   references:
   - id: BRN-0002
     reviewed_revision: 1
@@ -4712,7 +4712,22 @@ files:
   - id: TST-0002
     reviewed_revision: 1
     review_note: Fixture history for the role-skill test cases.
-  reviewed_sha256: 77bc60700f5eb6766b2c88d37bca8dcc35904b4fce42d174273e1360994bbe15
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Now also holds the records-skill fixtures (eval/records-close, eval/records-base).
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Now also holds the records-skill fixtures (eval/records-close, eval/records-base).
+  - id: ARC-0004
+    reviewed_revision: 1
+    review_note: Now also holds the records-skill fixtures (eval/records-close, eval/records-base).
+  - id: IMP-0004
+    reviewed_revision: 1
+    review_note: Now also holds the records-skill fixtures (eval/records-close, eval/records-base).
+  - id: TST-0004
+    reviewed_revision: 1
+    review_note: Now also holds the records-skill fixtures (eval/records-close, eval/records-base).
+  reviewed_sha256: d89d9f0e41adf540d86799eef2d33840fb728f745d27c9ea201332f154f123ca
 - path: templates/schemas/planning.schema.json
   role: support
   mode: manifest

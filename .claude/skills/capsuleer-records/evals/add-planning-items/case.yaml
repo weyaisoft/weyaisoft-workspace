@@ -1,5 +1,6 @@
 # trace: BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004
 # Runs in a checkout of the Capsuleer repo at git ref eval/records-base (fixture branches eval/*).
+# Load them first: git fetch templates/fixtures/skill-evals.bundle 'refs/heads/eval/*:refs/heads/eval/*'
 schema_version: "1.1"
 name: add-planning-items
 expected_outcome: |
