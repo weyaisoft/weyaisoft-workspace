@@ -83,3 +83,17 @@ entries:
       - 55 regression tests pass (10 for map_new_files.py); validate_traceability.py --base origin/main passes (19 items, 238 files).
       - Records skill test cases, 13/13 checks with the skill against 11/13 without.
       - Reruns after the house rules: developer new-script case 8/8 in 65s; the lead's ticket case 8/9, with a reply that follows the house rules.
+  - date: "2026-10-26"
+    task_id: records_enforcement
+    summary: Make reading and updating the records part of every session and every role
+    status: verified
+    changes:
+      - A SessionStart hook (.claude/settings.json) runs scripts/session_brief.py, which lists active tasks, open questions, accepted decisions and patterns at the start of every Claude Code session here.
+      - Developer, reviewer and QA skills check patterns.yaml and decisions.yaml for the change in hand and report recurring failures as Lesson lines; the reviewer treats a repeated recorded failure as a finding; the lead cites relevant entries in tickets and records lessons at every sign-off; the records skill extends existing patterns before adding new ones.
+      - Add owner's rule that downloads a requested task needs are already approved to the global CLAUDE.md, Codex's global AGENTS.md, this repo's AGENTS.md and the lead skill.
+      - patterns.yaml gains ten recurring failures from setting up the team.
+    verification:
+      - 58 regression tests pass (3 new for session_brief.py); the hook command runs under system Python and prints valid SessionStart JSON.
+      - validate_traceability.py --base origin/main passes (19 items, 241 files); all five skills pass quick_validate.
+    remaining_work:
+      - The hook takes effect in the next Claude Code session in this repo; this session started before it existed.

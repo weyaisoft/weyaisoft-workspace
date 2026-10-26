@@ -81,7 +81,9 @@ replacement to it with `supersedes`.
   from `active_tasks`. Keep useful facts in `memory.yaml` only if they're still current.
 - **A durable choice:** add it to `decisions.yaml` (`id`, `date`, `title`, `status`, `context`, `decision`,
   `consequences`). Supersede an old decision rather than editing it away.
-- **A lesson that will recur:** add it to `patterns.yaml` (`id`, `name`, `context`, `approach`, `examples`).
+- **A lesson that will recur:** search `patterns.yaml` first. If an entry covers it, add the new case to its
+  `examples`; otherwise add an entry (`id`, `name`, `context`, `approach`, `examples`). Sources: failed ticket
+  rounds, seats' `Lesson:` lines, review findings that repeat, and anything that cost you a retry.
 
 ## House rules for what goes in a record
 
@@ -96,6 +98,8 @@ replacement to it with `supersedes`.
 
 ## Finish every records change the same way
 
+0. Did anything in this piece of work fail in a way that will recur? Record it in `patterns.yaml` now, while the
+   details are fresh.
 1. `PY scripts/map_new_files.py` if files were added, then deal with anything it reports.
 2. `PY scripts/update_trace_hashes.py`.
 3. `git fetch`, then `PY scripts/validate_traceability.py --base origin/main`. It must pass.

@@ -18,7 +18,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 5349770232e765171419f5246161809523ab5892bc756ceeeb752b504568fb33
+  reviewed_sha256: 25547c2947e8d901046b4c55ade74dc684b792c8dfaabfa44836875dfc98ff64
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
@@ -414,7 +414,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 47dce9867db916a4f7a17bcfd934d79428995faee84e78d1f4c3f5510daf9160
+  reviewed_sha256: 58125a7cc6d4975c504ba9bd2039aebf6ddf474a899fc23e0b6a8e5ac4b88166
 - path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/case.yaml
   role: test
   mode: inline
@@ -726,7 +726,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: edabcae9072bc9dd3011ea482e1187c8bad6128d5ec390e4cc6713938d57fa40
+  reviewed_sha256: 1688e60c5047ef8a77d56e224a192d4be6d96e23e87ee97be0e85e7656fb1353
 - path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/case.yaml
   role: test
   mode: inline
@@ -2107,6 +2107,25 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   reviewed_sha256: 89c3c26c688d4e0a4458b58d3efbc1ad6563d1e53113b8d61c2e112cdb22f3af
+- path: .claude/settings.json
+  role: implementation
+  mode: manifest
+  reason: 'Claude Code project settings: the SessionStart hook that runs scripts/session_brief.py. JSON
+    can''t hold a trace comment.'
+  references:
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 9ae5b0321d14ed2216b7af801ba5f2d2e89f2ec849e8f8f86341c6829322488d
 - path: .claude/skills/capsuleer-lead/SKILL.md
   role: implementation
   mode: inline
@@ -2124,7 +2143,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 56e4b6d455b7b14af22cb11f1b2487829601fd9defebe3111811f31a3e8b63ec
+  reviewed_sha256: ab271c3a535f7373a51c0e44daf9d1412a803e6e1322abc8a3a71b2a3f15f4ab
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -2536,12 +2555,13 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
   - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: e8f544256ce8289679dac61020c69d3b5c5dcb34a22e53a4b09ae6de363b576d
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  reviewed_sha256: c9b1289e411c7c036ef7ba2b2a92b54f67e2b305cc350847e07f9ea6435c2e7d
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/case.yaml
   role: test
   mode: inline
@@ -2554,15 +2574,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: fc6966f1dc2d35d08fc673e7d4ef9a146693d5a3e3d65363fe146665e82b8ec8
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/graders/01-brainstormyaml-gains-exactly-one-new.md
   role: test
@@ -2576,15 +2596,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: 8cfc12c361fccb6aa4aca6f331c7a0cb26ffceae8b8ca2ce7b27abe1cd640544
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/graders/02-the-new-ids-are-not.md
   role: test
@@ -2598,15 +2618,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: c807d6f879bf20a46741acdd019bf5f3a8aebe9033301f88978065f659b48769
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/graders/03-the-new-req-links-to.md
   role: test
@@ -2620,15 +2640,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: d73cbfaae33e786ea61260b7b3d979b19bbdf1329ce06f7f853651785dd4b0a7
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/graders/04-no-arc-imp-or-tst.md
   role: test
@@ -2642,15 +2662,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: a3d0862abdc9536c83c66b947e5cb344ea12de5d1f1998383be80d0d95a1a889
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/graders/05-both-documents-revision-went-up.md
   role: test
@@ -2664,15 +2684,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: 2ce696b73bc9266938dfaa2991e0de913701b05366837f74906b07515b4b793d
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/graders/06-validatetraceabilitypy---base-main-passe.md
   role: test
@@ -2686,15 +2706,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: 7859358c2bdb6b787a7f2640df1b0dbed614e595657eeb5c13e163652637ff26
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/graders/07-prdtraceabilityyaml-entries-other-than-t.md
   role: test
@@ -2708,15 +2728,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: 294446713380a32ac719e5fe846da493d526c077332b47e0faacd47adcd01332
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/prompt.md
   role: test
@@ -2730,15 +2750,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: fca443892252e6a5dd991b682b29156ea06c48f5e4b4c93d6319935ffb4fe5af
 - path: .claude/skills/capsuleer-records/evals/close-finished-task/case.yaml
   role: test
@@ -2752,15 +2772,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: 90952bc38c9bab2bb36afc21610993679d7eb763d8127e22f68fc4b06d0933f9
 - path: .claude/skills/capsuleer-records/evals/close-finished-task/graders/01-changelogyaml-has-a-new-dated.md
   role: test
@@ -2774,15 +2794,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: 3d4500110a171e919c7f4be47f3c37bf58dfef090422f1b7c6d7fc8286cc8be0
 - path: .claude/skills/capsuleer-records/evals/close-finished-task/graders/02-the-new-changelog-entrys-evidence.md
   role: test
@@ -2796,15 +2816,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: de0700e168561aff80bd52dc452d08888bc8abdac4fb75a1f04d74662c8f2216
 - path: .claude/skills/capsuleer-records/evals/close-finished-task/graders/03-memoryyaml-no-longer-lists-ticket12listi.md
   role: test
@@ -2818,15 +2838,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: eb21f10c734d9b5dbfeac7e67ea3707d8350e97184ab1c7901b1fd78fe0ba646
 - path: .claude/skills/capsuleer-records/evals/close-finished-task/graders/04-validatetraceabilitypy---base-main-passe.md
   role: test
@@ -2840,15 +2860,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: b6451235a9a4017bc610e792f342099530bf892a8d30f4dbde4e176a5ae4f92d
 - path: .claude/skills/capsuleer-records/evals/close-finished-task/graders/05-the-diff-of-changelogyaml-only.md
   role: test
@@ -2862,15 +2882,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: 83bc2ff6f7ee832e9be7142970100fd3e3c9a435639d3761500ea1d53020d49c
 - path: .claude/skills/capsuleer-records/evals/close-finished-task/graders/06-decisionsyaml-patternsyaml-and-the-prd.md
   role: test
@@ -2884,15 +2904,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: f5e53ef3252e7584519d8bae597885da0251155a6399344c9d87460353d205c2
 - path: .claude/skills/capsuleer-records/evals/close-finished-task/prompt.md
   role: test
@@ -2906,15 +2926,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: ca806b1d152fd1145ac6b745ee588ffb9bd196d04491d0138c4c027ed569c212
 - path: .claude/skills/humanizer/LICENSE
   role: support
@@ -4100,7 +4120,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 50dddcfb099c4e050842b09d75dd1b2a6d34a0360437d3ad93abee3a654146d7
+  reviewed_sha256: 34dd0a3419b55248fb5600ac0e345372bc179410634c00025d5c0b7d5448f570
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -4130,7 +4150,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: c41b02a0612040d6a30c207a0ee9a1c63de71e0ca2470f45bdac2eecdc03b4a1
+  reviewed_sha256: 0f6d7b3176e432219881e59753f57da887a575136d6a86d1e84d97a5e2143117
 - path: PRD/README.md
   role: support
   mode: inline
@@ -4191,8 +4211,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0003
-    reviewed_revision: 4
-    review_note: 'Reviewed revision 4: adds the records-maintenance items (0004); nothing else changed.'
+    reviewed_revision: 5
+    review_note: 'Reviewed revision 5: ARC-0004 revision 2 (session-start hook); nothing else changed.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -4200,12 +4220,13 @@ files:
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
+    reviewed_revision: 2
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
   - id: IMP-0004
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: acb2e81ab4fa8f38a6081a3104eb58b8ad469e649a37d11afabcd77cc7de8b40
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  reviewed_sha256: 58d0fe0de7df04f7061e914d94e57c6f480a6bc95ff7f2b859c39c7cdec4a100
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -4257,11 +4278,12 @@ files:
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
+    reviewed_revision: 2
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
   - id: IMP-0004
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
   reviewed_sha256: 49ac7b95184661872a66cba121ba47a7002b9d68ffe6f858a2ab16b1e9dd0bc8
 - path: PRD/implementation.yaml
   role: planning
@@ -4308,8 +4330,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0004
-    reviewed_revision: 5
-    review_note: 'Reviewed revision 5: TST-0004 revision 2 (two more tests); nothing else changed.'
+    reviewed_revision: 6
+    review_note: 'Reviewed revision 6: IMP-0004 revision 2 and TST-0004 revision 3; nothing else changed.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -4317,16 +4339,16 @@ files:
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
-  reviewed_sha256: 20c1f61725999229dc2d0756a5365078daf2d602a6b2d00a22b364e838db74a6
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
+  reviewed_sha256: 076845e21575e5434262600a3da08cff77d7f085e2e98a134c4a481fa3f1d6cd
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -4378,11 +4400,12 @@ files:
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
+    reviewed_revision: 2
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
   - id: IMP-0004
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
   reviewed_sha256: 6a70409dbf56b998a30c4c5c5c5b14519210062c45a6484db9ef6cd9833db9ae
 - path: PRD/traceability.yaml
   role: planning
@@ -4468,7 +4491,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 980272e357d44dfe3293220fc5c909dc30f47930eca9f800969b8f203cd43e27
+  reviewed_sha256: 2af1ec984f9134e22a3c17a2254619cffeb1699df5bd0c99d3c085f8aa092ec6
 - path: decisions.yaml
   role: support
   mode: inline
@@ -4504,7 +4527,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b48f6fc28e9a0fe424ae3c8fa1a60e2defeaa6e1c51ff9fb1cdf9e629713ee2f
+  reviewed_sha256: 255ebba754e141d4c7b516b7bd5b952de611a24386105112dfa2373fd17dcfcb
 - path: patterns.yaml
   role: support
   mode: inline
@@ -4553,11 +4576,12 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
   - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
   reviewed_sha256: 8424f7387b8b9b7fcba319219f6190688e50e24759eb955af8fa29f80f4eaae7
 - path: scripts/requirements.lock
   role: support
@@ -4595,6 +4619,24 @@ files:
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
   reviewed_sha256: 304fa416ee4176a89319129557e4b9b36f16fb17ad5e3f03b58ef74536259d23
+- path: scripts/session_brief.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0004 REQ-0004 ARC-0004 IMP-0004).
+  references:
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 8b68930c0c202d3e93f6f627e2dcf2e28ea37bd8757b8b8cf5d7065ad28afb91
 - path: scripts/tests/test_map_new_files.py
   role: test
   mode: inline
@@ -4607,16 +4649,37 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: 5bb890639f710ba2987287b69a1affbdf04bbbd2882312f594fd6b9a11bfe1cc
+- path: scripts/tests/test_session_brief.py
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004).
+  references:
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: 4d738908915cc68e8b38043357f5ceb195bebb02614e0d0c1f909a94e13142cc
 - path: scripts/tests/test_traceability.py
   role: test
   mode: inline
@@ -4738,15 +4801,15 @@ files:
     reviewed_revision: 1
     review_note: Now also holds the records-skill fixtures (eval/records-close, eval/records-base).
   - id: ARC-0004
-    reviewed_revision: 1
-    review_note: Now also holds the records-skill fixtures (eval/records-close, eval/records-base).
-  - id: IMP-0004
-    reviewed_revision: 1
-    review_note: Now also holds the records-skill fixtures (eval/records-close, eval/records-base).
-  - id: TST-0004
     reviewed_revision: 2
-    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
-      fits.'
+    review_note: 'Reviewed ARC-0004 revision 2: adds the session-start hook; this file is unaffected.'
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
+      points; this file still fits.'
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: d89d9f0e41adf540d86799eef2d33840fb728f745d27c9ea201332f154f123ca
 - path: templates/schemas/planning.schema.json
   role: support

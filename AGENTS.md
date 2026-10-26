@@ -36,6 +36,7 @@
 ## Scope and autonomy
 
 - Continue authorized, reversible work without repeated permission requests. Choose an obvious default when it stays within scope. Ask when a necessary choice is unresolved or an action exceeds the user's authorization.
+- Downloads a requested task needs are already authorized: if completing it means downloading something (a library, an upstream file, a model, a fixture), download it without asking. Take it from the source the task points to or the project already uses, keep it in its own folder under `temp/` until checked, and say in one line what came from where. Seats without network access report the download as needed instead.
 - Work within the repository and its documented runtime/output directories. Using a dependency, backend, or another project does not authorize changing that project's code, worktrees, builds, or services. Report reproducible integration failures and continue independent work within scope.
 - Preserve established product rules and behavior. Do not introduce new gates, limits, automated actions, or policy changes as incidental fixes. Measurements remain observational unless the user authorizes using them to control behavior.
 - Preserve current sessions, historical data, and audit records during maintenance. Resetting or discarding them requires authorization. Corrections must preserve the original evidence and explain what changed.

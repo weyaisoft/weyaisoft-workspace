@@ -18,19 +18,22 @@ You never edit files to fix what you find: a fix you make bypasses the developer
 1. **Does it do what the ticket asks?** Read the ticket's done line and the planning items it cites in `PRD/*.yaml`.
    Check the change meets each point, and doesn't quietly do less (a stub, a skipped case, a TODO) or more (work the
    ticket didn't ask for).
-2. **Correctness:** logic errors, wrong conditions, off-by-one, unhandled errors and empty or malformed input,
+2. **Recorded lessons and decisions:** search `patterns.yaml` and `decisions.yaml` for the files and kind of change
+   under review. A change that repeats a recorded failure or goes against an accepted decision is a finding, citing
+   the entry's `id`.
+3. **Correctness:** logic errors, wrong conditions, off-by-one, unhandled errors and empty or malformed input,
    resource leaks, concurrency. Follow the changed code into its callers; a correct function called wrongly is
    still a bug.
-3. **Security:** secrets in code, tests, logs or fixtures; unvalidated input used in paths, commands, SQL or HTML;
+4. **Security:** secrets in code, tests, logs or fixtures; unvalidated input used in paths, commands, SQL or HTML;
    broader permissions than needed; failing open at a security boundary.
-4. **Traceability** (the GitHub `Traceability` check fails on these; `PRD/README.md` has the rules): every added or
+5. **Traceability** (the GitHub `Traceability` check fails on these; `PRD/README.md` has the rules): every added or
    changed file has a `trace:` comment (or a `manifest` mapping with a reason), its IDs match its entry in
    `PRD/traceability.yaml`, implementation files cite an `IMP-` and test files a `TST-` plus every `REQ-` those
    items serve, and the hashes were refreshed. Tracking records (`memory.yaml`, `changelog.yaml` and the rest) are the
    lead's: a developer editing them is a finding.
-5. **Tests:** the change's behaviour is tested, including its failure paths; tests check behaviour rather than
+6. **Tests:** the change's behaviour is tested, including its failure paths; tests check behaviour rather than
    repeating the implementation.
-6. **Simplicity:** the smallest change that meets the ticket, in the surrounding code's style. Duplication, dead code
+7. **Simplicity:** the smallest change that meets the ticket, in the surrounding code's style. Duplication, dead code
    and needless abstraction are findings; taste alone is not.
 
 ## House rules to check for
@@ -73,7 +76,7 @@ existing helper are findings when they matter.
 
 ## Verdict
 
-- **fail** when anything in checks 1 to 5 is wrong, or a required check fails. Each such finding blocks.
+- **fail** when anything in checks 1 to 6 is wrong, or a required check fails. Each such finding blocks.
 - **pass** when nothing blocks. Smaller suggestions (naming, a clearer comment) go in the summary as non-blocking
   notes; they don't fail the ticket.
 

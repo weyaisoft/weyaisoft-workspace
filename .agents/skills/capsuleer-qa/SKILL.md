@@ -13,7 +13,8 @@ signs off on your evidence, so what matters is what you actually ran and saw, no
 
 Read the ticket's done line and its acceptance checks, and the planning items it cites in `PRD/*.yaml`, especially any
 `TST-` item: its description says what must be shown. Turn them into a short list of things to demonstrate before you
-run anything. If the ticket gives no checkable acceptance criterion, that is a fail: say what's missing.
+run anything. If the ticket gives no checkable acceptance criterion, that is a fail: say what's missing. Add to the
+list any failure mode `patterns.yaml` records for the files or kind of change involved, so a known trap gets tested.
 
 ## 2. Run the repository's gates
 
@@ -48,6 +49,8 @@ Don't edit files to make anything pass; anything you write is thrown away after 
   wrapping, compact controls), per `AGENTS.md` → Interface and writing. Without a browser, those checks are not run.
 - **Nothing visible.** If running the change opens a window or a visible terminal, that's a failure.
 - **Out-of-scope problems** you notice go in the summary for the lead to log; they don't fail this ticket.
+- **Lessons:** if something failed in a way that will recur, end your summary with a `Lesson:` line; the lead records
+  it in `patterns.yaml`.
 
 ## Work efficiently
 

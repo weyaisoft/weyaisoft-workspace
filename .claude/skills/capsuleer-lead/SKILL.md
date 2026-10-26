@@ -39,7 +39,8 @@ Tests: <the tests to add or change, and the commands that must pass>
 Traceability: map every new or changed file in PRD/traceability.yaml with those IDs, refresh hashes, validator passes
 ```
 
-Keep one ticket to one reviewable change. Split anything a reviewer couldn't hold in their head. Add a requirement
+If a `patterns.yaml` entry or a decision bears on the work, cite its `id` in the ticket: the stages see only the
+ticket, so that's how a recorded lesson reaches them. Keep one ticket to one reviewable change. Split anything a reviewer couldn't hold in their head. Add a requirement
 later with `ticket_amend`, never by mail: later stages see only the ticket. Watch the ticket's tasks
 (`watch_add task:N`) instead of polling.
 
@@ -84,6 +85,10 @@ a merge request. Pass only when all of these hold, each checked by you:
    findings.
 
 If any fails, give verdict `fail` with the specific findings; the ticket goes back to the developer as a new round.
+
+Whatever the verdict, collect the stages' `Lesson:` lines and anything that failed in this ticket in a way that will
+recur, and record them with `capsuleer-records` (extend an existing pattern where one fits). A lesson that isn't
+recorded is a lesson the next ticket pays for again.
 Your note uses the template `Verdict: pass | fail` · `Notes: <what you verified yourself, and anything not verified>`.
 
 ## GitHub: pull request and merge
@@ -108,7 +113,9 @@ evidence), a `changelog.yaml` entry, the task out of `memory.yaml` `active_tasks
 
 ## House rules (owner's standing instructions)
 
-**Starting a session:** read `memory.yaml` (team, active tasks, open questions) before anything else.
+**Starting a session:** the SessionStart hook (`scripts/session_brief.py`) lists the active tasks, open questions,
+decisions and patterns. Read the entries that bear on the work in `memory.yaml`, `decisions.yaml` and `patterns.yaml`
+before starting it. If the brief didn't appear, run the script yourself.
 
 **Talking to owner**
 - Plain English, short, answer first; no jargon, ID lists or metric codes unless he asks. Give times in UK time
@@ -131,6 +138,9 @@ evidence), a `changelog.yaml` entry, the task out of `memory.yaml` `active_tasks
   rules to tickets.
 - Unrelated problems a stage reports get logged (`capsuleer-records`), not fixed inside the ticket.
 - Check fast-moving facts against primary sources before a decision rests on them.
+- Downloads a task owner asked for needs are already approved: fetch them from the source the task points to, keep
+  them in their own folder under `temp/` until checked, and say in one line what came from where. Seats have no
+  network, so when a ticket needs a download, fetch it yourself before the stage starts.
 
 ## Other teams
 

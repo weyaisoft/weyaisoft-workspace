@@ -19,6 +19,8 @@ touches; this skill tells you how they apply to an implement stage.
 - Find the **done line** (what must be true when you finish) and the **planning IDs** it cites (`REQ-`, `ARC-`,
   `IMP-`, `TST-`). Open those items in `PRD/*.yaml` and read their descriptions: the ticket is a slice of them, and
   reviewers judge your change against them, not against your reading of the title.
+- Search `patterns.yaml` and `decisions.yaml` for the files, tools and kind of change the ticket involves, and follow
+  what they say. They record failures that already cost someone a round, and choices you mustn't undo.
 - In a later round, the failed stage's findings are in the request. Treat each finding as a requirement. Fix every
   one, or say in your summary why one is wrong, citing the file and line.
 - If the ticket can't be done as written (a contradiction, a missing ID, a file outside its scope), finish with
@@ -115,6 +117,10 @@ You don't commit, push or switch branches: the supervisor commits what you leave
 - **tests:** each command you ran and how it ended (`45 passed`, `validator: 7 items, 31 files`), and anything not
   run with the reason.
 - **memo:** what you'd want to remember if your thread restarted.
+
+If something went wrong in a way that will happen again (a tool that hangs, a rule that's easy to break, a trap in
+the code), end your summary with a line starting `Lesson:` saying what happened and how to avoid it. You can't edit
+the records; the lead turns these into `patterns.yaml` entries.
 
 A chat session finishing an implement stage itself uses the bus's template instead:
 `Commit: <sha>` · `Summary: ...` · `Tests: ...`.

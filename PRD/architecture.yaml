@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 4
+revision: 5
 document: architecture
 status: draft
 title: Architecture
@@ -69,13 +69,15 @@ items:
     summary: Choose vendored copies in both skill folders.
   evidence: []
 - id: ARC-0004
-  revision: 1
+  revision: 2
   kind: infrastructure_component
   title: capsuleer-records skill plus scripts/map_new_files.py
   description: The lead's records workflow is the capsuleer-records skill in .claude/skills/, made with skill-creator,
     with test cases under evals/. scripts/map_new_files.py adds file-map entries for unmapped files from their trace
     comments at current revisions, refuses files without one unless given a manifest reason and IDs, never edits
-    existing entries, and lists stale reviews. It reuses the validator's parsers and writes in the hash script's format.
+    existing entries, and lists stale reviews. It reuses the validator's parsers and writes in the hash script's format. A SessionStart hook in
+    .claude/settings.json runs scripts/session_brief.py (standard library only), which lists active tasks, open questions,
+    accepted decisions and patterns so each session starts from the records.
   status: accepted
   origin_ids:
   - BRN-0004
@@ -87,4 +89,6 @@ items:
   history:
   - revision: 1
     summary: Choose a lead skill plus a mapping script that never advances reviews.
+  - revision: 2
+    summary: Add a SessionStart hook that briefs each session on the records.
   evidence: []
