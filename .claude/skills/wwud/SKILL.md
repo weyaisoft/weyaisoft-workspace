@@ -24,6 +24,11 @@ cheaply (a file, a command, a doc), check it now rather than guess.
 
 ## 3. Is it really owner's?
 
+First, approval is never yours to grant. An action that needs his go-ahead stays his, however sensible or reversible
+it looks: new spend he didn't ask for, changes to his accounts, anything outward-facing or beyond what he authorised
+(`AGENTS.md`: ask when an action exceeds the user's authorization). Ask for it, with your recommendation. The test
+below decides only questions inside work he has already handed you.
+
 Keep a question for owner only when **all three** hold:
 - it is his to make: taste, product direction, money (new spend he didn't ask for), his accounts or his hardware;
 - there is no sensible default: the project's method, records and the criteria below don't point one way;
