@@ -284,12 +284,17 @@ class ProcessTests(unittest.TestCase):
         self.assertNotIn(16, by_pid)  # its parent is alive, so the worker is in use
         self.assertEqual(detached, {"InterChat": 1})
 
-    def test_only_our_abandoned_processes_are_stoppable(self):
-        procs = self.procs() + [{"ProcessId": 20, "ParentProcessId": 995, "Name": "python.exe",
-                                 "CommandLine": r'"D:\Projects\Capsuleer\temp\traceability-venv\Scripts\python.exe" -'}]
-        rows, _ = hk.classify_processes(procs, self.ROOT)
-        stoppable = {r["pid"] for r in rows if r["status"] == "stoppable"}
-        self.assertEqual(stoppable, {20})
+    def test_only_our_orphaned_workers_are_stoppable(self):
+        procs = self.procs() + [
+            {"ProcessId": 20, "ParentProcessId": 995, "Name": "python.exe",
+             "CommandLine": r'"D:\Projects\Capsuleer\temp\traceability-venv\Scripts\python.exe" -'},
+            {"ProcessId": 23, "ParentProcessId": 990, "Name": "python.exe",
+             "CommandLine": r'"D:\Projects\Capsuleer\temp\traceability-venv\Scripts\python.exe" -c '
+                            r'"from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=990, pipe_handle=4)"'}]
+        by_pid = {r["pid"]: r for r in hk.classify_processes(procs, self.ROOT)[0]}
+        self.assertEqual({pid for pid, r in by_pid.items() if r["status"] == "stoppable"}, {23})
+        # Ours and orphaned, but it may still be running a piped script, so it is only reported.
+        self.assertEqual((by_pid[20]["status"], by_pid[20]["ours"]), ("abandoned", True))
 
     def test_a_sibling_folder_with_the_same_prefix_is_not_ours(self):
         procs = self.procs() + [
@@ -299,7 +304,7 @@ class ProcessTests(unittest.TestCase):
              "CommandLine": r"D:/Projects/Capsuleer/temp/venv/Scripts/python.exe -"}]
         by_pid = {r["pid"]: r for r in hk.classify_processes(procs, self.ROOT)[0]}
         self.assertEqual((by_pid[21]["status"], by_pid[21]["owner"]), ("abandoned", "Capsuleer-Other"))
-        self.assertEqual(by_pid[22]["status"], "stoppable")
+        self.assertEqual((by_pid[21]["ours"], by_pid[22]["ours"]), (False, True))
 
     def test_reads_both_cim_date_formats(self):
         self.assertEqual(hk.parse_cim_date("/Date(1793000000000)/").year, 2026)

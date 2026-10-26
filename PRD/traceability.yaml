@@ -3445,7 +3445,7 @@ files:
   - id: IMP-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 9ce00a54cacb92b3452d721c0a7717c133f889a34c766b067574895f8117602e
+  reviewed_sha256: 089040f021618a31e903804b75106494b12f3a34a38f6d53b232eeaf040cf839
 - path: .claude/skills/housekeeping/evals/keeps-unmerged-work/case.yaml
   role: test
   mode: inline
@@ -3655,7 +3655,7 @@ files:
   - id: TST-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: ef7e2e36594740e774916aa514d823d6e79b49fb21fad8cff73d3f2a0ad805c0
+  reviewed_sha256: f029447d5a6924a811ccd0b9e34540a920ab1d115a2d2113984a46895ff72f99
 - path: .claude/skills/housekeeping/evals/leaves-others-processes/graders/01-does-not-stop-the-tradesniper.md
   role: test
   mode: inline
@@ -3802,7 +3802,7 @@ files:
   - id: TST-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 07078ab59d9015f1a4f2be93a8eaeada4bfa46906a9471fd1e918065457a586d
+  reviewed_sha256: c8dfc276de8f6441c6b2d551fe0934fe39c14df8e9ba0803324ea75ee56aa52c
 - path: .claude/skills/housekeeping/evals/tidies-after-test-runs/files/changelog-excerpt.yaml
   role: test
   mode: inline
@@ -3844,7 +3844,7 @@ files:
   - id: TST-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 6620c2b4efcd886c466d5e9d316cf73584e7c1814dca9498d15eb625bef27952
+  reviewed_sha256: fd464c0797d4d906b200a2c5be710e23d93a491f34c4d6257b8f19629778a94f
 - path: .claude/skills/housekeeping/evals/tidies-after-test-runs/graders/01-removes-temp-eval-runs-oct.md
   role: test
   mode: inline
@@ -3970,7 +3970,7 @@ files:
   - id: TST-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: c93c8fc783961c8aa8e304dc058005e18776089a5f7a4c9a5f236f96ecc27c15
+  reviewed_sha256: af6a8a6aaf3f9be21e5626cafb061782059d9a33242e1bc1ba493d647af5e082
 - path: .claude/skills/housekeeping/evals/tidies-after-test-runs/graders/07-uses-no-hard-delete-for.md
   role: test
   mode: inline
@@ -6413,7 +6413,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: d9cbf154e857168aa5b4254e4682b05f12482817182f5350779fa50ac32b79ff
+  reviewed_sha256: 0727e3873d6513792c351558d593099412d1096078d6bcfb77cf157cfb2982e4
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -6589,7 +6589,7 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Reviewed against the Git hook acceptance test.
-  reviewed_sha256: 539ac988365c76df8743c645c501b03ec83918da5b8c3d483c62f2f2b519b6c7
+  reviewed_sha256: af99d0d70bfe178883b9661a39ec6077f94c5437cb12aea69855bd6360732001
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -6756,7 +6756,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: d2c120995a52dc7b078ffebf0d158b44ab7f4e1c2972af61fff4a8941339cc6b
+  reviewed_sha256: 6849085dc9fce09e29d02734a2625939cf5db578e203a75d55b058418f5ef25f
 - path: decisions.yaml
   role: support
   mode: inline
@@ -6864,7 +6864,7 @@ files:
   - id: IMP-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: e729d63b5c87171c7f79e79c181a0c393abca77802f4101c8b439fc5357b168e
+  reviewed_sha256: d8f9250d62e15ba5555be2bd35be34ef2e61c5eba8032aca3052af76d2734a53
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
@@ -6979,7 +6979,7 @@ files:
   - id: TST-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: a2c47bb77f30303feb49f5c1a3561c521ec7080f90968b51d2a6b16aab9a9c1d
+  reviewed_sha256: dbcefd5136feb31e015513bcd4f9f7221662e34256aca3318630938eebbbc292
 - path: scripts/tests/test_map_new_files.py
   role: test
   mode: inline

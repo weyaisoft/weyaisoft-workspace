@@ -19,9 +19,10 @@ expired, prunes worktrees whose folder is gone, then deletes local branches alre
 branch (never the current one, the default one or eval/* fixtures). Sessions: Claude Code keeps per-session scratch
 (sub-agent transcripts, scratchpad) under %TEMP%/claude/<project>; --apply sessions removes session folders
 untouched for --stale-days. Processes (Windows): lists interpreters and tools running from this repository, and
-abandoned ones anywhere (a multiprocessing worker whose parent is dead, a bare interpreter stuck on stdin);
-detached services are only counted. --apply processes stops only abandoned processes that belong to this
-repository; the rest are reported, not touched.
+abandoned ones anywhere (a multiprocessing worker whose parent is dead, a bare interpreter on stdin whose launcher
+is gone); detached services are only counted. --apply processes stops only this repository's orphaned
+multiprocessing workers. A stdin interpreter may still be running a piped script, so it is only reported, like
+everything else.
 
 Nothing is deleted on the spot: removals move to a dated quarantine folder outside the project
 (%LOCALAPPDATA%/housekeeping/<project>/YYYY-MM-DD, or --quarantine DIR), with moved.jsonl saying where each came
@@ -374,7 +375,7 @@ def abandoned(cmd, orphan, alive):
     if m and int(m.group(1)) not in alive:
         return "a multiprocessing worker whose parent process is gone"
     if orphan and STDIN_STUB.search(cmd.strip()):
-        return "a bare interpreter waiting on stdin with its launcher gone"
+        return "a bare interpreter on stdin with its launcher gone; it may still be running a piped script"
     return None
 
 
@@ -417,7 +418,9 @@ def classify_processes(processes, root, session_dir=None, skip=()):
                 detached[owner] = detached.get(owner, 0) + 1
             continue
         started = parse_cim_date(p.get("CreationDate"))
-        status = "stoppable" if why and ours else "abandoned" if why else "running"
+        # Only a worker whose parent is dead is certainly useless; nothing shows whether a stdin interpreter is idle.
+        certain = why is not None and SPAWNED.search(cmd) is not None
+        status = "stoppable" if certain and ours else "abandoned" if why else "running"
         rows.append({"pid": p.get("ProcessId"), "name": p.get("Name"), "ours": ours, "orphan": orphan,
                      "owner": owner, "started": started.isoformat() if started else None, "command": cmd[:160],
                      "status": status, "reason": why or "running from this repository"})
