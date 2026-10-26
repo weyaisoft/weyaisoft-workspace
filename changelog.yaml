@@ -273,3 +273,13 @@ entries:
     verification:
       - All 50 cases from the PR 5-8 review rounds give the expected result in both copies, including "python:3.12" unchanged (passes) and changed to 3.13 (fails).
       - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_temperatures_and_signs
+    summary: Read spelled-out temperatures whole and keep measurement signs in the unslop preservation check
+    status: verified
+    changes:
+      - _measurement_parts in both unslop copies reads "20 degrees Celsius" as one unit, so the unchanged phrase passes again (Codex review on PR 7).
+      - Measurements keep their sign, including the Unicode minus, in extraction and comparison, so -20°C to 20°C fails; a hyphen inside a range ("5-10 kg", "5-12%") is not read as a minus (Codex review on PR 7).
+    verification:
+      - All 59 cases from the PR 5-8 review rounds give the expected result in both copies; the original vendored code also accepted "5-10 kg" to "5 to 10 kg", and it still passes; the mock climb still converges 5 to 0 in 3 rounds.
+      - validate_traceability.py --base origin/main passes.
