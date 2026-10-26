@@ -159,6 +159,23 @@ def _time_variants(value: str) -> set[str]:
     return variants
 
 
+_MONTH_RE = r'(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?'
+
+
+def _full_dates(text: str) -> set[tuple[int, int, int]]:
+    """Every (year, month, day) written as "June 15, 2026", "15 June 2026" or "2026-06-15"."""
+    low = text.lower()
+    found = set()
+    for m in re.finditer(_MONTH_RE + r'\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b', low):
+        found.add((int(m.group(3)), _MONTHS.index(next(mo for mo in _MONTHS if mo.startswith(m.group(1)))) + 1,
+                   int(m.group(2))))
+    for m in re.finditer(r'\b(\d{1,2})(?:st|nd|rd|th)?\s+' + _MONTH_RE + r',?\s+(\d{4})\b', low):
+        found.add((int(m.group(3)), _MONTHS.index(next(mo for mo in _MONTHS if mo.startswith(m.group(2)))) + 1,
+                   int(m.group(1))))
+    for m in re.finditer(r'\b(\d{4})-(\d{2})-(\d{2})\b', low):
+        found.add((int(m.group(1)), int(m.group(2)), int(m.group(3))))
+    return found
+
 def find_constraint_in_text(constraint: Constraint, text: str) -> bool:
     """Check if a constraint value exists in text."""
     value = constraint["value"]
@@ -248,6 +265,11 @@ def find_constraint_in_text(constraint: Constraint, text: str) -> bool:
         return q.group(0) in low_text or re.search(ordinal + r'\s+quarter', low_text) is not None
 
     if ctype.startswith("date"):
+        # A full date must survive whole: a changed day is a changed fact, but
+        # "June 15, 2026", "15 June 2026" and "2026-06-15" are the same date.
+        wanted = _full_dates(value)
+        if wanted:
+            return bool(wanted & _full_dates(text))
         year_match = re.search(r'\d{4}', value)
         if not (year_match and year_match.group() in text):
             return False
