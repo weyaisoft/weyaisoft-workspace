@@ -33,7 +33,7 @@ PATTERNS: dict[str, str] = {
     "currency": r"\$[\d,]+\.?\d*[KMBkmb]?(?:\s*(?:million|billion|thousand))?",
 
     # Percentages
-    "percentage": r"\d+\.?\d*%",
+    "percentage": r"[-\u2212]?\d+\.?\d*%",
 
     # ISO dates
     "date_iso": r"\d{4}-\d{2}-\d{2}",
@@ -48,7 +48,7 @@ PATTERNS: dict[str, str] = {
     "year": r"\b(?:19|20)\d{2}\b",
 
     # Times
-    "time": r"\d{1,2}:\d{2}(?::\d{2})?(?:\s*(?:AM|PM|am|pm))?(?:\s*(?:UTC|PST|EST|CST|MST|GMT))?",
+    "time": r"\d{1,2}:\d{2}(?::\d{2})?(?:\s*(?:AM|PM|am|pm))?(?:\s*(?:UTC|GMT|PST|PDT|EST|EDT|CST|CDT|MST|MDT))?",
 
     # Numeric quantities with magnitude words
     "magnitude_number": r"\b\d[\d,]*\.?\d*\s+(?:thousand|million|billion|trillion)\b",
