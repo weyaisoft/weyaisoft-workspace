@@ -109,3 +109,9 @@ patterns:
     approach: Run the affected tests under WSL (Ubuntu-24.04) with CI's Python as well, using a standalone build in WSL's /tmp. Windows paths in tests must survive as strings on Linux; build Windows forms with PureWindowsPath(str(path)), never from a Path object.
     examples:
       - housekeeping's process test passed on Windows but failed in CI twice (2026-10-26). First, resolving D:/Projects/Capsuleer on Linux made it a relative POSIX path. Then PureWindowsPath(PosixPath(...)) on Python 3.11 gave D:Projects\Capsuleer; 3.12 was fine. Both reproduced under WSL before fixing.
+  - id: review_rounds_converge
+    name: Fix a review round's real defects once, then stop asking for more
+    context: Codex reviews on pull requests, with Auto-fix on.
+    approach: Each re-review of a hardened script finds a narrower edge case (Git settings, attributes, file types). Fix what a round finds that affects how the project actually works, answer the rest in the thread, and don't request another review just because a fix landed. Hand the PR to owner for merge; scope is his call, not the reviewer's.
+    examples:
+      - PRs 10 and 11 (housekeeping, Git hooks) went through about ten Codex rounds in one evening, each finding a smaller case (diff.noprefix, textconv, -diff attributes, showUntrackedFiles); owner called it building a pyramid for a simple skill and some hooks (2026-10-26).
