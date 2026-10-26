@@ -110,6 +110,15 @@ class RepoTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("settings.py:1 looks like a GitHub token", out)
 
+    def test_pre_commit_scans_the_staged_bytes_not_a_diff_driver_view(self):
+        (self.root / ".gitattributes").write_text("settings.py diff=hide\n", encoding="utf-8")
+        self.git("config", "diff.hide.textconv", "true")  # a driver that shows nothing at all
+        (self.root / "settings.py").write_text(f"KEY = '{GITHUB}'\n", encoding="utf-8")
+        self.git("add", ".gitattributes", "settings.py")
+        code, out = self.quiet(gh.pre_commit, self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("settings.py:1 looks like a GitHub token", out)
+
     def test_pre_push_checks_only_a_clean_head(self):
         (self.root / "a.txt").write_text("a\n", encoding="utf-8")
         self.git("add", "a.txt")
