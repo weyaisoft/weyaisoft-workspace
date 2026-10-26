@@ -183,10 +183,13 @@ def find_constraint_in_text(constraint: Constraint, text: str) -> bool:
     normalized_value = normalize_value(value)
     normalized_text = normalize_value(text)
 
-    # Direct match. A value that starts or ends with a digit must match the whole
-    # number, so "5 kg" is not found inside "15 kg" nor "12%" inside "112%".
-    left = r'(?<![\d.])' if normalized_value[:1].isdigit() else ''
-    right = r'(?!\.?\d)' if normalized_value[-1:].isdigit() else ''
+    # Direct match, whole values only: an edge digit can't run into a longer number
+    # ("5 kg" is not in "15 kg", "12%" not in "112%") and an edge letter can't run
+    # into a longer word ("5 m" is not in "5 miles").
+    left = (r'(?<![\d.])' if normalized_value[:1].isdigit()
+            else r'(?<![^\W_])' if normalized_value[:1].isalpha() else '')
+    right = (r'(?!\.?\d)' if normalized_value[-1:].isdigit()
+             else r'(?![^\W_])' if normalized_value[-1:].isalpha() else '')
     if re.search(left + re.escape(normalized_value) + right, normalized_text):
         return True
 
