@@ -219,3 +219,13 @@ entries:
       - "14:30 UTC to 14:30 PST and 14:30:15 to 14:30:45 now fail; 9:15 PM to 9:15pm and reordered times still pass; the earlier unit, date and 5 m to 5 mm cases are unchanged (13 cases)."
       - A refine run whose candidate drops "not" now reports the negation warning on the candidate and in the summary.
       - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_time_edges
+    summary: Keep a time's seconds and its zone from slipping past the unslop preservation check
+    status: verified
+    changes:
+      - The direct match in validate_preservation.py stops a number at ":", "," or "." followed by a digit, so "14:30" is not found inside "14:30:45", in both unslop copies (Codex review on PR 6).
+      - The time pattern in extract_constraints.py captures AM/PM and the zone separately, so "9:30 AM UTC" keeps its zone (Codex review on PR 6).
+    verification:
+      - "14:30 to 14:30:45, 9:30 AM UTC to 9:30 AM PST and 9:30 AM UTC to 9:30 PM UTC now fail; 9:30 AM UTC to 9:30am UTC and the earlier number, unit and date cases give the same results (15 cases); the mock climb still converges 5 to 0 in 3 rounds."
+      - validate_traceability.py --base origin/main passes.
