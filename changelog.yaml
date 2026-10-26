@@ -183,3 +183,14 @@ entries:
     verification:
       - The documented command failed with "the following arguments are required --seed"; with --seed 7 and an empty --candidates-dir it ran to stop_reason candidates_exhausted.
       - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: preservation_whole_numbers
+    summary: Stop the unslop preservation check accepting a number found inside a different one
+    status: verified
+    changes:
+      - validate_preservation.py in both unslop copies matches a value that starts or ends with a digit only as a whole number, so "5 kg" is not found inside "15 kg", "0.5 kg" or "5.5 kg", nor "12%" inside "112%" (Codex review on PR 7).
+    verification:
+      - Before the fix "5 kg" -> "15 kg" and "12%" -> "112%" passed; after it they fail, while unchanged facts, "12%" -> "12 percent" and "$1.5M" -> "1.5 million dollars" still pass.
+      - validate_traceability.py --base origin/main passes.
+    remaining_work:
+      - The vendored extractor finds no constraint in times such as "3pm", so a changed time is not checked; that is upstream behaviour and was left as it is.

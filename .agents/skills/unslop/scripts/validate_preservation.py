@@ -166,8 +166,11 @@ def find_constraint_in_text(constraint: Constraint, text: str) -> bool:
     normalized_value = normalize_value(value)
     normalized_text = normalize_value(text)
 
-    # Direct match
-    if normalized_value in normalized_text:
+    # Direct match. A value that starts or ends with a digit must match the whole
+    # number, so "5 kg" is not found inside "15 kg" nor "12%" inside "112%".
+    left = r'(?<![\d.])' if normalized_value[:1].isdigit() else ''
+    right = r'(?!\.?\d)' if normalized_value[-1:].isdigit() else ''
+    if re.search(left + re.escape(normalized_value) + right, normalized_text):
         return True
 
     # and/or: the disjunction must survive; "or" (or "or both") is faithful,
