@@ -91,7 +91,7 @@ def _numbers_match_exactly(value: str, text: str, pattern: str) -> bool:
     Guards against the substring trap where '12' is 'found' inside '120', and keeps
     the sign, so '-12%' is not '12%'.
     """
-    want = re.findall(r'-?\d+\.?\d*', value.replace("\u2212", "-"))
+    want = re.findall(r'(?<![\d.])-?\d+\.?\d*', value.replace("\u2212", "-"))  # "5-10" is a range, not -10
     have = set(re.findall(pattern, text.lower().replace("\u2212", "-")))
     return all(num in have for num in want) and bool(want)
 
@@ -128,7 +128,9 @@ _UNIT_SYNONYMS = {
 
 
 def _measurement_parts(value: str) -> tuple[str, set[str]] | None:
-    m = re.search(r'(\d+\.?\d*)\s*([^\d\s]+|degrees?(?:\s+\w+)?)', value, re.I)
+    value = value.replace("\u2212", "-")
+    # "degrees Celsius" first, so the generic unit doesn't stop at "degrees".
+    m = re.search(r'(-?\d+\.?\d*)\s*(degrees?(?:\s+(?:celsius|fahrenheit|c|f)\b)?|[^\d\s]+)', value, re.I)
     if not m:
         return None
     unit = m.group(2).lower().strip()
@@ -248,10 +250,12 @@ def find_constraint_in_text(constraint: Constraint, text: str) -> bool:
         if not parts:
             return False
         number, units = parts
-        clean_text = text.replace(",", "").lower()
+        clean_text = text.replace(",", "").replace("\u2212", "-").lower()
         # The number and its unit must sit together ("5 kg", "5kg", "5-kg", "5 kilograms",
-        # "5 degrees celsius"): found apart, they may belong to different facts.
-        num = r'(?<![\d.])' + re.escape(number.replace(",", "")) + r'(?![\d.])'
+        # "5 degrees celsius"): found apart, they may belong to different facts. The sign
+        # is part of the number, so -20°C is not 20°C.
+        sign = r'(?<=-)' if number.startswith("-") else r'(?<!-)'
+        num = r'(?<![\d.])' + sign + re.escape(number.lstrip("-").replace(",", "")) + r'(?![\d.])'
         return any(re.search(num + r'\s*-?\s*(?:degrees?\s+)?' + re.escape(unit) + r'(?!\w)', clean_text)
                    for unit in units)
 
