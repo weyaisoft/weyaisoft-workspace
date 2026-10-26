@@ -6633,7 +6633,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 8280862fc3586ce99c51921af3b9182b161f03ff23372e4032fa2b66a39ffeca
+  reviewed_sha256: 70c526f56fcd985a3d0c384d5e0fa433e656cb4aa723880389e735fffd284b51
 - path: decisions.yaml
   role: support
   mode: inline
@@ -6723,7 +6723,7 @@ files:
   - id: IMP-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 8fc67ab0957b4d38c1eea3be3a8d7f38c9b240fff3606d124661308b5d383951
+  reviewed_sha256: 615ed8b31d9ad21c37b5b87f653ea07956904af37e56eeac9c70e6f5cbeae55c
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
