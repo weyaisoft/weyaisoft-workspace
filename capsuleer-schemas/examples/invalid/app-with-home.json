@@ -1,0 +1,32 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "ah",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ah.app",
+   "type": {
+    "id": "app",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ah"
+   },
+   "text": {
+    "title_key": "capsule.ah.app.title"
+   },
+   "home": {
+    "capsule": "risk.app",
+    "host": "contents"
+   }
+  }
+ ]
+}

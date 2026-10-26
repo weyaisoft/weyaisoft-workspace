@@ -1,0 +1,234 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "lib",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "lib.min_liq",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "lib"
+   },
+   "text": {
+    "title_key": "capsule.lib.min_liq.title"
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   },
+   "ports": [
+    {
+     "name": "liquidity",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     }
+    },
+    {
+     "name": "ok",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "lib.min_liq",
+      "port": "liquidity"
+     },
+     "to": {
+      "capsule": "lib.min_liq.cmp",
+      "port": "a"
+     }
+    },
+    {
+     "from": {
+      "capsule": "lib.min_liq.floor",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "lib.min_liq.cmp",
+      "port": "b"
+     }
+    },
+    {
+     "from": {
+      "capsule": "lib.min_liq.cmp",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "lib.min_liq",
+      "port": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "lib.min_liq.floor",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "lib"
+   },
+   "text": {
+    "title_key": "capsule.lib.min_liq.floor.title"
+   },
+   "home": {
+    "capsule": "lib.min_liq",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     },
+     "value": "500000"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "lib.min_liq.cmp",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "lib"
+   },
+   "text": {
+    "title_key": "capsule.lib.min_liq.cmp.title"
+   },
+   "home": {
+    "capsule": "lib.min_liq",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "compare",
+     "cmp": "ge"
+    }
+   },
+   "ports": [
+    {
+     "name": "a",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     }
+    },
+    {
+     "name": "b",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "lib.s9",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "lib"
+   },
+   "text": {
+    "title_key": "capsule.lib.s9.title"
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   },
+   "verdict": {
+    "capsule": "lib.s9.minliq",
+    "port": "ok"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "lib.s9.minliq",
+   "type": {
+    "id": "use",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "lib"
+   },
+   "text": {
+    "title_key": "capsule.lib.s9.minliq.title"
+   },
+   "home": {
+    "capsule": "lib.s9",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "use",
+     "component": "lib.min_liq",
+     "revision": 1
+    }
+   },
+   "bindings": [
+    {
+     "port": "liquidity",
+     "source": {
+      "kind": "table_field",
+      "ref": "pool_state.liquidity_usd_cents"
+     }
+    }
+   ]
+  }
+ ]
+}

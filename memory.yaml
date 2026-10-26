@@ -79,7 +79,7 @@ open_questions:
   - id: unslop_commit_reference
     question: AGENTS.md (from App_Shell) says to commit using an `unslop-commit` skill, which doesn't exist here, in Job_Sniper or in installed skills. Drop that reference, or write commit messages with the vendored unslop skill instead? Found 2026-10-26 that Codex's global AGENTS.md names unslop-commit, unslop-review, unslop-file, unslop-reasoning and unslop-help, so they exist on the Codex side but not in Claude Code or this repo.
   - id: product_purpose
-    question: What is Capsuleer for? Its purpose, users and first-release scope are not recorded; the first product brainstorm items (BRN-0007 onwards; 0002-0006 are team tooling) depend on the answer.
+    question: What is Capsuleer for? The product brainstorm has started (BRN-0007 to BRN-0017, the capsule model and its logic; 0002-0006 and 0014 are team tooling), but its purpose, users and first-release scope are not recorded yet.
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:

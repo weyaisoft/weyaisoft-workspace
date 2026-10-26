@@ -1,4 +1,4 @@
-<!-- trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 -->
+<!-- trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0012 BRN-0015 BRN-0016 REQ-0012 BRN-0017 -->
 # Capsuleer schema set, version 1 (draft, awaiting the owner's approval)
 
 The foundation for Capsuleer: what a capsule is, every setting it can have, how capsule types work, how capsules are
@@ -31,7 +31,7 @@ styled, wired and shipped. Written 26 October 2026 from what was learned in Trad
 | `schemas/setting-definition.schema.json` | One setting: id, group, value type, default, allowed scopes, labels, dependencies, summonable, versioning |
 | `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`: 113 settings) |
 | `schemas/setting-value.schema.json` | One stored value, sparse, with scope, person / locale / chain, revision (compare-and-swap) |
-| `schemas/capsule.schema.json` | **The First Capsule**: identity, family, text keys, home, renderer inputs, ports, bindings, logic op, wires, verdict, instance values |
+| `schemas/capsule.schema.json` | **The First Capsule**: identity, family, text keys, home, renderer inputs, ports, bindings, logic op, wires, verdict, script flow, instance values |
 | `schemas/capsule-type.schema.json` | A capsule type: renderer, forms, defaults, policy, Design parts, hosts, fixed ports, family, logic op |
 | `schemas/design.schema.json` | Design: named parts and the part style (properties per state: base, hover, active, focus, selected, disabled) |
 | `schemas/theme.schema.json` | A theme: kinded tokens (colour, px, font, font size, shadow, animation) |
@@ -84,6 +84,8 @@ values that differ are stored.
 
 | Type | Renderer | What it is |
 |---|---|---|
+| app | app | the root of an app: every capsule the app is made of sits under it; it has no home |
+| group | group | organises capsules into a neat container and adds no behaviour; its members count as its parent's |
 | page | page | a page and its main host |
 | bar | bar | an edge bar, which can be a rail, strip, panel or expanded |
 | dock | dock | one child shown at a time, the others as tabs |
@@ -97,6 +99,10 @@ values that differ are stored.
 | cell | cell | a family: one capsule per data field, can feed logic |
 | rule | logic_node | runs one op from the strategy engine's 22 |
 | program | logic_graph | a strategy: wired rules and cells with a true/false verdict |
+| variable | logic_node | a named, typed value, local to a program or script or shared |
+| use | logic_node | a program or script used by reference, pinned to a revision |
+| script | logic_graph | steps joined by flow from a trigger, with rules, cells and variables as its values |
+| step | logic_node | a script step: trigger, branch, loop, set, return or effect |
 | menu | menu | a right-click menu, opened at the pointer, anchored, or pinned on a page as a palette |
 | keymap | keymap | a set of hotkeys any capsule can use, shown as a cheat sheet |
 
@@ -214,6 +220,25 @@ The strategy engine's model is carried over as it is:
 - a program's verdict must be true/false
 - running strategies pin capsule revisions, so editing never changes a running bot
 
+Added on top of the engine's model (BRN-0008 to BRN-0011):
+- **Variables.** A variable capsule has a name, a value type with its unit, a starting value and a scope. A local
+  one lives inside a program or script and is read by wire from its `value` output; a shared one is read anywhere
+  through a `variable` binding. Only `set` steps change it, and they must all be in one script.
+- **select and fallback.** select gives `then` or `else` by its true/false `when`; fallback gives `otherwise` when
+  `value` is unknown or an error. Inputs and output share one value type.
+- **Reuse by reference.** A `use` capsule runs a program or script by id at a pinned revision, with exactly that
+  component's interface ports. Inside a component, its own input ports feed its children and its outputs are fed
+  by them. A component can't use itself, directly or through others.
+- **Scripts.** A script is a capsule whose body is capsules: steps run in `flow` order when a `trigger` fires
+  (a call, an event, a button or a clock). `branch` exits then or else; `loop` repeats its body for each item or
+  until a condition, never more than `max_iterations`; `set` writes a variable; a `use` of a script is a call;
+  `return` gives the script's outputs; `effect` is the only way out, and one that can move money must need
+  approval. Each exit leads to one step, every step is reachable from a trigger, and the flow has no cycles. Rules,
+  cells, variables and uses of programs are its values, wired and checked as in a program. A text view of a
+  script is an editor feature over the same capsules, so it needs nothing here.
+- **Groups.** For hosts and for belonging to a program or script, a group's members count as its parent's: a host
+  that takes a type takes it inside a group too.
+
 ## Packages (data only)
 
 A package is namespaced by its name, and must name every renderer it needs. The app refuses one that needs a renderer
@@ -227,12 +252,15 @@ node validate.mjs
 ```
 
 It checks every schema and refuses any schema keyword it doesn't support, so nothing goes silently unchecked. It
-checks the catalogue and the core types. The 22 valid examples must pass together. Each of the 28 invalid examples
+checks the catalogue and the core types. The 25 valid examples must pass together. Each of the 40 invalid examples
 must be refused for its stated reason:
 
 | Area | Refused examples |
 |---|---|
 | Packages | a script field, an unshipped renderer |
+| Variables, reuse | two scripts setting one variable, a binding to a local variable, a use of itself, a use pinned past the component's revision |
+| Scripts | a loop with no maximum, an unreachable step, a flow that loops, an unapproved effect that moves money, a step outside a script, select inputs of different types |
+| App and groups | an app with a home, a host refusing a type placed inside a group |
 | Wiring | units that don't match, two writers on one input, a loop with no stateful op, a verdict that isn't true/false |
 | Settings | an unknown setting in a type's policy, a value for a locked setting, out of range, too many bytes, a personal value for a system setting |
 | Structure | an unknown Design part, a theme token of the wrong kind, a home loop, a family id without its family's prefix |
@@ -249,7 +277,8 @@ must be refused for its stated reason:
 - The screen map and effect map for agents (CHG-0008)
 - Search (CHG-0127)
 - Splitting a capsule and declaring the space between capsules (CHG-0012)
-- Sandboxed code capsules (CHG-0042)
+- Sandboxed code capsules (CHG-0042): superseded by scripts as capsules (BRN-0011)
+- Connectors as capsules (BRN-0012) and the 3D app map for assembling capsules (BRN-0017)
 - Per-app identity and themes (CHG-0075)
 
 Each one can be added as settings, types or a new layer without changing what's here.

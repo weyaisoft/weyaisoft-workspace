@@ -1,0 +1,101 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "vw",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "vw.a",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "vw"
+   },
+   "text": {
+    "title_key": "capsule.vw.a.title"
+   },
+   "logic": {
+    "op": {
+     "name": "script"
+    }
+   },
+   "flow": [
+    {
+     "from": "vw.a.go",
+     "exit": "next",
+     "to": "vw.a.set"
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "vw.a.go",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "vw"
+   },
+   "text": {
+    "title_key": "capsule.vw.a.go.title"
+   },
+   "home": {
+    "capsule": "vw.a",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "vw.a.set",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "vw"
+   },
+   "text": {
+    "title_key": "capsule.vw.a.set.title"
+   },
+   "home": {
+    "capsule": "vw.a",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "alerts.count"
+    }
+   },
+   "bindings": [
+    {
+     "port": "value",
+     "source": {
+      "kind": "variable",
+      "ref": "alerts.count"
+     }
+    }
+   ]
+  }
+ ]
+}

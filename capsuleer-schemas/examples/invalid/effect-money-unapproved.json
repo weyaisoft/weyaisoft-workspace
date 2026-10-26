@@ -1,0 +1,94 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "em",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "em.s",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "em"
+   },
+   "text": {
+    "title_key": "capsule.em.s.title"
+   },
+   "logic": {
+    "op": {
+     "name": "script"
+    }
+   },
+   "flow": [
+    {
+     "from": "em.s.go",
+     "exit": "next",
+     "to": "em.s.buy"
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "em.s.go",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "em"
+   },
+   "text": {
+    "title_key": "capsule.em.s.go.title"
+   },
+   "home": {
+    "capsule": "em.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "em.s.buy",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "em"
+   },
+   "text": {
+    "title_key": "capsule.em.s.buy.title"
+   },
+   "home": {
+    "capsule": "em.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "place_order",
+     "moves_money": true,
+     "needs_approval": false
+    }
+   }
+  }
+ ]
+}

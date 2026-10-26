@@ -1,0 +1,73 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "gh",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "gh.p",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "gh"
+   },
+   "text": {
+    "title_key": "capsule.gh.p.title"
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "gh.p.box",
+   "type": {
+    "id": "group",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "gh"
+   },
+   "text": {
+    "title_key": "capsule.gh.p.box.title"
+   },
+   "home": {
+    "capsule": "gh.p",
+    "host": "nodes"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "gh.p.box.grid",
+   "type": {
+    "id": "table",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "gh"
+   },
+   "text": {
+    "title_key": "capsule.gh.p.box.grid.title"
+   },
+   "home": {
+    "capsule": "gh.p.box",
+    "host": "members"
+   }
+  }
+ ]
+}

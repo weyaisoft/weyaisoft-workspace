@@ -153,9 +153,245 @@
     "icon"
    ],
    "purpose": "A keymap's cheat sheet: every binding, its keys and what it does, with clashes marked."
+  },
+  {
+   "id": "app",
+   "version": 1,
+   "forms": [
+    "full"
+   ],
+   "purpose": "The whole app: the root that holds every capsule the app is made of, drawing its current page and bars."
+  },
+  {
+   "id": "group",
+   "version": 1,
+   "forms": [
+    "full",
+    "compact",
+    "plain"
+   ],
+   "purpose": "An organising container: draws its members, with an optional label and fold, and adds no behaviour."
   }
  ],
  "types": [
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "app",
+   "version": 1,
+   "label_key": "type.app",
+   "purpose": "The root of an app: every capsule the app is made of sits under it. It has no home of its own.",
+   "renderer": "app",
+   "forms": [
+    "full"
+   ],
+   "defaults": {
+    "lifecycle.removable": false,
+    "behaviour.foldable": false
+   },
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "logic.bypassed": "off",
+    "group:placement": "locked",
+    "lifecycle.protected": "locked",
+    "behaviour.foldable": "off",
+    "behaviour.pop_out": "off",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "page",
+     "label_key": "part.page"
+    },
+    {
+     "name": "gap",
+     "label_key": "part.gap"
+    }
+   ],
+   "locked_reason_key": "type.app.locked_reason",
+   "hosts": [
+    {
+     "name": "contents",
+     "label_key": "host.contents",
+     "accepts": [
+      "*"
+     ],
+     "max_children": 1024,
+     "arrangement": "stack"
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "group",
+   "version": 1,
+   "label_key": "type.group",
+   "purpose": "Organises a set of capsules into a neat container. It adds no behaviour: its members count as its parent's for hosts and for programs and scripts.",
+   "renderer": "group",
+   "forms": [
+    "full",
+    "compact",
+    "plain"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "logic.bypassed": "off",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "frame",
+     "label_key": "part.frame",
+     "states": [
+      "hover",
+      "focus",
+      "selected"
+     ]
+    },
+    {
+     "name": "head",
+     "label_key": "part.head"
+    },
+    {
+     "name": "title",
+     "label_key": "part.title"
+    },
+    {
+     "name": "status_line",
+     "label_key": "part.status_line"
+    },
+    {
+     "name": "follows_chip",
+     "label_key": "part.follows_chip"
+    },
+    {
+     "name": "body",
+     "label_key": "part.body"
+    },
+    {
+     "name": "toolbar",
+     "label_key": "part.toolbar"
+    },
+    {
+     "name": "grip",
+     "label_key": "part.grip",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "fold_toggle",
+     "label_key": "part.fold_toggle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "edges",
+     "label_key": "part.edges"
+    },
+    {
+     "name": "resize_handle",
+     "label_key": "part.resize_handle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "count_badge",
+     "label_key": "part.count_badge"
+    },
+    {
+     "name": "icon",
+     "label_key": "part.icon"
+    },
+    {
+     "name": "cog",
+     "label_key": "part.cog",
+     "states": [
+      "hover",
+      "active"
+     ]
+    }
+   ],
+   "locked_reason_key": "type.group.locked_reason",
+   "hosts": [
+    {
+     "name": "members",
+     "label_key": "host.members",
+     "accepts": [
+      "*"
+     ],
+     "max_children": 1024,
+     "arrangement": "column"
+    }
+   ]
+  },
   {
    "schema": "capsuleer/capsule-type@1",
    "id": "page",
@@ -1629,7 +1865,9 @@
      "accepts": [
       "rule",
       "cell",
-      "program"
+      "program",
+      "variable",
+      "use"
      ],
      "max_children": 500,
      "arrangement": "free"
@@ -1637,6 +1875,383 @@
    ],
    "logic": {
     "op": "program"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "variable",
+   "version": 1,
+   "label_key": "type.variable",
+   "purpose": "A named, typed value, local to a program or script or shared; read by wire or binding, set only by one script's set steps.",
+   "renderer": "logic_node",
+   "forms": [
+    "control",
+    "full",
+    "icon"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "group:logic": "on",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "node",
+     "label_key": "part.node"
+    },
+    {
+     "name": "port",
+     "label_key": "part.port"
+    },
+    {
+     "name": "label",
+     "label_key": "part.label"
+    },
+    {
+     "name": "state_dot",
+     "label_key": "part.state_dot"
+    }
+   ],
+   "locked_reason_key": "type.variable.locked_reason",
+   "logic": {
+    "op": "variable"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "use",
+   "version": 1,
+   "label_key": "type.use",
+   "purpose": "A program or script used by reference, pinned to a revision, with exactly its interface ports.",
+   "renderer": "logic_node",
+   "forms": [
+    "control",
+    "full",
+    "icon"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "group:logic": "on",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "node",
+     "label_key": "part.node"
+    },
+    {
+     "name": "port",
+     "label_key": "part.port"
+    },
+    {
+     "name": "label",
+     "label_key": "part.label"
+    },
+    {
+     "name": "state_dot",
+     "label_key": "part.state_dot"
+    }
+   ],
+   "locked_reason_key": "type.use.locked_reason",
+   "logic": {
+    "op": "use"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "step",
+   "version": 1,
+   "label_key": "type.step",
+   "purpose": "A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow.",
+   "renderer": "logic_node",
+   "forms": [
+    "control",
+    "full",
+    "icon"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "group:logic": "on",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "node",
+     "label_key": "part.node"
+    },
+    {
+     "name": "port",
+     "label_key": "part.port"
+    },
+    {
+     "name": "label",
+     "label_key": "part.label"
+    },
+    {
+     "name": "state_dot",
+     "label_key": "part.state_dot"
+    }
+   ],
+   "locked_reason_key": "type.step.locked_reason"
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "script",
+   "version": 1,
+   "label_key": "type.script",
+   "purpose": "A script: steps joined by flow from a trigger, with rules, cells, variables and uses as its values. A capsule of capsules, with no foreign code.",
+   "renderer": "logic_graph",
+   "forms": [
+    "full",
+    "compact",
+    "icon"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "group:logic": "on",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "frame",
+     "label_key": "part.frame",
+     "states": [
+      "hover",
+      "focus",
+      "selected"
+     ]
+    },
+    {
+     "name": "head",
+     "label_key": "part.head"
+    },
+    {
+     "name": "title",
+     "label_key": "part.title"
+    },
+    {
+     "name": "status_line",
+     "label_key": "part.status_line"
+    },
+    {
+     "name": "follows_chip",
+     "label_key": "part.follows_chip"
+    },
+    {
+     "name": "body",
+     "label_key": "part.body"
+    },
+    {
+     "name": "toolbar",
+     "label_key": "part.toolbar"
+    },
+    {
+     "name": "grip",
+     "label_key": "part.grip",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "fold_toggle",
+     "label_key": "part.fold_toggle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "edges",
+     "label_key": "part.edges"
+    },
+    {
+     "name": "resize_handle",
+     "label_key": "part.resize_handle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "count_badge",
+     "label_key": "part.count_badge"
+    },
+    {
+     "name": "icon",
+     "label_key": "part.icon"
+    },
+    {
+     "name": "cog",
+     "label_key": "part.cog",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "canvas",
+     "label_key": "part.canvas"
+    },
+    {
+     "name": "node",
+     "label_key": "part.node"
+    },
+    {
+     "name": "wire",
+     "label_key": "part.wire"
+    },
+    {
+     "name": "progress_wire",
+     "label_key": "part.progress_wire"
+    },
+    {
+     "name": "port",
+     "label_key": "part.port"
+    }
+   ],
+   "locked_reason_key": "type.script.locked_reason",
+   "hosts": [
+    {
+     "name": "steps",
+     "label_key": "host.steps",
+     "accepts": [
+      "rule",
+      "cell",
+      "variable",
+      "use",
+      "step"
+     ],
+     "max_children": 500,
+     "arrangement": "free"
+    }
+   ],
+   "logic": {
+    "op": "script"
    }
   },
   {

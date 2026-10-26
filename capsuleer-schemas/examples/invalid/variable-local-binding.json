@@ -1,0 +1,104 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "vl",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "vl.prog",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "vl"
+   },
+   "text": {
+    "title_key": "capsule.vl.prog.title"
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "vl.prog.v",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "vl"
+   },
+   "text": {
+    "title_key": "capsule.vl.prog.v.title"
+   },
+   "home": {
+    "capsule": "vl.prog",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "bp"
+     },
+     "value": "1",
+     "scope": "local"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "vl.other",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "vl"
+   },
+   "text": {
+    "title_key": "capsule.vl.other.title"
+   },
+   "logic": {
+    "op": {
+     "name": "not"
+    }
+   },
+   "ports": [
+    {
+     "name": "a",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "bp"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "port": "a",
+     "source": {
+      "kind": "variable",
+      "ref": "vl.prog.v"
+     }
+    }
+   ]
+  }
+ ]
+}

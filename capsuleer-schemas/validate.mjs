@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011
+// trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0015 BRN-0016 REQ-0012
 // Capsuleer schema validator. No dependencies (Node 18+).
 //
 //   node validate.mjs                 check the schemas, the catalogue, core types, every example in examples/valid
@@ -347,10 +347,33 @@ function meaning(world) {
     for (const [k, v] of Object.entries(t.defaults ?? {})) if (k === 'design.parts') for (const p of Object.keys(v)) if (!partNames.includes(p)) E(L, `default style for unknown part ${p}`)
   }
   const usedKeymaps = new Set()
+  const op = c => c?.logic?.op
+  // Ports a capsule gets from its op: a variable's value, a use's component interface, a set's value, a branch's
+  // condition and a repeat_until loop's stop condition. The rest are declared on the capsule or its type.
+  const opPorts = c => {
+    const o = op(c)
+    if (!o) return []
+    if (o.name === 'variable') return [{ name: 'value', direction: 'out', value_type: o.value_type }]
+    if (o.name === 'use') return world.capsules.get(o.component)?.ports ?? []
+    if (o.name === 'set') { const v = op(world.capsules.get(o.variable)); return v?.name === 'variable' ? [{ name: 'value', direction: 'in', value_type: v.value_type }] : [] }
+    if (o.name === 'branch') return [{ name: 'when', direction: 'in', value_type: { kind: 'bool' } }]
+    if (o.name === 'loop' && o.kind === 'repeat_until') return [{ name: 'until', direction: 'in', value_type: { kind: 'bool' } }]
+    return []
+  }
   const portsOf = c => {
     const t = world.types.get(c.type.id)
-    return [...(t?.ports ?? []), ...(c.ports ?? [])]
+    return [...(t?.ports ?? []), ...opPorts(c), ...(c.ports ?? [])]
   }
+  // A group only organises: for hosts and for belonging to a program or script, its members count as its parent's.
+  const container = id => {
+    let p = world.capsules.get(world.capsules.get(id)?.home?.capsule)
+    const seen = new Set()
+    while (p?.type.id === 'group' && p.home && !seen.has(p.id)) { seen.add(p.id); p = world.capsules.get(p.home.capsule) }
+    return p
+  }
+  const STEP_OPS = new Set(['trigger', 'branch', 'loop', 'set', 'return', 'effect'])
+  const EXITS = { trigger: ['next'], branch: ['then', 'else'], loop: ['body', 'done'], set: ['next'], effect: ['next'], use: ['next'], return: [] }
+  const setters = new Map()
   for (const [id, c] of world.capsules) {
     const L = `capsule ${id} (${c.label})`
     const t = world.types.get(c.type.id)
@@ -367,9 +390,21 @@ function meaning(world) {
       const parent = world.capsules.get(c.home.capsule)
       const pt = parent && world.types.get(parent.type.id)
       const host = pt?.hosts?.find(h => h.name === c.home.host)
+      if (t.id === 'app') E(L, 'an app is the root of its capsules and has no home')
       if (!parent) E(L, `home capsule ${c.home.capsule} does not exist`)
       else if (!host) E(L, `${c.home.capsule} has no host "${c.home.host}"`)
-      else if (!host.accepts.includes('*') && !host.accepts.includes(t.id)) E(L, `host ${c.home.capsule}/${c.home.host} does not accept type ${t.id}`)
+      else if (t.id !== 'group') {
+        // Through any groups, the host that counts is the first one outside them.
+        let holder = parent, h = host, at = `${c.home.capsule}/${c.home.host}`
+        for (const seen = new Set(); holder.type.id === 'group' && holder.home && !seen.has(holder.id); seen.add(holder.id)) {
+          const up = world.capsules.get(holder.home.capsule)
+          h = up && world.types.get(up.type.id)?.hosts?.find(x => x.name === holder.home.host)
+          at = `${holder.home.capsule}/${holder.home.host}`
+          holder = up
+          if (!h) break
+        }
+        if (h && !h.accepts.includes('*') && !h.accepts.includes(t.id)) E(L, `host ${at} does not accept type ${t.id}`)
+      }
       const seen = new Set([id])
       for (let p = parent; p?.home; p = world.capsules.get(p.home.capsule)) {
         if (seen.has(p.id)) { E(L, `home chain loops back through ${p.id}`); break }
@@ -383,11 +418,63 @@ function meaning(world) {
     for (const b of c.bindings ?? []) {
       if (!ports.some(x => x.name === b.port)) E(L, `binding for unknown port ${b.port}`)
       if (b.source.kind === 'setting' && !world.settings.has(b.source.ref)) E(L, `binding reads unknown setting ${b.source.ref}`)
+      if (b.source.kind === 'variable') {
+        const v = op(world.capsules.get(b.source.ref)), p = ports.find(x => x.name === b.port)
+        if (v?.name !== 'variable') E(L, `binding reads ${b.source.ref}, which is not a variable`)
+        else if (v.scope !== 'shared') E(L, `binding reads ${b.source.ref}, a local variable; wire it inside its program or script instead`)
+        else if (p && !same(p.value_type, v.value_type)) E(L, `port ${b.port} is ${JSON.stringify(p.value_type)} but variable ${b.source.ref} is ${JSON.stringify(v.value_type)}`)
+      }
     }
     if (c.logic) {
+      const o = c.logic.op
       if (policyOf(t, 'logic.bypassed') === 'off') E(L, `type ${t.id} has logic switched off`)
-      if (t.logic && t.logic.op !== c.logic.op.name) E(L, `type ${t.id} runs ${t.logic.op}, not ${c.logic.op.name}`)
-      if (c.logic.op.name === 'const') checkValue(world, c.logic.op.value_type, c.logic.op.value, `${L} const`, errs)
+      if (t.logic && t.logic.op !== o.name) E(L, `type ${t.id} runs ${t.logic.op}, not ${o.name}`)
+      if (o.name === 'const') checkValue(world, o.value_type, o.value, `${L} const`, errs)
+      if (o.name === 'variable') {
+        checkValue(world, o.value_type, o.value, `${L} variable`, errs)
+        const box = container(id)?.logic?.op?.name
+        if (o.scope === 'local' && box !== 'program' && box !== 'script') E(L, 'a local variable lives inside a program or script')
+      }
+      if (STEP_OPS.has(o.name) !== (t.id === 'step')) E(L, STEP_OPS.has(o.name) ? `${o.name} is a script step; only a step capsule runs it` : `a step capsule runs a script step, not ${o.name}`)
+      if (STEP_OPS.has(o.name) && container(id)?.logic?.op?.name !== 'script') E(L, `a ${o.name} step lives inside a script`)
+      // select and fallback: the named inputs and output, all of one value type (select's when is true/false).
+      const shape = { select: [['when', 'in'], ['then', 'in'], ['else', 'in'], ['out', 'out']], fallback: [['value', 'in'], ['otherwise', 'in'], ['out', 'out']] }[o.name]
+      if (shape) {
+        const got = shape.map(([n, d]) => ports.find(p => p.name === n && p.direction === d))
+        shape.forEach(([n, d], i) => { if (!got[i]) E(L, `${o.name} needs ${d === 'in' ? 'an input' : 'an output'} named ${n}`) })
+        const values = got.filter((p, i) => p && shape[i][0] !== 'when')
+        if (values.some(p => !same(p.value_type, values[0].value_type))) E(L, `${o.name}'s inputs and output must share one value type`)
+        if (o.name === 'select' && got[0] && got[0].value_type.kind !== 'bool') E(L, 'select\'s when input must be true/false')
+      }
+      if (o.name === 'loop' && o.kind === 'for_each') {
+        const items = ports.find(p => p.name === 'items' && p.direction === 'in'), item = ports.find(p => p.name === 'item' && p.direction === 'out')
+        if (!items || items.value_type.kind !== 'list') E(L, 'a for_each loop needs a list input named items')
+        else if (!item || !same(item.value_type, items.value_type.item)) E(L, 'a for_each loop needs an output named item of its list\'s item type')
+      }
+      if (o.name === 'trigger') {
+        if ((o.on === 'event' || o.on === 'button') && !o.ref) E(L, `a ${o.on} trigger names what it listens to (ref)`)
+        if (o.on === 'button' && o.ref && !world.capsules.has(o.ref)) E(L, `trigger button ${o.ref} does not exist`)
+        if (o.on === 'clock' && !o.every_ms) E(L, 'a clock trigger needs every_ms')
+      }
+      if (o.name === 'set') {
+        if (op(world.capsules.get(o.variable))?.name !== 'variable') E(L, `set names ${o.variable}, which is not a variable`)
+        else { const s = container(id)?.id; setters.set(o.variable, new Set([...(setters.get(o.variable) ?? []), s])) }
+      }
+      if (o.name === 'effect' && o.moves_money && !o.needs_approval) E(L, `effect ${o.action} can move money, so it must need approval`)
+      if (o.name === 'use') {
+        const comp = world.capsules.get(o.component), kind = op(comp)?.name
+        if (!comp) E(L, `use names unknown component ${o.component}`)
+        else if (kind !== 'program' && kind !== 'script') E(L, `use names ${o.component}, which is not a program or script`)
+        else if (o.revision > comp.revision) E(L, `use pins ${o.component} at revision ${o.revision}, but it is only at ${comp.revision}`)
+      }
+      if (o.name === 'return') {
+        const script = container(id), outs = (script?.ports ?? []).filter(p => p.direction === 'out')
+        for (const p of ports.filter(x => x.direction === 'in')) {
+          const want = outs.find(x => x.name === p.name)
+          if (!want) E(L, `return input ${p.name} is not one of the script's outputs`)
+          else if (!same(want.value_type, p.value_type)) E(L, `return input ${p.name} doesn't match the script's output type`)
+        }
+      }
     }
     for (const [k, v] of Object.entries(c.values ?? {})) {
       const d = world.settings.get(k)
@@ -437,16 +524,21 @@ function meaning(world) {
         }
       }
     }
-    if (c.wires || c.verdict) {
-      if (!(t.logic?.op === 'program')) E(L, 'only a program capsule has wires and a verdict')
-      const members = id => id === c.id || world.capsules.get(id)?.home?.capsule === c.id
+    if (c.flow && t.logic?.op !== 'script') E(L, 'only a script capsule has a flow')
+    if (c.verdict && t.logic?.op !== 'program') E(L, 'only a program capsule has a verdict')
+    if (c.wires || c.verdict || c.flow) {
+      if (!['program', 'script'].includes(t.logic?.op)) E(L, 'only a program or script capsule has wires')
+      const members = id => id === c.id || container(id)?.id === c.id
+      // Inside, the capsule's own interface ports work the other way round: an input feeds its children, an output
+      // is fed by them.
       const port = (ref, dir) => {
         const owner = world.capsules.get(ref.capsule)
         if (!owner) { E(L, `wire names unknown capsule ${ref.capsule}`); return null }
-        if (!members(ref.capsule)) E(L, `wire capsule ${ref.capsule} is not inside this program`)
+        if (!members(ref.capsule)) E(L, `wire capsule ${ref.capsule} is not inside this ${t.logic?.op ?? 'capsule'}`)
         const p = portsOf(owner).find(x => x.name === ref.port)
         if (!p) { E(L, `${ref.capsule} has no port ${ref.port}`); return null }
-        if (dir && p.direction !== dir) E(L, `${ref.capsule}.${ref.port} is an ${p.direction} port, wired as ${dir}`)
+        const want = ref.capsule === c.id && dir ? (dir === 'out' ? 'in' : 'out') : dir
+        if (want && p.direction !== want) E(L, `${ref.capsule}.${ref.port} is an ${p.direction} port, wired as ${dir}`)
         return p
       }
       const writers = new Map(), edges = []
@@ -457,7 +549,7 @@ function meaning(world) {
         const key = `${w.to.capsule}.${w.to.port}`
         writers.set(key, (writers.get(key) ?? 0) + 1)
         if (b && !b.many && writers.get(key) > 1) E(L, `input ${key} has more than one writer`)
-        edges.push([w.from.capsule, w.to.capsule])
+        if (w.from.capsule !== c.id && w.to.capsule !== c.id) edges.push([w.from.capsule, w.to.capsule])
       }
       // A loop is only allowed through a stateful op (latch, sample, peak, timer, cycle, window), which reads last step's value.
       const next = new Map()
@@ -476,7 +568,57 @@ function meaning(world) {
         if (v && v.value_type.kind !== 'bool') E(L, 'the verdict must be a true/false output')
       }
     }
+    if (t.logic?.op === 'script') {
+      // The steps run in flow order from a trigger: each exit leads to one step, every step is reachable, no cycles.
+      // A use of a script is a call step in the flow; a use of a program is a value, wired like a rule.
+      const calls = x => op(x)?.name === 'use' && op(world.capsules.get(op(x).component))?.name === 'script'
+      const steps = [...world.capsules.values()].filter(x => container(x.id)?.id === c.id && (x.type.id === 'step' || calls(x)))
+      const isStep = new Set(steps.map(x => x.id)), next = new Map(), used = new Set()
+      for (const f of c.flow ?? []) {
+        const from = world.capsules.get(f.from), to = world.capsules.get(f.to)
+        if (!isStep.has(f.from)) { E(L, `flow starts at ${f.from}, which is not a step of this script`); continue }
+        if (!isStep.has(f.to)) { E(L, `flow leads to ${f.to}, which is not a step of this script`); continue }
+        if (!(EXITS[op(from).name] ?? []).includes(f.exit)) E(L, `${f.from} (${op(from).name}) has no ${f.exit} exit`)
+        if (used.has(`${f.from}.${f.exit}`)) E(L, `exit ${f.from}.${f.exit} leads to more than one step`)
+        used.add(`${f.from}.${f.exit}`)
+        if (op(to)?.name === 'trigger') E(L, `flow leads into trigger ${f.to}; a trigger only starts a script`)
+        next.set(f.from, [...(next.get(f.from) ?? []), f.to])
+      }
+      const triggers = steps.filter(x => op(x).name === 'trigger')
+      if (!triggers.length) E(L, 'a script needs a trigger')
+      const reached = new Set(), state = new Map()
+      let cyclic = false
+      const walk = n => {
+        reached.add(n)
+        if (state.get(n) === 1) { cyclic = true; return }
+        if (state.get(n) === 2) return
+        state.set(n, 1)
+        for (const m of next.get(n) ?? []) walk(m)
+        state.set(n, 2)
+      }
+      for (const tr of triggers) walk(tr.id)
+      if (cyclic) E(L, 'the flow loops back on itself; repeat steps with a loop step instead')
+      for (const s of steps) if (!reached.has(s.id)) E(L, `step ${s.id} can't be reached from a trigger`)
+    }
   }
+  for (const [v, scripts] of setters) if (scripts.size > 1) E(`variable ${v}`, `set by more than one script (${[...scripts].join(', ')}); one script writes a variable`)
+  // A component can't use itself, directly, through other components, or through the programs nested inside it.
+  const parts = new Map()
+  for (const [id, c] of world.capsules) {
+    const box = container(id), kind = op(c)?.name
+    if (!box) continue
+    if (kind === 'use') parts.set(box.id, [...(parts.get(box.id) ?? []), op(c).component])
+    if (kind === 'program' || kind === 'script') parts.set(box.id, [...(parts.get(box.id) ?? []), id])
+  }
+  const mark = new Map()
+  const looped = n => {
+    if (mark.get(n) === 1) return true
+    if (mark.get(n) === 2) return false
+    mark.set(n, 1)
+    for (const m of parts.get(n) ?? []) if (looped(m)) return true
+    mark.set(n, 2); return false
+  }
+  for (const n of parts.keys()) if (looped(n)) { E(`component ${n}`, 'uses itself, directly or through other components'); break }
   const globals = new Map()
   for (const kmId of usedKeymaps) {
     const km = world.capsules.get(kmId)

@@ -1,0 +1,60 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "uf",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "uf.p",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "uf"
+   },
+   "text": {
+    "title_key": "capsule.uf.p.title"
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "uf.p.min",
+   "type": {
+    "id": "use",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "uf"
+   },
+   "text": {
+    "title_key": "capsule.uf.p.min.title"
+   },
+   "home": {
+    "capsule": "uf.p",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "use",
+     "component": "lib.min_liq",
+     "revision": 7
+    }
+   }
+  }
+ ]
+}

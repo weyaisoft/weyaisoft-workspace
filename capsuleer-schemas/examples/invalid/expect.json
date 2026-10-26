@@ -26,5 +26,17 @@
  "keymap-global-clash.json": "ctrl+alt+wheel is bound app-wide here and in keymaps.default",
  "keymap-wheel-not-steppable.json": "the wheel steps forward and back, but hide can't",
  "keymap-toggle-not-bool.json": "toggles appearance.shape, which is not on/off",
- "keymap-setting-off.json": "changes content.table.page_size, which is off for type control"
+ "keymap-setting-off.json": "changes content.table.page_size, which is off for type control",
+ "variable-two-writers.json": "set by more than one script",
+ "variable-local-binding.json": "a local variable; wire it inside",
+ "select-type-mismatch.json": "inputs and output must share one value type",
+ "use-cycle.json": "uses itself",
+ "use-future-revision.json": "but it is only at 1",
+ "loop-no-limit.json": "max_iterations",
+ "step-unreachable.json": "can't be reached from a trigger",
+ "flow-cycle.json": "loops back on itself",
+ "effect-money-unapproved.json": "can move money, so it must need approval",
+ "step-outside-script.json": "a branch step lives inside a script",
+ "app-with-home.json": "an app is the root of its capsules and has no home",
+ "group-host-refuses.json": "host gh.p/nodes does not accept type table"
 }

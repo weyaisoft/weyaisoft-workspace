@@ -72,7 +72,7 @@
           "source": {
             "type": "object", "additionalProperties": false, "required": ["kind", "ref"],
             "properties": {
-              "kind": { "description": "table_field: a live data table's field (pool_state.liquidity_usd_cents); setting: a setting's resolved value; context: supplied by the caller (a position's cost).", "enum": ["table_field", "setting", "context"] },
+              "kind": { "description": "table_field: a live data table's field (pool_state.liquidity_usd_cents); setting: a setting's resolved value; context: supplied by the caller (a position's cost); variable: a shared variable capsule's value (ref is its id).", "enum": ["table_field", "setting", "context", "variable"] },
               "ref": { "type": "string", "maxLength": 128 }
             }
           }
@@ -93,6 +93,18 @@
       }
     },
     "verdict": { "description": "Logic. A program's boolean result port.", "$ref": "#/$defs/PortRef" },
+    "flow": {
+      "description": "Logic. A script capsule's order of steps: from a step's exit to the next step. Exits: trigger, set, effect and use have next; branch has then and else; loop has body (run per pass) and done. Each exit leads to one step, every step is reachable from a trigger, and the flow has no cycles (a loop repeats its body itself).",
+      "type": "array", "maxItems": 4096,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["from", "exit", "to"],
+        "properties": {
+          "from": { "type": "string", "maxLength": 160 },
+          "exit": { "enum": ["next", "then", "else", "body", "done"] },
+          "to": { "type": "string", "maxLength": 160 }
+        }
+      }
+    },
     "values": {
       "description": "Settings. This instance's own values (the layer above its type defaults, below shared and personal). Sparse: only what differs.",
       "type": "object", "maxProperties": 512,
@@ -115,12 +127,33 @@
       "properties": { "capsule": { "type": "string", "maxLength": 160 }, "port": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } }
     },
     "OpName": {
-      "enum": ["program", "input", "const", "disabled", "clock", "compare", "range", "member", "math", "clamp", "round", "convert", "all", "any", "not", "count_in_window", "timer", "cycle", "latch", "sample", "peak", "emit"]
+      "enum": ["program", "input", "const", "disabled", "clock", "compare", "range", "member", "math", "clamp", "round", "convert", "all", "any", "not", "count_in_window", "timer", "cycle", "latch", "sample", "peak", "emit",
+        "select", "fallback", "variable", "use", "script", "trigger", "branch", "loop", "set", "return", "effect"]
     },
     "Op": {
-      "description": "The strategy engine's vocabulary (22 ops), carried over unchanged in meaning.",
+      "description": "The strategy engine's vocabulary (22 ops, carried over unchanged in meaning), plus: select and fallback (value choices); variable (a named value); use (a program or script by reference); script (a capsule of steps); and the script steps trigger, branch, loop, set, return and effect.",
       "oneOf": [
         { "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "enum": ["program", "disabled", "clock", "clamp", "all", "any", "not", "latch", "sample", "peak"] } } },
+        { "description": "select: inputs when (true/false), then and else, output out; gives then when when is a known true, else otherwise. fallback: inputs value and otherwise, output out; gives value when it is known, otherwise when it is unknown or an error. Inputs and output share one value type. script: a capsule of steps; branch: exits then or else on its when input; return: ends the script, its inputs giving the script's outputs.",
+          "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "enum": ["select", "fallback", "script", "branch", "return"] } } },
+        { "description": "A named value, read through its value output (by wire) or by a variable binding. local: only inside the program or script it lives in. shared: anywhere. value is its starting value; only set steps in one script change it at runtime.",
+          "type": "object", "additionalProperties": false, "required": ["name", "value_type", "value", "scope"],
+          "properties": { "name": { "const": "variable" }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" }, "value": {}, "scope": { "enum": ["local", "shared"] } } },
+        { "description": "Runs a program or script by reference, pinned to the revision it was built against. Its ports are exactly that component's interface ports.",
+          "type": "object", "additionalProperties": false, "required": ["name", "component", "revision"],
+          "properties": { "name": { "const": "use" }, "component": { "type": "string", "maxLength": 160 }, "revision": { "type": "integer", "minimum": 1 } } },
+        { "description": "What starts a script. call: another script's use step; event: a named event (ref); button: a capsule's click (ref, a capsule id); clock: every every_ms milliseconds. Its declared output ports carry what the event supplies.",
+          "type": "object", "additionalProperties": false, "required": ["name", "on"],
+          "properties": { "name": { "const": "trigger" }, "on": { "enum": ["call", "event", "button", "clock"] }, "ref": { "type": "string", "maxLength": 160 }, "every_ms": { "type": "integer", "minimum": 1 } } },
+        { "description": "Repeats its body exit. for_each: once per item of its items input (a list), offering the item on its item output. repeat_until: until its until input is a known true. Either way never more than max_iterations passes.",
+          "type": "object", "additionalProperties": false, "required": ["name", "kind", "max_iterations"],
+          "properties": { "name": { "const": "loop" }, "kind": { "enum": ["for_each", "repeat_until"] }, "max_iterations": { "type": "integer", "minimum": 1, "maximum": 100000 } } },
+        { "description": "Sets a variable to its value input. Every set step for one variable is in the same script.",
+          "type": "object", "additionalProperties": false, "required": ["name", "variable"],
+          "properties": { "name": { "const": "set" }, "variable": { "type": "string", "maxLength": 160 } } },
+        { "description": "The only way a script affects anything outside itself: a named action, with its declared input ports as parameters. One that can move money must need approval before it runs.",
+          "type": "object", "additionalProperties": false, "required": ["name", "action", "moves_money", "needs_approval"],
+          "properties": { "name": { "const": "effect" }, "action": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" }, "moves_money": { "type": "boolean" }, "needs_approval": { "type": "boolean" } } },
         { "type": "object", "additionalProperties": false, "required": ["name", "value_type"], "properties": { "name": { "const": "input" }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" } } },
         { "type": "object", "additionalProperties": false, "required": ["name", "value_type", "value"], "properties": { "name": { "const": "const" }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" }, "value": {} } },
         { "type": "object", "additionalProperties": false, "required": ["name", "cmp"], "properties": { "name": { "const": "compare" }, "cmp": { "enum": ["eq", "lt", "le", "gt", "ge"] } } },

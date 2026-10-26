@@ -1,0 +1,92 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "ln",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ln.s",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ln"
+   },
+   "text": {
+    "title_key": "capsule.ln.s.title"
+   },
+   "logic": {
+    "op": {
+     "name": "script"
+    }
+   },
+   "flow": [
+    {
+     "from": "ln.s.go",
+     "exit": "next",
+     "to": "ln.s.spin"
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ln.s.go",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ln"
+   },
+   "text": {
+    "title_key": "capsule.ln.s.go.title"
+   },
+   "home": {
+    "capsule": "ln.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ln.s.spin",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ln"
+   },
+   "text": {
+    "title_key": "capsule.ln.s.spin.title"
+   },
+   "home": {
+    "capsule": "ln.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "loop",
+     "kind": "repeat_until"
+    }
+   }
+  }
+ ]
+}

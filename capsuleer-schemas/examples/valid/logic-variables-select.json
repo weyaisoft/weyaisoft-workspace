@@ -1,0 +1,413 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "risk",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "risk.app",
+   "type": {
+    "id": "app",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "risk"
+   },
+   "text": {
+    "title_key": "capsule.risk.app.title"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "risk.max_slippage",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "risk"
+   },
+   "text": {
+    "title_key": "capsule.risk.max_slippage.title"
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "bp"
+     },
+     "value": "50",
+     "scope": "shared"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "risk.guard",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "risk"
+   },
+   "text": {
+    "title_key": "capsule.risk.guard.title"
+   },
+   "home": {
+    "capsule": "risk.app",
+    "host": "contents"
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   },
+   "wires": [
+    {
+     "from": {
+      "capsule": "risk.guard.default",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "risk.guard.limit",
+      "port": "otherwise"
+     }
+    },
+    {
+     "from": {
+      "capsule": "risk.guard.limit",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "risk.guard.pick",
+      "port": "then"
+     }
+    },
+    {
+     "from": {
+      "capsule": "risk.guard.tight",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "risk.guard.pick",
+      "port": "else"
+     }
+    },
+    {
+     "from": {
+      "capsule": "risk.guard.pick",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "risk.guard.check",
+      "port": "b"
+     }
+    }
+   ],
+   "verdict": {
+    "capsule": "risk.guard.check",
+    "port": "out"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "risk.guard.default",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "risk"
+   },
+   "text": {
+    "title_key": "capsule.risk.guard.default.title"
+   },
+   "home": {
+    "capsule": "risk.guard",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "bp"
+     },
+     "value": "50"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "bp"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "risk.guard.tight",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "risk"
+   },
+   "text": {
+    "title_key": "capsule.risk.guard.tight.title"
+   },
+   "home": {
+    "capsule": "risk.guard",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "bp"
+     },
+     "value": "20"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "bp"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "risk.guard.limit",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "risk"
+   },
+   "text": {
+    "title_key": "capsule.risk.guard.limit.title"
+   },
+   "home": {
+    "capsule": "risk.guard",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "fallback"
+    }
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "bp"
+     }
+    },
+    {
+     "name": "otherwise",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "bp"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "bp"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "port": "value",
+     "source": {
+      "kind": "variable",
+      "ref": "risk.max_slippage"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "risk.guard.pick",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "risk"
+   },
+   "text": {
+    "title_key": "capsule.risk.guard.pick.title"
+   },
+   "home": {
+    "capsule": "risk.guard",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "select"
+    }
+   },
+   "ports": [
+    {
+     "name": "when",
+     "direction": "in",
+     "value_type": {
+      "kind": "bool"
+     }
+    },
+    {
+     "name": "then",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "bp"
+     }
+    },
+    {
+     "name": "else",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "bp"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "bp"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "port": "when",
+     "source": {
+      "kind": "context",
+      "ref": "position.calm"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "risk.guard.checks",
+   "type": {
+    "id": "group",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "risk"
+   },
+   "text": {
+    "title_key": "capsule.risk.guard.checks.title"
+   },
+   "home": {
+    "capsule": "risk.guard",
+    "host": "nodes"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "risk.guard.check",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "risk"
+   },
+   "text": {
+    "title_key": "capsule.risk.guard.check.title"
+   },
+   "home": {
+    "capsule": "risk.guard.checks",
+    "host": "members"
+   },
+   "logic": {
+    "op": {
+     "name": "compare",
+     "cmp": "ge"
+    }
+   },
+   "ports": [
+    {
+     "name": "a",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "bp"
+     }
+    },
+    {
+     "name": "b",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "bp"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "port": "a",
+     "source": {
+      "kind": "context",
+      "ref": "quote.slippage_bp"
+     }
+    }
+   ]
+  }
+ ]
+}

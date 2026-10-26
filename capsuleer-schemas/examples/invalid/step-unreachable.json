@@ -1,0 +1,85 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "su",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "su.s",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "su"
+   },
+   "text": {
+    "title_key": "capsule.su.s.title"
+   },
+   "logic": {
+    "op": {
+     "name": "script"
+    }
+   },
+   "flow": []
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "su.s.go",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "su"
+   },
+   "text": {
+    "title_key": "capsule.su.s.go.title"
+   },
+   "home": {
+    "capsule": "su.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "su.s.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "su"
+   },
+   "text": {
+    "title_key": "capsule.su.s.end.title"
+   },
+   "home": {
+    "capsule": "su.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   }
+  }
+ ]
+}

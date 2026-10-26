@@ -1,0 +1,66 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "sm",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "sm.pick",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "sm"
+   },
+   "text": {
+    "title_key": "capsule.sm.pick.title"
+   },
+   "logic": {
+    "op": {
+     "name": "select"
+    }
+   },
+   "ports": [
+    {
+     "name": "when",
+     "direction": "in",
+     "value_type": {
+      "kind": "bool"
+     }
+    },
+    {
+     "name": "then",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "bp"
+     }
+    },
+    {
+     "name": "else",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "bp"
+     }
+    }
+   ]
+  }
+ ]
+}
