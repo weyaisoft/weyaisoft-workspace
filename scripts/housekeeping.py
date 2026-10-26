@@ -32,7 +32,7 @@ import argparse
 from datetime import date, datetime, timedelta, timezone
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import re
 import shutil
 import subprocess
@@ -366,15 +366,21 @@ def abandoned(cmd, orphan, alive):
     return None
 
 
+def windows_forms(path):
+    """A path as it may appear in a Windows command line, with either slash; process listing is Windows-only."""
+    win = PureWindowsPath(Path(path).resolve() if os.name == "nt" else path)
+    return {str(win).lower(), win.as_posix().lower()}
+
+
 def classify_processes(processes, root, session_dir=None, skip=()):
     """Watched processes that run from this repository or look abandoned, plus a count of detached services.
 
     An orphan (parent gone) is often a deliberately detached service, so it only counts as abandoned when its
     command line shows it can't do anything useful (see abandoned()). Detached services are counted per owner.
     """
-    root_forms = {str(Path(root).resolve()).lower(), Path(root).resolve().as_posix().lower()}
+    root_forms = windows_forms(root)
     if session_dir:
-        root_forms |= {str(Path(session_dir)).lower(), Path(session_dir).as_posix().lower()}
+        root_forms |= windows_forms(session_dir)
     alive = {p.get("ProcessId") for p in processes}
     rows, detached = [], {}
     for p in processes:
