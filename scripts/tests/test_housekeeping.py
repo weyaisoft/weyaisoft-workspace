@@ -284,17 +284,34 @@ class ProcessTests(unittest.TestCase):
         self.assertNotIn(16, by_pid)  # its parent is alive, so the worker is in use
         self.assertEqual(detached, {"InterChat": 1})
 
-    def test_only_our_orphaned_workers_are_stoppable(self):
-        procs = self.procs() + [
+    def ours_abandoned(self):
+        return self.procs() + [
             {"ProcessId": 20, "ParentProcessId": 995, "Name": "python.exe",
              "CommandLine": r'"D:\Projects\Capsuleer\temp\traceability-venv\Scripts\python.exe" -'},
             {"ProcessId": 23, "ParentProcessId": 990, "Name": "python.exe",
              "CommandLine": r'"D:\Projects\Capsuleer\temp\traceability-venv\Scripts\python.exe" -c '
                             r'"from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=990, pipe_handle=4)"'}]
-        by_pid = {r["pid"]: r for r in hk.classify_processes(procs, self.ROOT)[0]}
-        self.assertEqual({pid for pid, r in by_pid.items() if r["status"] == "stoppable"}, {23})
-        # Ours and orphaned, but it may still be running a piped script, so it is only reported.
-        self.assertEqual((by_pid[20]["status"], by_pid[20]["ours"]), ("abandoned", True))
+
+    def test_nothing_is_marked_for_stopping_automatically(self):
+        # An orphaned worker or stdin interpreter may still be doing useful work, so both are only reported.
+        by_pid = {r["pid"]: r for r in hk.classify_processes(self.ours_abandoned(), self.ROOT)[0]}
+        self.assertEqual({(pid, r["status"], r["ours"]) for pid, r in by_pid.items() if pid in (20, 23)},
+                         {(20, "abandoned", True), (23, "abandoned", True)})
+        self.assertNotIn("processes", hk.CATEGORIES)
+
+    def test_stop_refuses_anything_not_ours_and_abandoned(self):
+        stopped = []
+        original, hk.stop = hk.stop, lambda pid: stopped.append(pid) or True
+        try:
+            for pid in (10, 11, 999):  # ours but running; abandoned but unknown owner; not listed
+                with self.assertRaises(SystemExit):
+                    hk.stop_checked(self.ROOT, [23, pid], processes=self.ours_abandoned())
+            self.assertEqual(stopped, [])  # a refusal stops nothing, not even the eligible pid
+            lines = hk.stop_checked(self.ROOT, [20, 23], processes=self.ours_abandoned())
+        finally:
+            hk.stop = original
+        self.assertEqual(stopped, [20, 23])
+        self.assertTrue(all(line.startswith("processes: stopped pid") for line in lines), lines)
 
     def test_a_sibling_folder_with_the_same_prefix_is_not_ours(self):
         procs = self.procs() + [

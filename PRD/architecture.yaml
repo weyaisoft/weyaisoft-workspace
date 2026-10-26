@@ -102,9 +102,9 @@ items:
     only counted). --apply names the categories to tidy. Removals, worktree folders included, move to a dated
     quarantine folder outside the project with a log of where each came from, and only --apply purge deletes them,
     after 14 days. A worktree is removed only when it is clean, merged and its temp/ entry is stale or expired, and
-    before its branch is deleted. Only this repository's orphaned multiprocessing workers are stopped; a bare
-    interpreter on stdin may still be running a piped script, so it is only reported. Every child process starts
-    hidden. The lead's skill in .claude/skills/housekeeping says how to judge each line.
+    before its branch is deleted. Nothing is stopped automatically, since an orphaned worker or stdin interpreter may
+    still be working; stop PID stops only processes listed as this repository's and abandoned. Every child process
+    starts hidden. The lead's skill in .claude/skills/housekeeping says how to judge each line.
   status: accepted
   origin_ids:
   - BRN-0005

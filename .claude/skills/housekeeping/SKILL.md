@@ -49,11 +49,11 @@ Run it without `--apply` and read every section. Each line has a status and a re
 - The current session is `active`, however big: its transcripts are still in use. Note its size in your report.
 
 **Processes**
-- `stoppable`: an orphaned multiprocessing worker from this repository; its parent is dead, so it can't do anything
-  useful. `--apply processes` stops them.
-- `abandoned` and ours: a bare interpreter on stdin whose launcher is gone. It may still be running a script that
-  was piped in, so the script never stops it. If you started it and its output shows it finished or hung, stop it
-  with `taskkill /PID <pid> /T /F`; otherwise leave it and say so in your report.
+- `abandoned` and ours: a multiprocessing worker whose parent is dead, or a bare interpreter on stdin whose launcher
+  is gone. Either may still be finishing useful work, so nothing stops them automatically. Stop one only when you
+  know it is stuck (you started it and its output shows it finished, hung or lost its work), with
+  `housekeeping.py stop PID ...`, which refuses anything not listed as ours and abandoned. Otherwise leave it and
+  say so in your report.
 - `abandoned` with another owner: not yours to stop. Tell that project's lead in the InterChat Lobby, with the
   process IDs, start times and why they look abandoned. If the owner is `unknown`, tell owner the same.
 - `running` from this repository: something you or a seat started. If it should have finished, find out why before

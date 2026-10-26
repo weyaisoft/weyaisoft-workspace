@@ -5,8 +5,9 @@ worktrees, Claude Code session scratch, and leftover or orphaned processes.
 
 Usage:
   python scripts/housekeeping.py [--root PATH] [--stale-days N] [--json]          report only (the default)
-  python scripts/housekeeping.py --apply temp,git,sessions,processes,purge [...]  tidy the named categories
+  python scripts/housekeeping.py --apply temp,git,sessions,purge [...]            tidy the named categories
   python scripts/housekeeping.py claim temp/NAME (--until YYYY-MM-DD | --always) --reason TEXT
+  python scripts/housekeeping.py stop PID [PID ...]                                stop our abandoned processes
 
 Retention: temp/retention.json records, per top-level temp/ entry, why it is kept and until when (`claim` writes it).
 An entry is protected (README.md, retention.json), claimed, expired (its claim ran out), referenced (a tracked
@@ -20,9 +21,9 @@ branch (never the current one, the default one or eval/* fixtures). Sessions: Cl
 (sub-agent transcripts, scratchpad) under %TEMP%/claude/<project>; --apply sessions removes session folders
 untouched for --stale-days. Processes (Windows): lists interpreters and tools running from this repository, and
 abandoned ones anywhere (a multiprocessing worker whose parent is dead, a bare interpreter on stdin whose launcher
-is gone); detached services are only counted. --apply processes stops only this repository's orphaned
-multiprocessing workers. A stdin interpreter may still be running a piped script, so it is only reported, like
-everything else.
+is gone); detached services are only counted. Nothing is stopped automatically: a worker whose launcher died, or
+an interpreter fed a script on stdin, may still be doing useful work. `stop PID` stops a process only when the
+report lists it as this repository's and abandoned, so it is for after you have confirmed it is stuck.
 
 Nothing is deleted on the spot: removals move to a dated quarantine folder outside the project
 (%LOCALAPPDATA%/housekeeping/<project>/YYYY-MM-DD, or --quarantine DIR), with moved.jsonl saying where each came
@@ -48,7 +49,7 @@ RECORDS = ("memory.yaml", "decisions.yaml", "patterns.yaml", "changelog.yaml", "
 RECORD_GLOBS = ("PRD/*.yaml", "PRD/*.md")
 WATCHED = {"python.exe", "python3.exe", "pythonw.exe", "node.exe", "bash.exe", "git.exe", "codex.exe", "cmd.exe",
            "powershell.exe", "pwsh.exe", "llama-server.exe"}
-CATEGORIES = ("temp", "git", "sessions", "processes", "purge")
+CATEGORIES = ("temp", "git", "sessions", "purge")
 MANIFEST = "moved.jsonl"
 
 
@@ -418,9 +419,7 @@ def classify_processes(processes, root, session_dir=None, skip=()):
                 detached[owner] = detached.get(owner, 0) + 1
             continue
         started = parse_cim_date(p.get("CreationDate"))
-        # Only a worker whose parent is dead is certainly useless; nothing shows whether a stdin interpreter is idle.
-        certain = why is not None and SPAWNED.search(cmd) is not None
-        status = "stoppable" if certain and ours else "abandoned" if why else "running"
+        status = "abandoned" if why else "running"
         rows.append({"pid": p.get("ProcessId"), "name": p.get("Name"), "ours": ours, "orphan": orphan,
                      "owner": owner, "started": started.isoformat() if started else None, "command": cmd[:160],
                      "status": status, "reason": why or "running from this repository"})
@@ -429,6 +428,22 @@ def classify_processes(processes, root, session_dir=None, skip=()):
 
 def stop(pid):
     return run(["taskkill", "/PID", str(pid), "/T", "/F"]).returncode == 0
+
+
+def stop_checked(root, pids, processes=None):
+    """Stop the given processes, but only if every one is listed as this repository's and abandoned right now.
+    Whether it is actually stuck is the caller's judgement; this only refuses anything that isn't ours to stop."""
+    listed = list_processes() if processes is None else processes
+    if listed is None:
+        raise SystemExit("stop: processes can only be checked on Windows")
+    rows, _ = classify_processes(listed, root, session_base(root), skip={os.getpid(), os.getppid()})
+    eligible = {r["pid"]: r for r in rows if r["ours"] and r["status"] == "abandoned"}
+    refused = [pid for pid in pids if pid not in eligible]
+    if refused:
+        raise SystemExit(f"stop: refused {', '.join(map(str, refused))}: not listed as this repository's abandoned "
+                         "processes (run the report to see why)")
+    return [f"processes: {'stopped' if stop(pid) else 'could not stop'} pid {pid} {eligible[pid]['name']} "
+            f"({eligible[pid]['reason']})" for pid in pids]
 
 
 # ----------------------------------------------------------------------------- report and apply
@@ -515,10 +530,6 @@ def apply(root, report, categories, quarantine=None):
         for s in report["sessions"]:
             if s["status"] == "stale":
                 done.append(f"sessions: {s['path']} -> {remove(s['path'], quarantine)}")
-    if "processes" in categories and report["processes"]:
-        for p in report["processes"]:
-            if p["status"] == "stoppable":
-                done.append(f"processes: {'stopped' if stop(p['pid']) else 'could not stop'} pid {p['pid']} {p['name']}")
     return done
 
 
@@ -531,6 +542,8 @@ def main(argv=None):
     c.add_argument("--until")
     c.add_argument("--always", action="store_true")
     c.add_argument("--reason", default="")
+    k = sub.add_parser("stop", help="stop processes the report lists as this repository's and abandoned")
+    k.add_argument("pids", nargs="+", type=int)
     parser.add_argument("--stale-days", type=float, default=7)
     parser.add_argument("--apply", default="", help=f"comma-separated categories to tidy: {', '.join(CATEGORIES)}")
     parser.add_argument("--quarantine", type=Path, help="quarantine folder (default %%LOCALAPPDATA%%/housekeeping/<project>)")
@@ -539,6 +552,10 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == "claim":
         print(json.dumps(claim(args.root, args.target, args.until, args.always, args.reason)))
+        return 0
+    if args.command == "stop":
+        for line in stop_checked(args.root, args.pids):
+            print(line)
         return 0
     categories = {c.strip() for c in args.apply.split(",") if c.strip()}
     unknown = categories - set(CATEGORIES)
