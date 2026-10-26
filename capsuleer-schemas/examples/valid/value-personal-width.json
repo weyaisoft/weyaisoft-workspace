@@ -1,0 +1,11 @@
+{
+ "schema": "capsuleer/setting-value@1",
+ "capsule": "pools.main",
+ "setting": "layout.width",
+ "scope": "personal",
+ "person": "owner",
+ "value": 900,
+ "revision": 1,
+ "changed_ms": 1793010000000,
+ "changed_by": "owner"
+}

@@ -1,0 +1,186 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "dbl",
+ "version": "1.0.0",
+ "publisher": "x",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "dbl.prog",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "dbl"
+   },
+   "text": {
+    "title_key": "capsule.dbl.prog.title"
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   },
+   "wires": [
+    {
+     "from": {
+      "capsule": "dbl.one",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "dbl.gate",
+      "port": "a"
+     }
+    },
+    {
+     "from": {
+      "capsule": "dbl.two",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "dbl.gate",
+      "port": "a"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "dbl.one",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "dbl"
+   },
+   "text": {
+    "title_key": "capsule.dbl.one.title"
+   },
+   "home": {
+    "capsule": "dbl.prog",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     },
+     "value": "1"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "dbl.two",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "dbl"
+   },
+   "text": {
+    "title_key": "capsule.dbl.two.title"
+   },
+   "home": {
+    "capsule": "dbl.prog",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     },
+     "value": "2"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "dbl.gate",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "dbl"
+   },
+   "text": {
+    "title_key": "capsule.dbl.gate.title"
+   },
+   "home": {
+    "capsule": "dbl.prog",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "compare",
+     "cmp": "ge"
+    }
+   },
+   "ports": [
+    {
+     "name": "a",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     }
+    },
+    {
+     "name": "b",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ]
+  }
+ ]
+}

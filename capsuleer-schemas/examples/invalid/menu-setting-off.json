@@ -1,0 +1,19 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "pools.go",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.pools.go.title"
+ },
+ "values": {
+  "interaction.menu": "menus.tables"
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "kg",
+ "version": "1.0.0",
+ "publisher": "x",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "kg.keys",
+   "type": {
+    "id": "keymap",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "kg"
+   },
+   "text": {
+    "title_key": "capsule.kg.keys.title"
+   },
+   "values": {
+    "content.keymap.bindings": {
+     "bindings": [
+      {
+       "trigger": {
+        "kind": "hold_wheel",
+        "hold": [
+         "alt",
+         "ctrl"
+        ]
+       },
+       "target": {
+        "kind": "action",
+        "action": "switch_theme"
+       },
+       "scope": "global"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "kg.panel",
+   "type": {
+    "id": "panel",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "kg"
+   },
+   "text": {
+    "title_key": "capsule.kg.panel.title"
+   },
+   "values": {
+    "interaction.keymap": "kg.keys"
+   }
+  }
+ ]
+}

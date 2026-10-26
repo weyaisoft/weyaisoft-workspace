@@ -1,0 +1,77 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "vb",
+ "version": "1.0.0",
+ "publisher": "x",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "vb.prog",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "vb"
+   },
+   "text": {
+    "title_key": "capsule.vb.prog.title"
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   },
+   "verdict": {
+    "capsule": "vb.amount",
+    "port": "out"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "vb.amount",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "vb"
+   },
+   "text": {
+    "title_key": "capsule.vb.amount.title"
+   },
+   "home": {
+    "capsule": "vb.prog",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     },
+     "value": "5"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     }
+    }
+   ]
+  }
+ ]
+}

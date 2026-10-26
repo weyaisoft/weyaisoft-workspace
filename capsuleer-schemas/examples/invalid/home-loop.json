@@ -1,0 +1,52 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "loop",
+ "version": "1.0.0",
+ "publisher": "x",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "loop.a",
+   "type": {
+    "id": "panel",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "loop"
+   },
+   "text": {
+    "title_key": "capsule.loop.a.title"
+   },
+   "home": {
+    "capsule": "loop.b",
+    "host": "children"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "loop.b",
+   "type": {
+    "id": "panel",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "loop"
+   },
+   "text": {
+    "title_key": "capsule.loop.b.title"
+   },
+   "home": {
+    "capsule": "loop.a",
+    "host": "children"
+   }
+  }
+ ]
+}

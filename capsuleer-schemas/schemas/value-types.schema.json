@@ -1,0 +1,535 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:value-types:1",
+  "title": "Capsuleer value types",
+  "description": "The building blocks every setting, port and stored value uses. A value type is a descriptor; a value is checked against its descriptor by the validator (byte limits, units, ranges). Numbers that carry money or measurements are exact decimal strings with at most nine decimal places, never floats. Units never combine silently: a port of one unit only wires to a port of the same unit.",
+  "$defs": {
+    "Token": {
+      "description": "A stable machine name: lower case, digits, underscore and hyphen, starting with a letter.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "DottedId": {
+      "description": "A dotted name such as layout.width or header.tab.base.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$",
+      "maxLength": 128
+    },
+    "Unit": {
+      "description": "Measurement units. usd_cents, gbp, ms, bp (basis points), token (raw token amount), ratio and count come from the strategy engine; px and percent are layout units; none is a unitless number.",
+      "enum": [
+        "none",
+        "usd_cents",
+        "gbp",
+        "ms",
+        "bp",
+        "token",
+        "ratio",
+        "count",
+        "px",
+        "percent"
+      ]
+    },
+    "Decimal": {
+      "description": "An exact decimal written as a string, at most nine decimal places (the engine's 9-decimal fixed point).",
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]{0,26})(\\.[0-9]{1,9})?$"
+    },
+    "RefTarget": {
+      "description": "What a reference points at.",
+      "enum": [
+        "capsule",
+        "setting",
+        "text",
+        "type",
+        "part",
+        "token",
+        "host",
+        "renderer",
+        "asset",
+        "person"
+      ]
+    },
+    "ValueType": {
+      "description": "A value type descriptor. kind selects the shape.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/BoolType"
+        },
+        {
+          "$ref": "#/$defs/IntType"
+        },
+        {
+          "$ref": "#/$defs/DecimalType"
+        },
+        {
+          "$ref": "#/$defs/TextType"
+        },
+        {
+          "$ref": "#/$defs/ChoiceType"
+        },
+        {
+          "$ref": "#/$defs/ColourType"
+        },
+        {
+          "$ref": "#/$defs/LengthType"
+        },
+        {
+          "$ref": "#/$defs/DurationType"
+        },
+        {
+          "$ref": "#/$defs/TimestampType"
+        },
+        {
+          "$ref": "#/$defs/RefType"
+        },
+        {
+          "$ref": "#/$defs/ListType"
+        },
+        {
+          "$ref": "#/$defs/MapType"
+        },
+        {
+          "$ref": "#/$defs/ObjectType"
+        },
+        {
+          "$ref": "#/$defs/SignalType"
+        },
+        {
+          "$ref": "#/$defs/StyleType"
+        },
+        {
+          "$ref": "#/$defs/MenuType"
+        },
+        {
+          "$ref": "#/$defs/KeymapType"
+        }
+      ]
+    },
+    "BoolType": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "const": "bool"
+        }
+      }
+    },
+    "IntType": {
+      "description": "A whole number within [min, max], with a unit. Value: a JSON integer.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "min",
+        "max"
+      ],
+      "properties": {
+        "kind": {
+          "const": "int"
+        },
+        "min": {
+          "type": "integer"
+        },
+        "max": {
+          "type": "integer"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit"
+        },
+        "special": {
+          "description": "Values outside min..max that carry a meaning, e.g. -1 = use the place's gap.",
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "means"
+            ],
+            "properties": {
+              "value": {
+                "type": "integer"
+              },
+              "means": {
+                "$ref": "#/$defs/Token"
+              }
+            }
+          }
+        }
+      }
+    },
+    "DecimalType": {
+      "description": "An exact decimal (Decimal string) with a unit. Value: a Decimal string.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "unit"
+      ],
+      "properties": {
+        "kind": {
+          "const": "decimal"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit"
+        },
+        "min": {
+          "$ref": "#/$defs/Decimal"
+        },
+        "max": {
+          "$ref": "#/$defs/Decimal"
+        }
+      }
+    },
+    "TextType": {
+      "description": "Text limited in UTF-8 bytes. format token = a Token; uri = an https URL; text_key = a key into the text table (labels are never stored as literal text on capsules); plain = free text.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "max_bytes",
+        "format"
+      ],
+      "properties": {
+        "kind": {
+          "const": "text"
+        },
+        "max_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        },
+        "format": {
+          "enum": [
+            "plain",
+            "token",
+            "uri",
+            "text_key"
+          ]
+        }
+      }
+    },
+    "ChoiceType": {
+      "description": "One of a fixed list of tokens. Value: one of values.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "values"
+      ],
+      "properties": {
+        "kind": {
+          "const": "choice"
+        },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/Token"
+          }
+        }
+      }
+    },
+    "ColourType": {
+      "description": "A colour. Value: #rrggbb or #rrggbbaa, or a theme token reference {\"token\": name}.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "const": "colour"
+        }
+      }
+    },
+    "LengthType": {
+      "description": "A length. Value: \"<n>px\", \"<n>%\" or \"auto\" (only the listed units).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "units"
+      ],
+      "properties": {
+        "kind": {
+          "const": "length"
+        },
+        "units": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "px",
+              "percent",
+              "auto"
+            ]
+          }
+        },
+        "min_px": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_px": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "DurationType": {
+      "description": "A duration in milliseconds. Value: a JSON integer.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "min_ms",
+        "max_ms"
+      ],
+      "properties": {
+        "kind": {
+          "const": "duration"
+        },
+        "min_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "TimestampType": {
+      "description": "A moment, milliseconds since the Unix epoch (UTC). Value: a JSON integer. Shown in UK time by the UI.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "const": "timestamp"
+        }
+      }
+    },
+    "RefType": {
+      "description": "A reference to another thing by its id. Value: a DottedId (or Token for tokens and parts).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "to"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ref"
+        },
+        "to": {
+          "$ref": "#/$defs/RefTarget"
+        }
+      }
+    },
+    "ListType": {
+      "description": "An ordered list. Value: a JSON array.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "item",
+        "max_items"
+      ],
+      "properties": {
+        "kind": {
+          "const": "list"
+        },
+        "item": {
+          "$ref": "#/$defs/ValueType"
+        },
+        "min_items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_items": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "unique": {
+          "type": "boolean"
+        }
+      }
+    },
+    "MapType": {
+      "description": "Keyed entries. Value: a JSON object whose keys are Tokens.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value",
+        "max_entries"
+      ],
+      "properties": {
+        "kind": {
+          "const": "map"
+        },
+        "key": {
+          "description": "What the keys name; omitted = free Tokens.",
+          "$ref": "#/$defs/RefTarget"
+        },
+        "value": {
+          "$ref": "#/$defs/ValueType"
+        },
+        "max_entries": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        }
+      }
+    },
+    "ObjectType": {
+      "description": "A fixed record. Value: a JSON object with only these fields.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "fields"
+      ],
+      "properties": {
+        "kind": {
+          "const": "object"
+        },
+        "fields": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 64,
+          "propertyNames": {
+            "$ref": "#/$defs/Token"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/ValueType"
+          }
+        },
+        "required": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/Token"
+          }
+        }
+      }
+    },
+    "SignalType": {
+      "description": "An event with no value (a tick, a click, a due timer). Ports only; never stored as a setting.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "const": "signal"
+        }
+      }
+    },
+    "StyleType": {
+      "description": "A Design part style (see design.schema.json). Value: a PartStyle.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "const": "style"
+        }
+      }
+    },
+    "Runtime": {
+      "description": "A runtime value on a port: known (with its value), unknown (missing input, with a reason) or error (with a reason). Only a known true passes a gate.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "value"
+          ],
+          "properties": {
+            "state": {
+              "const": "known"
+            },
+            "value": {}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "reason": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "error"
+            },
+            "reason": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        }
+      ]
+    },
+    "MenuType": {
+      "description": "A right-click menu (see menu.schema.json). Value: a Menu.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "const": "menu"
+        }
+      }
+    },
+    "KeymapType": {
+      "description": "A keymap's bindings (see keymap.schema.json). Value: a Keymap.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "const": "keymap"
+        }
+      }
+    }
+  }
+}

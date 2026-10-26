@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:capsule:1",
+  "title": "The First Capsule",
+  "description": "The one schema every capsule is an instance of: screen capsules, bars, pages, controls, table cells, setting fields, and strategy data and logic capsules alike. A capsule has every setting in the catalogue; this record holds only what is not a setting (its identity, home, ports, bindings, logic and wires) plus sparse instance values. Groups: identity, text, content, structure, placement, layout, behaviour, lifecycle, appearance, design, interaction, attention, data, logic, settings, access, state. Settings carry the configurable part of every group; see the setting catalogue.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "type", "revision", "owner", "text"],
+  "properties": {
+    "schema": { "const": "capsuleer/capsule@1" },
+    "id": {
+      "description": "Identity. One canonical id for every kind of capsule: dotted, lower case. A family member is <family id>.<key>. Package capsules start with the package name.",
+      "type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$", "maxLength": 160
+    },
+    "type": {
+      "type": "object", "additionalProperties": false, "required": ["id", "version"],
+      "properties": { "id": { "type": "string", "maxLength": 64 }, "version": { "type": "integer", "minimum": 1 } }
+    },
+    "revision": { "description": "Identity. Every change makes a new revision; a running strategy pins the revisions it started on, so editing never changes a running bot.", "type": "integer", "minimum": 1 },
+    "owner": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "id"],
+      "properties": { "kind": { "enum": ["system", "person", "package"] }, "id": { "type": "string", "maxLength": 128 } }
+    },
+    "origin": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "package": { "description": "name@version when it came from a package.", "type": "string", "maxLength": 96 },
+        "created_ms": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "family": {
+      "description": "Structure. Set on a family member: the family capsule it belongs to and the object it stands for. Detaching it keeps the binding (a moved tab still switches its chain).",
+      "type": "object", "additionalProperties": false, "required": ["of", "binding"],
+      "properties": {
+        "of": { "type": "string", "maxLength": 160 },
+        "binding": {
+          "type": "object", "additionalProperties": false, "required": ["kind", "key"],
+          "properties": { "kind": { "enum": ["chain", "page", "setting", "setting_group", "row", "cell", "record", "event", "person"] }, "key": { "type": "string", "maxLength": 256 } }
+        }
+      }
+    },
+    "text": {
+      "description": "Text. Keys into the text table (per locale); never literal labels. A person's own name for it is the setting text.name.",
+      "type": "object", "additionalProperties": false, "required": ["title_key"],
+      "properties": {
+        "title_key": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+        "purpose_key": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+        "help_key": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" }
+      }
+    },
+    "home": {
+      "description": "Structure. The host inside a parent it belongs to and returns to when the place it was moved to goes away. Where it currently sits is the setting placement.target.",
+      "type": "object", "additionalProperties": false, "required": ["capsule", "host"],
+      "properties": { "capsule": { "type": "string", "maxLength": 160 }, "host": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } }
+    },
+    "content": {
+      "description": "Content. Inputs for its type's renderer. Data only: plain JSON values, checked by the renderer's own contract.",
+      "type": "object", "additionalProperties": false,
+      "properties": { "props": { "type": "object", "maxProperties": 128 } }
+    },
+    "ports": {
+      "description": "Data. Its typed inputs and outputs, beyond those its type and op give it.",
+      "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/Port" }
+    },
+    "bindings": {
+      "description": "Data. Where an input port's value comes from.",
+      "type": "array", "maxItems": 64,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["port", "source"],
+        "properties": {
+          "port": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+          "source": {
+            "type": "object", "additionalProperties": false, "required": ["kind", "ref"],
+            "properties": {
+              "kind": { "description": "table_field: a live data table's field (pool_state.liquidity_usd_cents); setting: a setting's resolved value; context: supplied by the caller (a position's cost).", "enum": ["table_field", "setting", "context"] },
+              "ref": { "type": "string", "maxLength": 128 }
+            }
+          }
+        }
+      }
+    },
+    "logic": {
+      "description": "Logic. The op a logic capsule runs, with its parameters.",
+      "type": "object", "additionalProperties": false, "required": ["op"],
+      "properties": { "op": { "$ref": "#/$defs/Op" } }
+    },
+    "wires": {
+      "description": "Logic. A program capsule's wiring between its children's ports. Output to input; one writer per input; types (and units) must match.",
+      "type": "array", "maxItems": 4096,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["from", "to"],
+        "properties": { "from": { "$ref": "#/$defs/PortRef" }, "to": { "$ref": "#/$defs/PortRef" } }
+      }
+    },
+    "verdict": { "description": "Logic. A program's boolean result port.", "$ref": "#/$defs/PortRef" },
+    "values": {
+      "description": "Settings. This instance's own values (the layer above its type defaults, below shared and personal). Sparse: only what differs.",
+      "type": "object", "maxProperties": 512,
+      "propertyNames": { "type": "string", "maxLength": 96 }
+    }
+  },
+  "$defs": {
+    "Port": {
+      "type": "object", "additionalProperties": false, "required": ["name", "direction", "value_type"],
+      "properties": {
+        "name": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+        "direction": { "enum": ["in", "out"] },
+        "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" },
+        "required": { "type": "boolean" },
+        "many": { "description": "An input that accepts several wires (all, any, emit gates).", "type": "boolean" }
+      }
+    },
+    "PortRef": {
+      "type": "object", "additionalProperties": false, "required": ["capsule", "port"],
+      "properties": { "capsule": { "type": "string", "maxLength": 160 }, "port": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } }
+    },
+    "OpName": {
+      "enum": ["program", "input", "const", "disabled", "clock", "compare", "range", "member", "math", "clamp", "round", "convert", "all", "any", "not", "count_in_window", "timer", "cycle", "latch", "sample", "peak", "emit"]
+    },
+    "Op": {
+      "description": "The strategy engine's vocabulary (22 ops), carried over unchanged in meaning.",
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "enum": ["program", "disabled", "clock", "clamp", "all", "any", "not", "latch", "sample", "peak"] } } },
+        { "type": "object", "additionalProperties": false, "required": ["name", "value_type"], "properties": { "name": { "const": "input" }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" } } },
+        { "type": "object", "additionalProperties": false, "required": ["name", "value_type", "value"], "properties": { "name": { "const": "const" }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" }, "value": {} } },
+        { "type": "object", "additionalProperties": false, "required": ["name", "cmp"], "properties": { "name": { "const": "compare" }, "cmp": { "enum": ["eq", "lt", "le", "gt", "ge"] } } },
+        { "type": "object", "additionalProperties": false, "required": ["name", "lo_inclusive", "hi_inclusive"], "properties": { "name": { "const": "range" }, "lo_inclusive": { "type": "boolean" }, "hi_inclusive": { "type": "boolean" } } },
+        { "type": "object", "additionalProperties": false, "required": ["name", "values"], "properties": { "name": { "const": "member" }, "values": { "type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true, "items": { "type": "string", "maxLength": 128 } } } },
+        { "type": "object", "additionalProperties": false, "required": ["name", "fn"], "properties": { "name": { "const": "math" }, "fn": { "enum": ["add", "sub", "mul", "div", "min", "max"] } } },
+        { "type": "object", "additionalProperties": false, "required": ["name", "quantum", "mode"], "properties": { "name": { "const": "round" }, "quantum": { "$ref": "urn:capsuleer:value-types:1#/$defs/Decimal" }, "mode": { "$ref": "#/$defs/Rounding" } } },
+        { "type": "object", "additionalProperties": false, "required": ["name", "unit"], "properties": { "name": { "const": "convert" }, "unit": { "$ref": "urn:capsuleer:value-types:1#/$defs/Unit" } } },
+        { "type": "object", "additionalProperties": false, "required": ["name", "window_ms"], "properties": { "name": { "const": "count_in_window" }, "window_ms": { "type": "integer", "minimum": 1 } } },
+        { "type": "object", "additionalProperties": false, "required": ["name", "duration_ms", "repeat"], "properties": { "name": { "const": "timer" }, "duration_ms": { "type": "integer", "minimum": 1 }, "repeat": { "type": "boolean" } } },
+        { "type": "object", "additionalProperties": false, "required": ["name", "unit", "initial", "step", "min", "max", "end", "duration_ms", "rounding"], "properties": {
+          "name": { "const": "cycle" },
+          "unit": { "$ref": "urn:capsuleer:value-types:1#/$defs/Unit" },
+          "initial": { "$ref": "urn:capsuleer:value-types:1#/$defs/Decimal" },
+          "step": { "type": "object", "additionalProperties": false, "required": ["kind", "by"], "properties": { "kind": { "enum": ["add", "mul"] }, "by": { "$ref": "urn:capsuleer:value-types:1#/$defs/Decimal" } } },
+          "min": { "$ref": "urn:capsuleer:value-types:1#/$defs/Decimal" },
+          "max": { "$ref": "urn:capsuleer:value-types:1#/$defs/Decimal" },
+          "end": { "description": "reset: start again from the first level; bounce: walk back towards the first level without repeating either end.", "enum": ["reset", "bounce"] },
+          "duration_ms": { "type": "integer", "minimum": 1 },
+          "quantum": { "$ref": "urn:capsuleer:value-types:1#/$defs/Decimal" },
+          "rounding": { "$ref": "#/$defs/Rounding" },
+          "max_levels": { "type": "integer", "minimum": 1 }
+        } },
+        { "type": "object", "additionalProperties": false, "required": ["name", "action"], "properties": { "name": { "const": "emit" }, "action": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } } }
+      ]
+    },
+    "Rounding": { "enum": ["floor", "ceil", "toward_zero", "half_even"] }
+  }
+}

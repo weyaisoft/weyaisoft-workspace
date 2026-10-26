@@ -1,0 +1,88 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "menus.tables",
+ "type": {
+  "id": "menu",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.menus.tables.title"
+ },
+ "values": {
+  "content.menu.items": {
+   "items": [
+    {
+     "kind": "action",
+     "action": "settings"
+    },
+    {
+     "kind": "setting",
+     "setting": "content.table.page_size",
+     "show": "field"
+    },
+    {
+     "kind": "setting",
+     "setting": "content.table.pinned_first",
+     "show": "toggle"
+    },
+    {
+     "kind": "menu",
+     "menu": "menus.layout"
+    },
+    {
+     "kind": "submenu",
+     "label_key": "menu.look",
+     "items": [
+      {
+       "kind": "setting",
+       "setting": "appearance.opacity",
+       "show": "field"
+      },
+      {
+       "kind": "setting",
+       "setting": "appearance.shape",
+       "show": "picker"
+      },
+      {
+       "kind": "part_style",
+       "part": "head"
+      },
+      {
+       "kind": "part_style",
+       "part": "row"
+      }
+     ]
+    },
+    {
+     "kind": "separator"
+    },
+    {
+     "kind": "action",
+     "action": "rename"
+    },
+    {
+     "kind": "action",
+     "action": "help"
+    },
+    {
+     "kind": "action",
+     "action": "hide"
+    }
+   ]
+  },
+  "design.parts": {
+   "item": {
+    "hover": {
+     "background": {
+      "token": "surface_2"
+     }
+    }
+   }
+  }
+ }
+}

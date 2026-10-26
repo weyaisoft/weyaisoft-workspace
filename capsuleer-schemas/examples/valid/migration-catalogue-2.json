@@ -1,0 +1,23 @@
+{
+ "schema": "capsuleer/migration@1",
+ "layer": "setting-catalogue",
+ "from_version": 1,
+ "to_version": 2,
+ "steps": [
+  {
+   "op": "rename_setting",
+   "from": "text.heading",
+   "to": "text.name"
+  },
+  {
+   "op": "map_value",
+   "setting": "appearance.shape",
+   "map": [
+    {
+     "from": "pill",
+     "to": "rounded"
+    }
+   ]
+  }
+ ]
+}

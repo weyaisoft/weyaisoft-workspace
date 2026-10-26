@@ -1,0 +1,27 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "header.tabs.base",
+ "type": {
+  "id": "tab",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.header.tabs.base.title"
+ },
+ "home": {
+  "capsule": "header",
+  "host": "children"
+ },
+ "family": {
+  "of": "header.tabs",
+  "binding": {
+   "kind": "chain",
+   "key": "base"
+  }
+ }
+}

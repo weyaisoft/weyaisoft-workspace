@@ -1,0 +1,83 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "ml",
+ "version": "1.0.0",
+ "publisher": "x",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ml.a",
+   "type": {
+    "id": "menu",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ml"
+   },
+   "text": {
+    "title_key": "capsule.ml.a.title"
+   },
+   "values": {
+    "content.menu.items": {
+     "items": [
+      {
+       "kind": "menu",
+       "menu": "ml.b"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ml.b",
+   "type": {
+    "id": "menu",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ml"
+   },
+   "text": {
+    "title_key": "capsule.ml.b.title"
+   },
+   "values": {
+    "content.menu.items": {
+     "items": [
+      {
+       "kind": "menu",
+       "menu": "ml.a"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ml.panel",
+   "type": {
+    "id": "panel",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ml"
+   },
+   "text": {
+    "title_key": "capsule.ml.panel.title"
+   },
+   "values": {
+    "interaction.menu": "ml.a"
+   }
+  }
+ ]
+}

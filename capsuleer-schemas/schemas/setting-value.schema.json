@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:setting-value:1",
+  "title": "Capsuleer stored setting value",
+  "description": "One stored value: only values that differ from what the layer below resolves to are stored (sparse). Resolution for a capsule's setting, lowest first: catalogue default, capsule type default, capsule instance value, shared, personal (the viewer's own), global override (when enabled). A setting the type marks locked resolves to the type default and refuses stored values; off and hidden settings have no effect.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "capsule", "setting", "scope", "value", "revision", "changed_ms", "changed_by"],
+  "properties": {
+    "schema": { "const": "capsuleer/setting-value@1" },
+    "capsule": { "description": "The capsule id, or * for an app-wide value of a system setting.", "type": "string", "maxLength": 160 },
+    "setting": { "type": "string", "maxLength": 96 },
+    "scope": { "enum": ["system", "shared", "personal", "locale", "chain", "override"] },
+    "person": { "description": "Required for personal.", "type": "string", "maxLength": 128 },
+    "locale": { "description": "Required for locale, e.g. en-GB.", "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
+    "chain": { "description": "Required for chain.", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+    "value": { "description": "Checked against the setting's value type." },
+    "enabled": { "description": "Overrides only: an override can be switched off without losing its value.", "type": "boolean" },
+    "revision": { "description": "Compare-and-swap: a write names the revision it replaces.", "type": "integer", "minimum": 1 },
+    "changed_ms": { "type": "integer", "minimum": 0 },
+    "changed_by": { "type": "string", "maxLength": 128 }
+  }
+}

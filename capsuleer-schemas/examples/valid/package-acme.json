@@ -1,0 +1,97 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "acme",
+ "version": "1.0.0",
+ "publisher": "Acme Ltd",
+ "requires": {
+  "schema_versions": {
+   "capsule": 1,
+   "capsule-type": 1
+  },
+  "renderers": [
+   "chart"
+  ]
+ },
+ "settings": [
+  {
+   "id": "content.acme.zoom",
+   "group": "content",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 20
+   },
+   "default": 5,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "acme.zoom",
+   "since": 1
+  }
+ ],
+ "types": [
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "acme.heatmap",
+   "version": 1,
+   "label_key": "acme.heatmap",
+   "purpose": "A heatmap of trading volume.",
+   "renderer": "chart",
+   "forms": [
+    "full",
+    "icon"
+   ],
+   "defaults": {
+    "content.acme.zoom": 8
+   },
+   "policy": {
+    "*": "on",
+    "group:logic": "off"
+   },
+   "parts": [
+    {
+     "name": "frame",
+     "label_key": "part.frame"
+    },
+    {
+     "name": "chart",
+     "label_key": "part.chart"
+    }
+   ]
+  }
+ ],
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "acme.heatmap.main",
+   "type": {
+    "id": "acme.heatmap",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "acme"
+   },
+   "origin": {
+    "package": "acme@1.0.0"
+   },
+   "text": {
+    "title_key": "acme.heatmap.title"
+   },
+   "values": {
+    "content.acme.zoom": 12,
+    "design.parts": {
+     "chart": {
+      "base": {
+       "background": {
+        "token": "surface"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

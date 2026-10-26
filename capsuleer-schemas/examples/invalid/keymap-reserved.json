@@ -1,0 +1,50 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "kr",
+ "version": "1.0.0",
+ "publisher": "x",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "kr.keys",
+   "type": {
+    "id": "keymap",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "kr"
+   },
+   "text": {
+    "title_key": "capsule.kr.keys.title"
+   },
+   "values": {
+    "content.keymap.bindings": {
+     "bindings": [
+      {
+       "trigger": {
+        "kind": "chord",
+        "chord": {
+         "modifiers": [
+          "ctrl"
+         ],
+         "key": "w"
+        }
+       },
+       "target": {
+        "kind": "action",
+        "action": "close"
+       },
+       "scope": "global"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

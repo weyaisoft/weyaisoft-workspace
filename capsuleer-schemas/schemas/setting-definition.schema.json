@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:setting-definition:1",
+  "title": "Capsuleer setting definition",
+  "description": "One entry in the single setting catalogue. Every capsule has every setting in the catalogue; its capsule type decides which are on, locked, hidden or off. The id's first segment is the First Capsule group the setting belongs to.",
+  "$defs": {
+    "Group": {
+      "description": "The seventeen groups of the First Capsule.",
+      "enum": ["identity", "text", "content", "structure", "placement", "layout", "behaviour", "lifecycle", "appearance", "design", "interaction", "attention", "data", "logic", "settings", "access", "state"]
+    },
+    "Scope": {
+      "description": "Where values may be stored. system: one value for everyone, no personal layer. shared: everyone's default. personal: one person's own value over shared. locale: one value per language (text). chain: one value per chain.",
+      "enum": ["system", "shared", "personal", "locale", "chain"]
+    },
+    "SettingDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "group", "value_type", "default", "scopes", "label_key", "since"],
+      "properties": {
+        "id": {
+          "description": "group.name, e.g. layout.width. Package settings add their namespace: content.acme_map.zoom.",
+          "type": "string",
+          "pattern": "^(identity|text|content|structure|placement|layout|behaviour|lifecycle|appearance|design|interaction|attention|data|logic|settings|access|state)(\\.[a-z][a-z0-9_]*){1,3}$",
+          "maxLength": 96
+        },
+        "group": { "$ref": "#/$defs/Group" },
+        "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" },
+        "default": { "description": "The catalogue default; a capsule type may set its own. Checked against value_type by the validator." },
+        "scopes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/Scope" } },
+        "label_key": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+        "help_key": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+        "applies": { "description": "live: takes effect at once; reload: on the next load of the capsule.", "enum": ["live", "reload"] },
+        "depends_on": {
+          "description": "This setting only has an effect when every listed setting equals the given value (e.g. layout.width needs layout.resize_x = true to be dragged).",
+          "type": "array", "maxItems": 8,
+          "items": { "type": "object", "additionalProperties": false, "required": ["setting", "equals"], "properties": { "setting": { "type": "string", "maxLength": 96 }, "equals": {} } }
+        },
+        "summonable": { "description": "Can be brought onto the screen as its own setting-field capsule (CHG-0019). Default true.", "type": "boolean" },
+        "since": { "description": "Catalogue version that added it.", "type": "integer", "minimum": 1 },
+        "deprecated": {
+          "type": "object", "additionalProperties": false, "required": ["since"],
+          "properties": { "since": { "type": "integer", "minimum": 1 }, "replaced_by": { "type": "string", "maxLength": 96 } }
+        }
+      }
+    }
+  },
+  "$ref": "#/$defs/SettingDefinition"
+}

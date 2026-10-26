@@ -1,0 +1,137 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "spin",
+ "version": "1.0.0",
+ "publisher": "x",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "spin.prog",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "spin"
+   },
+   "text": {
+    "title_key": "capsule.spin.prog.title"
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   },
+   "wires": [
+    {
+     "from": {
+      "capsule": "spin.n1",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "spin.n2",
+      "port": "in"
+     }
+    },
+    {
+     "from": {
+      "capsule": "spin.n2",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "spin.n1",
+      "port": "in"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "spin.n1",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "spin"
+   },
+   "text": {
+    "title_key": "capsule.spin.n1.title"
+   },
+   "home": {
+    "capsule": "spin.prog",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "not"
+    }
+   },
+   "ports": [
+    {
+     "name": "in",
+     "direction": "in",
+     "value_type": {
+      "kind": "bool"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "spin.n2",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "spin"
+   },
+   "text": {
+    "title_key": "capsule.spin.n2.title"
+   },
+   "home": {
+    "capsule": "spin.prog",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "not"
+    }
+   },
+   "ports": [
+    {
+     "name": "in",
+     "direction": "in",
+     "value_type": {
+      "kind": "bool"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ]
+  }
+ ]
+}

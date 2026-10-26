@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:package:1",
+  "title": "Capsuleer capsule package",
+  "description": "How another project ships capsules: data only. A package carries settings, types, capsules and themes, all namespaced by the package name. It names the built-in renderers it needs and carries no code: every object is closed (no unknown fields), so there is nowhere to put a script, URL to load or hook. A host refuses a package that needs a renderer it doesn't ship. Ownership comes from the installing host, never from the package.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "name", "version", "publisher", "requires"],
+  "properties": {
+    "schema": { "const": "capsuleer/package@1" },
+    "name": { "description": "Becomes the namespace of everything inside.", "type": "string", "pattern": "^[a-z][a-z0-9_]{1,31}$" },
+    "version": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$" },
+    "publisher": { "type": "string", "maxLength": 128 },
+    "requires": {
+      "type": "object", "additionalProperties": false, "required": ["schema_versions", "renderers"],
+      "properties": {
+        "schema_versions": { "description": "Minimum schema version per layer it was written against.", "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } },
+        "renderers": { "type": "array", "maxItems": 64, "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } }
+      }
+    },
+    "settings": { "type": "array", "maxItems": 512, "items": { "$ref": "urn:capsuleer:setting-definition:1#/$defs/SettingDefinition" } },
+    "types": { "type": "array", "maxItems": 128, "items": { "$ref": "urn:capsuleer:capsule-type:1" } },
+    "capsules": { "type": "array", "maxItems": 4096, "items": { "$ref": "urn:capsuleer:capsule:1" } },
+    "themes": { "type": "array", "maxItems": 32, "items": { "$ref": "urn:capsuleer:theme:1" } }
+  }
+}

@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 DOC-0001
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 DOC-0001
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0001
-revision: 6
+revision: 7
 document: brainstorm
 status: draft
 title: Brainstorm
@@ -93,4 +93,129 @@ items:
   history:
   - revision: 1
     summary: Record owner's question about Git hooks.
+  evidence: []
+- id: BRN-0007
+  revision: 1
+  kind: product_idea
+  title: The capsuleer-schemas v1 set is the product's foundation
+  description: Every part of the app, screen or strategy, is a capsule of the one First Capsule schema; a type sets
+    defaults and a policy per setting. Schemas live in the Fork's database, and changing a type's schema changes every
+    capsule of that type, so thousands of capsules never need editing one by one. A capsule's own value survives a
+    type default change unless the type locks the setting, and a running strategy keeps the schema revision it started
+    on until it restarts.
+  status: accepted
+  origin_ids:
+  - BRN-0007
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's schema set (from TradeSniper-V2) as Capsuleer's own, with his rule that schema changes
+      flow down every capsule of a type and the lead's answers on own values and pinning.
+  evidence: []
+- id: BRN-0008
+  revision: 1
+  kind: product_idea
+  title: Shared named variables as capsules
+  description: A named, typed value (with its unit) defined once and read by many rules, screens and strategies, so a
+    constant like max slippage changes in one place. A variable is a capsule; reading it is a binding or a wire, and
+    only one script may write it.
+  status: accepted
+  origin_ids:
+  - BRN-0008
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's question about variable names and values in schemas, answered as variable capsules.
+  evidence: []
+- id: BRN-0009
+  revision: 1
+  kind: product_idea
+  title: Choose a value, and survive missing data
+  description: Two ops the 22 lack. select gives one of two values by a condition (the tighter stop when volatility is
+    high); fallback gives a second value when the first is unknown or an error, so one missing data field doesn't
+    blank a whole program.
+  status: accepted
+  origin_ids:
+  - BRN-0009
+  links: []
+  history:
+  - revision: 1
+    summary: Record select and fallback as basic logic that more complex logic builds on.
+  evidence: []
+- id: BRN-0010
+  revision: 1
+  kind: product_idea
+  title: Reusable programs and scripts by reference
+  description: A program or script used in many places through a use capsule that points at it and a pinned revision,
+    wiring its interface ports. Fixing the component once reaches every user; a running strategy picks it up only when
+    it restarts.
+  status: accepted
+  origin_ids:
+  - BRN-0010
+  links: []
+  history:
+  - revision: 1
+    summary: Record reuse by reference; v1 lets programs nest but a capsule has one home, so they can't be shared.
+  evidence: []
+- id: BRN-0011
+  revision: 1
+  kind: product_idea
+  title: Scripting as capsules inside a capsule of type script
+  description: owner's direction is to allow scripting. A script is a capsule whose body is capsules, run as steps in
+    order when triggered, with no foreign code. Control steps are trigger, branch, loop (always with a maximum count),
+    set variable, call (a use), return and effect (the only way out, permissioned; moving money needs approval). The
+    22 ops and the new ones are its expressions, and a text view can show and edit it as text.
+  status: accepted
+  origin_ids:
+  - BRN-0011
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's scripting direction and his design of scripts as capsule assemblies.
+  evidence: []
+- id: BRN-0012
+  revision: 1
+  kind: product_idea
+  title: Connectors as capsules
+  description: owner's idea that a wire could be a series of capsules joined end to end (type connector), so a wire
+    can carry a name, a style, a unit conversion or a delay. The lead suggests plain wires stay the cheap default and a
+    connector capsule is used only where a wire needs to be something.
+  status: draft
+  origin_ids:
+  - BRN-0012
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's connector idea as a draft for discussion.
+  evidence: []
+- id: BRN-0013
+  revision: 1
+  kind: experiment
+  title: Give an AI one capsule and the power to spawn more, with no other direction
+  description: See what it builds. Run several times on several models (Opus 5.5, GPT-6.1 Sol, local Qwen), with and
+    without a one-line purpose, in a throwaway Fork database. The useful result is what it tried and couldn't do,
+    which shows gaps in the capsule API. Needs a working capsule runtime with a spawn call first.
+  status: draft
+  origin_ids:
+  - BRN-0013
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's experiment idea; discussion only, nothing built.
+  evidence: []
+- id: BRN-0014
+  revision: 1
+  kind: infrastructure_idea
+  title: A low-priority backlog for findings, claimed when seats are idle
+  description: Review findings, unrelated bugs and housekeeping issues go to a separate board, each with its source,
+    how to reproduce it and a severity, merged when duplicated, claimed only by idle seats, re-checked before fixing,
+    and promoted to the main board by a lead. InterChat has none of this yet (Lobby 21) and has put it to owner;
+    until then the lead files and triages on Capsuleer's side.
+  status: draft
+  origin_ids:
+  - BRN-0014
+  links: []
+  history:
+  - revision: 1
+    summary: Record the backlog idea and InterChat's answer that it would be a new feature.
   evidence: []

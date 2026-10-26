@@ -1,0 +1,99 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "md",
+ "version": "1.0.0",
+ "publisher": "x",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "md.menu",
+   "type": {
+    "id": "menu",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "md"
+   },
+   "text": {
+    "title_key": "capsule.md.menu.title"
+   },
+   "values": {
+    "content.menu.items": {
+     "items": [
+      {
+       "kind": "submenu",
+       "label_key": "menu.deep",
+       "items": [
+        {
+         "kind": "submenu",
+         "label_key": "menu.deep",
+         "items": [
+          {
+           "kind": "submenu",
+           "label_key": "menu.deep",
+           "items": [
+            {
+             "kind": "submenu",
+             "label_key": "menu.deep",
+             "items": [
+              {
+               "kind": "submenu",
+               "label_key": "menu.deep",
+               "items": [
+                {
+                 "kind": "submenu",
+                 "label_key": "menu.deep",
+                 "items": [
+                  {
+                   "kind": "submenu",
+                   "label_key": "menu.deep",
+                   "items": [
+                    {
+                     "kind": "action",
+                     "action": "help"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "md.panel",
+   "type": {
+    "id": "panel",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "md"
+   },
+   "text": {
+    "title_key": "capsule.md.panel.title"
+   },
+   "values": {
+    "interaction.menu": "md.menu"
+   }
+  }
+ ]
+}

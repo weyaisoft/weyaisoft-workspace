@@ -1,0 +1,66 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "kc",
+ "version": "1.0.0",
+ "publisher": "x",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "kc.keys",
+   "type": {
+    "id": "keymap",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "kc"
+   },
+   "text": {
+    "title_key": "capsule.kc.keys.title"
+   },
+   "values": {
+    "content.keymap.bindings": {
+     "bindings": [
+      {
+       "trigger": {
+        "kind": "chord",
+        "chord": {
+         "modifiers": [
+          "ctrl"
+         ],
+         "key": "k"
+        }
+       },
+       "target": {
+        "kind": "action",
+        "action": "help"
+       },
+       "scope": "focused"
+      },
+      {
+       "trigger": {
+        "kind": "chord",
+        "chord": {
+         "modifiers": [
+          "ctrl"
+         ],
+         "key": "k"
+        }
+       },
+       "target": {
+        "kind": "action",
+        "action": "fold"
+       },
+       "scope": "focused"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

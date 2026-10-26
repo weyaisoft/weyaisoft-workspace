@@ -1,0 +1,77 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "pools.main",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.pools.main.title"
+ },
+ "home": {
+  "capsule": "pools",
+  "host": "main"
+ },
+ "values": {
+  "content.table.page_size": 50,
+  "content.table.columns": [
+   "token",
+   "age",
+   "liquidity",
+   "change_24h"
+  ],
+  "content.table.sort": [
+   {
+    "column": "age",
+    "desc": false
+   }
+  ],
+  "layout.resizable": true,
+  "design.parts": {
+   "head": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "font_weight": 600
+    }
+   },
+   "row": {
+    "hover": {
+     "background": {
+      "token": "surface"
+     }
+    },
+    "base": {
+     "padding": [
+      6,
+      12,
+      6,
+      12
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": {
+      "token": "title_size"
+     },
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  },
+  "text.keywords": [
+   "pools",
+   "table"
+  ],
+  "interaction.menu": "menus.tables",
+  "interaction.keymap": "keymaps.tables"
+ }
+}

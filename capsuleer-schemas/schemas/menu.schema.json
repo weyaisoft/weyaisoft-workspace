@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:menu:1",
+  "title": "Capsuleer right-click menu",
+  "description": "A capsule's right-click (context) menu, built from the capsule itself: built-in actions, any setting in the catalogue (shown as a toggle, a picker or a link to its field), any Design part (opens its style), submenus written in place, links to other menu capsules (reusable groups opened as submenus, followed through to any depth up to six levels), and separators. The menu is the setting interaction.menu, so it layers like every value: catalogue default, type default, the capsule's own, shared, personal, global override. Opened by right-click, Shift+F10, the context-menu key or a long press.",
+  "$defs": {
+    "Action": {
+      "description": "Built-in actions. settings: open its cog; move: start keyboard moving; fold; rename; help; hide; restore; delete (only where removal is allowed); pin; explorer; activate (operate a control); behaviours: edit this menu.",
+      "enum": [
+        "settings",
+        "move",
+        "fold",
+        "rename",
+        "help",
+        "hide",
+        "restore",
+        "delete",
+        "pin",
+        "explorer",
+        "activate",
+        "behaviours"
+      ]
+    },
+    "Item": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "action"
+          ],
+          "properties": {
+            "kind": {
+              "const": "action"
+            },
+            "action": {
+              "$ref": "#/$defs/Action"
+            },
+            "label_key": {
+              "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "setting",
+            "show"
+          ],
+          "properties": {
+            "kind": {
+              "const": "setting"
+            },
+            "setting": {
+              "description": "Any setting id in the catalogue (package settings included).",
+              "type": "string",
+              "maxLength": 96
+            },
+            "show": {
+              "description": "toggle: a switch in the menu (bool settings); picker: its choices listed in a submenu (choice settings); field: opens that one setting as its own editor capsule beside the menu.",
+              "enum": [
+                "toggle",
+                "picker",
+                "field"
+              ]
+            },
+            "scope": {
+              "description": "Which layer the change writes to; default personal where the setting allows it.",
+              "enum": [
+                "shared",
+                "personal"
+              ]
+            },
+            "label_key": {
+              "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "part"
+          ],
+          "properties": {
+            "kind": {
+              "const": "part_style"
+            },
+            "part": {
+              "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+            },
+            "label_key": {
+              "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "label_key",
+            "items"
+          ],
+          "properties": {
+            "kind": {
+              "const": "submenu"
+            },
+            "label_key": {
+              "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "$ref": "#/$defs/Item"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "menu"
+          ],
+          "properties": {
+            "kind": {
+              "const": "menu"
+            },
+            "menu": {
+              "description": "Another menu capsule, opened as a submenu: a reusable group (Layout, Look, Data...) shared by many menus.",
+              "type": "string",
+              "maxLength": 160
+            },
+            "label_key": {
+              "description": "Defaults to the linked menu capsule's title.",
+              "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "separator"
+            }
+          }
+        }
+      ]
+    },
+    "Menu": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 48,
+          "items": {
+            "$ref": "#/$defs/Item"
+          }
+        },
+        "ask_before_remove": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

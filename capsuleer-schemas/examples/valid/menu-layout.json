@@ -1,0 +1,73 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "menus.layout",
+ "type": {
+  "id": "menu",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.menus.layout.title"
+ },
+ "values": {
+  "content.menu.items": {
+   "items": [
+    {
+     "kind": "setting",
+     "setting": "layout.resizable",
+     "show": "toggle"
+    },
+    {
+     "kind": "setting",
+     "setting": "layout.resize_x",
+     "show": "toggle"
+    },
+    {
+     "kind": "submenu",
+     "label_key": "menu.size",
+     "items": [
+      {
+       "kind": "setting",
+       "setting": "layout.width",
+       "show": "field"
+      },
+      {
+       "kind": "setting",
+       "setting": "layout.height",
+       "show": "field"
+      },
+      {
+       "kind": "submenu",
+       "label_key": "menu.limits",
+       "items": [
+        {
+         "kind": "setting",
+         "setting": "layout.min_width",
+         "show": "field"
+        },
+        {
+         "kind": "setting",
+         "setting": "layout.max_width",
+         "show": "field"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "setting",
+     "setting": "placement.display",
+     "show": "picker"
+    },
+    {
+     "kind": "menu",
+     "menu": "menus.place"
+    }
+   ]
+  }
+ }
+}

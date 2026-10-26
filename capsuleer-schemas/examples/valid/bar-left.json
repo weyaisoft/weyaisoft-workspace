@@ -1,0 +1,21 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "bar.left",
+ "type": {
+  "id": "bar",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.bar.left.title"
+ },
+ "values": {
+  "layout.edge": "left",
+  "layout.thickness": 300,
+  "behaviour.closed": "rail"
+ }
+}

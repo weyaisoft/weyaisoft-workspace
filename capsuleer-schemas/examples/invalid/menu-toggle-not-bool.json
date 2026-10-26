@@ -1,0 +1,58 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "mt",
+ "version": "1.0.0",
+ "publisher": "x",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "mt.menu",
+   "type": {
+    "id": "menu",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "mt"
+   },
+   "text": {
+    "title_key": "capsule.mt.menu.title"
+   },
+   "values": {
+    "content.menu.items": {
+     "items": [
+      {
+       "kind": "setting",
+       "setting": "appearance.shape",
+       "show": "toggle"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "mt.panel",
+   "type": {
+    "id": "panel",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "mt"
+   },
+   "text": {
+    "title_key": "capsule.mt.panel.title"
+   },
+   "values": {
+    "interaction.menu": "mt.menu"
+   }
+  }
+ ]
+}

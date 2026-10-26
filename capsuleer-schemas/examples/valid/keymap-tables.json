@@ -1,0 +1,119 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "keymaps.tables",
+ "type": {
+  "id": "keymap",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.keymaps.tables.title"
+ },
+ "values": {
+  "content.keymap.bindings": {
+   "bindings": [
+    {
+     "trigger": {
+      "kind": "hold_wheel",
+      "hold": [
+       "shift"
+      ]
+     },
+     "target": {
+      "kind": "setting",
+      "setting": "content.table.page_size",
+      "do": "step",
+      "step": 25
+     },
+     "scope": "hovered",
+     "label_key": "keys.page_size"
+    },
+    {
+     "trigger": {
+      "kind": "chord",
+      "chord": {
+       "modifiers": [
+        "alt"
+       ],
+       "key": "p"
+      }
+     },
+     "target": {
+      "kind": "setting",
+      "setting": "content.table.pinned_first",
+      "do": "toggle"
+     },
+     "scope": "focused",
+     "label_key": "keys.pinned_first"
+    },
+    {
+     "trigger": {
+      "kind": "chord",
+      "chord": {
+       "modifiers": [
+        "ctrl",
+        "shift"
+       ],
+       "key": "m"
+      }
+     },
+     "target": {
+      "kind": "menu",
+      "menu": "menus.tables"
+     },
+     "scope": "focused",
+     "label_key": "keys.table_menu"
+    },
+    {
+     "trigger": {
+      "kind": "sequence",
+      "steps": [
+       {
+        "key": "g"
+       },
+       {
+        "key": "p"
+       }
+      ]
+     },
+     "target": {
+      "kind": "capsule",
+      "capsule": "pools.main",
+      "do": "focus"
+     },
+     "scope": "global",
+     "label_key": "keys.go_pools"
+    },
+    {
+     "trigger": {
+      "kind": "hold_click",
+      "hold": [
+       "alt"
+      ],
+      "button": "left"
+     },
+     "target": {
+      "kind": "action",
+      "action": "move"
+     },
+     "scope": "hovered",
+     "label_key": "keys.move"
+    }
+   ]
+  },
+  "design.parts": {
+   "key_cap": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": 4
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,569 @@
+#!/usr/bin/env node
+// trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011
+// Capsuleer schema validator. No dependencies (Node 18+).
+//
+//   node validate.mjs                 check the schemas, the catalogue, core types, every example in examples/valid
+//                                     (which must pass together, as one world) and every file in examples/invalid
+//                                     (each must fail, alone on top of the valid world, with the reason in
+//                                     examples/invalid/expect.json)
+//   node validate.mjs <file.json>...  check these documents on top of the catalogue, core types and valid examples
+//
+// Two passes per document. Structure: the JSON Schema for its "schema" value (2020-12, the keyword subset below; a
+// schema using any other keyword is refused, so nothing is silently unchecked). Meaning: cross-references, values
+// against their setting's value type, type policies, parts, hosts, families, ports, wires, packages and migrations.
+// Reads files only; writes nothing.
+import { readFileSync, readdirSync, existsSync } from 'node:fs'
+import { join, dirname, basename } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = dirname(fileURLToPath(import.meta.url))
+const read = file => JSON.parse(readFileSync(file, 'utf8'))
+const jsonFiles = dir => existsSync(dir) ? readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(f => join(dir, f)) : []
+
+// ---------- JSON Schema subset ----------
+const KEYWORDS = new Set(['$schema', '$id', '$defs', '$ref', '$comment', 'title', 'description', 'type', 'properties', 'required',
+  'additionalProperties', 'propertyNames', 'patternProperties', 'enum', 'const', 'minimum', 'maximum', 'minLength', 'maxLength',
+  'pattern', 'items', 'minItems', 'maxItems', 'uniqueItems', 'oneOf', 'anyOf', 'allOf', 'not', 'minProperties', 'maxProperties'])
+const schemas = new Map()
+function audit(node, where) {
+  if (Array.isArray(node)) return node.forEach((n, i) => audit(n, `${where}/${i}`))
+  if (!node || typeof node !== 'object') return
+  for (const [k, v] of Object.entries(node)) {
+    if (!KEYWORDS.has(k)) throw Error(`schema ${where}: unsupported keyword "${k}"`)
+    if (['properties', '$defs', 'patternProperties'].includes(k)) for (const [n, s] of Object.entries(v)) audit(s, `${where}/${k}/${n}`)
+    else if (['additionalProperties', 'items', 'not', 'propertyNames'].includes(k) && typeof v === 'object') audit(v, `${where}/${k}`)
+    else if (['oneOf', 'anyOf', 'allOf'].includes(k)) audit(v, `${where}/${k}`)
+  }
+}
+for (const file of jsonFiles(join(ROOT, 'schemas'))) {
+  const s = read(file)
+  if (!s.$id) throw Error(`${basename(file)}: no $id`)
+  audit(s, basename(file))
+  schemas.set(s.$id, s)
+}
+function resolve(ref, base) {
+  const [uri, frag] = ref.split('#')
+  const doc = uri ? schemas.get(uri) : base
+  if (!doc) throw Error(`unknown schema ${uri}`)
+  let node = doc
+  for (const part of (frag ?? '').split('/').filter(Boolean)) node = node?.[part]
+  if (node === undefined) throw Error(`unresolved $ref ${ref}`)
+  return { node, base: doc }
+}
+const typeOf = v => v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+function check(s, v, path, base, errs) {
+  if (s === true || s === undefined) return
+  if (s === false) return errs.push(`${path}: not allowed`)
+  if (s.$ref) { const r = resolve(s.$ref, base); check(r.node, v, path, r.base, errs) }
+  if (s.type) {
+    const t = typeOf(v), want = [].concat(s.type)
+    if (!want.some(w => w === t || (w === 'number' && t === 'integer'))) return errs.push(`${path}: expected ${want.join('|')}, got ${t}`)
+  }
+  if ('const' in s && !same(s.const, v)) errs.push(`${path}: must be ${JSON.stringify(s.const)}`)
+  if (s.enum && !s.enum.some(e => same(e, v))) errs.push(`${path}: ${JSON.stringify(v)} is not one of ${JSON.stringify(s.enum)}`)
+  if (typeof v === 'number') {
+    if (s.minimum !== undefined && v < s.minimum) errs.push(`${path}: below ${s.minimum}`)
+    if (s.maximum !== undefined && v > s.maximum) errs.push(`${path}: above ${s.maximum}`)
+  }
+  if (typeof v === 'string') {
+    const n = [...v].length
+    if (s.minLength !== undefined && n < s.minLength) errs.push(`${path}: shorter than ${s.minLength}`)
+    if (s.maxLength !== undefined && n > s.maxLength) errs.push(`${path}: longer than ${s.maxLength}`)
+    if (s.pattern && !new RegExp(s.pattern, 'u').test(v)) errs.push(`${path}: ${JSON.stringify(v)} does not match ${s.pattern}`)
+  }
+  if (Array.isArray(v)) {
+    if (s.minItems !== undefined && v.length < s.minItems) errs.push(`${path}: fewer than ${s.minItems} items`)
+    if (s.maxItems !== undefined && v.length > s.maxItems) errs.push(`${path}: more than ${s.maxItems} items`)
+    if (s.uniqueItems && new Set(v.map(x => JSON.stringify(x))).size !== v.length) errs.push(`${path}: items repeat`)
+    if (s.items) v.forEach((x, i) => check(s.items, x, `${path}[${i}]`, base, errs))
+  }
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    const keys = Object.keys(v)
+    if (s.minProperties !== undefined && keys.length < s.minProperties) errs.push(`${path}: fewer than ${s.minProperties} fields`)
+    if (s.maxProperties !== undefined && keys.length > s.maxProperties) errs.push(`${path}: more than ${s.maxProperties} fields`)
+    for (const r of s.required ?? []) if (!(r in v)) errs.push(`${path}: missing "${r}"`)
+    for (const k of keys) {
+      if (s.propertyNames) check(s.propertyNames, k, `${path}{${k}}`, base, errs)
+      if (s.properties && k in s.properties) { check(s.properties[k], v[k], `${path}.${k}`, base, errs); continue }
+      const pat = Object.entries(s.patternProperties ?? {}).find(([p]) => new RegExp(p, 'u').test(k))
+      if (pat) { check(pat[1], v[k], `${path}.${k}`, base, errs); continue }
+      if (s.additionalProperties === false) errs.push(`${path}: unknown field "${k}"`)
+      else if (typeof s.additionalProperties === 'object') check(s.additionalProperties, v[k], `${path}.${k}`, base, errs)
+    }
+  }
+  for (const sub of s.allOf ?? []) check(sub, v, path, base, errs)
+  if (s.anyOf && !s.anyOf.some(sub => { const e = []; check(sub, v, path, base, e); return !e.length })) errs.push(`${path}: matches none of anyOf`)
+  if (s.oneOf) {
+    const results = s.oneOf.map(sub => { const e = []; check(sub, v, path, base, e); return e })
+    const ok = results.filter(e => !e.length).length
+    if (ok !== 1) errs.push(ok ? `${path}: matches ${ok} of oneOf` : `${path}: matches none of oneOf (closest: ${results.sort((a, b) => a.length - b.length)[0][0]})`)
+  }
+  if (s.not) { const e = []; check(s.not, v, path, base, e); if (!e.length) errs.push(`${path}: must not match`) }
+}
+const BY_SCHEMA = {
+  'capsuleer/setting-catalogue@1': 'urn:capsuleer:setting-catalogue:1', 'capsuleer/setting-value@1': 'urn:capsuleer:setting-value:1',
+  'capsuleer/capsule-type@1': 'urn:capsuleer:capsule-type:1', 'capsuleer/capsule@1': 'urn:capsuleer:capsule:1',
+  'capsuleer/theme@1': 'urn:capsuleer:theme:1', 'capsuleer/package@1': 'urn:capsuleer:package:1',
+  'capsuleer/migration@1': 'urn:capsuleer:migration:1', 'capsuleer/core@1': 'urn:capsuleer:core:1',
+}
+function structure(doc, label) {
+  const id = BY_SCHEMA[doc?.schema]
+  if (!id) return [`${label}: unknown "schema" ${JSON.stringify(doc?.schema)}`]
+  const errs = []
+  check(schemas.get(id), doc, label, schemas.get(id), errs)
+  return errs
+}
+
+// ---------- the world: catalogue, core, themes, documents ----------
+const GROUPS = ['identity', 'text', 'content', 'structure', 'placement', 'layout', 'behaviour', 'lifecycle', 'appearance', 'design', 'interaction', 'attention', 'data', 'logic', 'settings', 'access', 'state']
+const STATEFUL = new Set(['latch', 'sample', 'peak', 'timer', 'cycle', 'count_in_window'])
+function newWorld() { return { settings: new Map(), renderers: new Map(), types: new Map(), capsules: new Map(), themes: new Map(), values: [], migrations: [], packages: [] } }
+function add(world, doc, errs, label) {
+  const s = doc.schema
+  if (s === 'capsuleer/setting-catalogue@1') for (const d of doc.settings) addSetting(world, d, errs, label)
+  else if (s === 'capsuleer/core@1') { for (const r of doc.renderers) world.renderers.set(r.id, r); for (const t of doc.types) addType(world, t, errs, label); for (const c of doc.capsules ?? []) addCapsule(world, c, errs, label) }
+  else if (s === 'capsuleer/capsule-type@1') addType(world, doc, errs, label)
+  else if (s === 'capsuleer/capsule@1') addCapsule(world, doc, errs, label)
+  else if (s === 'capsuleer/theme@1') world.themes.set(doc.id, doc)
+  else if (s === 'capsuleer/setting-value@1') world.values.push({ doc, label })
+  else if (s === 'capsuleer/migration@1') world.migrations.push({ doc, label })
+  else if (s === 'capsuleer/package@1') {
+    world.packages.push({ doc, label })
+    for (const d of doc.settings ?? []) addSetting(world, d, errs, label)
+    for (const t of doc.types ?? []) addType(world, t, errs, label)
+    for (const c of doc.capsules ?? []) addCapsule(world, c, errs, label)
+    for (const t of doc.themes ?? []) world.themes.set(t.id, t)
+  }
+}
+const addSetting = (w, d, errs, label) => w.settings.has(d.id) ? errs.push(`${label}: setting ${d.id} defined twice`) : w.settings.set(d.id, d)
+const addType = (w, t, errs, label) => w.types.has(t.id) ? errs.push(`${label}: type ${t.id} defined twice`) : w.types.set(t.id, { ...t, label })
+const addCapsule = (w, c, errs, label) => w.capsules.has(c.id) ? errs.push(`${label}: capsule ${c.id} defined twice`) : w.capsules.set(c.id, { ...c, label })
+
+// ---------- values against value types ----------
+const utf8 = s => Buffer.byteLength(s, 'utf8')
+const TOKEN = /^[a-z][a-z0-9_-]{0,63}$/, DOTTED = /^[a-z][a-z0-9_-]*(\.[a-z0-9_-]+)*$/, DECIMAL = /^-?(0|[1-9][0-9]{0,26})(\.[0-9]{1,9})?$/
+const DESIGN_TOKEN_KIND = { background: 'colour', text_colour: 'colour', border_colour: 'colour', border_width: 'px', radius: 'px', padding: 'px', shadow: 'shadow', font_family: 'font', font_size: 'font_size', animation: 'animation' }
+function tokenKind(world, name) {
+  const kinds = new Set([...world.themes.values()].map(t => t.tokens[name]?.kind).filter(Boolean))
+  return kinds.size ? [...kinds] : null
+}
+function checkToken(world, ref, want, path, errs) {
+  if (!world.themes.size) return
+  const kinds = tokenKind(world, ref.token)
+  if (!kinds) errs.push(`${path}: theme token "${ref.token}" is not in any theme`)
+  else if (!kinds.every(k => k === want)) errs.push(`${path}: token "${ref.token}" is a ${kinds.join('/')} token, not ${want}`)
+}
+function checkStyle(world, v, path, errs) {
+  const e = []
+  check(schemas.get('urn:capsuleer:design:1').$defs.PartStyle, v, path, schemas.get('urn:capsuleer:design:1'), e)
+  errs.push(...e)
+  if (e.length) return
+  for (const [state, props] of Object.entries(v)) for (const [prop, val] of Object.entries(props)) {
+    const refs = Array.isArray(val) ? val : [val]
+    for (const r of refs) if (r && typeof r === 'object' && 'token' in r) checkToken(world, r, DESIGN_TOKEN_KIND[prop], `${path}.${state}.${prop}`, errs)
+  }
+}
+function checkValue(world, vt, v, path, errs) {
+  const t = typeOf(v)
+  const bad = msg => errs.push(`${path}: ${msg}`)
+  switch (vt.kind) {
+    case 'bool': if (t !== 'boolean') bad(`expected true/false, got ${JSON.stringify(v)}`); break
+    case 'int':
+      if (t !== 'integer') { bad(`expected a whole number, got ${JSON.stringify(v)}`); break }
+      if ((v < vt.min || v > vt.max) && !(vt.special ?? []).some(s => s.value === v)) bad(`${v} is outside ${vt.min}..${vt.max}${vt.unit ? ' ' + vt.unit : ''}`)
+      break
+    case 'decimal':
+      if (t !== 'string' || !DECIMAL.test(v)) { bad(`expected an exact decimal string, got ${JSON.stringify(v)}`); break }
+      if (vt.min && Number(v) < Number(vt.min)) bad(`${v} is below ${vt.min}`)
+      if (vt.max && Number(v) > Number(vt.max)) bad(`${v} is above ${vt.max}`)
+      break
+    case 'text':
+      if (t !== 'string') { bad(`expected text, got ${JSON.stringify(v)}`); break }
+      if (utf8(v) > vt.max_bytes) bad(`text is ${utf8(v)} bytes, over ${vt.max_bytes}`)
+      if (vt.format === 'token' && !TOKEN.test(v)) bad(`${JSON.stringify(v)} is not a token`)
+      if (vt.format === 'text_key' && !DOTTED.test(v)) bad(`${JSON.stringify(v)} is not a text key`)
+      if (vt.format === 'uri' && !/^https:\/\/[^\s]+$/.test(v)) bad(`${JSON.stringify(v)} is not an https address`)
+      break
+    case 'choice': if (!vt.values.includes(v)) bad(`${JSON.stringify(v)} is not one of ${vt.values.join(', ')}`); break
+    case 'colour':
+      if (t === 'string') { if (!/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(v)) bad(`${JSON.stringify(v)} is not #rrggbb or #rrggbbaa`) }
+      else if (t === 'object' && Object.keys(v).length === 1 && typeof v.token === 'string') checkToken(world, v, 'colour', path, errs)
+      else bad(`expected a colour or {"token": name}`)
+      break
+    case 'length': {
+      const m = t === 'string' && /^(?:(\d+)(px|%)|auto)$/.exec(v)
+      if (!m) { bad(`expected "<n>px", "<n>%" or "auto"`); break }
+      const unit = v === 'auto' ? 'auto' : m[2] === 'px' ? 'px' : 'percent'
+      if (!vt.units.includes(unit)) bad(`${unit} is not allowed here`)
+      if (unit === 'px' && ((vt.min_px !== undefined && +m[1] < vt.min_px) || (vt.max_px !== undefined && +m[1] > vt.max_px))) bad(`${v} is out of range`)
+      break
+    }
+    case 'duration': if (t !== 'integer' || v < vt.min_ms || v > vt.max_ms) bad(`expected ${vt.min_ms}..${vt.max_ms} ms, got ${JSON.stringify(v)}`); break
+    case 'timestamp': if (t !== 'integer' || v < 0) bad(`expected milliseconds since 1970, got ${JSON.stringify(v)}`); break
+    case 'ref':
+      if (t !== 'string' || !(['token', 'part'].includes(vt.to) ? TOKEN : DOTTED).test(v)) { bad(`expected a ${vt.to} id, got ${JSON.stringify(v)}`); break }
+      if (vt.to === 'setting' && !world.settings.has(v)) bad(`setting "${v}" does not exist`)
+      if (vt.to === 'type' && !world.types.has(v)) bad(`type "${v}" does not exist`)
+      if (vt.to === 'capsule' && !world.capsules.has(v)) bad(`capsule "${v}" does not exist`)
+      break
+    case 'list':
+      if (t !== 'array') { bad('expected a list'); break }
+      if (v.length > vt.max_items) bad(`more than ${vt.max_items} items`)
+      if (vt.min_items !== undefined && v.length < vt.min_items) bad(`fewer than ${vt.min_items} items`)
+      if (vt.unique && new Set(v.map(x => JSON.stringify(x))).size !== v.length) bad('items repeat')
+      v.forEach((x, i) => checkValue(world, vt.item, x, `${path}[${i}]`, errs))
+      break
+    case 'map':
+      if (t !== 'object') { bad('expected keyed entries'); break }
+      if (Object.keys(v).length > vt.max_entries) bad(`more than ${vt.max_entries} entries`)
+      for (const [k, x] of Object.entries(v)) { if (!TOKEN.test(k)) bad(`key ${JSON.stringify(k)} is not a token`); checkValue(world, vt.value, x, `${path}.${k}`, errs) }
+      break
+    case 'object':
+      if (t !== 'object') { bad('expected a record'); break }
+      for (const k of Object.keys(v)) if (!(k in vt.fields)) bad(`unknown field "${k}"`)
+      for (const r of vt.required ?? []) if (!(r in v)) bad(`missing "${r}"`)
+      for (const [k, x] of Object.entries(v)) if (k in vt.fields) checkValue(world, vt.fields[k], x, `${path}.${k}`, errs)
+      break
+    case 'signal': bad('a signal has no stored value'); break
+    case 'style': checkStyle(world, v, path, errs); break
+    case 'keymap': {
+      const e = [], km = schemas.get('urn:capsuleer:keymap:1')
+      check(km.$defs.Keymap, v, path, km, e)
+      errs.push(...e)
+      if (!e.length) checkKeymapValue(world, v, path, errs)
+      break
+    }
+    case 'menu': {
+      const e = [], menu = schemas.get('urn:capsuleer:menu:1')
+      check(menu.$defs.Menu, v, path, menu, e)
+      errs.push(...e)
+      if (!e.length) for (const { item, at } of menuItems(v.items, path)) if (item.kind === 'setting' && !world.settings.has(item.setting)) errs.push(`${at}: menu offers unknown setting ${item.setting}`)
+      break
+    }
+    default: bad(`unknown value type ${vt.kind}`)
+  }
+}
+
+const MENU_DEPTH = 6
+function* menuItems(items, path, level = 0) {
+  for (const [n, item] of items.entries()) {
+    yield { item, at: `${path}[${n}]`, level }
+    if (item.kind === 'submenu') yield* menuItems(item.items, `${path}[${n}]`, level + 1)
+  }
+}
+
+// ---------- keymaps ----------
+// Keys the browser or operating system keep for themselves: a binding to them would never fire.
+const RESERVED = new Set(['ctrl+w', 'ctrl+t', 'ctrl+n', 'ctrl+shift+n', 'ctrl+shift+t', 'ctrl+shift+w', 'ctrl+tab', 'ctrl+shift+tab',
+  'alt+f4', 'ctrl+alt+delete', 'meta+l', 'meta+d', 'meta+tab', 'alt+tab', 'ctrl+escape', 'ctrl+shift+escape'])
+const STEPPABLE_ACTIONS = new Set(['switch_layout', 'switch_page', 'switch_tab', 'switch_theme', 'zoom'])
+const ORDER = ['ctrl', 'alt', 'shift', 'meta']
+const mods = list => [...(list ?? [])].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))
+const chordName = c => [...mods(c.modifiers), c.key].join('+')
+function triggerName(tr) {
+  if (tr.kind === 'chord') return chordName(tr.chord)
+  if (tr.kind === 'sequence') return tr.steps.map(chordName).join(' then ')
+  if (tr.kind === 'hold_wheel') return `${mods(tr.hold).join('+')}+wheel`
+  if (tr.kind === 'hold_click') return `${mods(tr.hold).join('+')}+${tr.button}_click`
+  return `long_press`
+}
+function checkKeymapValue(world, v, path, errs) {
+  const seen = new Map()
+  for (const [n, b] of v.bindings.entries()) {
+    const at = `${path}.bindings[${n}]`, name = triggerName(b.trigger), tg = b.target
+    const first = b.trigger.kind === 'chord' ? name : b.trigger.kind === 'sequence' ? chordName(b.trigger.steps[0]) : null
+    if (first && RESERVED.has(first)) errs.push(`${at}: ${first} is kept by the browser or operating system and would never reach the app`)
+    if (b.enabled !== false) {
+      const key = `${b.scope} ${name}`
+      if (seen.has(key)) errs.push(`${at}: ${name} is already bound in this keymap (${seen.get(key)}) for the same scope`)
+      else seen.set(key, `bindings[${n}]`)
+    }
+    if (tg.kind === 'setting') {
+      const d = world.settings.get(tg.setting)
+      if (!d) { errs.push(`${at}: binds unknown setting ${tg.setting}`); continue }
+      const k = d.value_type.kind
+      if (tg.do === 'toggle' && k !== 'bool') errs.push(`${at}: toggles ${tg.setting}, which is not on/off`)
+      if (tg.do === 'cycle' && k !== 'choice') errs.push(`${at}: cycles ${tg.setting}, which is not a choice`)
+      if (tg.do === 'step' && !['int', 'decimal'].includes(k)) errs.push(`${at}: steps ${tg.setting}, which is not a number`)
+      if (tg.do === 'step' && tg.step === undefined) errs.push(`${at}: a step binding needs its step`)
+      if (tg.do === 'set') { if (!('value' in tg)) errs.push(`${at}: a set binding needs its value`); else checkValue(world, d.value_type, tg.value, `${at}.value`, errs) }
+      if (tg.scope && !d.scopes.includes(tg.scope)) errs.push(`${at}: writes ${tg.setting} as ${tg.scope}, which it doesn't allow`)
+    }
+    if (tg.kind === 'menu') { const m = world.capsules.get(tg.menu); if (!m) errs.push(`${at}: menu capsule ${tg.menu} does not exist`); else if (m.type.id !== 'menu') errs.push(`${at}: ${tg.menu} is a ${m.type.id}, not a menu`) }
+    if ((tg.kind === 'capsule' || tg.capsule) && !world.capsules.has(tg.capsule)) errs.push(`${at}: capsule ${tg.capsule} does not exist`)
+    if (b.trigger.kind === 'hold_wheel') {
+      const steps = (tg.kind === 'action' && STEPPABLE_ACTIONS.has(tg.action)) || (tg.kind === 'setting' && ['step', 'cycle'].includes(tg.do))
+      if (!steps) errs.push(`${at}: the wheel steps forward and back, but ${tg.kind === 'action' ? tg.action : tg.kind === 'setting' ? `${tg.do} ${tg.setting}` : tg.kind} can't`)
+    }
+  }
+}
+
+// ---------- policy ----------
+function policyOf(type, settingId) {
+  const p = type.policy
+  return p[settingId] ?? p[`group:${settingId.split('.')[0]}`] ?? p['*'] ?? 'off'
+}
+function resolvedDefault(world, type, settingId) {
+  return type && settingId in (type.defaults ?? {}) ? type.defaults[settingId] : world.settings.get(settingId)?.default
+}
+
+// ---------- meaning ----------
+function meaning(world) {
+  const errs = []
+  const E = (label, msg) => errs.push(`${label}: ${msg}`)
+  for (const [id, d] of world.settings) {
+    const L = `setting ${id}`
+    if (id.split('.')[0] !== d.group) E(L, `id starts with "${id.split('.')[0]}" but group is "${d.group}"`)
+    checkValue(world, d.value_type, d.default, `${L} default`, errs)
+    for (const dep of d.depends_on ?? []) {
+      const other = world.settings.get(dep.setting)
+      if (!other) E(L, `depends on unknown setting ${dep.setting}`)
+      else checkValue(world, other.value_type, dep.equals, `${L} depends_on ${dep.setting}`, errs)
+    }
+    if (d.deprecated?.replaced_by && !world.settings.has(d.deprecated.replaced_by)) E(L, `replaced by unknown setting ${d.deprecated.replaced_by}`)
+    if (d.value_type.kind === 'signal') E(L, 'a setting cannot be a signal')
+  }
+  for (const [id, t] of world.types) {
+    const L = `type ${id} (${t.label})`
+    const r = world.renderers.get(t.renderer)
+    if (!r) E(L, `renderer "${t.renderer}" is not shipped`)
+    else for (const f of t.forms) if (!r.forms.includes(f)) E(L, `renderer ${t.renderer} cannot draw form "${f}"`)
+    for (const k of Object.keys(t.policy)) {
+      if (k === '*') continue
+      if (k.startsWith('group:')) { if (!GROUPS.includes(k.slice(6))) E(L, `policy names unknown group ${k}`) }
+      else if (!world.settings.has(k)) E(L, `policy names unknown setting ${k}`)
+    }
+    for (const [k, v] of Object.entries(t.defaults ?? {})) {
+      const d = world.settings.get(k)
+      if (!d) { E(L, `default for unknown setting ${k}`); continue }
+      checkValue(world, d.value_type, v, `${L} default ${k}`, errs)
+    }
+    const partNames = (t.parts ?? []).map(p => p.name)
+    if (new Set(partNames).size !== partNames.length) E(L, 'part names repeat')
+    for (const h of t.hosts ?? []) for (const a of h.accepts) if (a !== '*' && !world.types.has(a)) E(L, `host ${h.name} accepts unknown type ${a}`)
+    if (new Set((t.hosts ?? []).map(h => h.name)).size !== (t.hosts ?? []).length) E(L, 'host names repeat')
+    if (t.logic && policyOf(t, 'logic.bypassed') === 'off') E(L, 'a logic type must leave the logic group on')
+    for (const [k, v] of Object.entries(t.defaults ?? {})) if (k === 'design.parts') for (const p of Object.keys(v)) if (!partNames.includes(p)) E(L, `default style for unknown part ${p}`)
+  }
+  const usedKeymaps = new Set()
+  const portsOf = c => {
+    const t = world.types.get(c.type.id)
+    return [...(t?.ports ?? []), ...(c.ports ?? [])]
+  }
+  for (const [id, c] of world.capsules) {
+    const L = `capsule ${id} (${c.label})`
+    const t = world.types.get(c.type.id)
+    if (!t) { E(L, `type ${c.type.id} does not exist`); continue }
+    if (t.version !== c.type.version) E(L, `type ${c.type.id} is version ${t.version}, not ${c.type.version}`)
+    if (c.family) {
+      const fam = world.capsules.get(c.family.of)
+      if (!fam) E(L, `family ${c.family.of} does not exist`)
+      if (!id.startsWith(c.family.of + '.')) E(L, `a family member's id must start with "${c.family.of}."`)
+      if (!t.family) E(L, `type ${t.id} does not make family members`)
+      else if (t.family.binds_to !== c.family.binding.kind) E(L, `members of type ${t.id} bind to ${t.family.binds_to}, not ${c.family.binding.kind}`)
+    }
+    if (c.home) {
+      const parent = world.capsules.get(c.home.capsule)
+      const pt = parent && world.types.get(parent.type.id)
+      const host = pt?.hosts?.find(h => h.name === c.home.host)
+      if (!parent) E(L, `home capsule ${c.home.capsule} does not exist`)
+      else if (!host) E(L, `${c.home.capsule} has no host "${c.home.host}"`)
+      else if (!host.accepts.includes('*') && !host.accepts.includes(t.id)) E(L, `host ${c.home.capsule}/${c.home.host} does not accept type ${t.id}`)
+      const seen = new Set([id])
+      for (let p = parent; p?.home; p = world.capsules.get(p.home.capsule)) {
+        if (seen.has(p.id)) { E(L, `home chain loops back through ${p.id}`); break }
+        seen.add(p.id)
+      }
+    }
+    const ports = portsOf(c)
+    if (new Set(ports.map(p => p.name)).size !== ports.length) E(L, 'port names repeat')
+    // A binding feeds an input, or is the value of a data capsule's output (a cell); one binding per port.
+    if (new Set((c.bindings ?? []).map(b => b.port)).size !== (c.bindings ?? []).length) E(L, 'a port is bound twice')
+    for (const b of c.bindings ?? []) {
+      if (!ports.some(x => x.name === b.port)) E(L, `binding for unknown port ${b.port}`)
+      if (b.source.kind === 'setting' && !world.settings.has(b.source.ref)) E(L, `binding reads unknown setting ${b.source.ref}`)
+    }
+    if (c.logic) {
+      if (policyOf(t, 'logic.bypassed') === 'off') E(L, `type ${t.id} has logic switched off`)
+      if (t.logic && t.logic.op !== c.logic.op.name) E(L, `type ${t.id} runs ${t.logic.op}, not ${c.logic.op.name}`)
+      if (c.logic.op.name === 'const') checkValue(world, c.logic.op.value_type, c.logic.op.value, `${L} const`, errs)
+    }
+    for (const [k, v] of Object.entries(c.values ?? {})) {
+      const d = world.settings.get(k)
+      if (!d) { E(L, `value for unknown setting ${k}`); continue }
+      const pol = policyOf(t, k)
+      if (pol === 'locked' || pol === 'off') E(L, `setting ${k} is ${pol} for type ${t.id}`)
+      checkValue(world, d.value_type, v, `${L} ${k}`, errs)
+      if (k === 'design.parts') for (const p of Object.keys(v)) if (!(t.parts ?? []).some(x => x.name === p)) E(L, `type ${t.id} has no part "${p}"`)
+    }
+    // Its right-click menu is a menu capsule; what that menu offers, through every nested and linked group, must make
+    // sense for this capsule. Linked groups can't loop and stop at six levels.
+    if (policyOf(t, 'interaction.menu') !== 'off') {
+      const valueOf = (cap, ty, k) => cap?.values && k in cap.values ? cap.values[k] : resolvedDefault(world, ty, k)
+      const walk = (menuId, trail, depth) => {
+        const m = world.capsules.get(menuId)
+        if (!m) return E(L, `its menu capsule ${menuId} does not exist`)
+        if (m.type.id !== 'menu') return E(L, `${menuId} is a ${m.type.id}, not a menu`)
+        if (trail.includes(menuId)) return E(L, `menu links loop: ${[...trail, menuId].join(' > ')}`)
+        const items = valueOf(m, world.types.get('menu'), 'content.menu.items')?.items ?? []
+        for (const { item, at, level } of menuItems(items, `menu ${menuId}`)) {
+          if (depth + level > MENU_DEPTH) { E(L, `${at} is nested deeper than ${MENU_DEPTH} levels`); continue }
+          if (item.kind === 'menu') { walk(item.menu, [...trail, menuId], depth + level + 1); continue }
+          if (item.kind === 'setting') {
+            const d = world.settings.get(item.setting)
+            if (!d) continue
+            if (policyOf(t, item.setting) === 'off') E(L, `${at} offers ${item.setting}, which is off for type ${t.id}`)
+            if (item.show === 'toggle' && d.value_type.kind !== 'bool') E(L, `${at} shows ${item.setting} as a toggle, but it is not on/off`)
+            if (item.show === 'picker' && d.value_type.kind !== 'choice') E(L, `${at} shows ${item.setting} as a picker, but it is not a choice`)
+            if (item.scope && !d.scopes.includes(item.scope)) E(L, `${at} writes ${item.setting} as ${item.scope}, which it doesn't allow`)
+          }
+          if (item.kind === 'part_style' && !(t.parts ?? []).some(x => x.name === item.part)) E(L, `${at} styles part "${item.part}", which type ${t.id} doesn't have`)
+        }
+      }
+      walk(valueOf(c, t, 'interaction.menu'), [], 1)
+    }
+    if (policyOf(t, 'interaction.keymap') !== 'off') {
+      const kmId = c.values && 'interaction.keymap' in c.values ? c.values['interaction.keymap'] : resolvedDefault(world, t, 'interaction.keymap')
+      const km = world.capsules.get(kmId)
+      if (!km) E(L, `its keymap capsule ${kmId} does not exist`)
+      else if (km.type.id !== 'keymap') E(L, `${kmId} is a ${km.type.id}, not a keymap`)
+      else {
+        usedKeymaps.add(kmId)
+        const bindings = (km.values?.['content.keymap.bindings'] ?? resolvedDefault(world, world.types.get('keymap'), 'content.keymap.bindings'))?.bindings ?? []
+        for (const [n, b] of bindings.entries()) {
+          if (b.scope === 'global' || b.target.capsule) continue
+          if (b.target.kind === 'setting' && policyOf(t, b.target.setting) === 'off') E(L, `keymap ${kmId} binding ${n} (${triggerName(b.trigger)}) changes ${b.target.setting}, which is off for type ${t.id}`)
+        }
+      }
+    }
+    if (c.wires || c.verdict) {
+      if (!(t.logic?.op === 'program')) E(L, 'only a program capsule has wires and a verdict')
+      const members = id => id === c.id || world.capsules.get(id)?.home?.capsule === c.id
+      const port = (ref, dir) => {
+        const owner = world.capsules.get(ref.capsule)
+        if (!owner) { E(L, `wire names unknown capsule ${ref.capsule}`); return null }
+        if (!members(ref.capsule)) E(L, `wire capsule ${ref.capsule} is not inside this program`)
+        const p = portsOf(owner).find(x => x.name === ref.port)
+        if (!p) { E(L, `${ref.capsule} has no port ${ref.port}`); return null }
+        if (dir && p.direction !== dir) E(L, `${ref.capsule}.${ref.port} is an ${p.direction} port, wired as ${dir}`)
+        return p
+      }
+      const writers = new Map(), edges = []
+      for (const [cid, cap] of world.capsules) if (members(cid)) for (const b of cap.bindings ?? []) writers.set(`${cid}.${b.port}`, 1)
+      for (const w of c.wires ?? []) {
+        const a = port(w.from, 'out'), b = port(w.to, 'in')
+        if (a && b && !same(a.value_type, b.value_type)) E(L, `wire ${w.from.capsule}.${w.from.port} -> ${w.to.capsule}.${w.to.port} joins ${JSON.stringify(a.value_type)} to ${JSON.stringify(b.value_type)}`)
+        const key = `${w.to.capsule}.${w.to.port}`
+        writers.set(key, (writers.get(key) ?? 0) + 1)
+        if (b && !b.many && writers.get(key) > 1) E(L, `input ${key} has more than one writer`)
+        edges.push([w.from.capsule, w.to.capsule])
+      }
+      // A loop is only allowed through a stateful op (latch, sample, peak, timer, cycle, window), which reads last step's value.
+      const next = new Map()
+      for (const [a, b] of edges) if (!STATEFUL.has(world.capsules.get(b)?.logic?.op?.name)) next.set(a, [...(next.get(a) ?? []), b])
+      const state = new Map()
+      const visit = n => {
+        if (state.get(n) === 1) return true
+        if (state.get(n) === 2) return false
+        state.set(n, 1)
+        for (const m of next.get(n) ?? []) if (visit(m)) return true
+        state.set(n, 2); return false
+      }
+      for (const n of next.keys()) if (visit(n)) { E(L, 'wires make a loop with no stateful op on it'); break }
+      if (c.verdict) {
+        const v = port(c.verdict, 'out')
+        if (v && v.value_type.kind !== 'bool') E(L, 'the verdict must be a true/false output')
+      }
+    }
+  }
+  const globals = new Map()
+  for (const kmId of usedKeymaps) {
+    const km = world.capsules.get(kmId)
+    for (const b of km.values?.['content.keymap.bindings']?.bindings ?? []) {
+      if (b.scope !== 'global' || b.enabled === false) continue
+      const name = triggerName(b.trigger)
+      if (globals.has(name) && globals.get(name) !== kmId) E(`keymap ${kmId}`, `${name} is bound app-wide here and in ${globals.get(name)}`)
+      else globals.set(name, kmId)
+    }
+  }
+  for (const { doc: v, label } of world.values) {
+    const L = `value ${v.capsule}/${v.setting} (${label})`
+    const d = world.settings.get(v.setting)
+    if (!d) { E(L, 'unknown setting'); continue }
+    const c = v.capsule === '*' ? null : world.capsules.get(v.capsule)
+    if (v.capsule !== '*' && !c) E(L, 'unknown capsule')
+    if (v.scope !== 'override' && !d.scopes.includes(v.scope)) E(L, `setting allows ${d.scopes.join(', ')}, not ${v.scope}`)
+    if (v.scope === 'personal' && !v.person) E(L, 'a personal value needs its person')
+    if (v.scope === 'locale' && !v.locale) E(L, 'a locale value needs its locale')
+    if (v.scope === 'chain' && !v.chain) E(L, 'a chain value needs its chain')
+    if (v.scope !== 'override' && 'enabled' in v) E(L, 'only an override has enabled')
+    if (c) { const pol = policyOf(world.types.get(c.type.id), v.setting); if (pol === 'locked' || pol === 'off') E(L, `setting is ${pol} for this capsule's type`) }
+    checkValue(world, d.value_type, v.value, L, errs)
+  }
+  for (const { doc: m, label } of world.migrations) {
+    const L = `migration ${m.layer} ${m.from_version}->${m.to_version} (${label})`
+    if (m.to_version !== m.from_version + 1) E(L, 'a migration moves exactly one version')
+    for (const s of m.steps) {
+      if (m.layer === 'setting-catalogue' && s.op === 'rename_setting' && !world.settings.has(s.to)) E(L, `renames to unknown setting ${s.to}`)
+      if (s.op === 'retype_capsules' && !world.types.has(s.to)) E(L, `retypes to unknown type ${s.to}`)
+    }
+  }
+  for (const { doc: p, label } of world.packages) {
+    const L = `package ${p.name}@${p.version} (${label})`
+    for (const r of p.requires.renderers) if (!world.renderers.has(r)) E(L, `needs renderer "${r}", which this app does not ship`)
+    for (const d of p.settings ?? []) if (d.id.split('.')[1] !== p.name) E(L, `setting ${d.id} must be namespaced as <group>.${p.name}.<name>`)
+    for (const t of p.types ?? []) {
+      if (!t.id.startsWith(p.name + '.')) E(L, `type ${t.id} must start with "${p.name}."`)
+      if (!p.requires.renderers.includes(t.renderer)) E(L, `type ${t.id} uses renderer ${t.renderer} without declaring it`)
+    }
+    for (const c of p.capsules ?? []) {
+      if (!c.id.startsWith(p.name + '.')) E(L, `capsule ${c.id} must start with "${p.name}."`)
+      if (c.owner.kind !== 'package' || c.owner.id !== p.name) E(L, `capsule ${c.id} must be owned by package ${p.name}`)
+    }
+  }
+  return errs
+}
+
+// ---------- run ----------
+function load(files, world, errs) {
+  for (const f of files) {
+    let doc
+    try { doc = read(f) } catch (e) { errs.push(`${basename(f)}: not JSON (${e.message})`); continue }
+    const s = structure(doc, basename(f))
+    errs.push(...s)
+    if (!s.length) add(world, doc, errs, basename(f))
+  }
+}
+const BASE = [join(ROOT, 'catalogue/settings.json'), join(ROOT, 'catalogue/core.json'), ...jsonFiles(join(ROOT, 'themes'))]
+const VALID = jsonFiles(join(ROOT, 'examples/valid'))
+const args = process.argv.slice(2)
+let failed = false
+if (args.length) {
+  const world = newWorld(), errs = []
+  load([...BASE, ...VALID, ...args], world, errs)
+  errs.push(...meaning(world))
+  for (const e of errs) console.log('REFUSED', e)
+  failed = errs.length > 0
+  if (!failed) console.log(`PASS ${args.length} document(s)`)
+} else {
+  const world = newWorld(), errs = []
+  load([...BASE, ...VALID], world, errs)
+  errs.push(...meaning(world))
+  if (errs.length) { for (const e of errs) console.log('FAIL', e); process.exit(1) }
+  console.log(`PASS schemas (${schemas.size}), catalogue (${world.settings.size} settings), core (${world.renderers.size} renderers, ${world.types.size} types), ${VALID.length} valid examples together`)
+  const expect = read(join(ROOT, 'examples/invalid/expect.json'))
+  const invalid = jsonFiles(join(ROOT, 'examples/invalid')).filter(f => basename(f) !== 'expect.json')
+  for (const f of invalid) {
+    const w = newWorld(), e = []
+    load([...BASE, ...VALID, f], w, e)
+    e.push(...meaning(w))
+    const want = expect[basename(f)]
+    const hit = want && e.some(x => x.includes(want))
+    if (!want) { console.log(`FAIL ${basename(f)}: no expected reason in expect.json`); failed = true }
+    else if (!hit) { console.log(`FAIL ${basename(f)}: expected a refusal containing "${want}", got ${e.length ? e.join(' | ') : 'no refusal'}`); failed = true }
+    else console.log(`PASS refused ${basename(f)}: ${e.find(x => x.includes(want))}`)
+  }
+  for (const k of Object.keys(expect)) if (!invalid.some(f => basename(f) === k)) { console.log(`FAIL expect.json names missing file ${k}`); failed = true }
+}
+process.exit(failed ? 1 : 0)

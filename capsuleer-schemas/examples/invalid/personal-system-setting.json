@@ -1,0 +1,11 @@
+{
+ "schema": "capsuleer/setting-value@1",
+ "capsule": "pools.main",
+ "setting": "lifecycle.protected",
+ "scope": "personal",
+ "person": "owner",
+ "value": true,
+ "revision": 1,
+ "changed_ms": 1,
+ "changed_by": "x"
+}

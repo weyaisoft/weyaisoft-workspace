@@ -1,0 +1,255 @@
+<!-- trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 -->
+# Capsuleer schema set, version 1 (draft, awaiting the owner's approval)
+
+The foundation for Capsuleer: what a capsule is, every setting it can have, how capsule types work, how capsules are
+styled, wired and shipped. Written 26 October 2026 from what was learned in TradeSniper-V2 (see `inventory/`).
+
+## Decisions this set is built on (the owner, 26 Oct 2026)
+
+1. **Everything is a capsule:** screen panels, bars, pages, docks, controls, tabs, table cells, setting fields and
+   strategy logic all use one schema, the First Capsule.
+2. **Every capsule has every setting.** A capsule type doesn't add or remove fields. It only sets defaults and says, per
+   setting, whether it is **on** (editable), **locked** (fixed at the type's value, shown read-only with the reason),
+   **hidden** (in force, not shown) or **off** (no effect).
+3. **Design is its own group.** Any capsule's named parts can be restyled from a fixed list of properties, with values
+   that can follow the theme. There is no free-text CSS.
+4. **One schema for strategy and screen capsules.** A logic rule is a capsule with Logic switched on.
+5. **Capsules from other projects are data only.** A package names built-in renderers and carries no code. Sandboxed
+   code capsules can come later as their own permissioned capability.
+6. **The right-click menu is a capsule.** Its items can be anything in a capsule's schema: actions, any setting (as a
+   toggle, a picker or its own field), any Design part, nested submenus, and other menu capsules as reusable groups
+   people follow through. Every capsule points at the menu capsule it uses.
+7. **Hotkeys can be assigned to anything that makes sense** (draft for approval). A keymap is a capsule; every capsule
+   points at the keymap it uses. Bindings join keys, key sequences, held keys with the mouse wheel or a click, or a
+   long press, to actions, settings, menus or capsules.
+
+## The layers
+
+| File | What it defines |
+|---|---|
+| `schemas/value-types.schema.json` | The building blocks: bool, int (range, unit), exact decimal, text (byte limit, format), choice, colour, length, duration, timestamp, reference, list, map, record, signal, style; units; runtime values known / unknown / error |
+| `schemas/setting-definition.schema.json` | One setting: id, group, value type, default, allowed scopes, labels, dependencies, summonable, versioning |
+| `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`: 113 settings) |
+| `schemas/setting-value.schema.json` | One stored value, sparse, with scope, person / locale / chain, revision (compare-and-swap) |
+| `schemas/capsule.schema.json` | **The First Capsule**: identity, family, text keys, home, renderer inputs, ports, bindings, logic op, wires, verdict, instance values |
+| `schemas/capsule-type.schema.json` | A capsule type: renderer, forms, defaults, policy, Design parts, hosts, fixed ports, family, logic op |
+| `schemas/design.schema.json` | Design: named parts and the part style (properties per state: base, hover, active, focus, selected, disabled) |
+| `schemas/theme.schema.json` | A theme: kinded tokens (colour, px, font, font size, shadow, animation) |
+| `schemas/keymap.schema.json` | Hotkeys: triggers (chord, sequence, hold + wheel, hold + click, long press), targets (action, setting, menu, capsule), scope (global, focused, hovered) |
+| `schemas/menu.schema.json` | A right-click menu's items: action, setting (toggle, picker or field), part style, submenu, separator |
+| `schemas/core.schema.json` | What the app ships: approved renderers, core types and built-in capsules such as the default menu (`catalogue/core.json`) |
+| `schemas/package.schema.json` | How another project ships capsules: data only, namespaced |
+| `schemas/migration.schema.json` | Moving stored data between versions: declarative steps, one version at a time |
+
+## The First Capsule's seventeen groups
+
+Groups marked * live in the capsule record itself; the others are settings in the catalogue.
+
+| Group | Holds | Examples |
+|---|---|---|
+| Identity* | one canonical dotted id for every kind of capsule, type and version, revision, owner, origin | `pools.main`, revision 4, owner system |
+| Text | title, purpose and help as text-table keys (per locale), a person's own name, keywords | `text.name`, `text.keywords` |
+| Content | which approved renderer draws it, its inputs, renderer settings | `content.table.page_size`, `content.chart.range` |
+| Structure* | hosts it offers, its home, family membership and binding | `header.tabs.base` binds chain `base` |
+| Placement | where it sits now, display form, order, where it may move, floating position, phone rule | `placement.moves`, `placement.float_x` |
+| Layout | width, height and their limits, resize switches, padding and gaps, bar edge, thickness, length, layer | `layout.resize_x`, `layout.gap_after` |
+| Behaviour | fold, pop out, bar show/open/close/push/expand, split, tabs, transitions | `behaviour.tabs`, `behaviour.transition` |
+| Lifecycle | protected, removable, ask first, restorable, transient, runs while hidden | `lifecycle.runs_hidden` |
+| Appearance | whole-capsule look: frameless, shape, opacity, edge colour, icon, title and status line shown | `appearance.opacity` |
+| Design | per-part styles from the type's named parts | `design.parts` |
+| Interaction | drag handle, which menu capsule and which keymap capsule it uses, slash command, searchable, long press | `interaction.menu`, `interaction.keymap` |
+| Attention | attachable to the attention bar, sounds per event, speech, alert repeat and quiet hours, edge highlight | `attention.sounds` |
+| Data | freshness, refresh, sample data; ports and bindings are in the record | `data.stale_after_s` |
+| Logic | the bypass lever, program limits; op, wires and verdict are in the record | `logic.bypassed`, `logic.max_nodes` |
+| Settings | cog shown, fields summonable onto the screen | `settings.summonable` |
+| Access | who sees it, who changes its shared values, consent needed | `access.visible_to` |
+| State | where fold state is kept, empty states, loading delay, reduced motion | `state.fold_kept` |
+
+## How a value is decided
+
+Lowest first, each layer replacing the one below where it has a value:
+
+1. the catalogue default
+2. the capsule type's default
+3. the capsule's own instance value
+4. shared, which applies to everyone
+5. personal, the viewer's own
+6. global override, when switched on
+
+A **locked** setting always resolves to the type's value, and every layer above refuses writes. **Off** settings have
+no effect. System settings have no personal layer. Locale and chain settings keep one value per language or chain. Only
+values that differ are stored.
+
+## Capsule types (core)
+
+| Type | Renderer | What it is |
+|---|---|---|
+| page | page | a page and its main host |
+| bar | bar | an edge bar, which can be a rail, strip, panel or expanded |
+| dock | dock | one child shown at a time, the others as tabs |
+| panel | frame | the standard framed capsule that holds children |
+| control | control | a button, switch, value or chip drawn as itself |
+| tab | tab | a family: one tab per chain |
+| table | table | a data table, with toolbar and filter hosts |
+| chart | chart | a chart, with a toolbar host |
+| text | text | text from the text table |
+| setting_field | setting_field | a family: one capsule per setting, summonable |
+| cell | cell | a family: one capsule per data field, can feed logic |
+| rule | logic_node | runs one op from the strategy engine's 22 |
+| program | logic_graph | a strategy: wired rules and cells with a true/false verdict |
+| menu | menu | a right-click menu, opened at the pointer, anchored, or pinned on a page as a palette |
+| keymap | keymap | a set of hotkeys any capsule can use, shown as a cheat sheet |
+
+## Design
+
+Each type lists its parts. The standard frame has frame, head, title, status_line, follows_chip, body, toolbar, grip,
+fold_toggle, edges, resize_handle, count_badge, icon and cog; a table adds table, header_cell, row, cell, pinned_row,
+pager, chip, badge and empty_state.
+
+A part style sets, per state:
+- background and text colour
+- border width, style, colour and radius
+- shadow
+- font family, size, weight, letter spacing and case
+- padding
+- opacity and blur
+- a named animation and its speed
+
+Values are literal or `{"token": name}`. The validator checks that a token exists in a theme and is the right kind,
+so a colour token can't be used as a font size. Part names are stable targets, never CSS classes, so renaming a class
+can't break anyone's styling.
+
+## Right-click menus
+
+A menu is a capsule of type `menu`. Like any capsule it has:
+- Design parts: menu, item (hover, active, disabled), label, icon, hotkey hint, toggle, check, separator, submenu
+  arrow, section title
+- its own cog, settings and placement: `content.menu.opens` is pointer, anchored or pinned
+
+Its items are the setting `content.menu.items`:
+- built-in actions: settings, move, fold, rename, help, hide, restore, delete, pin, explorer, activate, behaviours
+- **any setting in the catalogue**, shown as a toggle, a picker or its own field, writing to shared or personal
+- any Design part, opening its style
+- submenus written in place, nested as deep as needed
+- **links to other menu capsules**, opened as submenus: reusable groups (Layout, Look, Place...) that many menus
+  share and that people follow through from group to group
+- separators
+
+Every capsule names its menu capsule in `interaction.menu`. The built-in `menus.default` is used unless a type or
+capsule says otherwise. One menu can serve every table, a capsule can have its own, and a person can point at their
+own menu. All of it layers like every other setting.
+
+The validator checks a menu against each capsule that uses it. It refuses an item that offers a setting that's off
+for that capsule's type, a toggle on a setting that isn't on/off, a picker on one that isn't a choice, a write to a
+scope the setting doesn't allow, or a part the capsule doesn't have. It follows linked groups all the way through,
+refuses links that loop (A opens B opens A) or point at something that isn't a menu, and stops at six levels so a
+menu stays usable.
+
+## Hotkeys
+
+A keymap is a capsule of type `keymap`. Its bindings are the setting `content.keymap.bindings`, and its cheat-sheet
+view has Design parts: sheet, binding, keys, key cap, action, clash, section title. Every capsule names its keymap in
+`interaction.keymap`. The built-in `keymaps.default` holds the app-wide keys, and keymaps layer like every other
+setting: type, capsule, shared, personal, override.
+
+A binding has a trigger, a target and a scope.
+
+**Triggers:**
+- a key combination (Ctrl+Shift+M)
+- a sequence of up to three (g then p)
+- **held keys plus the mouse wheel**: each notch steps the target forward or back. With preview on, it shows each step
+  while the keys are held and acts when they're released, as the layout switcher does.
+- held keys plus a click
+- a long press
+
+**Targets:**
+- a built-in action: the menu's actions plus focus, open menu, close and the switches (layout, page, tab, theme, zoom)
+- any setting: toggle an on/off, cycle a choice, step a number by a set amount, or set a value
+- a menu capsule, opened at the pointer
+- any capsule: show, focus, open, pop out, show/hide
+
+**Scope:**
+- global: works anywhere
+- focused: only while the capsule using the keymap, or one inside it, has focus
+- hovered: only while the pointer is over it
+
+**Built in** (`keymaps.default`):
+
+| Keys | Does |
+|---|---|
+| Ctrl+Alt + wheel | switch layout, with preview |
+| Shift+F10 and the context-menu key | open the menu |
+| Ctrl+Shift+D | debug colour |
+| Escape | close |
+| F1 | help |
+
+The example table keymap adds:
+- Shift + wheel: step page size by 25
+- Alt+P: pinned first, on or off
+- Ctrl+Shift+M: the table menu
+- g then p: go to Pools
+- Alt + click: move
+
+**The validator refuses:**
+- the same keys bound twice in one keymap and scope
+- the same keys bound app-wide by two keymaps
+- keys the browser or operating system keep for themselves (Ctrl+W, Ctrl+T, Alt+F4 and the like)
+- the wheel driving something that can't step
+- toggling a setting that isn't on/off, or cycling one that isn't a choice
+- a focused binding changing a setting that's off for the capsule using it
+- links to menus or capsules that don't exist
+
+Menu items show the keys bound to them from the keymap, so keys are never written in two places.
+
+## Logic
+
+The strategy engine's model is carried over as it is:
+- exact 9-decimal numbers
+- units that never mix (wires must match type and unit)
+- known / unknown / error values, where only a known true passes
+- the 22 ops: program, input, const, disabled, clock, compare, range, member, math, clamp, round, convert, all, any,
+  not, count_in_window, timer, cycle, latch, sample, peak, emit
+- one writer per input
+- loops allowed only through a stateful op
+- a program's verdict must be true/false
+- running strategies pin capsule revisions, so editing never changes a running bot
+
+## Packages (data only)
+
+A package is namespaced by its name, and must name every renderer it needs. The app refuses one that needs a renderer
+it doesn't ship. Every object is closed (no unknown fields), so there is nowhere to put a script, a URL to load or a
+hook. Ownership comes from the installing app, never from the package.
+
+## Checking
+
+```bash
+node validate.mjs
+```
+
+It checks every schema and refuses any schema keyword it doesn't support, so nothing goes silently unchecked. It
+checks the catalogue and the core types. The 22 valid examples must pass together. Each of the 28 invalid examples
+must be refused for its stated reason:
+
+| Area | Refused examples |
+|---|---|
+| Packages | a script field, an unshipped renderer |
+| Wiring | units that don't match, two writers on one input, a loop with no stateful op, a verdict that isn't true/false |
+| Settings | an unknown setting in a type's policy, a value for a locked setting, out of range, too many bytes, a personal value for a system setting |
+| Structure | an unknown Design part, a theme token of the wrong kind, a home loop, a family id without its family's prefix |
+| Menus | a setting that's off for the capsule, an unknown setting, a toggle on a non-on/off setting, a missing menu capsule, linked groups that loop, a link to something that isn't a menu, nesting deeper than six levels |
+| Hotkeys | keys reserved by the browser or system, the same keys twice in one keymap, the same keys app-wide in two keymaps, the wheel on something that can't step, toggling a non-on/off setting, a focused binding changing a setting that's off for the capsule |
+
+`node validate.mjs file.json ...` checks documents of your own against the catalogue, core types and examples.
+
+## Open, not in version 1
+
+- Each renderer's input contract (`content.props`)
+- The slash-command grammar (menus and hotkeys have their actions)
+- The sound and icon asset library
+- The screen map and effect map for agents (CHG-0008)
+- Search (CHG-0127)
+- Splitting a capsule and declaring the space between capsules (CHG-0012)
+- Sandboxed code capsules (CHG-0042)
+- Per-app identity and themes (CHG-0075)
+
+Each one can be added as settings, types or a new layer without changing what's here.

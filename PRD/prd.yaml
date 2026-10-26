@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 DOC-0002
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 DOC-0002
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
-revision: 6
+revision: 7
 document: product_requirements
 status: draft
 title: Product requirements
@@ -127,4 +127,98 @@ items:
   history:
   - revision: 1
     summary: Define the commit and push hooks; implemented by scripts/git_hooks.py and .githooks.
+  evidence: []
+- id: REQ-0007
+  revision: 1
+  kind: product_requirement
+  title: Every capsule, type, setting and value is defined by the capsuleer-schemas set and checked by its validator
+  description: The set in capsuleer-schemas/ is the single contract for capsules, types, the setting catalogue,
+    values, design, menus, keymaps, packages and migrations. Its validator refuses any document that breaks it, and
+    every rule it enforces has a passing and a refused example.
+  status: accepted
+  origin_ids:
+  - BRN-0007
+  links:
+  - id: BRN-0007
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the v1 schema set and owner's rule that schema changes flow down every capsule of a
+      type.
+  history:
+  - revision: 1
+    summary: Make the schema set and its validator the contract every capsule is checked against.
+  evidence: []
+- id: REQ-0008
+  revision: 1
+  kind: product_requirement
+  title: A named variable is defined once and read anywhere, with one writer
+  description: A variable capsule has a name, a value type with its unit and a value, and is local to a program or
+    script or shared. It is read through a binding or a wire whose type matches, and only one script may set it.
+  status: accepted
+  origin_ids:
+  - BRN-0008
+  links:
+  - id: BRN-0008
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the variable-capsule answer to owner's question.
+  history:
+  - revision: 1
+    summary: Define shared variables.
+  evidence: []
+- id: REQ-0009
+  revision: 1
+  kind: product_requirement
+  title: Logic can choose a value and fall back when one is missing
+  description: A select rule gives its then or else input by a true/false condition, and a fallback rule gives its
+    otherwise input when its value input is unknown or an error. Inputs and output share one value type.
+  status: accepted
+  origin_ids:
+  - BRN-0009
+  links:
+  - id: BRN-0009
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the select and fallback ops.
+  history:
+  - revision: 1
+    summary: Define select and fallback.
+  evidence: []
+- id: REQ-0010
+  revision: 1
+  kind: product_requirement
+  title: A program or script can be reused by reference, pinned to a revision
+  description: A use capsule points at a program or script and the revision it was built against, and has exactly
+    that component's interface ports. A component can't use itself, directly or through others.
+  status: accepted
+  origin_ids:
+  - BRN-0010
+  links:
+  - id: BRN-0010
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against reuse by reference.
+  history:
+  - revision: 1
+    summary: Define reuse by reference.
+  evidence: []
+- id: REQ-0011
+  revision: 1
+  kind: product_requirement
+  title: A script is a capsule of capsules that the validator can prove bounded and safe
+  description: A script holds steps joined by flow from at least one trigger. Every step is reachable, each exit leads
+    to one step, the flow has no cycles, every loop has a maximum count, and a script affects anything outside itself
+    only through effect steps, where moving money needs approval. Its values come from wired rules, cells and
+    variables, checked like a program's.
+  status: accepted
+  origin_ids:
+  - BRN-0011
+  links:
+  - id: BRN-0011
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against owner's script design and the seven control steps agreed in discussion.
+  history:
+  - revision: 1
+    summary: Define scripts as capsule assemblies.
   evidence: []

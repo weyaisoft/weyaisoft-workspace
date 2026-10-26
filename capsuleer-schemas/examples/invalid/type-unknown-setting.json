@@ -1,0 +1,16 @@
+{
+ "schema": "capsuleer/capsule-type@1",
+ "id": "wobbly",
+ "version": 1,
+ "label_key": "type.wobbly",
+ "purpose": "x",
+ "renderer": "frame",
+ "forms": [
+  "full"
+ ],
+ "policy": {
+  "*": "on",
+  "layout.wobble": "off"
+ },
+ "parts": []
+}

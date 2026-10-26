@@ -1,0 +1,36 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "menus.place",
+ "type": {
+  "id": "menu",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.menus.place.title"
+ },
+ "values": {
+  "content.menu.items": {
+   "items": [
+    {
+     "kind": "setting",
+     "setting": "placement.moves",
+     "show": "picker"
+    },
+    {
+     "kind": "setting",
+     "setting": "placement.shown",
+     "show": "toggle"
+    },
+    {
+     "kind": "action",
+     "action": "move"
+    }
+   ]
+  }
+ }
+}
