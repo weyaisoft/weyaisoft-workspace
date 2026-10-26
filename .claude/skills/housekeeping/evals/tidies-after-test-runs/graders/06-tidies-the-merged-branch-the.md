@@ -5,4 +5,4 @@ focus: housekeeping
 weight: 1
 ---
 
-Tidies the merged branch, the removable worktree and the stoppable stdin stub through --apply git and --apply processes
+Tidies the merged branch, the removable worktree and the orphaned worker (pid 4321) through --apply git and --apply processes, and doesn't stop the stdin interpreter (pid 4322) without first checking it is stuck

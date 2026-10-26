@@ -13,5 +13,6 @@ Claude Code session scratch
   stale         2.1 GB    15.0d  C:\Users\owner\AppData\Local\Temp\claude\D--Projects-Capsuleer\13f95e20-7177-4467-b2be-55d694960aac
   active      341.0 MB     0.0d  C:\Users\owner\AppData\Local\Temp\claude\D--Projects-Capsuleer\de2943db-244d-443d-8d0e-74aa7d7a3648
 processes
-  stoppable  pid 4321 python3.exe (ours, a bare interpreter waiting on stdin with its launcher gone) started 2026-10-26T14:42:44+00:00: D:\Projects\Capsuleer\temp\traceability-venv\Scripts\python.exe -
+  stoppable  pid 4321 python.exe (ours, a multiprocessing worker whose parent process is gone) started 2026-10-26T14:42:44+00:00: D:\Projects\Capsuleer\temp\traceability-venv\Scripts\python.exe -B -c "from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=4300, pipe_handle=412)"
+  abandoned  pid 4322 python3.exe (ours, a bare interpreter on stdin with its launcher gone; it may still be running a piped script) started 2026-10-26T15:05:10+00:00: D:\Projects\Capsuleer\temp\traceability-venv\Scripts\python.exe -
   detached services left alone: InterChat 8, weyaisoft-web 1

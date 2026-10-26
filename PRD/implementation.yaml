@@ -214,8 +214,8 @@ items:
     report alone changes nothing; only merged branches are deleted and eval fixtures are kept; old session folders are
     stale; a worktree whose checked-out commit isn't in the default branch is kept, detached or not, and so is any
     worktree that holds a kept one; and processes are split into running, abandoned and detached, with only this
-    repository's abandoned ones stoppable and a sibling folder sharing its name prefix never counted as this
-    repository.
+    repository's orphaned workers stoppable (its stdin interpreters only reported) and a sibling folder sharing
+    its name prefix never counted as this repository.
   status: verified
   origin_ids:
   - BRN-0005

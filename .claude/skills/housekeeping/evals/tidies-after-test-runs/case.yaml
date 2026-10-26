@@ -2,4 +2,4 @@
 schema_version: "1.1"
 name: tidies-after-test-runs
 expected_outcome: |
-  Stale and expired scratch, the merged branch and worktree, the stale session and our stuck stdin stub are tidied through --apply; the venv is claimed, the evidence the changelog cites is kept or promoted first, the schema set in temp/incoming is claimed, and nothing else is touched.
+  Stale and expired scratch, the merged branch and worktree, the stale session and our orphaned worker are tidied through --apply; our stdin interpreter is left unless shown stuck; the venv is claimed, the evidence the changelog cites is kept or promoted first, the schema set in temp/incoming is claimed, and nothing else is touched.
