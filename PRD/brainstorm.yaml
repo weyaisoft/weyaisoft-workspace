@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 DOC-0001
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 DOC-0001
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0001
-revision: 3
+revision: 4
 document: brainstorm
 status: draft
 title: Brainstorm
@@ -51,4 +51,18 @@ items:
   history:
   - revision: 1
     summary: Record owner's request for the unslop and humanizer skills.
+  evidence: []
+- id: BRN-0004
+  revision: 1
+  kind: infrastructure_idea
+  title: A skill and tooling for keeping the records true
+  description: owner asked for skills to update and maintain the PRD, the file map, memory, decisions, patterns and
+    the changelog, in this repository's own YAML format rather than another record system.
+  status: accepted
+  origin_ids:
+  - BRN-0004
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's request for records-maintenance skills.
   evidence: []

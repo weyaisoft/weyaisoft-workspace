@@ -1,0 +1,6 @@
+# trace: BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004
+# Runs in a checkout of the Capsuleer repo at git ref eval/records-base (fixture branches eval/*).
+schema_version: "1.1"
+name: add-planning-items
+expected_outcome: |
+  One new BRN and one new REQ (accepted, revision 1, history, derives_from link with a review note, origin_ids), IDs that don't clash with other branches, both documents' revisions and trace headers and map entries updated, no ARC/IMP/TST, and the validator passes.

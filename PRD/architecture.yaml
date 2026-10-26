@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 DOC-0003
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 DOC-0003
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 3
+revision: 4
 document: architecture
 status: draft
 title: Architecture
@@ -67,4 +67,24 @@ items:
   history:
   - revision: 1
     summary: Choose vendored copies in both skill folders.
+  evidence: []
+- id: ARC-0004
+  revision: 1
+  kind: infrastructure_component
+  title: capsuleer-records skill plus scripts/map_new_files.py
+  description: The lead's records workflow is the capsuleer-records skill in .claude/skills/, made with skill-creator,
+    with test cases under evals/. scripts/map_new_files.py adds file-map entries for unmapped files from their trace
+    comments at current revisions, refuses files without one unless given a manifest reason and IDs, never edits
+    existing entries, and lists stale reviews. It reuses the validator's parsers and writes in the hash script's format.
+  status: accepted
+  origin_ids:
+  - BRN-0004
+  links:
+  - id: REQ-0004
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the records-procedure requirement.
+  history:
+  - revision: 1
+    summary: Choose a lead skill plus a mapping script that never advances reviews.
   evidence: []

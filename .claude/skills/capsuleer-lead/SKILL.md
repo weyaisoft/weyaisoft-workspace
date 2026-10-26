@@ -102,14 +102,9 @@ merge. Never merge a ticket onto local `main` and never push to `main`.
 
 ## Records
 
-The seats don't touch the tracking records; you do, on the ticket's branch or a follow-up one:
-
-- the PRD items the ticket finished: status, revision and history, and evidence (the test file and exact passing
-  command) per `PRD/README.md`;
-- `changelog.yaml` for the completed work and its verification, and `memory.yaml` `active_tasks` for what's open;
-- `decisions.yaml` for any durable choice the ticket settled.
-
-Run the validator after editing them; the GitHub check reads them too.
+The seats don't touch the records; you do, on the ticket's branch or a follow-up one, following the
+`capsuleer-records` skill. After a ticket that usually means: the PRD items it finished (status, revision, history,
+evidence), a `changelog.yaml` entry, the task out of `memory.yaml` `active_tasks`, and any decision it settled.
 
 ## Other teams
 
