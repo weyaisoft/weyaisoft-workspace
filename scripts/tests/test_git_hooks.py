@@ -119,6 +119,14 @@ class RepoTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("settings.py:1 looks like a GitHub token", out)
 
+    def test_pre_commit_scans_files_marked_binary(self):
+        (self.root / ".gitattributes").write_text("settings.py -diff\n", encoding="utf-8")
+        (self.root / "settings.py").write_text(f"KEY = '{GITHUB}'\n", encoding="utf-8")
+        self.git("add", ".gitattributes", "settings.py")
+        code, out = self.quiet(gh.pre_commit, self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("settings.py:1 looks like a GitHub token", out)
+
     def test_pre_commit_scans_a_symlink_replaced_by_a_file(self):
         target = self.git("hash-object", "-w", "--stdin", input="elsewhere.py").stdout.strip()
         self.git("update-index", "--add", "--cacheinfo", f"120000,{target},settings.py")

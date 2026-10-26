@@ -264,9 +264,9 @@ items:
   description: Fail-fast tests on throwaway Git repositories show that each kind of secret is found on its line and
     masked, allowlisted and removed lines and ordinary text pass, added lines starting with ++ don't end the scan,
     secrets files are refused but .env.example is not, a commit with a staged secret is refused whatever the diff
-    prefix settings or diff driver, or when it replaces a symlink, a commit is refused when Git can't produce the
-    staged diff, a clean one passes, a push is checked only when it is the clean checked-out HEAD, and the shim stops
-    when the validation venv is missing.
+    prefix settings, diff driver or binary attribute, or when it replaces a symlink, a commit is refused when Git
+    can't produce the staged diff, a clean one passes, a push is checked only when it is the clean checked-out HEAD,
+    and the shim stops when the validation venv is missing.
   status: verified
   origin_ids:
   - BRN-0006
@@ -281,8 +281,8 @@ items:
     review_note: Reviewed against the delivered hooks, script and tests.
   history:
   - revision: 1
-    summary: Verify the hooks with 13 tests.
+    summary: Verify the hooks with 14 tests.
   evidence:
   - path: scripts/tests/test_git_hooks.py
-    check: python -m unittest discover -s scripts/tests -f (91 tests passed under Python 3.14, 13 for git_hooks.py)
+    check: python -m unittest discover -s scripts/tests -f (94 tests passed under Python 3.14, 14 for git_hooks.py)
     result: pass
