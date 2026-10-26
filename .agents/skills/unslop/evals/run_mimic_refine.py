@@ -140,7 +140,7 @@ def copy_gate_vs_paths(cand_text, a_paths):
 
 
 def run_gates(cand_text, draft_text, a_paths, genre):
-    """Return (passed, reason_or_None, gate_detail)."""
+    """Return (passed, reason_or_None, gate_detail, preservation_warnings)."""
     gates = {}
     banned = banned_phrase_scan.scan_for_violations(cand_text)
     gates["banned_phrase"] = not banned
@@ -153,7 +153,9 @@ def run_gates(cand_text, draft_text, a_paths, genre):
     gates["length_floor"] = words >= LENGTH_FLOOR
     order = ["length_floor", "preservation", "banned_phrase", "structure", "copy_gate"]
     reason = next((g for g in order if not gates[g]), None)
-    return reason is None, reason, gates
+    # Semantic drift (a dropped "not", a changed hedge) passes the gates but still
+    # needs a human re-read, so the warnings travel with the candidate.
+    return reason is None, reason, gates, pres["warnings"]
 
 
 def load_iteration_candidates(candidates_dir, index):
@@ -269,6 +271,7 @@ def build_report(args, a_paths, dev_paths, profile_a, profile_dev,
     best_score = None
     best_feats = None
     best_text = None
+    best_warnings = []
     stop_reason = None
     reward_hacking = False
     since_accept = 0
@@ -285,8 +288,10 @@ def build_report(args, a_paths, dev_paths, profile_a, profile_dev,
         cand_records = []
         rejections = []
         survivors = []  # (name, dev_score, a_score, feats, text)
+        warnings_by_name = {}
         for name, text in batch:
-            passed, reason, gates = run_gates(text, draft_text, a_paths, genre)
+            passed, reason, gates, warnings = run_gates(text, draft_text, a_paths, genre)
+            warnings_by_name[name] = warnings
             feats = voice_profile.feature_bundle(text)
             dev_score = score_dev(feats)
             a_score = score_a(feats)
@@ -294,6 +299,7 @@ def build_report(args, a_paths, dev_paths, profile_a, profile_dev,
                 "name": name,
                 "words": feats["total_words"],
                 "gates": gates,
+                "preservation_warnings": warnings,
                 "passed": passed,
                 "dev_score": dev_score if passed else None,
                 "a_score": a_score if passed else None,
@@ -319,6 +325,7 @@ def build_report(args, a_paths, dev_paths, profile_a, profile_dev,
                 best_name = iter_best
                 best_feats = iter_feats
                 best_text = survivors[0][4]
+                best_warnings = warnings_by_name[iter_best]
 
         # Divergence: best-survivor A improves while DEV worsens, 2 rounds running.
         if (iter_best_dev is not None and prev_best_dev is not None
@@ -371,6 +378,7 @@ def build_report(args, a_paths, dev_paths, profile_a, profile_dev,
         "iterations": iterations,
         "best_candidate": best_name,
         "best_score": best_score,
+        "best_candidate_warnings": best_warnings,
         "stop_reason": stop_reason,
         "reward_hacking_warning": reward_hacking,
         "directives": final_directives,
@@ -462,6 +470,7 @@ def main(argv):
         "best_score": report["best_score"],
         "stop_reason": report["stop_reason"],
         "reward_hacking_warning": report["reward_hacking_warning"],
+        "best_candidate_warnings": len(report["best_candidate_warnings"]),
     }, sort_keys=True))
     return 0
 

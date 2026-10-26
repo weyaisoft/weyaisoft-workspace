@@ -144,19 +144,25 @@ def _quote_core(value: str) -> str:
     return value.strip().strip('"“”').lower()
 
 
-def _time_variants(value: str) -> set[str]:
-    m = re.search(r'\b(\d{1,2})(?::(\d{2}))?(?::\d{2})?\s*(am|pm)?\b', value, re.I)
-    if not m:
-        return set()
-    hour = str(int(m.group(1)))
-    minute = m.group(2) or "00"
-    suffix = (m.group(3) or "").lower()
-    spaced = f" {suffix}" if suffix else ""
-    compact = suffix
-    variants = {f"{hour}:{minute}{spaced}".strip(), f"{hour}:{minute}{compact}".strip()}
-    if minute == "00":
-        variants.update({f"{hour}{spaced}".strip(), f"{hour}{compact}".strip()})
-    return variants
+_TIME_RE = (r'\b(\d{1,2})(?::(\d{2}))?(?::(\d{2}))?\s*(am|pm)?'
+            r'(?:\s*(utc|gmt|pst|pdt|est|edt|cst|cdt|mst|mdt))?\b')
+
+
+def _time_keys(text: str, first_only: bool = False) -> set[tuple]:
+    """(hour, minute, seconds, am/pm, zone) for each time written in ``text``.
+
+    Seconds and the time zone are part of the fact: 14:30 UTC is not 14:30 PST, and
+    14:30:15 is not 14:30:45. "3pm", "3 pm" and "3:00pm" give the same key.
+    """
+    keys = set()
+    for m in re.finditer(_TIME_RE, text, re.I):
+        if not (m.group(2) or m.group(4)):
+            continue  # a bare number is not a time
+        keys.add((int(m.group(1)), m.group(2) or "00", m.group(3), (m.group(4) or "").lower(),
+                  (m.group(5) or "").lower()))
+        if first_only:
+            break
+    return keys
 
 
 _MONTH_RE = r'(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?'
@@ -245,8 +251,7 @@ def find_constraint_in_text(constraint: Constraint, text: str) -> bool:
         return _numbers_match_exactly(value, text, r'(?<![\d.])(\d+\.?\d*)(?![\d.])')
 
     if ctype == "time":
-        text_variants = _time_variants(text)
-        return bool(_time_variants(value) & text_variants)
+        return bool(_time_keys(value, first_only=True) & _time_keys(text))
 
     # Other quantities: match digits, comma-insensitive, but as whole tokens.
     if ctype in ("count", "number"):
