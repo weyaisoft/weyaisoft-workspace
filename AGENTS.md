@@ -66,9 +66,9 @@
 - Preserve unrelated changes. Review the diff and stage only files belonging to the task. Check for secrets, generated output, and scratch files before committing; retain safe environment examples and dependency lockfiles.
 - Keep the Git hooks on (`git config core.hooksPath .githooks`, see `PRD/README.md`) and never bypass them with `--no-verify`. If one refuses a commit or push, fix the cause.
 - Make focused commits with clear messages using `unslop-commit`. Run checks appropriate to the change and review the staged diff before committing.
-- Commit, push, and open pull requests when requested or included in the agreed delivery workflow. Honor authorization already given in the conversation; a previous publication request does not automatically authorize every future merge or release.
+- When a logical unit is finished, push its branch and open a pull request without asking (decision `push_and_merge_without_asking`). Seats and sub-agents don't push; the lead does.
 - Pull requests should describe the problem, resulting behavior, relevant validation, and any remaining limitations. Use draft status when work is incomplete. Respect configured checks and review requirements; do not claim branch protections or automation exist unless verified.
-- Merge when authorized and required checks are satisfied. After merging, refresh the local default branch and remove task branches only when their work is safely retained and they are no longer in use.
+- Merge without asking once the required checks pass and review findings that affect real use are fixed; answer the rest in the thread rather than chasing them. After merging, refresh the local default branch and remove task branches only when their work is safely retained and they are no longer in use.
 - Do not force-push, rewrite shared history, discard changes, change repository visibility, or bypass protections without explicit authorization. Prefer a new corrective commit for already published work.
 - After a push, verify the intended remote branch matches the local commit. Report whether work is local, committed, pushed, or merged; these are separate states. A push or merge does not imply deployment.
 

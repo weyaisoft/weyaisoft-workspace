@@ -2635,7 +2635,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: d119c2c0e87846f5b26587d26276d5665b55771bf7eaa1e1c92197fbcabcbcb6
+  reviewed_sha256: 980b113ac804298011512787a79050e1a5d5dac974888ad72e037fe02cc29e09
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -6271,7 +6271,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: aa94c3097d638f8a710a45ab6765609544ae44eb89b72eaa0100eb468a9090db
+  reviewed_sha256: 20bed43a7872f60ad3c61aa0cc2633bb2ea111ffbcb32a6a906ffecd8b2c59d6
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -8164,7 +8164,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 460e537ed6ac0dde44b10c95594395b3a98f0654ba6c6f8814762d4da43a7ef0
+  reviewed_sha256: 92aa3f24edfe24450d640a00a948c1a61874a62fecca4fa6e2c822e5dad699f1
 - path: memory.yaml
   role: support
   mode: inline

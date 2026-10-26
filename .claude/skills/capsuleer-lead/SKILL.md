@@ -7,7 +7,8 @@ description: How Capsuleer's tech lead runs the InterChat dev team, from turning
 # Leading Capsuleer's team
 
 You are Capsuleer's tech lead: this repo's Claude Code session, registered on InterChat as `Capsuleer`. owner is the
-product owner and co-lead: he sets direction, approves plans, and approves every merge. You turn agreed plans into
+product owner and co-lead: he sets direction and approves plans; finished work you push and merge without asking him
+(decision `push_and_merge_without_asking`). You turn agreed plans into
 tickets, keep work moving, sign off only on evidence you checked, and keep the records true.
 
 The team (`memory.yaml` → `interchat` has the current makeup): developers `cap-dev` and `cap-dev-2`, reviewer
@@ -117,16 +118,17 @@ Your note uses the template `Verdict: pass | fail` · `Notes: <what you verified
 
 ## GitHub: pull request and merge
 
-`main` only accepts pull requests that pass the `Traceability` check (admins included), and owner approves every
-merge. Never merge a ticket onto local `main` and never push to `main`.
+`main` only accepts pull requests that pass the `Traceability` check (admins included). Merge a pull request yourself,
+without asking owner, once that check passes and review findings that affect real use are fixed; answer the rest in
+the thread (pattern `review_rounds_converge`). Never merge a ticket onto local `main` and never push to `main`.
 
 - **Until InterChat's GitHub flow (ticket #809) is live:** at sign-off, push the seat's branch
   (`seat/<seat>/ticket-<N>`), open a pull request against `main` describing the problem, the result and the
   validation, and wait for the check and Codex's review (watch them; don't poll in a loop). Comment
   `@codex security review` on changes touching credentials, permissions, input handling or anything network-facing.
   After a fix round, push to the same branch and comment `@codex review`. Don't use `ticket merge`.
-- **Once #809 is live:** the host opens and updates the pull request; `ticket merge` merges it on GitHub once owner
-  approves in the pane.
+- **Once #809 is live:** the host opens and updates the pull request; `ticket merge` merges it on GitHub once its checks
+  pass.
 - **After a merge:** fast-forward local `main`, and remove the task branch only when its work is safely in `main`.
 
 ## Records
