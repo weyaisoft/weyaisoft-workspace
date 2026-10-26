@@ -1132,7 +1132,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: 8fe21b09077d87c2206333115f3448ec77e5c39f00d7c624c6e105da2480d693
+  reviewed_sha256: 074166c1765bc696c9d8f72e6df1b564d15fc433370445543d911edccde1e6a0
 - path: .agents/skills/unslop/assets/examples/before-after-article.md
   role: support
   mode: inline
@@ -1659,7 +1659,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: 378122d947bdbfe5611697367bf3e8ec1c6f81a531ff92552d9e585121c3772a
+  reviewed_sha256: 70c9e4a054bded0a65959c834b31b348f3a5996071c17337f601a0b723de8844
   mode: inline
   reason: Vendored writing skill file (see the skill's VENDORED.md).
 - path: .agents/skills/unslop/evals/run_mimic_refine.py
@@ -3518,7 +3518,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: 8fe21b09077d87c2206333115f3448ec77e5c39f00d7c624c6e105da2480d693
+  reviewed_sha256: 074166c1765bc696c9d8f72e6df1b564d15fc433370445543d911edccde1e6a0
 - path: .claude/skills/unslop/assets/examples/before-after-article.md
   role: support
   mode: inline
@@ -4045,7 +4045,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: 378122d947bdbfe5611697367bf3e8ec1c6f81a531ff92552d9e585121c3772a
+  reviewed_sha256: 70c9e4a054bded0a65959c834b31b348f3a5996071c17337f601a0b723de8844
   mode: inline
   reason: Vendored writing skill file (see the skill's VENDORED.md).
 - path: .claude/skills/unslop/evals/run_mimic_refine.py
@@ -5475,7 +5475,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 63ab6851fff3b4565931e0ff3b3f1562d79750cea24c35745d0b3ee9d88afa6c
+  reviewed_sha256: 9c4dcbd41bb0dc708b9f25b751ebe80de0551d011a7382f774814f84233ccdf2
 - path: decisions.yaml
   role: support
   mode: inline
