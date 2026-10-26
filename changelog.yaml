@@ -71,3 +71,14 @@ entries:
       - unslop's banned_phrase_scan.py flags planted AI phrases, and check_packs.py gives the same output as Job_Sniper's copy.
       - skill-creator quick_validate passes for humanizer (in UTF-8 mode); unslop reports two Claude Code frontmatter keys (argument-hint, user-invocable), the same as upstream, left unchanged.
       - validate_traceability.py --base origin/main passes (14 items, 217 files).
+  - date: "2026-10-26"
+    task_id: unslop_runtime_files
+    summary: Add the unslop files the mimic and structure-climb workflows need, and fix the mimic voice-score command
+    status: verified
+    changes:
+      - Copy evals/run_mimic_refine.py, evals/run_structure_climb.py, evals/fixtures/voice/impostors/ and evals/fixtures/climb/ from theclaymethod/unslop at 17ed39c into both unslop copies (Codex review on PR 5); data files stay byte-identical and are mapped as manifest or generated.
+      - references/commands/mimic.md step 4 now passes --impostors and --seed, which voice_score.py requires.
+    verification:
+      - The documented voice_score command failed with "the following arguments are required" and the fixed one scored a sample.
+      - run_structure_climb.py with the mock generator converged from 5 violations to 0 in 3 rounds.
+      - validate_traceability.py --base origin/main passes (14 items, 266 files).

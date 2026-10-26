@@ -1132,7 +1132,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: cc690949fd9767bfeae3edf51527c8899cd803002adc7ad7bdc23cd90aa9a82a
+  reviewed_sha256: 86a257505c6af6575658926756d0ef258dc21ebb955370ead59fb6f1de4862e9
 - path: .agents/skills/unslop/assets/examples/before-after-article.md
   role: support
   mode: inline
@@ -1187,6 +1187,208 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   reviewed_sha256: 6ae3b2dd7f7b9c666caa99bf6f0a5a270d8543529ce0e4cf100aadc4acef95f0
+- path: .agents/skills/unslop/evals/fixtures/climb/capped/round0.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 4ad3ea95486ddf2d83e299df464e53e36fa5c17ba0a91a8991bb08f56236878c
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/VENDORED.md
+- path: .agents/skills/unslop/evals/fixtures/climb/capped/round1.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: a6ea230a81b8bb49a8f886d6029120db11e211b0ac9e16092368b5196f03b0eb
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/VENDORED.md
+- path: .agents/skills/unslop/evals/fixtures/climb/converge/round0.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 176662a8d437ed912c7c8a1674f8d3e1c077dd74d9dbf37d85c78663170f994d
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/VENDORED.md
+- path: .agents/skills/unslop/evals/fixtures/climb/converge/round1.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 0f1960f8c5218370fdf4ed0e68e07b05e4d49bff40c636308f9d05dac27c2086
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/VENDORED.md
+- path: .agents/skills/unslop/evals/fixtures/climb/converge/round2.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 5086464fb07c38ffec9d888c2cdb336fa20e3b869ba0e2438fa4c976b96876a4
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/VENDORED.md
+- path: .agents/skills/unslop/evals/fixtures/climb/fake_codex.py
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: df616140f2780797cd705353c139f0a3ddd57fe7d4c3776415164a609973e5b5
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+- path: .agents/skills/unslop/evals/fixtures/climb/mock_generate.py
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 9788ed002c0434951604ef93457b1a62003c70449dce3da3b048df4957092694
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+- path: .agents/skills/unslop/evals/fixtures/climb/preservation/round0.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 176662a8d437ed912c7c8a1674f8d3e1c077dd74d9dbf37d85c78663170f994d
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/VENDORED.md
+- path: .agents/skills/unslop/evals/fixtures/climb/preservation/round1.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: fd9723912bffe8343d56b7c0e8b106ded4bd4fa793e2d43526d5429aa4759ab0
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/VENDORED.md
+- path: .agents/skills/unslop/evals/fixtures/climb/task_prompt.txt
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: e39165abb868938690813aea63fe3bea775b622178e5549a9ac12e1e80d2ba84
+  mode: manifest
+  reason: Vendored unslop data file (plain text sample or prompt); kept byte-identical to upstream, so
+    no trace comment.
 - path: .agents/skills/unslop/evals/fixtures/silhouette/human_reference.json
   role: support
   mode: manifest
@@ -1206,6 +1408,278 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   reviewed_sha256: a7d088484a6f4b13f2b017217351621958c92d76e1082dadd46a02beeec752e5
+- path: .agents/skills/unslop/evals/fixtures/voice/impostors/imp01.txt
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: faac1876b677d7425efa5969c333d7ac4510d493526441b2fbb44513a1a2dfa5
+  mode: manifest
+  reason: Vendored unslop data file (plain text sample or prompt); kept byte-identical to upstream, so
+    no trace comment.
+- path: .agents/skills/unslop/evals/fixtures/voice/impostors/imp02.txt
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 1907979641185d2bb8bb5b5ec5cfbbc4b80ef4f50559eaf92dccd829036ee16a
+  mode: manifest
+  reason: Vendored unslop data file (plain text sample or prompt); kept byte-identical to upstream, so
+    no trace comment.
+- path: .agents/skills/unslop/evals/fixtures/voice/impostors/imp03.txt
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: a614869979ea5ece3a66fb0bd6556e8ab15cb98e02e3607bacd6e82053277f6b
+  mode: manifest
+  reason: Vendored unslop data file (plain text sample or prompt); kept byte-identical to upstream, so
+    no trace comment.
+- path: .agents/skills/unslop/evals/fixtures/voice/impostors/imp04.txt
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 825f3d58178d38839a519b642e0019185f19d41603ae02562c433ffc12071d7b
+  mode: manifest
+  reason: Vendored unslop data file (plain text sample or prompt); kept byte-identical to upstream, so
+    no trace comment.
+- path: .agents/skills/unslop/evals/fixtures/voice/impostors/imp05.txt
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: fc7f058bd2b7ebdf622f8fab7c7e0453490a4f3ce08f48c8815fba656bbf4f6b
+  mode: manifest
+  reason: Vendored unslop data file (plain text sample or prompt); kept byte-identical to upstream, so
+    no trace comment.
+- path: .agents/skills/unslop/evals/fixtures/voice/impostors/imp06.txt
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 79a851873872e45792be7e52f239d1692fd66b2dc2d0b21d1569a4e0248fa1d7
+  mode: manifest
+  reason: Vendored unslop data file (plain text sample or prompt); kept byte-identical to upstream, so
+    no trace comment.
+- path: .agents/skills/unslop/evals/fixtures/voice/impostors/imp07.txt
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 538bfe2862a27df732fa52cab87ab5fdf809d1858d6cc587abd0bc13513e3a25
+  mode: manifest
+  reason: Vendored unslop data file (plain text sample or prompt); kept byte-identical to upstream, so
+    no trace comment.
+- path: .agents/skills/unslop/evals/fixtures/voice/impostors/imp08.txt
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 4c914f3a82851de438689e348fa0362c9e0a8b190291052644bc6e90aa072c1e
+  mode: manifest
+  reason: Vendored unslop data file (plain text sample or prompt); kept byte-identical to upstream, so
+    no trace comment.
+- path: .agents/skills/unslop/evals/fixtures/voice/impostors/imp09.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: feb33ef25099174a80007db392366db72b3d674e23cbaea3bbbca0663e7a7f85
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/VENDORED.md
+- path: .agents/skills/unslop/evals/fixtures/voice/impostors/imp10.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 4953bec782095b9f0169690a19b2f7e64530a0cbd08b5b672302df754ce22330
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/VENDORED.md
+- path: .agents/skills/unslop/evals/fixtures/voice/impostors/imp11.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 5edb12ae95ceb894938abdbff89f585a7f0edd79297d490f2e4b5a4acce21992
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/VENDORED.md
+- path: .agents/skills/unslop/evals/fixtures/voice/impostors/imp12.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: b377eaefa3adec051f9c94e0628a2d40a65990edcd5dfc84869f27b5492ace6c
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/VENDORED.md
+- path: .agents/skills/unslop/evals/run_mimic_refine.py
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 88049483a1f03d0da358782c885d091f3cca2468d8f0876808186daf7d33c2aa
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+- path: .agents/skills/unslop/evals/run_structure_climb.py
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 266ff4ecc085cc62ba6c3e63f6319232804c59ac5cef9037cf36d273e8e862c6
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
 - path: .agents/skills/unslop/presets/crisp-human.md
   role: support
   mode: inline
@@ -1349,7 +1823,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: b488c97dbc6fa32078662a68fa277c763454474aa954c7fcdaaff55f6bf90424
+  reviewed_sha256: c73a21858a954652c9c5a0843f1e4854eb7a4081291f3e00aae9541317368e04
 - path: .agents/skills/unslop/references/commands/rewrite.md
   role: support
   mode: inline
@@ -2614,7 +3088,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: cc690949fd9767bfeae3edf51527c8899cd803002adc7ad7bdc23cd90aa9a82a
+  reviewed_sha256: 86a257505c6af6575658926756d0ef258dc21ebb955370ead59fb6f1de4862e9
 - path: .claude/skills/unslop/assets/examples/before-after-article.md
   role: support
   mode: inline
@@ -2669,6 +3143,208 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   reviewed_sha256: 6ae3b2dd7f7b9c666caa99bf6f0a5a270d8543529ce0e4cf100aadc4acef95f0
+- path: .claude/skills/unslop/evals/fixtures/climb/capped/round0.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 4ad3ea95486ddf2d83e299df464e53e36fa5c17ba0a91a8991bb08f56236878c
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/evals/fixtures/climb/capped/round0.md
+- path: .claude/skills/unslop/evals/fixtures/climb/capped/round1.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: a6ea230a81b8bb49a8f886d6029120db11e211b0ac9e16092368b5196f03b0eb
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/evals/fixtures/climb/capped/round1.md
+- path: .claude/skills/unslop/evals/fixtures/climb/converge/round0.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 176662a8d437ed912c7c8a1674f8d3e1c077dd74d9dbf37d85c78663170f994d
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/evals/fixtures/climb/converge/round0.md
+- path: .claude/skills/unslop/evals/fixtures/climb/converge/round1.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 0f1960f8c5218370fdf4ed0e68e07b05e4d49bff40c636308f9d05dac27c2086
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/evals/fixtures/climb/converge/round1.md
+- path: .claude/skills/unslop/evals/fixtures/climb/converge/round2.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 5086464fb07c38ffec9d888c2cdb336fa20e3b869ba0e2438fa4c976b96876a4
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/evals/fixtures/climb/converge/round2.md
+- path: .claude/skills/unslop/evals/fixtures/climb/fake_codex.py
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: df616140f2780797cd705353c139f0a3ddd57fe7d4c3776415164a609973e5b5
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+- path: .claude/skills/unslop/evals/fixtures/climb/mock_generate.py
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 9788ed002c0434951604ef93457b1a62003c70449dce3da3b048df4957092694
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+- path: .claude/skills/unslop/evals/fixtures/climb/preservation/round0.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 176662a8d437ed912c7c8a1674f8d3e1c077dd74d9dbf37d85c78663170f994d
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/evals/fixtures/climb/preservation/round0.md
+- path: .claude/skills/unslop/evals/fixtures/climb/preservation/round1.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: fd9723912bffe8343d56b7c0e8b106ded4bd4fa793e2d43526d5429aa4759ab0
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/evals/fixtures/climb/preservation/round1.md
+- path: .claude/skills/unslop/evals/fixtures/climb/task_prompt.txt
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: e39165abb868938690813aea63fe3bea775b622178e5549a9ac12e1e80d2ba84
+  mode: manifest
+  reason: Vendored unslop data file (plain text sample or prompt); kept byte-identical to upstream, so
+    no trace comment.
 - path: .claude/skills/unslop/evals/fixtures/silhouette/human_reference.json
   role: support
   mode: manifest
@@ -2688,6 +3364,278 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   reviewed_sha256: a7d088484a6f4b13f2b017217351621958c92d76e1082dadd46a02beeec752e5
+- path: .claude/skills/unslop/evals/fixtures/voice/impostors/imp01.txt
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: faac1876b677d7425efa5969c333d7ac4510d493526441b2fbb44513a1a2dfa5
+  mode: manifest
+  reason: Vendored unslop data file (plain text sample or prompt); kept byte-identical to upstream, so
+    no trace comment.
+- path: .claude/skills/unslop/evals/fixtures/voice/impostors/imp02.txt
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 1907979641185d2bb8bb5b5ec5cfbbc4b80ef4f50559eaf92dccd829036ee16a
+  mode: manifest
+  reason: Vendored unslop data file (plain text sample or prompt); kept byte-identical to upstream, so
+    no trace comment.
+- path: .claude/skills/unslop/evals/fixtures/voice/impostors/imp03.txt
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: a614869979ea5ece3a66fb0bd6556e8ab15cb98e02e3607bacd6e82053277f6b
+  mode: manifest
+  reason: Vendored unslop data file (plain text sample or prompt); kept byte-identical to upstream, so
+    no trace comment.
+- path: .claude/skills/unslop/evals/fixtures/voice/impostors/imp04.txt
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 825f3d58178d38839a519b642e0019185f19d41603ae02562c433ffc12071d7b
+  mode: manifest
+  reason: Vendored unslop data file (plain text sample or prompt); kept byte-identical to upstream, so
+    no trace comment.
+- path: .claude/skills/unslop/evals/fixtures/voice/impostors/imp05.txt
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: fc7f058bd2b7ebdf622f8fab7c7e0453490a4f3ce08f48c8815fba656bbf4f6b
+  mode: manifest
+  reason: Vendored unslop data file (plain text sample or prompt); kept byte-identical to upstream, so
+    no trace comment.
+- path: .claude/skills/unslop/evals/fixtures/voice/impostors/imp06.txt
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 79a851873872e45792be7e52f239d1692fd66b2dc2d0b21d1569a4e0248fa1d7
+  mode: manifest
+  reason: Vendored unslop data file (plain text sample or prompt); kept byte-identical to upstream, so
+    no trace comment.
+- path: .claude/skills/unslop/evals/fixtures/voice/impostors/imp07.txt
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 538bfe2862a27df732fa52cab87ab5fdf809d1858d6cc587abd0bc13513e3a25
+  mode: manifest
+  reason: Vendored unslop data file (plain text sample or prompt); kept byte-identical to upstream, so
+    no trace comment.
+- path: .claude/skills/unslop/evals/fixtures/voice/impostors/imp08.txt
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 4c914f3a82851de438689e348fa0362c9e0a8b190291052644bc6e90aa072c1e
+  mode: manifest
+  reason: Vendored unslop data file (plain text sample or prompt); kept byte-identical to upstream, so
+    no trace comment.
+- path: .claude/skills/unslop/evals/fixtures/voice/impostors/imp09.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: feb33ef25099174a80007db392366db72b3d674e23cbaea3bbbca0663e7a7f85
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/evals/fixtures/voice/impostors/imp09.md
+- path: .claude/skills/unslop/evals/fixtures/voice/impostors/imp10.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 4953bec782095b9f0169690a19b2f7e64530a0cbd08b5b672302df754ce22330
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/evals/fixtures/voice/impostors/imp10.md
+- path: .claude/skills/unslop/evals/fixtures/voice/impostors/imp11.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 5edb12ae95ceb894938abdbff89f585a7f0edd79297d490f2e4b5a4acce21992
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/evals/fixtures/voice/impostors/imp11.md
+- path: .claude/skills/unslop/evals/fixtures/voice/impostors/imp12.md
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: b377eaefa3adec051f9c94e0628a2d40a65990edcd5dfc84869f27b5492ace6c
+  mode: generated
+  reason: Vendored unslop data file (writing sample or canned model output); kept byte-identical to upstream,
+    so it is mapped from its source rather than annotated.
+  generated_from:
+  - .agents/skills/unslop/evals/fixtures/voice/impostors/imp12.md
+- path: .claude/skills/unslop/evals/run_mimic_refine.py
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 88049483a1f03d0da358782c885d091f3cca2468d8f0876808186daf7d33c2aa
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
+- path: .claude/skills/unslop/evals/run_structure_climb.py
+  role: support
+  references:
+  - id: BRN-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0003
+    reviewed_revision: 1
+    review_note: Reviewed for the vendored writing skills (BRN-0003).
+  reviewed_sha256: 266ff4ecc085cc62ba6c3e63f6319232804c59ac5cef9037cf36d273e8e862c6
+  mode: inline
+  reason: Vendored writing skill file (see the skill's VENDORED.md).
 - path: .claude/skills/unslop/presets/crisp-human.md
   role: support
   mode: inline
@@ -2831,7 +3779,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: b488c97dbc6fa32078662a68fa277c763454474aa954c7fcdaaff55f6bf90424
+  reviewed_sha256: c73a21858a954652c9c5a0843f1e4854eb7a4081291f3e00aae9541317368e04
 - path: .claude/skills/unslop/references/commands/rewrite.md
   role: support
   mode: inline
@@ -4024,7 +4972,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: d170b9fb0113c0e63d21ada8518077e0fd56fe9d8479c18d0667ed345078da84
+  reviewed_sha256: e1eb9bb81bb93aa22490a86ba7d6bbbb7b23cd4d8bc93cdc73ad813df1855612
 - path: decisions.yaml
   role: support
   mode: inline
