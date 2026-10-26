@@ -6478,7 +6478,7 @@ files:
   - id: ARC-0005
     reviewed_revision: 1
     review_note: Reviewed against the report-first script plus skill design.
-  reviewed_sha256: 09c7e1805166ae990303d6c6be1e344a87bf303b54bb70d0c8d463bb75a6137b
+  reviewed_sha256: ffb416cfb6bf060e47e767f7a63a876dc59ee71ae91e38943f80a78355965b6d
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -6633,7 +6633,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: e1513dad2cda7964b19d33ed4cbbb672e91b1ad723b03fdee79ee00bb2338fbe
+  reviewed_sha256: 2c0ecaa189f9a18bd772074e4e29d2377d8028711a9aa4ef530f6a39088d2295
 - path: decisions.yaml
   role: support
   mode: inline
@@ -6723,7 +6723,7 @@ files:
   - id: IMP-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: dc2de59d41dc049f29baf919cbc486e5a01c3feb0cff8411618fe84627629523
+  reviewed_sha256: e729d63b5c87171c7f79e79c181a0c393abca77802f4101c8b439fc5357b168e
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
@@ -6817,7 +6817,7 @@ files:
   - id: TST-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: c35864a9edfb41e788ffaa9d9fabd03d962271aa3e582b9c2419d605c013afe2
+  reviewed_sha256: a2c47bb77f30303feb49f5c1a3561c521ec7080f90968b51d2a6b16aab9a9c1d
 - path: scripts/tests/test_map_new_files.py
   role: test
   mode: inline

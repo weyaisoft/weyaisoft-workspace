@@ -212,9 +212,10 @@ items:
   description: Fail-fast tests on throwaway folders and Git repositories show that temp/ entries are classed by
     claim, record reference and age; claims refuse bad input; --apply temp moves only stale and expired entries; a
     report alone changes nothing; only merged branches are deleted and eval fixtures are kept; old session folders are
-    stale; a worktree whose checked-out commit isn't in the default branch is kept, detached or not; and processes
-    are split into running, abandoned and detached, with only this repository's abandoned ones stoppable and a
-    sibling folder sharing its name prefix never counted as this repository.
+    stale; a worktree whose checked-out commit isn't in the default branch is kept, detached or not, and so is any
+    worktree that holds a kept one; and processes are split into running, abandoned and detached, with only this
+    repository's abandoned ones stoppable and a sibling folder sharing its name prefix never counted as this
+    repository.
   status: verified
   origin_ids:
   - BRN-0005
@@ -229,8 +230,8 @@ items:
     review_note: Reviewed against the delivered script, tests and skill.
   history:
   - revision: 1
-    summary: Verify the housekeeping script with 17 tests.
+    summary: Verify the housekeeping script with 19 tests.
   evidence:
   - path: scripts/tests/test_housekeeping.py
-    check: python -m unittest discover -s scripts/tests -f (76 tests passed under Python 3.14, 17 for housekeeping.py)
+    check: python -m unittest discover -s scripts/tests -f (78 tests passed under Python 3.14, 19 for housekeeping.py)
     result: pass

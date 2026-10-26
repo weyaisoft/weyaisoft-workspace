@@ -303,6 +303,13 @@ def classify_git(root, temp_rows=None, worktrees=None):
         else:
             status, why = "removable", f"clean, nothing unmerged, and temp/{entry} is {held}"
         rows.append({"path": wt["path"], "branch": wt["branch"], "status": status, "reason": why})
+    # Moving a folder moves every worktree inside it, so a worktree that holds a kept one is kept too.
+    for row in rows:
+        if row["status"] == "removable":
+            inside = [other["path"] for other in rows if other is not row and other["status"] == "keep"
+                      and Path(row["path"]).resolve() in Path(other["path"]).resolve().parents]
+            if inside:
+                row["status"], row["reason"] = "keep", f"holds kept worktree {', '.join(inside)}"
     return {"branches": branches, "worktrees": rows, "base": base}
 
 
@@ -488,7 +495,7 @@ def apply(root, report, categories, quarantine=None):
         # Worktrees first: Git won't delete a branch a worktree still has checked out. The folder is quarantined
         # rather than passed to `git worktree remove`, which would delete its ignored files outright.
         for w in report["git"]["worktrees"]:
-            if w["status"] == "removable":
+            if w["status"] == "removable" and Path(w["path"]).exists():  # gone: it moved inside a removed parent
                 done.append(f"git: worktree {w['path']} -> {remove(w['path'], quarantine)}")
         run(["git", "worktree", "prune"], cwd=root)
         done.append("git: pruned worktrees whose folders are gone")
