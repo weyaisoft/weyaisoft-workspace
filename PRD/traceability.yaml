@@ -2526,7 +2526,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: a1a33d6637b4cb61139ba596e5e3106814ada55e1ba460848dd34ee53a211926
+  reviewed_sha256: 02629049b26b03b52a18e602d20da7bacb66a8247f0142c01dc6772b5bf9b0b4
 - path: .agents/skills/unslop/scripts/voice_card.py
   role: support
   mode: inline
@@ -4912,7 +4912,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: a1a33d6637b4cb61139ba596e5e3106814ada55e1ba460848dd34ee53a211926
+  reviewed_sha256: 02629049b26b03b52a18e602d20da7bacb66a8247f0142c01dc6772b5bf9b0b4
 - path: .claude/skills/unslop/scripts/voice_card.py
   role: support
   mode: inline
@@ -5475,7 +5475,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 965378ef67ccf51b1e2f3747b18fb7ee006855d4c22bd21ca6f10acb55bfdc97
+  reviewed_sha256: 35c3ef01c288a431bc06860d826cd89da502620d03125f3ee5981a30c0ed2e53
 - path: decisions.yaml
   role: support
   mode: inline
