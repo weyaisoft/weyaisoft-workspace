@@ -142,3 +142,13 @@ decisions:
     consequences:
       - AGENTS.md, the lead skill and the global CLAUDE.md say so; seats and sub-agents still don't push.
       - Review rounds end once real defects are fixed (pattern review_rounds_converge).
+  - id: stack_on_the_fork
+    date: "2026-10-26"
+    title: Build Capsuleer on the Fork with Rust, TypeScript and React/Vite
+    status: accepted
+    context: The Fork (owner's SpacetimeDB fork) brings an app server, HTTP server, TLS, app hosting, live subscriptions, scheduled work and history. Its one concern for owner is a single writer and waiting to read. The Fork's own guide (wiki/web/low-latency-apps.md, from its source at 4d18864d3) shows the writer is one per database, reads come from a snapshot and never wait for a writer, and the waiting comes from polling HTTP SQL (which takes the write lock even for a SELECT) and from confirmed reads waiting for disk. Theo's tsc-rs, a Rust port of the TypeScript compiler, was considered and isn't a basis for the stack - it is experimental, has no Windows build and is merging with Cloudflare's tsrs.
+    decision: Rust for the Fork modules and the logic engine; TypeScript, React and Vite for the app, through the Fork's TypeScript SDK and its React provider. Rust and TypeScript types are generated from capsuleer-schemas so both sides share one contract. Design rules - separate databases by workload (capsule and schema store, market data, strategy runtime and orders); every screen reads from subscriptions and its local cache, never by polling; reducers stay short with logic next to the data, and slow or external work runs after the commit; confirmed reads stay on for money and orders and go off only for visual live data; schema changes stay one small write, since values resolve through the type layer when read.
+    consequences:
+      - The runtime's architecture items build on this.
+      - A type checker such as tsc-rs or tsrs can replace the standard one later without changing the code.
+      - Fork questions go to its lead, fork-claude2, through InterChat.
