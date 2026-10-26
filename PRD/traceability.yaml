@@ -1659,7 +1659,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: 88049483a1f03d0da358782c885d091f3cca2468d8f0876808186daf7d33c2aa
+  reviewed_sha256: 6f30148775c849b494d2f82da1f7f45026c5ff9a463b1dfaff94ea814a3d077d
   mode: inline
   reason: Vendored writing skill file (see the skill's VENDORED.md).
 - path: .agents/skills/unslop/evals/run_structure_climb.py
@@ -1677,7 +1677,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: 266ff4ecc085cc62ba6c3e63f6319232804c59ac5cef9037cf36d273e8e862c6
+  reviewed_sha256: 195491ab427d5db3f86bede1b9c3de4c31a059977cd37c353e71fb1e646b5384
   mode: inline
   reason: Vendored writing skill file (see the skill's VENDORED.md).
 - path: .agents/skills/unslop/presets/crisp-human.md
@@ -2328,7 +2328,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: f520365c18b31726d485e24c01bac6204e3987c5718562c9a4be761238da5457
+  reviewed_sha256: 362c9e7bc55c5ca5d73486f213fd1a99be7a08a8512e8ccaac34751eff151a4f
 - path: .agents/skills/unslop/scripts/diff_check.py
   role: support
   mode: inline
@@ -2436,7 +2436,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: 00861d53258747cebfbb6113b22b752b9cc314c87bd5ab4fd42ca1471d73ba36
+  reviewed_sha256: 2646043bbea0971b8659d809612e3df37153774f7f468a6fe24aff27a282da9f
 - path: .agents/skills/unslop/scripts/silhouette_scan.py
   role: support
   mode: inline
@@ -4027,7 +4027,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: 88049483a1f03d0da358782c885d091f3cca2468d8f0876808186daf7d33c2aa
+  reviewed_sha256: 6f30148775c849b494d2f82da1f7f45026c5ff9a463b1dfaff94ea814a3d077d
   mode: inline
   reason: Vendored writing skill file (see the skill's VENDORED.md).
 - path: .claude/skills/unslop/evals/run_structure_climb.py
@@ -4045,7 +4045,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: 266ff4ecc085cc62ba6c3e63f6319232804c59ac5cef9037cf36d273e8e862c6
+  reviewed_sha256: 195491ab427d5db3f86bede1b9c3de4c31a059977cd37c353e71fb1e646b5384
   mode: inline
   reason: Vendored writing skill file (see the skill's VENDORED.md).
 - path: .claude/skills/unslop/presets/crisp-human.md
@@ -4696,7 +4696,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: f520365c18b31726d485e24c01bac6204e3987c5718562c9a4be761238da5457
+  reviewed_sha256: 362c9e7bc55c5ca5d73486f213fd1a99be7a08a8512e8ccaac34751eff151a4f
 - path: .claude/skills/unslop/scripts/diff_check.py
   role: support
   mode: inline
@@ -4804,7 +4804,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: 00861d53258747cebfbb6113b22b752b9cc314c87bd5ab4fd42ca1471d73ba36
+  reviewed_sha256: 2646043bbea0971b8659d809612e3df37153774f7f468a6fe24aff27a282da9f
 - path: .claude/skills/unslop/scripts/silhouette_scan.py
   role: support
   mode: inline
@@ -5439,7 +5439,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 4a8e5474e9bef77ba8e881a5477bd125be49b125f152a5ba91af0cc087e4837c
+  reviewed_sha256: ebf6e0a35ed6f491aeb11259f25f865eaf423d6dd6f03706c3d2871c10cb771c
 - path: decisions.yaml
   role: support
   mode: inline

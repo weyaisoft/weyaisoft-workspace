@@ -131,6 +131,7 @@ def newest_pattern_row_status() -> dict:
             capture_output=True,
             text=True,
             timeout=10,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         out = result.stdout.strip()
         if result.returncode == 0 and out:
