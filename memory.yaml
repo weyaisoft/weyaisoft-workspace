@@ -87,8 +87,8 @@ active_tasks:
     status: in_progress
     acceptance_check: team show capsuleer lists the four seats with their models, efforts and briefs; the role skills are merged to main; owner has reviewed the skill test results.
     evidence:
-      - Role skills and test cases on PRs 4-7 (REQ-0002, IMP-0002); the seats are live in InterChat's workers settings with their fallbacks (InterChat ticket 807 merged, 2026-10-26).
+      - Role skills and test cases merged to main with PRs 1 and 4-8 (merge ba51ca3, 2026-10-26; REQ-0002, IMP-0002); the seats are live in InterChat's workers settings with their fallbacks (InterChat ticket 807 merged, 2026-10-26).
     blockers:
-      - The role skills reach main only when owner merges PRs 1, 4, 5, 6 and 7 in order; the seats' live charters don't point at their skills until the recorded briefs are applied after that.
+      - The seats' live charters don't point at their skills until InterChat applies the recorded briefs; requested in the Lobby (message 18, 2026-10-26).
       - Claude seats can't run tests until InterChat ticket 811 (sandboxed shell on linux-host) ships; it was at sign-off on 2026-10-26.
       - InterChat's GitHub PR flow (ticket 809) is merged but needs the lead's live pilot with owner on a scratch repository before Capsuleer opts in; until then the lead opens PRs by hand at sign-off.
