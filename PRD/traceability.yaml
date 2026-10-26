@@ -5587,7 +5587,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 4539ffb253f801a0fa2776101c6256bfda7b77c586e8c13e91d9fe872ca3772a
+  reviewed_sha256: bf43403383e9b269dc90f9b32b906e443d3aabf81f059ee94d8a542bb410425c
 - path: .claude/skills/wwud/evals/answers-schema-questions/case.yaml
   role: test
   mode: inline
@@ -6589,7 +6589,7 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Reviewed against the Git hook acceptance test.
-  reviewed_sha256: 42b992aa731d353a927f7a0393197b91471782b3a409ea8e6e6b4800961d13f0
+  reviewed_sha256: c13e3e860ee7a8388c8b19abe19fd571846d3606d771918e692750d23564b537
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -6756,7 +6756,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 17b9207fc95e57e4a15a29f78d46482436a657aa11f49e7d150f7cab87859aeb
+  reviewed_sha256: ecbaf3a88141829e52a2da9e65f8b5e0d91e01641f560d9ea55864d2a6ee5e58
 - path: decisions.yaml
   role: support
   mode: inline
@@ -6864,7 +6864,7 @@ files:
   - id: IMP-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 615ed8b31d9ad21c37b5b87f653ea07956904af37e56eeac9c70e6f5cbeae55c
+  reviewed_sha256: dc2de59d41dc049f29baf919cbc486e5a01c3feb0cff8411618fe84627629523
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
@@ -6979,7 +6979,7 @@ files:
   - id: TST-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: b107c1b7cebba0881521198380a9e7e6c40fdcbd9f2465916128a80d0bd1d94d
+  reviewed_sha256: c35864a9edfb41e788ffaa9d9fabd03d962271aa3e582b9c2419d605c013afe2
 - path: scripts/tests/test_map_new_files.py
   role: test
   mode: inline

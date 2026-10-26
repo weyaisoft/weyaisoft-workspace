@@ -245,7 +245,9 @@ def list_worktrees(root):
                 worktrees.append(entry)
             entry = {}
         elif line.startswith("worktree "):
-            entry = {"path": line[9:], "branch": None, "prunable": False}
+            entry = {"path": line[9:], "head": None, "branch": None, "prunable": False}
+        elif line.startswith("HEAD "):
+            entry["head"] = line[5:]
         elif line.startswith("branch "):
             entry["branch"] = line[7:].removeprefix("refs/heads/")
         elif line.startswith("prunable"):
@@ -293,8 +295,11 @@ def classify_git(root, temp_rows=None, worktrees=None):
             status, why = "keep", f"temp/{entry} is {held}"
         elif run(["git", "status", "--porcelain"], cwd=path).stdout.strip():
             status, why = "keep", "holds uncommitted changes"
-        elif wt["branch"] is not None and wt["branch"] not in merged:
-            status, why = "keep", f"branch {wt['branch']} holds work not in the default branch"
+        elif not base or not wt["head"] or run(["git", "merge-base", "--is-ancestor", wt["head"], base],
+                                               cwd=root).returncode:
+            # Judge the commit checked out, not the branch name: a detached HEAD has no branch to check.
+            held_by = f"branch {wt['branch']}" if wt["branch"] else "its detached HEAD"
+            status, why = "keep", f"{held_by} holds work not in the default branch"
         else:
             status, why = "removable", f"clean, nothing unmerged, and temp/{entry} is {held}"
         rows.append({"path": wt["path"], "branch": wt["branch"], "status": status, "reason": why})
@@ -373,6 +378,12 @@ def windows_forms(path):
     return {str(win).lower(), win.as_posix().lower()}
 
 
+def path_pattern(forms):
+    """Matches any of the path forms as a whole path, so D:/Projects/Capsuleer-Other doesn't count as ours."""
+    alternatives = "|".join(re.escape(form) for form in sorted(forms, key=len, reverse=True))
+    return re.compile(rf"(?<![\w.-])(?:{alternatives})(?=$|[\\/\"'\s])", re.I)
+
+
 def classify_processes(processes, root, session_dir=None, skip=()):
     """Watched processes that run from this repository or look abandoned, plus a count of detached services.
 
@@ -382,6 +393,7 @@ def classify_processes(processes, root, session_dir=None, skip=()):
     root_forms = windows_forms(root)
     if session_dir:
         root_forms |= windows_forms(session_dir)
+    ours_at = path_pattern(root_forms)
     alive = {p.get("ProcessId") for p in processes}
     rows, detached = [], {}
     for p in processes:
@@ -389,7 +401,7 @@ def classify_processes(processes, root, session_dir=None, skip=()):
         if name not in WATCHED or p.get("ProcessId") in skip:
             continue
         cmd = p.get("CommandLine") or ""
-        ours = any(form in cmd.lower() for form in root_forms)
+        ours = ours_at.search(cmd) is not None
         orphan = p.get("ParentProcessId") not in alive
         why = abandoned(cmd, orphan, alive)
         owner = Path(root).name if ours else (owner_of(cmd) or "unknown")

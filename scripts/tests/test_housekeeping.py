@@ -189,6 +189,22 @@ class HousekeepingTests(unittest.TestCase):
         self.assertTrue((wt / "spike.txt").exists())
         self.assertIn("wt-branch", self.git("branch", "--format=%(refname:short)").split())
 
+    def test_detached_worktree_is_kept_while_its_commit_is_unmerged(self):
+        self.repo_with_worktree("runs", 30)  # sets up the repository; this test adds its own detached worktree
+        wt = self.temp / "detached" / "wt"
+        wt.parent.mkdir()
+        self.git("worktree", "add", "-q", "--detach", str(wt), "main")
+        age(self.temp / "detached", 30)
+        rows = lambda: {Path(w["path"]).resolve(): w for w in hk.classify_git(self.root)["worktrees"]}
+        self.assertEqual(rows()[wt.resolve()]["status"], "removable")  # detached at a commit already in main
+        (wt / "only-here.txt").write_text("x\n", encoding="utf-8")
+        self.git("add", "only-here.txt", cwd=wt)
+        self.git("commit", "-q", "-m", "only on the detached HEAD", cwd=wt)
+        age(self.temp / "detached", 30)
+        row = rows()[wt.resolve()]
+        self.assertEqual((row["status"], row["branch"]), ("keep", None))
+        self.assertIn("detached HEAD", row["reason"])
+
     def test_purge_deletes_only_quarantine_older_than_the_grace_period(self):
         for name in ("2020-01-01", date.today().isoformat(), "not-a-date"):
             (self.quarantine / name).mkdir(parents=True)
@@ -248,6 +264,16 @@ class ProcessTests(unittest.TestCase):
         rows, _ = hk.classify_processes(procs, self.ROOT)
         stoppable = {r["pid"] for r in rows if r["status"] == "stoppable"}
         self.assertEqual(stoppable, {20})
+
+    def test_a_sibling_folder_with_the_same_prefix_is_not_ours(self):
+        procs = self.procs() + [
+            {"ProcessId": 21, "ParentProcessId": 994, "Name": "python.exe",
+             "CommandLine": r'"D:\Projects\Capsuleer-Other\venv\Scripts\python.exe" -'},
+            {"ProcessId": 22, "ParentProcessId": 993, "Name": "python.exe",
+             "CommandLine": r"D:/Projects/Capsuleer/temp/venv/Scripts/python.exe -"}]
+        by_pid = {r["pid"]: r for r in hk.classify_processes(procs, self.ROOT)[0]}
+        self.assertEqual((by_pid[21]["status"], by_pid[21]["owner"]), ("abandoned", "Capsuleer-Other"))
+        self.assertEqual(by_pid[22]["status"], "stoppable")
 
     def test_reads_both_cim_date_formats(self):
         self.assertEqual(hk.parse_cim_date("/Date(1793000000000)/").year, 2026)
