@@ -2617,7 +2617,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 5dadd17a894b3ba67b1b9d62f217632ef0f25de51af69f374f7d85e6aef3d0a9
+  reviewed_sha256: 43b7f8fd52d34b8cdc7c47b69c74335e09af288eaccb8171d1e2a9abf08992fd
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -5421,7 +5421,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 6dd770431dc0c42f2fd03168042d7a6a6b9fd0e3ccfedf4b3d803e2e2277beaa
+  reviewed_sha256: 7387086dfda3d5bc177ad2f6d16ddf538af8e7767c5c947392546d9f020c7c29
 - path: changelog.yaml
   role: support
   mode: inline
@@ -5439,7 +5439,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 34f8f6dbfe5ca1d0e337c85ec7d328102095f94139c393059baa7787ea336cf2
+  reviewed_sha256: 4a8e5474e9bef77ba8e881a5477bd125be49b125f152a5ba91af0cc087e4837c
 - path: decisions.yaml
   role: support
   mode: inline
@@ -5457,7 +5457,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: bd8792841cd662dcae1e7e560ef6ac8ea44268d9647e7326867c45dda97c0ccd
+  reviewed_sha256: 10a20b90cc50449c50dbb4a4831214a08935ee6074dd5f990651aef0cd155985
 - path: memory.yaml
   role: support
   mode: inline
@@ -5475,7 +5475,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: bd283539f3d9dc8fe1de4abb199634a033c68446893a8c60c490f2c2754da13f
+  reviewed_sha256: 4d78d61f2d6814555b40cef23031c4d1f1d839bfe237973a4c39c9bd95637115
 - path: patterns.yaml
   role: support
   mode: inline
@@ -5493,7 +5493,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 3572e45eb5a78efd0fac0c80716c5f11a149b25d9be60f581ddb739c690c6b7d
+  reviewed_sha256: a4114ac30f342952c8ef9fd595b4f3d1ad1bf79cc6194bf1a3bb1291b1df1607
 - path: scripts/README.md
   role: support
   mode: inline

@@ -35,14 +35,14 @@ interchat:
       role: developer
       model: claude-opus-5-5
       effort: high
-      fallback: gpt-6-astra high
+      fallback: gpt-6.1-sol high
       sandbox: worktree
       brief: Capsuleer developer (Claude Opus 5.5). Before every turn, read .agents/skills/capsuleer-developer/SKILL.md in your checkout and follow it. You can't run commands; list the checks as not run.
     - name: cap-review
       role: reviewer
       model: claude-opus-5-5
       effort: high
-      fallback: gpt-6-astra high
+      fallback: gpt-6.1-sol high
       sandbox: read-only
       lanes: [review]
       brief: Capsuleer code reviewer (Claude Opus 5.5). Before every turn, read .agents/skills/capsuleer-reviewer/SKILL.md in your checkout and follow it.

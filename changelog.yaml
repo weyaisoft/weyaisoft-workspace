@@ -143,3 +143,14 @@ entries:
       - All four skills pass quick_validate.
     remaining_work:
       - In 1 of 3 runs on the new lead skill the reply to owner left out that the merge waits for his approval (also 1 of 3 with the header, 0 of 3 before).
+  - date: "2026-10-26"
+    task_id: no_gpt6_astra
+    summary: Remove GPT-6 Astra from Capsuleer's models, seats and skills
+    status: in_progress
+    changes:
+      - agents.json no longer lists gpt-6-astra; memory.yaml and the lead skill's model table use GPT-6.1 Sol high where Astra was the Opus fallback.
+      - decisions.yaml records no_gpt6_astra; patterns.yaml adds inherited_config_is_not_choice.
+    verification:
+      - agents_config.py check reports 6 roles and 0 problems; no file in the working tree mentions Astra except these records of its removal.
+    remaining_work:
+      - The live InterChat fallbacks for cap-dev-2 and cap-review still name gpt-6-astra until InterChat's lead changes them.

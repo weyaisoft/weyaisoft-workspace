@@ -102,7 +102,7 @@ decisions:
     context: owner corrected fallback_rule. A model's strength only matters for the task in hand, and a free model has real weight; the local Qwen 3.8 27B passed 9 of 10 versioned coding tasks on the RX 7900 XTX in TradeSniper-V2's benchmark, against 10 of 10 for GPT-6.1 Sol and Claude Sonnet 5.5 (single runs). owner reports it runs at close to 100 tokens per second with MTP on the RX 7900 XTX; TradeSniper-V2's recorded XTX MTP probe (IQ4_XS, 62,976 context, thinking off, 400 output tokens) measured 80.1 tokens per second generation. Its own harness ran the ten tasks in 98.3 s on the XTX against 367.9 s through Codex, and the report rates it promising for small scoped tasks with external grading, not as an unattended default.
     decision: Choose each model per task, weighing capability on that kind of task, cost and availability. The local Qwen 3.8 27B (free, booked through InterChat on the RX 7900 XTX) is preferred where it has proven itself, such as drafts, boilerplate, mechanical edits, summaries, triage and well-specified coding, with escalation to a stronger model if it fails a round. Hard logic, architecture, review, sign-off and security stay on the strongest models, and UI, front-end and 3D on Claude Opus 5.5 high. A fallback must be good enough for the task in hand. Supersedes fallback_rule.
     consequences:
-      - The existing seat fallbacks (Sol to Opus, Opus to Astra) still suit those seats, whose stages need top-tier models.
+      - The seat fallbacks are Sol to Opus and Opus to GPT-6.1 Sol high (Opus to Astra until decision no_gpt6_astra).
       - Using Qwen in the team needs a route that runs it (an InterChat agent adapter as TradeSniper uses, or a Codex role pointed at the local server); neither is set up yet.
       - Qwen occupies most of the RX 7900 XTX while it runs, so it competes with Blender and other GPU work for bookings.
   - id: efficiency_rules
@@ -115,3 +115,12 @@ decisions:
       - With the rules in the skills, the same cases passed 146 of 150 checks in 1285.9 s; developer runs took 345.2 s against 719.0 s with none stalled, and the reviewer cited the right line in 3 of 3 runs.
       - The lead gains less than with the prompt header (493.7 s against 333.0 s); a header can still prefix briefs for small, well-scoped delegated work.
       - Run outputs stay in temp/skills-workspace (iteration-eff); the test cases are the skills' evals/ folders.
+  - id: no_gpt6_astra
+    date: "2026-10-26"
+    title: Never use GPT-6 Astra
+    status: accepted
+    context: GPT-6 Astra came in with App_Shell's agents.json and the lead made it the fallback for both Opus 5.5 seats without asking. owner never authorised it. Claude Opus 5.5 on high is the team's heavy lifter, more capable and cheaper than Astra, and owner notes that GPT-6.1 Sol on high isn't far off Opus 5.5 on Artificial Analysis's benchmarks (as reported by owner, not checked here).
+    decision: No GPT-6 Astra work at any point, for any role, helper agent or fallback. It is removed from agents.json. The Opus 5.5 high seats (cap-dev-2, cap-review) fall back to GPT-6.1 Sol high.
+    consequences:
+      - Hard logic, architecture, front-end and review stay on Opus 5.5 high; when Opus is unavailable they go to GPT-6.1 Sol high.
+      - Models listed in a copied config are not owner's choices; a model is used only when he has named it (pattern inherited_config_is_not_choice).
