@@ -48,7 +48,7 @@ PATTERNS: dict[str, str] = {
     "year": r"\b(?:19|20)\d{2}\b",
 
     # Times
-    "time": r"\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM|am|pm|UTC|PST|EST|CST|MST|GMT)?",
+    "time": r"\d{1,2}:\d{2}(?::\d{2})?(?:\s*(?:AM|PM|am|pm))?(?:\s*(?:UTC|PST|EST|CST|MST|GMT))?",
 
     # Numeric quantities with magnitude words
     "magnitude_number": r"\b\d[\d,]*\.?\d*\s+(?:thousand|million|billion|trillion)\b",
