@@ -82,13 +82,17 @@ def parse_magnitude_number(token: str) -> float | None:
     return amount
 
 
+_TYPED_QUANTITIES = {"currency", "magnitude_number", "percentage", "measurement", "time"}
+
+
 def _numbers_match_exactly(value: str, text: str, pattern: str) -> bool:
     """True iff the numeric value appears as a whole quantity in text.
 
-    Guards against the substring trap where '12' is 'found' inside '120'.
+    Guards against the substring trap where '12' is 'found' inside '120', and keeps
+    the sign, so '-12%' is not '12%'.
     """
-    want = re.findall(r'\d+\.?\d*', value)
-    have = set(re.findall(pattern, text.lower()))
+    want = re.findall(r'-?\d+\.?\d*', value.replace("\u2212", "-"))
+    have = set(re.findall(pattern, text.lower().replace("\u2212", "-")))
     return all(num in have for num in want) and bool(want)
 
 
@@ -196,7 +200,10 @@ def find_constraint_in_text(constraint: Constraint, text: str) -> bool:
             else r'(?<![^\W_])' if normalized_value[:1].isalpha() else '')
     right = (r'(?![.,:]?\d)' if normalized_value[-1:].isdigit()
              else r'(?![^\W_])' if normalized_value[-1:].isalpha() else '')
-    if re.search(left + re.escape(normalized_value) + right, normalized_text):
+    # Quantities, dates and times always go to their own comparison below: a text
+    # match can't tell "$5" from "$5 million" or "12%" from "-12%".
+    typed = ctype in _TYPED_QUANTITIES or ctype.startswith("date")
+    if not typed and re.search(left + re.escape(normalized_value) + right, normalized_text):
         return True
 
     # and/or: the disjunction must survive; "or" (or "or both") is faithful,
@@ -233,7 +240,7 @@ def find_constraint_in_text(constraint: Constraint, text: str) -> bool:
 
     # Percentage: require an exact numeric match (12% != 120%).
     if ctype == "percentage":
-        return _numbers_match_exactly(value, text, r'(\d+\.?\d*)\s*(?:%|percent)')
+        return _numbers_match_exactly(value, text, r'(?<![\d.])(-?\d+\.?\d*)\s*(?:%|percent)')
 
     if ctype == "measurement":
         parts = _measurement_parts(value)
