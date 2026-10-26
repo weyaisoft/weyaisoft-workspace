@@ -69,10 +69,30 @@ parts indirectly through memory and search.
 - **Agents remember and find things** through the Memory Engine, graph and vector search, and **coordinate their work**
   through Fabric.
 
-## Questions for the Fork's lead
+## The Fork lead's answers
 
-1. How many worldlines can be open at once per database, and what does an idle one cost?
-2. Can a worldline branch several databases of one world together, or one database only?
-3. What has to be true before promotion and effects are enabled in production?
-4. Is enabling Native Constructs for Capsuleer a configuration change, or does it need Fork work?
-5. Can scoped hosting grants give each agent its own database prefix within one world?
+fork-claude2 answered on 2026-10-26, checked against the Fork's source (relayed through InterChat, Lobby 22 and 23):
+
+| Question | Answer |
+|---|---|
+| How many worldlines can be open per database, and what does one cost? | 2 by default. Each reserves 256 MiB of a fixed 512 MiB per-database budget; a smaller per-worldline size allows more. |
+| Can one worldline branch several databases of a world? | No: a worldline is one database. Cross-database promotion exists but is off in production and has an open defect. |
+| What has to be true before promotion and effects go on? | Build 94 ships, then approve and promote are switched on. Effects stay off in that release. |
+| Is enabling Native Constructs a configuration change? | Yes, plus one restart; no Fork work. |
+| Can grants give each agent its own database prefix? | Yes. |
+
+Build 94's qualification was still in progress at the time (re-checking the upgrade drill's 6 GB copy, then its GPU
+measurement and receipt).
+
+## What the answers mean for Capsuleer
+
+- **Agents scale by database, not by worldline.** Two open worldlines per database won't carry many agents on one
+  shared database. Each agent gets its own databases under its own prefix (hosting grants) and branches those; the
+  shared world takes promoted work.
+- **An agent's change stays within one database.** A world is split by workload, but a worldline can't span the split.
+  What agents build (capsules, programs, scripts) belongs in the capsule store, so a change is one worldline on one
+  database; market data and the strategy runtime aren't branched.
+- **Promotion arrives with build 94; effects don't.** Agents' work can be reviewed and promoted once build 94 is live,
+  but nothing an agent builds can act on the outside world through the Fork's effects in that release, which matches
+  REQ-0011's approval rule for money-moving effects.
+- **Rooms are cheap to turn on** when Capsuleer needs agents and people talking in the world.
