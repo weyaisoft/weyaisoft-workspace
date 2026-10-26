@@ -103,3 +103,9 @@ patterns:
     approach: Get line numbers from a fresh `grep -n` or numbered read of the file in the checkout. Line numbers in `git show` output count lines of the diff, not of the file, and a rule against re-reading files pushes agents to cite from the diff.
     examples:
       - Under an efficiency header saying "don't re-read a file you have just read", a reviewer cited lines 52-54 of a 42-line file for an inverted filter on line 28 in 2 of 3 runs; without it, 3 of 3 cited the right lines (2026-10-26).
+  - id: ci_is_linux_python_311
+    name: Check platform-sensitive code on CI's Linux and Python before pushing
+    context: Code or tests that handle Windows paths, drive letters, processes or shell behaviour. Local checks run on Windows with Python 3.14; the Traceability check runs on Ubuntu with Python 3.11.
+    approach: Run the affected tests under WSL (Ubuntu-24.04) with CI's Python as well, using a standalone build in WSL's /tmp. Windows paths in tests must survive as strings on Linux; build Windows forms with PureWindowsPath(str(path)), never from a Path object.
+    examples:
+      - housekeeping's process test passed on Windows but failed in CI twice (2026-10-26). First, resolving D:/Projects/Capsuleer on Linux made it a relative POSIX path. Then PureWindowsPath(PosixPath(...)) on Python 3.11 gave D:Projects\Capsuleer; 3.12 was fine. Both reproduced under WSL before fixing.
