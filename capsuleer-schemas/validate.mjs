@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0015 BRN-0016 REQ-0012 BRN-0019 REQ-0014
+// trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0015 BRN-0016 REQ-0012 BRN-0019 REQ-0014 BRN-0020 REQ-0015
 // Capsuleer schema validator. No dependencies (Node 18+).
 //
 //   node validate.mjs                 check the schemas, the catalogue, core types, every example in examples/valid
@@ -97,7 +97,10 @@ function check(s, v, path, base, errs) {
   if (s.oneOf) {
     const results = s.oneOf.map(sub => { const e = []; check(sub, v, path, base, e); return e })
     const ok = results.filter(e => !e.length).length
-    if (ok !== 1) errs.push(ok ? `${path}: matches ${ok} of oneOf` : `${path}: matches none of oneOf (closest: ${results.sort((a, b) => a.length - b.length)[0][0]})`)
+    // Closest: an alternative whose name/kind/op/schema matches beats one that only has fewer errors, so the message is
+    // about the field that's actually wrong ("missing max_age_ms"), not about a different op.
+    const offKind = e => e.some(x => x.startsWith(path) && /^\.(name|kind|op|schema): /.test(x.slice(path.length))) ? 1 : 0
+    if (ok !== 1) errs.push(ok ? `${path}: matches ${ok} of oneOf` : `${path}: matches none of oneOf (closest: ${results.sort((a, b) => offKind(a) - offKind(b) || a.length - b.length)[0][0]})`)
   }
   if (s.not) { const e = []; check(s.not, v, path, base, e); if (!e.length) errs.push(`${path}: must not match`) }
 }
@@ -118,7 +121,7 @@ function structure(doc, label) {
 
 // ---------- the world: catalogue, core, themes, documents ----------
 const GROUPS = ['identity', 'text', 'content', 'structure', 'placement', 'layout', 'behaviour', 'lifecycle', 'appearance', 'design', 'interaction', 'attention', 'data', 'logic', 'settings', 'access', 'state']
-const STATEFUL = new Set(['latch', 'sample', 'peak', 'timer', 'cycle', 'count_in_window'])
+const STATEFUL = new Set(['latch', 'sample', 'peak', 'timer', 'cycle', 'count_in_window', 'cache'])
 function newWorld() { return { settings: new Map(), renderers: new Map(), types: new Map(), capsules: new Map(), themes: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null } }
 const BASE_LOCALE = 'en-GB'
 // Every text key a document names (any field ending _key), with where it was named, to check against the text table.
@@ -474,7 +477,7 @@ function meaning(world) {
       if (STEP_OPS.has(o.name) !== (t.id === 'step')) E(L, STEP_OPS.has(o.name) ? `${o.name} is a script step; only a step capsule runs it` : `a step capsule runs a script step, not ${o.name}`)
       if (STEP_OPS.has(o.name) && container(id)?.logic?.op?.name !== 'script') E(L, `a ${o.name} step lives inside a script`)
       // select and fallback: the named inputs and output, all of one value type (select's when is true/false).
-      const shape = { select: [['when', 'in'], ['then', 'in'], ['else', 'in'], ['out', 'out']], fallback: [['value', 'in'], ['otherwise', 'in'], ['out', 'out']] }[o.name]
+      const shape = { select: [['when', 'in'], ['then', 'in'], ['else', 'in'], ['out', 'out']], fallback: [['value', 'in'], ['otherwise', 'in'], ['out', 'out']], cache: [['value', 'in'], ['out', 'out']] }[o.name]
       if (shape) {
         const got = shape.map(([n, d]) => ports.find(p => p.name === n && p.direction === d))
         shape.forEach(([n, d], i) => { if (!got[i]) E(L, `${o.name} needs ${d === 'in' ? 'an input' : 'an output'} named ${n}`) })
@@ -587,7 +590,7 @@ function meaning(world) {
         if (b && !b.many && writers.get(key) > 1) E(L, `input ${key} has more than one writer`)
         if (w.from.capsule !== c.id && w.to.capsule !== c.id) edges.push([w.from.capsule, w.to.capsule])
       }
-      // A loop is only allowed through a stateful op (latch, sample, peak, timer, cycle, window), which reads last step's value.
+      // A loop is only allowed through a stateful op (latch, sample, peak, timer, cycle, window, cache), which reads last step's value.
       const next = new Map()
       for (const [a, b] of edges) if (!STATEFUL.has(world.capsules.get(b)?.logic?.op?.name)) next.set(a, [...(next.get(a) ?? []), b])
       const state = new Map()

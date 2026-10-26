@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 DOC-0001
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 DOC-0001
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0001
-revision: 8
+revision: 9
 document: brainstorm
 status: draft
 title: Brainstorm
@@ -295,4 +295,20 @@ items:
   history:
   - revision: 1
     summary: Record owner's mandatory capsule fields, with the TradeSniper review's recommended checks folded in.
+  evidence: []
+- id: BRN-0020
+  revision: 1
+  kind: product_idea
+  title: Capsule caches
+  description: owner asked about capsule caches. Decided with WWUD - a cache op in logic that rides out a data blip by
+    keeping the last known value up to a maximum age; caching a capsule's resolved settings in the app, keyed by
+    revisions, never as stored copies in the Fork; and no separate library cache, since reuse by reference
+    (BRN-0010) already gives one.
+  status: accepted
+  origin_ids:
+  - BRN-0020
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's capsule cache idea and the lead's WWUD answer.
   evidence: []

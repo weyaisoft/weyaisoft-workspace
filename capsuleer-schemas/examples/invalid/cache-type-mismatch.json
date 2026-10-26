@@ -1,0 +1,64 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "cm",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cm.keep",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cm"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cm"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.cm.keep.title",
+    "intent": "Test fixture for one refused cache example in capsuleer-schemas.",
+    "description": "Part of a refused example: a cache rule set up to break exactly one rule."
+   },
+   "logic": {
+    "op": {
+     "name": "cache",
+     "max_age_ms": 1000
+    }
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "usd_cents"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "bp"
+     }
+    }
+   ]
+  }
+ ],
+ "text": {
+  "capsule.cm.keep.title": "Mismatched cache"
+ }
+}

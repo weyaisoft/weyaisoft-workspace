@@ -6456,9 +6456,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0001
-    reviewed_revision: 8
-    review_note: 'Reviewed revision 8: adds BRN-0018 and REQ-0013 (the platform vision) and BRN-0019 and
-      REQ-0014 (mandatory capsule identity).'
+    reviewed_revision: 9
+    review_note: 'Reviewed revision 9: adds BRN-0020 and REQ-0015, capsule caches.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6559,7 +6558,13 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: a4234e36e3ffb8a2ff75129e58c582dbfb49c952a464d3f7dfca02b664467a9a
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  reviewed_sha256: bc43e0369aacc9ee179bc0b2bec2a0a283642107b66dda4862c83c3c88de1bf3
 - path: PRD/fork-capabilities.md
   role: support
   mode: inline
@@ -6714,9 +6719,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0002
-    reviewed_revision: 8
-    review_note: 'Reviewed revision 8: adds BRN-0018 and REQ-0013 (the platform vision) and BRN-0019 and
-      REQ-0014 (mandatory capsule identity).'
+    reviewed_revision: 9
+    review_note: 'Reviewed revision 9: adds BRN-0020 and REQ-0015, capsule caches.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6817,7 +6821,13 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 42c1a1f88fbfd458dcc7ea2b5c99e9d2f0ad4969e63c3ffc0fc2ff4d8a4569e8
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
+  reviewed_sha256: 88c52d93b4e13c72a4ad9882f98b9be1f4b835ee2a46a6c225a6007fe8d333b6
 - path: PRD/traceability.yaml
   role: planning
   mode: inline
@@ -6960,7 +6970,13 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Reviewed against the mandatory identity and catalogue history requirement.
-  reviewed_sha256: 7bf136837e1907752cd85d467f271dec6710b600cf4c047e38178e4697581a2b
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed against the capsule cache idea.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Reviewed against the cache op requirement.
+  reviewed_sha256: 4de0f8d14bca5154377817bdd47a9b6b877c15979d41589f6a23ad4c98daa735
 - path: capsuleer-schemas/catalogue/core.json
   role: support
   mode: manifest
@@ -7081,6 +7097,54 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 4795a48dfe18298cc5782c8c345ec2759d4339751cd33b952532eca8f1e5b605
+- path: capsuleer-schemas/examples/invalid/cache-no-age.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: c962815abd4518a01a334ede37fd0af689aa580dd7ebbc211dd782db173a7123
+- path: capsuleer-schemas/examples/invalid/cache-type-mismatch.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 32e04d309acc7413fa8ccc9943f2c7a6b1441b5b7cf9ec8a58ce77f9f126f535
 - path: capsuleer-schemas/examples/invalid/capsule-intent-repeats-label.json
   role: support
   mode: manifest
@@ -7236,7 +7300,13 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Reviewed against the mandatory identity and catalogue history requirement.
-  reviewed_sha256: c7678432cc10d615494149a45e626978b3d5814ec377e58ac8f86100415185d2
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed against the capsule cache idea.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Reviewed against the cache op requirement.
+  reviewed_sha256: 2cc2f1f7a410aa9616b7aa0dc81d825bb377d5097f4703869eeb6429b53d2fb1
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -7882,6 +7952,30 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 4a0059e8a0aadef979d430b7d18d4708d46fdbf24816ee91665419503a7230f1
+- path: capsuleer-schemas/examples/valid/logic-cache.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: b8a9418040422b525ba560325887fdb41e5dfe7d8f90147ef9aaa6bcc6697e2e
 - path: capsuleer-schemas/examples/valid/logic-script.json
   role: support
   mode: manifest
@@ -8274,7 +8368,13 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Reviewed against the mandatory identity and catalogue history requirement.
-  reviewed_sha256: 7e982478f04f0a685373d81d936c5ae47ba8342d575bd478363e385aa8cb6a78
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed against the capsule cache idea.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Reviewed against the cache op requirement.
+  reviewed_sha256: 052666e54fc49ac9547adf5ca760bd0680a84066d60451b196dea4a6b4fd813f
 - path: capsuleer-schemas/schemas/core.schema.json
   role: support
   mode: manifest
@@ -8512,7 +8612,13 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Reviewed against the mandatory identity and catalogue history requirement.
-  reviewed_sha256: 0d6be4569a4ebaa3a864612846f55b33abe8713036455921ae1f90a5804062de
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed against the capsule cache idea.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Reviewed against the cache op requirement.
+  reviewed_sha256: 783542ae85d3e92a6cdaa39e522f87a1e4a28483e02c4a07ddf9d620f72e92b5
 - path: changelog.yaml
   role: support
   mode: inline
@@ -8530,7 +8636,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 03ff81da2e66df8991b8a77ec554199fe97db90171b648167ad4c562f58e5b8e
+  reviewed_sha256: 85f52010dc118242561e7e292184c57ab069768d4edb7872ea97dda1dc12dd75
 - path: decisions.yaml
   role: support
   mode: inline
@@ -8548,7 +8654,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 49be6c16868360db8d24048a313105411620092ae39ad886b84788db67c2ff5d
+  reviewed_sha256: 67cfa9e3fa0e5a5a6055ee4446bd28a5155b2a37c2796a7081d9b858117fa9ef
 - path: memory.yaml
   role: support
   mode: inline

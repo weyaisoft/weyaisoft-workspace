@@ -161,3 +161,11 @@ decisions:
     consequences:
       - capsuleer-schemas gains a text table and a setting ledger, and every capsule and example carries the new fields.
       - The first base text is generated from each definition; people and agents improve it in place.
+  - id: capsule_caches
+    date: "2026-10-26"
+    title: Where capsules are cached, and where they aren't
+    status: accepted
+    context: owner asked about capsule caches and asked the lead to decide (WWUD). Stored copies are what drifted in TradeSniper (its generated override catalogue, BUG-0068), and storing resolved values in the Fork would turn one type change into a write per capsule.
+    decision: A cache op in logic keeps the last known value through a gap, up to a maximum age (REQ-0015). The app may cache a capsule's resolved settings, keyed by the capsule's, its type's and the catalogue's revisions, and never stores them as copies in the Fork. Reuse by reference already serves as the library of ready-made capsules. Decided by the lead; owner can overturn it.
+    consequences:
+      - Every cache is keyed by revision or bounded by age, so none can go stale silently.

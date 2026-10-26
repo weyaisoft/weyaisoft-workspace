@@ -382,3 +382,14 @@ entries:
     remaining_work:
       - The check that generated copies are fresh waits for the type generator.
       - The generated setting help and labels are a first draft.
+  - date: "2026-10-26"
+    task_id: capsule_caches
+    summary: Add a cache op to logic, decide where capsules are cached, and record the Fork lead's answers on worldlines
+    status: verified
+    changes:
+      - BRN-0020, REQ-0015 and decision capsule_caches (chosen with WWUD). The cache op passes its value through and keeps the last known value while the input is unknown or an error, up to max_age_ms (at most a day), then gives unknown; it is stateful like sample. Resolved settings may be cached in the app keyed by revisions, never stored as copies in the Fork.
+      - The validator's closest-match message now prefers the alternative whose name matches, so a missing field is reported as missing (cache with no maximum age, loop with no limit) rather than as an unknown op.
+      - PRD/fork-capabilities.md records fork-claude2's answers (Lobby 22 to 24) and what they mean - agents scale by database, one worldline per database, review needs a Constructs room and a promotion policy, promotion arrives with build 94 without effects, and grants from a host admin admit Capsuleer.
+    verification:
+      - node validate.mjs passes - 27 valid examples together and all 53 refused examples refused for their stated reasons (2 new).
+      - validate_traceability.py --base origin/main passes.

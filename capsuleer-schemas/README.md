@@ -1,4 +1,4 @@
-<!-- trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0012 BRN-0015 BRN-0016 REQ-0012 BRN-0017 BRN-0019 REQ-0014 -->
+<!-- trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0012 BRN-0015 BRN-0016 REQ-0012 BRN-0017 BRN-0019 REQ-0014 BRN-0020 REQ-0015 -->
 # Capsuleer schema set, version 1 (draft, awaiting the owner's approval)
 
 The foundation for Capsuleer: what a capsule is, every setting it can have, how capsule types work, how capsules are
@@ -242,6 +242,10 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   through a `variable` binding. Only `set` steps change it, and they must all be in one script.
 - **select and fallback.** select gives `then` or `else` by its true/false `when`; fallback gives `otherwise` when
   `value` is unknown or an error. Inputs and output share one value type.
+- **cache.** Passes `value` through to `out` and remembers it. While `value` is unknown or an error it keeps giving
+  the last known value until that is older than `max_age_ms` (at most a day), then gives unknown, so a short data
+  blip doesn't stop a program. It is stateful, like sample. Caching a capsule's resolved settings belongs in the app,
+  keyed by revisions, never as stored copies (decision `capsule_caches`).
 - **Reuse by reference.** A `use` capsule runs a program or script by id at a pinned revision, with exactly that
   component's interface ports. Inside a component, its own input ports feed its children and its outputs are fed
   by them. A component can't use itself, directly or through others.
@@ -268,13 +272,13 @@ node validate.mjs
 ```
 
 It checks every schema and refuses any schema keyword it doesn't support, so nothing goes silently unchecked. It
-checks the catalogue and the core types. The 26 valid examples must pass together. Each of the 51 invalid examples
+checks the catalogue and the core types. The 27 valid examples must pass together. Each of the 53 invalid examples
 must be refused for its stated reason:
 
 | Area | Refused examples |
 |---|---|
 | Packages | a script field, an unshipped renderer |
-| Variables, reuse | two scripts setting one variable, a binding to a local variable, a use of itself, a use pinned past the component's revision |
+| Variables, reuse, cache | a cache with input and output of different types, a cache with no maximum age, two scripts setting one variable, a binding to a local variable, a use of itself, a use pinned past the component's revision |
 | Scripts | a loop with no maximum, an unreachable step, a flow that loops, an unapproved effect that moves money, a step outside a script, select inputs of different types |
 | App and groups | an app with a home, a host refusing a type placed inside a group |
 | Capsule identity | no intent, no description, a placeholder, an intent repeating the label, no maker, a text key with no en-GB text |
