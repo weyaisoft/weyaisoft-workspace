@@ -1823,7 +1823,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: c73a21858a954652c9c5a0843f1e4854eb7a4081291f3e00aae9541317368e04
+  reviewed_sha256: 01c516427b8ae7c4efde9bc4655e4efbf98835f9b87664d4c6d57393a13ea271
 - path: .agents/skills/unslop/references/commands/rewrite.md
   role: support
   mode: inline
@@ -4191,7 +4191,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: c73a21858a954652c9c5a0843f1e4854eb7a4081291f3e00aae9541317368e04
+  reviewed_sha256: 01c516427b8ae7c4efde9bc4655e4efbf98835f9b87664d4c6d57393a13ea271
 - path: .claude/skills/unslop/references/commands/rewrite.md
   role: support
   mode: inline
@@ -5439,7 +5439,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: ebf6e0a35ed6f491aeb11259f25f865eaf423d6dd6f03706c3d2871c10cb771c
+  reviewed_sha256: 73772f4fc1a0fa2c9331b7c883be0777038efccbcc74aec8dd4fc4872dcf67ba
 - path: decisions.yaml
   role: support
   mode: inline
