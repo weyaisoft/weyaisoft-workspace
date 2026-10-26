@@ -52,12 +52,15 @@ def mask(value):
 def scan_diff(diff):
     """Findings in a `git diff -U0` text: (path, line number, kind, masked value) for each added line that looks
     like a secret."""
-    findings, path, line_no = [], None, 0
+    findings, path, line_no, in_hunk = [], None, 0, False
     for line in diff.splitlines():
-        if line.startswith("+++ "):
+        if line.startswith("diff --git "):
+            in_hunk = False  # a file's headers follow; until its first @@, "+++ " names the file
+        elif line.startswith("+++ ") and not in_hunk:
             name = line[4:].strip('"')  # Git quotes paths with unusual characters
             path = name[2:] if name.startswith("b/") else None
         elif line.startswith("@@"):
+            in_hunk = True
             m = re.search(r"\+(\d+)", line)
             line_no = int(m.group(1)) if m else 0
         elif line.startswith("+") and path:
@@ -79,7 +82,9 @@ def secret_files(paths):
 def pre_commit(root):
     names = run(["git", "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"], cwd=root).stdout
     files = secret_files([p for p in names.split("\0") if p])
-    diff = run(["git", "diff", "--cached", "-U0", "--no-color", "--no-ext-diff", "--diff-filter=ACMR"], cwd=root)
+    # Explicit prefixes: diff.noprefix or diff.mnemonicPrefix would otherwise change the "+++ b/" headers we parse.
+    diff = run(["git", "diff", "--cached", "-U0", "--no-color", "--no-ext-diff", "--diff-filter=ACMR",
+                "--src-prefix=a/", "--dst-prefix=b/"], cwd=root)
     findings = scan_diff(diff.stdout)
     for path in files:
         print(f"pre-commit: {path} looks like a secrets file; keep it out of Git (only .env.example is tracked)")

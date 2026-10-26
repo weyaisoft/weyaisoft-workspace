@@ -124,3 +124,12 @@ decisions:
     consequences:
       - Hard logic, architecture, front-end and review stay on Opus 5.5 high; when Opus is unavailable they go to GPT-6.1 Sol high.
       - Models listed in a copied config are not owner's choices; a model is used only when he has named it (pattern inherited_config_is_not_choice).
+  - id: hooks_run_branch_code
+    date: "2026-10-26"
+    title: Keep the Git hooks in the repository, running the checked-out branch's code
+    status: accepted
+    context: Codex's security review on PR 11 noted that with core.hooksPath=.githooks, a commit runs scripts/git_hooks.py from whatever branch is checked out, so a lower-privileged collaborator's branch could run code with the maintainer's Git privileges. Capsuleer is a private, single-owner repository; every branch comes from owner, the lead or the team's seats, and the lead already runs branch code (the validator and the tests) at sign-off with the same privileges. Decided by the lead (wwud); owner can overturn it.
+    decision: Keep the hooks tracked in .githooks and run them from the checkout, so they are reviewed and change with the code they check. Revisit before anyone outside owner's own agents can push branches here.
+    consequences:
+      - Hook changes go through review and the Traceability check like any other code.
+      - If an outside collaborator is added, move the hooks to an installed copy outside the worktree and run branch tests only in CI.

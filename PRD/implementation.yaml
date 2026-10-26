@@ -261,9 +261,10 @@ items:
   kind: acceptance_test
   title: The hooks refuse secrets and check only what is pushed
   description: Fail-fast tests on throwaway Git repositories show that each kind of secret is found on its line and
-    masked, allowlisted and removed lines and ordinary text pass, secrets files are refused but .env.example is not,
-    a commit with a staged secret is refused and a clean one passes, a push is checked only when it is the clean
-    checked-out HEAD, and the shim stops when the validation venv is missing.
+    masked, allowlisted and removed lines and ordinary text pass, added lines starting with ++ don't end the scan,
+    secrets files are refused but .env.example is not, a commit with a staged secret is refused whatever the diff
+    prefix settings, a clean one passes, a push is checked only when it is the clean checked-out HEAD, and the shim
+    stops when the validation venv is missing.
   status: verified
   origin_ids:
   - BRN-0006
@@ -278,8 +279,8 @@ items:
     review_note: Reviewed against the delivered hooks, script and tests.
   history:
   - revision: 1
-    summary: Verify the hooks with 8 tests.
+    summary: Verify the hooks with 10 tests.
   evidence:
   - path: scripts/tests/test_git_hooks.py
-    check: python -m unittest discover -s scripts/tests -f (82 tests passed under Python 3.14, 8 for git_hooks.py)
+    check: python -m unittest discover -s scripts/tests -f (86 tests passed under Python 3.14, 10 for git_hooks.py)
     result: pass

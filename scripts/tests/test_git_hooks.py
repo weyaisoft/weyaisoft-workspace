@@ -39,8 +39,12 @@ class ScanTests(unittest.TestCase):
 
     def test_skips_allowlisted_and_removed_lines_and_reads_quoted_paths(self):
         diff = (f"+++ b/a.py\n@@ -1 +1 @@\n-{AWS}\n+{AWS}  # pragma: allowlist secret\n"
-                f'+++ "b/odd name\\t.py"\n@@ -0,0 +1 @@\n+{GITHUB}\n')
+                f'diff --git "a/odd name\\t.py" "b/odd name\\t.py"\n+++ "b/odd name\\t.py"\n@@ -0,0 +1 @@\n+{GITHUB}\n')
         self.assertEqual([f[2] for f in gh.scan_diff(diff)], ["GitHub token"])
+
+    def test_added_content_starting_with_plus_plus_is_not_a_file_header(self):
+        diff = f"diff --git a/c.c b/c.c\n+++ b/c.c\n@@ -0,0 +1,2 @@\n+++ counter;\n+{GITHUB}\n"
+        self.assertEqual([(f[0], f[1], f[2]) for f in gh.scan_diff(diff)], [("c.c", 2, "GitHub token")])
 
     def test_ordinary_lines_pass(self):
         lines = ["tokens 776535", "password_field = form.get('password')", "secret: null",
@@ -96,6 +100,15 @@ class RepoTests(unittest.TestCase):
         (self.root / "settings.py").write_text("KEY = os.environ['KEY']\n", encoding="utf-8")
         self.git("add", "settings.py")
         self.assertEqual(self.quiet(gh.pre_commit, self.root)[0], 0)
+
+    def test_pre_commit_still_scans_with_other_diff_prefix_settings(self):
+        for setting in ("diff.noprefix", "diff.mnemonicPrefix"):
+            self.git("config", setting, "true")
+        (self.root / "settings.py").write_text(f"KEY = '{GITHUB}'\n", encoding="utf-8")
+        self.git("add", "settings.py")
+        code, out = self.quiet(gh.pre_commit, self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("settings.py:1 looks like a GitHub token", out)
 
     def test_pre_push_checks_only_a_clean_head(self):
         (self.root / "a.txt").write_text("a\n", encoding="utf-8")

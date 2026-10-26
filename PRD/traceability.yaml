@@ -6589,7 +6589,7 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Reviewed against the Git hook acceptance test.
-  reviewed_sha256: c13e3e860ee7a8388c8b19abe19fd571846d3606d771918e692750d23564b537
+  reviewed_sha256: c954a7339e9bf977e4e639e07fae9b5a0d6bb0e80753d6a302b6afa4cdba3dab
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -6756,7 +6756,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: ecbaf3a88141829e52a2da9e65f8b5e0d91e01641f560d9ea55864d2a6ee5e58
+  reviewed_sha256: ebec25862040c968b0b1525ad30581913f3e79fa922ff254fe33264cd3eb3478
 - path: decisions.yaml
   role: support
   mode: inline
@@ -6774,7 +6774,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 10a20b90cc50449c50dbb4a4831214a08935ee6074dd5f990651aef0cd155985
+  reviewed_sha256: 460e537ed6ac0dde44b10c95594395b3a98f0654ba6c6f8814762d4da43a7ef0
 - path: memory.yaml
   role: support
   mode: inline
@@ -6846,7 +6846,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: d6bd25c3b6caa239492493ca1385e633f0f2a1e0945e2cfbb1abc3af5a970410
+  reviewed_sha256: 797b102ca4dbb8ced6c10340c9ff795e24d2712892baec348428bd44e0015b20
 - path: scripts/housekeeping.py
   role: implementation
   mode: inline
@@ -6958,7 +6958,7 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 5574f9acd1a274c65a8e2b8f38644ae4bd1e06627be6cb85984cc8c08c9864a7
+  reviewed_sha256: f09fdd2bfa197cea25f7e68863cca70b388fcabe39cb76e4dfc0ff27b4f8d1f8
 - path: scripts/tests/test_housekeeping.py
   role: test
   mode: inline
