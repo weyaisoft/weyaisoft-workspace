@@ -130,3 +130,16 @@ entries:
     verification:
       - Six identical gains reported improved true before the fix and false after; varied gains still report true; identical losses, a single pair and no pairs report false.
       - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_dates_and_drift
+    summary: Compare whole dates in the unslop preservation check, and keep drift warnings in the climb report
+    status: verified
+    changes:
+      - validate_preservation.py in both unslop copies compares full dates as year, month and day, accepting "June 15, 2026", "15 June 2026", "Jun 15th, 2026" and "2026-06-15" as the same date (Codex review on PR 7).
+      - run_structure_climb.py in both copies keeps the validator's semantic-drift warnings in each round, lists them in report.json as preservation_warnings and counts them in the summary line (Codex review on PR 8).
+    verification:
+      - A changed day ("June 15" to "June 16", "2026-06-15" to "2026-06-16"), month or year now fails; equivalent formats and Q3 to "third quarter" still pass.
+      - A climb from "Access is not permitted." to "Access is permitted." reports the negation warning; the mock converge run still converges 5 to 0 in 3 rounds and now reports the hidden warning that round 2 dropped "most".
+      - validate_traceability.py --base origin/main passes.
+    remaining_work:
+      - Upstream's extractor also reads an ISO date's "2026-06" as a number range, so "2026-06-15" rewritten as "June 15, 2026" still fails; left as upstream behaviour.

@@ -1695,7 +1695,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: 195491ab427d5db3f86bede1b9c3de4c31a059977cd37c353e71fb1e646b5384
+  reviewed_sha256: 5ee3ae611fc5f74419b03f02bd6cdb3c1b28ab655976993d2d3f3ebba4d79050
   mode: inline
   reason: Vendored writing skill file (see the skill's VENDORED.md).
 - path: .agents/skills/unslop/presets/crisp-human.md
@@ -2526,7 +2526,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: ded0a21ab90658fd8e701e5201cecfb6d4483da0a92419989cce3a13e3b4acf3
+  reviewed_sha256: a1a33d6637b4cb61139ba596e5e3106814ada55e1ba460848dd34ee53a211926
 - path: .agents/skills/unslop/scripts/voice_card.py
   role: support
   mode: inline
@@ -3669,7 +3669,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: 195491ab427d5db3f86bede1b9c3de4c31a059977cd37c353e71fb1e646b5384
+  reviewed_sha256: 5ee3ae611fc5f74419b03f02bd6cdb3c1b28ab655976993d2d3f3ebba4d79050
   mode: inline
   reason: Vendored writing skill file (see the skill's VENDORED.md).
 - path: .claude/skills/unslop/presets/crisp-human.md
@@ -4500,7 +4500,7 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
-  reviewed_sha256: ded0a21ab90658fd8e701e5201cecfb6d4483da0a92419989cce3a13e3b4acf3
+  reviewed_sha256: a1a33d6637b4cb61139ba596e5e3106814ada55e1ba460848dd34ee53a211926
 - path: .claude/skills/unslop/scripts/voice_card.py
   role: support
   mode: inline
@@ -5008,7 +5008,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 7953ab56da9f79c34d60ec1e39ac6ef69388497378402662add6659d2d363720
+  reviewed_sha256: a916ad975779470a880d7f5a3d6fe85621ed451c8abe0b130b201281d6b328e7
 - path: decisions.yaml
   role: support
   mode: inline
