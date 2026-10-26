@@ -121,3 +121,12 @@ entries:
       - The copy matches upstream apart from the trace line; it uses only the standard library and starts no processes.
       - On six paired samples that all improved it reports improved true (p 0.03125, CI 0.083 to 0.123); on a single pair it reports improved false.
       - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: mimic_stats_zero_variance
+    summary: Stop mimic_stats.py confirming a win when every delta is identical
+    status: verified
+    changes:
+      - evals/mimic_stats.py in both unslop copies requires non-zero variance before reporting improved, as its docstring and references/mimic.md already promise; VENDORED.md notes the local change (Codex review on PR 5).
+    verification:
+      - Six identical gains reported improved true before the fix and false after; varied gains still report true; identical losses, a single pair and no pairs report false.
+      - validate_traceability.py --base origin/main passes.
