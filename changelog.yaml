@@ -182,3 +182,13 @@ entries:
     verification:
       - "14:30 to 14:30:45, 9:30 AM UTC to 9:30 AM PST and 9:30 AM UTC to 9:30 PM UTC now fail; 9:30 AM UTC to 9:30am UTC and the earlier number, unit and date cases give the same results (15 cases); the mock climb still converges 5 to 0 in 3 rounds."
       - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_typed_quantities
+    summary: Send money, percentages, measurements, dates and times straight to their own checks
+    status: verified
+    changes:
+      - In both unslop copies, validate_preservation.py no longer lets the text-match shortcut accept currency, magnitude numbers, percentages, measurements, times or dates; each goes to its typed comparison, so "$5" is not accepted inside "$5 million" (Codex review on PR 7).
+      - Percentages keep their sign in extraction and comparison, so "-12%" to "12%" fails (Codex review on PR 7); times also recognise PDT, EDT, CDT and MDT (Codex review on PR 8).
+    verification:
+      - All 46 cases from the PR 5-8 review rounds give the expected result in both copies (temp/preservation_cases.py, run against each copy); the mock climb still converges 5 to 0 in 3 rounds.
+      - validate_traceability.py --base origin/main passes.
