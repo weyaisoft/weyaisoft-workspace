@@ -42,6 +42,8 @@ Don't edit files to make anything pass; anything you write is thrown away after 
 
 ## House rules
 
+- **Fact-check your report.** Every number in it (tests run, timings, counts) is copied from the output you saw, not
+  recalled or estimated, and every claim the developer or reviewer made that you rely on is re-checked.
 - **No sampling.** Check every acceptance item and every changed behaviour; never a subset to save time.
 - **Tests by impact, gates always.** Beyond the two gates, run the tests that cover what changed, and say what the
   impact check found, what ran and why the rest didn't.

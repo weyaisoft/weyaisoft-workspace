@@ -83,3 +83,9 @@ patterns:
     approach: A pipeline's exit status is its last command's, so `validator | tr ... && git commit` commits even when the validator fails. Run the gate on its own (or with `set -o pipefail`) and chain on that.
     examples:
       - An invalid memory.yaml (an unquoted value with a colon followed by a space) was committed and pushed to PR 6 because the validator's output went through tr (2026-10-26); fixed in the next commit.
+  - id: unchecked_derived_fact
+    name: Check derived facts against their source before stating them
+    context: Summaries, read-backs and reports that state dates, ages, counts or versions.
+    approach: Before sending, list the concrete facts and match each to where it was seen in this session; recalculate ages and differences from those sources. Values on a neighbouring page or from memory are the usual source of a confident wrong fact.
+    examples:
+      - The Fork's low-latency guide (Updated 2026-10-26, commit 40ac463 the same day) was described to owner as "a week old"; the date was probably taken from the sibling App Hosting page (Updated 2026-10-20) (2026-10-26).

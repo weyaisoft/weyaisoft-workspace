@@ -119,3 +119,13 @@ entries:
       - 58 regression tests pass; validate_traceability.py --base origin/main passes; all skills pass quick_validate.
     remaining_work:
       - The validator and test_traceability.py from App_Shell still start git without the flag (open task hide_validator_child_processes).
+  - date: "2026-10-26"
+    task_id: fact_check_step
+    summary: Add a fact-check step before anything is sent or recorded
+    status: verified
+    changes:
+      - The global CLAUDE.md, Codex's global AGENTS.md, this repo's AGENTS.md and all five Capsuleer skills now require listing each concrete fact, matching it to where it was seen this session, recalculating derived facts from those sources, and cutting or marking anything unmatched.
+      - The reviewer treats a claim that doesn't match its source as a finding; QA copies numbers from output rather than recalling them.
+      - patterns.yaml records the failure that prompted it (unchecked_derived_fact).
+    verification:
+      - All five skills pass quick_validate; validate_traceability.py --base origin/main passes (19 items, 289 files).

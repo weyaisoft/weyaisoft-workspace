@@ -50,6 +50,10 @@ owner's standing instructions apply to every change; breaking one is a blocking 
 - a device choice that could land on the integrated GPU;
 - UI that breaks `AGENTS.md` → Interface and writing (controls, modals, narrow widths).
 
+Claims count as well as code. A statement in the developer's summary, a comment, a doc or a PR description that
+doesn't match the code, the records or the command output (a wrong count, date, version, file or behaviour) is a
+finding; check each one you rely on against its source.
+
 Review the whole diff, not a sample. A problem outside the ticket's scope goes in the summary as a non-blocking note
 for the lead to log; it doesn't fail this ticket.
 

@@ -18,7 +18,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: a057866d774b0f7bb7115bd9ec1887284206cb94da0891d3a529d98619ec7df4
+  reviewed_sha256: 413ff35cc8c14fd5238f142b32f1cc81b95d089d4ccd99f1b27091b5663c2dce
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
@@ -414,7 +414,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 1dbb52fcfedf298d8b46c84a43cb86db1a8b1d42698f1c320a8f5111a6fa73e6
+  reviewed_sha256: 7769045297978f843c1a5e5ebdea1b6734946d576bdb8090dc5b79a1f0b31d41
 - path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/case.yaml
   role: test
   mode: inline
@@ -726,7 +726,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: bd7498c61a0663611c2ca8019f854f1ec030519f90171ade1845ce4b7560f1a9
+  reviewed_sha256: 2bbda0964920e60927e58d06e885454b415e0ec3ea45aa1211d88cc193bff627
 - path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/case.yaml
   role: test
   mode: inline
@@ -2617,7 +2617,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 71ea278251dff6b3df6e5650e71d999ca4f472ad216c5b84cc61f1ab0a831186
+  reviewed_sha256: 08d53203c86ae560c3489170adf75a12131ca2a04191e43521172ce2105e27af
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -3035,7 +3035,7 @@ files:
     reviewed_revision: 2
     review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
       points; this file still fits.'
-  reviewed_sha256: c9b1289e411c7c036ef7ba2b2a92b54f67e2b305cc350847e07f9ea6435c2e7d
+  reviewed_sha256: 1c31e5dce673e8ba0cf0fc6e579e8b6fe2e5f4c153214d29a421e45896c3609a
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/case.yaml
   role: test
   mode: inline
@@ -5068,7 +5068,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 889b6fcc5e24a9d737ddd8956a907aa3f592e2e8d16a6ac4da6009bccfc7b6df
+  reviewed_sha256: e2696018e74e2b092e43048ccfd991aae8313cba7ed076b0e600b5dad2669a9f
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -5439,7 +5439,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 5c1632b4d77c41c7f9f94b10223a32b9e9a99cd7a8c95f66fadd3883a92f66c5
+  reviewed_sha256: 25a7fd90f79727b3bdb826581cf21c67c3199edbb97e207a7c922807f1dfe316
 - path: decisions.yaml
   role: support
   mode: inline
@@ -5493,7 +5493,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: f6c4540994baff897a7b0a40c0f945b4dffb0bb5c89a99a158b59deeb3ad8728
+  reviewed_sha256: 638f55c1501aabe7ea7b3de8c8a1b7f20ebfd2726abc2e7edace2dfc5aacf900
 - path: scripts/README.md
   role: support
   mode: inline

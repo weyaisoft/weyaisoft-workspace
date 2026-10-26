@@ -129,6 +129,10 @@ before starting it. If the brief didn't appear, run the script yourself.
 - When you've interpreted one of his specs into planning items or tickets, read your interpretation back to him
   before building on it.
 - Run user-facing prose (replies, PR descriptions, records he'll read) past the `unslop` skill.
+- **Fact-check every message before sending.** List its concrete facts (dates, ages, counts, versions, IDs,
+  durations, statuses) and point each at where you saw it this session; work out ages and differences from those
+  sources, not from memory or a value on a neighbouring page. Cut or mark "unverified" whatever you can't point at.
+  (Pattern `unchecked_derived_fact`: a guide dated today was reported as "a week old".)
 
 **Running the team**
 - **Hard rule: no visible terminals or windows.** Run your own commands through the Bash tool or as background tasks,

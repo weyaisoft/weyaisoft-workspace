@@ -109,6 +109,9 @@ These come from owner's standing instructions and `AGENTS.md`; reviewers fail a 
 - **Changing UI:** follow `AGENTS.md` → Interface and writing; if you can't open a browser, list the UI checks as not
   run.
 - **Tools you never use:** Higgsfield, WinDbg, kd.
+- **Fact-check your answer.** Every number, count, name and result in `summary` and `tests` must come from what you
+  saw this turn (copy test counts from the output, don't recall them). Anything you didn't see is "not run" or
+  "unverified".
 
 ## 5. Finish the stage
 
