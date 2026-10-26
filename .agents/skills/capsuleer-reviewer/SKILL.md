@@ -33,6 +33,21 @@ You never edit files to fix what you find: a fix you make bypasses the developer
 6. **Simplicity:** the smallest change that meets the ticket, in the surrounding code's style. Duplication, dead code
    and needless abstraction are findings; taste alone is not.
 
+## House rules to check for
+
+owner's standing instructions apply to every change; breaking one is a blocking finding:
+
+- a fix that hides a symptom instead of fixing the cause, or a stub presented as done;
+- malformed or unknown input guessed at instead of refused;
+- a process started visibly (it must use `CREATE_NO_WINDOW` or `-WindowStyle Hidden`) or anything that opens a window;
+- code that needs an OpenAI or Anthropic API key (Capsuleer uses subscription logins only);
+- a limit, budget, sample size or "max N" the ticket didn't ask for;
+- a device choice that could land on the integrated GPU;
+- UI that breaks `AGENTS.md` → Interface and writing (controls, modals, narrow widths).
+
+Review the whole diff, not a sample. A problem outside the ticket's scope goes in the summary as a non-blocking note
+for the lead to log; it doesn't fail this ticket.
+
 ## Prove what you can
 
 If your seat can run commands, run the checks that would confirm or refute a finding, using the validation

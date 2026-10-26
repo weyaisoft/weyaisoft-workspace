@@ -77,6 +77,20 @@ class MapNewFilesTests(unittest.TestCase):
         entry = self.entries()["data.json"]
         self.assertEqual((entry["mode"], entry["reason"]), ("manifest", "Fixture data"))
 
+    def test_maps_file_with_non_ascii_name(self):
+        self.write("café.py", "# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001\nVALUE = 2\n")
+        result = self.run_script()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("café.py", self.entries())
+
+    def test_binary_file_is_reported_not_fatal(self):
+        (self.root / "logo.png").write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\xff\xfe")
+        self.write("tool.py", "# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001\nVALUE = 2\n")
+        result = self.run_script()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("logo.png: not text; pass --manifest", result.stderr)
+        self.assertIn("tool.py", self.entries())
+
     def test_unknown_ids_are_refused(self):
         self.write("tool.py", "# trace: BRN-0001 REQ-0009\nVALUE = 2\n")
         result = self.run_script()

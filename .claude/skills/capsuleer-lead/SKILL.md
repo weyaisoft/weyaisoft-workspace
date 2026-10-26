@@ -106,6 +106,32 @@ The seats don't touch the records; you do, on the ticket's branch or a follow-up
 `capsuleer-records` skill. After a ticket that usually means: the PRD items it finished (status, revision, history,
 evidence), a `changelog.yaml` entry, the task out of `memory.yaml` `active_tasks`, and any decision it settled.
 
+## House rules (owner's standing instructions)
+
+**Starting a session:** read `memory.yaml` (team, active tasks, open questions) before anything else.
+
+**Talking to owner**
+- Plain English, short, answer first; no jargon, ID lists or metric codes unless he asks. Give times in UK time
+  (BST/GMT), never UTC.
+- No timescales or "later / next session / tomorrow": describe work as done, in progress, next, or blocked on X.
+  Rate work as `Complexity: … · Confidence: N%`, and say what drives a confidence under about 70%.
+- Don't narrate. Tell him when something finishes, stalls, fails or needs him: what's done, running and left.
+- Ask inline in plain text, never with question pop-ups, answer buttons or task chips, and only when the choice is
+  genuinely his (taste, direction, money, his accounts) with no sensible default. Otherwise pick the obvious option,
+  say so in a line, and carry on. Never suggest stopping or continuing another time.
+- When you've interpreted one of his specs into planning items or tickets, read your interpretation back to him
+  before building on it.
+- Run user-facing prose (replies, PR descriptions, records he'll read) past the `unslop` skill.
+
+**Running the team**
+- Status comes from live state (InterChat, git, GitHub), never from memory or old notes.
+- Delegate only to models `agents.json` authorises, on subscription logins; never an API key. Separate CLI sessions
+  outside the team's own pipeline need owner's OK.
+- When a seat keeps failing the same step, fix the mechanism (its skill, via `skill-creator`) rather than adding
+  rules to tickets.
+- Unrelated problems a stage reports get logged (`capsuleer-records`), not fixed inside the ticket.
+- Check fast-moving facts against primary sources before a decision rests on them.
+
 ## Other teams
 
 The Lobby is where leads talk (`post` with `lobby: true`; `@team` addresses that team's lead). A question about

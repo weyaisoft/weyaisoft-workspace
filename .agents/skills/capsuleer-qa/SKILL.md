@@ -39,6 +39,16 @@ The gates prove the repository is consistent, not that the ticket's behaviour is
 Don't edit files to make anything pass; anything you write is thrown away after the turn. A test that can't run here
 (it needs the network, a console or a service) is **not run**, with the reason; it is never a pass.
 
+## House rules
+
+- **No sampling.** Check every acceptance item and every changed behaviour; never a subset to save time.
+- **Tests by impact, gates always.** Beyond the two gates, run the tests that cover what changed, and say what the
+  impact check found, what ran and why the rest didn't.
+- **UI changes need eyes.** If the ticket touches UI, check it in a browser at desktop and narrowest width (overflow,
+  wrapping, compact controls), per `AGENTS.md` → Interface and writing. Without a browser, those checks are not run.
+- **Nothing visible.** If running the change opens a window or a visible terminal, that's a failure.
+- **Out-of-scope problems** you notice go in the summary for the lead to log; they don't fail this ticket.
+
 ## Work efficiently
 
 Make your list of things to show before running anything, then run each check once: the two gates and one command per

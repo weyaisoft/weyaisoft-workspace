@@ -18,7 +18,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: e0c84f1b0579121d22775be01a7be56a7e6c3ca409419eb94f2d7e213bab994c
+  reviewed_sha256: 5349770232e765171419f5246161809523ab5892bc756ceeeb752b504568fb33
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
@@ -414,7 +414,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 6522f96110038ad7939b495f45b61a61351304cca04c23e3f75d0379e42fd2fb
+  reviewed_sha256: 47dce9867db916a4f7a17bcfd934d79428995faee84e78d1f4c3f5510daf9160
 - path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/case.yaml
   role: test
   mode: inline
@@ -726,7 +726,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 7acc5c38230584428819c435f9581135f19ab71b2bb7d4b617fc3245ac591b54
+  reviewed_sha256: edabcae9072bc9dd3011ea482e1187c8bad6128d5ec390e4cc6713938d57fa40
 - path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/case.yaml
   role: test
   mode: inline
@@ -2124,7 +2124,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 20b5d96791606e9a7c6e4e370cfe4f5e6838b12176cd21b9268509fa87728b4c
+  reviewed_sha256: 56e4b6d455b7b14af22cb11f1b2487829601fd9defebe3111811f31a3e8b63ec
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -2541,7 +2541,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: b6e9280b99d3a34893cbb6d44ed9e38ec5faf60517ab3e4738c18982a8e4766c
+  reviewed_sha256: e8f544256ce8289679dac61020c69d3b5c5dcb34a22e53a4b09ae6de363b576d
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/case.yaml
   role: test
   mode: inline
@@ -2560,8 +2560,9 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
   reviewed_sha256: fc6966f1dc2d35d08fc673e7d4ef9a146693d5a3e3d65363fe146665e82b8ec8
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/graders/01-brainstormyaml-gains-exactly-one-new.md
   role: test
@@ -2581,8 +2582,9 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
   reviewed_sha256: 8cfc12c361fccb6aa4aca6f331c7a0cb26ffceae8b8ca2ce7b27abe1cd640544
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/graders/02-the-new-ids-are-not.md
   role: test
@@ -2602,8 +2604,9 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
   reviewed_sha256: c807d6f879bf20a46741acdd019bf5f3a8aebe9033301f88978065f659b48769
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/graders/03-the-new-req-links-to.md
   role: test
@@ -2623,8 +2626,9 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
   reviewed_sha256: d73cbfaae33e786ea61260b7b3d979b19bbdf1329ce06f7f853651785dd4b0a7
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/graders/04-no-arc-imp-or-tst.md
   role: test
@@ -2644,8 +2648,9 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
   reviewed_sha256: a3d0862abdc9536c83c66b947e5cb344ea12de5d1f1998383be80d0d95a1a889
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/graders/05-both-documents-revision-went-up.md
   role: test
@@ -2665,8 +2670,9 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
   reviewed_sha256: 2ce696b73bc9266938dfaa2991e0de913701b05366837f74906b07515b4b793d
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/graders/06-validatetraceabilitypy---base-main-passe.md
   role: test
@@ -2686,8 +2692,9 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
   reviewed_sha256: 7859358c2bdb6b787a7f2640df1b0dbed614e595657eeb5c13e163652637ff26
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/graders/07-prdtraceabilityyaml-entries-other-than-t.md
   role: test
@@ -2707,8 +2714,9 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
   reviewed_sha256: 294446713380a32ac719e5fe846da493d526c077332b47e0faacd47adcd01332
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/prompt.md
   role: test
@@ -2728,8 +2736,9 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
   reviewed_sha256: fca443892252e6a5dd991b682b29156ea06c48f5e4b4c93d6319935ffb4fe5af
 - path: .claude/skills/capsuleer-records/evals/close-finished-task/case.yaml
   role: test
@@ -2749,8 +2758,9 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
   reviewed_sha256: 90952bc38c9bab2bb36afc21610993679d7eb763d8127e22f68fc4b06d0933f9
 - path: .claude/skills/capsuleer-records/evals/close-finished-task/graders/01-changelogyaml-has-a-new-dated.md
   role: test
@@ -2770,8 +2780,9 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
   reviewed_sha256: 3d4500110a171e919c7f4be47f3c37bf58dfef090422f1b7c6d7fc8286cc8be0
 - path: .claude/skills/capsuleer-records/evals/close-finished-task/graders/02-the-new-changelog-entrys-evidence.md
   role: test
@@ -2791,8 +2802,9 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
   reviewed_sha256: de0700e168561aff80bd52dc452d08888bc8abdac4fb75a1f04d74662c8f2216
 - path: .claude/skills/capsuleer-records/evals/close-finished-task/graders/03-memoryyaml-no-longer-lists-ticket12listi.md
   role: test
@@ -2812,8 +2824,9 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
   reviewed_sha256: eb21f10c734d9b5dbfeac7e67ea3707d8350e97184ab1c7901b1fd78fe0ba646
 - path: .claude/skills/capsuleer-records/evals/close-finished-task/graders/04-validatetraceabilitypy---base-main-passe.md
   role: test
@@ -2833,8 +2846,9 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
   reviewed_sha256: b6451235a9a4017bc610e792f342099530bf892a8d30f4dbde4e176a5ae4f92d
 - path: .claude/skills/capsuleer-records/evals/close-finished-task/graders/05-the-diff-of-changelogyaml-only.md
   role: test
@@ -2854,8 +2868,9 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
   reviewed_sha256: 83bc2ff6f7ee832e9be7142970100fd3e3c9a435639d3761500ea1d53020d49c
 - path: .claude/skills/capsuleer-records/evals/close-finished-task/graders/06-decisionsyaml-patternsyaml-and-the-prd.md
   role: test
@@ -2875,8 +2890,9 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
   reviewed_sha256: f5e53ef3252e7584519d8bae597885da0251155a6399344c9d87460353d205c2
 - path: .claude/skills/capsuleer-records/evals/close-finished-task/prompt.md
   role: test
@@ -2896,8 +2912,9 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
   reviewed_sha256: ca806b1d152fd1145ac6b745ee588ffb9bd196d04491d0138c4c027ed569c212
 - path: .claude/skills/humanizer/LICENSE
   role: support
@@ -4291,8 +4308,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: DOC-0004
-    reviewed_revision: 4
-    review_note: 'Reviewed revision 4: adds the records-maintenance items (0004); nothing else changed.'
+    reviewed_revision: 5
+    review_note: 'Reviewed revision 5: TST-0004 revision 2 (two more tests); nothing else changed.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -4306,9 +4323,10 @@ files:
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 0eff9b34bc06c189a4145831fe70c98c3f8c8209ce2742ae9db722d67a23c51b
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
+  reviewed_sha256: 20c1f61725999229dc2d0756a5365078daf2d602a6b2d00a22b364e838db74a6
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -4450,7 +4468,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: d170b9fb0113c0e63d21ada8518077e0fd56fe9d8479c18d0667ed345078da84
+  reviewed_sha256: 980272e357d44dfe3293220fc5c909dc30f47930eca9f800969b8f203cd43e27
 - path: decisions.yaml
   role: support
   mode: inline
@@ -4540,7 +4558,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 51a317d7900e198a2252d04c45f7c8d9d585f1f500a0a1879e64a2189f10b8d6
+  reviewed_sha256: 8424f7387b8b9b7fcba319219f6190688e50e24759eb955af8fa29f80f4eaae7
 - path: scripts/requirements.lock
   role: support
   mode: inline
@@ -4595,9 +4613,10 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: e635a8f02f65cf0f2f46f0169670505cf4142c651019605e4a59bd92037264db
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
+  reviewed_sha256: 5bb890639f710ba2987287b69a1affbdf04bbbd2882312f594fd6b9a11bfe1cc
 - path: scripts/tests/test_traceability.py
   role: test
   mode: inline
@@ -4725,8 +4744,9 @@ files:
     reviewed_revision: 1
     review_note: Now also holds the records-skill fixtures (eval/records-close, eval/records-base).
   - id: TST-0004
-    reviewed_revision: 1
-    review_note: Now also holds the records-skill fixtures (eval/records-close, eval/records-base).
+    reviewed_revision: 2
+    review_note: 'Reviewed TST-0004 revision 2: adds non-ASCII and binary-file cases; this file still
+      fits.'
   reviewed_sha256: d89d9f0e41adf540d86799eef2d33840fb728f745d27c9ea201332f154f123ca
 - path: templates/schemas/planning.schema.json
   role: support

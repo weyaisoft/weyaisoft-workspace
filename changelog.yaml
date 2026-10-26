@@ -71,3 +71,15 @@ entries:
       - unslop's banned_phrase_scan.py flags planted AI phrases, and check_packs.py gives the same output as Job_Sniper's copy.
       - skill-creator quick_validate passes for humanizer (in UTF-8 mode); unslop reports two Claude Code frontmatter keys (argument-hint, user-invocable), the same as upstream, left unchanged.
       - validate_traceability.py --base origin/main passes (14 items, 217 files).
+  - date: "2026-10-26"
+    task_id: records_skill_and_house_rules
+    summary: Add the records skill and file-mapping script, and put owner's standing rules into each role skill
+    status: verified
+    changes:
+      - Add .claude/skills/capsuleer-records and scripts/map_new_files.py with tests (BRN/REQ/ARC/IMP/TST-0004).
+      - Add a house-rules section to each Capsuleer skill with the CLAUDE.md and AGENTS.md rules that apply to that role (root-cause fixes, tests by impact, refusing bad input, hidden processes, subscriptions only, no uninvited caps, GPU pinning, UI checks, how the lead talks to owner, recording only verified state).
+      - Fix map_new_files.py after Codex review on PR 6, so it reads non-ASCII file names and reports binary files instead of stopping.
+    verification:
+      - 55 regression tests pass (10 for map_new_files.py); validate_traceability.py --base origin/main passes (19 items, 238 files).
+      - Records skill test cases, 13/13 checks with the skill against 11/13 without.
+      - Reruns after the house rules: developer new-script case 8/8 in 65s; the lead's ticket case 8/9, with a reply that follows the house rules.

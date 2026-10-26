@@ -76,13 +76,34 @@ have to check too. So:
 - **Write the smallest change that meets the done line.** Reuse existing helpers (for example the validator's loader)
   instead of writing new ones; add no options, layers or generality the ticket didn't ask for.
 - **Check cheapest first, once.** Run the new or changed tests first, fix, rerun only what failed, then run the hash
-  refresh, validator and full suite once at the end. Put independent commands in one call.
+  refresh and the two gates (validator and merge suite) once at the end. Put independent commands in one call.
 - **Always call the validation Python by its full path**, for scripts and one-off snippets alike. A bare `python` or
   `python3` can be a different interpreter without the dependencies, or sit waiting at an interactive prompt.
 - **Edit `PRD/traceability.yaml` with the Edit tool**, adding your entries in path order, rather than rewriting the
   whole file with a script: a rewrite re-wraps unrelated entries and bloats the diff the reviewer has to read.
 - **Stop when the done line holds.** Polishing beyond it is out of scope, and a long summary costs the reviewer time:
   say what changed and why, file by file, and nothing else.
+
+## House rules that apply to every change
+
+These come from owner's standing instructions and `AGENTS.md`; reviewers fail a change that breaks them.
+
+- **Fix the cause.** A stub, a skipped case or a workaround that hides the symptom isn't done. If the real fix is
+  outside the ticket, say so and finish with `fail`.
+- **Pick tests by impact.** Follow what the change touches (imports, callers) to the tests that cover it. The
+  validator and the merge suite are the repository's gates and always run; say what the impact check found, what you
+  ran and why anything else didn't need to.
+- **Refuse bad input.** Unknown or malformed input is rejected with a clear error, never guessed at.
+- **No visible windows.** Code that starts a process starts it hidden (`CREATE_NO_WINDOW`, or `-WindowStyle Hidden`
+  for `Start-Process`); nothing opens a terminal, browser or app window.
+- **Subscriptions only.** Never add code that needs an OpenAI or Anthropic API key; Capsuleer uses the Claude Code
+  and Codex logins.
+- **No caps nobody asked for.** Don't add limits, budgets, sample sizes or "max N" settings as a side effect.
+- **GPUs:** never pick the integrated GPU; anything that chooses a device pins it to a booked card. This project books
+  no GPU work unless `memory.yaml` says otherwise.
+- **Changing UI:** follow `AGENTS.md` → Interface and writing; if you can't open a browser, list the UI checks as not
+  run.
+- **Tools you never use:** Higgsfield, WinDbg, kd.
 
 ## 5. Finish the stage
 

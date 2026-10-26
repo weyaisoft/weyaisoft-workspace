@@ -36,14 +36,20 @@ def pairs(values, flag):
 
 
 def repo_files(root):
-    listed = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=root,
-                            capture_output=True, text=True, check=True).stdout.splitlines()
-    return sorted({path for path in listed if (root / path).is_file()} | {MAP})
+    # -z: NUL-separated and unquoted, so names with spaces or non-ASCII characters come back as they are.
+    listed = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=root,
+                            capture_output=True, check=True).stdout.decode("utf-8").split("\0")
+    return sorted({path for path in listed if path and (root / path).is_file()} | {MAP})
 
 
 def trace_ids(path):
+    """The IDs in the file's trace comments; None if the file isn't UTF-8 text (it needs a manifest entry)."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return None
     ids = []
-    for match in ANNOTATION.findall(path.read_text(encoding="utf-8")):
+    for match in ANNOTATION.findall(text):
         ids += [identity for identity in ID.findall(match) if identity not in ids]
     return ids
 
@@ -71,6 +77,9 @@ def plan(root, roles, manifests, manifest_ids):
                 continue
         else:
             ids, mode = trace_ids(root / path), "inline"
+            if ids is None:
+                problems.append(f"{path}: not text; pass --manifest PATH=REASON with --ids")
+                continue
             if not ids:
                 hint = "" if Path(path).suffix in INLINE_SUFFIXES else " or pass --manifest PATH=REASON"
                 problems.append(f"{path}: no trace comment; add one{hint}")

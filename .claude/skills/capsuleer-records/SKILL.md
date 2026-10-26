@@ -82,7 +82,17 @@ replacement to it with `supersedes`.
 - **A durable choice:** add it to `decisions.yaml` (`id`, `date`, `title`, `status`, `context`, `decision`,
   `consequences`). Supersede an old decision rather than editing it away.
 - **A lesson that will recur:** add it to `patterns.yaml` (`id`, `name`, `context`, `approach`, `examples`).
-- Never store credentials in any record.
+
+## House rules for what goes in a record
+
+- **Record what was verified.** Check the live state before writing it down (`git fetch` and confirm a merge commit
+  is on `origin/main`, run the check you're citing). If you can't, write that it's as reported and unverified.
+- **State, not schedule.** No timescales and no "later", "next session" or "tomorrow": write what's done, in
+  progress, next, or blocked on what. Dates are plain dates; times are UK time (BST/GMT), never UTC.
+- **Plain English, short.** Records are read by owner; run longer prose past `unslop`.
+- **Unrelated problems** found during work become an `open` task in `memory.yaml` `active_tasks` (or a
+  `patterns.yaml` lesson if it will recur), not a quiet fix.
+- **No credentials**, tokens or private data in any record.
 
 ## Finish every records change the same way
 
