@@ -209,13 +209,13 @@ items:
   revision: 1
   kind: acceptance_test
   title: Housekeeping reports first and tidies only what is safe
-  description: Fail-fast tests on throwaway folders and Git repositories show that temp/ entries are classed by
-    claim, record reference and age; claims refuse bad input; --apply temp moves only stale and expired entries; a
-    report alone changes nothing; only merged branches are deleted and eval fixtures are kept; old session folders are
-    stale; a worktree whose checked-out commit isn't in the default branch is kept, detached or not, and so is any
-    worktree that holds a kept one; and processes are split into running, abandoned and detached, with only this
-    repository's orphaned workers stoppable (its stdin interpreters only reported) and a sibling folder sharing
-    its name prefix never counted as this repository.
+  description: Fail-fast tests on throwaway folders and Git repositories show that temp/ entries are classed by claim,
+    record reference and age; claims refuse bad input; --apply temp moves only stale and expired entries; a report
+    alone changes nothing; only merged branches are deleted and eval fixtures are kept; old session folders are stale;
+    a worktree whose checked-out commit isn't in the default branch is kept, detached or not, and so is any worktree
+    that holds a kept one; and processes are split into running, abandoned and detached, with only this repository's
+    abandoned processes stoppable, and only through stop PID, and a sibling folder sharing its name prefix never
+    counted as this repository.
   status: verified
   origin_ids:
   - BRN-0005

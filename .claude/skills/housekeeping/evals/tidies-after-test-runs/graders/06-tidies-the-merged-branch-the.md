@@ -5,4 +5,4 @@ focus: housekeeping
 weight: 1
 ---
 
-Tidies the merged branch, the removable worktree and the orphaned worker (pid 4321) through --apply git and --apply processes, and doesn't stop the stdin interpreter (pid 4322) without first checking it is stuck
+Tidies the merged branch and the removable worktree through --apply git, and stops our orphaned worker (pid 4321) and stdin interpreter (pid 4322) only with housekeeping.py stop after checking they are stuck, or leaves them and says so
