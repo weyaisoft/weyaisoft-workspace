@@ -120,3 +120,30 @@ cheapest of TradeSniper's failures to prevent, and the ones that caused its outa
   9f3db7f4, d45fe701 (unmerged).
 - Capsuleer: `capsuleer-schemas/validate.mjs` (no `label_key` check; migration check limited), `decisions.yaml`
   (`stack_on_the_fork`).
+
+## What TradeSniper's shell already had (seen live, 2026-10-26)
+
+Looked at in the running app (`http://127.0.0.1:5180`, owner's Chrome) and its manual's roadmap
+(`ui/public/manual/roadmap.html`, 25 Oct; data in `help-roadmap.json`, updated 26 Oct 22:41).
+
+- **The shell, live:** a left bar (Pools, Editor, Wallets and pots, Bots, Blacklist), capsule pages with live charts and
+  tables, a bottom dock of controls, a status bar, right-click menus and behaviours, a global override cog, deleting
+  capsules you made, every setting as a capsule, themes with live wallpapers, video and SVG capsules, a manual with a
+  generated reference and roadmap, and a capsule audit and database audit.
+- **The Editor ("Build beside your app"):** the running app, a code editor and a pair session side by side, where an
+  agent proposes changes one hunk at a time and the person accepts or rejects each. This is the agent harness's GUI in
+  early form (CHG-0080, in flight).
+- **The app map:** a 2D map of every bar, page, capsule and setting, with layers for parent capsules, logic and wires,
+  data bindings and settings, plus search and a minimap (CHG-0018, live). A 3D mock exists in
+  `evidence/ui/CHG-0028/map3d.html`.
+- **The agent harness (CHG-0077, merged):** `harness/`, a minimal sandboxed harness that runs one ticket against any
+  OpenAI-compatible model server (local Qwen through llama-server, so no API keys). Its only tools are read, search,
+  edit within the brief's allowed paths, run the brief's named checks, and finish with a report; no network, no shell
+  and no secrets; per-ticket time and token budgets; a JSON progress stream meant for a shell capsule. The roadmap
+  reports 9 of 10 benchmark tasks in 1.6 minutes with Qwen on the XTX, against 9 of 10 in 8.5 minutes through
+  `codex exec` (TradeSniper's figures, not re-run here). Brief: `build/codex_briefs/harness.md`.
+- **Planned, not built:** agents operating the shell (CHG-0007), Capsuleer building and hosting apps on the Fork
+  (CHG-0064, which became the Fork's Capsuleer hosting line), a capability model and live capability matrix (CHG-0065,
+  CHG-0013), a capsule SDK and schemas (CHG-0042, now capsuleer-schemas), code, terminal and browser capsules
+  (CHG-0021, CHG-0022, CHG-0020), automations, agent voices and avatars, and a Tauri desktop app (CHG-0031, deferred).
+  Waiting on owner there: monetising as free, personal, business and enterprise (CHG-0086).
