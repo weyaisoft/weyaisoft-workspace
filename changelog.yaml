@@ -111,3 +111,13 @@ entries:
       - validate_traceability.py --base origin/main passes.
     remaining_work:
       - The vendored extractor finds no constraint in times such as "3pm", so a changed time is not checked; that is upstream behaviour and was left as it is.
+  - date: "2026-10-26"
+    task_id: vendor_mimic_stats
+    summary: Vendor unslop's mimic_stats.py, which the refine workflow needs to confirm a win
+    status: verified
+    changes:
+      - evals/mimic_stats.py copied into both unslop copies from theclaymethod/unslop at 17ed39c, with only a trace line added; VENDORED.md lists it (Codex review on PR 6).
+    verification:
+      - The copy matches upstream apart from the trace line; it uses only the standard library and starts no processes.
+      - On six paired samples that all improved it reports improved true (p 0.03125, CI 0.083 to 0.123); on a single pair it reports improved false.
+      - validate_traceability.py --base origin/main passes.
