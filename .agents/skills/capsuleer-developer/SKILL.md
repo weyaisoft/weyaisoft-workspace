@@ -96,8 +96,11 @@ These come from owner's standing instructions and `AGENTS.md`; reviewers fail a 
   validator and the merge suite are the repository's gates and always run; say what the impact check found, what you
   ran and why anything else didn't need to.
 - **Refuse bad input.** Unknown or malformed input is rejected with a clear error, never guessed at.
-- **No visible windows.** Code that starts a process starts it hidden (`CREATE_NO_WINDOW`, or `-WindowStyle Hidden`
-  for `Start-Process`); nothing opens a terminal, browser or app window.
+- **No visible windows, ever (hard rule).** Nothing you run and nothing your code starts may open a terminal, console,
+  browser or app window. Start every child process hidden: `CREATE_NO_WINDOW` or `DETACHED_PROCESS` in code,
+  `windowsHide: true` in Node, `-WindowStyle Hidden` for `Start-Process`, `STARTUPINFO` with `SW_HIDE` in Python.
+  If something truly can't run hidden, launch it off-screen without focus (`STARTF_USEPOSITION` at -32000,-32000 with
+  `SW_SHOWNOACTIVATE`, or `SW_SHOWMINNOACTIVE`) and say so in your summary. No `start`, `wt` or `os.startfile`.
 - **Subscriptions only.** Never add code that needs an OpenAI or Anthropic API key; Capsuleer uses the Claude Code
   and Codex logins.
 - **No caps nobody asked for.** Don't add limits, budgets, sample sizes or "max N" settings as a side effect.

@@ -15,7 +15,7 @@ SCRIPT = ROOT / "scripts" / "session_brief.py"
 
 def run(root):
     result = subprocess.run([sys.executable, str(SCRIPT), "--root", str(root)], capture_output=True, text=True,
-                            check=True)
+                            check=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     payload = json.loads(result.stdout)
     return payload["hookSpecificOutput"]["additionalContext"], payload
 

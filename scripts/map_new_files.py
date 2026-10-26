@@ -23,6 +23,7 @@ import yaml
 from validate_traceability import ANNOTATION, ID, INLINE_SUFFIXES, read_records, read_yaml, schema_check
 
 MAP = "PRD/traceability.yaml"
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)  # never open a console window on Windows
 
 
 def pairs(values, flag):
@@ -38,7 +39,7 @@ def pairs(values, flag):
 def repo_files(root):
     # -z: NUL-separated and unquoted, so names with spaces or non-ASCII characters come back as they are.
     listed = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=root,
-                            capture_output=True, check=True).stdout.decode("utf-8").split("\0")
+                            capture_output=True, check=True, creationflags=HIDDEN).stdout.decode("utf-8").split("\0")
     return sorted({path for path in listed if path and (root / path).is_file()} | {MAP})
 
 

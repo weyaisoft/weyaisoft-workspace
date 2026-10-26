@@ -108,3 +108,14 @@ entries:
       - The documented voice_score command failed with "the following arguments are required" and the fixed one scored a sample.
       - run_structure_climb.py with the mock generator converged from 5 violations to 0 in 3 rounds.
       - validate_traceability.py --base origin/main passes (14 items, 266 files).
+  - date: "2026-10-26"
+    task_id: hidden_windows_hard_rule
+    summary: Make "no visible terminals or windows" a hard rule everywhere it applies
+    status: verified
+    changes:
+      - The global CLAUDE.md, Codex's global AGENTS.md, this repo's AGENTS.md and all four role skills now say that no terminal, console or window may be launched unhidden, give the hidden-launch flags per language, and allow off-screen without focus only where hiding is impossible.
+      - map_new_files.py and the two new test files start their child processes with CREATE_NO_WINDOW.
+    verification:
+      - 58 regression tests pass; validate_traceability.py --base origin/main passes; all skills pass quick_validate.
+    remaining_work:
+      - The validator and test_traceability.py from App_Shell still start git without the flag (open task hide_validator_child_processes).

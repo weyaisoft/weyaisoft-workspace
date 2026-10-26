@@ -82,6 +82,13 @@ open_questions:
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: hide_validator_child_processes
+    outcome: scripts/validate_traceability.py and scripts/tests/test_traceability.py start git with CREATE_NO_WINDOW, per the hard rule on visible windows.
+    status: open
+    acceptance_check: Both subprocess calls pass creationflags CREATE_NO_WINDOW on Windows; the regression tests and validator pass; the same fix is offered to App_Shell, which they were copied from.
+    evidence:
+      - scripts/validate_traceability.py git() and test_traceability.py git() call subprocess.run without it (2026-10-26).
+    blockers: []
   - id: dev_team_rollout
     outcome: Capsuleer's InterChat team runs as agreed in memory.yaml interchat.seats, each seat following its role skill.
     status: in_progress

@@ -131,6 +131,10 @@ before starting it. If the brief didn't appear, run the script yourself.
 - Run user-facing prose (replies, PR descriptions, records he'll read) past the `unslop` skill.
 
 **Running the team**
+- **Hard rule: no visible terminals or windows.** Run your own commands through the Bash tool or as background tasks,
+  never in anything that opens a console window, and never with `start` or `wt`. Anything you or the team set up
+  launches its processes hidden (see `AGENTS.md`), or off-screen without focus where hiding is impossible. If owner
+  reports windows flashing, find the process that opens them and get it fixed by its owner.
 - Status comes from live state (InterChat, git, GitHub), never from memory or old notes.
 - Delegate only to models `agents.json` authorises, on subscription logins; never an API key. Separate CLI sessions
   outside the team's own pipeline need owner's OK.

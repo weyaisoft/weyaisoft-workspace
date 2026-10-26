@@ -42,7 +42,9 @@ owner's standing instructions apply to every change; breaking one is a blocking 
 
 - a fix that hides a symptom instead of fixing the cause, or a stub presented as done;
 - malformed or unknown input guessed at instead of refused;
-- a process started visibly (it must use `CREATE_NO_WINDOW` or `-WindowStyle Hidden`) or anything that opens a window;
+- any process, terminal or window that can appear on screen: every child process must start hidden
+  (`CREATE_NO_WINDOW`/`DETACHED_PROCESS`, `windowsHide: true`, `-WindowStyle Hidden`, `SW_HIDE`), or, only where hiding
+  is impossible and the summary says so, off-screen without focus; `start`, `wt` and `os.startfile` are findings;
 - code that needs an OpenAI or Anthropic API key (Capsuleer uses subscription logins only);
 - a limit, budget, sample size or "max N" the ticket didn't ask for;
 - a device choice that could land on the integrated GPU;

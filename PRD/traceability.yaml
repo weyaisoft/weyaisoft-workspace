@@ -18,7 +18,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 25547c2947e8d901046b4c55ade74dc684b792c8dfaabfa44836875dfc98ff64
+  reviewed_sha256: a057866d774b0f7bb7115bd9ec1887284206cb94da0891d3a529d98619ec7df4
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
@@ -414,7 +414,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 58125a7cc6d4975c504ba9bd2039aebf6ddf474a899fc23e0b6a8e5ac4b88166
+  reviewed_sha256: 1dbb52fcfedf298d8b46c84a43cb86db1a8b1d42698f1c320a8f5111a6fa73e6
 - path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/case.yaml
   role: test
   mode: inline
@@ -726,7 +726,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 1688e60c5047ef8a77d56e224a192d4be6d96e23e87ee97be0e85e7656fb1353
+  reviewed_sha256: bd7498c61a0663611c2ca8019f854f1ec030519f90171ade1845ce4b7560f1a9
 - path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/case.yaml
   role: test
   mode: inline
@@ -2617,7 +2617,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: ab271c3a535f7373a51c0e44daf9d1412a803e6e1322abc8a3a71b2a3f15f4ab
+  reviewed_sha256: 71ea278251dff6b3df6e5650e71d999ca4f472ad216c5b84cc61f1ab0a831186
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -5068,7 +5068,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 34dd0a3419b55248fb5600ac0e345372bc179410634c00025d5c0b7d5448f570
+  reviewed_sha256: 889b6fcc5e24a9d737ddd8956a907aa3f592e2e8d16a6ac4da6009bccfc7b6df
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -5439,7 +5439,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 28a81df130a03b6b80f072c464f9ae2b8a6a0f0d6f76f185d8395c9d876e90f7
+  reviewed_sha256: 5c1632b4d77c41c7f9f94b10223a32b9e9a99cd7a8c95f66fadd3883a92f66c5
 - path: decisions.yaml
   role: support
   mode: inline
@@ -5475,7 +5475,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 8693c31af5552b4e4344399ea584a456a832ec9d54d00a486ad141206f9b5618
+  reviewed_sha256: bd283539f3d9dc8fe1de4abb199634a033c68446893a8c60c490f2c2754da13f
 - path: patterns.yaml
   role: support
   mode: inline
@@ -5530,7 +5530,7 @@ files:
     reviewed_revision: 2
     review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
       points; this file still fits.'
-  reviewed_sha256: 8424f7387b8b9b7fcba319219f6190688e50e24759eb955af8fa29f80f4eaae7
+  reviewed_sha256: 53cc964af61d0f6a88952a45366be9c21c47b6455c67217f87d2b205b11849c9
 - path: scripts/requirements.lock
   role: support
   mode: inline
@@ -5606,7 +5606,7 @@ files:
   - id: TST-0004
     reviewed_revision: 3
     review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
-  reviewed_sha256: 5bb890639f710ba2987287b69a1affbdf04bbbd2882312f594fd6b9a11bfe1cc
+  reviewed_sha256: eab657831ef59fad8562e8ce9989fe8bbac3ecdce9658296bbab76216ea415bf
 - path: scripts/tests/test_session_brief.py
   role: test
   mode: inline
@@ -5627,7 +5627,7 @@ files:
   - id: TST-0004
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 4d738908915cc68e8b38043357f5ceb195bebb02614e0d0c1f909a94e13142cc
+  reviewed_sha256: cb22d07d4bdd223ab73eef7091ccce09fe700a67ad994a731245b301d943be98
 - path: scripts/tests/test_traceability.py
   role: test
   mode: inline

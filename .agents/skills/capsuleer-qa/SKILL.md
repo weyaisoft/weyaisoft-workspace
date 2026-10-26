@@ -47,7 +47,8 @@ Don't edit files to make anything pass; anything you write is thrown away after 
   impact check found, what ran and why the rest didn't.
 - **UI changes need eyes.** If the ticket touches UI, check it in a browser at desktop and narrowest width (overflow,
   wrapping, compact controls), per `AGENTS.md` → Interface and writing. Without a browser, those checks are not run.
-- **Nothing visible.** If running the change opens a window or a visible terminal, that's a failure.
+- **Nothing visible (hard rule).** If running the change makes any terminal, console or window appear, even briefly,
+  that's a failure. Name the command and the process that opened it.
 - **Out-of-scope problems** you notice go in the summary for the lead to log; they don't fail this ticket.
 - **Lessons:** if something failed in a way that will recur, end your summary with a `Lesson:` line; the lead records
   it in `patterns.yaml`.

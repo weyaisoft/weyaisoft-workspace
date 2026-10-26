@@ -29,7 +29,8 @@ class MapNewFilesTests(unittest.TestCase):
 
     def run_script(self, *args):
         return subprocess.run([sys.executable, str(SCRIPT), "--root", str(self.root), *args],
-                              capture_output=True, text=True)
+                              capture_output=True, text=True,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
     def entries(self):
         manifest = yaml.safe_load((self.root / "PRD/traceability.yaml").read_text(encoding="utf-8"))
