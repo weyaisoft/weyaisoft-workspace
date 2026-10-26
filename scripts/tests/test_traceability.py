@@ -65,7 +65,8 @@ class TraceabilityTests(unittest.TestCase):
         self.save()
 
     def git(self, *args):
-        result = subprocess.run(["git", "-C", str(self.root), *args], capture_output=True, text=True)
+        result = subprocess.run(["git", "-C", str(self.root), *args], capture_output=True, text=True,
+                                creationflags=trace.HIDDEN)
         self.assertEqual(result.returncode, 0, result.stderr)
         return result.stdout.strip()
 
@@ -436,6 +437,21 @@ class TraceabilityTests(unittest.TestCase):
         trace.validate(self.root)
         report = trace.validate(self.root, impact="BRN-0002")
         self.assertEqual(set(report["items"]), {"BRN-0002", "REQ-0002", "ARC-0001", "IMP-0001", "TST-0001"})
+
+    def test_git_starts_without_a_console_window(self):
+        calls = []
+        real = subprocess.run
+
+        def spy(*args, **kwargs):
+            calls.append(kwargs)
+            return real(*args, **kwargs)
+
+        trace.subprocess.run = spy
+        try:
+            trace.git(self.root, "rev-parse", "--is-inside-work-tree")
+        finally:
+            trace.subprocess.run = real
+        self.assertEqual(calls[0].get("creationflags"), getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
 if __name__ == "__main__":

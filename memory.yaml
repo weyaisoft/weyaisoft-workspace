@@ -78,25 +78,18 @@ open_questions:
   - id: unslop_commit_reference
     question: AGENTS.md (from App_Shell) says to commit using an `unslop-commit` skill, which doesn't exist here, in Job_Sniper or in installed skills. Drop that reference, or write commit messages with the vendored unslop skill instead? Found 2026-10-26 that Codex's global AGENTS.md names unslop-commit, unslop-review, unslop-file, unslop-reasoning and unslop-help, so they exist on the Codex side but not in Claude Code or this repo.
   - id: product_purpose
-    question: What is Capsuleer for? Its purpose, users and first-release scope are not recorded; the first brainstorm items (BRN-0002 onwards) depend on the answer.
+    question: What is Capsuleer for? Its purpose, users and first-release scope are not recorded; the first product brainstorm items (BRN-0005 onwards; 0002-0004 are team tooling) depend on the answer.
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
-  - id: hide_validator_child_processes
-    outcome: scripts/validate_traceability.py and scripts/tests/test_traceability.py start git with CREATE_NO_WINDOW, per the hard rule on visible windows.
-    status: open
-    acceptance_check: Both subprocess calls pass creationflags CREATE_NO_WINDOW on Windows; the regression tests and validator pass; the same fix is offered to App_Shell, which they were copied from.
-    evidence:
-      - scripts/validate_traceability.py git() and test_traceability.py git() call subprocess.run without it (2026-10-26).
-    blockers: []
   - id: dev_team_rollout
     outcome: Capsuleer's InterChat team runs as agreed in memory.yaml interchat.seats, each seat following its role skill.
     status: in_progress
     acceptance_check: team show capsuleer lists the four seats with their models, efforts and briefs; the role skills are merged to main; owner has reviewed the skill test results.
     evidence:
-      - Role skills and test cases on branch feat/dev-team-workflows (REQ-0002, IMP-0002).
+      - Role skills and test cases on PRs 4-7 (REQ-0002, IMP-0002); the seats are live in InterChat's workers settings with their fallbacks (InterChat ticket 807 merged, 2026-10-26).
     blockers:
-      - Seat briefs wait for PR #4 to merge; seat fallbacks wait for InterChat ticket 807.
-      - Seat fallbacks are InterChat ticket 807 (set per seat in workers settings; models must be in agents.json platforms).
-      - Claude seats can't run tests until they run sandboxed on linux-host (Lobby #11).
-      - GitHub PR flow for tickets is InterChat ticket 809; until then the lead opens PRs by hand at sign-off.
+      - The role skills reach main only when owner merges PRs 1, 4, 5, 6 and 7 in order; the seats' live charters don't point at their skills until the recorded briefs are applied after that.
+      - The live fallbacks for cap-dev-2 and cap-review still name GPT-6 Astra; InterChat's lead was asked to switch them to GPT-6.1 Sol high (Lobby #16; decision no_gpt6_astra).
+      - Claude seats can't run tests until InterChat ticket 811 (sandboxed shell on linux-host) ships; it was at sign-off on 2026-10-26.
+      - InterChat's GitHub PR flow (ticket 809) is merged but needs the lead's live pilot with owner on a scratch repository before Capsuleer opts in; until then the lead opens PRs by hand at sign-off.

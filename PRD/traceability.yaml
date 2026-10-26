@@ -5439,7 +5439,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 4a8e5474e9bef77ba8e881a5477bd125be49b125f152a5ba91af0cc087e4837c
+  reviewed_sha256: 137474c7d1e55b669c5942093c08bc34635a8d5c69cd7721db114b64f17952cc
 - path: decisions.yaml
   role: support
   mode: inline
@@ -5475,7 +5475,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 4d78d61f2d6814555b40cef23031c4d1f1d839bfe237973a4c39c9bd95637115
+  reviewed_sha256: 0e70ecfa17efbce1a3496b7589440430de0b94d19c9745050f9ff177cfd64e6d
 - path: patterns.yaml
   role: support
   mode: inline
@@ -5648,7 +5648,7 @@ files:
   - id: TST-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: ecc967c0bee18b25ce0039b7aa635ccd0aa3f2e1bfede080a5cec2d1b57b9ce1
+  reviewed_sha256: 1cc02cc7b3e80483048be8ffbd43cf6c13ce27d6989148f7ac48c16d7048b367
 - path: scripts/update_trace_hashes.py
   role: implementation
   mode: inline
@@ -5684,7 +5684,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: ead4b26202a5a4e5afe231fef8b644a7fa132e82cc0b44193e1ad45bb201c736
+  reviewed_sha256: 5b08d9e33a70dd9385731bc253c09864965a9b988f2007ec1fb33f49f7bac8d7
 - path: temp/README.md
   role: support
   mode: inline
