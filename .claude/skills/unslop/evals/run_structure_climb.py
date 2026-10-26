@@ -426,6 +426,9 @@ def climb(base_prompt, generate_cmd, genre, max_rounds, source_text=None):
                 "total_constraints": pres["total_constraints"],
                 "preserved": pres["preserved"],
                 "missing": pres["missing"],
+                # Semantic drift (a dropped "not", a changed hedge) passes the
+                # constraint check but still needs a human re-read; keep it.
+                "warnings": pres["warnings"],
             }
 
         directives = [] if scan["clean"] else build_directives(draft, scan, genre)
@@ -468,6 +471,7 @@ def build_report(args, rounds, terminal, converged):
         "initial_violations": initial,
         "final_violations": final,
         "violation_trajectory": [r["violation_count"] for r in rounds],
+        "preservation_warnings": [w for r in rounds for w in ((r["preservation"] or {}).get("warnings") or [])],
         "rounds": rounds,
     }
 
@@ -531,6 +535,7 @@ def main(argv):
         "rounds_used": report["rounds_used"],
         "initial_violations": report["initial_violations"],
         "final_violations": report["final_violations"],
+        "preservation_warnings": len(report["preservation_warnings"]),
     }, sort_keys=True))
 
     return {
