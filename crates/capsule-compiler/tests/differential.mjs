@@ -1,23 +1,54 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
 // Reference execution belongs in this test, never in the Rust checker.
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync, cpSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { createHash } from 'node:crypto'
 import { resolve, relative, join, basename, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { spawnSync } from 'node:child_process'
 
-const [binary, schemaDirectory] = process.argv.slice(2)
-assert(binary && schemaDirectory, 'usage: differential.mjs CAPC SCHEMA_DIRECTORY')
+const [binaryInput, schemaDirectory] = process.argv.slice(2)
+const probesOnly = process.argv[4] === '--probes-only'
+assert(binaryInput && schemaDirectory, 'usage: differential.mjs CAPC SCHEMA_DIRECTORY [--probes-only]')
+const binary = resolve(binaryInput)
 const root = resolve(schemaDirectory)
-const { BASE, VALID, parseJson, structure, newWorld, load } = await import(pathToFileURL(join(root, 'validate.mjs')))
-const schemaCommit = '5c6a19a3135c39a12a9f6a8bf3d043cbaaaad1da'
+const { BASE, VALID, parseJson, structure, newWorld, load, meaning, checkChangeSet } = await import(pathToFileURL(join(root, 'validate.mjs')))
+const schemaCommit = 'f0a25c192e29dcf1eb9362157af67df8c9fe8fba'
 const schemas = readdirSync(join(root, 'schemas')).filter(f => f.endsWith('.json')).sort().map(f => join(root, 'schemas', f))
 const invalid = readdirSync(join(root, 'examples/invalid')).filter(f => f.endsWith('.json') && f !== 'expect.json').sort().map(f => join(root, 'examples/invalid', f))
 const digest = createHash('sha256')
 for (const path of [join(root, 'validate.mjs'), ...schemas, ...BASE, ...VALID, ...invalid]) digest.update(readFileSync(path))
 console.log(`Schema baseline commit: ${schemaCommit}; source SHA-256: ${digest.digest('hex')}`)
+
+// Expose the private dictionary in a throwaway copy by appending an export, without
+// parsing source text or modifying the reference file. This also catches aliases
+// that have no matching document tag in an installed schema or corpus example.
+const dispatchRoot = mkdtempSync(join(tmpdir(), 'capsule-compiler-dispatch-'))
+let referenceTypes
+try {
+  cpSync(join(root, 'schemas'), join(dispatchRoot, 'schemas'), { recursive: true })
+  const module = join(dispatchRoot, 'validate.mjs')
+  writeFileSync(module, readFileSync(join(root, 'validate.mjs'), 'utf8') + '\nexport const __capcDocumentTypes = Object.keys(BY_SCHEMA)\n')
+  referenceTypes = (await import(pathToFileURL(module))).__capcDocumentTypes.sort()
+} finally {
+  assert(resolve(dispatchRoot).startsWith(resolve(tmpdir()) + sep))
+  rmSync(dispatchRoot, { recursive: true, force: true })
+}
+const dispatch = spawnSync(binary, ['document-types'], { encoding: 'utf8', windowsHide: true })
+assert.ifError(dispatch.error)
+assert.equal(dispatch.status, 0, dispatch.stderr)
+const nativeTypes = JSON.parse(dispatch.stdout)
+assert.equal(nativeTypes.length, new Set(nativeTypes).size)
+const candidateTags = new Set([...nativeTypes, ...schemas.map(path => JSON.parse(readFileSync(path, 'utf8')).properties?.schema?.const).filter(Boolean)])
+const checkDocumentTypes = types => assert.deepEqual([...types].sort(), referenceTypes, 'compiler document types equal validate.mjs BY_SCHEMA in both directions')
+checkDocumentTypes(nativeTypes)
+for (const schema of candidateTags) assert.equal(!structure({ schema }, 'document-type').includes(`document-type: unknown "schema" ${JSON.stringify(schema)}`), referenceTypes.includes(schema), `reference dispatch for ${schema}`)
+assert(referenceTypes.includes('capsuleer/trace@1'))
+assert.throws(() => checkDocumentTypes(nativeTypes.filter(tag => tag !== 'capsuleer/trace@1')))
+assert.throws(() => checkDocumentTypes([...nativeTypes, 'capsuleer/foreign@1']))
+console.log(`PASS document dispatch parity: ${nativeTypes.length} types; missing and extra type controls`)
+if (process.argv[4] === '--document-types-only') process.exit(0)
 
 // Structural rules have no world dependencies. Cache their reference verdicts, without calling add/meaning.
 const cache = new Map()
@@ -35,11 +66,88 @@ function document(path) {
   cache.set(path, result)
   return result
 }
-function reference(files) {
+// The reference has one semantic pass. Project its real diagnostics onto ARC-0009's
+// resolve boundary; do not use fixture names, expect.json, or the native result.
+// Units, port/type compatibility, access, execution graphs and text stay deferred.
+function isResolve(error, world) {
+  const separator = error.indexOf(': ')
+  const label = error.slice(0, separator), message = error.slice(separator + 2)
+  if (label.startsWith('value ') && /^unknown (?:setting|capsule)$/.test(message)) return true
+  if ([
+    /(?:setting|unit|type|capsule|event|effect action) \S+ (?:defined|is declared) twice/,
+    /(?:error code|trigger kind) \S+ is declared twice|op \S+ has two signatures/,
+    /missing run error code|missing trigger kind|op \S+ has no signature|gesture\.press is missing/,
+    /depends on unknown setting|replaced by unknown setting|policy names unknown (?:setting|group)|default for unknown setting|value for unknown setting/,
+    /renderer ".*" is not shipped|needs renderer ".*", which this app does not ship|host \S+ accepts unknown type/,
+    /(?:type|family|home capsule) \S+ does not exist|type \S+ is version|\S+ has no host "/,
+    /an app is the root|host \S+ does not accept type|home chain loops back/,
+    /a family member's id must start with/,
+    /binding reads unknown setting|binding reads .*which is not a variable/,
+    /unknown op |unknown trigger kind|trigger names unknown event|trigger button .* does not exist/,
+    /(?:wait|debounce|throttle|emit) names unknown event|effect names unknown action|fail names unknown error code|catch names unknown error code/,
+    /use names unknown component|use names .*which is not a program or script|use pins .*revision/,
+    /(?:map|filter|reduce|group) requires a program component|(?:map|filter|reduce|group) pins a future component revision/,
+    /set names .*which is not a variable|change trigger names unknown variable/,
+    /(?:state_get|state_set|change trigger) names undeclared state field|change trigger requires catalogued event/,
+    /machine transition names unknown event/,
+    /log names unknown level|trace log names unknown level/,
+    /target must name a program or script|target revision must match an available snapshot|trace world_revision is newer than the loaded snapshot/,
+    /test names unknown expected error code|unknown error code /,
+    /trace access names unknown capsule/,
+    /wire names unknown capsule|its (?:menu|keymap) capsule .* does not exist/,
+    /(?:setting|type|capsule) "[^"]+" does not exist|menu offers unknown setting|binds unknown setting/,
+    /menu capsule .* does not exist|capsule \S+ does not exist/,
+    /renames to unknown setting|retypes to unknown type/,
+    /expected world revision .*current revision|capsule \S+ (?:occurs more than once in put\/delete|replaces revision .*current revision|deletes revision .*current revision|has stored revision .*expected|is still used by)/,
+  ].some(pattern => pattern.exec(message)?.index === 0)) return true
+  // These compound reference diagnostics also cover later-phase constraints.
+  // Select the missing identity case only; an existing target's ports/flow are deferred.
+  const missing = /^(?:flow starts at|flow leads to|finally entry|machine (?:entry|exit) action) ([^\s,]+)/.exec(message)
+    ?? /^compensation (\S+) must be an effect step/.exec(message)
+  if (missing && !world.capsules.has(missing[1])) return true
+  if (/^timer_(?:start|cancel) requires a timer owned by the same script/.test(message)) {
+    const id = /capsule (\S+) \(/.exec(error)?.[1], c = world.capsules.get(id)
+    return c && !world.capsules.has(c.logic?.op?.timer)
+  }
+  if (/^machine guard must read an owned boolean output port/.test(message)) {
+    const c = world.capsules.get(/capsule (\S+) \(/.exec(error)?.[1])
+    return Boolean(c?.machine?.transitions.some(t => t.guard && !world.capsules.has(t.guard.capsule)))
+  }
+  if (/^fixed binding must name|^fixed trigger must belong|^expected exit must belong|^stub must name/.test(message)) {
+    const test = world.capsules.get(/^test (\S+) \(/.exec(label)?.[1])?.test
+    const entries = message.startsWith('fixed binding') ? test?.bindings : message.startsWith('fixed trigger') ? test?.triggers
+      : message.startsWith('expected exit') ? test?.expect.exits : test?.effects.responses
+    return Boolean(entries?.some(e => !world.capsules.has(e.capsule)))
+  }
+  if (/^trace step must belong|^trace step op differs/.test(message)) {
+    const run = /^trace (\S+) \(/.exec(label)?.[1]
+    const trace = [...world.traces.map(t => t.doc), ...[...world.capsules.values()].map(c => c.trace)].find(t => t?.run_id === run)
+    return Boolean(trace?.steps.some(step => message.startsWith('trace step must belong') ? !world.capsules.has(step.capsule) : !world.ops.has(step.op)))
+  }
+  return false
+}
+const baselineFiles = [...BASE, ...VALID]
+function referenceResolve(files, revision = 0) {
+  const world = newWorld(revision), errors = []
+  const extra = files.slice(baselineFiles.length)
+  load(files.slice(0, baselineFiles.length), world, errors)
+  if (extra.length) { world.changeSets = []; load(extra, world, errors) }
+  const result = [...errors, ...meaning(world)].filter(e => isResolve(e, world))
+  for (const { doc, label } of world.changeSets) {
+    const trial = structuredClone(world)
+    for (const { capsule } of doc.put) trial.capsules.set(capsule.id, capsule)
+    for (const { id } of doc.delete) trial.capsules.delete(id)
+    result.push(...checkChangeSet(world, doc, label).filter(e => isResolve(e.startsWith(label + ': ') ? e.slice(label.length + 2) : e, trial)))
+  }
+  return result
+}
+function reference(files, revision = 0) {
   const documents = [...schemas, ...files].map(document)
   // Schema documents are loaded/audited by the reference module at import; do not validate them as world documents.
   const parse = documents.every(d => d.parse.length === 0)
-  return { parse, schema: parse ? files.every(path => document(path).schema.length === 0) : null }
+  const schema = parse ? files.every(path => document(path).schema.length === 0) : null
+  const errors = schema ? referenceResolve(files, revision) : []
+  return { parse, schema, resolve: schema ? errors.length === 0 : null, errors }
 }
 function native(args) {
   const result = spawnSync(binary, ['check', '--schemas', root, ...args], { cwd: root, encoding: 'utf8', windowsHide: true })
@@ -58,15 +166,17 @@ function native(args) {
   }
   const phase = errors[0].phase
   assert(errors.every(e => e.phase === phase), 'a refusing phase must stop all later phases')
-  assert(['parse', 'schema', 'resolve'].includes(phase), `unexpected phase ${phase}`)
-  if (phase === 'resolve') assert(errors.every(e => e.code === 'C_PHASE_UNIMPLEMENTED'))
-  return { parse: phase !== 'parse', schema: phase === 'parse' ? null : phase !== 'schema', errors }
+  assert(['parse', 'schema', 'resolve', 'types'].includes(phase), `unexpected phase ${phase}`)
+  if (phase === 'types') assert(errors.every(e => e.code === 'C_PHASE_UNIMPLEMENTED'))
+  assert(errors.every(e => typeof e.fix === 'string' && e.fix && Array.isArray(e.nearest)))
+  return { parse: phase !== 'parse', schema: phase === 'parse' ? null : phase !== 'schema',
+    resolve: ['parse', 'schema'].includes(phase) ? null : phase !== 'resolve', errors }
 }
 let checked = 0
-const agreements = { corpus: { parse: 0, schema: 0 }, probes: { parse: 0, schema: 0 } }
+const agreements = { corpus: { parse: 0, schema: 0, resolve: 0 }, probes: { parse: 0, schema: 0, resolve: 0 } }
 function compare(label, expected, actual) {
   checked++
-  for (const phase of ['parse', 'schema']) {
+  for (const phase of ['parse', 'schema', 'resolve']) {
     assert.equal(actual[phase], expected[phase],
       `${label}: ${phase} disagreement after ${checked} cases (stopping at first failure)\n` +
       `validate.mjs: ${JSON.stringify(expected)}\ncapc: ${JSON.stringify(actual)}`)
@@ -74,7 +184,7 @@ function compare(label, expected, actual) {
       agreements[label.startsWith('valid/') || label.startsWith('invalid/') ? 'corpus' : 'probes'][phase]++
     }
   }
-  if (checked % 25 === 0) console.log(`Checked ${checked} cases; parse/schema disagreements: 0`)
+  if (checked % 25 === 0) console.log(`Checked ${checked} cases; parse/schema/resolve disagreements: 0`)
 }
 
 const temporary = mkdtempSync(join(tmpdir(), 'capsule-compiler-phases-'))
@@ -122,6 +232,8 @@ try {
     ['malformed-json', '{'],
     ['trailing-json', '{} true'],
     ['null-document', 'null'],
+    ['app-image-document', readFileSync(join(root, 'examples/app-image/valid/machines.json'), 'utf8')],
+    ['renderer-contracts-document', readFileSync(join(root, 'schemas/renderer-contracts.json'), 'utf8')],
   ]) {
     const path = join(temporary, `${name}.json`)
     writeFileSync(path, content)
@@ -155,12 +267,136 @@ try {
   }
   console.log('PASS phase cutoffs, complete entry diagnostics, stable codes and CLI argument refusals')
 
-  // No world is accepted: even a baseline whose ported phases agree must refuse at resolve.
+  // No world is accepted: even a baseline whose ported phases agree must refuse at types.
   const baseline = native([])
   compare('baseline', reference(files), baseline)
   assert(baseline.errors.every(e => e.code === 'C_PHASE_UNIMPLEMENTED'))
   compare('corpus-entry-cli', reference(files), native(['--corpus-entry', VALID[0]]))
 
+  const world = newWorld(), loaded = []
+  load(files, world, loaded)
+  assert.deepEqual(loaded, [])
+  for (const deferred of [
+    'capsule errorcases.s.work (probe): compensation chain is recursive',
+    'capsule errorcases.s (probe): flow leads to errorcases.s.work, which is not a step of this script',
+    'capsule sample (probe) const: expected text, got "effect names unknown action absent"',
+  ]) assert.equal(isResolve(deferred, world), false, 'the adapter preserves the phase boundary')
+  const sample = predicate => {
+    const value = [...world.capsules.values()].find(predicate)
+    assert(value, 'a baseline capsule must exercise this resolve channel')
+    const copy = structuredClone(value); delete copy.label; return copy
+  }
+  const op = c => c.logic?.op ?? { name: world.types.get(c.type.id)?.logic?.op }
+  const change = capsule => ({ schema: 'capsuleer/change-set@1', id: 'resolveprobe.edit',
+    made_by: { kind: 'person', id: 'probe' }, intent: 'Check compiler reference resolution.',
+    base_world_revision: 0, check_only: true, put: [{ capsule: { ...capsule, revision: capsule.revision + 1 },
+      replaces_revision: capsule.revision }], delete: [], text: {} })
+  const cases = [
+    ['type', c => true, c => { c.type.id = 'absent_type' }, 'R_UNKNOWN_NAME', '.type.id'],
+    ['type-version', c => true, c => { c.type.version++ }, 'R_TYPE_VERSION', '.type.version'],
+    ['home', c => c.home, c => { c.home.capsule = 'absent.home' }, 'R_UNKNOWN_NAME', '.home.capsule'],
+    ['host', c => c.home, c => { c.home.host = 'absent_host' }, 'R_UNKNOWN_HOST', '.home.host'],
+    ['variable-binding', c => op(c).name === 'const', c => { c.bindings = [{ port: 'out', source: {kind: 'variable', ref: 'absent.variable'} }] }, 'R_UNKNOWN_NAME', '.source.ref'],
+    ['setting-binding', c => op(c).name === 'const', c => { c.bindings = [{ port: 'out', source: {kind: 'setting', ref: 'layout.absent'} }] }, 'R_UNKNOWN_NAME', '.source.ref'],
+    ['wire', c => c.wires?.length, c => { c.wires[0].from.capsule = 'absent.wire' }, 'R_UNKNOWN_NAME', '.from.capsule'],
+    ['flow', c => op(c).name === 'script' && c.flow?.length, c => { c.flow[0].from = 'absent.flow' }, 'R_UNKNOWN_NAME', '.from'],
+    ['family', c => c.family, c => { c.family.of = 'absent.family' }, 'R_UNKNOWN_NAME', '.family.of'],
+    ['guard', c => op(c).name === 'state_machine' && c.machine.transitions.some(t => t.guard), c => { c.machine.transitions.find(t => t.guard).guard.capsule = 'absent.guard' }, 'R_UNKNOWN_NAME', '.guard.capsule'],
+    ['component', c => op(c).name === 'use', c => { c.logic.op.component = 'absent.component' }, 'R_UNKNOWN_NAME', '.component'],
+    ['component-kind', c => op(c).name === 'use', c => { c.logic.op.component = sample(x => op(x).name === 'const').id }, 'R_TARGET_KIND', '.component'],
+    ['state', c => op(c).name === 'state_get', c => { c.logic.op.field = 'absent_field' }, 'R_UNKNOWN_STATE', '.field'],
+    ['timer', c => op(c).name === 'timer_cancel', c => { c.logic.op.timer = 'absent.timer' }, 'R_UNKNOWN_NAME', '.timer'],
+    ['compensation', c => op(c).name === 'effect', c => { c.logic.op.compensate = 'absent.compensation' }, 'R_UNKNOWN_NAME', '.compensate'],
+    ['event', c => op(c).name === 'emit', c => { c.logic.op.event = 'absent.event' }, 'R_UNKNOWN_NAME', '.event'],
+    ['action', c => op(c).name === 'effect', c => { c.logic.op.action = 'absent.action' }, 'R_UNKNOWN_NAME', '.action'],
+    ['error', c => op(c).name === 'fail', c => { c.logic.op.code = 'absent_code' }, 'R_UNKNOWN_NAME', '.code'],
+    ['log-level', c => op(c).name === 'log', c => { c.logic.op.level = 'absent_level' }, 'R_UNKNOWN_NAME', '.level'],
+    ['test-target', c => c.test, c => { c.test.target.capsule = 'absent.target' }, 'R_UNKNOWN_NAME', '.target.capsule'],
+    ['test-revision', c => c.test, c => { c.test.target.revision = 999 }, 'R_TARGET_REVISION', '.target.revision'],
+    ['test-binding', c => c.test?.bindings.length, c => { c.test.bindings[0].capsule = 'absent.binding' }, 'R_UNKNOWN_NAME', '.bindings[0].capsule'],
+    ['test-error', c => c.test, c => { c.test.expect.error_code = 'absent_code' }, 'R_UNKNOWN_NAME', '.expect.error_code'],
+    ['trace-target', c => c.trace, c => { c.trace.target.capsule = 'absent.target' }, 'R_UNKNOWN_NAME', '.target.capsule'],
+    ['trace-revision', c => c.trace, c => { c.trace.target.revision = 999 }, 'R_TARGET_REVISION', '.target.revision'],
+    ['trace-world', c => c.trace, c => { c.trace.world_revision = 1 }, 'R_TRACE_WORLD_REVISION', '.world_revision'],
+    ['trace-access', c => c.trace, c => { c.trace.access.push('absent.access') }, 'R_UNKNOWN_NAME', c => `.access[${c.trace.access.length - 1}]`],
+    ['trace-error', c => c.trace, c => { c.trace.steps[0].error_code = 'absent_code' }, 'R_UNKNOWN_NAME', '.steps[0].error_code'],
+  ]
+  for (const [name, predicate, edit, code, suffix] of cases) {
+    const capsule = sample(predicate); edit(capsule)
+    const doc = change(capsule), path = join(temporary, `resolve-${name}.json`)
+    assert.deepEqual(structure(doc, name), [])
+    writeFileSync(path, JSON.stringify(doc))
+    const expected = reference([...files, path]), actual = native([path])
+    compare(`resolve-${name}`, expected, actual)
+    assert.equal(expected.resolve, false)
+    const field = typeof suffix === 'function' ? suffix(capsule) : suffix
+    const diagnostic = actual.errors.find(e => e.code === code && e.capsule === capsule.id && e.path.endsWith(field))
+    assert(diagnostic, `coded field diagnostic for ${name}`)
+    // Where the reference gives suggestions, require the same ordered candidates.
+    const nearest = expected.errors.map(e => /\(nearest: ([^)]+)\)/.exec(e)).find(Boolean)
+    if (nearest) assert.deepEqual(diagnostic.nearest, nearest[1].split(', '), name)
+  }
+  const revisionCapsule = sample(c => c.revision === 1)
+  for (const [name, edit, code] of [
+    ['revision-public', d => {}, null],
+    ['revision-stale', d => { d.put[0].replaces_revision++ }, 'R_REPLACES_REVISION'],
+    ['revision-next', d => { d.put[0].capsule.revision++ }, 'R_CAPSULE_REVISION'],
+    ['revision-world', d => { d.base_world_revision++ }, 'R_WORLD_REVISION'],
+    ['revision-touch', d => { d.put.push(structuredClone(d.put[0])) }, 'R_DUPLICATE_TOUCH'],
+    ['revision-delete', d => { d.put = []; d.delete = [{id:'absent.delete',revision:1}] }, 'R_DELETE_REVISION'],
+  ]) {
+    const doc = change(revisionCapsule); edit(doc)
+    const path = join(temporary, `${name}.json`)
+    // Exercise integer numeric aliases at every revision site as well.
+    writeFileSync(path, JSON.stringify(doc).replace(/("(?:revision|replaces_revision|base_world_revision)":)(\d+)/g, '$1$2.0'))
+    const expected = reference([...files, path]), actual = native([path])
+    compare(name, expected, actual)
+    if (code) assert(actual.errors.some(e => e.code === code), name)
+    else assert.equal(actual.resolve, true)
+  }
+  const matchedWorld = change(revisionCapsule); matchedWorld.base_world_revision = 7
+  const worldPath = join(temporary, 'world-revision-matched.json')
+  writeFileSync(worldPath, JSON.stringify(matchedWorld))
+  compare('world-revision-matched', reference([...files, worldPath], 7), native(['--world-revision', '7', worldPath]))
+  console.log('PASS resolve channels, ordered nearest names, private trials and revision aliases')
+
+  const type = structuredClone(world.types.get('rule')); delete type.label
+  type.id = 'resolveprobe_type'; type.policy['group:absent'] = 'off'
+  const groupPath = join(temporary, 'resolve-group.json')
+  assert.deepEqual(structure(type, groupPath), [])
+  writeFileSync(groupPath, JSON.stringify(type))
+  const groupResult = native([groupPath])
+  compare('resolve-group', reference([...files, groupPath]), groupResult)
+  assert(groupResult.errors.some(e => e.code === 'R_UNKNOWN_GROUP' && e.nearest.length))
+
+  const record = sample(c => op(c).name === 'const')
+  record.logic.op = { name: 'const', value_type: { kind: 'object', fields: {
+    lookup_key: {kind:'text',max_bytes:64,format:'plain'}, targets: {kind:'list',max_items:2,item:{kind:'ref',to:'capsule'}} },
+    required: ['lookup_key','targets'] }, value: {lookup_key:'ordinary.data',targets:['absent.nested']} }
+  delete record.ports // The catalogue derives the new const's output type.
+  const nestedPath = join(temporary, 'resolve-nested-reference.json')
+  writeFileSync(nestedPath, JSON.stringify(change(record)))
+  assert.deepEqual(structure(change(record), nestedPath), [])
+  const recordResult = native([nestedPath])
+  compare('resolve-nested-reference', reference([...files, nestedPath]), recordResult)
+  assert(recordResult.errors.some(e => e.path.endsWith('.value.targets[0]')))
+  assert(!recordResult.errors.some(e => e.path.includes('lookup_key')))
+
+  const combined = change(sample(c => op(c).name === 'const'))
+  combined.put[0].capsule.type.id = 'absent_type'
+  const other = sample(c => c.home); other.revision++; other.home.capsule = 'absent.home'
+  combined.put.push({ capsule: other, replaces_revision: other.revision - 1 })
+  const combinedPath = join(temporary, 'resolve-independent.json')
+  writeFileSync(combinedPath, JSON.stringify(combined))
+  const independent = native([combinedPath])
+  compare('resolve-independent', reference([...files, combinedPath]), independent)
+  assert(independent.errors.some(e => e.capsule === combined.put[0].capsule.id && e.path.endsWith('.type.id')))
+  assert(independent.errors.some(e => e.capsule === other.id && e.path.endsWith('.home.capsule')))
+  assert.deepEqual(independent.errors, native([combinedPath]).errors, 'resolve diagnostics are deterministic')
+  // A failed trial cannot affect a later invocation of the same baseline.
+  assert.deepEqual(native([]).errors, baseline.errors)
+
+  if (!probesOnly) {
   // Parse and structure have no cross-document dependencies. Batch the corpus through the real command,
   // attributing diagnostics to each input. Relative arguments also keep Windows command lines short.
   const matches = (error, path) => error.path === path || error.path.startsWith(path + '.') || error.path.startsWith(path + '[')
@@ -172,18 +408,23 @@ try {
   const schemaErrors = shaped.errors.filter(e => e.phase === 'schema')
   for (const error of [...syntaxErrors, ...schemaErrors]) assert(paths.some(path => matches(error, path)), 'corpus diagnostics belong to a supplied entry')
   for (const file of VALID) {
-    compare(`valid/${basename(file)}`, reference([file]), baseline)
+    // All valid documents occur together in the checked baseline.
+    compare(`valid/${basename(file)}`, reference(files), baseline)
   }
   for (const [i, path] of invalid.entries()) {
     const parse = !syntaxErrors.some(e => matches(e, paths[i]))
     const schema = parse ? !schemaErrors.some(e => matches(e, paths[i])) : null
-    compare(`invalid/${basename(path)}`, reference([path]), { parse, schema,
-      errors: [...syntaxErrors, ...schemaErrors].filter(e => matches(e, paths[i])) })
+    // Resolve depends on the whole world. Check each sound input independently,
+    // never combine unrelated change sets or packages into one resolve probe.
+    const actual = schema ? native([paths[i]]) : { parse, schema, resolve: null,
+      errors: [...syntaxErrors, ...schemaErrors].filter(e => matches(e, paths[i])) }
+    compare(`invalid/${basename(path)}`, reference([...files, path]), actual)
+  }
   }
 } finally {
   assert(resolve(temporary).startsWith(resolve(tmpdir()) + sep), 'cleanup stays inside the temporary directory')
   rmSync(temporary, { recursive: true, force: true })
 }
-console.log(`PASS corpus parse: ${agreements.corpus.parse} agreements; schema: ${agreements.corpus.schema} agreements; disagreements: 0`)
-console.log(`PASS supplemental parse: ${agreements.probes.parse} agreements; schema: ${agreements.probes.schema} agreements; disagreements: 0`)
-console.log(`PASS ${VALID.length} valid and ${invalid.length} refused corpus entries; semantic phases remain unported`)
+console.log(`PASS corpus parse: ${agreements.corpus.parse} agreements; schema: ${agreements.corpus.schema} agreements; resolve: ${agreements.corpus.resolve} agreements; disagreements: 0`)
+console.log(`PASS supplemental parse: ${agreements.probes.parse} agreements; schema: ${agreements.probes.schema} agreements; resolve: ${agreements.probes.resolve} agreements; disagreements: 0`)
+if (!probesOnly) console.log(`PASS ${VALID.length} valid and ${invalid.length} refused corpus entries; types, logic and text remain unported`)
