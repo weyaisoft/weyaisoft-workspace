@@ -1,0 +1,65 @@
+// trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
+//! Every valid example (and every valid app image) deserialises into the generated types; refused examples that
+//! fail only for structure don't.
+use capsule_types::Document;
+use std::{fs, path::PathBuf};
+
+fn schemas_dir(relative: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas").join(relative)
+}
+
+fn json_files(relative: &str) -> Vec<PathBuf> {
+    let dir = schemas_dir(relative);
+    let mut files: Vec<PathBuf> = fs::read_dir(&dir)
+        .unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
+        .map(|entry| entry.expect("directory entry").path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "json"))
+        .collect();
+    files.sort();
+    files
+}
+
+fn parse(path: &PathBuf) -> Result<Document, String> {
+    let text = fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    Document::parse(&text)
+}
+
+#[test]
+fn every_valid_example_deserialises() {
+    let mut failures = Vec::new();
+    let mut read = 0;
+    for dir in ["examples/valid", "examples/app-image/valid"] {
+        let files = json_files(dir);
+        assert!(!files.is_empty(), "{dir} holds no examples");
+        for path in files {
+            read += 1;
+            if let Err(e) = parse(&path) {
+                failures.push(format!("{}: {e}", path.display()));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{} of {read} valid documents don't deserialise:\n{}", failures.len(), failures.join("\n"));
+}
+
+#[test]
+fn refused_examples_that_fail_for_structure_do_not_deserialise() {
+    // Each is refused by validate.mjs for its structure alone; the serde error names the same field or value.
+    for (file, names) in [
+        ("package-with-script.json", "`script`"),  // unknown field "script"
+        ("capsule-no-maker.json", "`origin`"),     // missing "origin"
+        ("state-field-lifetime.json", "`forever`"), // "forever" is not one of the lifetimes
+    ] {
+        let path = schemas_dir("examples/invalid").join(file);
+        match parse(&path) {
+            Ok(_) => panic!("{file} deserialised, but its structure is refused"),
+            Err(e) => assert!(e.contains(names), "{file}: expected an error naming {names}, got {e}"),
+        }
+    }
+}
+
+#[test]
+fn a_document_must_name_a_known_schema() {
+    assert!(Document::parse(r#"{"id": "x"}"#).unwrap_err().contains("no schema field"));
+    assert!(Document::parse(r#"{"schema": "capsuleer/nothing@1"}"#).unwrap_err().contains("unknown document schema"));
+    assert!(Document::SCHEMAS.contains(&"capsuleer/capsule@1"));
+}

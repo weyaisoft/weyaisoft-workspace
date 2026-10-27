@@ -1,0 +1,36 @@
+<!-- trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 -->
+# Capsule types: Rust and TypeScript, generated from the schemas
+
+The runtime and the app read capsule documents through these types, never hand-written copies (IMP-0007).
+`generate.mjs` reads `capsuleer-schemas/schemas/index.json` and every schema it lists, and writes:
+
+- `src/generated.rs`: the Rust types (serde), in the `capsule-types` crate;
+- `ts/capsuleer-types.ts`: the TypeScript types.
+
+Both come from one model of the schemas. Each schema is a module (Rust) or namespace (TypeScript) named after its
+file: `capsule`, `app_image`, `value_types` and so on, with `core.schema.json` as `core_schema`. A module has a type
+for the schema's root and one for each `$defs` entry. `Document` reads any document by its `schema` field:
+`capsule_types::Document::parse(text)` in Rust.
+
+The types carry structure: fields, which are required, closed objects, enums, constants and variants. Patterns,
+lengths, ranges and every meaning rule stay with `validate.mjs` and the compiler. A schema shape the generator
+doesn't know (an `allOf`, say) stops it with the file and pointer, rather than being guessed at.
+
+## Regenerate
+
+After any schema change, run from the repository root and commit both files:
+
+```text
+node crates/capsule-types/generate.mjs
+```
+
+Never edit the generated files by hand. Running the generator twice on the same schemas gives byte-identical files.
+
+## What the checks guard
+
+- `node crates/capsule-types/generate.mjs --check` (the Traceability workflow runs it) fails when either committed
+  file differs from what the schemas produce, or when two runs disagree. A schema edited or added without
+  regenerating fails CI.
+- `cargo test --offline -p capsule-types` reads every document in `capsuleer-schemas/examples/valid/` and
+  `capsuleer-schemas/examples/app-image/valid/` through `Document`. It also shows three refused examples that fail
+  only for structure failing to deserialise: an unknown field, a missing field and a value outside an enum.
