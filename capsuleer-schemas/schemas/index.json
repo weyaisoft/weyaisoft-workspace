@@ -1,6 +1,7 @@
 {
   "schema": "capsuleer/schema-index@1",
   "schemas": [
+    { "file": "change-set.schema.json", "$id": "urn:capsuleer:change-set:1", "purpose": "Atomic checks of capsule puts, deletions and locale text against a world revision." },
     { "file": "capsule-type.schema.json", "$id": "urn:capsuleer:capsule-type:1", "purpose": "Capsule types, renderers, policies, parts, hosts and fixed ports." },
     { "file": "capsule.schema.json", "$id": "urn:capsuleer:capsule:1", "purpose": "Capsule identity, structure, values, ports, wires and logic." },
     { "file": "core.schema.json", "$id": "urn:capsuleer:core:1", "purpose": "Built-in renderers, units, types, op signatures, events, effect actions and capsules." },

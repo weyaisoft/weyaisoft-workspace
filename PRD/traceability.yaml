@@ -7670,8 +7670,8 @@ files:
       remain out of scope.
   - id: REQ-0025
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
@@ -7695,10 +7695,12 @@ files:
     review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
   - id: ARC-0018
     reviewed_revision: 2
-    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: IMP-0022
     reviewed_revision: 2
-    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: TST-0009
     reviewed_revision: 2
     review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
@@ -7739,7 +7741,11 @@ files:
   - id: TST-0026
     reviewed_revision: 2
     review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
-  reviewed_sha256: 2a26b6298841bcd6e4827de474b4c578b38e629b0d995f125d03b3adc8609605
+  - id: TST-0008
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  reviewed_sha256: f9d8cd0d2b58f0e7bd3d5d1f39e5c3e9a2755776647abc84c56fe72228367449
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -8068,6 +8074,252 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 24736b4430832a911ea6894ac818f39844c324558df137683a6e0846b3443332
+- path: capsuleer-schemas/examples/invalid/change-set-bad-capsule.json
+  role: test
+  mode: manifest
+  reason: JSON artifact for atomic change-set validation; persistence belongs to the store.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: TST-0008
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  reviewed_sha256: dcc8ecc05f205d989abd48c8a7f93400213f3f0a4ef28d990e5de7624a49b1dd
+- path: capsuleer-schemas/examples/invalid/change-set-delete-used.json
+  role: test
+  mode: manifest
+  reason: JSON artifact for atomic change-set validation; persistence belongs to the store.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: TST-0008
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  reviewed_sha256: 97bdf87a8ba6710ef0e4bae4e56d2f846181d693c638320b9f665613955e9530
+- path: capsuleer-schemas/examples/invalid/change-set-stale.json
+  role: test
+  mode: manifest
+  reason: JSON artifact for atomic change-set validation; persistence belongs to the store.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: TST-0008
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  reviewed_sha256: a533839d9835826c754c24a441940966100c3c6c29daf472e050ed26ab7b628a
 - path: capsuleer-schemas/examples/invalid/compare-type-mismatch.json
   role: test
   mode: manifest
@@ -8494,8 +8746,8 @@ files:
       remain out of scope.
   - id: REQ-0025
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
@@ -8519,10 +8771,12 @@ files:
     review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
   - id: ARC-0018
     reviewed_revision: 2
-    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: IMP-0022
     reviewed_revision: 2
-    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: TST-0009
     reviewed_revision: 2
     review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
@@ -8562,7 +8816,11 @@ files:
   - id: ARC-0012
     reviewed_revision: 2
     review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
-  reviewed_sha256: 3227105c3301bb54de41edc133e0adfbc6fb0da0ca6f8a6a71b932eff8edc8f1
+  - id: TST-0008
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  reviewed_sha256: c265bbe6d294d7258a02cffbe998f4fdaf7537472de3e13a59ba3cd3dd9ab57f
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -9200,8 +9458,8 @@ files:
       remain out of scope.
   - id: REQ-0025
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Round 2 closes index fields and reuses schema identifiers loaded at startup.
@@ -9226,11 +9484,12 @@ files:
       remain out of scope.
   - id: ARC-0018
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: IMP-0022
     reviewed_revision: 2
-    review_note: Implements ticket 1A only; remaining schema revision work is outside this slice.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: TST-0009
     reviewed_revision: 2
     review_note: Includes refused unknown fields at both index levels.
@@ -9252,7 +9511,19 @@ files:
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
-  reviewed_sha256: 24e4b0fc14c4d14b6fe1e3240be4473cf76fdedacca7ee671c822a8330c1a93b
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: TST-0008
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  reviewed_sha256: bc8720e68b49afbafee90f18b8a7100c6c2b4a69725126f8080f1576e268a3bf
 - path: capsuleer-schemas/examples/invalid/schema-index-missing.json
   role: test
   mode: manifest
@@ -9268,8 +9539,8 @@ files:
       remain out of scope.
   - id: REQ-0025
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -9296,11 +9567,12 @@ files:
       remain out of scope.
   - id: ARC-0018
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: IMP-0022
     reviewed_revision: 2
-    review_note: Implements ticket 1A only; remaining schema revision work is outside this slice.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: TST-0009
     reviewed_revision: 2
     review_note: Checks index coverage, missing files, duplicate entries and identifiers.
@@ -9322,7 +9594,19 @@ files:
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
-  reviewed_sha256: a8132807176e122194a2bad35e6383a7b2e20a24006252494cf01d7c0a1906aa
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: TST-0008
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  reviewed_sha256: 7765338a8d009f4304438fd2804ccb079f89679fc41030bee49b63b2d19841e9
 - path: capsuleer-schemas/examples/invalid/schema-index-unknown-field.json
   role: test
   mode: manifest
@@ -9338,8 +9622,8 @@ files:
       remain out of scope.
   - id: REQ-0025
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Round 2 closes index fields and reuses schema identifiers loaded at startup.
@@ -9364,11 +9648,12 @@ files:
       remain out of scope.
   - id: ARC-0018
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: IMP-0022
     reviewed_revision: 2
-    review_note: Implements ticket 1A only; remaining schema revision work is outside this slice.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: TST-0009
     reviewed_revision: 2
     review_note: Includes refused unknown fields at both index levels.
@@ -9390,7 +9675,19 @@ files:
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
-  reviewed_sha256: 01eda87c0ab5a973c31959ac2bc5398e41d37822144dbc685117998fb1875350
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: TST-0008
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  reviewed_sha256: 706c7c359aeb16ae21b2c8c27160ac17d3a55f2ab8c9e4b1b454cf7ba71eabcd
 - path: capsuleer-schemas/examples/invalid/script-over-effects.json
   role: test
   mode: manifest
@@ -10169,6 +10466,170 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 9b428ac59e7bd4ab75d4c2834140ab99ce2965777bf834b08c420bbc4954a20b
+- path: capsuleer-schemas/examples/valid/change-set-script.json
+  role: test
+  mode: manifest
+  reason: JSON artifact for atomic change-set validation; persistence belongs to the store.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: TST-0008
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  reviewed_sha256: 164123488d1e25f36f43f6b049701efd97ad3e985c081648b5636b680edb1282
+- path: capsuleer-schemas/examples/valid/change-set-title.json
+  role: test
+  mode: manifest
+  reason: JSON artifact for atomic change-set validation; persistence belongs to the store.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: TST-0008
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  reviewed_sha256: 5cdcae9cdd4bd152632006e74fc3e5fafa353989684cb7e957b8c4de59161c9c
 - path: capsuleer-schemas/examples/valid/keymap-tables.json
   role: support
   mode: manifest
@@ -11083,6 +11544,88 @@ files:
     review_note: Schema revision 1B (ticket 3) - emit takes an event, effect actions are dotted ids, scripts
       state max_effects.
   reviewed_sha256: 93ffaf5cab095b76f3e1f1b63a958c787021b6a2c2e3f0750771322904b2f48d
+- path: capsuleer-schemas/schemas/change-set.schema.json
+  role: implementation
+  mode: manifest
+  reason: JSON artifact for atomic change-set validation; persistence belongs to the store.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  - id: TST-0008
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  reviewed_sha256: 8ad52c7aebe0e13678dde24a68a986c272434a18947174e5873cbcc4acbc9cc9
 - path: capsuleer-schemas/schemas/core.schema.json
   role: implementation
   mode: manifest
@@ -11193,8 +11736,8 @@ files:
       remain out of scope.
   - id: REQ-0025
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -11221,11 +11764,12 @@ files:
       remain out of scope.
   - id: ARC-0018
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: IMP-0022
     reviewed_revision: 2
-    review_note: Implements ticket 1A only; remaining schema revision work is outside this slice.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: TST-0009
     reviewed_revision: 2
     review_note: Checks index coverage, missing files, duplicate entries and identifiers.
@@ -11270,7 +11814,11 @@ files:
     reviewed_revision: 2
     review_note: Schema revision 1B - the core and package purposes name the effect actions effect steps
       look up.
-  reviewed_sha256: 463146e11db649e38fb00fe86d5f08210cf0fab74642c1b82501bf0a0bd3fb02
+  - id: TST-0008
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  reviewed_sha256: 9fe6e910ca721dec31e03ee1683a628b46ff1158cb5b44b34a166e833ae05095
 - path: capsuleer-schemas/schemas/keymap.schema.json
   role: support
   mode: manifest
@@ -11614,8 +12162,8 @@ files:
       remain out of scope.
   - id: REQ-0025
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
@@ -11639,10 +12187,12 @@ files:
     review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
   - id: ARC-0018
     reviewed_revision: 2
-    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: IMP-0022
     reviewed_revision: 2
-    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
   - id: TST-0009
     reviewed_revision: 2
     review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
@@ -11684,7 +12234,11 @@ files:
   - id: TST-0026
     reviewed_revision: 2
     review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
-  reviewed_sha256: 1c6b8894197a2e9ee68b326fdd68c219ec878d8e2905f40ef24e98ef298174f1
+  - id: TST-0008
+    reviewed_revision: 2
+    review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
+      worlds; saving is outside this slice.
+  reviewed_sha256: 3d778ffb0a745f03d2c5768608a147c00bd382c1dc3abe5c2058cf9b751b74d2
 - path: changelog.yaml
   role: support
   mode: inline
