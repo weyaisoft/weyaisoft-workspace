@@ -1,0 +1,7 @@
+{
+  "schema": "capsuleer/renderer-props@1",
+  "renderer": "control",
+  "version": 1,
+  "props": {},
+  "no_props": "Takes no props in version 1. It reads its label from text.title_key and its look from settings. Which kind it is (button, switch, value or chip) and what it shows or acts on are not decided yet (README, Renderer input contracts)."
+}

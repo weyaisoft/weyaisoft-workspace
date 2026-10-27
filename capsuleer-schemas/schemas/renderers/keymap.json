@@ -1,0 +1,7 @@
+{
+  "schema": "capsuleer/renderer-props@1",
+  "renderer": "keymap",
+  "version": 1,
+  "props": {},
+  "no_props": "Takes no props. Its bindings are the setting content.keymap.bindings and whether it shows hints is content.keymap.show_hints."
+}

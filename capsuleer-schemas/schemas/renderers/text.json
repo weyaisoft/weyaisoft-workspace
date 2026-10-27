@@ -1,0 +1,7 @@
+{
+  "schema": "capsuleer/renderer-props@1",
+  "renderer": "text",
+  "version": 1,
+  "props": {},
+  "no_props": "Takes no props in version 1. It reads its label from text.title_key and its look from settings. Which text key it shows beyond its label, and where its placeholder values come from, are not decided yet (README, Renderer input contracts)."
+}

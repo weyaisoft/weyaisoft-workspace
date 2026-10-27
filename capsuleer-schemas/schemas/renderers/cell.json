@@ -1,0 +1,7 @@
+{
+  "schema": "capsuleer/renderer-props@1",
+  "renderer": "cell",
+  "version": 1,
+  "props": {},
+  "no_props": "Takes no props. Its value is its value port, filled by its binding (a table field), with the port's value type and unit; the field it stands for is its family binding (kind cell)."
+}

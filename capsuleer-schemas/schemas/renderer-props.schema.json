@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:renderer-props:1",
+  "title": "Capsuleer renderer input contract",
+  "description": "What one catalogue renderer reads from a capsule's content.props: each input's name, value type, whether it's required and, if not, its default. One contract per catalogue renderer lives in schemas/renderers/<renderer id>.json. A renderer that takes no props says so in no_props, with where it reads its inputs instead (settings, text keys, hosts, bindings, family binding, logic). A prop the contract doesn't name is refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "renderer", "version", "props"],
+  "properties": {
+    "schema": { "const": "capsuleer/renderer-props@1" },
+    "renderer": { "description": "The catalogue renderer id (core.json renderers).", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+    "version": { "description": "The catalogue renderer version this contract is for.", "type": "integer", "minimum": 1 },
+    "props": {
+      "description": "The inputs it reads from content.props, keyed by name. Empty when it takes none.",
+      "type": "object",
+      "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+      "additionalProperties": { "$ref": "#/$defs/Prop" }
+    },
+    "no_props": { "description": "Required when props is empty: that it takes no props, and where it reads its inputs instead.", "type": "string", "minLength": 20, "maxLength": 600 }
+  },
+  "oneOf": [
+    { "properties": { "props": { "maxProperties": 0 } }, "required": ["no_props"] },
+    { "properties": { "props": { "minProperties": 1 } }, "not": { "required": ["no_props"] } }
+  ],
+  "$defs": {
+    "Prop": {
+      "description": "One input. A required input has no default; an optional one always has one.",
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["purpose", "value_type", "required"],
+          "properties": { "purpose": { "type": "string", "minLength": 10, "maxLength": 300 }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" }, "required": { "const": true } }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["purpose", "value_type", "required", "default"],
+          "properties": { "purpose": { "type": "string", "minLength": 10, "maxLength": 300 }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" }, "required": { "const": false }, "default": {} }
+        }
+      ]
+    }
+  }
+}

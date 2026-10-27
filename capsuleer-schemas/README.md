@@ -51,6 +51,7 @@ The index is a manifest, so it does not list itself as a schema.
 | `schemas/theme.schema.json` | A theme: kinded tokens (colour, px, font, font size, shadow, animation) |
 | `schemas/keymap.schema.json` | Hotkeys: triggers (chord, sequence, hold + wheel, hold + click, long press), targets (action, setting, menu, capsule), scope (global, focused, hovered) |
 | `schemas/menu.schema.json` | A right-click menu's items: action, setting (toggle, picker or field), part style, submenu, separator |
+| `schemas/renderer-props.schema.json` | A renderer's input contract: the `content.props` it reads (name, value type, required, default), one per catalogue renderer in `schemas/renderers/` |
 | `schemas/core.schema.json` | What the app ships: approved renderers, core units, core types, every op's signature, the events logic listens to, the effect actions scripts take, and built-in capsules such as the default menu (`catalogue/core.json`) |
 | `schemas/package.schema.json` | How another project ships capsules: data only, namespaced, with any units, events and effect actions of its own |
 | `schemas/migration.schema.json` | Moving stored data between versions: declarative steps, one version at a time |
@@ -732,9 +733,53 @@ regressions. The tests write only to a fresh system temporary directory and remo
 it afterwards, so they can run in a read-only checkout. JSON uses sorted keys and
 LF endings so regeneration is byte-identical.
 
+<!-- trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0023 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 ARC-0012 ARC-0018 IMP-0022 TST-0009 -->
+## Renderer input contracts
+
+Each catalogue renderer has a contract in `schemas/renderers/<renderer id>.json`, in the format
+`schemas/renderer-props.schema.json` (`capsuleer/renderer-props@1`) describes. It lists the inputs the renderer
+reads from a capsule's `content.props`. For each input it gives a purpose, a value type from value-types.schema.json,
+and whether it's required; an optional input always has a default. A prop the contract doesn't name is refused. A
+renderer that takes no props says so in `no_props`, with where it reads its inputs instead. There is exactly one
+contract per catalogue renderer, at the renderer's catalogue version.
+
+In version 1, no renderer takes props. Every input the examples and catalogue give a renderer already has a home
+elsewhere:
+
+- settings: table columns, sort and paging; chart height, legend and range; menu items; keymap bindings
+- the capsule's hosts: its children, nodes, steps or tabs
+- `text.title_key`: its label
+- bindings and ports: a cell's value and unit
+- the family binding: a tab's record, a setting field's setting
+- the logic op: a logic node
+
+No valid example sets `content.props`, so each one passes its renderer's contract empty. These inputs aren't
+decided yet. Each stays out of the contracts until it is:
+
+- **table**: where its rows come from (a data source, bindings or ports).
+- **chart**: where its series come from.
+- **text**: which text key it shows beyond its label, and where its placeholder values come from.
+- **control**: which kind it is (button, switch, value or chip), and what it shows or acts on.
+
+`node capsuleer-schemas/renderer-props.test.mjs` checks:
+
+- every contract against the format, with validate.mjs's keyword subset;
+- that there is one contract per catalogue renderer and none for anything else;
+- that every valid example capsule's props pass its renderer's contract.
+
+Its refused examples, in `examples/renderer-props/`, are props a contract doesn't name, and contracts that break the
+format: a required input with a default, an optional one without, a value type that isn't one, and an empty `props`
+with no `no_props`. Each refused contract also passes once its `fix` is applied, so it fails only for its stated
+flaw.
+
+The test can refuse only an unknown prop, because no contract takes props yet. A missing required prop or a value of
+the wrong type can't occur. The first contract that takes props must add those two checks, using validate.mjs's
+value checker; the test refuses to pass until then. Wiring the contracts into validate.mjs is a later ticket.
+
+The app image carries `content` as the capsule has it, so these contracts also govern the props it holds.
+
 ## Open, not in version 1
 
-- Each renderer's input contract (`content.props`)
 - The slash-command grammar (menus and hotkeys have their actions)
 - The sound and icon asset library
 - The screen map and effect map for agents (CHG-0008)

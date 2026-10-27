@@ -1,0 +1,7 @@
+{
+  "schema": "capsuleer/renderer-props@1",
+  "renderer": "page",
+  "version": 1,
+  "props": {},
+  "no_props": "Takes no props. It draws the capsules in its main host and reads its title from text.title_key and its layout and look from its settings."
+}

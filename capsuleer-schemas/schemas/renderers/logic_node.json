@@ -1,0 +1,7 @@
+{
+  "schema": "capsuleer/renderer-props@1",
+  "renderer": "logic_node",
+  "version": 1,
+  "props": {},
+  "no_props": "Takes no props. It draws its logic op (logic.op, or its type's op) and its resolved ports, with the op's parameters as written in the capsule."
+}

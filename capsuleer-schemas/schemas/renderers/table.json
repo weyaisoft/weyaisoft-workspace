@@ -1,0 +1,7 @@
+{
+  "schema": "capsuleer/renderer-props@1",
+  "renderer": "table",
+  "version": 1,
+  "props": {},
+  "no_props": "Takes no props in version 1. Columns, sort, page size and pinning are the settings content.table.columns, content.table.sort, content.table.page_size and content.table.pinned_first; its toolbar and filters are its hosts. Where its rows come from is not decided yet (README, Renderer input contracts)."
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "capsuleer/renderer-props@1",
+  "renderer": "app",
+  "version": 1,
+  "props": {},
+  "no_props": "Takes no props. It draws the capsules in its contents host, its current page and bars, each by its own renderer, and reads its look and behaviour from its settings."
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "capsuleer/renderer-props@1",
+  "renderer": "chart",
+  "version": 1,
+  "props": {},
+  "no_props": "Takes no props in version 1. Height, legend, crosshair, range and line count are the settings content.chart.height, content.chart.legend, content.chart.crosshair, content.chart.range and content.chart.max_lines; its toolbar is a host. Where its series come from is not decided yet (README, Renderer input contracts)."
+}

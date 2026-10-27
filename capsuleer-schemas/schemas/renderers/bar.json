@@ -1,0 +1,7 @@
+{
+  "schema": "capsuleer/renderer-props@1",
+  "renderer": "bar",
+  "version": 1,
+  "props": {},
+  "no_props": "Takes no props. It draws the capsules in its body host; its edge, thickness, length and closed state (rail, strip, panel or expanded) are the layout and behaviour settings."
+}
