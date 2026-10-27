@@ -1,4 +1,5 @@
 {
+ "run-program-no-logic-max-nodes.json": "capsule runrules.p (run-program-no-logic-max-nodes.json.put[0].capsule): has 5 nodes, over logic.max_nodes 1",
  "run-period-floor-high.json": "60001 is outside 1..60000",
  "run-period-floor-low.json": "0 is outside 1..60000",
  "run-system-period-floor.json": "period 10 ms is below logic.min_period_ms 20",
