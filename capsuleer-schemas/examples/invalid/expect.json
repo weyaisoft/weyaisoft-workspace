@@ -1,4 +1,5 @@
 {
+ "observe-state-write-secret.json": "trace must redact a secret or derived value",
  "observe-variable-write-secret.json": "trace must redact a secret or derived value",
  "observe-variable-binding-secret.json": "trace must redact a secret or derived value",
  "observe-script-program-volume.json": "may run up to 1 effects, over its max_effects",

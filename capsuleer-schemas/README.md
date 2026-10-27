@@ -714,10 +714,18 @@ those capsules' access rules.
 Every recorded value carries provenance and an explicit `secret` marker.
 `secret: true` permits only the source reference, with no payload. Settings,
 stored setting values, capsules and ports can declare `secret: true`; bindings,
-wires, variable writes and component calls propagate confidentiality. A `set` of a
-secret-derived value marks the destination variable and its later readers secret.
-A public-looking provenance
-reference cannot override a secret input or derived result. Ordinary record fields
+wires and stored values propagate confidentiality through one dataflow helper.
+It connects variable `set`/read and instance `state_set`/`state_get` channels,
+record and list operations, component interfaces, calls and returns. No operation
+declassifies its inputs. Event payloads and change notifications retain the same
+markers. State fields are identified by both owning capsule and field name.
+Component outputs conservatively retain confidentiality from internal values;
+caller context bindings retain it from interface inputs. External table/context
+data needs a declared secret owner, setting or port to seed confidentiality.
+The validator's channel table checks public, leaking and redacted forms, including
+reversed processing order, and confirms unrelated state fields stay independent.
+A public-looking provenance reference cannot override a secret input or derived
+result. Ordinary record fields
 such as `lookup_key` or `title_key` are data when carried as typed values.
 These markers describe confidentiality; the opaque secret type is a later step.
 

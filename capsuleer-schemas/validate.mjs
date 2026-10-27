@@ -511,6 +511,63 @@ const PRESS = 'gesture.press'
 function eventOf(o) {
   return o.name === 'emit' || EVENT_WAITS.has(o.name) ? o.event : o.on === 'event' ? o.ref : o.on === 'button' ? PRESS : o.on === 'change' ? 'state.changed' : null
 }
+// One monotone dataflow for all catalogue value channels; no operation declassifies its inputs.
+// trace: BRN-0030 REQ-0041 ARC-0018 IMP-0022 TST-0026
+function confidentiality(world, portsOf, declaredPorts, container) {
+  const key = (...parts) => JSON.stringify(parts), port = (id, name) => key('port', id, name)
+  const state = (id, field) => key('state', id, field), setting = id => key('setting', id)
+  const edges = new Map(), hidden = new Set(), pending = []
+  const connect = (from, to) => { if (!edges.has(from)) edges.set(from, new Set()); edges.get(from).add(to) }
+  const mark = node => { if (!hidden.has(node)) { hidden.add(node); pending.push(node) } }
+  const outputs = c => portsOf(c).filter(p => p.direction === 'out').map(p => port(c.id, p.name))
+  const inputs = c => portsOf(c).filter(p => p.direction === 'in').map(p => port(c.id, p.name))
+  const across = (from, to) => { for (const a of from) for (const b of to) connect(a, b) }
+  for (const [id, declaration] of world.settings) if (declaration.secret) mark(setting(id))
+  for (const { doc } of world.values) if (doc.secret) mark(setting(doc.setting))
+  for (const c of world.capsules.values()) {
+    const o = effectiveOp(world, c), owner = container(c.id), all = portsOf(c).map(p => port(c.id, p.name))
+    if (c.secret) mark(key('capsule', c.id))
+    across([key('capsule', c.id)], all)
+    for (const field of Object.keys(c.state_fields ?? {})) connect(key('capsule', c.id), state(c.id, field))
+    for (const p of declaredPorts(c)) if (p.secret) mark(port(c.id, p.name))
+    for (const b of c.bindings ?? []) {
+      const to = port(c.id, b.port)
+      if (b.source.kind === 'setting') connect(setting(b.source.ref), to)
+      if (b.source.kind === 'variable') connect(port(b.source.ref, 'value'), to)
+      // Caller context is opaque: any confidential interface input can influence a context binding.
+      if (b.source.kind === 'context' && owner) across(inputs(owner), [to])
+      if (b.source.kind === 'table_field') for (const id of world.capsules.keys())
+        if (b.source.ref.startsWith(id + '.')) connect(key('capsule', id), to)
+    }
+    for (const w of c.wires ?? []) connect(port(w.from.capsule, w.from.port), port(w.to.capsule, w.to.port))
+    if (!o) continue
+    // Includes record/list constructors and projections, selectors, transforms and stateful ops.
+    across(inputs(c), outputs(c))
+    if (o.name === 'set') connect(port(c.id, 'value'), port(o.variable, 'value'))
+    if (o.name === 'state_set') connect(port(c.id, 'value'), state(o.capsule, o.field))
+    if (o.name === 'state_get') connect(state(o.capsule, o.field), port(c.id, 'out'))
+    if (world.ops.get(o.name)?.ports_from?.source === 'script_outputs' && owner)
+      for (const p of portsOf(c)) connect(port(c.id, p.name), port(owner.id, p.name))
+    // Components conservatively retain confidentiality from every internal value, including returns.
+    if (owner && ['program', 'script', 'state_machine'].includes(effectiveOp(world, owner)?.name))
+      across(all, outputs(owner))
+    const component = world.capsules.get(o.component)
+    if (component) {
+      across(inputs(c), inputs(component))
+      across(outputs(component), outputs(c))
+      connect(key('capsule', component.id), key('capsule', c.id))
+    }
+    const event = eventOf(o)
+    if (world.ops.get(o.name)?.ports_from?.source === 'event' && event) {
+      if (o.name === 'emit') across(inputs(c), [key('event', event)])
+      else across([key('event', event)], outputs(c))
+    }
+    if (o.name === 'trigger' && o.on === 'change')
+      across([o.source === 'variable' ? port(o.ref, 'value') : state(o.ref, o.field)], outputs(c))
+  }
+  for (let i = 0; i < pending.length; i++) for (const to of edges.get(pending[i]) ?? []) mark(to)
+  return { port: (id, name) => hidden.has(port(id, name)), setting: id => hidden.has(setting(id)) }
+}
 function meaning(world, resolvedPorts) {
   const errs = []
   const E = (label, msg) => errs.push(`${label}: ${msg}`)
@@ -1362,31 +1419,7 @@ function meaning(world, resolvedPorts) {
     }
     for (const id of nodes) if (['effect', 'emit'].includes(op(world.capsules.get(id))?.name) && !responses.has(id)) E(L, `missing effect stub for ${id}`)
   }
-  // Confidentiality propagates through bindings, wires and component calls. It never changes value compatibility.
-  const hidden = new Set()
-  const settingSecret = setting => world.settings.get(setting)?.secret || world.values.some(({ doc }) => doc.setting === setting && doc.secret)
-  const markSecret = (id, port) => { const key = `${id}.${port}`; if (hidden.has(key)) return false; hidden.add(key); return true }
-  for (const c of world.capsules.values()) for (const p of portsOf(c)) if (c.secret || declaredPorts(c).some(d => d.name === p.name && d.secret)) markSecret(c.id, p.name)
-  let changed = true
-  while (changed) {
-    changed = false
-    for (const c of world.capsules.values()) {
-      for (const b of c.bindings ?? []) if (b.source.kind === 'setting' && settingSecret(b.source.ref)
-        || b.source.kind === 'variable' && hidden.has(`${b.source.ref}.value`)) changed = markSecret(c.id, b.port) || changed
-      for (const w of c.wires ?? []) if (hidden.has(`${w.from.capsule}.${w.from.port}`)) changed = markSecret(w.to.capsule, w.to.port) || changed
-      const component = op(c)?.component
-      if (component) {
-        for (const p of portsOf(c)) if (p.direction === 'in' && hidden.has(`${c.id}.${p.name}`))
-          for (const input of portsOf(world.capsules.get(component) ?? {})) if (input.direction === 'in') changed = markSecret(component, input.name) || changed
-        if ([...componentNodes(component)].some(id => (portsByCapsule.get(id) ?? []).some(p => hidden.has(`${id}.${p.name}`))))
-          for (const p of portsOf(c)) if (p.direction === 'out') changed = markSecret(c.id, p.name) || changed
-      }
-      if (op(c) && portsOf(c).some(p => p.direction === 'in' && hidden.has(`${c.id}.${p.name}`))) {
-        for (const p of portsOf(c)) if (p.direction === 'out') changed = markSecret(c.id, p.name) || changed
-        if (op(c).name === 'set') changed = markSecret(op(c).variable, 'value') || changed
-      }
-    }
-  }
+  const confidential = confidentiality(world, portsOf, declaredPorts, container)
   const traces = [...world.traces, ...[...world.capsules.values()].filter(c => c.trace).map(c => ({ doc: c.trace, label: c.id }))]
   for (const { doc: trace, label } of traces) {
     const L = `trace ${trace.run_id} (${label})`, target = targetOf(trace.target, L, true)
@@ -1413,7 +1446,7 @@ function meaning(world, resolvedPorts) {
         const sourceType = source.kind === 'setting' ? world.settings.get(source.setting)?.value_type
           : portsOf(origin).find(p => p.name === source.port)?.value_type
         if (!sourceType || !sameType(sourceType, p.value_type)) E(L, 'trace value source has unknown or mismatched type')
-        const secret = origin.secret || hidden.has(`${c.id}.${name}`) || (source.kind === 'setting' ? settingSecret(source.setting) : hidden.has(`${source.capsule}.${source.port}`))
+        const secret = origin.secret || confidential.port(c.id, name) || (source.kind === 'setting' ? confidential.setting(source.setting) : confidential.port(source.capsule, source.port))
         if (secret && !record.secret) E(L, 'trace must redact a secret or derived value')
         else if (!record.secret) checkValue(world, p.value_type, record.value, `${L} ${c.id}.${name}`, errs)
       }
@@ -1749,6 +1782,99 @@ if (args.length) {
   const writeRecord = variableWrite.put.find(p => p.capsule.trace).capsule.trace.steps[0].outputs.out
   writeRecord.secret = true; delete writeRecord.value
   assert.deepEqual(checkChangeSet(world, variableWrite, 'redacted-variable-write'), [])
+  // Each value channel must accept public/redacted values and refuse an unredacted derived value.
+  const variableReader = probe => {
+    const input = probe.capsules.get('reviewchecks.secret_program.input')
+    input.logic.op.value_type = { kind: 'decimal', unit: 'count' }
+    input.bindings[0].source.ref = 'alerts.count'
+  }
+  const settingReader = probe => {
+    const input = probe.capsules.get('reviewchecks.secret_program.input')
+    input.bindings[0].source = { kind: 'setting', ref: 'content.observability.confidential' }
+    probe.settings.get('content.observability.confidential').secret = false
+    for (const { doc } of probe.values) if (doc.setting === 'content.observability.confidential') doc.secret = false
+  }
+  const confidentialityCases = [
+    // name, source capsule, source port, target, recorded capsule, recorded port, public value, setup
+    ['wire', 'alerts.on_alert.one', 'out', 'alerts.on_alert', 'alerts.on_alert.add', 'out', '1'],
+    ['variable binding', 'alerts.count', 'value', 'reviewchecks.secret_program', 'reviewchecks.secret_program.input', 'out', '1', variableReader],
+    ['variable write/read', 'alerts.on_alert.one', 'out', 'reviewchecks.secret_program', 'reviewchecks.secret_program.input', 'out', '1', variableReader],
+    ['state write/read', 'lifetimes.run.state_set', 'value', 'lifetimes.run', 'lifetimes.run.state_get', 'out', true],
+    ['state owner', 'lifetimes.panel', null, 'lifetimes.run', 'lifetimes.run.state_get', 'out', true],
+    ['setting binding', null, null, 'reviewchecks.secret_program', 'reviewchecks.secret_program.input', 'out', true, settingReader],
+    ['stored setting binding', null, null, 'reviewchecks.secret_program', 'reviewchecks.secret_program.input', 'out', true, settingReader],
+    ['table field binding', 'lifetimes.panel', null, 'reviewchecks.secret_program', 'reviewchecks.secret_program.input', 'out', true, probe => {
+      probe.capsules.get('reviewchecks.secret_program.input').bindings[0].source = { kind: 'table_field', ref: 'lifetimes.panel.person' }
+    }],
+    ['record constructor', 'typeops.p.record_make', 'reading', 'typeops.p', 'typeops.p.record_make', 'out', { reading: '1' }],
+    ['record projection', 'typeops.p.record_get', 'record', 'typeops.p', 'typeops.p.record_get', 'out', '1'],
+    ...['map', 'filter', 'reduce', 'sort', 'group'].map(name => [name, `typeops.p.${name}`, 'items', 'typeops.p', `typeops.p.${name}`, 'out', name === 'reduce' ? '1' : name === 'group' ? { group: ['1'] } : ['1']]),
+    ['list call', 'typeops.p.each', 'item', 'typeops.p', 'typeops.p.each', 'out', ['1']],
+    ['list body input', 'typeops.p.map', 'items', 'typeops.mapper', 'typeops.mapper', 'out', '1'],
+    ['list body result', 'typeops.mapper', 'out', 'typeops.p', 'typeops.p.map', 'out', ['1']],
+    ['call input', 'lib.check.minlevel', 'level', 'lib.min_level', 'lib.min_level.cmp', 'out', true],
+    ['call output', 'lib.min_level.floor', 'out', 'lib.check', 'lib.check.minlevel', 'ok', true],
+    ['inherited component op', 'lib.min_level.floor', 'out', 'lib.check', 'lib.check.minlevel', 'ok', true, probe => { delete probe.capsules.get('lib.min_level').logic }],
+    ['return', 'alerts.log.end', 'logged', 'alerts.log', 'alerts.log', 'logged', true],
+    ['script call result', 'alerts.log.end', 'logged', 'alerts.on_alert', 'alerts.on_alert.log', 'logged', true],
+    ['caller context', 'observability.script', 'input', 'observability.script', 'observability.script.end', 'done', true, probe => {
+      probe.capsules.get('observability.script').ports.push({ name: 'input', direction: 'in', value_type: { kind: 'bool' } })
+    }],
+    ['event payload', 'lifetimes.run.emit', 'value', 'lifetimes.watch_event', 'lifetimes.watch_event.start', 'value', true, probe => {
+      probe.capsules.get('lifetimes.watch_event.start').logic.op.ref = 'lifetimes.finished'
+    }],
+    ['variable change', 'lifetimes.person', 'value', 'lifetimes.watch_variable', 'lifetimes.watch_variable.start', 'field', 'person'],
+    ['state change', 'lifetimes.run.state_set', 'value', 'lifetimes.watch_state', 'lifetimes.watch_state.start', 'field', 'person'],
+  ]
+  for (const [name, source, sourcePort, target, sink, sinkPort, value, setup] of confidentialityCases) {
+    const probe = structuredClone(world)
+    // Existing trace payloads remain valid when a probe makes additional values confidential.
+    for (const c of probe.capsules.values()) for (const step of c.trace?.steps ?? [])
+      for (const record of [...Object.values(step.inputs), ...Object.values(step.outputs)]) { record.secret = true; delete record.value }
+    setup?.(probe)
+    const resolved = inspectPorts(probe); assert.deepEqual(resolved.errors, [], name)
+    const p = resolved.ports.get(sink).find(p => p.name === sinkPort)
+    const record = { secret: false, value, source: { kind: 'port', capsule: sink, port: sinkPort } }
+    const step = { capsule: sink, op: effectiveOp(probe, probe.capsules.get(sink)).name,
+      inputs: {}, outputs: {}, exit: null, error_code: null }
+    step[p.direction === 'in' ? 'inputs' : 'outputs'][sinkPort] = record
+    if (step.op === 'trigger') step.exit = 'next'
+    if (step.op === 'use') step.exit = 'next'
+    const trace = { schema: 'capsuleer/trace@1', run_id: 'reviewchecks.channel', world_revision: 0,
+      target: { capsule: target, revision: probe.capsules.get(target).revision }, access: [...new Set([target, sink])], steps: [step] }
+    assert.deepEqual(structure(trace, name), [])
+    probe.traces.push({ doc: trace, label: name })
+    assert.deepEqual(meaning(probe), [], `${name}: public`)
+    if (source) {
+      const c = probe.capsules.get(source)
+      if (sourcePort === null) c.secret = true
+      else {
+        const { name, direction, value_type } = resolved.ports.get(source).find(p => p.name === sourcePort)
+        const port = { name, direction, value_type, secret: true }
+        c.ports = [...(c.ports ?? []).filter(p => p.name !== sourcePort), port]
+      }
+    } else if (name === 'setting binding') probe.settings.get('content.observability.confidential').secret = true
+    else probe.values.find(({ doc }) => doc.setting === 'content.observability.confidential').doc.secret = true
+    for (const c of probe.capsules.values()) { const { label, ...doc } = c; assert.deepEqual(structure(doc, name), [], name) }
+    assert(meaning(probe).some(e => e.includes('trace must redact a secret or derived value')), `${name}: leak`)
+    // Reversing capsule order also checks that propagation reaches a fixed point.
+    probe.capsules = new Map([...probe.capsules].reverse())
+    assert(meaning(probe).some(e => e.includes('trace must redact a secret or derived value')), `${name}: reversed`)
+    record.secret = true; delete record.value
+    assert.deepEqual(meaning(probe), [], `${name}: redacted`)
+  }
+  const stateWrite = read(join(ROOT, 'examples/invalid/observe-state-write-secret.json'))
+  assert(checkChangeSet(world, stateWrite, 'state-write').some(e => e.includes('trace must redact a secret or derived value')))
+  stateWrite.put[0].capsule.logic.op.field = 'session'
+  assert.deepEqual(checkChangeSet(world, stateWrite, 'other-state-field'), [])
+  const otherOwner = structuredClone(world.capsules.get('lifetimes.run'))
+  delete otherOwner.label; otherOwner.revision++
+  otherOwner.state_fields.person = structuredClone(world.capsules.get('lifetimes.panel').state_fields.person)
+  stateWrite.put.push({ capsule: otherOwner, replaces_revision: 1 })
+  stateWrite.put[0].capsule.logic.op = { name: 'state_set', capsule: 'lifetimes.run', field: 'person' }
+  stateWrite.put[1].capsule.trace.target.revision = otherOwner.revision
+  assert.deepEqual(checkChangeSet(world, stateWrite, 'other-state-owner'), [])
+  console.log(`PASS confidentiality table: ${confidentialityCases.length} channels, public/leaking/redacted and reversed order; state fields remain distinct`)
   storedSecret.settings.get('content.observability.confidential').secret = false
   assert.deepEqual(meaning(storedSecret), [])
   const record = storedSecret.capsules.get('observability.trace').trace.steps[3].outputs.out

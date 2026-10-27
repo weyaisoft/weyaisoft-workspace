@@ -9532,7 +9532,7 @@ files:
   - id: REQ-0023
     reviewed_revision: 2
     review_note: Added when ticket 123 merged with main (renderer contracts section of the README).
-  reviewed_sha256: 14ed597c5c2c030d7d48a0ca410f2447f8184aa8a1dd160954dd8714028f2bae
+  reviewed_sha256: 4b92606bf8313eb90de3557ab52e092afd643a6833839af229dbe26471e96f15
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -15653,7 +15653,7 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 1.
-  reviewed_sha256: 58f8bb423431d0d3871573540ffe61ef7d1c0ba8452d5a46150612cba3425b29
+  reviewed_sha256: 8b72b8a1a8d2a120db4d55028bd0efb07ecaee8287cd940c9f27a561fd468a38
 - path: capsuleer-schemas/examples/invalid/error-call-capsule-timeout.json
   role: test
   mode: manifest
@@ -26495,6 +26495,168 @@ files:
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
   reviewed_sha256: 38154a676b464bc96c5940b5a66b37eca71a8634e6520df8fc7e4069eb24d269
+- path: capsuleer-schemas/examples/invalid/observe-state-write-secret.json
+  role: test
+  mode: manifest
+  reason: Instance-state confidentiality regression for ticket 103; JSON has no comments.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
+      103 round 4).
+  reviewed_sha256: 1684024c85e9b93678bf93732c23db10dc8697948a4e4aefcb78b52507736fab
 - path: capsuleer-schemas/examples/invalid/observe-test-binding.json
   role: test
   mode: manifest
@@ -53479,7 +53641,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 3b9f562d9e56f36bf651ea80e5d8ca9dfa8e1eaa643001ee008b3b73f7fbe3ba
+  reviewed_sha256: 622e63b2c4fa0fa4774eb34824ad344cf0d187429e56fec8bfb05e42a921ce63
 - path: capsuleer-schemas/matrix.test.mjs
   role: test
   mode: inline
@@ -53582,7 +53744,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: adf1dac9a3aec7f00bc9b9ae18bb17a3ebc9b74bea80a27599fb46ff863c6ee1
+  reviewed_sha256: b9de5ff0c4eaec37f0062a43e7ecd7855dd335da64fdc02dd17bc78f8073a824
 - path: capsuleer-schemas/matrix/.gitattributes
   role: support
   mode: inline
@@ -54126,7 +54288,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 4925fc7c7b8a713d7cc3b77e808acd18320886cc2a061e839671f886d8ec7db8
+  reviewed_sha256: b3e27e2a5dd8cf458e52c32c4439f3ea1d0a408602fc3cd6a054161bdf1a69fe
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -54347,7 +54509,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: ec37b63991b4a2fc13e51226e3af09bc50b58551ed1abb7153eb67f9da6fa524
+  reviewed_sha256: e46b871f437f702720065c9b2db7834aecb9bc9334e109b66410b432471f95f7
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -56672,7 +56834,7 @@ files:
     reviewed_revision: 3
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 12ee618514cd15f43d1d2d95fef365aaea36f35869b9f677453fa64c8cd216aa
+  reviewed_sha256: c10b32fc194da15afd3c855fc33cd3f29feeca9bb317117389afc9443bab30f2
 - path: changelog.yaml
   role: support
   mode: inline

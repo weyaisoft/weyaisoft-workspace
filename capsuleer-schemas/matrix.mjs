@@ -115,11 +115,15 @@ export function generateMatrix(world) {
   const port_groups = [...groups].sort(([a], [b]) => compare(a, b)).map(([, group]) => ({
     value_type: group.value_type, outputs: [...group.outputs.values()], inputs: [...group.inputs.values()],
   }))
-  const declarations = sorted(world.capsules.values(), c => c.id).map(c => ({ capsule: c.id, op: effectiveOp(world, c) })).filter(c => c.op)
-  // A receiver is any op the checker gives an event's payload to, apart from emit, which raises it.
+  const declarations = sorted(world.capsules.values(), c => c.id).map(c => ({ capsule: c.id, op: effectiveOp(world, c), machine: c.machine })).filter(c => c.op)
+  // A receiver is any op the checker gives an event's payload to, apart from emit, which raises it, and any state
+  // machine with a transition on the event (read as validate.mjs's machine checks read it: a state_machine capsule's
+  // machine.transitions[].event).
+  const receivesEvent = ({ op, machine }, id) => op.name === 'state_machine' ? (machine?.transitions ?? []).some(t => t.event === id)
+    : op.name !== 'emit' && eventOf(op) === id
   const event_drives = events.map(event => ({ id: event.id, raised_by: event.raised_by, payload: event.payload,
     producer_types: producers.get(event.id), script_types: targets.get(event.id),
-    receivers: declarations.filter(({ op }) => op.name !== 'emit' && eventOf(op) === event.id).map(d => d.capsule) }))
+    receivers: declarations.filter(d => receivesEvent(d, event.id)).map(d => d.capsule) }))
   const discovery_gaps = [
     ...event_drives.filter(e => !e.receivers.length).map(e => ({ kind: 'event_without_receiver', id: e.id })),
     ...effects.filter(e => !declarations.some(d => d.op.name === 'effect' && d.op.action === e.id)).map(e => ({ kind: 'action_without_trigger', id: e.id })),
