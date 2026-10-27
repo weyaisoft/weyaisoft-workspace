@@ -520,3 +520,44 @@ entries:
       - PRD/experiments/clef-decisions.zip
     remaining_work:
       - Untested - real command-bar traffic, longer states and multi-step decisions. llama-server must be started with a physical batch (-ub) at least as long as the longest state, or /v1/systemone refuses it.
+  - date: "2026-10-27"
+    task_id: ticket_161_compiler_on_main
+    summary: Compiler stage one reaches main, and the Traceability check builds and tests it
+    status: verified
+    changes:
+      - Ticket 114's capsule-compiler crate (parse and schema checks in Rust) merged as PR 60 (d2bd550), with negative lookahead support for main's NamedPointer pattern and the stale README fingerprint removed.
+      - The Traceability workflow runs cargo build --offline and cargo test --offline.
+    verification:
+      - The PR's CI run on 983ce91 built the crate and passed 6 unit tests and the differential.
+      - Review and QA ran cargo test (322 parse and 320 schema agreements, zero disagreements) and the repository gates on 4e54217.
+    evidence:
+      - .github/workflows/traceability.yml
+      - crates/capsule-compiler/README.md
+    remaining_work:
+      - Codex on PR 60 - world inputs broader than validate.mjs's document types (in ticket 179) and numbers beyond the f64 range (memory task number_overflow_parity).
+  - date: "2026-10-27"
+    task_id: ticket_158_app_image_pins
+    summary: App images pin every capsule reference and record a digest of the schemas they use
+    status: verified
+    changes:
+      - app-image.test.mjs finds references by declared type with one walker and requires a pin for each; built_against records a schema digest instead of every schema id. Merged as PR 61 (68c1332) after three rounds.
+    verification:
+      - On the merge with main (783c56e) the lead ran validate_traceability --base origin/main, app-image.test.mjs (3 valid, 12 refused), validate.mjs, matrix --check and cargo test --offline, all passing; CI passed.
+    evidence:
+      - capsuleer-schemas/app-image.test.mjs
+    remaining_work:
+      - Codex on PR 61 - the digest misses the keymap and menu schemas used to check values (ticket 184).
+  - date: "2026-10-27"
+    task_id: ticket_103_trace_log_test
+    summary: Schema revision 8 - trace, log and test capsules, with confidentiality as one dataflow that fails closed
+    status: verified
+    changes:
+      - trace.schema.json and test.schema.json, log steps through text keys, stated effect volume, and confidentiality computed over every write-to-read channel, treating unknown sources as secret. Merged as PR 62 (90c472c) after six rounds.
+    verification:
+      - On the merge with main (b0a12eb) the lead ran validate_traceability --base origin/main (823 files), validate.mjs, matrix --check and matrix.test.mjs, renderer-props.test.mjs, app-image.test.mjs, cargo test --offline (zero disagreements) and the scripts suite, all passing; CI passed.
+    evidence:
+      - capsuleer-schemas/schemas/trace.schema.json
+      - capsuleer-schemas/schemas/test.schema.json
+      - capsuleer-schemas/validate.mjs
+    remaining_work:
+      - Codex review and security review on PR 62 - four gaps, ticket 188, to land before runtime work (IMP-0011).
