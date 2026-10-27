@@ -10868,7 +10868,7 @@ files:
   - id: TST-0022
     reviewed_revision: 3
     review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
-  reviewed_sha256: 43b05efbfb0f959e103306420d783b98fc2851ebedf927a928093a06068bd09e
+  reviewed_sha256: d047f085d417a4063ccbb215aba16e5de8b2459e342f89611822df189fccb1c8
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -12977,6 +12977,96 @@ files:
     reviewed_revision: 3
     review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
   reviewed_sha256: baa660cfb57cc3cd0c709b0fd27f1727df55858fccac4c2cf2996430860f2403
+- path: capsuleer-schemas/examples/invalid/run-program-no-logic-max-nodes.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 51 checks graph limits when the capsule omits its optional logic field.
+  reviewed_sha256: 77583d5aefea13ea6875708f0b2aa91871d2e287cbb1b467ce69a4acf5671bcc
 - path: capsuleer-schemas/examples/invalid/run-queue-length-high.json
   role: test
   mode: manifest
@@ -18512,7 +18602,7 @@ files:
   - id: TST-0022
     reviewed_revision: 3
     review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
-  reviewed_sha256: 4e682aaafa83bd1fe9521cc16e5440e4ccca24c08605b34c9d8ed64c4fd0bff6
+  reviewed_sha256: 9973a53d4f0012bd9a14f65be3cdf5dfc34f112d5eb171b8c1480d1809cd122d
 - path: changelog.yaml
   role: support
   mode: inline

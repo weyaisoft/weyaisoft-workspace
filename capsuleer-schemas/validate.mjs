@@ -897,7 +897,8 @@ function meaning(world) {
     depthMemo.set(id, depth)
     return depth
   }
-  for (const c of world.capsules.values()) if (['program', 'script'].includes(op(c)?.name)) {
+  for (const c of world.capsules.values()) if (
+    ['program', 'script'].includes(world.types.get(c.type.id)?.logic?.op) || ['program', 'script'].includes(op(c)?.name)) {
     const L = `capsule ${c.id} (${c.label})`, nodes = descendants(c.id)
     const count = nodes.filter(x => op(x) || portsOf(x).length || world.types.get(x.type.id)?.logic).length
     if (count > limit(c, 'logic.max_nodes')) E(L, `has ${count} nodes, over logic.max_nodes ${limit(c, 'logic.max_nodes')}`)
@@ -1160,6 +1161,12 @@ if (args.length) {
   assert(systemProbe('logic.min_period_ms', [['runrules.p', 20, 1], ['*', 10, 2]])
     .some(e => e.includes('runrules.p.timer') && e.includes('below logic.min_period_ms 20')))
   console.log('PASS system limits resolve revisions per record and combine applicable ceilings and floors')
+  for (const name of ['program-max-nodes', 'program-max-fan-in', 'program-max-fan-out', 'script-max-nodes', 'script-max-fan-in', 'script-max-fan-out', 'use-depth']) {
+    const fixture = read(join(ROOT, `examples/invalid/run-${name}.json`))
+    delete fixture.put[0].capsule.logic
+    const setting = name === 'use-depth' ? 'logic.max_depth' : `logic.${name.slice(name.indexOf('-') + 1).replaceAll('-', '_')}`
+    assert(checkChangeSet(world, fixture, 'without-logic').some(e => e.includes(`over ${setting} 1`)))
+  }
   // Change-set checks exercise rejected batches, revision conflicts and edits that remove deletion users.
   const rejected = read(join(ROOT, 'examples/invalid/change-set-bad-capsule.json'))
   const rejection = checkChangeSet(world, rejected, 'batch')
