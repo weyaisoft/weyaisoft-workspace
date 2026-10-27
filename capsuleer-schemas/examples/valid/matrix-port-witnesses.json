@@ -41,7 +41,8 @@
         "title_key": "capsule.matrixports.program.title",
         "intent": "Supplies a checked program port witness for schema discovery.",
         "description": "A concrete signature instance checked by the schema validator, used to illustrate compatible ports without treating type parameters as concrete types."
-      }
+      },
+      "logic": { "op": { "name": "program", "max_effects": 1 } }
     },
     {
       "schema": "capsuleer/capsule@1",
@@ -795,7 +796,8 @@
       "logic": {
         "op": {
           "name": "emit",
-          "event": "matrixports.ready"
+          "event": "matrixports.ready",
+          "needs_approval": false
         }
       },
       "bindings": [

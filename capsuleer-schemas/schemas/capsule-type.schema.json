@@ -64,7 +64,7 @@
     "logic": {
       "description": "Logic types: which op their capsules run.",
       "type": "object", "additionalProperties": false, "required": ["op"],
-      "properties": { "op": { "$ref": "urn:capsuleer:capsule:1#/$defs/OpName" } }
+      "properties": { "op": { "$ref": "urn:capsuleer:capsule:1#/$defs/OpName" }, "max_effects": { "description": "Inherited effect volume for a script or program instance without its own op parameters.", "type": "integer", "minimum": 0 } }
     }
   }
 }

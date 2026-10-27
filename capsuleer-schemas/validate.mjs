@@ -193,6 +193,7 @@ const BY_SCHEMA = {
   'capsuleer/migration@1': 'urn:capsuleer:migration:1', 'capsuleer/core@1': 'urn:capsuleer:core:1',
   'capsuleer/text@1': 'urn:capsuleer:text:1', 'capsuleer/setting-ledger@1': 'urn:capsuleer:setting-ledger:1',
   'capsuleer/change-set@1': 'urn:capsuleer:change-set:1',
+  'capsuleer/trace@1': 'urn:capsuleer:trace:1',
 }
 function structure(doc, label) {
   const id = BY_SCHEMA[doc?.schema]
@@ -204,21 +205,25 @@ function structure(doc, label) {
 
 // ---------- the world: catalogue, core, themes, documents ----------
 const GROUPS = ['identity', 'text', 'content', 'structure', 'placement', 'layout', 'behaviour', 'lifecycle', 'appearance', 'design', 'interaction', 'attention', 'data', 'logic', 'settings', 'access', 'state']
-function newWorld(revision = 0) { return { revision, changeSets: [], settings: new Map(), units: new Map(), renderers: new Map(), types: new Map(), capsules: new Map(), themes: new Map(), ops: new Map(), triggerKinds: new Map(), events: new Map(), effects: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null } }
+function newWorld(revision = 0) { return { revision, changeSets: [], traces: [], logLevels: new Set(), settings: new Map(), units: new Map(), renderers: new Map(), types: new Map(), capsules: new Map(), themes: new Map(), ops: new Map(), triggerKinds: new Map(), events: new Map(), effects: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null } }
 const BASE_LOCALE = 'en-GB'
-// Text-table references declared by document contracts. Typed data and machine names are not references.
-const TEXT_KEYS = new Set(['title_key', 'purpose_key', 'help_key', 'label_key', 'locked_reason_key', 'reason_key', 'text_key'])
+// Only declared document references are locale keys. Typed payloads are ordinary data.
+const TEXT_KEYS = new Set(['title_key', 'purpose_key', 'help_key', 'label_key', 'locked_reason_key', 'reason_key', 'text_key', 'message_key'])
 function collectKeys(world, node, label, capsule = null) {
   if (Array.isArray(node)) return node.forEach(n => collectKeys(world, n, label, capsule))
   if (!node || typeof node !== 'object') return
+  if (node.schema === 'capsuleer/trace@1') {
+    for (const step of node.steps) if (step.log) collectKeys(world, step.log, label, capsule)
+    return
+  }
   if (node.schema === 'capsuleer/capsule@1') {
-    capsule = node.id
-    collectKeys(world, node.text, label, capsule)
+    capsule = node.id; collectKeys(world, node.text, label, capsule)
     const operation = node.logic?.op
     if (operation?.name === 'fail') collectKeys(world, { reason_key: operation.reason_key }, label, capsule)
     if (operation?.name === 'format') collectKeys(world, { text_key: operation.text_key }, label, capsule)
-    // These two settings contain structured UI references. Other values, op parameters and state are data.
+    if (operation?.name === 'log') collectKeys(world, { message_key: operation.message_key }, label, capsule)
     for (const setting of ['content.menu.items', 'content.keymap.bindings']) collectKeys(world, node.values?.[setting], label, capsule)
+    if (node.trace) collectKeys(world, node.trace, label, capsule)
     return
   }
   for (const [k, v] of Object.entries(node)) {
@@ -234,6 +239,7 @@ function addText(world, locale, entries, errs, label) {
 function add(world, doc, errs, label) {
   const s = doc.schema
   if (s === 'capsuleer/change-set@1') { world.changeSets.push({ doc, label }); return }
+  if (s === 'capsuleer/trace@1') { world.traces.push({ doc, label }); collectKeys(world, doc, label); return }
   // Op parameter descriptions are documentation, including parameters named reason_key.
   if (s !== 'capsuleer/text@1') collectKeys(world, s === 'capsuleer/core@1'
     ? { ...doc, ops: doc.ops.map(({ params, ...signature }) => signature) } : doc, label)
@@ -244,6 +250,7 @@ function add(world, doc, errs, label) {
   else if (s === 'capsuleer/text@1') addText(world, doc.locale, doc.entries, errs, label)
   else if (s === 'capsuleer/setting-ledger@1') world.ledger = { ids: doc.settings, label }
   else if (s === 'capsuleer/core@1') {
+    world.logLevels = new Set(doc.log_levels)
     world.errors ??= new Map()
     for (const e of doc.errors) {
       if (world.errors.has(e.id)) errs.push(`${label}: error code ${e.id} is declared twice`)
@@ -520,8 +527,8 @@ function resolvedDefault(world, type, settingId) {
 const placeholder = v => /^\s*(todo|tbd|tba|test|testing|placeholder|n\/a|none|x+|-+|\.+|\?+)\s*\.?\s*$/i.test(v) ||
   /\b(TODO|TBD|FIXME)\b/.test(v) || /\b(lorem ipsum|fill (this|me) in)\b/i.test(v)
 function effectiveOp(world, c) {
-  const name = world.types.get(c?.type?.id)?.logic?.op
-  return c?.logic?.op ?? (name ? { name } : undefined)
+  const declaration = world.types.get(c?.type?.id)?.logic
+  return c?.logic?.op ?? (declaration ? { name: declaration.op, ...(declaration.max_effects !== undefined ? { max_effects: declaration.max_effects } : {}) } : undefined)
 }
 function hostAccepts(host, typeId) {
   return typeId !== 'app' && (typeId === 'group' || host.accepts.includes('*') || host.accepts.includes(typeId))
@@ -533,6 +540,75 @@ const PRESS = 'gesture.press'
 // one a trigger listens to (a change trigger hears state.changed). matrix.mjs finds an event's receivers with it.
 function eventOf(o) {
   return o.name === 'emit' || EVENT_WAITS.has(o.name) ? o.event : o.on === 'event' ? o.ref : o.on === 'button' ? PRESS : o.on === 'change' ? 'state.changed' : null
+}
+// One monotone dataflow for all catalogue value channels; no operation declassifies its inputs.
+// trace: BRN-0030 REQ-0041 ARC-0018 IMP-0022 TST-0026
+function confidentiality(world, portsOf, declaredPorts, container) {
+  const key = (...parts) => JSON.stringify(parts), port = (id, name) => key('port', id, name)
+  const state = (id, field) => key('state', id, field), setting = id => key('setting', id)
+  const edges = new Map(), hidden = new Set(), pending = []
+  const connect = (from, to) => { if (!edges.has(from)) edges.set(from, new Set()); edges.get(from).add(to) }
+  const mark = node => { if (!hidden.has(node)) { hidden.add(node); pending.push(node) } }
+  const outputs = c => portsOf(c).filter(p => p.direction === 'out').map(p => port(c.id, p.name))
+  const inputs = c => portsOf(c).filter(p => p.direction === 'in').map(p => port(c.id, p.name))
+  const across = (from, to) => { for (const a of from) for (const b of to) connect(a, b) }
+  for (const [id, declaration] of world.settings) if (declaration.secret) mark(setting(id))
+  for (const { doc } of world.values) if (doc.secret) mark(setting(doc.setting))
+  for (const c of world.capsules.values()) {
+    const o = effectiveOp(world, c), owner = container(c.id), all = portsOf(c).map(p => port(c.id, p.name))
+    if (c.secret) mark(key('capsule', c.id))
+    across([key('capsule', c.id)], all)
+    for (const field of Object.keys(c.state_fields ?? {})) connect(key('capsule', c.id), state(c.id, field))
+    for (const p of declaredPorts(c)) if (p.secret) mark(port(c.id, p.name))
+    for (const b of c.bindings ?? []) {
+      const to = port(c.id, b.port)
+      const { kind, ref } = b.source
+      let sources = []
+      if (kind === 'setting' && world.settings.has(ref)) sources = [setting(ref)]
+      else if (kind === 'variable' && effectiveOp(world, world.capsules.get(ref))?.name === 'variable') sources = [port(ref, 'value')]
+      else if (kind === 'context' && owner) {
+        if (ref.startsWith('event.')) {
+          const field = ref.slice('event.'.length)
+          const receivers = [...world.capsules.values()].filter(x => container(x.id)?.id === owner.id
+            && (effectiveOp(world, x)?.name === 'trigger' || EVENT_WAITS.has(effectiveOp(world, x)?.name)))
+          for (const receiver of receivers) {
+            const event = eventOf(effectiveOp(world, receiver))
+            if (world.events.get(event)?.payload.some(p => p.name === field)) sources.push(port(receiver.id, field))
+            else mark(to) // Every possible receiving path must declare this context value.
+          }
+        } else if (portsOf(owner).some(p => p.direction === 'in' && p.name === ref)) sources = inputs(owner)
+      }
+      if (sources.length) across(sources, [to])
+      else mark(to) // An unrecognised or unresolved source is confidential, never implicitly public.
+    }
+    for (const w of c.wires ?? []) connect(port(w.from.capsule, w.from.port), port(w.to.capsule, w.to.port))
+    if (!o) continue
+    // Includes record/list constructors and projections, selectors, transforms and stateful ops.
+    across(inputs(c), outputs(c))
+    if (o.name === 'set') connect(port(c.id, 'value'), port(o.variable, 'value'))
+    if (o.name === 'state_set') connect(port(c.id, 'value'), state(o.capsule, o.field))
+    if (o.name === 'state_get') connect(state(o.capsule, o.field), port(c.id, 'out'))
+    if (world.ops.get(o.name)?.ports_from?.source === 'script_outputs' && owner)
+      for (const p of portsOf(c)) connect(port(c.id, p.name), port(owner.id, p.name))
+    // Components conservatively retain confidentiality from every internal value, including returns.
+    if (owner && ['program', 'script', 'state_machine'].includes(effectiveOp(world, owner)?.name))
+      across(all, outputs(owner))
+    const component = world.capsules.get(o.component)
+    if (component) {
+      across(inputs(c), inputs(component))
+      across(outputs(component), outputs(c))
+      connect(key('capsule', component.id), key('capsule', c.id))
+    }
+    const event = eventOf(o)
+    if (world.ops.get(o.name)?.ports_from?.source === 'event' && event) {
+      if (o.name === 'emit') across(inputs(c), [key('event', event)])
+      else across([key('event', event)], outputs(c))
+    }
+    if (o.name === 'trigger' && o.on === 'change')
+      across([o.source === 'variable' ? port(o.ref, 'value') : state(o.ref, o.field)], outputs(c))
+  }
+  for (let i = 0; i < pending.length; i++) for (const to of edges.get(pending[i]) ?? []) mark(to)
+  return { port: (id, name) => hidden.has(port(id, name)), setting: id => hidden.has(setting(id)) }
 }
 function meaning(world, resolvedPorts) {
   const errs = []
@@ -587,6 +663,17 @@ function meaning(world, resolvedPorts) {
     if (!world.triggerKinds.has(name)) E('trigger catalogue', `missing trigger kind ${name}`)
   const effectBudget = c => op(c)?.max_effects ?? 0
   const LIST_CALLS = new Set(['map', 'filter', 'reduce', 'group'])
+  const componentEffects = c => {
+    const o = op(c)
+    return o?.component ? (o.each ? o.max_items : LIST_CALLS.has(o.name) ? o.value_type.max_items : 1)
+      * effectBudget(world.capsules.get(o.component)) : 0
+  }
+  // Program data graphs run within the containing run, including nested graphs and list applications.
+  const programEffects = c => {
+    const o = op(c)
+    return o?.name === 'emit' ? 1 : o?.name === 'program' ? effectBudget(c)
+      : op(world.capsules.get(o?.component))?.name === 'program' ? componentEffects(c) : 0
+  }
   const ordered = ['int', 'decimal', 'duration', 'timestamp', 'date', 'time_of_day']
   // The ops catalogue: one signature for every op the capsule schema allows, each type variable it names declared.
   for (const name of schemas.get('urn:capsuleer:capsule:1').$defs.OpName.enum) if (!world.ops.has(name)) E('ops catalogue', `op ${name} has no signature`)
@@ -795,6 +882,23 @@ function meaning(world, resolvedPorts) {
       }
     }
     const ports = portsOf(c)
+    const operation = op(c)
+    if (operation?.name === 'log') {
+      if (!world.logLevels.has(operation.level)) E(L, `log names unknown level ${operation.level}`)
+      if (!base.has(operation.message_key)) E(L, 'log needs a resolving message_key')
+    }
+    if (operation?.name === 'emit') {
+      const ev = world.events.get(operation.event), mine = [...world.events.values()].filter(x => x.raised_by.includes('logic')).map(x => x.id)
+      if (!ev) E(L, `emit names unknown event ${operation.event}; it raises only a catalogued event that logic may raise${nearest(operation.event ?? '', mine)}`)
+      else if (!ev.raised_by.includes('logic')) E(L, `emit names ${operation.event}, which only the ${listed(ev.raised_by)} raises`)
+      if (ev?.needs_approval && !operation.needs_approval) E(L, 'emit cannot lower its event approval requirement')
+      if (operation.needs_approval === undefined) E(L, 'emit must declare needs_approval')
+    }
+    if (operation?.name === 'script' && operation.max_effects === undefined) E(L, 'script must declare max_effects on itself or its type')
+    if (c.test && t.id !== 'test') E(L, 'only a test capsule declares a test')
+    if (t.id === 'test' && !c.test) E(L, 'test capsule requires a test declaration')
+    if (c.trace && t.id !== 'trace') E(L, 'only a trace capsule declares a trace')
+    if (t.id === 'trace' && !c.trace) E(L, 'trace capsule requires a trace document')
     for (const [field, declaration] of Object.entries(c.state_fields ?? {})) {
       checkUnits(declaration.value_type, `${L} state_fields.${field}`)
       checkValue(world, declaration.value_type, declaration.default, `${L} state_fields.${field} default`, errs)
@@ -992,12 +1096,6 @@ function meaning(world, resolvedPorts) {
         } else if (o.source !== undefined || o.field !== undefined) E(L, 'source and field are only for change triggers')
         if (o.on !== 'clock' && o.every_ms !== undefined) E(L, 'every_ms is only for clock triggers')
         if (['call', 'clock'].includes(o.on) && o.ref !== undefined) E(L, 'ref is only for event, button or change triggers')
-      }
-      // emit raises only a catalogued in-app event that logic may raise; anything outside goes through an effect step.
-      if (o.name === 'emit') {
-        const ev = world.events.get(o.event), mine = [...world.events.values()].filter(x => x.raised_by.includes('logic')).map(x => x.id)
-        if (!ev) E(L, `emit names unknown event ${o.event}; it raises only a catalogued event that logic may raise${nearest(o.event, mine)}`)
-        else if (!ev.raised_by.includes('logic')) E(L, `emit names ${o.event}, which only the ${listed(ev.raised_by)} raises`)
       }
       if (o.name === 'set') {
         if (op(world.capsules.get(o.variable))?.name !== 'variable') E(L, `set names ${o.variable}, which is not a variable`)
@@ -1261,14 +1359,139 @@ function meaning(world, resolvedPorts) {
             visits.set(f.to, (visits.get(f.to) ?? 0) + (f.exit === 'body' ? k * times : k))
         }
       }
-      let effects = 0
+      let effects = [...world.capsules.values()].filter(x => container(x.id)?.id === c.id).reduce((sum, x) => sum + programEffects(x), 0)
       for (const [n, k] of passes) {
         const x = world.capsules.get(n)
         if (op(x)?.name === 'effect') effects += k * (1 + compensationChain(x).length)
-        else if (calls(x)) effects += k * (op(x).each ? op(x).max_items : 1) * effectBudget(world.capsules.get(op(x).component))
+        else if (calls(x)) effects += k * componentEffects(x)
       }
       const most = effectBudget(c)
       if (effects > most) E(L, `may run up to ${effects} effects, over its max_effects of ${most}`)
+    }
+  }
+  const componentNodes = root => {
+    const seen = new Set(), pending = [root]
+    while (pending.length) {
+      const id = pending.pop()
+      if (seen.has(id)) continue
+      seen.add(id)
+      for (const c of world.capsules.values()) if (c.home?.capsule === id) pending.push(c.id)
+      const o = op(world.capsules.get(id))
+      if (o?.component) pending.push(o.component)
+    }
+    return seen
+  }
+  const targetOf = (ref, L, exact = false) => {
+    const c = world.capsules.get(ref.capsule)
+    if (!['program', 'script'].includes(op(c)?.name)) { E(L, 'target must name a program or script'); return null }
+    if (ref.revision > c.revision || exact && ref.revision !== c.revision) E(L, 'target revision must match an available snapshot')
+    return c
+  }
+  const valuesOf = (values, ports, direction, L, required = false) => {
+    for (const [name, value] of Object.entries(values)) {
+      const port = ports.find(p => p.name === name && p.direction === direction)
+      if (!port) E(L, `undeclared ${direction} port ${name}`)
+      else checkValue(world, port.value_type, value, `${L}.${name}`, errs)
+    }
+    if (required) for (const port of ports) if (port.direction === direction && port.required && !Object.hasOwn(values, port.name)) E(L, `missing fixed input ${port.name}`)
+  }
+  const resultOf = (result, node, L) => {
+    if (result.exit === null && exitsOf(node).some(e => !['catch', 'finally'].includes(e)) && result.error_code == null) E(L, 'null exit requires a terminal step or an error')
+    if (result.exit !== null && !exitsOf(node).includes(result.exit)) E(L, `unknown exit ${result.exit}`)
+    if (result.error_code !== undefined && result.error_code !== null && !world.errors.has(result.error_code)) E(L, `unknown error code ${result.error_code}`)
+  }
+  for (const c of world.capsules.values()) if (op(c)?.name === 'program') {
+    let effects = 0
+    for (const x of world.capsules.values()) if (container(x.id)?.id === c.id) {
+      const o = op(x)
+      if (o?.name === 'emit') effects++
+      else if (o?.name === 'program') effects += effectBudget(x)
+      else if (o?.component) effects += componentEffects(x)
+    }
+    if (effects > effectBudget(c)) E(`capsule ${c.id} (${c.label})`, `program may emit ${effects} events, over its max_effects of ${effectBudget(c)}`)
+  }
+  // A declaration-only test never resolves real effects; its entire call graph requires stubs.
+  for (const c of world.capsules.values()) if (c.test) {
+    const t = c.test, L = `test ${c.id} (${c.label})`, target = targetOf(t.target, L)
+    if (!target) continue
+    const nodes = componentNodes(target.id), ports = portsOf(target)
+    const fixedBindings = new Set()
+    for (const binding of t.bindings) {
+      const node = world.capsules.get(binding.capsule), key = `${binding.capsule}.${binding.port}`
+      const p = node && portsOf(node).find(p => p.name === binding.port)
+      if (!nodes.has(binding.capsule) || !p || !node.bindings?.some(b => b.port === binding.port)) { E(L, 'fixed binding must name a bound port in the target call graph'); continue }
+      if (fixedBindings.has(key)) E(L, 'fixed binding is declared twice')
+      fixedBindings.add(key)
+      if (p.value_type.kind === 'signal') {
+        if (binding.signal !== true) E(L, 'fixed signal binding requires signal: true and no stored value')
+      } else if (binding.signal !== undefined) E(L, 'signal marker requires a signal port')
+      else checkValue(world, p.value_type, binding.value, `${L} binding ${key}`, errs)
+    }
+    for (const id of nodes) for (const b of world.capsules.get(id)?.bindings ?? [])
+      if (!fixedBindings.has(`${id}.${b.port}`)) E(L, `missing fixed binding ${id}.${b.port}`)
+    valuesOf(t.inputs, ports, 'in', `${L} inputs`, true)
+    valuesOf(t.expect.outputs ?? {}, ports, 'out', `${L} expected outputs`)
+    if (t.expect.verdict !== undefined && (!target.verdict || op(target)?.name !== 'program')) E(L, 'expected verdict requires a program verdict')
+    const triggers = new Set()
+    for (const input of t.triggers) {
+      const node = world.capsules.get(input.capsule)
+      if (!nodes.has(input.capsule) || op(node)?.name !== 'trigger' || container(node.id)?.id !== target.id) { E(L, 'fixed trigger must belong to the target script'); continue }
+      if (triggers.has(node.id)) E(L, 'fixed trigger is declared twice')
+      triggers.add(node.id)
+      const expected = portsOf(node).map(p => ({ ...p, direction: 'in', required: true }))
+      valuesOf(input.payload, expected, 'in', `${L} trigger ${node.id}`, true)
+    }
+    if (op(target)?.name === 'script' && !triggers.size) E(L, 'script test requires a fixed trigger')
+    if (op(target)?.name === 'program' && t.triggers.length) E(L, 'program test cannot fire script triggers')
+    if (!Object.keys(t.expect.outputs ?? {}).length && !(t.expect.exits?.length) && t.expect.error_code == null && t.expect.verdict === undefined) E(L, 'test requires an output, exit or error expectation')
+    for (const result of t.expect.exits ?? []) {
+      const node = world.capsules.get(result.capsule)
+      if (!nodes.has(result.capsule) || !node) E(L, 'expected exit must belong to the target component')
+      else resultOf(result, node, L)
+    }
+    if (t.expect.error_code != null && !world.errors.has(t.expect.error_code)) E(L, 'test names unknown expected error code')
+    const responses = new Set()
+    for (const stub of t.effects.responses) {
+      const node = world.capsules.get(stub.capsule)
+      if (!nodes.has(stub.capsule) || !['effect', 'emit'].includes(op(node)?.name)) { E(L, 'stub must name an effect or emit in the target call graph'); continue }
+      if (responses.has(stub.capsule)) E(L, 'effect stub is declared twice')
+      responses.add(stub.capsule)
+      valuesOf(stub.outputs, portsOf(node), 'out', `${L} stub ${node.id}`)
+      resultOf(stub, node, L)
+    }
+    for (const id of nodes) if (['effect', 'emit'].includes(op(world.capsules.get(id))?.name) && !responses.has(id)) E(L, `missing effect stub for ${id}`)
+  }
+  const confidential = confidentiality(world, portsOf, declaredPorts, container)
+  const traces = [...world.traces, ...[...world.capsules.values()].filter(c => c.trace).map(c => ({ doc: c.trace, label: c.id }))]
+  for (const { doc: trace, label } of traces) {
+    const L = `trace ${trace.run_id} (${label})`, target = targetOf(trace.target, L, true)
+    if (!target) continue
+    if (trace.world_revision > world.revision) E(L, 'trace world_revision is newer than the loaded snapshot')
+    const nodes = componentNodes(target.id), access = new Set(trace.access)
+    if (!access.has(target.id)) E(L, 'trace access must include its target')
+    for (const id of access) if (!world.capsules.has(id)) E(L, 'trace access names unknown capsule')
+    for (const step of trace.steps) {
+      const c = world.capsules.get(step.capsule)
+      if (!nodes.has(step.capsule) || !op(c)) { E(L, 'trace step must belong to its target component'); continue }
+      if (!access.has(c.id)) E(L, 'trace access must include every recorded capsule')
+      if (step.op !== op(c).name || !world.ops.has(step.op)) E(L, 'trace step op differs from the loaded snapshot')
+      resultOf(step, c, L)
+      if (step.log) {
+        if (op(c).name !== 'log' || step.log.level !== op(c).level || step.log.message_key !== op(c).message_key) E(L, 'trace log differs from its log op')
+        if (!world.logLevels.has(step.log.level)) E(L, 'trace log names unknown level')
+      } else if (op(c).name === 'log') E(L, 'trace log step must record its level and message key')
+      for (const [group, direction] of [['inputs', 'in'], ['outputs', 'out']]) for (const [name, record] of Object.entries(step[group])) {
+        const p = portsOf(c).find(p => p.name === name && p.direction === direction), source = record.source
+        if (!p) { E(L, `trace names undeclared ${direction} port ${name}`); continue }
+        const origin = world.capsules.get(source.capsule)
+        if (!origin || !access.has(source.capsule)) { E(L, 'trace access must include each value source capsule'); continue }
+        const sourceType = source.kind === 'setting' ? world.settings.get(source.setting)?.value_type
+          : portsOf(origin).find(p => p.name === source.port)?.value_type
+        if (!sourceType || !sameType(sourceType, p.value_type)) E(L, 'trace value source has unknown or mismatched type')
+        const secret = origin.secret || confidential.port(c.id, name) || (source.kind === 'setting' ? confidential.setting(source.setting) : confidential.port(source.capsule, source.port))
+        if (secret && !record.secret) E(L, 'trace must redact a secret or derived value')
+        else if (!record.secret) checkValue(world, p.value_type, record.value, `${L} ${c.id}.${name}`, errs)
+      }
     }
   }
   // Component interface inputs are supplied by each use; required inputs of executable nodes need a source.
@@ -1589,6 +1812,181 @@ if (args.length) {
   errs.push(...checkWorld(world))
   assert.deepEqual(world, before, 'validation must not change the supplied world')
   if (errs.length) { for (const e of errs) console.log('FAIL', e); process.exit(1) }
+  const coveredScripts = new Set([...world.capsules.values()].filter(c => c.test).map(c => c.test.target.capsule))
+  for (const c of world.capsules.values()) if (effectiveOp(world, c)?.name === 'script') assert(coveredScripts.has(c.id), `script ${c.id} needs a test example`)
+  const storedSecret = structuredClone(world)
+  const variableWrite = read(join(ROOT, 'examples/invalid/observe-variable-write-secret.json'))
+  assert(checkChangeSet(world, variableWrite, 'secret-variable-write').some(e => e.includes('trace must redact a secret or derived value')))
+  const writeSource = variableWrite.put.find(p => p.capsule.id === 'alerts.on_alert.one').capsule
+  writeSource.secret = false
+  assert.deepEqual(checkChangeSet(world, variableWrite, 'public-variable-write'), [])
+  writeSource.secret = true
+  const writeRecord = variableWrite.put.find(p => p.capsule.trace).capsule.trace.steps[0].outputs.out
+  writeRecord.secret = true; delete writeRecord.value
+  assert.deepEqual(checkChangeSet(world, variableWrite, 'redacted-variable-write'), [])
+  // Each value channel must accept public/redacted values and refuse an unredacted derived value.
+  const variableReader = probe => {
+    const input = probe.capsules.get('reviewchecks.secret_program.input')
+    input.logic.op.value_type = { kind: 'decimal', unit: 'count' }
+    input.bindings[0].source.ref = 'alerts.count'
+  }
+  const settingReader = probe => {
+    const input = probe.capsules.get('reviewchecks.secret_program.input')
+    input.bindings[0].source = { kind: 'setting', ref: 'content.observability.confidential' }
+    probe.settings.get('content.observability.confidential').secret = false
+    for (const { doc } of probe.values) if (doc.setting === 'content.observability.confidential') doc.secret = false
+  }
+  const confidentialityCases = [
+    // name, source capsule, source port, target, recorded capsule, recorded port, public value, setup
+    ['wire', 'alerts.on_alert.one', 'out', 'alerts.on_alert', 'alerts.on_alert.add', 'out', '1'],
+    ['variable binding', 'alerts.count', 'value', 'reviewchecks.secret_program', 'reviewchecks.secret_program.input', 'out', '1', variableReader],
+    ['variable write/read', 'alerts.on_alert.one', 'out', 'reviewchecks.secret_program', 'reviewchecks.secret_program.input', 'out', '1', variableReader],
+    ['state write/read', 'lifetimes.run.state_set', 'value', 'lifetimes.run', 'lifetimes.run.state_get', 'out', true],
+    ['state owner', 'lifetimes.panel', null, 'lifetimes.run', 'lifetimes.run.state_get', 'out', true],
+    ['setting binding', null, null, 'reviewchecks.secret_program', 'reviewchecks.secret_program.input', 'out', true, settingReader],
+    ['stored setting binding', null, null, 'reviewchecks.secret_program', 'reviewchecks.secret_program.input', 'out', true, settingReader],
+    ['record constructor', 'typeops.p.record_make', 'reading', 'typeops.p', 'typeops.p.record_make', 'out', { reading: '1' }],
+    ['record projection', 'typeops.p.record_get', 'record', 'typeops.p', 'typeops.p.record_get', 'out', '1'],
+    ...['map', 'filter', 'reduce', 'sort', 'group'].map(name => [name, `typeops.p.${name}`, 'items', 'typeops.p', `typeops.p.${name}`, 'out', name === 'reduce' ? '1' : name === 'group' ? { group: ['1'] } : ['1']]),
+    ['list call', 'typeops.p.each', 'item', 'typeops.p', 'typeops.p.each', 'out', ['1']],
+    ['list body input', 'typeops.p.map', 'items', 'typeops.mapper', 'typeops.mapper', 'out', '1'],
+    ['list body result', 'typeops.mapper', 'out', 'typeops.p', 'typeops.p.map', 'out', ['1']],
+    ['call input', 'lib.check.minlevel', 'level', 'lib.min_level', 'lib.min_level.cmp', 'out', true],
+    ['call output', 'lib.min_level.floor', 'out', 'lib.check', 'lib.check.minlevel', 'ok', true],
+    ['inherited component op', 'lib.min_level.floor', 'out', 'lib.check', 'lib.check.minlevel', 'ok', true, probe => { delete probe.capsules.get('lib.min_level').logic }],
+    ['return', 'alerts.log.end', 'logged', 'alerts.log', 'alerts.log', 'logged', true],
+    ['script call result', 'alerts.log.end', 'logged', 'alerts.on_alert', 'alerts.on_alert.log', 'logged', true],
+    ['caller context', 'observability.script', 'input', 'observability.script', 'observability.script.end', 'done', true, probe => {
+      probe.capsules.get('observability.script').ports.push({ name: 'input', direction: 'in', value_type: { kind: 'bool' } })
+    }],
+    ['event payload', 'lifetimes.run.emit', 'value', 'lifetimes.watch_event', 'lifetimes.watch_event.start', 'value', true, probe => {
+      probe.capsules.get('lifetimes.watch_event.start').logic.op.ref = 'lifetimes.finished'
+    }],
+    ['variable change', 'lifetimes.person', 'value', 'lifetimes.watch_variable', 'lifetimes.watch_variable.start', 'field', 'person'],
+    ['state change', 'lifetimes.run.state_set', 'value', 'lifetimes.watch_state', 'lifetimes.watch_state.start', 'field', 'person'],
+  ]
+  for (const [name, source, sourcePort, target, sink, sinkPort, value, setup] of confidentialityCases) {
+    const probe = structuredClone(world)
+    // Existing trace payloads remain valid when a probe makes additional values confidential.
+    for (const c of probe.capsules.values()) for (const step of c.trace?.steps ?? [])
+      for (const record of [...Object.values(step.inputs), ...Object.values(step.outputs)]) { record.secret = true; delete record.value }
+    // Give public controls declared caller inputs instead of assuming opaque fixture context is public.
+    const publicPorts = inspectPorts(probe).ports
+    let publicInput = 0
+    for (const c of probe.capsules.values()) for (const binding of c.bindings ?? []) {
+      if (!['context', 'table_field'].includes(binding.source.kind)) continue
+      const owner = probe.capsules.get(c.home?.capsule)
+      if (!owner) continue
+      const type = publicPorts.get(c.id).find(p => p.name === binding.port).value_type
+      let input = publicPorts.get(owner.id).find(p => p.direction === 'in' && sameType(p.value_type, type))
+      if (!input) {
+        input = { name: `public_${publicInput++}`, direction: 'in', value_type: type }
+        owner.ports = [...(owner.ports ?? []), input]
+      }
+      binding.source = { kind: 'context', ref: input.name }
+    }
+    setup?.(probe)
+    const resolved = inspectPorts(probe); assert.deepEqual(resolved.errors, [], name)
+    const p = resolved.ports.get(sink).find(p => p.name === sinkPort)
+    const record = { secret: false, value, source: { kind: 'port', capsule: sink, port: sinkPort } }
+    const step = { capsule: sink, op: effectiveOp(probe, probe.capsules.get(sink)).name,
+      inputs: {}, outputs: {}, exit: null, error_code: null }
+    step[p.direction === 'in' ? 'inputs' : 'outputs'][sinkPort] = record
+    if (step.op === 'trigger') step.exit = 'next'
+    if (step.op === 'use') step.exit = 'next'
+    const trace = { schema: 'capsuleer/trace@1', run_id: 'reviewchecks.channel', world_revision: 0,
+      target: { capsule: target, revision: probe.capsules.get(target).revision }, access: [...new Set([target, sink])], steps: [step] }
+    assert.deepEqual(structure(trace, name), [])
+    probe.traces.push({ doc: trace, label: name })
+    assert.deepEqual(meaning(probe), [], `${name}: public`)
+    if (source) {
+      const c = probe.capsules.get(source)
+      if (sourcePort === null) c.secret = true
+      else {
+        const { name, direction, value_type } = resolved.ports.get(source).find(p => p.name === sourcePort)
+        const port = { name, direction, value_type, secret: true }
+        c.ports = [...(c.ports ?? []).filter(p => p.name !== sourcePort), port]
+      }
+    } else if (name === 'setting binding') probe.settings.get('content.observability.confidential').secret = true
+    else probe.values.find(({ doc }) => doc.setting === 'content.observability.confidential').doc.secret = true
+    for (const c of probe.capsules.values()) { const { label, ...doc } = c; assert.deepEqual(structure(doc, name), [], name) }
+    assert(meaning(probe).some(e => e.includes('trace must redact a secret or derived value')), `${name}: leak`)
+    // Reversing capsule order also checks that propagation reaches a fixed point.
+    probe.capsules = new Map([...probe.capsules].reverse())
+    assert(meaning(probe).some(e => e.includes('trace must redact a secret or derived value')), `${name}: reversed`)
+    record.secret = true; delete record.value
+    assert.deepEqual(meaning(probe), [], `${name}: redacted`)
+  }
+  const stateWrite = read(join(ROOT, 'examples/invalid/observe-state-write-secret.json'))
+  assert(checkChangeSet(world, stateWrite, 'state-write').some(e => e.includes('trace must redact a secret or derived value')))
+  stateWrite.put[0].capsule.logic.op.field = 'session'
+  assert.deepEqual(checkChangeSet(world, stateWrite, 'other-state-field'), [])
+  const otherOwner = structuredClone(world.capsules.get('lifetimes.run'))
+  delete otherOwner.label; otherOwner.revision++
+  otherOwner.state_fields.person = structuredClone(world.capsules.get('lifetimes.panel').state_fields.person)
+  stateWrite.put.push({ capsule: otherOwner, replaces_revision: 1 })
+  stateWrite.put[0].capsule.logic.op = { name: 'state_set', capsule: 'lifetimes.run', field: 'person' }
+  stateWrite.put[1].capsule.trace.target.revision = otherOwner.revision
+  assert.deepEqual(checkChangeSet(world, stateWrite, 'other-state-owner'), [])
+  console.log(`PASS confidentiality table: ${confidentialityCases.length} channels, public/leaking/redacted and reversed order; state fields remain distinct`)
+  const eventContext = read(join(ROOT, 'examples/invalid/observe-event-context-secret.json'))
+  const eventEmitter = eventContext.put.find(p => p.capsule.id === 'lifetimes.run.emit').capsule
+  const contextReader = eventContext.put.find(p => p.capsule.id === 'lifetimes.watch_event.end').capsule
+  const contextTrace = eventContext.put.find(p => p.capsule.trace).capsule.trace
+  const contextRecord = contextTrace.steps[0].inputs.result
+  const refusesContext = label => assert(checkChangeSet(world, eventContext, label).some(e => e.includes('trace must redact a secret or derived value')), label)
+  refusesContext('emit-trigger-context-return leak')
+  eventEmitter.ports[0].secret = false
+  assert.deepEqual(checkChangeSet(world, eventContext, 'public-event-context'), [])
+  eventEmitter.ports[0].secret = true
+  contextRecord.secret = true; delete contextRecord.value
+  assert.deepEqual(checkChangeSet(world, eventContext, 'redacted-event-context'), [])
+  eventEmitter.ports[0].secret = false
+  for (const source of [
+    { kind: 'context', ref: 'event.undeclared' },
+    { kind: 'context', ref: 'unknown.context' },
+    { kind: 'table_field', ref: 'unknown.field' },
+    { kind: 'table_field', ref: 'lifetimes.panel.person' },
+  ]) {
+    contextReader.bindings[0].source = source
+    contextRecord.secret = false; contextRecord.value = true
+    refusesContext(`unknown ${source.kind} source`)
+    contextRecord.secret = true; delete contextRecord.value
+    assert.deepEqual(checkChangeSet(world, eventContext, 'redacted-unknown-source'), [])
+  }
+  console.log('PASS composed emit/trigger/context/return confidentiality and unresolved-source redaction')
+  // Exercise the dataflow fallback even if a later schema adds another binding kind.
+  const futureBinding = structuredClone(world)
+  futureBinding.capsules.get('reviewchecks.secret_program.input').bindings[0].source = { kind: 'future_source', ref: 'future.input' }
+  const futureRecord = futureBinding.capsules.get('reviewchecks.secret_trace').trace.steps[0].outputs.out
+  futureRecord.secret = false; futureRecord.value = true
+  assert(meaning(futureBinding).some(e => e.includes('trace must redact a secret or derived value')))
+  futureRecord.secret = true; delete futureRecord.value
+  assert.deepEqual(meaning(futureBinding), [])
+  storedSecret.settings.get('content.observability.confidential').secret = false
+  assert.deepEqual(meaning(storedSecret), [])
+  const record = storedSecret.capsules.get('observability.trace').trace.steps[3].outputs.out
+  record.secret = false; record.value = false
+  assert(meaning(storedSecret).some(e => e.includes('trace must redact a secret or derived value')))
+  const portSecret = structuredClone(world)
+  portSecret.capsules.get('observability.program.invert').ports = [{name:'out',direction:'out',value_type:{kind:'bool'},secret:true}]
+  assert(meaning(portSecret).some(e => e.includes('trace must redact a secret or derived value')))
+  const secretOrigin = structuredClone(world)
+  secretOrigin.capsules.get('observability.trace').trace.steps[0].outputs.out.source = { kind:'setting',capsule:'observability.program.private',setting:'layout.resizable' }
+  assert(meaning(secretOrigin).some(e => e.includes('trace must redact a secret or derived value')))
+  for (const [typeId, capId, name, expected] of [
+    ['step', 'observability.script.log', 'log', 'log names unknown level'],
+    ['rule', 'observability.emitter.raise', 'emit', 'emit must declare needs_approval'],
+  ]) {
+    const implicit = structuredClone(world)
+    implicit.types.get(typeId).logic = { op: name }
+    delete implicit.capsules.get(capId).logic
+    assert(meaning(implicit).some(e => e.includes(capId) && e.includes(expected)))
+  }
+  const noVolume = structuredClone(world)
+  delete noVolume.types.get('script').logic.max_effects
+  assert(meaning(noVolume).some(e => e.includes('script must declare max_effects')))
+  console.log('PASS script test coverage, secret propagation, implicit log/emit contracts and inherited effect volume')
   const recordState = structuredClone(world.capsules.get('lifetimes.panel'))
   delete recordState.label; recordState.revision++
   assert.deepEqual(structure(recordState, 'record-state'), [])
