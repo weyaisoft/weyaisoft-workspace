@@ -4,6 +4,7 @@
 <!-- trace: BRN-0027 BRN-0030 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0018 IMP-0022 TST-0009 TST-0024 -->
 <!-- trace: BRN-0013 BRN-0021 BRN-0025 -->
 <!-- trace: BRN-0022 BRN-0023 BRN-0024 BRN-0028 ARC-0012 TST-0025 TST-0026 -->
+<!-- trace: TST-0008 -->
 
 The foundation for Capsuleer: what a capsule is, every setting it can have, how capsule types work, how capsules are
 styled, wired and shipped. Written 26 October 2026; the history behind it is recorded in `PRD/`.
@@ -36,6 +37,7 @@ The index is a manifest, so it does not list itself as a schema.
 
 | File | What it defines |
 |---|---|
+| `schemas/change-set.schema.json` | Capsule puts, revisioned deletions and locale text checked together against a base world revision |
 | `schemas/value-types.schema.json` | The building blocks: bool, int (range, unit), exact decimal, text (byte limit, format), choice, colour, length, duration, timestamp, reference, list, map, record, signal, style; unit declarations (id, dimension, scale); runtime values known / unknown / error |
 | `schemas/setting-definition.schema.json` | One setting: id, group, value type, default, allowed scopes, labels, dependencies, summonable, versioning |
 | `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`: 113 settings) |
@@ -339,17 +341,41 @@ hook. Ownership comes from the installing app, never from the package.
 
 ## Checking
 
+### Change sets
+
+`schemas/change-set.schema.json` defines `capsuleer/change-set@1`. It carries an id, maker, intent,
+`base_world_revision`, `check_only`, whole-capsule `put` entries with `replaces_revision`, revisioned `delete`
+entries and text entries keyed by locale. New capsules use `replaces_revision: null`; edits and deletions must
+name the current capsule revision. A capsule may appear only once across puts and deletes.
+
+The validator applies the whole set to a private copy of the supplied world, then checks every capsule and
+reference against that copy. A script and its trigger, or a capsule and its title text, can be created together.
+Deleting a capsule is refused while surviving homes, wires, bindings, component uses or other checked references
+still name it. The same set may remove or change those users. Errors name their item paths, including puts and
+deletions; structurally invalid capsules do not stop checks of other sound entries.
+
+Both values of `check_only` perform validation without changing the supplied world or any files. Saving,
+atomic commits and recovery after interrupted writes belong to the store (IMP-0010). Several change sets are
+checked independently against the supplied baseline; successful checks do not become stored input for later sets.
+
+The file-based fixture world has revision `0`. To check a set against a supplied world revision, use
+`node validate.mjs --world-revision 412 file.json ...`. Ordinary document arguments join the baseline before
+change sets are checked. The example change sets are checks, rather than part of that baseline.
+
+### Schema and example checks
+
 ```bash
 node validate.mjs
 ```
 
 It checks every schema and refuses any schema keyword it doesn't support, so nothing goes silently unchecked. It
 checks the schema index, catalogue, core types and that every op has a signature, and runs comparison regressions.
-The 31 valid examples must pass together. Each of the 72 invalid examples must be refused for its stated reason:
+The 33 valid examples must pass together. Each of the 75 invalid examples must be refused for its stated reason:
 
 | Area | Refused examples |
 |---|---|
 | Packages | a script field, an unshipped renderer |
+| Change sets | a bad capsule among good ones, a stale replaced revision, a deletion still used by other capsules |
 | Ops, events and effects | a port the op lacks, a compare of two different types, a trigger on an unknown event, an emit of an uncatalogued event, an effect step on an unknown action, an effect step lowering `moves_money`, a script over its `max_effects` |
 | Approval and supplied inputs | a request action without approval, a select without its then input, an effect without its amount parameter |
 | Type ports and joined loop exits | an unknown port on a package-defined logic type, a shared body/done effect exceeding its script's maximum |

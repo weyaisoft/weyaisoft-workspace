@@ -1,4 +1,7 @@
 {
+ "change-set-bad-capsule.json": "put[1].capsule): type missing_type does not exist",
+ "change-set-stale.json": "monitor.damp.minimum replaces revision 2, current revision 1",
+ "change-set-delete-used.json": "delete[0]: capsule monitor.damp is still used by",
  "type-op-port-unknown.json": "compare has no port \"result\" (nearest: out",
  "loop-exits-over-effects.json": "may run up to 4 effects, over its max_effects of 3",
  "request-action-no-approval.json": "request handler always needs approval",
