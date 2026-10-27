@@ -1,5 +1,7 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014
 use capsule_compiler::{check, Options};
+use std::io::{BufRead, Write};
+
 fn argument(args: &mut impl Iterator<Item = String>, flag: &str) -> String {
     args.next()
         .filter(|s| !s.starts_with("--"))
@@ -19,8 +21,9 @@ fn main() {
         );
         return;
     }
-    if command.as_deref() != Some("check") {
-        eprintln!("Usage: capc check [--schemas DIR] [--world-revision N] [--corpus-entry FILE] [FILE ...]");
+    let batch = command.as_deref() == Some("check-batch");
+    if command.as_deref() != Some("check") && !batch {
+        eprintln!("Usage: capc check [--schemas DIR] [--world-revision N] [--corpus-entry FILE] [FILE ...]\n       capc check-batch [--schemas DIR] (JSON [inputs, world_revision] lines on stdin)");
         std::process::exit(2)
     }
     while let Some(arg) = args.next() {
@@ -48,6 +51,34 @@ fn main() {
             }
             _ => options.inputs.push(arg.into()),
         }
+    }
+    if batch {
+        if !options.inputs.is_empty() || options.corpus_entry.is_some() || options.world_revision != 0 {
+            eprintln!("check-batch takes trial input lists on stdin, not positional inputs");
+            std::process::exit(2);
+        }
+        let session = capsule_compiler::Session::new(&options);
+        for line in std::io::stdin().lock().lines() {
+            let (inputs, world_revision): (Vec<std::path::PathBuf>, u64) = line
+                .map_err(|e| e.to_string())
+                .and_then(|line| serde_json::from_str(&line).map_err(|e| e.to_string()))
+                .unwrap_or_else(|e| {
+                    eprintln!("invalid batch trial: {e}");
+                    std::process::exit(2)
+                });
+            if world_revision > 9_007_199_254_740_991 {
+                eprintln!("invalid batch world_revision");
+                std::process::exit(2);
+            }
+            let report = session.check(&inputs, world_revision);
+            println!(
+                "{}",
+                serde_json::json!({"refusals": report.refusals.iter().map(|d| d.json()).collect::<Vec<_>>(),
+                "skipped": report.skipped, "documents": report.documents})
+            );
+            std::io::stdout().flush().expect("write batch report");
+        }
+        return;
     }
     let report = check(&options);
     for refusal in &report.refusals {

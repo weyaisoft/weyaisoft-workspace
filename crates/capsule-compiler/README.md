@@ -5,7 +5,7 @@ This stage ports parse, schema checking and reference resolution. Types, logic a
 text remain for later tickets. Full S3 parity and acceptance of ARC-0009 still depend on those
 stages; `validate.mjs` remains the complete checker.
 
-The schema baseline is `f0a25c192e29dcf1eb9362157af67df8c9fe8fba`, including
+The schema baseline is `120820c22026afbe4cf90da1cda18f038f530411`, including
 ticket 103's trace documents, logging and test capsules.
 The differential harness also prints a SHA-256 of the reference source, schemas,
 catalogue and corpus bytes, so local schema edits are visible in its evidence.
@@ -120,10 +120,26 @@ document tags, phase cutoffs, all failing entries, capsule IDs and paths,
 deterministic diagnostics, CLI argument refusals, reference channels, ordered name
 suggestions, independent failures in one phase, trial isolation and revision aliases.
 
-Parse and schema corpus checks are batched through the real command because those
-phases have no cross-document dependencies. Resolve checks each schema-valid refused
-input independently against the baseline; all valid documents share the checked
-baseline. The JavaScript reference still has one semantic pass, so the harness
+Parse and schema corpus checks are batched because those phases have no cross-document
+dependencies. The harness keeps one `capc check-batch --schemas DIR` process for the
+corpus and supplemental trials. Each stdin line is JSON `[inputs, world_revision]`,
+where inputs is an array of paths; each stdout line is a report with `refusals`,
+`skipped` and `documents`. Exit 0 means the stream was processed; each report still
+refuses at the first failing phase, or at the unported types phase. Malformed requests
+exit 2. Schemas and the parsed, schema-checked baseline are an immutable session
+snapshot. Each trial gets independent documents and resolve worlds; failed edits
+cannot affect later requests. Restart the session to pick up baseline or schema edits.
+The reference likewise clones a loaded baseline and reuses its unchanged diagnostics
+when only change sets are queued; every trial still runs through `checkChangeSet`.
+Each resolve verdict is compared before requesting the next trial. All valid examples
+share the checked baseline.
+
+A local Windows run of `cargo test --offline` took 52.822 seconds, including a
+51.73-second differential: 376 parse, 374 schema and 344 resolve corpus agreements,
+with zero disagreements. The missing state-change-trigger `ref` probe also passes;
+both state and variable triggers require a capsule identity before field checks.
+
+The JavaScript reference still has one semantic pass, so the harness
 projects its actual diagnostics onto the resolve rules listed above. Compound flow
 and guard errors count here only when their capsule identity is missing; port types,
 ownership/access, state graph execution and text remain deferred. This classification

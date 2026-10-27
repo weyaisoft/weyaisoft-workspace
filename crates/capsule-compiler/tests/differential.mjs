@@ -6,7 +6,9 @@ import { tmpdir } from 'node:os'
 import { createHash } from 'node:crypto'
 import { resolve, relative, join, basename, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
+import { createInterface } from 'node:readline'
+import { once } from 'node:events'
 
 const [binaryInput, schemaDirectory] = process.argv.slice(2)
 const probesOnly = process.argv[4] === '--probes-only'
@@ -14,7 +16,7 @@ assert(binaryInput && schemaDirectory, 'usage: differential.mjs CAPC SCHEMA_DIRE
 const binary = resolve(binaryInput)
 const root = resolve(schemaDirectory)
 const { BASE, VALID, parseJson, structure, newWorld, load, meaning, checkChangeSet } = await import(pathToFileURL(join(root, 'validate.mjs')))
-const schemaCommit = 'f0a25c192e29dcf1eb9362157af67df8c9fe8fba'
+const schemaCommit = '120820c22026afbe4cf90da1cda18f038f530411'
 const schemas = readdirSync(join(root, 'schemas')).filter(f => f.endsWith('.json')).sort().map(f => join(root, 'schemas', f))
 const invalid = readdirSync(join(root, 'examples/invalid')).filter(f => f.endsWith('.json') && f !== 'expect.json').sort().map(f => join(root, 'examples/invalid', f))
 const digest = createHash('sha256')
@@ -62,7 +64,7 @@ function document(path) {
     errors = []
     load([path], newWorld(), errors) // The index has its own checker, reached through the exported loader.
   } else errors = structure(doc, path)
-  const result = { parse: [], schema: errors }
+  const result = { parse: [], schema: errors, tag: doc?.schema }
   cache.set(path, result)
   return result
 }
@@ -127,12 +129,24 @@ function isResolve(error, world) {
   return false
 }
 const baselineFiles = [...BASE, ...VALID]
+let referenceBaseline
+const referenceMeaning = new Map()
 function referenceResolve(files, revision = 0) {
-  const world = newWorld(revision), errors = []
+  if (!referenceBaseline) {
+    const world = newWorld(), errors = []
+    load(baselineFiles, world, errors)
+    referenceBaseline = { world, errors }
+  }
+  const world = structuredClone(referenceBaseline.world), errors = [...referenceBaseline.errors]
+  world.revision = revision
   const extra = files.slice(baselineFiles.length)
-  load(files.slice(0, baselineFiles.length), world, errors)
   if (extra.length) { world.changeSets = []; load(extra, world, errors) }
-  const result = [...errors, ...meaning(world)].filter(e => isResolve(e, world))
+  // Queued change sets do not alter declarations until checkChangeSet builds its trial.
+  // Reuse the real baseline diagnostics only in that case, keyed by world revision.
+  const unchanged = extra.every(path => document(path).tag === 'capsuleer/change-set@1')
+  if (unchanged && !referenceMeaning.has(revision)) referenceMeaning.set(revision, meaning(world))
+  const semantic = unchanged ? referenceMeaning.get(revision) : meaning(world)
+  const result = [...errors, ...semantic].filter(e => isResolve(e, world))
   for (const { doc, label } of world.changeSets) {
     const trial = structuredClone(world)
     for (const { capsule } of doc.put) trial.capsules.set(capsule.id, capsule)
@@ -149,13 +163,25 @@ function reference(files, revision = 0) {
   const errors = schema ? referenceResolve(files, revision) : []
   return { parse, schema, resolve: schema ? errors.length === 0 : null, errors }
 }
-function native(args) {
+let worker, responses
+async function native(args) {
+  if (!args.includes('--corpus-entry')) {
+    const inputs = [...args], at = inputs.indexOf('--world-revision')
+    const revision = at < 0 ? 0 : Number(inputs.splice(at, 2)[1])
+    worker.stdin.write(JSON.stringify([inputs, revision]) + '\n')
+    const response = await responses.next()
+    assert(!response.done, 'batch worker must report every trial')
+    return verdict(JSON.parse(response.value).refusals)
+  }
   const result = spawnSync(binary, ['check', '--schemas', root, ...args], { cwd: root, encoding: 'utf8', windowsHide: true })
   assert.ifError(result.error)
   assert.equal(result.signal, null, `capc terminated: ${result.signal}`)
   assert([0, 1].includes(result.status), `capc failed to run: ${result.stderr}`)
   assert.equal(result.status, 1, 'capc must not accept worlds while semantic phases are unported')
   const errors = result.stdout.trim().split('\n').map(line => JSON.parse(line))
+  return verdict(errors)
+}
+function verdict(errors) {
   assert(errors.length > 0, 'capc refusal must include a diagnostic')
   for (const error of errors) for (const field of ['phase', 'code', 'capsule', 'path', 'message']) {
     assert.equal(typeof error[field], 'string', `missing diagnostic ${field}`)
@@ -188,6 +214,10 @@ function compare(label, expected, actual) {
 }
 
 const temporary = mkdtempSync(join(tmpdir(), 'capsule-compiler-phases-'))
+worker = spawn(binary, ['check-batch', '--schemas', root], { cwd: root, windowsHide: true, stdio: ['pipe', 'pipe', 'inherit'] })
+worker.on('error', error => { throw error })
+responses = createInterface({ input: worker.stdout })[Symbol.asyncIterator]()
+const workerExit = once(worker, 'exit')
 try {
   const files = [...BASE, ...VALID]
   const nested = (levels, mixed = false) => {
@@ -221,7 +251,7 @@ try {
     else assert.deepEqual(parseJson(content), JSON.parse(content))
     const path = join(temporary, `${name}.json`)
     writeFileSync(path, content)
-    const result = native([path])
+    const result = await native([path])
     compare(name, reference([...files, path]), result)
     if (code) assert.deepEqual(result.errors.map(e => e.code), [code])
     else assert.equal(result.schema, true)
@@ -237,10 +267,10 @@ try {
   ]) {
     const path = join(temporary, `${name}.json`)
     writeFileSync(path, content)
-    compare(name, reference([...files, path]), native([path]))
+    compare(name, reference([...files, path]), await native([path]))
   }
   const malformed = join(temporary, 'malformed-json.json'), trailing = join(temporary, 'trailing-json.json')
-  const parseBatch = native([malformed, trailing])
+  const parseBatch = await native([malformed, trailing])
   compare('parse-batch', reference([...files, malformed, trailing]), parseBatch)
   assert.equal(parseBatch.errors.length, 2, 'all malformed entries are reported before leaving parse')
 
@@ -253,12 +283,12 @@ try {
   const batchPath = join(temporary, 'schema-batch.json')
   writeFileSync(batchPath, JSON.stringify({ schema: 'capsuleer/package@1', name: 'phaseprobe', version: '1.0.0',
     publisher: 'capsuleer', requires: { schema_versions: {}, renderers: [] }, capsules: members }))
-  const schemaBatch = native([batchPath])
+  const schemaBatch = await native([batchPath])
   compare('schema-batch', reference([...files, batchPath]), schemaBatch)
   assert(schemaBatch.errors.some(e => e.capsule === 'phaseprobe.first' && e.path.includes('capsules[0]')))
   assert(schemaBatch.errors.some(e => e.capsule === 'phaseprobe.second' && e.path.includes('capsules[1]')))
   assert(!schemaBatch.errors.some(e => e.capsule === 'phaseprobe.sound'), 'sound entries do not invent semantic refusals')
-  assert.deepEqual(native([batchPath]).errors, schemaBatch.errors, 'diagnostics are deterministic')
+  assert.deepEqual((await native([batchPath])).errors, schemaBatch.errors, 'diagnostics are deterministic')
 
   for (const args of [['--schemas'], ['--corpus-entry'], ['--world-revision'], ['--world-revision', '-1'], ['--world-revision', '+1'], ['--world-revision', '9007199254740992']]) {
     const result = spawnSync(binary, ['check', ...args], { encoding: 'utf8', windowsHide: true })
@@ -266,12 +296,17 @@ try {
     assert.equal(result.status, 2, `usage error: ${args.join(' ')}`)
   }
   console.log('PASS phase cutoffs, complete entry diagnostics, stable codes and CLI argument refusals')
+  for (const input of ['not JSON\n', '[[],9007199254740992]\n']) {
+    const result = spawnSync(binary, ['check-batch', '--schemas', root], { input, encoding: 'utf8', windowsHide: true })
+    assert.ifError(result.error)
+    assert.equal(result.status, 2, 'malformed batch requests are usage errors')
+  }
 
   // No world is accepted: even a baseline whose ported phases agree must refuse at types.
-  const baseline = native([])
+  const baseline = await native([])
   compare('baseline', reference(files), baseline)
   assert(baseline.errors.every(e => e.code === 'C_PHASE_UNIMPLEMENTED'))
-  compare('corpus-entry-cli', reference(files), native(['--corpus-entry', VALID[0]]))
+  compare('corpus-entry-cli', reference(files), await native(['--corpus-entry', VALID[0]]))
 
   const world = newWorld(), loaded = []
   load(files, world, loaded)
@@ -305,6 +340,7 @@ try {
     ['component', c => op(c).name === 'use', c => { c.logic.op.component = 'absent.component' }, 'R_UNKNOWN_NAME', '.component'],
     ['component-kind', c => op(c).name === 'use', c => { c.logic.op.component = sample(x => op(x).name === 'const').id }, 'R_TARGET_KIND', '.component'],
     ['state', c => op(c).name === 'state_get', c => { c.logic.op.field = 'absent_field' }, 'R_UNKNOWN_STATE', '.field'],
+    ['state-trigger-no-ref', c => op(c).name === 'trigger' && op(c).on === 'change' && op(c).source === 'state', c => { delete c.logic.op.ref }, 'R_UNKNOWN_NAME', '.ref'],
     ['timer', c => op(c).name === 'timer_cancel', c => { c.logic.op.timer = 'absent.timer' }, 'R_UNKNOWN_NAME', '.timer'],
     ['compensation', c => op(c).name === 'effect', c => { c.logic.op.compensate = 'absent.compensation' }, 'R_UNKNOWN_NAME', '.compensate'],
     ['event', c => op(c).name === 'emit', c => { c.logic.op.event = 'absent.event' }, 'R_UNKNOWN_NAME', '.event'],
@@ -326,7 +362,7 @@ try {
     const doc = change(capsule), path = join(temporary, `resolve-${name}.json`)
     assert.deepEqual(structure(doc, name), [])
     writeFileSync(path, JSON.stringify(doc))
-    const expected = reference([...files, path]), actual = native([path])
+    const expected = reference([...files, path]), actual = await native([path])
     compare(`resolve-${name}`, expected, actual)
     assert.equal(expected.resolve, false)
     const field = typeof suffix === 'function' ? suffix(capsule) : suffix
@@ -349,7 +385,7 @@ try {
     const path = join(temporary, `${name}.json`)
     // Exercise integer numeric aliases at every revision site as well.
     writeFileSync(path, JSON.stringify(doc).replace(/("(?:revision|replaces_revision|base_world_revision)":)(\d+)/g, '$1$2.0'))
-    const expected = reference([...files, path]), actual = native([path])
+    const expected = reference([...files, path]), actual = await native([path])
     compare(name, expected, actual)
     if (code) assert(actual.errors.some(e => e.code === code), name)
     else assert.equal(actual.resolve, true)
@@ -357,7 +393,7 @@ try {
   const matchedWorld = change(revisionCapsule); matchedWorld.base_world_revision = 7
   const worldPath = join(temporary, 'world-revision-matched.json')
   writeFileSync(worldPath, JSON.stringify(matchedWorld))
-  compare('world-revision-matched', reference([...files, worldPath], 7), native(['--world-revision', '7', worldPath]))
+  compare('world-revision-matched', reference([...files, worldPath], 7), await native(['--world-revision', '7', worldPath]))
   console.log('PASS resolve channels, ordered nearest names, private trials and revision aliases')
 
   const type = structuredClone(world.types.get('rule')); delete type.label
@@ -365,7 +401,7 @@ try {
   const groupPath = join(temporary, 'resolve-group.json')
   assert.deepEqual(structure(type, groupPath), [])
   writeFileSync(groupPath, JSON.stringify(type))
-  const groupResult = native([groupPath])
+  const groupResult = await native([groupPath])
   compare('resolve-group', reference([...files, groupPath]), groupResult)
   assert(groupResult.errors.some(e => e.code === 'R_UNKNOWN_GROUP' && e.nearest.length))
 
@@ -377,7 +413,7 @@ try {
   const nestedPath = join(temporary, 'resolve-nested-reference.json')
   writeFileSync(nestedPath, JSON.stringify(change(record)))
   assert.deepEqual(structure(change(record), nestedPath), [])
-  const recordResult = native([nestedPath])
+  const recordResult = await native([nestedPath])
   compare('resolve-nested-reference', reference([...files, nestedPath]), recordResult)
   assert(recordResult.errors.some(e => e.path.endsWith('.value.targets[0]')))
   assert(!recordResult.errors.some(e => e.path.includes('lookup_key')))
@@ -388,40 +424,47 @@ try {
   combined.put.push({ capsule: other, replaces_revision: other.revision - 1 })
   const combinedPath = join(temporary, 'resolve-independent.json')
   writeFileSync(combinedPath, JSON.stringify(combined))
-  const independent = native([combinedPath])
+  const independent = await native([combinedPath])
   compare('resolve-independent', reference([...files, combinedPath]), independent)
   assert(independent.errors.some(e => e.capsule === combined.put[0].capsule.id && e.path.endsWith('.type.id')))
   assert(independent.errors.some(e => e.capsule === other.id && e.path.endsWith('.home.capsule')))
-  assert.deepEqual(independent.errors, native([combinedPath]).errors, 'resolve diagnostics are deterministic')
+  assert.deepEqual(independent.errors, (await native([combinedPath])).errors, 'resolve diagnostics are deterministic')
   // A failed trial cannot affect a later invocation of the same baseline.
-  assert.deepEqual(native([]).errors, baseline.errors)
+  assert.deepEqual((await native([])).errors, baseline.errors)
 
   if (!probesOnly) {
   // Parse and structure have no cross-document dependencies. Batch the corpus through the real command,
   // attributing diagnostics to each input. Relative arguments also keep Windows command lines short.
   const matches = (error, path) => error.path === path || error.path.startsWith(path + '.') || error.path.startsWith(path + '[')
   const paths = invalid.map(path => relative(root, path))
-  const parsed = native(paths)
+  const parsed = await native(paths)
   const syntaxErrors = parsed.errors.filter(e => e.phase === 'parse')
   const sound = paths.filter(path => !syntaxErrors.some(e => matches(e, path)))
-  const shaped = parsed.parse ? parsed : native(sound)
+  const shaped = parsed.parse ? parsed : await native(sound)
   const schemaErrors = shaped.errors.filter(e => e.phase === 'schema')
   for (const error of [...syntaxErrors, ...schemaErrors]) assert(paths.some(path => matches(error, path)), 'corpus diagnostics belong to a supplied entry')
+  const baselineReference = reference(files)
   for (const file of VALID) {
     // All valid documents occur together in the checked baseline.
-    compare(`valid/${basename(file)}`, reference(files), baseline)
+    compare(`valid/${basename(file)}`, baselineReference, baseline)
   }
+  assert.deepEqual((await native([])).errors, baseline.errors)
   for (const [i, path] of invalid.entries()) {
     const parse = !syntaxErrors.some(e => matches(e, paths[i]))
     const schema = parse ? !schemaErrors.some(e => matches(e, paths[i])) : null
     // Resolve depends on the whole world. Check each sound input independently,
     // never combine unrelated change sets or packages into one resolve probe.
-    const actual = schema ? native([paths[i]]) : { parse, schema, resolve: null,
+    const actual = schema ? await native([paths[i]]) : { parse, schema, resolve: null,
       errors: [...syntaxErrors, ...schemaErrors].filter(e => matches(e, paths[i])) }
     compare(`invalid/${basename(path)}`, reference([...files, path]), actual)
   }
+  assert.deepEqual((await native([])).errors, baseline.errors, 'failed trials do not mutate the baseline')
   }
 } finally {
+  worker.stdin.end()
+  const [code, signal] = await workerExit
+  assert.equal(signal, null)
+  assert.equal(code, 0, 'batch worker must exit cleanly')
   assert(resolve(temporary).startsWith(resolve(tmpdir()) + sep), 'cleanup stays inside the temporary directory')
   rmSync(temporary, { recursive: true, force: true })
 }

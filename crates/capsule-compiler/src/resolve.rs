@@ -680,7 +680,7 @@ impl World {
                 }
                 if s(&o["on"]) == "change" {
                     self.need(errors, "event", "state.changed", id, &p);
-                    if s(&o["source"]) == "variable" && !o["ref"].is_string() {
+                    if ["variable", "state"].contains(&s(&o["source"])) && !o["ref"].is_string() {
                         self.need(errors, "capsule", "", id, &format!("{p}.ref"));
                     }
                     if s(&o["source"]) == "variable" {
