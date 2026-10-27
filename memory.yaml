@@ -93,6 +93,13 @@ active_tasks:
       - Run as InterChat tickets (pattern product_work_goes_to_the_team). Step 1A, canonical comparison and the schema index - ticket 1, merged as PR 17 (eb85d8d, 2026-10-27); the lead ran node validate.mjs (29 valid, 60 refused), the traceability check and the 94 unit tests on 57cc085.
       - Step 1B, op, event and effect signatures - ticket 3, with cap-dev-2.
     blockers: []
+  - id: hook_tests_in_worktrees
+    outcome: The Git hook tests never touch the real repository - run from the pre-push hook in a linked worktree they use only their own temporary repositories.
+    status: open
+    acceptance_check: Pushing from a linked worktree runs the hook's tests, they pass, and .git/config and every index are unchanged afterwards.
+    evidence:
+      - Pushing records/ticket-1 from the linked worktree temp/records-1 (2026-10-27 09:19 GMT) ran the tests inside the pre-push hook, where they wrote into the shared .git/config - core.bare true, user.name and user.email set to the test identity, core.hooksPath made absolute, diff.orderFile pointed at a missing file - and staged their .env and settings.py fixtures in that worktree. One test failed. The lead restored the config (identity from the recent commits, weyaisoft) and unstaged the fixtures; no commit carried the test identity. Likely cause, unverified - Git variables set for the hook (GIT_DIR and friends) leak into the tests' git calls. Until fixed, don't push from a linked worktree.
+    blockers: []
   - id: schema_index_followups
     outcome: Two small follow-ups from ticket 1 - the validator prints every schema-index problem at start-up, not only the first; and the index gets a JSON Schema of its own instead of a check in code.
     status: open
