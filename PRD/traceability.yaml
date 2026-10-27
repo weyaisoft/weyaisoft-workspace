@@ -9433,7 +9433,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: d96ee8f7706df5ec57a35ac5747f3af8e03d9ce28e920b8a68ef9450700f9f0a
+  reviewed_sha256: 5ec7147510120cc6ab6533eecd676d5176a522339709f1e57e8d2a3330d21ed2
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline
@@ -58415,7 +58415,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: d6870887f8a961db0c10d46820c046c6a8fdf8beae76284afb126e5b625c095b
+  reviewed_sha256: a318653096ff4bde5c08b9e475b1d88f81458b821cd777387791ad517a62fb85
 - path: crates/capsule-compiler/Cargo.toml
   role: implementation
   mode: inline
@@ -59184,7 +59184,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: a4349421c02b0c7307d734a6b4d1b53c5760c6a09b30dce9ab15370b59f271c2
+  reviewed_sha256: 3ca3fe5c0b0824da4d751590400e18918e40f9d2ba7fff32e20da048058340a2
 - path: memory.yaml
   role: support
   mode: inline
@@ -59202,7 +59202,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: f661aaead802a42b00646cb9d351b6d785f3ea227a56f5d9c859545ecd68afbc
+  reviewed_sha256: 413df0769146448332de2e5146aed87c933135c04552474ad60d625a7d84ba43
 - path: patterns.yaml
   role: support
   mode: inline
