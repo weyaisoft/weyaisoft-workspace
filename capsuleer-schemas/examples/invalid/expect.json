@@ -324,5 +324,7 @@
  "state-event-self-trigger.json": "script directly re-triggers itself",
  "state-variable-self-trigger.json": "script directly re-triggers itself",
  "state-field-self-trigger.json": "script directly re-triggers itself",
- "state-all-writes-self-trigger.json": "script directly re-triggers itself"
+ "state-all-writes-self-trigger.json": "script directly re-triggers itself",
+ "parse-depth.json": "P_JSON_DEPTH",
+ "parse-surrogate.json": "P_JSON_SURROGATE"
 }

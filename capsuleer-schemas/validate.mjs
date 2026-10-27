@@ -25,7 +25,37 @@ import assert from 'node:assert/strict'
 // trace: TST-0008 BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0012 BRN-0038 REQ-0051 BRN-0039
 
 const ROOT = dirname(fileURLToPath(import.meta.url))
-const read = file => JSON.parse(readFileSync(file, 'utf8'))
+// Parse contract shared with capc: count containers, and reject unpaired UTF-16 escapes before decoding.
+// trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 TST-0007
+function parseJson(text) {
+  const refuse = (code, message) => { throw Object.assign(new SyntaxError(message), { code }) }
+  const hex = at => /^[0-9a-fA-F]{4}$/.test(text.slice(at, at + 4)) ? parseInt(text.slice(at, at + 4), 16) : null
+  let depth = 0, string = false
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (string) {
+      if (c === '"') string = false
+      else if (c === '\\') {
+        if (text[i + 1] === 'u') {
+          const unit = hex(i + 2)
+          if (unit >= 0xD800 && unit <= 0xDBFF) {
+            const low = text.slice(i + 6, i + 8) === '\\u' ? hex(i + 8) : null
+            if (!(low >= 0xDC00 && low <= 0xDFFF)) refuse('P_JSON_SURROGATE', 'unpaired UTF-16 surrogate escape')
+            i += 6 // Consume the paired escape as well.
+          } else if (unit >= 0xDC00 && unit <= 0xDFFF) refuse('P_JSON_SURROGATE', 'unpaired UTF-16 surrogate escape')
+          if (unit !== null) i += 4
+        }
+        i++
+      }
+    } else if (c === '"') string = true
+    else if (c === '{' || c === '[') {
+      if (++depth > 64) refuse('P_JSON_DEPTH', 'JSON nesting exceeds 64 container levels')
+    } else if (c === '}' || c === ']') depth = Math.max(0, depth - 1)
+  }
+  try { return JSON.parse(text) }
+  catch (error) { error.code = 'P_JSON'; throw error }
+}
+const read = file => parseJson(readFileSync(file, 'utf8'))
 const jsonFiles = dir => existsSync(dir) ? readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(f => join(dir, f)) : []
 
 // ---------- JSON Schema subset ----------
@@ -1680,7 +1710,7 @@ function checkWorld(world) {
 function load(files, world, errs) {
   for (const f of files) {
     let doc
-    try { doc = read(f) } catch (e) { errs.push(`${basename(f)}: not JSON (${e.message})`); continue }
+    try { doc = read(f) } catch (e) { errs.push(`${basename(f)}: ${e.code ?? 'P_JSON'}: not JSON (${e.message})`); continue }
     if (doc?.schema === 'capsuleer/schema-index@1') { errs.push(...checkIndex(doc, basename(f))); continue }
     if (doc?.schema === 'capsuleer/change-set@1') { add(world, doc, errs, basename(f)); continue }
     const s = structure(doc, basename(f))
@@ -1690,7 +1720,7 @@ function load(files, world, errs) {
 }
 const BASE = [join(ROOT, 'catalogue/settings.json'), join(ROOT, 'catalogue/setting-ledger.json'), join(ROOT, 'catalogue/text.en-GB.json'), join(ROOT, 'catalogue/core.json'), ...jsonFiles(join(ROOT, 'themes'))]
 const VALID = jsonFiles(join(ROOT, 'examples/valid'))
-export { BASE, VALID, ROOT, canonical, normaliseType, sameType, policyOf, resolvedDefault, hostAccepts, structure, newWorld, add, load, meaning, checkWorld, checkChangeSet, effectiveOp, eventOf }
+export { BASE, VALID, ROOT, parseJson, canonical, normaliseType, sameType, policyOf, resolvedDefault, hostAccepts, structure, newWorld, add, load, meaning, checkWorld, checkChangeSet, effectiveOp, eventOf }
 export function inspectPorts(world) {
   let ports
   const errors = meaning(world, resolved => { ports = resolved })

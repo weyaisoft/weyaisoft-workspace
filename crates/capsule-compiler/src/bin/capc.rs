@@ -1,0 +1,54 @@
+// trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014
+use capsule_compiler::{check, Options};
+fn argument(args: &mut impl Iterator<Item = String>, flag: &str) -> String {
+    args.next()
+        .filter(|s| !s.starts_with("--"))
+        .unwrap_or_else(|| {
+            eprintln!("missing argument for {flag}");
+            std::process::exit(2)
+        })
+}
+fn main() {
+    let mut options = Options::default();
+    let mut args = std::env::args().skip(1);
+    if args.next().as_deref() != Some("check") {
+        eprintln!("Usage: capc check [--schemas DIR] [--world-revision N] [--corpus-entry FILE] [FILE ...]");
+        std::process::exit(2)
+    }
+    while let Some(arg) = args.next() {
+        match arg.as_str() {
+            "--schemas" => options.root = argument(&mut args, "--schemas").into(),
+            "--world-revision" => {
+                let value = argument(&mut args, "--world-revision");
+                options.world_revision = value
+                    .chars()
+                    .all(|c| c.is_ascii_digit())
+                    .then(|| value.parse::<u64>().ok())
+                    .flatten()
+                    .filter(|n| *n <= 9_007_199_254_740_991)
+                    .unwrap_or_else(|| {
+                        eprintln!("invalid --world-revision");
+                        std::process::exit(2)
+                    })
+            }
+            "--corpus-entry" => {
+                options.corpus_entry = Some(argument(&mut args, "--corpus-entry").into())
+            }
+            x if x.starts_with('-') => {
+                eprintln!("unknown option {x}");
+                std::process::exit(2)
+            }
+            _ => options.inputs.push(arg.into()),
+        }
+    }
+    let report = check(&options);
+    for refusal in &report.refusals {
+        println!("{}", refusal.json())
+    }
+    if report.accepted() {
+        println!("PASS {} documents", report.documents)
+    } else {
+        eprintln!("unchecked phases: {}", report.skipped.join(", "));
+        std::process::exit(1)
+    }
+}
