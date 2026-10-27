@@ -176,16 +176,23 @@ function structure(doc, label) {
 const GROUPS = ['identity', 'text', 'content', 'structure', 'placement', 'layout', 'behaviour', 'lifecycle', 'appearance', 'design', 'interaction', 'attention', 'data', 'logic', 'settings', 'access', 'state']
 function newWorld(revision = 0) { return { revision, changeSets: [], settings: new Map(), units: new Map(), renderers: new Map(), types: new Map(), capsules: new Map(), themes: new Map(), ops: new Map(), triggerKinds: new Map(), events: new Map(), effects: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null } }
 const BASE_LOCALE = 'en-GB'
-// Document text references, with where they were named, to check against the text table.
+// Text-table references declared by document contracts. Typed data and machine names are not references.
+const TEXT_KEYS = new Set(['title_key', 'purpose_key', 'help_key', 'label_key', 'locked_reason_key', 'reason_key', 'text_key'])
 function collectKeys(world, node, label, capsule = null) {
   if (Array.isArray(node)) return node.forEach(n => collectKeys(world, n, label, capsule))
   if (!node || typeof node !== 'object') return
-  if (node.schema === 'capsuleer/capsule@1') capsule = node.id
+  if (node.schema === 'capsuleer/capsule@1') {
+    capsule = node.id
+    collectKeys(world, node.text, label, capsule)
+    const operation = node.logic?.op
+    if (operation?.name === 'fail') collectKeys(world, { reason_key: operation.reason_key }, label, capsule)
+    if (operation?.name === 'format') collectKeys(world, { text_key: operation.text_key }, label, capsule)
+    // These two settings contain structured UI references. Other values, op parameters and state are data.
+    for (const setting of ['content.menu.items', 'content.keymap.bindings']) collectKeys(world, node.values?.[setting], label, capsule)
+    return
+  }
   for (const [k, v] of Object.entries(node)) {
-    // State declarations contain typed data, whose record field names have no document-key meaning.
-    // Their defaults are checked against value_type by checkValue instead.
-    if (node.schema === 'capsuleer/capsule@1' && k === 'state_fields') continue
-    if (k.endsWith('_key') && typeof v === 'string') world.keys.push({ key: v, label, capsule })
+    if (TEXT_KEYS.has(k) && typeof v === 'string') world.keys.push({ key: v, label, capsule })
     else collectKeys(world, v, label, capsule)
   }
 }
@@ -762,6 +769,75 @@ function meaning(world, resolvedPorts) {
       checkUnits(declaration.value_type, `${L} state_fields.${field}`)
       checkValue(world, declaration.value_type, declaration.default, `${L} state_fields.${field} default`, errs)
     }
+    if (c.machine && op(c)?.name !== 'state_machine') E(L, 'only a state_machine capsule declares a machine')
+    if (op(c)?.name === 'state_machine') {
+      const m = c.machine
+      if (!m) E(L, 'state_machine requires a machine declaration')
+      else {
+        const states = new Map(m.states.map(s => [s.name, s]))
+        if (states.size !== m.states.length) E(L, 'machine state names repeat')
+        if (!states.has(m.initial)) E(L, `machine initial names unknown state ${m.initial}`)
+        const priorities = new Set(), edges = new Map(), unguarded = new Map(), indegree = new Map([...states.keys()].map(s => [s, 0]))
+        const actions = new Set()
+        for (const state of m.states) for (const phase of ['entry', 'exit']) for (const action of state[phase]) {
+          actions.add(action)
+          const target = world.capsules.get(action), operation = op(target)
+          if (!target || container(action)?.id !== id) E(L, `machine ${phase} action ${action} must name an owned capsule`)
+          if (!operation || !world.ops.has(operation.name)) E(L, `machine ${phase} action ${action} must run a catalogued op or effect`)
+          else {
+            const schema = schemas.get('urn:capsuleer:capsule:1')
+            check(schema.$defs.Op, operation, `${L} effective action op ${action}`, schema, errs)
+            if (['program', 'script', 'state_machine'].includes(operation.name) || (STEP_OPS.has(operation.name) && !['set', 'effect'].includes(operation.name)))
+              E(L, `machine ${phase} action ${action} cannot run control op ${operation.name}; call a component through use`)
+          }
+        }
+        for (const tr of m.transitions) {
+          for (const end of ['from', 'to']) if (!states.has(tr[end])) E(L, `machine transition ${end} names unknown state ${tr[end]}`)
+          if (!world.events.has(tr.event)) E(L, `machine transition names unknown event ${tr.event}`)
+          const key = JSON.stringify([tr.from, tr.event, tr.priority])
+          if (priorities.has(key)) E(L, `machine transitions from ${tr.from} on ${tr.event} have equal priority ${tr.priority}`)
+          priorities.add(key)
+          if (tr.guard) {
+            const owner = world.capsules.get(tr.guard.capsule)
+            const guard = owner && portsOf(owner).find(p => p.name === tr.guard.port && p.direction === 'out')
+            if (container(tr.guard.capsule)?.id !== id || !guard || !sameType(guard.value_type, { kind: 'bool' }) || STEP_OPS.has(op(owner)?.name))
+              E(L, 'machine guard must read an owned boolean output port')
+          }
+          if (!states.has(tr.from) || !states.has(tr.to)) continue
+          edges.set(tr.from, [...(edges.get(tr.from) ?? []), tr.to])
+          if (!tr.guard) {
+            unguarded.set(tr.from, [...(unguarded.get(tr.from) ?? []), tr.to])
+            indegree.set(tr.to, indegree.get(tr.to) + 1)
+          }
+        }
+        const reached = new Set(), pending = [m.initial]
+        while (pending.length) {
+          const state = pending.pop()
+          if (reached.has(state)) continue
+          reached.add(state); pending.push(...(edges.get(state) ?? []))
+        }
+        for (const state of states.keys()) if (!reached.has(state)) E(L, `machine state ${state} is unreachable from ${m.initial}`)
+        const ready = [...states.keys()].filter(s => indegree.get(s) === 0)
+        let removed = 0
+        while (ready.length) {
+          const state = ready.pop(); removed++
+          for (const to of unguarded.get(state) ?? []) {
+            indegree.set(to, indegree.get(to) - 1)
+            if (indegree.get(to) === 0) ready.push(to)
+          }
+        }
+        if (removed !== states.size) E(L, 'machine has a cycle of unguarded transitions')
+        const ceiling = world.settings.get('logic.step_budget')?.value_type.max
+        const budget = limit(c, 'logic.step_budget')
+        if (m.max_steps_per_event > ceiling) E(L, `machine max_steps_per_event exceeds catalogue ceiling ${ceiling}`)
+        // Each transition dispatch and ordered action invocation consumes a step, as does initial entry.
+        const cost = m.transitions.reduce((max, tr) => Math.max(max, 1 + (states.get(tr.from)?.exit.length ?? 0) + (states.get(tr.to)?.entry.length ?? 0)), 1)
+        if (m.max_steps_per_event * cost + (states.get(m.initial)?.entry.length ?? 0) > budget)
+          E(L, `machine work per event exceeds logic.step_budget ${budget}`)
+        for (const child of world.capsules.values()) if (container(child.id)?.id === id && ['effect', 'set'].includes(op(child)?.name) && !actions.has(child.id))
+          E(L, `machine action ${child.id} is not named in any entry or exit`)
+      }
+    }
     if (new Set(ports.map(p => p.name)).size !== ports.length) E(L, 'port names repeat')
     for (const p of c.ports ?? []) checkUnits(p.value_type, `${L} port ${p.name}`)
     // A binding feeds an input, or is the value of a data capsule's output (a cell); one binding per port.
@@ -829,7 +905,7 @@ function meaning(world, resolvedPorts) {
       if (o.name === 'variable') {
         checkValue(world, o.value_type, o.value, `${L} variable`, errs)
         const box = op(container(id))?.name
-        if (o.audience === 'local' && box !== 'program' && box !== 'script') E(L, 'a local variable lives inside a program or script')
+        if (o.audience === 'local' && !['program', 'script', 'state_machine'].includes(box)) E(L, 'a local variable lives inside a program, script or state_machine')
       }
       if (['state_get', 'state_set'].includes(o.name)) {
         const field = fieldOf(o)
@@ -848,7 +924,8 @@ function meaning(world, resolvedPorts) {
         if (!world.errors?.has(o.code)) E(L, `fail names unknown error code ${o.code}`)
         if (base.has(o.reason_key) && !base.get(o.reason_key).trim()) E(L, 'fail needs a non-empty reason')
       } else if (STEP_OPS.has(o.name) !== (t.id === 'step')) E(L, STEP_OPS.has(o.name) ? `${o.name} is a script step; only a step capsule runs it` : `a step capsule runs a script step, not ${o.name}`)
-      if (STEP_OPS.has(o.name) && t.id === 'step' && op(container(id))?.name !== 'script') E(L, `a ${o.name} step lives inside a script`)
+      if (STEP_OPS.has(o.name) && t.id === 'step' && op(container(id))?.name !== 'script'
+        && !(op(container(id))?.name === 'state_machine' && ['set', 'effect'].includes(o.name))) E(L, `a ${o.name} step lives inside a script`)
       if (EVENT_WAITS.has(o.name) && !world.events.has(o.event)) E(L, `${o.name} names unknown event ${o.event}`)
       const call = o.name === 'use' && op(world.capsules.get(o.component))?.name === 'script'
       const timeoutSetting = o.name === 'effect' ? 'logic.effect_timeout_ms' : EVENT_WAITS.has(o.name) ? 'logic.wait_timeout_ms' : call ? 'logic.call_timeout_ms' : null
@@ -977,7 +1054,7 @@ function meaning(world, resolvedPorts) {
     if (c.finally && op(c)?.name !== 'script') E(L, 'only a script capsule declares a finally entry')
     if (c.verdict && op(c)?.name !== 'program') E(L, 'only a program capsule has a verdict')
     if (c.wires || c.verdict || c.flow) {
-      if (!['program', 'script'].includes(op(c)?.name)) E(L, 'only a program or script capsule has wires')
+      if (!['program', 'script', 'state_machine'].includes(op(c)?.name)) E(L, 'only a program, script or state_machine capsule has wires')
       const members = id => id === c.id || container(id)?.id === c.id
       // Inside, the capsule's own interface ports work the other way round: an input feeds its children, an output
       // is fed by them.
@@ -1215,7 +1292,7 @@ function meaning(world, resolvedPorts) {
     depthMemo.set(id, depth)
     return depth
   }
-  for (const c of world.capsules.values()) if (['program', 'script'].includes(op(c)?.name)) {
+  for (const c of world.capsules.values()) if (['program', 'script', 'state_machine'].includes(op(c)?.name)) {
     const L = `capsule ${c.id} (${c.label})`, nodes = descendants(c.id)
     const count = nodes.filter(x => op(x) || portsOf(x).length || world.types.get(x.type.id)?.logic).length
     if (count > limit(c, 'logic.max_nodes')) E(L, `has ${count} nodes, over logic.max_nodes ${limit(c, 'logic.max_nodes')}`)
@@ -1516,6 +1593,37 @@ if (args.length) {
     assert(checkChangeSet(probe, fixture, 'implicit-timer-script').some(e => e.includes('same script') || e.includes('must follow a successful start')))
   }
   console.log('PASS lifetime declarations, closed trigger kinds and implicit-script state/timer checks')
+  // Main's instance-state contract also applies to machines; record data is not a text-table reference.
+  const machineState = structuredClone(world.capsules.get('casmachines.drag'))
+  delete machineState.label
+  machineState.revision++
+  machineState.state_fields = { cache: { lifetime: 'session', audience: 'local',
+    value_type: { kind: 'object', fields: { title_key: { kind: 'text', max_bytes: 64, format: 'plain' } }, required: ['title_key'] },
+    default: { title_key: 'ordinary.machine.value' } } }
+  assert.deepEqual(structure(machineState, 'machine-state'), [])
+  assert.deepEqual(checkChangeSet(world, { ...stateUpdate,
+    put: [{ capsule: machineState, replaces_revision: machineState.revision - 1 }] }, 'machine-state'), [])
+  const machineVariable = structuredClone(world.capsules.get('casmachines.drag.value'))
+  delete machineVariable.label
+  assert.equal(machineVariable.logic.op.lifetime, 'session')
+  assert.equal(machineVariable.logic.op.audience, 'local')
+  delete machineVariable.logic.op.lifetime
+  assert(structure(machineVariable, 'machine-variable').some(e => e.includes('missing "lifetime"')))
+  console.log('PASS machine variables and instance state retain lifetime and text-data contracts')
+  // Machine and action recognition must also work when logic.op comes from a type.
+  const inheritedMachine = structuredClone(world), inheritedType = structuredClone(world.types.get('rule'))
+  inheritedType.id = 'machine_probe.not'; inheritedType.logic = { op: 'not' }
+  inheritedMachine.types.set(inheritedType.id, inheritedType)
+  inheritedMachine.types.get('state_machine').hosts[0].accepts.push(inheritedType.id)
+  const inheritedAction = inheritedMachine.capsules.get('casmachines.drag.allowed')
+  inheritedAction.type.id = inheritedType.id; delete inheritedAction.logic
+  inheritedAction.bindings = [{ port: 'in', source: { kind: 'context', ref: 'event.target_matches' } }]
+  inheritedMachine.capsules.get('casmachines.drag').machine.states[0].entry.push(inheritedAction.id)
+  assert.deepEqual(meaning(inheritedMachine), [])
+  inheritedType.logic.op = 'emit'
+  inheritedAction.bindings = [{ port: 'when', source: { kind: 'context', ref: 'event.target_matches' } }]
+  assert(meaning(inheritedMachine).some(e => e.includes('effective action op') && e.includes('missing "event"')))
+  console.log('PASS state machines and complete type-supplied action op contracts')
   // A reachable body consumer can still run without a loop pass through another flow path.
   for (const route of ['trigger', 'branch', 'catch']) {
     const probe = structuredClone(world), script = probe.capsules.get('typeops.indices')
