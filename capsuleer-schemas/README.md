@@ -836,6 +836,91 @@ A guarded `gesture.press` returns it to `docked`. The same fixture expresses dra
 release deltas, a bar's hidden/visible modes and compact/full layout switching.
 Drag events arrive once on release; pointer tracking remains the renderer's job.
 
+<!-- trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0023 REQ-0024 ARC-0011 IMP-0009 -->
+## App image
+
+The app image is what the compiler writes for a world that passes and the only thing the renderer and runtime read
+(ARC-0011). `schemas/app-image.schema.json` (`capsuleer/app-image@1`) pins the format so both sides can be built
+against it before the compiler emits one. An image holds:
+
+| Field | What it holds |
+|---|---|
+| `format_version`, `built_against` | The image format (1), the setting catalogue and core versions, and every schema `$id`. The runtime refuses an image built against catalogue or core versions it doesn't ship. |
+| `capsules` | Every capsule, keyed by id. Its `declaration` is the capsule exactly as written, checked by the capsule schema itself, so a field a schema step adds is carried with no change to the image. Beside it are the compiled forms: `renderer` (the catalogue renderer id from its type), its text with a family member's intent and description filled in, and every port resolved from its op, type and declaration. References are pinned: `home` and `family.of` carry the revision, and `pins` pins any capsule reference left inside the declaration. A family member's borrowed fields are listed in `family.provides`. `DeclarationFields` in the schema says how each capsule field is carried. |
+| `capsules.*.settings` | Per setting, the type's policy and, unless it's off, all six layers in resolution order: `catalogue_default`, `type_default`, `own`, `shared`, `personal`, `global_override`. A layer is a value with its source, `empty`, a runtime `store` (system, shared, locale, personal or override, as the setting's scopes allow) or `closed` because the scopes don't allow it. A setting the type locks has its own layer shape: `own`, `shared`, `personal` and `global_override` are all `closed: locked`, so nothing can override the type default. Every setting the type turns off, locks or hides is listed, and so is every setting with a type default or an own value. Any other setting resolves plainly: policy on, catalogue default, the stores its scopes allow. |
+| `capsules.*.capabilities` | The capability list (ARC-0022), empty until IMP-0026. |
+| `programs` | Each program's nodes in evaluation order (every node after the nodes that feed it, ties broken by capsule id), its wires and its verdict. |
+| `scripts` | Each script's steps; its flow graph as edges (step, exit, step), a catch edge keeping the error `codes` it handles; its data wires between steps; and its `finally` entry, when it has one. |
+| `machines` | Each state machine: its initial state and `max_steps_per_event`; its states by name, each with its entry and exit actions in run order as pinned capsules; its transitions (from, to, event, priority, an optional pinned guard port), sorted by state, event, priority (highest first) and target; the capsules it owns; and its wires. |
+| `text` | Per locale, every world text entry (from text documents and packages) that the image names. Catalogue text comes with the catalogue version. |
+
+Every compiled part carries a `source`: the capsule, type, catalogue part, package or text document it came from and a
+path to the field. That is the source map, and because the schema requires it, a part with no source in the world
+can't be written. Renderer ids must be catalogue tokens, and every reference is a pinned `{capsule, revision}`.
+
+A source's path is a JSON Pointer, with one rule that keeps sources valid as the catalogue grows. In a catalogue,
+type or package source, a step into a list of named entries uses the entry's `name` or `id`, never its position:
+
+- `{"catalogue": "core", "path": "/ops/wait/ports/error_code"}`
+- `{"catalogue": "settings", "path": "/settings/layout.width/default"}`
+- `{"package": "alerts", "path": "/events/alerts.alert/payload/who"}`
+
+These documents gain entries without a new revision, so a position would point at a different entry after the next
+addition. The schema refuses an all-digit step there. A capsule source may use positions (`/wires/0`, `/flow/3`),
+because the image pins the capsule's revision and the source names the field in that revision.
+
+The same world always gives the same bytes. An image is canonical JSON:
+
+- UTF-8, with object keys sorted by UTF-16 code unit at every level, as `canonical()` in validate.mjs does.
+- No insignificant whitespace, and one line feed at the end of the file.
+- Strings escaped only where JSON requires it (quote, backslash, control characters).
+- Numbers in ECMAScript's shortest round-trip form: no plus sign, no leading zeros, no trailing fractional zeros, no
+  exponent between 1e-6 and 1e21, and -0 written as 0. Exact decimals stay strings, as they are in the world.
+- Anything without a meaningful order is an object keyed by id, so key order fixes it. Arrays follow their own rule:
+  ports by direction (in before out), then name; wires by target capsule, then port; script steps by capsule id;
+  edges by source step, exit, target step, then codes; catch `codes`, `family.provides` and `capabilities` sorted;
+  program order as above.
+
+`node capsuleer-schemas/app-image.test.mjs` checks the examples in `examples/app-image/` against the schema, using the
+same keyword subset as validate.mjs. Each valid image is built by hand from the catalogue and core with these valid examples:
+
+| Image | Built from | It covers |
+|---|---|---|
+| `valid/damp-and-loop.json` | `program-damp`, `rule-gate`, `rule-minimum`, `cell-family`, `cell-humidity`, `loop-exits-effects`, `text.en-GB` | a program, a family, a loop script |
+| `valid/alerts-and-errors.json` | `logic-script`, `error-handling`, `text.en-GB` | script data wires, catch codes, a finally entry |
+| `valid/machines.json` | `state-machines` | four state machines with entry and exit actions, guarded transitions and wires |
+
+The test also checks that every field of the capsule schema is named in the image schema's `DeclarationFields`, with
+its compiled form where it needs one. A field a schema step adds therefore fails the test until that decision is
+made. It shows such a field, a `trace` added to a copy of the capsule schema, being carried in a declaration with no
+change to the image schema.
+
+For each image, the test checks that:
+
+- it is canonical;
+- each capsule's declaration is the capsule exactly as written;
+- it holds exactly its world's capsules, programs, scripts and state machines, with their revisions, types and renderers;
+- every wire, flow edge, catch filter and finally entry survives;
+- every machine state, entry and exit action (in order), transition, guard, initial state and step limit survives;
+- every source names a field that exists; a named step must match exactly one entry.
+
+Each file in `invalid/` applies changes to a valid image and must be refused for its stated reason:
+
+- a program wire with no source;
+- a script wire with no source;
+- a setting missing a layer;
+- a locked setting with an own value;
+- catch codes on a non-catch exit;
+- a home without its revision;
+- a flow edge naming a bare step id;
+- a renderer id that isn't a token;
+- a catalogue source naming an op's port by position;
+- a machine entry action without its revision;
+- a machine transition with no source.
+
+Where a refused image gives a `fix`, the fixed image must pass, so it fails only for that reason.
+`examples/app-image/.gitattributes` keeps the images' line feeds in every checkout.
+
 ## Open, not in version 1
 
 - The slash-command grammar (menus and hotkeys have their actions)
