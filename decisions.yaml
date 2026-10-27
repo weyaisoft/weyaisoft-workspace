@@ -220,3 +220,12 @@ decisions:
     decision: The order is the 2D map for reading (CAS), then editing in the map, then the 3D world view. Editing logic needs 2D's precision and readable wires; 3D is for overview and watching agents build, which needs the editing and the harness to exist first. Decided by the lead; owner can bring 3D forward.
     consequences:
       - BRN-0017 stays draft for editing and 3D until the release after CAS is planned.
+  - id: review_on_sol
+    date: "2026-10-27"
+    title: Code review runs on GPT-6.1 Sol high, with Opus as the fallback
+    status: accepted
+    context: decision dev_team_roles put the reviewer seat (cap-review) and the agents.json review role on Claude Opus 5.5 high. owner expected code review on GPT-6.1 Sol high and asked for it to be flipped. A Claude seat also has no shell, so reviews couldn't run tests.
+    decision: The cap-review seat runs GPT-6.1 Sol at high effort with checks on, falling back to Claude Opus 5.5 high; the agents.json review role does the same. This supersedes the reviewer line of dev_team_roles; the rest of it stands.
+    consequences:
+      - Reviews can run the ticket's checks, so fewer checks are left for QA and the lead.
+      - Implement and review are both on Sol when cap-dev builds a ticket; whoever implements still can't review it.
