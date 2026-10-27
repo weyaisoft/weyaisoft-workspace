@@ -510,6 +510,44 @@ try {
       assert(actual.errors.some(e => e.code === 'T_VALUE' && e.capsule === capsule.id && e.path.endsWith('.logic.op.value')), capsule.id)
     }
   }
+  const uriType = { kind: 'text', format: 'uri', max_bytes: 256 }
+  const formatCases = [
+    ['uri', uriType, 'https://example.com', true],
+    ['uri-http', uriType, 'http://example.com', false],
+    ['uri-empty-host', uriType, 'https://', false],
+    ...['\t', '\n', '\v', '\f', '\r', ' ', '\u00a0', '\u1680',
+      ...Array.from({ length: 11 }, (_, i) => String.fromCodePoint(0x2000 + i)),
+      '\u2028', '\u2029', '\u202f', '\u205f', '\u3000', '\ufeff']
+      .map((space, i) => ['uri-space' + i, uriType, 'https://example.com/' + space, false]),
+    ...['\u0085', '\u180e', '\u200b'].map((text, i) =>
+      ['uri-nonspace' + i, uriType, 'https://example.com/' + text, true]),
+    ['date-digits', { kind: 'date' }, '2024-02-29', true],
+    ['date-nonascii-digits', { kind: 'date' }, '٢٠٢٤-02-29', false],
+    ['length-digits', { kind: 'length', units: ['px'] }, '12px', true],
+    ['length-nonascii-digits', { kind: 'length', units: ['px'] }, '١٢px', false],
+  ]
+  for (const valid of [true, false]) {
+    const cases = formatCases.filter(row => row[3] === valid)
+    const capsules = cases.map(([name, valueType, value], i) => {
+      const capsule = sample(c => op(c).name === 'const')
+      capsule.id = 'typeprobe.format' + i; capsule.revision = 1
+      delete capsule.ports; delete capsule.bindings
+      capsule.logic.op = { name: 'const', value_type: valueType, value }
+      return capsule
+    })
+    const doc = change(capsules[0])
+    doc.put = capsules.map(capsule => ({ capsule, replaces_revision: null }))
+    const path = join(temporary, 'types-formats-' + valid + '.json')
+    assert.deepEqual(structure(doc, 'value formats'), [])
+    writeFileSync(path, JSON.stringify(doc))
+    const pending = native([path]), expected = reference([...files, path]), actual = await pending
+    assert.equal(expected.resolve, true); assert.equal(expected.types, valid)
+    compare('types-formats-' + valid, expected, actual)
+    if (!valid) for (const capsule of capsules) {
+      assert(expected.errors.types.some(e => e.includes('capsule ' + capsule.id + ' (')), capsule.id)
+      assert(actual.errors.some(e => e.code === 'T_VALUE' && e.capsule === capsule.id && e.path.endsWith('.logic.op.value')), capsule.id)
+    }
+  }
   for (const [name, valueType, value, valid] of [
     ['integer-alias', { kind: 'int', min: 0, max: 10 }, 1.0, true],
     ['fractional-integer', { kind: 'int', min: 0, max: 10 }, 1.5, false],
