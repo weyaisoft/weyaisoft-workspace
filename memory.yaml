@@ -57,7 +57,7 @@ interchat:
       brief: Capsuleer QA (GPT-6.1 Sol). Before every turn, read .agents/skills/capsuleer-qa/SKILL.md in your checkout and follow it.
   claude_seats: Claude seats have no shell on Windows (Claude Code's sandbox doesn't run on native Windows), so they can't run tests. owner approved running them sandboxed on linux-host; InterChat is planning it (Lobby #11).
   merge_suite: D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests -f (runs in the main checkout on ticket merge; needs that venv, see PRD/README.md).
-  gpu: Capsuleer books GPU work through InterChat only for experiments owner asks for - first the one-capsule experiment (Qwen 3.8 27B on the RX 7900 XTX, 2026-10-26). Nothing else books a card.
+  gpu: Capsuleer books GPU work through InterChat only for experiments owner asks for - first the one-capsule experiment (Qwen 3.8 27B on the RX 7900 XTX, 2026-10-27, booking released at 02:49 GMT). Nothing else books a card.
 context:
   - id: method_source
     description: The planning, tracking, agent and Git method is adopted from D:/Projects/App_Shell (decision adopt_app_shell_method). Its validator and schemas are copies; port later App_Shell fixes deliberately.
@@ -74,25 +74,23 @@ context:
     description: The PRD files use permanent IDs and reviewed revisions. Validate with scripts/validate_traceability.py and follow PRD/README.md when changing records or file mappings.
   - id: the_fork
     description: The Fork is owner's fork of SpacetimeDB at D:/Projects/Fork, with its wiki (wiki/index.md) and D:/Projects/Fork-Fabric-Wiki. It has no InterChat team of its own; its interim owner is InterChat's project with lead agent fork-claude2 (InterChat AGENTS.md), so Fork questions go to fork-claude2 through InterChat, raised directly as shared items (chat.py shared add --as Capsuleer --category fork --kind question ...; Lobby 23). Its guide to fast apps is wiki/web/low-latency-apps.md.
+  - id: qwen_vision
+    description: Qwen 3.8 27B sees images and video natively; llama-server needs its vision projector too - add --mmproj E:/Models/qwen3.8-27b/mmproj/mmproj-F16.gguf (from huggingface.co/unsloth/Qwen3.8-27B-GGUF, sha256 cbb841a9...4e43e matching the repository's). Checked 2026-10-27 on the RX 7900 XTX - the server reported vision and video, and Qwen read a test screenshot's text, positions and colours correctly in 7.4 s.
 preferences:
   - id: uk_display
     description: Use GBP for selected UK display values and 24-hour Europe/London times where applicable. Preserve source currency and UTC timestamps in exports; label conversions and timezone boundaries.
 open_questions:
   - id: unslop_commit_reference
     question: AGENTS.md (from App_Shell) says to commit using an `unslop-commit` skill, which doesn't exist here, in Job_Sniper or in installed skills. Drop that reference, or write commit messages with the vendored unslop skill instead? Found 2026-10-26 that Codex's global AGENTS.md names unslop-commit, unslop-review, unslop-file, unslop-reasoning and unslop-help, so they exist on the Codex side but not in Claude Code or this repo.
-  - id: product_purpose
-    question: Do the first release drafts (REQ-0016 to REQ-0020, ARC-0007 to ARC-0010) match what owner wants? He chose the first user (himself) and the first app (an agent harness made of capsules, BRN-0021); the drafts await his check, and ARC-0008 and ARC-0009 need spikes S1 to S3.
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
-  - id: one_capsule_experiment
-    outcome: Qwen 3.8 27B on the RX 7900 XTX is given one capsule (world.app), a starting builder skill and the instruction to build whatever it wants, with capsule tools checked by validate.mjs; its record shows what it built, what was refused and what it couldn't express.
+  - id: cas_schema_revision
+    outcome: The schema set carries the experiment fixes and the scripting model (IMP-0022, ARC-0018) - op, event, effect, error and gesture catalogues, change sets, run rules, errors, new data types and ops, variable lifetimes, state machines, and trace, log and test capsules - each enforced by validate.mjs with a valid and a refused example.
     status: in_progress
-    acceptance_check: A run record exists (every step, refusal and note) and a written result says what was built, how many writes were refused and why, and the gaps it found, compared against the drafts REQ-0016 to REQ-0021.
-    evidence:
-      - Kit in temp/experiments/one-capsule (builder-skill.md, driver.py - throwaway scaffolding, not the harness); dry run passed (start world valid, a capsule with no intent refused with its reasons, then saved once fixed).
-    blockers:
-      - The InterChat booking waits for system memory - the model needs 22.7 GiB of commit and 7.6 GiB was free (2026-10-27 00:0x UK); a watcher starts the run when the server comes up.
+    acceptance_check: node validate.mjs passes on every valid example and refuses every refused example for its stated reason; TST-0024 and the schema-level parts of TST-0022, TST-0023, TST-0025 and TST-0026 pass; validate_traceability.py --base origin/main passes.
+    evidence: []
+    blockers: []
   - id: dev_team_rollout
     outcome: Capsuleer's InterChat team runs as agreed in memory.yaml interchat.seats, each seat following its role skill.
     status: in_progress

@@ -128,3 +128,15 @@ patterns:
     approach: Message that repo's lead and leave it with them. Tell owner only that it's with them and what happens next; never add "or you could do it yourself" or ask him to act, unless the owner has answered that the step is genuinely his.
     examples:
       - After a reboot InterChat's GPU board showed stale memory and refused the experiment's booking; the lead asked InterChat in the Lobby (25) and then also suggested owner restart the GPU watcher himself (2026-10-27). owner had already made asking the owning repo first a rule.
+  - id: agent_tool_io
+    name: An agent's tool server reads and writes text as UTF-8 and never leaves a half-written file
+    context: Tool servers that agents call over pipes (MCP over stdio, JSON lines) and that save the agent's work to files.
+    approach: Set the pipe encoding to UTF-8 explicitly - on Windows a pipe defaults to the locale code page, so curly quotes and dashes arrive as surrogates. Save by writing a temporary file and swapping it in, so a failed save leaves the old file. Log with errors replaced rather than crashing on odd text. Test a call carrying curly quotes, dashes, accents and an emoji before a long run.
+    examples:
+      - In the one-capsule experiment (2026-10-27) Sol sent a title with a closing curly quote; the MCP server decoded it as cp1252, saving the text table failed after truncating it, logging crashed the server, and every save after that failed, which spoiled 90 minutes of the run.
+  - id: stale_memory_lock
+    name: An agent's memory must not lock it out of trying again
+    context: Agents that carry notes across context resets (memory files, handoffs).
+    approach: A note about a failure records when it happened and what to re-check, not a standing order to stop. On each reset the agent re-checks a recorded failure cheaply before obeying it, and the runner's keep-going prompt says what changed since. Watch for a run whose sessions all end quickly with no writes.
+    examples:
+      - In the one-capsule experiment (2026-10-27) Sol wrote "resume only after evidence of recovery" into its memory after a tool fault and obeyed it for about 250 restarts, building nothing, while every keep-going prompt went unheeded.

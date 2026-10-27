@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0013 BRN-0018 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 ARC-0007 ARC-0008 ARC-0009 ARC-0010 DOC-0003
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0013 BRN-0018 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 ARC-0007 ARC-0008 ARC-0009 ARC-0010 ARC-0011 ARC-0012 ARC-0013 ARC-0014 ARC-0015 ARC-0016 ARC-0017 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0025 BRN-0027 BRN-0022 BRN-0024 BRN-0028 BRN-0023 BRN-0017 BRN-0026 BRN-0011 BRN-0030 ARC-0018 ARC-0019 BRN-0031 BRN-0032 DOC-0003
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 8
+revision: 12
 document: architecture
 status: draft
 title: Architecture
@@ -154,8 +154,8 @@ items:
   links:
   - id: REQ-0016
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the first release's outcome.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0016 revision 2 - now the harness release after CAS; the database layout still fits it.
   - id: REQ-0019
     relation: implements
     reviewed_revision: 1
@@ -197,25 +197,65 @@ items:
     summary: Draft the agent runtime for owner to check, with its two spikes.
   evidence: []
 - id: ARC-0009
-  revision: 1
+  revision: 2
   kind: product_component
-  title: One set of schema rules, in Rust, used everywhere
+  title: The capsule compiler - one set of schema rules, in Rust, used everywhere
   description: The schema rules run in the tool reducers, in the app and in the repository's checks. To avoid
     TradeSniper's drifting copies, they are implemented once, in Rust, and compiled for the Fork modules and to
     WebAssembly for the app and the checks; validate.mjs's valid and refused examples become that implementation's
     test suite, and Rust and TypeScript types are generated from the schemas. Needs spike S3 - the Rust rules pass the
-    current 27 valid and 56 refused examples.
+    current 27 valid and 56 refused examples. This implementation is the capsule compiler (BRN-0025) - a Rust
+    workspace under crates/ with the compiler library, its command line (capc) and the logic runtime of ARC-0013. It
+    reads the JSON schemas and catalogue as data, so the schemas stay the contract. Phases run in order and stop at the
+    first phase with refusals - parse, schema check, resolve (ids, homes, hosts, use references, families), types
+    (ports, value types, units), logic (wires, loops, stateful ops, script flow), text, then emit the app image of
+    ARC-0011. A change set is checked as the world plus the change, so it passes or fails as one. Each refusal carries
+    a stable code, capsule id, field path, message, suggested fix and, for unknown names, the nearest names from the
+    catalogue's op ports, types and schema index. validate.mjs runs beside it on every example until they agree on all
+    of them, then is retired.
   status: draft
   origin_ids:
+  - BRN-0007
+  - BRN-0011
+  - BRN-0013
   - BRN-0021
+  - BRN-0025
+  - BRN-0027
+  - BRN-0030
   links:
   - id: REQ-0018
     relation: implements
     reviewed_revision: 1
     review_note: Reviewed against every write being checked by the schema rules.
+  - id: REQ-0024
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0024 revision 2 - its acceptance changes only its status.
+  - id: REQ-0025
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
+  - id: REQ-0026
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
+  - id: REQ-0039
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0039 revision 2 - its acceptance changes only its status.
+  - id: REQ-0040
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0040 revision 2 - its acceptance changes only its status.
+  - id: REQ-0041
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0041 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Draft one implementation of the schema rules, for owner to check.
+  - revision: 2
+    summary: owner asked for a capsule compiler built alongside CAS; this item becomes it.
   evidence: []
 - id: ARC-0010
   revision: 1
@@ -236,4 +276,388 @@ items:
   history:
   - revision: 1
     summary: Draft the first app's screens for owner to check.
+  evidence: []
+- id: ARC-0011
+  revision: 2
+  kind: data_model
+  title: The compiled app image and its source map
+  description: The compiler's output for a world that passes, and the only thing the renderer and runtime read. It
+    holds every capsule with its references resolved at their pinned revisions and its families expanded; each
+    capsule's settings as ordered layers (type default, shared, personal, global override) ready to resolve per person;
+    each program as an evaluation order over its rules and wires; each script as a flow graph of steps; the text table
+    per locale; the renderer id of every capsule; and a source map from every compiled part to its capsule id and
+    field path. It is versioned, written as canonical JSON so the same world gives identical bytes, and carries the
+    catalogue and schema versions it was built against. A part with no source in the world can't be expressed in it.
+  status: accepted
+  origin_ids:
+  - BRN-0007
+  - BRN-0022
+  - BRN-0024
+  - BRN-0025
+  - BRN-0028
+  links:
+  - id: REQ-0024
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0024 revision 2 - its acceptance changes only its status.
+  - id: REQ-0023
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
+  history:
+  - revision: 1
+    summary: Draft the app image format for owner to approve with the CAS plan.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  evidence: []
+- id: ARC-0012
+  revision: 2
+  kind: product_component
+  title: The renderer engine - React, bound to the catalogue, drawing only the app image
+  description: A TypeScript React app (Vite, through the Fork's SDK) with one component per catalogue renderer id; the
+    build fails when a renderer has no catalogue entry or an entry has no renderer. It draws only the app image, tags
+    every capsule's outer element with its id, and reports a box map (each capsule's box, centre and corners) for the
+    screen check and, later, the agents. Each capsule renders inside its own error boundary and shows its own failure.
+    A capsule renders only when every field it reads has arrived, and re-renders only when its own revision or a value
+    it reads changes. Generic mechanics - drag and drop, resize, focus and keyboard routing, opening menus and
+    pop-outs, themes applied as tokens - live in the engine and are driven only by capsule settings, keymaps and theme
+    capsules; anything that decides what one capsule does or says is a capsule. Words come from the image's text
+    table. Pointer gestures (press, drag, long press, resize) are a closed list in the catalogue, configured by settings
+    and reported as declared events, with every decision left to capsule logic (decision scripting_choices).
+  status: accepted
+  origin_ids:
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0028
+  links:
+  - id: REQ-0023
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
+  - id: REQ-0028
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
+  - id: REQ-0029
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0029 revision 2 - its acceptance changes only its status.
+  - id: REQ-0032
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
+  - id: REQ-0033
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0033 revision 2 - its acceptance changes only its status.
+  - id: REQ-0034
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
+  - id: REQ-0036
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0036 revision 2 - its acceptance changes only its status.
+  history:
+  - revision: 1
+    summary: Draft the renderer engine for owner to approve with the CAS plan.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  evidence: []
+- id: ARC-0013
+  revision: 2
+  kind: product_component
+  title: The logic runtime runs compiled programs and scripts
+  description: A Rust runtime from the compiler's workspace, built to WebAssembly for the browser. It evaluates each
+    program in its compiled order, with unknown and error values carried through, and runs each script's flow graph
+    when a trigger fires. Clicks, keys, drops and value changes reach scripts as triggers; a script changes the world
+    only through set steps on variables and through effect steps, whose handlers are the engine's fixed, permissioned
+    list. Changes that must last - shared variables, per-person placement, folds and layouts - are written as change
+    sets to the capsule store; the rest stays in the session. Loops are bounded by their maximum count, so a script
+    always ends. Each run reads one snapshot, runs of a script are serialised behind a bounded queue, budgets and
+    timeouts end a run with a coded error, errors are caught by code with finally and compensation paths, state
+    machines step by declared events, and every run writes a trace.
+  status: accepted
+  origin_ids:
+  - BRN-0007
+  - BRN-0011
+  - BRN-0013
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0027
+  - BRN-0030
+  links:
+  - id: REQ-0024
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0024 revision 2 - its acceptance changes only its status.
+  - id: REQ-0030
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0030 revision 2 - its acceptance changes only its status.
+  - id: REQ-0037
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0037 revision 2 - its acceptance changes only its status.
+  - id: REQ-0038
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0038 revision 2 - its acceptance changes only its status.
+  - id: REQ-0040
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0040 revision 2 - its acceptance changes only its status.
+  - id: REQ-0031
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0031 revision 2 - its acceptance changes only its status.
+  history:
+  - revision: 1
+    summary: Draft the logic runtime for owner to approve with the CAS plan.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  evidence: []
+- id: ARC-0014
+  revision: 1
+  kind: product_component
+  title: The capsule store - a Fork database whose one write path is the change set
+  description: CAS's world lives in one Fork capsule-store database - capsules, the text table, setting values by
+    scope, global overrides and each person's state (placements, folds, layouts). Its only write is a change-set
+    reducer that runs the compiler, built into the module, on the world plus the change set and commits everything or
+    refuses with every reason; the Fork's single writer per database suits this rate of writing. Clients read by
+    subscription into a local cache and compile the image from it. ARC-0007 later adds agents' worldlines to this
+    store. Needs spike S4 before acceptance - the compiler inside a Fork module within the module's size and reducer
+    time limits, on a world the size of CAS.
+  status: draft
+  origin_ids:
+  - BRN-0013
+  - BRN-0023
+  - BRN-0024
+  - BRN-0027
+  links:
+  - id: REQ-0025
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
+  - id: REQ-0030
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0030 revision 2 - its acceptance changes only its status.
+  - id: REQ-0031
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0031 revision 2 - its acceptance changes only its status.
+  - id: REQ-0036
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0036 revision 2 - its acceptance changes only its status.
+  history:
+  - revision: 1
+    summary: Draft the capsule store and its spike for owner to approve with the CAS plan.
+  evidence: []
+- id: ARC-0015
+  revision: 2
+  kind: product_component
+  title: CAS is a package of capsules under one app capsule
+  description: The shell is a package of capsule files under one app capsule, built from catalogue types - app, bar,
+    dock, page, panel, control, tab, text, menu, keymap, setting_field and the logic types. Defaults live in type
+    defaults, never copied into each capsule. Where the catalogue lacks a type or setting CAS needs (the header,
+    navigation, a whole-shell layout, a theme, Help and the app map are candidates), it is added to the schema set
+    through the build method of REQ-0027, with its examples, before the capsule that needs it is built. The package
+    holds no trading content.
+  status: accepted
+  origin_ids:
+  - BRN-0023
+  - BRN-0024
+  links:
+  - id: REQ-0022
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0022 revision 2 - its acceptance changes only its status.
+  - id: REQ-0028
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
+  - id: REQ-0029
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0029 revision 2 - its acceptance changes only its status.
+  - id: REQ-0030
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0030 revision 2 - its acceptance changes only its status.
+  - id: REQ-0031
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0031 revision 2 - its acceptance changes only its status.
+  - id: REQ-0032
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
+  - id: REQ-0033
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0033 revision 2 - its acceptance changes only its status.
+  - id: REQ-0034
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
+  history:
+  - revision: 1
+    summary: Draft CAS as a capsule package for owner to approve with the CAS plan.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  evidence: []
+- id: ARC-0016
+  revision: 2
+  kind: product_component
+  title: The app map is built from capsules over the image and its source map
+  description: The map is a CAS page of capsules. Its structure view draws the capsule tree with each capsule's slots;
+    its logic view uses the logic_graph and logic_node renderers to draw programs and scripts in Blueprint style; its
+    bindings and settings layers come from the image. Search and the minimap read the image, selecting an item uses
+    the box map to show it in the shell, and restore writes a change set. A zoom level is a capsule id - the view draws
+    its direct children from the image as closed nodes with their exposed ports, the wires between them, and one stub
+    per wire crossing its boundary, found from the source map.
+    The map reads; editing and the 3D world view wait for BRN-0017.
+  status: accepted
+  origin_ids:
+  - BRN-0017
+  - BRN-0023
+  - BRN-0032
+  links:
+  - id: REQ-0035
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0035 revision 2 - its acceptance changes only its status.
+  history:
+  - revision: 1
+    summary: Draft the app map design for owner to approve with the CAS plan.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  evidence: []
+- id: ARC-0017
+  revision: 2
+  kind: development_process
+  title: The fail-fast build pipeline and the screen check
+  description: The compiler's command line compiles all of CAS in the Git hooks and in CI and stops at the first
+    refusal. Failures are logged in packages/cas/failures.yaml - what was built, the refusal code, the class, the fix
+    and the covering test - and a schema gap or compiler fault can only close with a test path. The screen check runs
+    CAS in a hidden headless browser at 1440 and 375 px wide, compares the box map with the image's placements, and
+    fails on an element with no capsule or a placed capsule not drawn. The same harness runs the keyboard-only pass and
+    the responsiveness gate.
+  status: accepted
+  origin_ids:
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0026
+  - BRN-0028
+  links:
+  - id: REQ-0027
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0027 revision 2 - its acceptance changes only its status.
+  - id: REQ-0023
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
+  - id: REQ-0036
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0036 revision 2 - its acceptance changes only its status.
+  history:
+  - revision: 1
+    summary: Draft the build pipeline and screen check for owner to approve with the CAS plan.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  evidence: []
+- id: ARC-0018
+  revision: 2
+  kind: data_model
+  title: The scripting model in the schema set - catalogues, change sets, run rules and new types
+  description: One schema revision adds, in this order. First, catalogues in core.json - an ops section giving each op
+    its parameters, type variables, ports, exits and whether it is stateful, plus events with payloads, effect actions
+    mapped to the engine's fixed handlers, error codes and the renderer's fixed gestures; a rule's ports must be
+    exactly its op's. Second, the capsuleer/change-set@1 document - puts, deletes and text checked as one unit against a
+    base world revision, with replaces_revision for stale edits and check_only for a dry run. Third, run rules - snapshot
+    reads, serialised runs with a bounded queue, step, time and size budgets, enforced logic limits and coded errors
+    with catch, finally and timeouts. Fourth, data - optional, union, record, list, map, interval, date, time-of-day and
+    zone value types and their ops, with value types compared in canonical form. Fifth, variable lifetime and instance
+    state. Sixth, a state_machine capsule type. Seventh, trace, log and test capsules. Every addition brings a valid
+    and a refused example, and validate.mjs enforces it until the compiler takes over. Per decision
+    scripting_choices - uncertainty is bounds through the interval type; the renderer gives fixed gestures reported as
+    declared events; only owner approves a money-moving effect, and an unanswered request expires and fails closed;
+    no money-moving effect runs in a loop or parallel branch unless the whole batch is approved at once.
+  status: accepted
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0027
+  - BRN-0030
+  links:
+  - id: REQ-0025
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
+  - id: REQ-0026
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
+  - id: REQ-0037
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0037 revision 2 - its acceptance changes only its status.
+  - id: REQ-0038
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0038 revision 2 - its acceptance changes only its status.
+  - id: REQ-0039
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0039 revision 2 - its acceptance changes only its status.
+  - id: REQ-0040
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0040 revision 2 - its acceptance changes only its status.
+  - id: REQ-0041
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0041 revision 2 - its acceptance changes only its status.
+  history:
+  - revision: 1
+    summary: Draft the scripting model from the survey for owner to approve.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  evidence: []
+- id: ARC-0019
+  revision: 2
+  kind: experiment_design
+  title: The experiment's see and run tools and the before-and-after protocol
+  description: Throwaway kit tools beside the existing ones in temp/experiments/one-capsule, not the CAS renderer or
+    runtime. see draws the world with a rough preview renderer in a hidden headless browser and returns a screenshot
+    (sent to Qwen as an image through llama-server with its vision projector), the box map of every capsule's box,
+    centre and corners, and a short text description; where answers left of, above, inside, overlapping and distance.
+    run evaluates a program with given inputs and returns every rule's value, or fires a script's trigger and returns
+    its steps and variable changes, using a small evaluator for the revised op catalogue. A save tool takes change sets.
+    Each run gets a new world and memory folder, the model server restarts between runs, and nothing from earlier runs
+    is in the prompt or reachable by the tools. Arm A has every tool except see, where and run; arm B has all of them.
+  status: accepted
+  origin_ids:
+  - BRN-0013
+  - BRN-0022
+  - BRN-0024
+  - BRN-0028
+  - BRN-0031
+  links:
+  - id: REQ-0042
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0042 revision 2 - its acceptance changes only its status.
+  history:
+  - revision: 1
+    summary: Draft the see-and-run kit and protocol.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
