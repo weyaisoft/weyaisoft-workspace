@@ -150,7 +150,7 @@ The current corpus agreement counts are printed by the differential below each
 run's source fingerprint. Parse failures skip schema checking, and schema failures
 skip resolve. A refused example can pass the ported phases when its problem belongs
 to a later phase.
-At the recorded baseline the complete run has **382 parse, 380 schema, 350 resolve
+At the recorded baseline the complete run has **382 parse, 380 schema, 350 resolve,
 307 types and 184 logic agreements, zero disagreements**, covering 49 valid and 333 refused examples.
 The focused dispatch check can be run with `--document-types-only` in place of
 `--probes-only` in the command below.
@@ -166,7 +166,7 @@ dependencies. The harness keeps one `capc check-batch --schemas DIR` process for
 corpus and supplemental trials. Each stdin line is JSON `[inputs, world_revision]`,
 where inputs is an array of paths; each stdout line is a report with `refusals`,
 `skipped` and `documents`. Exit 0 means the stream was processed; each report still
-refuses at the first failing phase, or at the unported logic phase. Malformed requests
+refuses at the first failing phase, or at the unported text phase. Malformed requests
 exit 2. Schemas and the parsed, schema-checked baseline are an immutable session
 snapshot. Each trial gets independent documents and resolve worlds; failed edits
 cannot affect later requests. Restart the session to pick up baseline or schema edits.
@@ -178,15 +178,15 @@ The native/reference pair for one trial can run concurrently; its verdict is com
 before requesting the next trial. All valid examples
 share the checked baseline.
 
-A local Windows run of `cargo test --offline` took 57.003 seconds, including a
+An earlier types-stage Windows run of `cargo test --offline` took 57.003 seconds, including a
 52.24-second differential: 382 parse, 380 schema, 350 resolve and 307 types corpus agreements,
 with zero disagreements. The missing state-change-trigger `ref` probe also passes;
 both state and variable triggers require a capsule identity before field checks.
 
 The JavaScript reference still has one semantic pass, so the harness
-projects its actual diagnostics onto the resolve and types rules listed above. Compound flow
+projects its actual diagnostics onto the resolve, types and static logic rules listed above. Compound flow
 and guard errors count as resolve only when their capsule identity is missing;
-ownership/access, wire compatibility, state graph execution and text remain deferred. This classification
+ownership/access policy, confidentiality, remaining test/trace acceptance and text remain deferred. This classification
 uses messages and the trial world, never fixture names, `expect.json` or Rust verdicts.
 The harness stops on its first disagreement. For the supplemental checks alone,
 run `node crates/capsule-compiler/tests/differential.mjs target/debug/capc.exe capsuleer-schemas --probes-only`
@@ -220,7 +220,7 @@ Findings fixed in Rust:
 The Traceability workflow builds and tests this crate offline after setting up
 Node. It uses the Rust toolchain supplied by the Ubuntu runner and the vendored
 Cargo sources. A pattern added to an installed schema is audited by the native
-tests, and a parse/schema/resolve/types verdict disagreement fails the differential test.
+tests, and a parse/schema/resolve/types/logic verdict disagreement fails the differential test.
 
 Review found two additional parse disagreements: serde_json refused deep input
 and lone surrogate escapes that JSON.parse accepted. The lead resolved the
@@ -231,9 +231,9 @@ definition changed. Semantic questions remain for their own stages.
 
 ## Remaining work
 
-Logic needs wire compatibility, flow, ownership/access, state-machine graph rules,
-cycles, run budgets, family binding rules and catalogue evolution rules.
+Ownership/access policy, confidentiality, remaining test/trace acceptance, family
+binding rules and catalogue evolution rules remain unported.
 Text needs reference collection, duplicates and resolution.
-Those phases must reach corpus parity before the complete compiler can accept a
+Those checks must reach corpus parity before the complete compiler can accept a
 world or replace JavaScript. Runtime execution, saving changes, images and type
 generation are outside this stage.

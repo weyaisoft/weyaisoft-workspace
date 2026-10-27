@@ -58593,7 +58593,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 888ed1679531709a810137cfb22bacc369d59a07d708a324d59fa8667ee13059
+  reviewed_sha256: b879b887935b090d466b4fec02cf807a8e989a98accb652bc9c82847e09e2160
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
