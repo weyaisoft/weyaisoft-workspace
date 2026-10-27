@@ -106,7 +106,7 @@
           "type": "array", "items": { "$ref": "#/$defs/Port" }
         },
         "pins": {
-          "description": "Every capsule reference inside the declaration that no compiled form pins, keyed by the pointer to it in this entry (/declaration/...), with the capsule and the revision the image was built from. A reference is any string in the declaration that names a capsule of the world, outside id and the fields compiled with pins (home, family, wires, verdict, finally, flow, machine): an op parameter such as set's variable or an effect's compensate, a trigger's button or change source, a setting value such as interaction.menu. Every such reference has a pin, and every pin is such a reference.",
+          "description": "Every capsule reference inside the declaration that no compiled form pins, keyed by the pointer to it in this entry (/declaration/...), with the capsule and the revision the image was built from. A reference is a field whose declared meaning is a capsule, as ResidualReferences lists - never a string that merely equals a capsule id, such as prose. Every such reference has a pin, and every pin is such a reference.",
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/Pointer" },
           "additionalProperties": { "$ref": "#/$defs/Pin" }
@@ -119,6 +119,21 @@
         },
         "capabilities": { "description": "The capsule's capability list (ARC-0022), sorted; empty until capability lists exist (IMP-0026).", "type": "array", "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" } },
         "source": { "$ref": "#/$defs/Source" }
+      }
+    },
+    "ResidualReferences": {
+      "description": "Where a declaration names a capsule outside the fields compiled with pins (home, family, wires, verdict, finally, flow, machine), and so where capsules.*.pins must pin it. op_params mirrors the references validate.mjs counts when it refuses deleting a capsule still in use: a parameter of the declared logic op, for those ops, and for trigger only when on is button or change. binding_kinds: a binding whose source kind names a capsule. typed: a value read by its value type - each setting value by the setting's value type, each state field's default by its value_type, logic.op.value by logic.op.value_type - names a capsule where the type is a ref to capsule, a menu's link item (kind menu), or a keymap target's capsule or menu. The const is the table; app-image.test.mjs checks it against validate.mjs.",
+      "const": {
+        "op_params": [
+          { "ops": ["use", "map", "filter", "reduce", "group"], "param": "component" },
+          { "ops": ["set"], "param": "variable" },
+          { "ops": ["effect"], "param": "compensate" },
+          { "ops": ["trigger"], "param": "ref", "when_on": ["button", "change"] },
+          { "ops": ["state_get", "state_set"], "param": "capsule" },
+          { "ops": ["timer_start", "timer_cancel"], "param": "timer" }
+        ],
+        "binding_kinds": ["variable"],
+        "typed": ["ref to capsule", "menu link", "keymap target capsule or menu"]
       }
     },
     "DeclarationFields": {

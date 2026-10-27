@@ -156,28 +156,68 @@ const SCHEMA_INDEX = schemaIndexDigest(new Map([...schemas].filter(([id]) => ind
   assert.notEqual(schemaIndexDigest(bumped), SCHEMA_INDEX, 'a new major version of a schema the image uses changes it')
 }
 
-// Residual references: every string in a declaration that names a capsule of the world, outside the fields whose
-// compiled forms pin it, needs a pins entry in its capsule's entry - keyed by the pointer to it - with that capsule's
-// revision. No pin may point anywhere else.
-const PINNED_BY_COMPILED = new Set(['id', 'home', 'family', 'wires', 'verdict', 'finally', 'flow', 'machine'])
-function residualReferences(declaration, isCapsule) {
-  const found = {}
-  const walk = (node, path) => {
-    if (typeof node === 'string') { if (isCapsule(node)) found[path] = node; return }
-    if (Array.isArray(node)) return node.forEach((v, i) => walk(v, `${path}/${i}`))
-    if (node && typeof node === 'object') for (const [k, v] of Object.entries(node)) walk(v, `${path}/${ESC(k)}`)
+// Residual references: a field whose declared meaning is a capsule (ResidualReferences in the image schema), outside
+// the fields compiled with pins, needs a pins entry in its capsule's entry - keyed by the pointer to it - with that
+// capsule's revision. No pin may point anywhere else. A string that merely equals a capsule id (prose, say) is no
+// reference.
+const REFS = imageSchema.$defs.ResidualReferences.const
+{
+  // The op parameters and binding kinds are the ones validate.mjs counts when it refuses deleting a capsule in use.
+  const source = readFileSync(join(ROOT, 'validate.mjs'), 'utf8'), checker = []
+  for (const line of source.split('\n')) {
+    const param = /refs\.push\(\['logic\.op\.(\w+)'/.exec(line)?.[1]
+    if (!param) continue
+    const ops = [...(/\[([^\]]*)\]\.includes\(o\?\.name\)/.exec(line)?.[1] ?? '').matchAll(/'(\w+)'/g)].map(m => m[1])
+    const single = /o\?\.name === '(\w+)'/.exec(line)?.[1]
+    checker.push({ ops: single ? [single] : ops, param })
   }
-  for (const [k, v] of Object.entries(declaration)) if (!PINNED_BY_COMPILED.has(k)) walk(v, `/declaration/${ESC(k)}`)
+  assert(checker.length, 'validate.mjs lists the op references it counts')
+  for (const { ops, param } of checker) assert(REFS.op_params.some(r => r.param === param && ops.every(o => r.ops.includes(o))), `ResidualReferences covers ${ops.join('/')}.${param}, which validate.mjs counts`)
+  for (const kind of [...source.matchAll(/b\.source\.kind === '(\w+)'\) refs\.push/g)].map(m => m[1])) assert(REFS.binding_kinds.includes(kind), `ResidualReferences covers bindings of kind ${kind}`)
+}
+// The capsule references inside a value of a value type: a ref to capsule, a menu's link items, a keymap's targets.
+function typedReferences(vt, value, path, found) {
+  if (value === undefined || value === null || !vt) return
+  switch (vt.kind) {
+    case 'ref': if (vt.to === 'capsule' && typeof value === 'string') found[path] = value; break
+    case 'optional': typedReferences(vt.of, value, path, found); break
+    case 'list': if (Array.isArray(value)) value.forEach((x, i) => typedReferences(vt.item, x, `${path}/${i}`, found)); break
+    case 'map': for (const [k, x] of Object.entries(value)) typedReferences(vt.value, x, `${path}/${ESC(k)}`, found); break
+    case 'object': for (const [k, x] of Object.entries(value)) typedReferences(vt.fields?.[k], x, `${path}/${ESC(k)}`, found); break
+    case 'union': if (vt.cases?.[value.case]) typedReferences(vt.cases[value.case], value.value, `${path}/value`, found); break
+    case 'interval': for (const k of ['lo', 'hi', 'best']) typedReferences(vt.of, value[k], `${path}/${k}`, found); break
+    case 'menu': {
+      const items = (list, at) => (list ?? []).forEach((item, i) => {
+        if (item.kind === 'menu') found[`${at}/${i}/menu`] = item.menu
+        if (item.kind === 'submenu') items(item.items, `${at}/${i}/items`)
+      })
+      items(value.items, `${path}/items`)
+      break
+    }
+    case 'keymap': (value.bindings ?? []).forEach((b, i) => {
+      for (const k of ['capsule', 'menu']) if (typeof b.target?.[k] === 'string') found[`${path}/bindings/${i}/target/${k}`] = b.target[k]
+    }); break
+  }
+}
+function residualReferences(declaration, world) {
+  const found = {}, o = declaration.logic?.op
+  for (const { ops, param, when_on } of REFS.op_params)
+    if (o && ops.includes(o.name) && typeof o[param] === 'string' && (!when_on || when_on.includes(o.on))) found[`/declaration/logic/op/${param}`] = o[param]
+  for (const [i, b] of (declaration.bindings ?? []).entries()) if (REFS.binding_kinds.includes(b.source?.kind)) found[`/declaration/bindings/${i}/source/ref`] = b.source.ref
+  for (const [k, v] of Object.entries(declaration.values ?? {})) typedReferences(world.settings.get(k)?.value_type, v, `/declaration/values/${ESC(k)}`, found)
+  for (const [k, f] of Object.entries(declaration.state_fields ?? {})) typedReferences(f.value_type, f.default, `/declaration/state_fields/${ESC(k)}/default`, found)
+  if (o && 'value' in o) typedReferences(o.value_type, o.value, '/declaration/logic/op/value', found)
   return found
 }
 function pinErrors(image, world) {
   const errs = []
   for (const [id, entry] of Object.entries(image.capsules)) {
-    const expected = residualReferences(entry.declaration, value => world.capsules.has(value)), pins = entry.pins ?? {}
+    const expected = residualReferences(entry.declaration, world), pins = entry.pins ?? {}
     for (const [pointer, target] of Object.entries(expected)) {
-      if (!Object.hasOwn(pins, pointer)) errs.push(`${id}: ${pointer} names ${target} but has no pin`)
-      else if (pins[pointer].capsule !== target || pins[pointer].revision !== world.capsules.get(target).revision)
-        errs.push(`${id}: pin ${pointer} must be ${target} at revision ${world.capsules.get(target).revision}`)
+      const revision = world.capsules.get(target)?.revision
+      if (revision === undefined) errs.push(`${id}: ${pointer} names ${target}, which isn't in the world`)
+      else if (!Object.hasOwn(pins, pointer)) errs.push(`${id}: ${pointer} names ${target} but has no pin`)
+      else if (pins[pointer].capsule !== target || pins[pointer].revision !== revision) errs.push(`${id}: pin ${pointer} must be ${target} at revision ${revision}`)
     }
     for (const pointer of Object.keys(pins)) if (!Object.hasOwn(expected, pointer)) errs.push(`${id}: pin ${pointer} names no capsule reference`)
   }
@@ -276,6 +316,19 @@ for (const [validName, files] of Object.entries(WORLDS)) {
   for (const [id, entry] of Object.entries(image.capsules)) for (const p of entry.family?.provides ?? [])
     assert.deepEqual(at(entry, p), at(world.capsules.get(entry.family.of.capsule), p), `${id} takes ${p} from its family`)
   summary.push(`${validName} (${Object.keys(image.capsules).length} capsules, ${Object.keys(image.scripts).length} scripts, ${Object.keys(image.machines).length} machines, ${pins} pins, ${sources} sources)`)
+}
+
+{
+  // Text that happens to equal a capsule id is prose, not a reference, and needs no pin; a typed reference does.
+  const prose = read(join(IMAGES, 'valid', 'alerts-and-errors.json'))
+  prose.capsules['alerts.on_alert.one'].declaration.text.description = 'errorcases.uncaught.wait'
+  assert.deepEqual(pinErrors(prose, worlds.get('alerts-and-errors.json')), [], 'a description equal to a capsule id needs no pin')
+  const typed = read(join(IMAGES, 'valid', 'damp-and-loop.json'))
+  typed.capsules['monitor.damp.gate'].declaration.values = { 'interaction.menu': 'menus.default' }
+  assert.deepEqual(pinErrors(typed, worlds.get('damp-and-loop.json')), ['monitor.damp.gate: /declaration/values/interaction.menu names menus.default but has no pin'],
+    'a setting value typed as a ref to capsule needs a pin')
+  typed.capsules['monitor.damp.gate'].pins = { '/declaration/values/interaction.menu': { capsule: 'menus.default', revision: 1 } }
+  assert.deepEqual(pinErrors(typed, worlds.get('damp-and-loop.json')), [], 'and passes once pinned')
 }
 
 // Each refused image is a valid one with stated changes and fails for its stated reason. A fix, where given, makes it
