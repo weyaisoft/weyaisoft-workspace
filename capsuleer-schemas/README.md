@@ -718,6 +718,71 @@ The valid examples must pass together. Each invalid example must be refused for 
 It also accepts a `capsuleer/schema-index@1` manifest to check against the installed schema files.
 The example run stops at the first failed check.
 
+## Traces, logs and isolated tests
+
+`capsuleer/trace@1` records a run's target revision, world revision, source access
+list and ordered steps. A step names its capsule and op, input/output values, exit
+and error code. Check it against the run's loaded capsule snapshot. A `trace`
+capsule holds the same document in its `trace` field. Its access list includes
+the target, recorded steps and value-source capsules; readers must satisfy all
+those capsules' access rules.
+
+Every recorded value carries provenance and an explicit `secret` marker.
+`secret: true` permits only the source reference, with no payload. Settings,
+stored setting values, capsules and ports can declare `secret: true`; bindings,
+wires and stored values propagate confidentiality through one dataflow helper.
+It connects variable `set`/read and instance `state_set`/`state_get` channels,
+record and list operations, component interfaces, calls and returns. No operation
+declassifies its inputs. Event payloads and change notifications retain the same
+markers. State fields are identified by both owning capsule and field name.
+Component outputs conservatively retain confidentiality from internal values;
+caller context references to declared input names retain it from interface inputs.
+An `event.<field>` context read retains confidentiality from each possible receiver
+of that declared event payload. Missing payload fields and unresolved context,
+table-field or future binding sources are confidential by default: traces must
+redact them or be refused. External table fields have no confidentiality contract
+in this schema set; matching a capsule or state-field name does not establish one.
+No unresolved read is assumed public.
+The validator's channel table checks public, leaking and redacted forms, including
+reversed processing order, and confirms unrelated state fields stay independent.
+A public-looking provenance reference cannot override a secret input or derived
+result. Ordinary record fields
+such as `lookup_key` or `title_key` are data when carried as typed values.
+These markers describe confidentiality; the opaque secret type is a later step.
+
+The `log(level, message_key)` step has no value ports and writes only to the run
+trace, exiting through `next`, `catch` or `finally`. Levels come from core.json's
+closed `log_levels` catalogue: debug, info, warning and error. The message must
+resolve in the text table. A trace's log record must agree with its log op.
+
+A `test` capsule holds a `test` declaration naming a program or script and a
+minimum compatible target revision; checks use the currently loaded target.
+`inputs` fixes its interface inputs, `triggers` fixes script trigger payloads,
+and `bindings` fixes every bound read in its call graph. Those snapshots replace
+live settings, variables, tables and context.
+Signal bindings use `signal: true` instead of `value` to fix an occurrence without
+storing a payload; the marker is refused on value ports. Expectations name typed outputs,
+program verdicts, step exits or catalogued error codes. `mode: isolated` and
+`effects.mode: stub` are required. Every reachable effect and emit, including
+ones in called components, needs a typed stub response. Test declarations never
+dispatch an effect.
+
+[observability.json](examples/valid/observability.json) demonstrates logging,
+redaction, fixed inputs and stub effects.
+[script-tests.json](examples/valid/script-tests.json) supplies test declarations
+for the existing script examples; [test-new-script.json](examples/valid/test-new-script.json)
+creates a script and its test in one checked change set. These examples pass
+static validation. Producing traces and executing tests belong to IMP-0011.
+
+Scripts declare `max_effects` on their op or inherit an explicit volume from
+their type. Existing branch, loop, call and compensation counting still applies.
+Their volume includes emissions from called and nested programs; list calls and
+`use each` multiply the called program's bound by their declared item limit.
+Programs default to zero emissions; ones that emit declare `max_effects`,
+including emissions through components. Every emit declares `needs_approval`,
+which cannot lower the event catalogue's requirement. Approved emits follow the
+same access.edit_shared approval path as effects.
+
 ## Capability matrix
 
 Run `node capsuleer-schemas/matrix.mjs` from the repository root to regenerate the
@@ -861,8 +926,8 @@ against it before the compiler emits one. An image holds:
 
 | Field | What it holds |
 |---|---|
-| `format_version`, `built_against` | The image format (1), the setting catalogue and core versions, and every schema `$id`. The runtime refuses an image built against catalogue or core versions it doesn't ship. |
-| `capsules` | Every capsule, keyed by id. Its `declaration` is the capsule exactly as written, checked by the capsule schema itself, so a field a schema step adds is carried with no change to the image. Beside it are the compiled forms: `renderer` (the catalogue renderer id from its type), its text with a family member's intent and description filled in, and every port resolved from its op, type and declaration. References are pinned: `home` and `family.of` carry the revision, and `pins` pins any capsule reference left inside the declaration. A family member's borrowed fields are listed in `family.provides`. `DeclarationFields` in the schema says how each capsule field is carried. |
+| `format_version`, `built_against` | The image format (1), the setting catalogue and core versions, and `schema_index`. That is a sha256 of the sorted `$id`s of the image schema and every schema it reaches through `$ref`, each listed in `schemas/index.json`. The runtime refuses an image built against catalogue, core or schema versions it doesn't ship. A schema the image doesn't use can be added without touching images; a new major version of one it uses changes the digest. |
+| `capsules` | Every capsule, keyed by id. Its `declaration` is the capsule exactly as written, checked by the capsule schema itself, so a field a schema step adds is carried with no change to the image. Beside it are the compiled forms: `renderer` (the catalogue renderer id from its type), its text with a family member's intent and description filled in, and every port resolved from its op, type and declaration. References are pinned: `home` and `family.of` carry the revision, and `pins` pins every other capsule reference inside the declaration. A reference is a field whose declared meaning is a capsule, as the schema's `ResidualReferences` lists: the op parameters validate.mjs counts when it refuses deleting a capsule in use (a use's component, a set's variable, an effect's `compensate`, a button or change trigger's ref, a state op's capsule, a timer op's timer), a binding to a variable, and typed values (a setting value, a state field default or an op's value whose type is a ref to a capsule, a menu link, a keymap target, or a value a keymap target sets, read by that setting's type). Text that merely equals a capsule id is not a reference. A family member's borrowed fields are listed in `family.provides`. `DeclarationFields` in the schema says how each capsule field is carried. |
 | `capsules.*.settings` | Per setting, the type's policy and, unless it's off, all six layers in resolution order: `catalogue_default`, `type_default`, `own`, `shared`, `personal`, `global_override`. A layer is a value with its source, `empty`, a runtime `store` (system, shared, locale, personal or override, as the setting's scopes allow) or `closed` because the scopes don't allow it. A setting the type locks has its own layer shape: `own`, `shared`, `personal` and `global_override` are all `closed: locked`, so nothing can override the type default. Every setting the type turns off, locks or hides is listed, and so is every setting with a type default or an own value. Any other setting resolves plainly: policy on, catalogue default, the stores its scopes allow. |
 | `capsules.*.capabilities` | The capability list (ARC-0022), empty until IMP-0026. |
 | `programs` | Each program's nodes in evaluation order (every node after the nodes that feed it, ties broken by capsule id), its wires and its verdict. |
@@ -915,6 +980,12 @@ For each image, the test checks that:
 
 - it is canonical;
 - each capsule's declaration is the capsule exactly as written;
+- every capsule reference left in a declaration has a pin with the capsule's revision, and every pin is such a reference;
+  `ResidualReferences` covers every op reference validate.mjs counts, a description equal to a capsule id needs no
+  pin, and a setting value typed as a ref to a capsule does, as does a keymap target setting `interaction.menu` to a
+  capsule (setting a text setting to the same string doesn't) and a capsule ref inside a record inside a list;
+- `built_against.schema_index` matches the schema index it was built with; the test also shows that an unused new
+  schema leaves it unchanged and a new major version of a used one changes it;
 - it holds exactly its world's capsules, programs, scripts and state machines, with their revisions, types and renderers;
 - every wire, flow edge, catch filter and finally entry survives;
 - every machine state, entry and exit action (in order), transition, guard, initial state and step limit survives;
@@ -932,7 +1003,8 @@ Each file in `invalid/` applies changes to a valid image and must be refused for
 - a renderer id that isn't a token;
 - a catalogue source naming an op's port by position;
 - a machine entry action without its revision;
-- a machine transition with no source.
+- a machine transition with no source;
+- an effect's `compensate` reference with its pin removed.
 
 Where a refused image gives a `fix`, the fixed image must pass, so it fails only for that reason.
 `examples/app-image/.gitattributes` keeps the images' line feeds in every checkout.

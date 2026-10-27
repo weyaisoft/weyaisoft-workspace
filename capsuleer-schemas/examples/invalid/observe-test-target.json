@@ -1,0 +1,70 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "observe.bad_test_target",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Refuse an invalid trace, log or isolated-test contract.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "observability.program_test",
+        "type": {
+          "id": "test",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "observability"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "observability"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.observability.program_test.title",
+          "intent": "Declares a checked test observability example.",
+          "description": "Defines static inputs, trace records or isolated expectations; execution and recording belong to the runtime."
+        },
+        "test": {
+          "target": {
+            "capsule": "observability.absent",
+            "revision": 1
+          },
+          "mode": "isolated",
+          "inputs": {
+            "value": false
+          },
+          "triggers": [],
+          "expect": {
+            "outputs": {
+              "out": true
+            }
+          },
+          "effects": {
+            "mode": "stub",
+            "responses": []
+          },
+          "bindings": [
+            {
+              "capsule": "observability.program.setting",
+              "port": "out",
+              "value": false
+            }
+          ]
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

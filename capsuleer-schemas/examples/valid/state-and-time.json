@@ -155,7 +155,7 @@
       "logic": {
         "op": {
           "name": "script",
-          "max_effects": 0
+          "max_effects": 1
         }
       },
       "state_fields": {
@@ -975,7 +975,8 @@
       "logic": {
         "op": {
           "name": "emit",
-          "event": "lifetimes.finished"
+          "event": "lifetimes.finished",
+          "needs_approval": false
         }
       },
       "bindings": [

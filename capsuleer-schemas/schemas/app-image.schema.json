@@ -11,11 +11,11 @@
     "format_version": { "description": "The image format. A reader refuses a format it doesn't know.", "const": 1 },
     "built_against": {
       "description": "What the image was compiled against. The runtime refuses an image whose catalogue or core version differs from its own.",
-      "type": "object", "additionalProperties": false, "required": ["setting_catalogue", "core", "schemas"],
+      "type": "object", "additionalProperties": false, "required": ["setting_catalogue", "core", "schema_index"],
       "properties": {
         "setting_catalogue": { "description": "The setting catalogue's version.", "type": "integer", "minimum": 1 },
         "core": { "description": "The core catalogue's version (renderers, types, ops, events, effect actions).", "type": "integer", "minimum": 1 },
-        "schemas": { "description": "The $id of every schema in the set, sorted.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^urn:capsuleer:[a-z][a-z0-9-]*:[1-9][0-9]*$" } }
+        "schema_index": { "description": "The schema index entries the image is checked against: the sha256, in lower-case hex, of the canonical JSON array of the sorted $ids of this schema and every schema it reaches through $ref, each listed in schemas/index.json. A reader refuses an image whose digest differs from its own. Adding a schema the image doesn't use leaves it unchanged; a new major version of one it uses changes it.", "type": "string", "pattern": "^[a-f0-9]{64}$" }
       }
     },
     "capsules": {
@@ -106,7 +106,7 @@
           "type": "array", "items": { "$ref": "#/$defs/Port" }
         },
         "pins": {
-          "description": "Every capsule reference inside the declaration that no compiled form pins (in logic, bindings or content), keyed by the pointer to it in this entry, at the revision the image was built from.",
+          "description": "Every capsule reference inside the declaration that no compiled form pins, keyed by the pointer to it in this entry (/declaration/...), with the capsule and the revision the image was built from. A reference is a field whose declared meaning is a capsule, as ResidualReferences lists - never a string that merely equals a capsule id, such as prose. Every such reference has a pin, and every pin is such a reference.",
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/Pointer" },
           "additionalProperties": { "$ref": "#/$defs/Pin" }
@@ -119,6 +119,21 @@
         },
         "capabilities": { "description": "The capsule's capability list (ARC-0022), sorted; empty until capability lists exist (IMP-0026).", "type": "array", "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" } },
         "source": { "$ref": "#/$defs/Source" }
+      }
+    },
+    "ResidualReferences": {
+      "description": "Where a declaration names a capsule outside the fields compiled with pins (home, family, wires, verdict, finally, flow, machine), and so where capsules.*.pins must pin it. op_params mirrors the references validate.mjs counts when it refuses deleting a capsule still in use: a parameter of the declared logic op, for those ops, and for trigger only when on is button or change. binding_kinds: a binding whose source kind names a capsule. typed: a value read by its value type - each setting value by the setting's value type, each state field's default by its value_type, logic.op.value by logic.op.value_type - names a capsule where the type is a ref to capsule, a menu's link item (kind menu), a keymap target's capsule or menu, or - in a keymap target that sets a setting - wherever the value it sets names one, read by that setting's own value type. The const is the table; app-image.test.mjs checks it against validate.mjs.",
+      "const": {
+        "op_params": [
+          { "ops": ["use", "map", "filter", "reduce", "group"], "param": "component" },
+          { "ops": ["set"], "param": "variable" },
+          { "ops": ["effect"], "param": "compensate" },
+          { "ops": ["trigger"], "param": "ref", "when_on": ["button", "change"] },
+          { "ops": ["state_get", "state_set"], "param": "capsule" },
+          { "ops": ["timer_start", "timer_cancel"], "param": "timer" }
+        ],
+        "binding_kinds": ["variable"],
+        "typed": ["ref to capsule", "menu link", "keymap target capsule or menu", "keymap target set value, by its setting's value type"]
       }
     },
     "DeclarationFields": {
@@ -135,15 +150,18 @@
         "home": { "description": "As declared; compiled to capsules.*.home, pinned." },
         "content": { "description": "As declared; its props follow the renderer contracts." },
         "ports": { "description": "As declared; compiled to capsules.*.ports, resolved from the op, the type and the declaration, each with its source." },
-        "bindings": { "description": "As declared." },
+        "bindings": { "description": "As declared; a binding to a capsule (a variable) is pinned in capsules.*.pins." },
         "state_fields": { "description": "As declared." },
+        "secret": { "description": "As declared; confidentiality remains attached to the capsule and its values." },
+        "trace": { "description": "As declared; the recorded run retains its snapshot target, access provenance and secret-use markers." },
+        "test": { "description": "As declared; fixed inputs, expected results and stub effect declarations remain isolated test data." },
         "logic": { "description": "As declared; capsule references inside it are pinned in capsules.*.pins." },
         "machine": { "description": "As declared; compiled to machines, with pinned actions and guards and sourced states and transitions." },
         "wires": { "description": "As declared; compiled to the wires of programs, scripts or machines, pinned and sourced." },
         "verdict": { "description": "As declared; compiled to programs.*.verdict, pinned." },
         "finally": { "description": "As declared; compiled to scripts.*.finally, pinned." },
         "flow": { "description": "As declared; compiled to scripts.*.edges, pinned and sourced, with catch codes." },
-        "values": { "description": "As declared; compiled to the own layer of capsules.*.settings." }
+        "values": { "description": "As declared; compiled to the own layer of capsules.*.settings; capsule references inside it are pinned in capsules.*.pins." }
       }
     },
     "Port": {

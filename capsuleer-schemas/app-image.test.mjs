@@ -1,8 +1,10 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0007 REQ-0011 REQ-0012 REQ-0014 REQ-0023 REQ-0024 ARC-0011 IMP-0009 TST-0007
+// trace: ARC-0018 BRN-0008 BRN-0009 BRN-0017 BRN-0020 BRN-0023 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0039 IMP-0022 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 TST-0026
 // Checks the app image schema on its examples: each valid image passes, is canonical, matches the world it was built
 // from and every source it names exists there; each refused image fails for its stated reason.
 //   node capsuleer-schemas/app-image.test.mjs
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 // Importing validate.mjs also audits every schema, the image schema included, against its keyword subset.
@@ -109,23 +111,127 @@ assert.deepEqual(unlisted(schemas.get(CAPSULE)), [], 'every capsule schema field
 assert.deepEqual(Object.keys(imageSchema.$defs.DeclarationFields.properties).filter(f => !Object.hasOwn(schemas.get(CAPSULE).properties, f)), [], 'DeclarationFields names only capsule schema fields')
 assert.deepEqual(imageSchema.$defs.Capsule.properties.declaration.$ref, CAPSULE, 'the declaration is checked by the capsule schema itself')
 {
-  // A field a schema step adds (a trace, say) is carried by the declaration with no change to the image schema, and
+  // A future schema field is carried by the declaration with no change to the image schema, and
   // flagged until DeclarationFields names it.
   const original = schemas.get(CAPSULE), grown = structuredClone(original)
-  grown.properties.trace = { type: 'object', properties: { level: { enum: ['info', 'debug'] } } }
+  grown.properties.future_field = { type: 'object', properties: { level: { enum: ['info', 'debug'] } } }
   const image = read(join(IMAGES, 'valid', 'damp-and-loop.json'))
-  image.capsules['monitor.damp'].declaration.trace = { level: 'debug' }
-  assert(checkImage(image, 'grown').length, 'today\'s capsule schema refuses the unknown trace field')
+  image.capsules['monitor.damp'].declaration.future_field = { level: 'debug' }
+  assert(checkImage(image, 'grown').length, 'today\'s capsule schema refuses the unknown future field')
   schemas.set(CAPSULE, grown)
   try {
     assert.deepEqual(checkImage(image, 'grown'), [], 'once the capsule schema has the field, the image carries it unchanged')
-    assert.deepEqual(unlisted(grown), ['trace'], 'and the new field is flagged until DeclarationFields names it')
+    assert.deepEqual(unlisted(grown), ['future_field'], 'and the new field is flagged until DeclarationFields names it')
   } finally { schemas.set(CAPSULE, original) }
+}
+
+// built_against.schema_index: a sha256 over the sorted $ids of the schemas an image is checked against - the image
+// schema and every schema it reaches through $ref - each listed in schemas/index.json. A schema the image doesn't use
+// (the renderer contracts, say) can be added without touching images; a new major version of one it uses can't.
+const ESC = k => k.replaceAll('~', '~0').replaceAll('/', '~1')
+function schemaIndexDigest(set) {
+  const reached = new Set(), pending = ['urn:capsuleer:app-image:1']
+  while (pending.length) {
+    const id = pending.pop()
+    if (reached.has(id)) continue
+    assert(set.has(id), `the image depends on ${id}, which isn't in the schema set`)
+    reached.add(id)
+    const walk = node => {
+      if (Array.isArray(node)) return node.forEach(walk)
+      if (!node || typeof node !== 'object') return
+      if (typeof node.$ref === 'string' && node.$ref.split('#')[0]) pending.push(node.$ref.split('#')[0])
+      Object.values(node).forEach(walk)
+    }
+    walk(set.get(id))
+  }
+  return createHash('sha256').update(canonical([...reached].sort())).digest('hex')
+}
+const indexed = new Set(read(join(ROOT, 'schemas/index.json')).schemas.map(s => s.$id))
+const SCHEMA_INDEX = schemaIndexDigest(new Map([...schemas].filter(([id]) => indexed.has(id))))
+{
+  const grown = new Map(schemas).set('urn:capsuleer:unused-example:1', { $id: 'urn:capsuleer:unused-example:1', type: 'object' })
+  assert.equal(schemaIndexDigest(grown), SCHEMA_INDEX, 'adding a schema the image does not use leaves schema_index unchanged')
+  const bumped = new Map(schemas), capsule = structuredClone(schemas.get(CAPSULE))
+  bumped.set(CAPSULE, { ...capsule, properties: { ...capsule.properties, logic: { $ref: 'urn:capsuleer:capsule:2#/properties/logic' } } })
+  bumped.set('urn:capsuleer:capsule:2', capsule)
+  assert.notEqual(schemaIndexDigest(bumped), SCHEMA_INDEX, 'a new major version of a schema the image uses changes it')
+}
+
+// Residual references: a field whose declared meaning is a capsule (ResidualReferences in the image schema), outside
+// the fields compiled with pins, needs a pins entry in its capsule's entry - keyed by the pointer to it - with that
+// capsule's revision. No pin may point anywhere else. A string that merely equals a capsule id (prose, say) is no
+// reference.
+const REFS = imageSchema.$defs.ResidualReferences.const
+{
+  // The op parameters and binding kinds are the ones validate.mjs counts when it refuses deleting a capsule in use.
+  const source = readFileSync(join(ROOT, 'validate.mjs'), 'utf8'), checker = []
+  for (const line of source.split('\n')) {
+    const param = /refs\.push\(\['logic\.op\.(\w+)'/.exec(line)?.[1]
+    if (!param) continue
+    const ops = [...(/\[([^\]]*)\]\.includes\(o\?\.name\)/.exec(line)?.[1] ?? '').matchAll(/'(\w+)'/g)].map(m => m[1])
+    const single = /o\?\.name === '(\w+)'/.exec(line)?.[1]
+    checker.push({ ops: single ? [single] : ops, param })
+  }
+  assert(checker.length, 'validate.mjs lists the op references it counts')
+  for (const { ops, param } of checker) assert(REFS.op_params.some(r => r.param === param && ops.every(o => r.ops.includes(o))), `ResidualReferences covers ${ops.join('/')}.${param}, which validate.mjs counts`)
+  for (const kind of [...source.matchAll(/b\.source\.kind === '(\w+)'\) refs\.push/g)].map(m => m[1])) assert(REFS.binding_kinds.includes(kind), `ResidualReferences covers bindings of kind ${kind}`)
+}
+// The capsule references inside a value of a value type: a ref to capsule, a menu's link items, a keymap's targets -
+// including the value a keymap target sets, read by that setting's own value type (settings: the world's settings).
+function typedReferences(vt, value, path, found, settings) {
+  if (value === undefined || value === null || !vt) return
+  const walk = (type, x, at) => typedReferences(type, x, at, found, settings)
+  switch (vt.kind) {
+    case 'ref': if (vt.to === 'capsule' && typeof value === 'string') found[path] = value; break
+    case 'optional': walk(vt.of, value, path); break
+    case 'list': if (Array.isArray(value)) value.forEach((x, i) => walk(vt.item, x, `${path}/${i}`)); break
+    case 'map': for (const [k, x] of Object.entries(value)) walk(vt.value, x, `${path}/${ESC(k)}`); break
+    case 'object': for (const [k, x] of Object.entries(value)) walk(vt.fields?.[k], x, `${path}/${ESC(k)}`); break
+    case 'union': if (vt.cases?.[value.case]) walk(vt.cases[value.case], value.value, `${path}/value`); break
+    case 'interval': for (const k of ['lo', 'hi', 'best']) walk(vt.of, value[k], `${path}/${k}`); break
+    case 'menu': {
+      const items = (list, at) => (list ?? []).forEach((item, i) => {
+        if (item.kind === 'menu') found[`${at}/${i}/menu`] = item.menu
+        if (item.kind === 'submenu') items(item.items, `${at}/${i}/items`)
+      })
+      items(value.items, `${path}/items`)
+      break
+    }
+    case 'keymap': (value.bindings ?? []).forEach((b, i) => {
+      const at = `${path}/bindings/${i}/target`
+      for (const k of ['capsule', 'menu']) if (typeof b.target?.[k] === 'string') found[`${at}/${k}`] = b.target[k]
+      if (b.target?.kind === 'setting' && 'value' in b.target) walk(settings.get(b.target.setting)?.value_type, b.target.value, `${at}/value`)
+    }); break
+  }
+}
+function residualReferences(declaration, world) {
+  const found = {}, o = declaration.logic?.op
+  for (const { ops, param, when_on } of REFS.op_params)
+    if (o && ops.includes(o.name) && typeof o[param] === 'string' && (!when_on || when_on.includes(o.on))) found[`/declaration/logic/op/${param}`] = o[param]
+  for (const [i, b] of (declaration.bindings ?? []).entries()) if (REFS.binding_kinds.includes(b.source?.kind)) found[`/declaration/bindings/${i}/source/ref`] = b.source.ref
+  for (const [k, v] of Object.entries(declaration.values ?? {})) typedReferences(world.settings.get(k)?.value_type, v, `/declaration/values/${ESC(k)}`, found, world.settings)
+  for (const [k, f] of Object.entries(declaration.state_fields ?? {})) typedReferences(f.value_type, f.default, `/declaration/state_fields/${ESC(k)}/default`, found, world.settings)
+  if (o && 'value' in o) typedReferences(o.value_type, o.value, '/declaration/logic/op/value', found, world.settings)
+  return found
+}
+function pinErrors(image, world) {
+  const errs = []
+  for (const [id, entry] of Object.entries(image.capsules)) {
+    const expected = residualReferences(entry.declaration, world), pins = entry.pins ?? {}
+    for (const [pointer, target] of Object.entries(expected)) {
+      const revision = world.capsules.get(target)?.revision
+      if (revision === undefined) errs.push(`${id}: ${pointer} names ${target}, which isn't in the world`)
+      else if (!Object.hasOwn(pins, pointer)) errs.push(`${id}: ${pointer} names ${target} but has no pin`)
+      else if (pins[pointer].capsule !== target || pins[pointer].revision !== revision) errs.push(`${id}: pin ${pointer} must be ${target} at revision ${revision}`)
+    }
+    for (const pointer of Object.keys(pins)) if (!Object.hasOwn(expected, pointer)) errs.push(`${id}: pin ${pointer} names no capsule reference`)
+  }
+  return errs
 }
 
 // Each valid image: passes, is written canonically and holds exactly its world, with every source resolvable.
 assert.deepEqual(jsonIn(join(IMAGES, 'valid')), Object.keys(WORLDS).sort(), 'every valid image names its world')
-const summary = []
+const summary = [], worlds = new Map()
 for (const [validName, files] of Object.entries(WORLDS)) {
   const bytes = readFileSync(join(IMAGES, 'valid', validName), 'utf8'), image = JSON.parse(bytes)
   assert.deepEqual(checkImage(image, validName), [], `${validName} is a valid image`)
@@ -134,7 +240,10 @@ for (const [validName, files] of Object.entries(WORLDS)) {
   const world = newWorld(), loadErrors = []
   load([...BASE, ...files.map(name => join(ROOT, 'examples/valid', `${name}.json`))], world, loadErrors)
   assert.deepEqual([...loadErrors, ...meaning(world)], [], `${validName}: its world is valid on its own`)
-  assert.deepEqual(image.built_against, { setting_catalogue: settingsDoc.version, core: core.version, schemas: [...schemas.keys()].sort() })
+  worlds.set(validName, world)
+  assert.deepEqual(image.built_against, { setting_catalogue: settingsDoc.version, core: core.version, schema_index: SCHEMA_INDEX }, `${validName} records the catalogue, core and schema index it was built against`)
+  assert.deepEqual(pinErrors(image, world), [], `${validName} pins every residual capsule reference`)
+  const pins = Object.values(image.capsules).reduce((n, entry) => n + Object.keys(entry.pins ?? {}).length, 0)
   assert.deepEqual(Object.keys(image.capsules).sort(), [...world.capsules.keys()].sort(), `${validName}: every capsule in the world, and only those`)
   const written = new Map([...core.capsules, ...files.map(name => read(join(ROOT, 'examples/valid', `${name}.json`)))
     .flatMap(d => d.schema === 'capsuleer/capsule@1' ? [d] : d.capsules ?? [])].map(c => [c.id, c]))
@@ -211,7 +320,41 @@ for (const [validName, files] of Object.entries(WORLDS)) {
   visit(image, validName)
   for (const [id, entry] of Object.entries(image.capsules)) for (const p of entry.family?.provides ?? [])
     assert.deepEqual(at(entry, p), at(world.capsules.get(entry.family.of.capsule), p), `${id} takes ${p} from its family`)
-  summary.push(`${validName} (${Object.keys(image.capsules).length} capsules, ${Object.keys(image.scripts).length} scripts, ${Object.keys(image.machines).length} machines, ${sources} sources)`)
+  summary.push(`${validName} (${Object.keys(image.capsules).length} capsules, ${Object.keys(image.scripts).length} scripts, ${Object.keys(image.machines).length} machines, ${pins} pins, ${sources} sources)`)
+}
+
+{
+  // Text that happens to equal a capsule id is prose, not a reference, and needs no pin; a typed reference does.
+  const prose = read(join(IMAGES, 'valid', 'alerts-and-errors.json'))
+  prose.capsules['alerts.on_alert.one'].declaration.text.description = 'errorcases.uncaught.wait'
+  assert.deepEqual(pinErrors(prose, worlds.get('alerts-and-errors.json')), [], 'a description equal to a capsule id needs no pin')
+  const typed = read(join(IMAGES, 'valid', 'damp-and-loop.json'))
+  typed.capsules['monitor.damp.gate'].declaration.values = { 'interaction.menu': 'menus.default' }
+  assert.deepEqual(pinErrors(typed, worlds.get('damp-and-loop.json')), ['monitor.damp.gate: /declaration/values/interaction.menu names menus.default but has no pin'],
+    'a setting value typed as a ref to capsule needs a pin')
+  typed.capsules['monitor.damp.gate'].pins = { '/declaration/values/interaction.menu': { capsule: 'menus.default', revision: 1 } }
+  assert.deepEqual(pinErrors(typed, worlds.get('damp-and-loop.json')), [], 'and passes once pinned')
+  // A keymap target that sets a setting carries a value of that setting's type, so setting interaction.menu names a
+  // capsule; a text setting set to a capsule-id-shaped string doesn't.
+  const keymap = read(join(IMAGES, 'valid', 'damp-and-loop.json')), gate = keymap.capsules['monitor.damp.gate']
+  gate.declaration.state_fields = { keys: { lifetime: 'session', audience: 'local', value_type: { kind: 'keymap' }, default: { bindings: [
+    { scope: 'focused', trigger: { kind: 'chord', chord: { key: 'm' } }, target: { kind: 'setting', setting: 'interaction.menu', do: 'set', value: 'menus.default' } },
+    { scope: 'focused', trigger: { kind: 'chord', chord: { key: 'n' } }, target: { kind: 'setting', setting: 'text.name', do: 'set', value: 'menus.default' } },
+  ] } } }
+  const set = '/declaration/state_fields/keys/default/bindings/0/target/value'
+  assert.deepEqual(pinErrors(keymap, worlds.get('damp-and-loop.json')), [`monitor.damp.gate: ${set} names menus.default but has no pin`],
+    'a keymap target setting a capsule-typed setting needs a pin; one setting text does not')
+  gate.pins = { [set]: { capsule: 'menus.default', revision: 1 } }
+  assert.deepEqual(pinErrors(keymap, worlds.get('damp-and-loop.json')), [], 'and passes once pinned')
+  // A reference nested in a list of records is found by the record field's type; a text field beside it is not.
+  const nested = read(join(IMAGES, 'valid', 'damp-and-loop.json')), holder = nested.capsules['monitor.damp.gate']
+  holder.declaration.state_fields = { links: { lifetime: 'session', audience: 'local', value_type: { kind: 'list', max_items: 4, item: { kind: 'object', fields: {
+    target: { kind: 'ref', to: 'capsule' }, note: { kind: 'text', max_bytes: 64, format: 'plain' } } } }, default: [{ target: 'menus.default', note: 'menus.default' }] } }
+  const item = '/declaration/state_fields/links/default/0/target'
+  assert.deepEqual(pinErrors(nested, worlds.get('damp-and-loop.json')), [`monitor.damp.gate: ${item} names menus.default but has no pin`],
+    'a capsule ref inside a record inside a list needs a pin')
+  holder.pins = { [item]: { capsule: 'menus.default', revision: 1 } }
+  assert.deepEqual(pinErrors(nested, worlds.get('damp-and-loop.json')), [], 'and passes once pinned')
 }
 
 // Each refused image is a valid one with stated changes and fails for its stated reason. A fix, where given, makes it
@@ -228,8 +371,9 @@ const refused = jsonIn(join(IMAGES, 'invalid'))
 assert(refused.length >= 5, 'refused images exist')
 for (const name of refused) {
   const spec = read(join(IMAGES, 'invalid', name)), copy = apply(structuredClone(read(join(IMAGES, 'valid', spec.base))), spec.changes, name)
-  const errs = checkImage(copy, name)
+  const refusals = image => [...checkImage(image, name), ...pinErrors(image, worlds.get(spec.base))]
+  const errs = refusals(copy)
   assert(errs.some(e => e.includes(spec.expect)), `${name} is refused with "${spec.expect}"; got ${JSON.stringify(errs)}`)
-  if (spec.fix) assert.deepEqual(checkImage(apply(copy, spec.fix, name), name), [], `${name} passes once fixed`)
+  if (spec.fix) assert.deepEqual(refusals(apply(copy, spec.fix, name)), [], `${name} passes once fixed`)
 }
 console.log(`PASS app image: ${summary.join(', ')} and ${refused.length} refused images`)

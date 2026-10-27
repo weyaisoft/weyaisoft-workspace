@@ -24,6 +24,7 @@
           "maxLength": 96
         },
         "group": { "$ref": "#/$defs/Group" },
+        "secret": { "description": "Record only that this setting was used, never its value.", "type": "boolean" },
         "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" },
         "default": { "description": "The catalogue default; a capsule type may set its own. Checked against value_type by the validator." },
         "scopes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/Scope" } },

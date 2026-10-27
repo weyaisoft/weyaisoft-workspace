@@ -1,5 +1,6 @@
 {
  "schema": "capsuleer/core@1",
+ "log_levels": ["debug", "info", "warning", "error"],
  "version": 1,
  "errors": [
   {
@@ -346,6 +347,306 @@
    "logic": {
     "op": "state_machine"
    }
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "test",
+   "version": 1,
+   "label_key": "type.test",
+   "purpose": "An isolated component test with fixed inputs, expectations and stub effects.",
+   "renderer": "logic_graph",
+   "forms": [
+    "full",
+    "compact",
+    "icon"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "group:logic": "off",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off",
+    "logic.bypassed": "off"
+   },
+   "parts": [
+    {
+     "name": "frame",
+     "label_key": "part.frame",
+     "states": [
+      "hover",
+      "focus",
+      "selected"
+     ]
+    },
+    {
+     "name": "head",
+     "label_key": "part.head"
+    },
+    {
+     "name": "title",
+     "label_key": "part.title"
+    },
+    {
+     "name": "status_line",
+     "label_key": "part.status_line"
+    },
+    {
+     "name": "follows_chip",
+     "label_key": "part.follows_chip"
+    },
+    {
+     "name": "body",
+     "label_key": "part.body"
+    },
+    {
+     "name": "toolbar",
+     "label_key": "part.toolbar"
+    },
+    {
+     "name": "grip",
+     "label_key": "part.grip",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "fold_toggle",
+     "label_key": "part.fold_toggle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "edges",
+     "label_key": "part.edges"
+    },
+    {
+     "name": "resize_handle",
+     "label_key": "part.resize_handle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "count_badge",
+     "label_key": "part.count_badge"
+    },
+    {
+     "name": "icon",
+     "label_key": "part.icon"
+    },
+    {
+     "name": "cog",
+     "label_key": "part.cog",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "canvas",
+     "label_key": "part.canvas"
+    },
+    {
+     "name": "node",
+     "label_key": "part.node"
+    },
+    {
+     "name": "wire",
+     "label_key": "part.wire"
+    },
+    {
+     "name": "progress_wire",
+     "label_key": "part.progress_wire"
+    },
+    {
+     "name": "port",
+     "label_key": "part.port"
+    }
+   ],
+   "locked_reason_key": "type.test.locked_reason"
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "trace",
+   "version": 1,
+   "label_key": "type.trace",
+   "purpose": "A stored run trace with typed values, decisions and redacted secret use.",
+   "renderer": "logic_graph",
+   "forms": [
+    "full",
+    "compact",
+    "icon"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "group:logic": "off",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off",
+    "logic.bypassed": "off"
+   },
+   "parts": [
+    {
+     "name": "frame",
+     "label_key": "part.frame",
+     "states": [
+      "hover",
+      "focus",
+      "selected"
+     ]
+    },
+    {
+     "name": "head",
+     "label_key": "part.head"
+    },
+    {
+     "name": "title",
+     "label_key": "part.title"
+    },
+    {
+     "name": "status_line",
+     "label_key": "part.status_line"
+    },
+    {
+     "name": "follows_chip",
+     "label_key": "part.follows_chip"
+    },
+    {
+     "name": "body",
+     "label_key": "part.body"
+    },
+    {
+     "name": "toolbar",
+     "label_key": "part.toolbar"
+    },
+    {
+     "name": "grip",
+     "label_key": "part.grip",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "fold_toggle",
+     "label_key": "part.fold_toggle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "edges",
+     "label_key": "part.edges"
+    },
+    {
+     "name": "resize_handle",
+     "label_key": "part.resize_handle",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "count_badge",
+     "label_key": "part.count_badge"
+    },
+    {
+     "name": "icon",
+     "label_key": "part.icon"
+    },
+    {
+     "name": "cog",
+     "label_key": "part.cog",
+     "states": [
+      "hover",
+      "active"
+     ]
+    },
+    {
+     "name": "canvas",
+     "label_key": "part.canvas"
+    },
+    {
+     "name": "node",
+     "label_key": "part.node"
+    },
+    {
+     "name": "wire",
+     "label_key": "part.wire"
+    },
+    {
+     "name": "progress_wire",
+     "label_key": "part.progress_wire"
+    },
+    {
+     "name": "port",
+     "label_key": "part.port"
+    }
+   ],
+   "locked_reason_key": "type.trace.locked_reason"
   },
   {
    "schema": "capsuleer/capsule-type@1",
@@ -2424,7 +2725,7 @@
     }
    ],
    "logic": {
-    "op": "script"
+    "op": "script", "max_effects": 0
    }
   },
   {
@@ -2598,9 +2899,20 @@
    "purpose": "Run the capsule machine declaration: highest priority eligible transition, exit actions then entry actions, bounded by max_steps_per_event and the existing run budgets. Exceeding a bound fails with step_budget.",
    "params": {},
    "ports": [],
-   "ports_from": { "source": "interface" },
+   "ports_from": {
+    "source": "interface"
+   },
    "exits": [],
    "stateful": true
+  },
+  {
+   "name": "log",
+   "purpose": "Write a catalogued level and a locale message key to the current run trace; no payload values or external effects.",
+   "params": { "level": "An id from log_levels.", "message_key": "The text-table message; never a literal string." },
+   "ports": [],
+   "step": true,
+   "exits": ["next", "catch", "finally"],
+   "stateful": false
   },
   {
    "name": "fail",
@@ -2678,7 +2990,7 @@
   {
    "name": "program",
    "purpose": "A wired set of logic and data capsules with a true/false verdict. Its ports are its own interface, declared on it.",
-   "params": {},
+   "params": { "max_effects": "Maximum emits per evaluation, including nested components; omitted means zero." },
    "ports": [],
    "ports_from": {
     "source": "interface"
@@ -3287,6 +3599,7 @@
    "name": "emit",
    "purpose": "Raises a catalogued in-app event that logic may raise, when a wire into when is a known true; its other inputs are the event's payload. Anything outside the app goes through an effect step.",
    "params": {
+    "needs_approval": "Uses the normal approval path and cannot lower the event catalogue's needs_approval flag.",
     "event": "The id of the event it raises."
    },
    "ports": [

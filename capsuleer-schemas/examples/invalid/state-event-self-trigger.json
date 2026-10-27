@@ -36,8 +36,9 @@
         },
         "logic": {
           "op": {
-            "name": "emit",
-            "event": "lifetimes.input"
+          "name": "emit",
+          "event": "lifetimes.input",
+          "needs_approval": false
           }
         },
         "bindings": [
