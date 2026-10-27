@@ -112,6 +112,32 @@ scratch files and dependencies are outside inventory, but files already tracked
 remain in scope even when a later ignore rule matches them. Traceability does
 not make it acceptable to commit secrets.
 
+Third-party source that must stay byte-for-byte as published, such as Rust
+crates vendored for offline builds, uses one `mode: vendored` entry for its
+directory instead of an entry and a trace comment per file:
+
+```yaml
+- path: vendor/crates
+  role: support
+  mode: vendored
+  reason: Crates vendored for offline builds; editing them breaks their checksums.
+  provenance:
+    source: https://crates.io
+    lock_file: Cargo.lock
+  licence: vendor/crates/LICENSES.md
+  references: [...]
+  reviewed_sha256: null
+```
+
+The entry covers every tracked file under the directory; none of them may be
+mapped on its own or carry an annotation requirement. `provenance` names the
+`source` and a `version`, a `lock_file`, or both; `reason`, `provenance` and
+`licence` are required, and the licence and lock files must be tracked files.
+Vendored directories cannot be nested, and one with no tracked files is
+refused. Its digest covers the sorted paths and content hashes of every file
+under it, so an edit, addition, removal or rename anywhere needs review like
+any other file.
+
 Each mapping records a `reviewed_sha256` digest. File changes invalidate that
 review even if their ID comments stay unchanged. Text hashes normalize CRLF to
 LF so Windows checkouts and Linux CI agree. The artifact map alone uses a null

@@ -26,6 +26,7 @@ class MapNewFilesTests(unittest.TestCase):
     add_mapping = base.TraceabilityTests.add_mapping
     save = base.TraceabilityTests.save
     record = base.TraceabilityTests.record
+    add_vendored = base.TraceabilityTests.add_vendored
 
     def run_script(self, *args):
         return subprocess.run([sys.executable, str(SCRIPT), "--root", str(self.root), *args],
@@ -108,6 +109,14 @@ class MapNewFilesTests(unittest.TestCase):
         self.assertIn("sample.py: REQ-0001 reviewed at 1, now 2", result.stdout)
         refs = {r["id"]: r["reviewed_revision"] for r in self.entries()["sample.py"]["references"]}
         self.assertEqual(refs["REQ-0001"], 1)
+
+    # trace: BRN-0001 REQ-0001 TST-0001
+    def test_files_under_a_vendored_directory_are_not_mapped(self):
+        self.add_vendored()
+        self.save()
+        result = self.run_script()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([path for path in self.entries() if path.startswith("vendor/")], ["vendor/crates"])
 
     def test_dry_run_writes_nothing(self):
         before = (self.root / "PRD/traceability.yaml").read_bytes()
