@@ -167,3 +167,4 @@ patterns:
     examples:
       - Ticket 51 (Codex on PR 31) found the graph limits skipped programs without a logic field; ticket 56's review found a called script without one crashed effect counting. Both read op(c) directly while other checks fell back to the type.
       - Ticket 56 (cap-dev) - op parameter documentation was collected as text-key references; documentation fields need excluding from key collection.
+      - Ticket 81's review found a plain data field named lookup_key in a typed state default refused as a missing text key - text keys were picked up by a field name ending in _key. Identify text keys by their declared meaning in the schema, never by name.
