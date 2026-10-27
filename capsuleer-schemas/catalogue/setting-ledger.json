@@ -1,6 +1,15 @@
 {
  "schema": "capsuleer/setting-ledger@1",
  "settings": [
+  "logic.queue_length",
+  "logic.step_budget",
+  "logic.time_budget_ms",
+  "logic.memory_bytes",
+  "logic.value_bytes",
+  "logic.chain_steps",
+  "logic.chain_length",
+  "logic.min_period_ms",
+  "logic.queue_policy",
   "access.edit_shared",
   "access.needs_consent",
   "access.visible_to",

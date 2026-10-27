@@ -13,9 +13,21 @@
     "types",
     "ops",
     "events",
-    "effects"
+    "effects",
+    "errors"
   ],
   "properties": {
+    "errors": {
+      "description": "Stable run-overrun codes. Measuring and reporting these during execution belongs to the runtime.",
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "description"],
+        "properties": {
+          "id": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
     "schema": {
       "const": "capsuleer/core@1"
     },

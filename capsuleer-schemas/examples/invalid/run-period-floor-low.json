@@ -1,0 +1,10 @@
+{
+  "schema": "capsuleer/setting-value@1",
+  "capsule": "*",
+  "setting": "logic.min_period_ms",
+  "scope": "system",
+  "value": 0,
+  "revision": 1,
+  "changed_ms": 1793059200000,
+  "changed_by": "builder"
+}

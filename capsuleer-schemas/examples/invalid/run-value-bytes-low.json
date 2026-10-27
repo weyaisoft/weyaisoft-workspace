@@ -1,0 +1,79 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "cs.run-value-bytes-low",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Check the refusal for value bytes low.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "runrules.s0",
+        "type": {
+          "id": "script",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "runrules"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.runrules.s0.title",
+          "intent": "Exercises the declared run limits for s0.",
+          "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+        },
+        "logic": {
+          "op": {
+            "name": "script",
+            "max_effects": 0
+          }
+        },
+        "values": {
+          "logic.queue_length": 64,
+          "logic.step_budget": 10000,
+          "logic.time_budget_ms": 1000,
+          "logic.memory_bytes": 16777216,
+          "logic.value_bytes": 0,
+          "logic.chain_steps": 100000,
+          "logic.chain_length": 64,
+          "logic.queue_policy": "refuse",
+          "logic.max_nodes": 4,
+          "logic.max_fan_in": 2,
+          "logic.max_fan_out": 2
+        },
+        "flow": [
+          {
+            "from": "runrules.s0.go",
+            "exit": "next",
+            "to": "runrules.s0.branch"
+          },
+          {
+            "from": "runrules.s0.branch",
+            "exit": "then",
+            "to": "runrules.s0.yes"
+          },
+          {
+            "from": "runrules.s0.branch",
+            "exit": "else",
+            "to": "runrules.s0.no"
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}
