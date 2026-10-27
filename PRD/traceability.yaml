@@ -7674,8 +7674,7 @@ files:
       remain out of scope.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Round 2 closes index fields and reuses schema identifiers loaded at startup.
   - id: REQ-0037
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -7686,8 +7685,7 @@ files:
       remain out of scope.
   - id: REQ-0039
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Round 2 defaults only descriptors; ordinary data retains every field.
   - id: REQ-0040
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -7705,10 +7703,10 @@ files:
     review_note: Implements ticket 1A only; remaining schema revision work is outside this slice.
   - id: TST-0009
     reviewed_revision: 2
-    review_note: Checks index coverage, missing files, duplicate entries and identifiers.
+    review_note: Includes refused unknown fields at both index levels.
   - id: TST-0024
     reviewed_revision: 2
-    review_note: Checks nested key order, unique defaults and real type differences.
+    review_note: Covers the QA record case and nested descriptor defaults separately.
   - id: BRN-0013
     reviewed_revision: 2
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
@@ -7718,7 +7716,7 @@ files:
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
-  reviewed_sha256: 5ea71b9b7f0e898b27f4a9a8184e633df9526f51bcfea8773cf7068c680a35de
+  reviewed_sha256: afc01718fc62fc71ab40ffd63cc0207cd277c075ead37bfc302be06e0d9fa81c
 - path: capsuleer-schemas/catalogue/core.json
   role: support
   mode: manifest
@@ -8074,8 +8072,7 @@ files:
       remain out of scope.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Round 2 closes index fields and reuses schema identifiers loaded at startup.
   - id: REQ-0037
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -8086,8 +8083,7 @@ files:
       remain out of scope.
   - id: REQ-0039
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Round 2 defaults only descriptors; ordinary data retains every field.
   - id: REQ-0040
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -8105,10 +8101,10 @@ files:
     review_note: Implements ticket 1A only; remaining schema revision work is outside this slice.
   - id: TST-0009
     reviewed_revision: 2
-    review_note: Checks index coverage, missing files, duplicate entries and identifiers.
+    review_note: Includes refused unknown fields at both index levels.
   - id: TST-0024
     reviewed_revision: 2
-    review_note: Checks nested key order, unique defaults and real type differences.
+    review_note: Covers the QA record case and nested descriptor defaults separately.
   - id: BRN-0011
     reviewed_revision: 1
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
@@ -8121,7 +8117,7 @@ files:
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
-  reviewed_sha256: 9f4c0de87d54f2c9b039974b7d4e992487639f22963490228095d37f98c40cf4
+  reviewed_sha256: fff575602293b55a36fbe7ceaec6aa97222d4b11a84199e124f7b2432e2d140c
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -8437,6 +8433,74 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 66d255e9b65b9cf7765b5c67f5145abfa22f888d3c01b4bd3d2c4f066591b3ab
+- path: capsuleer-schemas/examples/invalid/schema-index-entry-unknown-field.json
+  role: test
+  mode: manifest
+  reason: JSON manifest for the canonical comparison and schema index slice.
+  references:
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Round 2 closes index fields and reuses schema identifiers loaded at startup.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Round 2 defaults only descriptors; ordinary data retains every field.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Implements ticket 1A only; remaining schema revision work is outside this slice.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Includes refused unknown fields at both index levels.
+  - id: TST-0024
+    reviewed_revision: 2
+    review_note: Covers the QA record case and nested descriptor defaults separately.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
+  reviewed_sha256: 24e4b0fc14c4d14b6fe1e3240be4473cf76fdedacca7ee671c822a8330c1a93b
 - path: capsuleer-schemas/examples/invalid/schema-index-missing.json
   role: test
   mode: manifest
@@ -8507,6 +8571,74 @@ files:
     reviewed_revision: 1
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
   reviewed_sha256: a8132807176e122194a2bad35e6383a7b2e20a24006252494cf01d7c0a1906aa
+- path: capsuleer-schemas/examples/invalid/schema-index-unknown-field.json
+  role: test
+  mode: manifest
+  reason: JSON manifest for the canonical comparison and schema index slice.
+  references:
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Round 2 closes index fields and reuses schema identifiers loaded at startup.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Round 2 defaults only descriptors; ordinary data retains every field.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Implements ticket 1A only; remaining schema revision work is outside this slice.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Includes refused unknown fields at both index levels.
+  - id: TST-0024
+    reviewed_revision: 2
+    review_note: Covers the QA record case and nested descriptor defaults separately.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
+  reviewed_sha256: 01eda87c0ab5a973c31959ac2bc5398e41d37822144dbc685117998fb1875350
 - path: capsuleer-schemas/examples/invalid/select-type-mismatch.json
   role: support
   mode: manifest
@@ -9234,6 +9366,74 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: d6ff7d327b753baa3f155311041621b2a49a367a5721e3aafa025a9b81398210
+- path: capsuleer-schemas/examples/valid/unique-record-data.json
+  role: test
+  mode: manifest
+  reason: JSON manifest for the canonical comparison and schema index slice.
+  references:
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Round 2 closes index fields and reuses schema identifiers loaded at startup.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Round 2 defaults only descriptors; ordinary data retains every field.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
+      remain out of scope.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Implements ticket 1A only; remaining schema revision work is outside this slice.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Includes refused unknown fields at both index levels.
+  - id: TST-0024
+    reviewed_revision: 2
+    review_note: Covers the QA record case and nested descriptor defaults separately.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
+  reviewed_sha256: 1b747c305d1ef25556c68e88358511f6cb8dcdf8365b6ee6097d45622cdba114
 - path: capsuleer-schemas/examples/valid/value-override-opacity.json
   role: support
   mode: manifest
@@ -9657,8 +9857,7 @@ files:
       remain out of scope.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Round 2 closes index fields and reuses schema identifiers loaded at startup.
   - id: REQ-0037
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -9669,8 +9868,7 @@ files:
       remain out of scope.
   - id: REQ-0039
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Round 2 defaults only descriptors; ordinary data retains every field.
   - id: REQ-0040
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -9688,10 +9886,10 @@ files:
     review_note: Implements ticket 1A only; remaining schema revision work is outside this slice.
   - id: TST-0009
     reviewed_revision: 2
-    review_note: Checks index coverage, missing files, duplicate entries and identifiers.
+    review_note: Includes refused unknown fields at both index levels.
   - id: TST-0024
     reviewed_revision: 2
-    review_note: Checks nested key order, unique defaults and real type differences.
+    review_note: Covers the QA record case and nested descriptor defaults separately.
   - id: BRN-0011
     reviewed_revision: 1
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
@@ -9704,7 +9902,7 @@ files:
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
-  reviewed_sha256: 5d86347c24480c4d2628edf5539d9cdcbb4bf5a441039a3a40387111432062e3
+  reviewed_sha256: 8c4d6e78073682963c2212ab2e02df85363fb780a9c6d79a789226a9f998ef20
 - path: capsuleer-schemas/themes/dark.json
   role: support
   mode: manifest
@@ -9788,8 +9986,7 @@ files:
       remain out of scope.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Round 2 closes index fields and reuses schema identifiers loaded at startup.
   - id: REQ-0037
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -9800,8 +9997,7 @@ files:
       remain out of scope.
   - id: REQ-0039
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Round 2 defaults only descriptors; ordinary data retains every field.
   - id: REQ-0040
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -9819,10 +10015,10 @@ files:
     review_note: Implements ticket 1A only; remaining schema revision work is outside this slice.
   - id: TST-0009
     reviewed_revision: 2
-    review_note: Checks index coverage, missing files, duplicate entries and identifiers.
+    review_note: Includes refused unknown fields at both index levels.
   - id: TST-0024
     reviewed_revision: 2
-    review_note: Checks nested key order, unique defaults and real type differences.
+    review_note: Covers the QA record case and nested descriptor defaults separately.
   - id: BRN-0013
     reviewed_revision: 2
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
@@ -9832,7 +10028,7 @@ files:
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
-  reviewed_sha256: 9affe7c8105fdf89313c8ef512d005fc36719cc3d1b920390fa1e7e1b8232939
+  reviewed_sha256: 4961a26edc679103c623dad8b8097448c11eb339cc4325f1008ed6e1c710a052
 - path: changelog.yaml
   role: support
   mode: inline

@@ -30,6 +30,7 @@ styled, wired and shipped. Written 26 October 2026; the history behind it is rec
 
 Start with `schemas/index.json` to find every schema by filename, `$id` and one-line purpose. The validator
 checks that this index names every schema exactly once, with the correct `$id`, and names no missing files.
+Only `schema` and `schemas` are allowed at the top level; entries allow only `file`, `$id` and `purpose`.
 The index is a manifest, so it does not list itself as a schema.
 
 | File | What it defines |
@@ -270,11 +271,13 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
 
 Value types compare in canonical form: object keys are sorted at every level, arrays keep their order, and
 fields equal to their documented default are treated as absent. A list descriptor with `unique: false`
-equals one without `unique`. Ordinary record fields remain significant. The validator uses this comparison
-for type compatibility, `const`, `enum`, `uniqueItems` and list `unique` checks.
+equals one without `unique`, including in nested descriptors. For ordinary data, `const`, `enum`, `uniqueItems`
+and list `unique` checks use plain canonical form: every field remains significant, even in a record that
+resembles a descriptor.
 
 `examples/valid/value-types-canonical.json` demonstrates nested reordered keys and an explicit default;
 `examples/invalid/value-types-different.json` changes the uniqueness rule and is refused.
+`examples/valid/unique-record-data.json` keeps records with an absent flag and an explicit false flag distinct.
 
 ## Units
 
@@ -307,13 +310,13 @@ node validate.mjs
 ```
 
 It checks every schema and refuses any schema keyword it doesn't support, so nothing goes silently unchecked. It
-checks the schema index, catalogue and core types, and runs comparison regressions. The 28 valid examples must
-pass together. Each of the 58 invalid examples must be refused for its stated reason:
+checks the schema index, catalogue and core types, and runs comparison regressions. The 29 valid examples must
+pass together. Each of the 60 invalid examples must be refused for its stated reason:
 
 | Area | Refused examples |
 |---|---|
 | Packages | a script field, an unshipped renderer |
-| Canonical types and schema index | value types differing in uniqueness, an index missing a schema |
+| Canonical types and schema index | value types differing in uniqueness, an index missing a schema, unknown index fields at the top level or in an entry |
 | Variables, reuse, cache | a cache with input and output of different types, a cache with no maximum age, two scripts setting one variable, a binding to a local variable, a use of itself, a use pinned past the component's revision |
 | Scripts | a loop with no maximum, an unreachable step, a flow that loops, an unapproved effect that moves money, a step outside a script, select inputs of different types |
 | App and groups | an app with a home, a host refusing a type placed inside a group |

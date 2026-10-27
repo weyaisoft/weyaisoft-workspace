@@ -40,25 +40,28 @@ function audit(node, where) {
   }
 }
 const schemaFiles = jsonFiles(join(ROOT, 'schemas')).filter(file => basename(file) !== 'index.json')
+const schemaIds = new Map()
 for (const file of schemaFiles) {
   const s = read(file)
   if (!s.$id) throw Error(`${basename(file)}: no $id`)
   audit(s, basename(file))
   schemas.set(s.$id, s)
+  schemaIds.set(basename(file), s.$id)
 }
 function checkIndex(index, label) {
   const errs = [], seen = new Set()
-  const files = new Map(schemaFiles.map(file => [basename(file), read(file).$id]))
   if (index?.schema !== 'capsuleer/schema-index@1' || !Array.isArray(index.schemas)) return [`${label}: expected a schema index`]
+  for (const key of Object.keys(index)) if (!['schema', 'schemas'].includes(key)) errs.push(`${label}: unknown field "${key}"`)
   for (const entry of index.schemas) {
     if (!entry || typeof entry !== 'object' || typeof entry.file !== 'string') { errs.push(`${label}: invalid schema entry`); continue }
+    for (const key of Object.keys(entry)) if (!['file', '$id', 'purpose'].includes(key)) errs.push(`${label}: ${entry.file}: unknown field "${key}"`)
     if (seen.has(entry.file)) errs.push(`${label}: duplicate file ${entry.file}`)
     seen.add(entry.file)
-    if (!files.has(entry.file)) errs.push(`${label}: lists nonexistent schema ${entry.file}`)
-    else if (entry.$id !== files.get(entry.file)) errs.push(`${label}: wrong $id for ${entry.file}`)
+    if (!schemaIds.has(entry.file)) errs.push(`${label}: lists nonexistent schema ${entry.file}`)
+    else if (entry.$id !== schemaIds.get(entry.file)) errs.push(`${label}: wrong $id for ${entry.file}`)
     if (typeof entry.purpose !== 'string' || !entry.purpose.trim() || entry.purpose.includes('\n') || entry.purpose.includes('\r')) errs.push(`${label}: ${entry.file} needs a one-line purpose`)
   }
-  for (const file of files.keys()) if (!seen.has(file)) errs.push(`${label}: missing schema ${file}`)
+  for (const file of schemaIds.keys()) if (!seen.has(file)) errs.push(`${label}: missing schema ${file}`)
   return errs
 }
 const indexErrors = checkIndex(read(join(ROOT, 'schemas/index.json')), 'schemas/index.json')
@@ -76,13 +79,23 @@ const typeOf = v => v === null ? 'null' : Array.isArray(v) ? 'array' : Number.is
 function canonical(value) {
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`
   if (value && typeof value === 'object') {
-    // Only list descriptors have this default; ordinary record fields remain significant.
-    const keys = Object.keys(value).sort().filter(k => !(value.kind === 'list' && k === 'unique' && value[k] === false))
+    const keys = Object.keys(value).sort()
     return `{${keys.map(k => `${JSON.stringify(k)}:${canonical(value[k])}`).join(',')}}`
   }
   return JSON.stringify(value)
 }
 const same = (a, b) => canonical(a) === canonical(b)
+// Called only with value-type descriptors. Field-name maps and ordinary data are never defaulted.
+function normaliseType(vt) {
+  const result = { ...vt }
+  if (vt.kind === 'list') {
+    if (vt.unique === false) delete result.unique
+    result.item = normaliseType(vt.item)
+  } else if (vt.kind === 'map') result.value = normaliseType(vt.value)
+  else if (vt.kind === 'object') result.fields = Object.fromEntries(Object.entries(vt.fields).map(([key, type]) => [key, normaliseType(type)]))
+  return result
+}
+const sameType = (a, b) => same(normaliseType(a), normaliseType(b))
 function check(s, v, path, base, errs) {
   if (s === true || s === undefined) return
   if (s === false) return errs.push(`${path}: not allowed`)
@@ -501,7 +514,7 @@ function meaning(world) {
         const v = op(world.capsules.get(b.source.ref)), p = ports.find(x => x.name === b.port)
         if (v?.name !== 'variable') E(L, `binding reads ${b.source.ref}, which is not a variable`)
         else if (v.scope !== 'shared') E(L, `binding reads ${b.source.ref}, a local variable; wire it inside its program or script instead`)
-        else if (p && !same(p.value_type, v.value_type)) E(L, `port ${b.port} is ${JSON.stringify(p.value_type)} but variable ${b.source.ref} is ${JSON.stringify(v.value_type)}`)
+        else if (p && !sameType(p.value_type, v.value_type)) E(L, `port ${b.port} is ${JSON.stringify(p.value_type)} but variable ${b.source.ref} is ${JSON.stringify(v.value_type)}`)
       }
     }
     if (c.logic) {
@@ -530,13 +543,13 @@ function meaning(world) {
         const got = shape.map(([n, d]) => ports.find(p => p.name === n && p.direction === d))
         shape.forEach(([n, d], i) => { if (!got[i]) E(L, `${o.name} needs ${d === 'in' ? 'an input' : 'an output'} named ${n}`) })
         const values = got.filter((p, i) => p && shape[i][0] !== 'when')
-        if (values.some(p => !same(p.value_type, values[0].value_type))) E(L, `${o.name}'s inputs and output must share one value type`)
+        if (values.some(p => !sameType(p.value_type, values[0].value_type))) E(L, `${o.name}'s inputs and output must share one value type`)
         if (o.name === 'select' && got[0] && got[0].value_type.kind !== 'bool') E(L, 'select\'s when input must be true/false')
       }
       if (o.name === 'loop' && o.kind === 'for_each') {
         const items = ports.find(p => p.name === 'items' && p.direction === 'in'), item = ports.find(p => p.name === 'item' && p.direction === 'out')
         if (!items || items.value_type.kind !== 'list') E(L, 'a for_each loop needs a list input named items')
-        else if (!item || !same(item.value_type, items.value_type.item)) E(L, 'a for_each loop needs an output named item of its list\'s item type')
+        else if (!item || !sameType(item.value_type, items.value_type.item)) E(L, 'a for_each loop needs an output named item of its list\'s item type')
       }
       if (o.name === 'trigger') {
         if ((o.on === 'event' || o.on === 'button') && !o.ref) E(L, `a ${o.on} trigger names what it listens to (ref)`)
@@ -559,7 +572,7 @@ function meaning(world) {
         for (const p of ports.filter(x => x.direction === 'in')) {
           const want = outs.find(x => x.name === p.name)
           if (!want) E(L, `return input ${p.name} is not one of the script's outputs`)
-          else if (!same(want.value_type, p.value_type)) E(L, `return input ${p.name} doesn't match the script's output type`)
+          else if (!sameType(want.value_type, p.value_type)) E(L, `return input ${p.name} doesn't match the script's output type`)
         }
       }
     }
@@ -632,7 +645,7 @@ function meaning(world) {
       for (const [cid, cap] of world.capsules) if (members(cid)) for (const b of cap.bindings ?? []) writers.set(`${cid}.${b.port}`, 1)
       for (const w of c.wires ?? []) {
         const a = port(w.from, 'out'), b = port(w.to, 'in')
-        if (a && b && !same(a.value_type, b.value_type)) E(L, `wire ${w.from.capsule}.${w.from.port} -> ${w.to.capsule}.${w.to.port} joins ${JSON.stringify(a.value_type)} to ${JSON.stringify(b.value_type)}`)
+        if (a && b && !sameType(a.value_type, b.value_type)) E(L, `wire ${w.from.capsule}.${w.from.port} -> ${w.to.capsule}.${w.to.port} joins ${JSON.stringify(a.value_type)} to ${JSON.stringify(b.value_type)}`)
         const key = `${w.to.capsule}.${w.to.port}`
         writers.set(key, (writers.get(key) ?? 0) + 1)
         if (b && !b.many && writers.get(key) > 1) E(L, `input ${key} has more than one writer`)
@@ -798,14 +811,30 @@ if (args.length) {
   if (!failed) console.log(`PASS ${args.length} document(s)`)
 } else {
   // Regression checks cover the shared comparator's structural and value-validation callers.
+  const descriptorLikeRecords = [{ kind: 'list', unique: false }, { kind: 'list' }]
+  const recordType = { kind: 'object', fields: { kind: { kind: 'choice', values: ['list'] }, unique: { kind: 'bool' } }, required: ['kind'] }
+  const recordErrors = []
+  checkValue(newWorld(), { kind: 'list', item: recordType, max_items: 2, unique: true }, descriptorLikeRecords, 'records', recordErrors)
+  assert.deepEqual(recordErrors, [])
+  const dataErrors = []
+  check({ uniqueItems: true }, descriptorLikeRecords, 'records', {}, dataErrors)
+  assert.deepEqual(dataErrors, [])
+  for (const s of [{ const: descriptorLikeRecords[0] }, { enum: [descriptorLikeRecords[0]] }]) {
+    const errs = []; check(s, descriptorLikeRecords[1], 'record', s, errs); assert(errs.length)
+  }
   const a = { kind: 'list', item: { kind: 'object', fields: { first: { kind: 'bool' }, second: { kind: 'bool' } } }, max_items: 2 }
   const b = { unique: false, max_items: 2, item: { fields: { second: { kind: 'bool' }, first: { kind: 'bool' } }, kind: 'object' }, kind: 'list' }
-  assert(same(a, b))
-  assert(!same(a, { ...b, unique: true }))
+  assert(sameType(a, b))
+  assert(!sameType(a, { ...b, unique: true }))
+  for (const wrap of [item => ({ kind: 'list', item, max_items: 2 }), value => ({ kind: 'map', value, max_entries: 2 }), field => ({ kind: 'object', fields: { kind: { kind: 'bool' }, unique: field } })]) {
+    assert(sameType(wrap(a), wrap(b)))
+    assert(!sameType(wrap(a), wrap({ ...b, unique: true })))
+  }
   assert(!same([1, 2], [2, 1]))
   assert(!same({ unique: false }, {}))
+  const reordered = { ...b }; delete reordered.unique
   for (const s of [{ const: a }, { enum: [a] }]) {
-    const errs = []; check(s, b, 'comparison', s, errs); assert.deepEqual(errs, [])
+    const errs = []; check(s, reordered, 'comparison', s, errs); assert.deepEqual(errs, [])
     check(s, { ...b, max_items: 3 }, 'comparison', s, errs); assert(errs.length)
   }
   const records = [{ first: true, second: false }, { second: false, first: true }]
@@ -814,6 +843,8 @@ if (args.length) {
   const values = []; checkValue(newWorld(), { ...a, unique: true }, records, 'list', values)
   assert.deepEqual(values, ['list: items repeat'])
   const index = read(join(ROOT, 'schemas/index.json'))
+  assert(checkIndex({ ...index, note: 'unexpected' }, 'index').some(e => e.includes('unknown field "note"')))
+  assert(checkIndex({ ...index, schemas: index.schemas.map((entry, i) => i ? entry : { ...entry, deprecated: false }) }, 'index').some(e => e.includes('unknown field "deprecated"')))
   assert(checkIndex({ ...index, schemas: [...index.schemas, { file: 'missing.schema.json', $id: 'missing', purpose: 'Missing file.' }] }, 'index').some(e => e.includes('lists nonexistent schema')))
   assert(checkIndex({ ...index, schemas: [...index.schemas, index.schemas[0]] }, 'index').some(e => e.includes('duplicate file')))
   assert(checkIndex({ ...index, schemas: index.schemas.map((entry, i) => i ? entry : { ...entry, $id: 'wrong' }) }, 'index').some(e => e.includes('wrong $id')))
