@@ -1,4 +1,4 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 DOC-0002
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 BRN-0022 REQ-0021 DOC-0002
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
@@ -418,4 +418,29 @@ items:
   history:
   - revision: 1
     summary: Draft for owner to check.
+  evidence: []
+- id: REQ-0021
+  revision: 1
+  kind: product_requirement
+  title: The agent can see what it built and where everything is
+  description: Through its tools the agent gets a screenshot of the world as rendered, and asks the spatial engine for
+    any capsule's box on screen - its centre, its four corners or any point in it - and for relations between
+    capsules - left of, above, inside, overlapping, distance. It uses these to check its own work before asking owner
+    to review it.
+  status: draft
+  origin_ids:
+  - BRN-0021
+  - BRN-0022
+  links:
+  - id: BRN-0022
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against owner's screenshots and spatial engine.
+  - id: BRN-0021
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the agent harness it equips.
+  history:
+  - revision: 1
+    summary: Draft the agent's perception for owner to check.
   evidence: []
