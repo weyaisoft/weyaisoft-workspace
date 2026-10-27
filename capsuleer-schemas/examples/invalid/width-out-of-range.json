@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/setting-value@1",
- "capsule": "pools.main",
+ "capsule": "rooms.main",
  "setting": "layout.width",
  "scope": "shared",
  "value": 99999,

@@ -1,0 +1,72 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "ut",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "units": [
+  {
+   "id": "ut-lux",
+   "dimension": "illuminance",
+   "scale": "1"
+  },
+  {
+   "id": "ut-lux",
+   "dimension": "illuminance",
+   "scale": "1000"
+  }
+ ],
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ut.light",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ut"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ut"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.ut.light.title",
+    "intent": "Test fixture for one refused unit example in capsuleer-schemas.",
+    "description": "Part of a refused example: a light level in ut-lux, a unit its package declares twice with two scales."
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "ut-lux"
+     },
+     "value": "300"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "ut-lux"
+     }
+    }
+   ]
+  }
+ ],
+ "text": {
+  "capsule.ut.light.title": "Room light"
+ }
+}

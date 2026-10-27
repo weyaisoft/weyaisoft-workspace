@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "cells.liquidity",
+ "id": "cells.humidity",
  "type": {
   "id": "cell",
   "version": 1
@@ -11,17 +11,17 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.cells.liquidity.title"
+  "title_key": "capsule.cells.humidity.title"
  },
  "home": {
-  "capsule": "strategy.s5",
+  "capsule": "monitor.damp",
   "host": "nodes"
  },
  "family": {
   "of": "cells",
   "binding": {
    "kind": "cell",
-   "key": "pool_state.liquidity_usd_cents"
+   "key": "readings.humidity"
   }
  },
  "ports": [
@@ -30,7 +30,7 @@
    "direction": "out",
    "value_type": {
     "kind": "decimal",
-    "unit": "usd_cents"
+    "unit": "percent"
    }
   }
  ],
@@ -39,7 +39,7 @@
    "port": "value",
    "source": {
     "kind": "table_field",
-    "ref": "pool_state.liquidity_usd_cents"
+    "ref": "readings.humidity"
    }
   }
  ],

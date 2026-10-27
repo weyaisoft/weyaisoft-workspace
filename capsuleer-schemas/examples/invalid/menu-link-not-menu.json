@@ -30,7 +30,7 @@
      "items": [
       {
        "kind": "menu",
-       "menu": "pools.main"
+       "menu": "rooms.main"
       }
      ]
     }

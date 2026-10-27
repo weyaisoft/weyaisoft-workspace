@@ -53,7 +53,7 @@
    "text": {
     "title_key": "capsule.uf.p.min.title",
     "intent": "Test fixture: a use capsule set up for one refused-example case.",
-    "description": "Part of a refused example in capsuleer-schemas. It runs lib.min_liq at revision 7 by reference."
+    "description": "Part of a refused example in capsuleer-schemas. It runs lib.min_level at revision 7 by reference."
    },
    "home": {
     "capsule": "uf.p",
@@ -62,7 +62,7 @@
    "logic": {
     "op": {
      "name": "use",
-     "component": "lib.min_liq",
+     "component": "lib.min_level",
      "revision": 7
     }
    },

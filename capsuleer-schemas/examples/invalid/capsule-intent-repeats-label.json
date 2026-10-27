@@ -22,8 +22,8 @@
    },
    "text": {
     "title_key": "capsule.rl.box.title",
-    "intent": "Pool controls for the pools page",
-    "description": "A plain panel holding the pool page's controls; it has no logic of its own."
+    "intent": "Room controls for the rooms page",
+    "description": "A plain panel holding the room page's controls; it has no logic of its own."
    },
    "origin": {
     "made_by": {
@@ -35,6 +35,6 @@
   }
  ],
  "text": {
-  "capsule.rl.box.title": "Pool controls for the pools page"
+  "capsule.rl.box.title": "Room controls for the rooms page"
  }
 }

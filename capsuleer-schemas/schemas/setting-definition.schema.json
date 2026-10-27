@@ -9,8 +9,8 @@
       "enum": ["identity", "text", "content", "structure", "placement", "layout", "behaviour", "lifecycle", "appearance", "design", "interaction", "attention", "data", "logic", "settings", "access", "state"]
     },
     "Scope": {
-      "description": "Where values may be stored. system: one value for everyone, no personal layer. shared: everyone's default. personal: one person's own value over shared. locale: one value per language (text). chain: one value per chain.",
-      "enum": ["system", "shared", "personal", "locale", "chain"]
+      "description": "Where values may be stored. system: one value for everyone, no personal layer. shared: everyone's default. personal: one person's own value over shared. locale: one value per language (text).",
+      "enum": ["system", "shared", "personal", "locale"]
     },
     "SettingDefinition": {
       "type": "object",

@@ -86,7 +86,7 @@
      "name": "const",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      },
      "value": "1"
     }
@@ -97,7 +97,7 @@
      "direction": "out",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      }
     }
    ],
@@ -135,7 +135,7 @@
      "name": "const",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      },
      "value": "2"
     }
@@ -146,7 +146,7 @@
      "direction": "out",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      }
     }
    ],
@@ -191,7 +191,7 @@
      "direction": "in",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      }
     },
     {
@@ -199,7 +199,7 @@
      "direction": "in",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      }
     },
     {

@@ -1,0 +1,60 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "ud",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ud.heat",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ud"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ud"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.ud.heat.title",
+    "intent": "Test fixture for one refused unit example in capsuleer-schemas.",
+    "description": "Part of a refused example: a constant temperature in kelvin, a unit nobody declares."
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "kelvin"
+     },
+     "value": "293"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "kelvin"
+     }
+    }
+   ]
+  }
+ ],
+ "text": {
+  "capsule.ud.heat.title": "Room heat"
+ }
+}

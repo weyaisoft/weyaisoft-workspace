@@ -169,3 +169,12 @@ decisions:
     decision: A cache op in logic keeps the last known value through a gap, up to a maximum age (REQ-0015). The app may cache a capsule's resolved settings, keyed by the capsule's, its type's and the catalogue's revisions, and never stores them as copies in the Fork. Reuse by reference already serves as the library of ready-made capsules. Decided by the lead; owner can overturn it.
     consequences:
       - Every cache is keyed by revision or bounded by age, so none can go stale silently.
+  - id: neutral_core
+    date: "2026-10-27"
+    title: Capsuleer's core schema set is a blank slate, with no domain in it
+    status: accepted
+    context: The schema set came from TradeSniper-V2 and kept its trading wording, units (usd_cents, gbp, bp, token), a "chain" binding and scope, and pool and strategy examples. Given only those schemas and told to build anything, Qwen 3.8 27B built a trading risk monitor. owner - the schemas have nothing to do with TradeSniper and must be a completely blank slate.
+    decision: Nothing a model or person reads in the core (schemas, core types, settings, text) points at any domain. Units are a declared list - the core declares only none, count, ratio, percent, ms and px - and packages declare their own, namespaced by package; converting works only within one dimension. Examples may use a theme but it never leaks into the schemas. TradeSniper's inventory and history live in PRD/, not in the set.
+    consequences:
+      - An app that needs money, currencies or other domain units brings them in its package.
+      - Experiments that test what an agent builds unprompted start from the neutral core.

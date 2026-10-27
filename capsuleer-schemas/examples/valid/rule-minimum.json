@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "strategy.s5.minimum",
+ "id": "monitor.damp.minimum",
  "type": {
   "id": "rule",
   "version": 1
@@ -11,12 +11,12 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.strategy.s5.minimum.title",
+  "title_key": "capsule.monitor.damp.minimum.title",
   "intent": "The minimum rule, shown as an example of the capsule schema.",
-  "description": "An example rule capsule: it holds the fixed value \"1000000\". A logic capsule: runs one op from the strategy engine on its ports."
+  "description": "An example rule capsule: it holds the fixed value \"70\". A logic capsule: runs one op from the logic engine on its ports."
  },
  "home": {
-  "capsule": "strategy.s5",
+  "capsule": "monitor.damp",
   "host": "nodes"
  },
  "logic": {
@@ -24,9 +24,9 @@
    "name": "const",
    "value_type": {
     "kind": "decimal",
-    "unit": "usd_cents"
+    "unit": "percent"
    },
-   "value": "1000000"
+   "value": "70"
   }
  },
  "ports": [
@@ -35,7 +35,7 @@
    "direction": "out",
    "value_type": {
     "kind": "decimal",
-    "unit": "usd_cents"
+    "unit": "percent"
    }
   }
  ],

@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "pools.button",
+ "id": "rooms.button",
  "type": {
   "id": "control",
   "version": 1
@@ -11,7 +11,7 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.pools.button.title",
+  "title_key": "capsule.rooms.button.title",
   "intent": "Test fixture: a control capsule set up for one refused-example case.",
   "description": "Part of a refused example in capsuleer-schemas: a control capsule named button."
  },

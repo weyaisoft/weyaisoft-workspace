@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "base-tab",
+ "id": "lounge-tab",
  "type": {
   "id": "tab",
   "version": 1
@@ -11,13 +11,13 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.base-tab.title"
+  "title_key": "capsule.lounge-tab.title"
  },
  "family": {
   "of": "header.tabs",
   "binding": {
-   "kind": "chain",
-   "key": "base"
+   "kind": "record",
+   "key": "lounge"
   }
  },
  "origin": {
