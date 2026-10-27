@@ -39,7 +39,7 @@ interchat:
       fallback: gpt-6.1-sol high
       sandbox: worktree
       host: linux-host
-      host_note: Hosted on linux-host with a sandboxed shell since InterChat workers revision 203 (Lobby 30); InterChat ticket 941 added pinned toolchains for hosted seats (merged, Lobby 39; live once InterChat's supervisor restarts). The lead declared Capsuleer's `node` (node@sha256:3fe807a0...) and `python` (built from scripts/requirements.lock on python:3.11-slim, image sha256:c2dba34b...) in workers settings revision 210, and `seats toolchains pull` reported both ready on linux-host. Hosted Claude fallbacks for the other seats (InterChat ticket 938) are merged in InterChat's repository (5fa7e86); whether they are live is unverified.
+      host_note: Hosted on linux-host with a sandboxed shell since InterChat workers revision 203 (Lobby 30); InterChat ticket 941 added pinned toolchains for hosted seats (live since the supervisor restart at 11:59 GMT on 2026-10-27, Lobby 40). The lead declared Capsuleer's `node` (node@sha256:3fe807a0...) and `python` (built from scripts/requirements.lock on python:3.11-slim, image sha256:c2dba34b...) in workers settings revision 210, and `seats toolchains pull` reported both ready on linux-host. Hosted Claude fallbacks for the other seats (InterChat ticket 938) are merged in InterChat's repository (5fa7e86); whether they are live is unverified.
       brief: Capsuleer developer (Claude Opus 5.5). Before every turn, read .agents/skills/capsuleer-developer/SKILL.md in your checkout and follow it. You can't run commands; list the checks as not run.
     - name: cap-review
       role: reviewer
