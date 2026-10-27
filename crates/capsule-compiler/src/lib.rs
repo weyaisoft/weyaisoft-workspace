@@ -1,8 +1,10 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014
-//! S3 stage one: native parse and schema checks. Semantic phases remain explicitly unavailable.
+//! Native parse, schema and resolve checks. Later phases remain explicitly unavailable.
 mod pattern;
+mod resolve;
 mod schema;
+pub use schema::DOCUMENT_TYPES;
 use serde_json::{json, Value};
 use std::{
     fs,
@@ -220,6 +222,7 @@ pub fn check(options: &Options) -> Report {
     if let Some(p) = &options.corpus_entry {
         paths.push(p.clone())
     }
+    let baseline_count = paths.len();
     paths.extend(options.inputs.iter().cloned());
     let mut documents = vec![];
     for p in paths {
@@ -249,8 +252,24 @@ pub fn check(options: &Options) -> Report {
     if !errors.is_empty() {
         return stop(errors, count);
     }
-    // A schema-valid document is not a checked world. Never accept while semantic phases are missing.
-    let mut refusal=Diagnostic::new(Phase::Resolve,"C_PHASE_UNIMPLEMENTED","","$","Rust resolve, types, logic and text checks have not been ported; this spike cannot accept a world.");
+    errors.extend(resolve::check(
+        &documents,
+        baseline_count,
+        !options.inputs.is_empty(),
+        options.world_revision,
+        &schemas,
+    ));
+    if !errors.is_empty() {
+        return stop(errors, count);
+    }
+    // A resolved world is not a checked world. Never accept while later phases are missing.
+    let mut refusal = Diagnostic::new(
+        Phase::Types,
+        "C_PHASE_UNIMPLEMENTED",
+        "",
+        "$",
+        "Rust types, logic and text checks have not been ported; this spike cannot accept a world.",
+    );
     refusal.fix="Complete the semantic port and pass the differential corpus before using capc as a build gate.".into();
     stop(vec![refusal], count)
 }

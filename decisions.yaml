@@ -279,3 +279,20 @@ decisions:
     decision: Malformed or pathological input is refused, not accommodated. A string with a lone surrogate escape and a document nested deeper than 64 levels (objects and arrays together) are refused at parse, with the same stable codes, by validate.mjs and by capc.
     consequences:
       - Ticket 114 round 2 adds both refusals to validate.mjs and capc, with refused examples and differential cases.
+  - id: context_scout_on_terra
+    date: "2026-10-27"
+    title: A context scout on GPT-6.1 Terra (medium) finds what a ticket builds on before a seat sees it
+    status: accepted
+    context: owner suggested a fast, cheap model find a ticket's context files before an agent picks it up, and chose Terra on medium.
+    decision: agents.json gains a read-only context-scout role (Terra, medium; Haiku as the fallback when Codex is out). The lead runs it on a ticket before opening it, checks its hints and adds them as a "Start here" section that names functions and files, never line numbers. It stays an experiment until measured (memory task context_scout_experiment).
+    consequences:
+      - Tickets carry checked hints. A hint is labelled to verify, so a wrong one costs a check, not a round.
+  - id: old_traces_fail_closed
+    date: "2026-10-27"
+    title: Traces from earlier world revisions get every check that doesn't depend on the target's past form
+    status: accepted
+    context: Ticket 188's first round let any trace naming an older world revision skip every check, so a newly supplied old trace could leak a secret (review 197). The lead set the rule (wwud); owner can overturn it.
+    decision: Every trace, whatever its revision, is checked for structure, access and confidentiality, including outcome and path redaction, against the current world's declarations. Only the exact target revision and port or exit shapes that later revisions changed are relaxed for an older trace. A change set may store a new trace only at the revision it produces.
+    consequences:
+      - A value declared secret later must be redacted in old traces too.
+      - Ticket 188 rounds 2 and 3 implement it.
