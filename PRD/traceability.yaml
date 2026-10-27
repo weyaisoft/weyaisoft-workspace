@@ -58506,7 +58506,8 @@ files:
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
-  reason: Ticket 179 - native resolve, closed world document types and per-phase differential checks.
+  reason: Ticket 252 - document JavaScript character-class semantics, installed-pattern audit and explicit
+    pattern compilation errors.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -58592,7 +58593,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 77b3ff6be1f0cbd85809a870542f776087e41ba5c910bdceb54326545913cf51
+  reviewed_sha256: b6d42510af9f85641bc916c3f25377c0350139f0fb319c2a538639ae1a426eab
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -58777,7 +58778,8 @@ files:
 - path: crates/capsule-compiler/src/pattern.rs
   role: implementation
   mode: inline
-  reason: Native regex subset for the schema patterns, with focused unit tests.
+  reason: Ticket 252 - JavaScript Unicode-mode class escapes, installed-pattern compilation audit and
+    direct JavaScript parity tests.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -58859,12 +58861,11 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Retained compiler origin; this partial spike does not claim product acceptance.
-  reviewed_sha256: ae650e591e06c85afa32ff831fe57f1bc5e4dbad0eb2217c3b6a69c33af56a32
+  reviewed_sha256: 062235ae389e90f411916f4eab778474767fc5111bd2ea9c2cee3d747ca8e152
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
-  reason: Native resolve and unit regressions; ticket 232 round 2 routes pinned versions and revisions
-    through the shared integer helper.
+  reason: Ticket 252 - retain explicit internal errors when a reference-format pattern cannot compile.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -58966,12 +58967,12 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 8365e9291c593af3b889f9041bafcdd856d40030dd313f4e84e5389726b7fa8e
+  reviewed_sha256: d0ceeb8261ee36e49340838241b3adfcbe165f223c7c3bfea1c2058c3fa72a1a
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
-  reason: Ticket 232 round 2 - shared integer reads for schema counts, integral-float regressions and
-    reference keyword parity.
+  reason: Ticket 252 - report pattern compile failures in schema audits and matching, preserving internal
+    errors through alternatives and negation.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59073,12 +59074,12 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: adf1c401dd4785d151e0dba1bc33967cd732ab724f56382b84d53e9c747cce2d
+  reviewed_sha256: 5ba4092f4d0eb0aa7540fb72b721d8b6cc56803fb75128fca9967ddf7bc21bc8
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
-  reason: Ticket 232 round 2 - integer-bound spelling regressions, reserved chord fix and bidirectional
-    parity for all mirrored types tables.
+  reason: Ticket 252 - propagate cached format compilation failures and preserve internal diagnostics
+    from schema-based value checks.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59180,12 +59181,11 @@ files:
     reviewed_revision: 2
     review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
       remain refused.
-  reviewed_sha256: 06e62ee8065dafae0e88fe46eb13ca0d0f3c090c8bea14b6ac5e47338a924e30
+  reviewed_sha256: 5f4b5f73a477f5b6a7f5bb230df9fc49339d20f647443a4feaf48ae210d53b17
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
-  reason: Ticket 232 round 2 - differential integral-float limit boundaries and refusals, reserved chords
-    and sequence prefixes.
+  reason: Ticket 252 - grouped URI, JavaScript whitespace and ASCII digit value-format parity probes.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59287,7 +59287,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 5e2078352b8a0f58212e6b0e21360ec0795fd3cfae77461cb34cd8411a8a7355
+  reviewed_sha256: a8944c9c178d9c55d643d35b24769e7c775604456207aa74d3bf552870a609fb
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline

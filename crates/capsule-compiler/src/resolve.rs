@@ -1035,10 +1035,10 @@ impl World {
                 let kind = s(&vt["to"]);
                 if ["setting", "type", "capsule"].contains(&kind) {
                     if let Some(n) = v.as_str() {
-                        if crate::pattern::matches("^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$", n)
-                            == Ok(true)
-                        {
-                            self.need(errors, kind, n, cap, path);
+                        match crate::pattern::matches("^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$", n) {
+                            Ok(true) => { self.need(errors, kind, n, cap, path); },
+                            Ok(false) => {},
+                            Err(message) => errors.push(crate::pattern::error(Phase::Resolve, cap, path, message)),
                         }
                     }
                 }

@@ -114,13 +114,7 @@ impl Schemas {
                     for (k, v) in entries(value) {
                         if key == "patternProperties" {
                             if let Err(e) = pattern::matches(k, "") {
-                                errors.push(Diagnostic::new(
-                                    Phase::Schema,
-                                    "S_PATTERN",
-                                    "",
-                                    path,
-                                    e,
-                                ))
+                                errors.push(pattern::error(Phase::Schema, "", path, e))
                             }
                         }
                         self.audit(v, &format!("{path}/{key}/{k}"), errors)
@@ -136,7 +130,7 @@ impl Schemas {
                 }
                 "pattern" => {
                     if let Err(e) = pattern::matches(s(value), "") {
-                        errors.push(Diagnostic::new(Phase::Schema, "S_PATTERN", "", path, e))
+                        errors.push(pattern::error(Phase::Schema, "", path, e))
                     }
                 }
                 _ => {}
@@ -319,7 +313,7 @@ impl Schemas {
                 match pattern::matches(p, text) {
                     Ok(true) => {}
                     Ok(false) => add(e, "S_PATTERN", format!("does not match {p}")),
-                    Err(err) => add(e, "S_PATTERN", err),
+                    Err(err) => e.push(pattern::error(Phase::Schema, cap, path, err)),
                 }
             }
         }
@@ -384,11 +378,14 @@ impl Schemas {
                         e,
                     )
                 }
-                let sub = sc["properties"].get(k).or_else(|| {
-                    entries(&sc["patternProperties"])
-                        .find(|(p, _)| pattern::matches(p, k).unwrap_or(false))
-                        .map(|(_, v)| v)
-                });
+                let mut sub = sc["properties"].get(k);
+                for (p, schema) in entries(&sc["patternProperties"]) {
+                    match pattern::matches(p, k) {
+                        Ok(true) if sub.is_none() => sub = Some(schema),
+                        Ok(_) => {},
+                        Err(message) => e.push(pattern::error(Phase::Schema, cap, path, message)),
+                    }
+                }
                 if let Some(sub) = sub {
                     self.visit(sub, x, &format!("{path}.{k}"), base, cap, e)
                 } else if sc["additionalProperties"] == false {
@@ -415,16 +412,18 @@ impl Schemas {
                     .map(|sub| self.check(sub, v, path, base, cap))
                     .collect();
                 let count = results.iter().filter(|x| x.is_empty()).count();
+                e.extend(results.into_iter().flatten().filter(|d| d.code == "C_PATTERN_INTERNAL"));
                 if count == 0 || (key == "oneOf" && count != 1) {
                     add(e, "S_ALTERNATIVE", format!("matches {count} of {key}"))
                 }
             }
         }
-        if sc
-            .get("not")
-            .is_some_and(|sub| self.check(sub, v, path, base, cap).is_empty())
-        {
-            add(e, "S_NOT", "must not match".into())
+        if let Some(sub) = sc.get("not") {
+            let results = self.check(sub, v, path, base, cap);
+            if results.is_empty() {
+                add(e, "S_NOT", "must not match".into())
+            }
+            e.extend(results.into_iter().filter(|d| d.code == "C_PATTERN_INTERNAL"));
         }
     }
 }
@@ -483,6 +482,32 @@ mod tests {
     use super::*;
     use serde_json::json;
     use std::fs;
+
+    #[test]
+    fn unsupported_patterns_stay_internal_errors() {
+        let schemas = Schemas::default();
+        let unsupported = json!({"pattern":r"\p{Letter}"});
+        for sc in [
+            unsupported.clone(),
+            json!({"anyOf":[{"type":"string"},unsupported]}),
+            json!({"oneOf":[{"type":"string"},unsupported]}),
+            json!({"not":unsupported}),
+            json!({"patternProperties":{r"\p{Letter}":{}}}),
+            json!({"properties":{"field":{}},"patternProperties":{r"\p{Letter}":{}}}),
+        ] {
+            let input = if sc.get("patternProperties").is_some() { json!({"field":"x"}) } else { json!("x") };
+            let errors = schemas.check(&sc, &input, "$.probe", &sc, "probe");
+            let error = errors.iter().find(|d| d.code == "C_PATTERN_INTERNAL").expect("compile failure must survive alternatives");
+            assert_eq!(error.capsule, "probe");
+            assert_eq!(error.path, "$.probe");
+            assert!(!error.fix.is_empty());
+            let mut audit = vec![];
+            schemas.audit(&sc, "$", &mut audit);
+            assert!(audit.iter().any(|d| d.code == "C_PATTERN_INTERNAL"));
+        }
+        assert!(schemas.check(&json!({"pattern":"^a$"}), &json!("b"), "$", &json!({}), "")
+            .iter().any(|d| d.code == "S_PATTERN"));
+    }
 
     #[test]
     fn mirrored_keywords_and_integer_constraint_spellings() {
