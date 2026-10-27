@@ -6,7 +6,8 @@
 //                                     (which must pass together, as one world) and every file in examples/invalid
 //                                     (each must fail, alone on top of the valid world, with the reason in
 //                                     examples/invalid/expect.json)
-//   node validate.mjs <file.json>...  check these documents on top of the catalogue, core types and valid examples
+//   node validate.mjs [--world-revision N] <file.json>...  check documents on top of the catalogue, core types and
+//                                     ordinary valid examples; change sets are independent checks, never saves
 //
 // Two passes per document. Structure: the JSON Schema for its "schema" value (2020-12, the keyword subset below; a
 // schema using any other keyword is refused, so nothing is silently unchecked). Meaning: cross-references, values
@@ -20,6 +21,7 @@ import assert from 'node:assert/strict'
 // trace: BRN-0027 BRN-0030 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0018 IMP-0022 TST-0009 TST-0024
 // trace: BRN-0013 BRN-0021 BRN-0025
 // trace: BRN-0022 BRN-0023 BRN-0024 BRN-0028 ARC-0012 TST-0025 TST-0026
+// trace: TST-0008
 
 const ROOT = dirname(fileURLToPath(import.meta.url))
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -155,6 +157,7 @@ const BY_SCHEMA = {
   'capsuleer/theme@1': 'urn:capsuleer:theme:1', 'capsuleer/package@1': 'urn:capsuleer:package:1',
   'capsuleer/migration@1': 'urn:capsuleer:migration:1', 'capsuleer/core@1': 'urn:capsuleer:core:1',
   'capsuleer/text@1': 'urn:capsuleer:text:1', 'capsuleer/setting-ledger@1': 'urn:capsuleer:setting-ledger:1',
+  'capsuleer/change-set@1': 'urn:capsuleer:change-set:1',
 }
 function structure(doc, label) {
   const id = BY_SCHEMA[doc?.schema]
@@ -166,15 +169,16 @@ function structure(doc, label) {
 
 // ---------- the world: catalogue, core, themes, documents ----------
 const GROUPS = ['identity', 'text', 'content', 'structure', 'placement', 'layout', 'behaviour', 'lifecycle', 'appearance', 'design', 'interaction', 'attention', 'data', 'logic', 'settings', 'access', 'state']
-function newWorld() { return { settings: new Map(), units: new Map(), renderers: new Map(), types: new Map(), capsules: new Map(), themes: new Map(), ops: new Map(), events: new Map(), effects: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null } }
+function newWorld(revision = 0) { return { revision, changeSets: [], settings: new Map(), units: new Map(), renderers: new Map(), types: new Map(), capsules: new Map(), themes: new Map(), ops: new Map(), events: new Map(), effects: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null } }
 const BASE_LOCALE = 'en-GB'
 // Every text key a document names (any field ending _key), with where it was named, to check against the text table.
-function collectKeys(world, node, label) {
-  if (Array.isArray(node)) return node.forEach(n => collectKeys(world, n, label))
+function collectKeys(world, node, label, capsule = null) {
+  if (Array.isArray(node)) return node.forEach(n => collectKeys(world, n, label, capsule))
   if (!node || typeof node !== 'object') return
+  if (node.schema === 'capsuleer/capsule@1') capsule = node.id
   for (const [k, v] of Object.entries(node)) {
-    if (k.endsWith('_key') && typeof v === 'string') world.keys.push({ key: v, label })
-    else collectKeys(world, v, label)
+    if (k.endsWith('_key') && typeof v === 'string') world.keys.push({ key: v, label, capsule })
+    else collectKeys(world, v, label, capsule)
   }
 }
 function addText(world, locale, entries, errs, label) {
@@ -184,6 +188,7 @@ function addText(world, locale, entries, errs, label) {
 }
 function add(world, doc, errs, label) {
   const s = doc.schema
+  if (s === 'capsuleer/change-set@1') { world.changeSets.push({ doc, label }); return }
   if (s !== 'capsuleer/text@1') collectKeys(world, doc, label)
   if (s === 'capsuleer/setting-catalogue@1') {
     world.catalogues.push({ version: doc.version, ids: doc.settings.map(d => d.id), since: doc.settings.map(d => [d.id, d.since]), label })
@@ -401,7 +406,7 @@ function checkKeymapValue(world, v, path, errs) {
 
 // ---------- policy ----------
 function policyOf(type, settingId) {
-  const p = type.policy
+  const p = type?.policy ?? {}
   return p[settingId] ?? p[`group:${settingId.split('.')[0]}`] ?? p['*'] ?? 'off'
 }
 function resolvedDefault(world, type, settingId) {
@@ -911,12 +916,74 @@ function meaning(world) {
   return errs
 }
 
+// ---------- change sets: checks on a private world, never writes ----------
+function checkChangeSet(world, doc, label) {
+  const errs = structure(doc, label)
+  if (errs.length) {
+    // Keep checking sound entries when another capsule is structurally invalid, while refusing bad envelopes.
+    const envelope = structuredClone(schemas.get('urn:capsuleer:change-set:1')), shape = []
+    envelope.properties.put.items.properties.capsule = { type: 'object' }
+    check(envelope, doc, label, envelope, shape)
+    if (shape.length) return errs
+  }
+  if (doc.base_world_revision !== world.revision)
+    errs.push(`${label}.base_world_revision: expected world revision ${doc.base_world_revision}, current revision ${world.revision}`)
+  const trial = structuredClone(world), touched = new Set()
+  const touch = (id, path) => {
+    if (touched.has(id)) errs.push(`${path}: capsule ${id} occurs more than once in put/delete`)
+    touched.add(id)
+  }
+  const validPuts = doc.put.map((entry, i) => ({ entry, i })).filter(({ entry, i }) =>
+    entry.capsule.schema === 'capsuleer/capsule@1' && !structure(entry.capsule, `${label}.put[${i}].capsule`).length)
+  for (const { entry, i } of validPuts) {
+    const path = `${label}.put[${i}]`, c = entry.capsule, current = world.capsules.get(c.id)?.revision ?? null
+    touch(c.id, path)
+    if (entry.replaces_revision !== current)
+      errs.push(`${path}: capsule ${c.id} replaces revision ${entry.replaces_revision}, current revision ${current}`)
+    trial.capsules.set(c.id, { ...c, label: `${path}.capsule` })
+  }
+  for (const [i, entry] of doc.delete.entries()) {
+    const path = `${label}.delete[${i}]`, current = world.capsules.get(entry.id)?.revision ?? null
+    touch(entry.id, path)
+    if (entry.revision !== current)
+      errs.push(`${path}: capsule ${entry.id} deletes revision ${entry.revision}, current revision ${current}`)
+    trial.capsules.delete(entry.id)
+  }
+  trial.keys = trial.keys.filter(k => !touched.has(k.capsule))
+  for (const { entry, i } of validPuts) collectKeys(trial, entry.capsule, `${label}.put[${i}].capsule`)
+  for (const [locale, entries] of Object.entries(doc.text)) {
+    if (!trial.text.has(locale)) trial.text.set(locale, new Map())
+    for (const [key, value] of Object.entries(entries)) trial.text.get(locale).set(key, value)
+  }
+  // Package membership checks must see the surviving, replaced capsules too.
+  for (const pack of trial.packages) if (pack.doc.capsules)
+    pack.doc.capsules = pack.doc.capsules.map(c => trial.capsules.get(c.id)).filter(Boolean)
+  for (const [i, entry] of doc.delete.entries()) for (const c of trial.capsules.values()) {
+    const refs = [['home.capsule', c.home?.capsule], ['family.of', c.family?.of], ['verdict.capsule', c.verdict?.capsule]]
+    const o = c.logic?.op
+    if (o?.name === 'use') refs.push(['logic.op.component', o.component])
+    if (o?.name === 'set') refs.push(['logic.op.variable', o.variable])
+    if (o?.name === 'trigger' && o.on === 'button') refs.push(['logic.op.ref', o.ref])
+    for (const [n, w] of (c.wires ?? []).entries()) refs.push([`wires[${n}].from.capsule`, w.from.capsule], [`wires[${n}].to.capsule`, w.to.capsule])
+    for (const [n, b] of (c.bindings ?? []).entries()) if (b.source.kind === 'variable') refs.push([`bindings[${n}].source.ref`, b.source.ref])
+    for (const [n, f] of (c.flow ?? []).entries()) refs.push([`flow[${n}].from`, f.from], [`flow[${n}].to`, f.to])
+    for (const [path, target] of refs) if (target === entry.id)
+      errs.push(`${label}.delete[${i}]: capsule ${entry.id} is still used by ${c.id} at ${path}`)
+  }
+  errs.push(...meaning(trial).map(e => `${label}: ${e}`))
+  return errs
+}
+function checkWorld(world) {
+  return [...meaning(world), ...world.changeSets.flatMap(({ doc, label }) => checkChangeSet(world, doc, label))]
+}
+
 // ---------- run ----------
 function load(files, world, errs) {
   for (const f of files) {
     let doc
     try { doc = read(f) } catch (e) { errs.push(`${basename(f)}: not JSON (${e.message})`); continue }
     if (doc?.schema === 'capsuleer/schema-index@1') { errs.push(...checkIndex(doc, basename(f))); continue }
+    if (doc?.schema === 'capsuleer/change-set@1') { add(world, doc, errs, basename(f)); continue }
     const s = structure(doc, basename(f))
     errs.push(...s)
     if (!s.length) add(world, doc, errs, basename(f))
@@ -925,11 +992,23 @@ function load(files, world, errs) {
 const BASE = [join(ROOT, 'catalogue/settings.json'), join(ROOT, 'catalogue/setting-ledger.json'), join(ROOT, 'catalogue/text.en-GB.json'), join(ROOT, 'catalogue/core.json'), ...jsonFiles(join(ROOT, 'themes'))]
 const VALID = jsonFiles(join(ROOT, 'examples/valid'))
 const args = process.argv.slice(2)
+let worldRevision = 0
+const revisionArg = args.indexOf('--world-revision')
+if (revisionArg !== -1) {
+  const value = args[revisionArg + 1]
+  if (!value || !/^\d+$/.test(value) || !Number.isSafeInteger(Number(value))) {
+    console.error('Expected --world-revision followed by a non-negative safe integer'); process.exit(1)
+  }
+  worldRevision = Number(value)
+  args.splice(revisionArg, 2)
+}
 let failed = false
 if (args.length) {
-  const world = newWorld(), errs = []
-  load([...BASE, ...VALID, ...args], world, errs)
-  errs.push(...meaning(world))
+  const world = newWorld(worldRevision), errs = []
+  load([...BASE, ...VALID], world, errs)
+  world.changeSets = [] // Example change sets are checks, not part of the supplied baseline world.
+  load(args, world, errs)
+  errs.push(...checkWorld(world))
   for (const e of errs) console.log('REFUSED', e)
   failed = errs.length > 0
   if (!failed) console.log(`PASS ${args.length} document(s)`)
@@ -973,17 +1052,62 @@ if (args.length) {
   assert(checkIndex({ ...index, schemas: [...index.schemas, index.schemas[0]] }, 'index').some(e => e.includes('duplicate file')))
   assert(checkIndex({ ...index, schemas: index.schemas.map((entry, i) => i ? entry : { ...entry, $id: 'wrong' }) }, 'index').some(e => e.includes('wrong $id')))
   console.log('PASS canonical comparisons, const, enum, uniqueItems, list unique and schema index regressions')
-  const world = newWorld(), errs = []
+  const world = newWorld(worldRevision), errs = []
   load([...BASE, ...VALID], world, errs)
-  errs.push(...meaning(world))
+  const before = structuredClone(world)
+  errs.push(...checkWorld(world))
+  assert.deepEqual(world, before, 'validation must not change the supplied world')
   if (errs.length) { for (const e of errs) console.log('FAIL', e); process.exit(1) }
+  // Change-set checks exercise rejected batches, revision conflicts and edits that remove deletion users.
+  const rejected = read(join(ROOT, 'examples/invalid/change-set-bad-capsule.json'))
+  const rejection = checkChangeSet(world, rejected, 'batch')
+  assert(rejection.some(e => e.includes('put[1].capsule')))
+  assert.deepEqual(checkChangeSet(world, { ...rejected, check_only: true }, 'batch'), rejection)
+  const mixed = structuredClone(rejected)
+  mixed.put[0].capsule.type.id = 'missing_type'
+  delete mixed.put[1].capsule.revision
+  const mixedErrors = checkChangeSet(world, mixed, 'mixed')
+  assert(mixedErrors.some(e => e.includes('put[0].capsule') && e.includes('missing_type')))
+  assert(mixedErrors.some(e => e.includes('put[1].capsule') && e.includes('revision')))
+  const wrongDocument = structuredClone(rejected)
+  wrongDocument.put[0].capsule = read(join(ROOT, 'catalogue/text.en-GB.json'))
+  assert(checkChangeSet(world, wrongDocument, 'wrong-document').some(e => e.includes('put[0].capsule')))
+  const badExisting = structuredClone(world.capsules.get('rooms.main')); delete badExisting.label
+  badExisting.type.id = 'missing_type'
+  assert(checkChangeSet(world, { ...rejected, put: [{ capsule: badExisting, replaces_revision: badExisting.revision }] }, 'bad-type').some(e => e.includes('type missing_type does not exist')))
+  const seed = structuredClone(world), creation = read(join(ROOT, 'examples/valid/change-set-script.json'))
+  const wired = structuredClone(creation)
+  for (const [suffix, operation] of [['source', { name: 'const', value_type: { kind: 'bool' }, value: true }], ['cache', { name: 'cache', max_age_ms: 1000 }]]) {
+    const c = structuredClone(creation.put[1].capsule)
+    c.id = `batch.script.${suffix}`; c.type.id = 'rule'; c.logic.op = operation
+    c.text.title_key = `capsule.${c.id}.title`; wired.text['en-GB'][c.text.title_key] = suffix
+    if (suffix === 'cache') c.ports = [{ name: 'out', direction: 'out', value_type: { kind: 'bool' } }]
+    wired.put.push({ capsule: c, replaces_revision: null })
+  }
+  wired.put[0].capsule.wires = [{ from: { capsule: 'batch.script.source', port: 'out' }, to: { capsule: 'batch.script.cache', port: 'value' } }]
+  assert.deepEqual(checkChangeSet(world, wired, 'new-wire-targets'), [])
+  for (const p of creation.put) add(seed, p.capsule, [], 'seed')
+  for (const [locale, entries] of Object.entries(creation.text)) addText(seed, locale, entries, [], 'seed')
+  assert.deepEqual(meaning(seed), [])
+  const deletion = { ...creation, put: [], text: {}, delete: creation.put.map(p => ({ id: p.capsule.id, revision: p.capsule.revision })) }
+  assert.deepEqual(checkChangeSet(seed, deletion, 'delete-both'), [])
+  const updated = structuredClone(creation.put[1].capsule)
+  updated.type.id = 'control'; updated.revision = 2; delete updated.home; delete updated.logic
+  assert.deepEqual(checkChangeSet(seed, { ...deletion, delete: [deletion.delete[0]], put: [{ capsule: updated, replaces_revision: 1 }] }, 'edit-user'), [])
+  assert(checkChangeSet(seed, { ...deletion, delete: [{ ...deletion.delete[0], revision: 9 }] }, 'stale-delete').some(e => e.includes('deletes revision 9, current revision 1')))
+  assert(checkChangeSet(world, { ...creation, base_world_revision: world.revision + 1 }, 'stale-world').some(e => e.includes('base_world_revision')))
+  assert.deepEqual(checkChangeSet({ ...world, revision: 412 }, { ...creation, base_world_revision: 412 }, 'current-world'), [])
+  assert.deepEqual(world, before, 'refused and successful checks must leave capsules, text and revisions unchanged')
+  console.log('PASS change-set atomic checks, stale revisions, dry runs and deletion users')
   console.log(`PASS schemas (${schemas.size}), catalogue (${world.settings.size} settings), core (${world.renderers.size} renderers, ${world.types.size} types, ${world.ops.size} ops, ${world.events.size} events, ${world.effects.size} effect actions), units (${world.units.size}), ${VALID.length} valid examples together`)
   const expect = read(join(ROOT, 'examples/invalid/expect.json'))
   const invalid = jsonFiles(join(ROOT, 'examples/invalid')).filter(f => basename(f) !== 'expect.json')
   for (const f of invalid) {
-    const w = newWorld(), e = []
+    const w = newWorld(worldRevision), e = []
     load([...BASE, ...VALID, f], w, e)
-    e.push(...meaning(w))
+    const before = structuredClone(w)
+    e.push(...checkWorld(w))
+    assert.deepEqual(w, before, 'a refused example must not change the world')
     const want = expect[basename(f)]
     const hit = want && e.some(x => x.includes(want))
     if (!want) { console.log(`FAIL ${basename(f)}: no expected reason in expect.json`); failed = true }

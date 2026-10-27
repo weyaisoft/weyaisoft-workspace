@@ -1,6 +1,7 @@
 {
   "schema": "capsuleer/schema-index@1",
   "schemas": [
+    { "file": "change-set.schema.json", "$id": "urn:capsuleer:change-set:1", "purpose": "Atomic checks of capsule puts, deletions and locale text against a world revision." },
     {
       "file": "capsule-type.schema.json",
       "$id": "urn:capsuleer:capsule-type:1",
