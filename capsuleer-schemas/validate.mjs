@@ -489,6 +489,14 @@ function effectiveOp(world, c) {
 function hostAccepts(host, typeId) {
   return typeId !== 'app' && (typeId === 'group' || host.accepts.includes('*') || host.accepts.includes(typeId))
 }
+const EVENT_WAITS = new Set(['wait', 'debounce', 'throttle'])
+// A button trigger is the press gesture on its capsule.
+const PRESS = 'gesture.press'
+// The event an op's payload ports come from: the one emit raises, the one wait, debounce or throttle waits for, or the
+// one a trigger listens to (a change trigger hears state.changed). matrix.mjs finds an event's receivers with it.
+function eventOf(o) {
+  return o.name === 'emit' || EVENT_WAITS.has(o.name) ? o.event : o.on === 'event' ? o.ref : o.on === 'button' ? PRESS : o.on === 'change' ? 'state.changed' : null
+}
 function meaning(world, resolvedPorts) {
   const errs = []
   const E = (label, msg) => errs.push(`${label}: ${msg}`)
@@ -538,7 +546,6 @@ function meaning(world, resolvedPorts) {
   }
   const usedKeymaps = new Set()
   const op = c => effectiveOp(world, c)
-  const EVENT_WAITS = new Set(['wait', 'debounce', 'throttle'])
   for (const name of schemas.get('urn:capsuleer:core:1').$defs.TriggerKindName.enum)
     if (!world.triggerKinds.has(name)) E('trigger catalogue', `missing trigger kind ${name}`)
   const effectBudget = c => op(c)?.max_effects ?? 0
@@ -554,8 +561,6 @@ function meaning(world, resolvedPorts) {
   const STATEFUL = new Set([...world.ops.values()].filter(e => e.stateful).map(e => e.name))
   const STEP_OPS = new Set([...world.ops.values()].filter(e => e.step).map(e => e.name))
   const EXITS = Object.fromEntries([...world.ops.values()].map(e => [e.name, e.exits ?? []]))
-  // A button trigger is the press gesture on its capsule.
-  const PRESS = 'gesture.press'
   if (world.ops.size && !world.events.has(PRESS)) E('events catalogue', `${PRESS} is missing; button triggers listen to it`)
   for (const [id, ev] of world.events) for (const p of ev.payload) checkUnits(p.value_type, `event ${id} (${ev.label}) ${p.name}`)
   for (const [id, a] of world.effects) {
@@ -626,8 +631,7 @@ function meaning(world, resolvedPorts) {
     if (from.source === 'record_fields') return [...own, ...Object.entries(o.value_type?.fields ?? {}).map(([field, type]) => ({ name: recordPort(o, field), direction: 'in', type, required: o.value_type.required?.includes(field) ?? false }))]
     if (from.source === 'script_outputs') return [...own, ...given(declaredPorts(container(c.id)).filter(p => p.direction === 'out'), from.direction)]
     if (from.source === 'action') return [...own, ...given(world.effects.get(o.action)?.ports, from.direction)]
-    const ev = o.name === 'emit' || EVENT_WAITS.has(o.name) ? o.event : o.on === 'event' ? o.ref : o.on === 'button' ? PRESS : o.on === 'change' ? 'state.changed' : null
-    return [...own, ...given(world.events.get(ev)?.payload, from.direction)]
+    return [...own, ...given(world.events.get(eventOf(o))?.payload, from.direction)]
   }
   // A logic capsule's ports are exactly its op's: each declared port must be one of them, in its direction and type,
   // and each type variable is bound to one value type per capsule. Ports left out are filled in from the signature.
@@ -1386,7 +1390,7 @@ function load(files, world, errs) {
 }
 const BASE = [join(ROOT, 'catalogue/settings.json'), join(ROOT, 'catalogue/setting-ledger.json'), join(ROOT, 'catalogue/text.en-GB.json'), join(ROOT, 'catalogue/core.json'), ...jsonFiles(join(ROOT, 'themes'))]
 const VALID = jsonFiles(join(ROOT, 'examples/valid'))
-export { BASE, VALID, ROOT, canonical, normaliseType, sameType, policyOf, resolvedDefault, hostAccepts, structure, newWorld, add, load, meaning, checkWorld, checkChangeSet, effectiveOp }
+export { BASE, VALID, ROOT, canonical, normaliseType, sameType, policyOf, resolvedDefault, hostAccepts, structure, newWorld, add, load, meaning, checkWorld, checkChangeSet, effectiveOp, eventOf }
 export function inspectPorts(world) {
   let ports
   const errors = meaning(world, resolved => { ports = resolved })

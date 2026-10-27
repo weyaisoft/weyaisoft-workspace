@@ -7185,7 +7185,105 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: bd65fdbccea53fc6ac6983dd158223bc65a6ce7a83dc512de93d3b2910ed2944
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Ticket 108 - the required check runs the schema checker and the matrix check, as revision
+      2's build-failing contract errors need.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the matrix tests the Node steps run.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the matrix tests the Node steps run.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the matrix tests the Node steps run.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the matrix tests the Node steps run.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 108 - the capability matrix can't go stale unnoticed once CI checks it.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the capability matrix the Node steps check.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 108 - origin of the matrix tests the Node steps run.
+  - id: IMP-0028
+    reviewed_revision: 3
+    review_note: Ticket 108 - CI now runs the check that the committed matrix matches what the schemas
+      produce.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Ticket 108 - contract errors and a stale matrix now fail the required Traceability check.
+  - id: TST-0035
+    reviewed_revision: 3
+    review_note: Ticket 108 - CI runs matrix.test.mjs, so the matrix acceptance checks gate merges.
+  reviewed_sha256: d3c630c200ace6da9778f297db8e15fb6cc9a4434714d9b70fea9459ca96a1f7
 - path: .gitignore
   role: support
   mode: inline
@@ -40572,7 +40670,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 50f886cea6f167b6099156a76a063d63588dd38db752118076692957f47de528
+  reviewed_sha256: d9f9a4c9f7d49d8c0f85c88637908fbbe439c9aca0c276c7b7ddc03235c3afef
 - path: capsuleer-schemas/matrix.test.mjs
   role: test
   mode: inline
@@ -40675,7 +40773,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: d3731fb81a6dfcfb9f2727608132ddc4c7514ac7d01cb4caeaca6c135b45ebdc
+  reviewed_sha256: adf1dac9a3aec7f00bc9b9ae18bb17a3ebc9b74bea80a27599fb46ff863c6ee1
 - path: capsuleer-schemas/matrix/.gitattributes
   role: support
   mode: inline
@@ -41111,7 +41209,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 8293beff276febc94ad4b7c2fb85d07365ced8213a7192fd4d7ab055adcdf96a
+  reviewed_sha256: 07f6e4270284f320ad7cdb269dfc47a43f82aecbdb3eb2272c7b8b256320e0eb
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -41278,7 +41376,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: b04bfafa46af3b9e6e27f6b9834925b39921f20b80c78707103f567cd212562d
+  reviewed_sha256: 41bc2829cf8a9f46388bd577431fe074d77e1b1f9bded94adb04035c27a329ed
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -42759,7 +42857,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 1647f629524908717ef7d441a5bd8e168da2172f37eddb0c1a97fca13d9b6516
+  reviewed_sha256: f104bfd51f9f872ba545a735f1851202285eb61620275ed59e1f26d649dc1f95
 - path: changelog.yaml
   role: support
   mode: inline
