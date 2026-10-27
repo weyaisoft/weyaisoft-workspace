@@ -57534,20 +57534,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -57616,7 +57616,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 6edb9779dcfc1bcb3f062d91f839afe1fe84d5ef4f4f2f01894baa0be3218e5b
+  reviewed_sha256: a109dedcb72d68ee68f2da4ad83fc8f9c8283d2666a7a53359a6bfbe3f950690
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -57624,20 +57624,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
-      semantic phases exist.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
-      semantic phases exist.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
-      semantic phases exist.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
-      semantic phases exist.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
@@ -57706,7 +57706,7 @@ files:
     reviewed_revision: 1
     review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
       semantic phases exist.
-  reviewed_sha256: a62d0bbef4f520468db36fd3de33f888d72ac0f7e4312be48b4113f00002b64b
+  reviewed_sha256: 3c72e6126c71ad48d20f4cd9f6557336e4b6d9714768d9a522cd1adf09d789ff
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
@@ -57714,20 +57714,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -57796,7 +57796,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 68dc6ca612ca0abc8836e32360b3cb1b94fd1703f4de4a40f0873fc1037b6e5a
+  reviewed_sha256: 81193613ba443b6dedb8a5d3420ae5375c8fa6d9c2331210fd55975757b2a95d
 - path: crates/capsule-compiler/src/pattern.rs
   role: implementation
   mode: inline
@@ -57885,20 +57885,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -57969,8 +57969,8 @@ files:
       parity.
   - id: TST-0007
     reviewed_revision: 4
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: BRN-0022
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -57983,7 +57983,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 1c9fc83f1d65b0e5b682cc4502a46c25ed8c1b6dc61589c61339d046da5f301b
+  reviewed_sha256: 2e95dd02e7753deb945cc389da668c3cfcf36240f67675f2823e413a6be90853
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -57991,20 +57991,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -58075,8 +58075,8 @@ files:
       parity.
   - id: TST-0007
     reviewed_revision: 4
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: BRN-0022
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -58089,7 +58089,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 9e8d20ad8137c0342551d2d169e2de8613fef491705623b40a9a6eb4f161498e
+  reviewed_sha256: e53fddcbd4060971319030d6fbd85140e6994287d76040256f5bb2bfb0acb92d
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
@@ -58097,20 +58097,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -58181,8 +58181,8 @@ files:
       parity.
   - id: TST-0007
     reviewed_revision: 4
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
+      for the current trace, log and test corpus; later phases remain refused.
   - id: BRN-0022
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -58195,7 +58195,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: cb047202cf5c9b67d9b5aa14c32dff2a3687f54b3df73a0da344de7e97712b33
+  reviewed_sha256: be89dbe6c1cf293f4e579775a7cb703872bb0b34e0b438a321e96ef5fac81295
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline

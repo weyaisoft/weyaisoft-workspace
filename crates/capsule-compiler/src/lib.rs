@@ -4,6 +4,7 @@
 mod pattern;
 mod resolve;
 mod schema;
+pub use schema::DOCUMENT_TYPES;
 use serde_json::{json, Value};
 use std::{
     fs,

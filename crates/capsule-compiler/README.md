@@ -5,8 +5,8 @@ This stage ports parse, schema checking and reference resolution. Types, logic a
 text remain for later tickets. Full S3 parity and acceptance of ARC-0009 still depend on those
 stages; `validate.mjs` remains the complete checker.
 
-The schema baseline is `d2bd5501afbc98b9162b2877c82caaae50f423a2`, including
-the shared parse contract and NamedPointer pattern support from stage one.
+The schema baseline is `f0a25c192e29dcf1eb9362157af67df8c9fe8fba`, including
+ticket 103's trace documents, logging and test capsules.
 The differential harness also prints a SHA-256 of the reference source, schemas,
 catalogue and corpus bytes, so local schema edits are visible in its evidence.
 Read the fingerprint from each test run; a saved fingerprint would become stale
@@ -42,6 +42,13 @@ become world document types merely because their URI resembles a document tag.
 The world-document list is exactly the reference's BY_SCHEMA list, plus its
 special schema-index loader path. Installed app-image and renderer-contracts
 documents are refused as world inputs with `S_DOCUMENT`.
+`capc document-types` prints the same constant used by schema dispatch. During
+`cargo test`, the differential loads a temporary reference copy with an appended
+export of the private BY_SCHEMA keys, then compares the complete sets in both
+directions. It also exercises `structure()` for installed and advertised tags.
+This catches aliases without a schema or example as well. Controls prove that
+omitting trace or admitting an extra type fails. No reference file is modified or
+parsed for source formatting. The schema-index loader exception stays separate.
 
 Resolve collects declarations before checking their consumers. It checks duplicate
 IDs and required catalogue entries; setting dependencies, replacements and policy
@@ -54,6 +61,12 @@ Nested stored values are traversed by their declared descriptors to resolve refs
 menu settings and keymap targets; ordinary text fields remain data. Used menus
 also resolve their linked menus. Migration destinations and required package
 renderers resolve against the collected world.
+Log levels resolve against the core catalogue. Tests and traces resolve their
+program/script targets and revisions, referenced capsules and error codes. Trace
+access entries and recorded step op names resolve too; traces require the exact
+target revision and cannot name a newer world snapshot. Port-dependent checks,
+including trace value sources, remain with types; access permissions,
+confidentiality and execution expectations remain deferred.
 
 Each change set checks a private copy of the same base world. Resolve checks world,
 replacement, stored and delete revisions, repeated touches and surviving uses of
@@ -92,10 +105,14 @@ integration test. Node executes the reference checker only in the test harness.
 It compares parse, schema and resolve verdicts separately; it does not treat a semantic
 refusal as a schema refusal or require an unported world to pass.
 
-Corpus result: **322 agreements in parse, 320 in schema, 296 in resolve, zero
-disagreements**, covering all 42 valid and 280 refused examples. The two parse
-refusals skip schema checking. A refused
-example can pass schema checking when its problem belongs to a later phase.
+The current corpus agreement counts are printed by the differential below each
+run's source fingerprint. Parse failures skip schema checking, and schema failures
+skip resolve. A refused example can pass the ported phases when its problem belongs
+to a later phase.
+At the recorded baseline the complete run has **376 parse, 374 schema and 344
+resolve agreements, zero disagreements**, covering 48 valid and 328 refused examples.
+The focused dispatch check can be run with `--document-types-only` in place of
+`--probes-only` in the command below.
 The test prints supplemental agreement counts for each phase. Probes verify the 64/65-level boundary for
 arrays and mixed containers, the review's deeper input, paired/unpaired
 surrogates, escaped string content, malformed JSON, closed
@@ -135,6 +152,10 @@ Findings fixed in Rust:
   supplies their real documents as refusal probes.
 - Resolve comparisons must preserve numeric aliases in type pins and revisions.
   Focused change-set probes cover this independently of schema numeric equality.
+- Review found that the stage-one document list missed the trace type added on
+  main by ticket 103. Trace dispatch and the new resolve rules are now covered by
+  both the current corpus and focused probes. The bidirectional document-type
+  check runs before the corpus so a newly accepted or rejected type fails quickly.
 
 The Traceability workflow builds and tests this crate offline after setting up
 Node. It uses the Rust toolchain supplied by the Ubuntu runner and the vendored

@@ -1,7 +1,7 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
 // Reference execution belongs in this test, never in the Rust checker.
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync, cpSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { createHash } from 'node:crypto'
 import { resolve, relative, join, basename, sep } from 'node:path'
@@ -14,12 +14,41 @@ assert(binaryInput && schemaDirectory, 'usage: differential.mjs CAPC SCHEMA_DIRE
 const binary = resolve(binaryInput)
 const root = resolve(schemaDirectory)
 const { BASE, VALID, parseJson, structure, newWorld, load, meaning, checkChangeSet } = await import(pathToFileURL(join(root, 'validate.mjs')))
-const schemaCommit = 'd2bd5501afbc98b9162b2877c82caaae50f423a2'
+const schemaCommit = 'f0a25c192e29dcf1eb9362157af67df8c9fe8fba'
 const schemas = readdirSync(join(root, 'schemas')).filter(f => f.endsWith('.json')).sort().map(f => join(root, 'schemas', f))
 const invalid = readdirSync(join(root, 'examples/invalid')).filter(f => f.endsWith('.json') && f !== 'expect.json').sort().map(f => join(root, 'examples/invalid', f))
 const digest = createHash('sha256')
 for (const path of [join(root, 'validate.mjs'), ...schemas, ...BASE, ...VALID, ...invalid]) digest.update(readFileSync(path))
 console.log(`Schema baseline commit: ${schemaCommit}; source SHA-256: ${digest.digest('hex')}`)
+
+// Expose the private dictionary in a throwaway copy by appending an export, without
+// parsing source text or modifying the reference file. This also catches aliases
+// that have no matching document tag in an installed schema or corpus example.
+const dispatchRoot = mkdtempSync(join(tmpdir(), 'capsule-compiler-dispatch-'))
+let referenceTypes
+try {
+  cpSync(join(root, 'schemas'), join(dispatchRoot, 'schemas'), { recursive: true })
+  const module = join(dispatchRoot, 'validate.mjs')
+  writeFileSync(module, readFileSync(join(root, 'validate.mjs'), 'utf8') + '\nexport const __capcDocumentTypes = Object.keys(BY_SCHEMA)\n')
+  referenceTypes = (await import(pathToFileURL(module))).__capcDocumentTypes.sort()
+} finally {
+  assert(resolve(dispatchRoot).startsWith(resolve(tmpdir()) + sep))
+  rmSync(dispatchRoot, { recursive: true, force: true })
+}
+const dispatch = spawnSync(binary, ['document-types'], { encoding: 'utf8', windowsHide: true })
+assert.ifError(dispatch.error)
+assert.equal(dispatch.status, 0, dispatch.stderr)
+const nativeTypes = JSON.parse(dispatch.stdout)
+assert.equal(nativeTypes.length, new Set(nativeTypes).size)
+const candidateTags = new Set([...nativeTypes, ...schemas.map(path => JSON.parse(readFileSync(path, 'utf8')).properties?.schema?.const).filter(Boolean)])
+const checkDocumentTypes = types => assert.deepEqual([...types].sort(), referenceTypes, 'compiler document types equal validate.mjs BY_SCHEMA in both directions')
+checkDocumentTypes(nativeTypes)
+for (const schema of candidateTags) assert.equal(!structure({ schema }, 'document-type').includes(`document-type: unknown "schema" ${JSON.stringify(schema)}`), referenceTypes.includes(schema), `reference dispatch for ${schema}`)
+assert(referenceTypes.includes('capsuleer/trace@1'))
+assert.throws(() => checkDocumentTypes(nativeTypes.filter(tag => tag !== 'capsuleer/trace@1')))
+assert.throws(() => checkDocumentTypes([...nativeTypes, 'capsuleer/foreign@1']))
+console.log(`PASS document dispatch parity: ${nativeTypes.length} types; missing and extra type controls`)
+if (process.argv[4] === '--document-types-only') process.exit(0)
 
 // Structural rules have no world dependencies. Cache their reference verdicts, without calling add/meaning.
 const cache = new Map()
@@ -61,6 +90,10 @@ function isResolve(error, world) {
     /set names .*which is not a variable|change trigger names unknown variable/,
     /(?:state_get|state_set|change trigger) names undeclared state field|change trigger requires catalogued event/,
     /machine transition names unknown event/,
+    /log names unknown level|trace log names unknown level/,
+    /target must name a program or script|target revision must match an available snapshot|trace world_revision is newer than the loaded snapshot/,
+    /test names unknown expected error code|unknown error code /,
+    /trace access names unknown capsule/,
     /wire names unknown capsule|its (?:menu|keymap) capsule .* does not exist/,
     /(?:setting|type|capsule) "[^"]+" does not exist|menu offers unknown setting|binds unknown setting/,
     /menu capsule .* does not exist|capsule \S+ does not exist/,
@@ -79,6 +112,17 @@ function isResolve(error, world) {
   if (/^machine guard must read an owned boolean output port/.test(message)) {
     const c = world.capsules.get(/capsule (\S+) \(/.exec(error)?.[1])
     return Boolean(c?.machine?.transitions.some(t => t.guard && !world.capsules.has(t.guard.capsule)))
+  }
+  if (/^fixed binding must name|^fixed trigger must belong|^expected exit must belong|^stub must name/.test(message)) {
+    const test = world.capsules.get(/^test (\S+) \(/.exec(label)?.[1])?.test
+    const entries = message.startsWith('fixed binding') ? test?.bindings : message.startsWith('fixed trigger') ? test?.triggers
+      : message.startsWith('expected exit') ? test?.expect.exits : test?.effects.responses
+    return Boolean(entries?.some(e => !world.capsules.has(e.capsule)))
+  }
+  if (/^trace step must belong|^trace step op differs/.test(message)) {
+    const run = /^trace (\S+) \(/.exec(label)?.[1]
+    const trace = [...world.traces.map(t => t.doc), ...[...world.capsules.values()].map(c => c.trace)].find(t => t?.run_id === run)
+    return Boolean(trace?.steps.some(step => message.startsWith('trace step must belong') ? !world.capsules.has(step.capsule) : !world.ops.has(step.op)))
   }
   return false
 }
@@ -266,6 +310,16 @@ try {
     ['event', c => op(c).name === 'emit', c => { c.logic.op.event = 'absent.event' }, 'R_UNKNOWN_NAME', '.event'],
     ['action', c => op(c).name === 'effect', c => { c.logic.op.action = 'absent.action' }, 'R_UNKNOWN_NAME', '.action'],
     ['error', c => op(c).name === 'fail', c => { c.logic.op.code = 'absent_code' }, 'R_UNKNOWN_NAME', '.code'],
+    ['log-level', c => op(c).name === 'log', c => { c.logic.op.level = 'absent_level' }, 'R_UNKNOWN_NAME', '.level'],
+    ['test-target', c => c.test, c => { c.test.target.capsule = 'absent.target' }, 'R_UNKNOWN_NAME', '.target.capsule'],
+    ['test-revision', c => c.test, c => { c.test.target.revision = 999 }, 'R_TARGET_REVISION', '.target.revision'],
+    ['test-binding', c => c.test?.bindings.length, c => { c.test.bindings[0].capsule = 'absent.binding' }, 'R_UNKNOWN_NAME', '.bindings[0].capsule'],
+    ['test-error', c => c.test, c => { c.test.expect.error_code = 'absent_code' }, 'R_UNKNOWN_NAME', '.expect.error_code'],
+    ['trace-target', c => c.trace, c => { c.trace.target.capsule = 'absent.target' }, 'R_UNKNOWN_NAME', '.target.capsule'],
+    ['trace-revision', c => c.trace, c => { c.trace.target.revision = 999 }, 'R_TARGET_REVISION', '.target.revision'],
+    ['trace-world', c => c.trace, c => { c.trace.world_revision = 1 }, 'R_TRACE_WORLD_REVISION', '.world_revision'],
+    ['trace-access', c => c.trace, c => { c.trace.access.push('absent.access') }, 'R_UNKNOWN_NAME', c => `.access[${c.trace.access.length - 1}]`],
+    ['trace-error', c => c.trace, c => { c.trace.steps[0].error_code = 'absent_code' }, 'R_UNKNOWN_NAME', '.steps[0].error_code'],
   ]
   for (const [name, predicate, edit, code, suffix] of cases) {
     const capsule = sample(predicate); edit(capsule)
@@ -275,7 +329,8 @@ try {
     const expected = reference([...files, path]), actual = native([path])
     compare(`resolve-${name}`, expected, actual)
     assert.equal(expected.resolve, false)
-    const diagnostic = actual.errors.find(e => e.code === code && e.capsule === capsule.id && e.path.endsWith(suffix))
+    const field = typeof suffix === 'function' ? suffix(capsule) : suffix
+    const diagnostic = actual.errors.find(e => e.code === code && e.capsule === capsule.id && e.path.endsWith(field))
     assert(diagnostic, `coded field diagnostic for ${name}`)
     // Where the reference gives suggestions, require the same ordered candidates.
     const nearest = expected.errors.map(e => /\(nearest: ([^)]+)\)/.exec(e)).find(Boolean)

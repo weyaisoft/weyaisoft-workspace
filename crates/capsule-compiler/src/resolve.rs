@@ -18,6 +18,8 @@ struct World {
     values: Vec<Entry>,
     migrations: Vec<Entry>,
     changes: Vec<Entry>,
+    traces: Vec<Entry>,
+    revision: u64,
 }
 impl World {
     fn table(&self, kind: &str) -> &Table {
@@ -72,6 +74,13 @@ impl World {
     }
     fn add(&mut self, doc: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
         let tag = s(&doc["schema"]);
+        if tag == "capsuleer/trace@1" {
+            self.traces.push(Entry {
+                value: doc.clone(),
+                path: path.into(),
+            });
+            return;
+        }
         if tag == "capsuleer/change-set@1" {
             self.changes.push(Entry {
                 value: doc.clone(),
@@ -121,6 +130,17 @@ impl World {
         }
         // The reference deliberately lets later renderer/theme declarations replace earlier ones.
         if tag == "capsuleer/core@1" {
+            let levels = self.tables.get_mut("log level").unwrap();
+            levels.clear();
+            for (i, level) in list(&doc["log_levels"]).iter().enumerate() {
+                levels.insert(
+                    s(level).into(),
+                    Entry {
+                        value: json!({"id":level}),
+                        path: format!("{path}.log_levels[{i}]"),
+                    },
+                );
+            }
             for (i, r) in list(&doc["renderers"]).iter().enumerate() {
                 self.tables.get_mut("renderer").unwrap().insert(
                     s(&r["id"]).into(),
@@ -553,6 +573,15 @@ impl World {
             let o = self.op(c);
             let name = s(&o["name"]);
             let p = format!("{path}.logic.op");
+            if name == "log" {
+                self.need(
+                    errors,
+                    "log level",
+                    s(&o["level"]),
+                    id,
+                    &format!("{p}.level"),
+                );
+            }
             if !name.is_empty() {
                 self.need(errors, "op", name, id, &format!("{p}.name"));
             }
@@ -750,6 +779,19 @@ impl World {
                 }
             }
         }
+        for e in self.table("capsule").values() {
+            let c = &e.value;
+            let id = s(&c["id"]);
+            if c["test"].is_object() {
+                self.test_refs(&c["test"], id, &format!("{}.test", e.path), errors);
+            }
+            if c["trace"].is_object() {
+                self.trace_refs(&c["trace"], id, &format!("{}.trace", e.path), errors);
+            }
+        }
+        for e in &self.traces {
+            self.trace_refs(&e.value, "", &e.path, errors);
+        }
         for e in &self.values {
             let v = &e.value;
             self.need(
@@ -797,6 +839,166 @@ impl World {
                         &format!("{}.steps[{i}].to", e.path),
                     );
                 }
+            }
+        }
+    }
+    fn target<'a>(
+        &'a self,
+        reference: &Value,
+        exact: bool,
+        cap: &str,
+        path: &str,
+        errors: &mut Vec<Diagnostic>,
+    ) -> Option<&'a Value> {
+        let id = s(&reference["capsule"]);
+        if !self.need(errors, "capsule", id, cap, &format!("{path}.capsule")) {
+            return None;
+        }
+        let target = self.get("capsule", id).unwrap();
+        let o = self.op(target);
+        if !["program", "script"].contains(&s(&o["name"])) {
+            issue(
+                errors,
+                "R_TARGET_KIND",
+                cap,
+                &format!("{path}.capsule"),
+                "target must name a program or script",
+                "Name a program or script capsule.",
+            );
+            return None;
+        }
+        if reference["revision"].as_f64() > target["revision"].as_f64()
+            || (exact && reference["revision"].as_f64() != target["revision"].as_f64())
+        {
+            issue(
+                errors,
+                "R_TARGET_REVISION",
+                cap,
+                &format!("{path}.revision"),
+                "target revision must match an available snapshot",
+                "Pin an available revision; a trace requires the exact loaded snapshot.",
+            );
+        }
+        Some(target)
+    }
+    fn component_nodes(&self, root: &str) -> BTreeSet<String> {
+        let mut seen = BTreeSet::new();
+        let mut pending = vec![root.to_owned()];
+        while let Some(id) = pending.pop() {
+            if !seen.insert(id.clone()) {
+                continue;
+            }
+            for (child, e) in self.table("capsule") {
+                if s(&e.value["home"]["capsule"]) == id {
+                    pending.push(child.clone());
+                }
+            }
+            if let Some(c) = self.get("capsule", &id) {
+                if let Some(component) = self.op(c)["component"].as_str() {
+                    pending.push(component.into());
+                }
+            }
+        }
+        seen
+    }
+    fn result_refs(&self, result: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnostic>) {
+        if let Some(code) = result["error_code"].as_str() {
+            self.need(errors, "error", code, cap, &format!("{path}.error_code"));
+        }
+    }
+    fn test_refs(&self, test: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnostic>) {
+        let Some(target) = self.target(
+            &test["target"],
+            false,
+            cap,
+            &format!("{path}.target"),
+            errors,
+        ) else {
+            return;
+        };
+        let nodes = self.component_nodes(s(&target["id"]));
+        for field in ["bindings", "triggers"] {
+            for (i, entry) in list(&test[field]).iter().enumerate() {
+                self.need(
+                    errors,
+                    "capsule",
+                    s(&entry["capsule"]),
+                    cap,
+                    &format!("{path}.{field}[{i}].capsule"),
+                );
+            }
+        }
+        self.result_refs(&test["expect"], cap, &format!("{path}.expect"), errors);
+        for (i, result) in list(&test["expect"]["exits"]).iter().enumerate() {
+            let id = s(&result["capsule"]);
+            let p = format!("{path}.expect.exits[{i}]");
+            if self.need(errors, "capsule", id, cap, &format!("{p}.capsule")) && nodes.contains(id)
+            {
+                self.result_refs(result, cap, &p, errors);
+            }
+        }
+        for (i, stub) in list(&test["effects"]["responses"]).iter().enumerate() {
+            let id = s(&stub["capsule"]);
+            let p = format!("{path}.effects.responses[{i}]");
+            if self.need(errors, "capsule", id, cap, &format!("{p}.capsule")) && nodes.contains(id)
+            {
+                if let Some(c) = self.get("capsule", id) {
+                    if ["effect", "emit"].contains(&s(&self.op(c)["name"])) {
+                        self.result_refs(stub, cap, &p, errors);
+                    }
+                }
+            }
+        }
+    }
+    fn trace_refs(&self, trace: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnostic>) {
+        let Some(target) = self.target(
+            &trace["target"],
+            true,
+            cap,
+            &format!("{path}.target"),
+            errors,
+        ) else {
+            return;
+        };
+        let nodes = self.component_nodes(s(&target["id"]));
+        if trace["world_revision"].as_f64() > Some(self.revision as f64) {
+            issue(
+                errors,
+                "R_TRACE_WORLD_REVISION",
+                cap,
+                &format!("{path}.world_revision"),
+                "trace world_revision is newer than the loaded snapshot",
+                "Load the matching world snapshot.",
+            );
+        }
+        for (i, id) in list(&trace["access"]).iter().enumerate() {
+            self.need(
+                errors,
+                "capsule",
+                s(id),
+                cap,
+                &format!("{path}.access[{i}]"),
+            );
+        }
+        for (i, step) in list(&trace["steps"]).iter().enumerate() {
+            let id = s(&step["capsule"]);
+            let p = format!("{path}.steps[{i}]");
+            if !self.need(errors, "capsule", id, cap, &format!("{p}.capsule")) {
+                continue;
+            }
+            if !nodes.contains(id) || self.op(self.get("capsule", id).unwrap()).is_null() {
+                continue;
+            }
+            self.need(errors, "op", s(&step["op"]), cap, &format!("{p}.op"));
+            self.result_refs(step, cap, &p, errors);
+            if step["log"].is_object() {
+                self.need(
+                    errors,
+                    "log level",
+                    s(&step["log"]["level"]),
+                    cap,
+                    &format!("{p}.log.level"),
+                );
             }
         }
     }
@@ -1049,10 +1251,22 @@ pub fn check(
     schemas: &Schemas,
 ) -> Vec<Diagnostic> {
     let mut errors = vec![];
-    let mut w = World::default();
+    let mut w = World {
+        revision,
+        ..World::default()
+    };
     for kind in [
-        "setting", "unit", "type", "op", "trigger", "event", "effect", "error", "capsule",
+        "setting",
+        "unit",
+        "type",
+        "op",
+        "trigger",
+        "event",
+        "effect",
+        "error",
+        "capsule",
         "renderer",
+        "log level",
     ] {
         w.tables.insert(kind, Table::new());
     }
