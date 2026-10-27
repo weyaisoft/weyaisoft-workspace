@@ -384,7 +384,8 @@ checks reject results outside the descriptor and a best value outside its bounds
 
 List functions name a pinned **program** interface: map takes `item → out`; filter takes
 `item → out: bool`; group takes `item → out: text` with format `token` and `max_bytes: 64`;
-reduce takes `item, accumulator → out`, with accumulator and out exactly `result_type`. Extra ports,
+reduce takes `item, accumulator → out`, with accumulator and out exactly `result_type`. The interface
+combines ports declared by the component's type and the component itself. Extra ports,
 wrong directions and mismatched item or result types are refused. These calls participate in cycle and
 depth checks, including when a component takes its op from its type. Map preserves order and the input
 maximum length; its result does not promise uniqueness or a minimum length. Filter preserves order and
@@ -415,7 +416,8 @@ take default. Range bounds are checked as interval values of the branch's scalar
 overlapping ranges use their declaration order. All branch forms also permit catch/finally.
 
 The loop index is zero-based and only readable in body steps or rules wired into those steps, never
-after done. Return uses the existing finally routing when cleanup is declared. With `use.each`, all
+after done. Every flow path to an index consumer must enter through that loop's body exit; a second
+trigger or another path cannot bypass it. Return uses the existing finally routing when cleanup is declared. With `use.each`, all
 input lists must have equal length at runtime and calls run in list order; empty lists make no calls.
 Outputs collect results in the same order. Each and max_items must appear together. A script call's
 maximum effects are multiplied by max_items when checking its caller; ordinary calls keep their

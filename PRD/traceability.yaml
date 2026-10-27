@@ -8924,8 +8924,8 @@ files:
       stays in IMP-0011.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
+    review_note: Ticket 73 round 2 checks loop-body dominance and complete type/capsule interfaces, including
+      bypass paths, inherited and split ports, and refused interface mismatches.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -8944,8 +8944,8 @@ files:
       stays in IMP-0011.
   - id: REQ-0039
     reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
+    review_note: Ticket 73 round 2 checks loop-body dominance and complete type/capsule interfaces, including
+      bypass paths, inherited and split ports, and refused interface mismatches.
   - id: REQ-0040
     reviewed_revision: 3
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -8956,20 +8956,20 @@ files:
       stays in IMP-0011.
   - id: ARC-0018
     reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
+    review_note: Ticket 73 round 2 checks loop-body dominance and complete type/capsule interfaces, including
+      bypass paths, inherited and split ports, and refused interface mismatches.
   - id: IMP-0022
     reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
+    review_note: Ticket 73 round 2 checks loop-body dominance and complete type/capsule interfaces, including
+      bypass paths, inherited and split ports, and refused interface mismatches.
   - id: TST-0009
     reviewed_revision: 3
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0024
     reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
+    review_note: Ticket 73 round 2 checks loop-body dominance and complete type/capsule interfaces, including
+      bypass paths, inherited and split ports, and refused interface mismatches.
   - id: BRN-0013
     reviewed_revision: 2
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -9040,7 +9040,7 @@ files:
   - id: TST-0023
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
-  reviewed_sha256: 9144e0d81e2772edbf14908401e884f5566ef1012f8259d5e04064b443d0e9fd
+  reviewed_sha256: ae46cd47aa8c13ae01161449c8f8c6d9b9fd58027507b88e5449e9bb45cc1f15
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -31095,8 +31095,8 @@ files:
       stays in IMP-0011.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
+    review_note: Ticket 73 round 2 checks loop-body dominance and complete type/capsule interfaces, including
+      bypass paths, inherited and split ports, and refused interface mismatches.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -31115,8 +31115,8 @@ files:
       stays in IMP-0011.
   - id: REQ-0039
     reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
+    review_note: Ticket 73 round 2 checks loop-body dominance and complete type/capsule interfaces, including
+      bypass paths, inherited and split ports, and refused interface mismatches.
   - id: REQ-0040
     reviewed_revision: 3
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -31127,20 +31127,20 @@ files:
       stays in IMP-0011.
   - id: ARC-0018
     reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
+    review_note: Ticket 73 round 2 checks loop-body dominance and complete type/capsule interfaces, including
+      bypass paths, inherited and split ports, and refused interface mismatches.
   - id: IMP-0022
     reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
+    review_note: Ticket 73 round 2 checks loop-body dominance and complete type/capsule interfaces, including
+      bypass paths, inherited and split ports, and refused interface mismatches.
   - id: TST-0009
     reviewed_revision: 3
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0024
     reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
+    review_note: Ticket 73 round 2 checks loop-body dominance and complete type/capsule interfaces, including
+      bypass paths, inherited and split ports, and refused interface mismatches.
   - id: BRN-0013
     reviewed_revision: 2
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -31215,7 +31215,7 @@ files:
   - id: TST-0023
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
-  reviewed_sha256: 14812246f7f5b84e0011dcac1f1a4b3ab978d147b70d11b806255b4f2d2923a1
+  reviewed_sha256: a980489b74e638d869b1fd9651b27940050bac74da4f7609ae6704c40d283702
 - path: changelog.yaml
   role: support
   mode: inline
