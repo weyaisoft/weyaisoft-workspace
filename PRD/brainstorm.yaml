@@ -505,14 +505,14 @@ items:
     Check; the app map and worldlines between Build and Run; the box map and perception between Check and Run. The
     centre is not a role but the one thing every tool works on - the capsules and the compiled app image built from
     them. The map shows gaps (Run has nothing yet for hosting a CAS app for other people or watching it in use) and
-    matches the team (developers build, reviewer and QA check, the lead runs merges and releases). The lead suggests
-    using it as the organising map for the tools now, and as a CAS home screen made of capsules after the first
-    release; that choice is owner's.
-  status: draft
+    matches the team (developers build, reviewer and QA check, the lead runs merges and releases). owner agreed with
+    the lead - it is the organising map for the tools now, and becomes a CAS screen made of capsules only if it
+    proves useful, after the first release.
+  status: accepted
   origin_ids:
   - BRN-0029
   links: []
   history:
   - revision: 1
-    summary: Record owner's three-circle tool ecosystem with the lead's placement of the planned tools.
+    summary: Record owner's three-circle tool ecosystem and his choice - the organising map now, a CAS screen only if useful.
   evidence: []

@@ -6608,7 +6608,8 @@ files:
     review_note: Reviewed for the tool ecosystem idea (revision 1).
   - id: DOC-0001
     reviewed_revision: 12
-    review_note: 'Reviewed revision 12: adds owner''s three-circle tool ecosystem (BRN-0029) as a draft.'
+    review_note: 'Reviewed revision 12: adds owner''s three-circle tool ecosystem (BRN-0029) - the organising
+      map now, a CAS screen only if useful.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6721,7 +6722,7 @@ files:
   - id: BRN-0022
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 33985717f729692b1ac43d644c27d621dfdb3bbdbe5bd1433790600a2469bad1
+  reviewed_sha256: bd6baebd68588fba07e119a6fdad90c63fdd4ece2b7858eb392bb54fad255b69
 - path: PRD/experiments/one-capsule.md
   role: support
   mode: inline
@@ -9217,7 +9218,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 76f6896f10359bc8fa525b13395f7b790bc6e7c9f36856c0fb40a2140a425440
+  reviewed_sha256: c141bbe48da6da0ce6ef96864ba4977637651259f707d3ad44db1aa442f3ea71
 - path: patterns.yaml
   role: support
   mode: inline
