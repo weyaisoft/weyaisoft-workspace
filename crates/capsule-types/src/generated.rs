@@ -2,6 +2,401 @@
 // Do not edit: run `node crates/capsule-types/generate.mjs` to regenerate; `--check` fails when this file is stale.
 #![allow(clippy::large_enum_variant, clippy::enum_variant_names)]
 
+/// Types from trace.schema.json (urn:capsuleer:trace:1).
+pub mod trace {
+
+    /// Validate against the run starting snapshot. Access is the intersection of all listed source capsules. Secret-use records contain provenance only; no value or free-text error is allowed.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Trace {
+        #[serde(rename = "schema")]
+        pub schema: TraceSchema,
+        #[serde(rename = "run_id")]
+        pub run_id: super::value_types::DottedId,
+        #[serde(rename = "world_revision")]
+        pub world_revision: i64,
+        #[serde(rename = "target")]
+        pub target: TraceTarget,
+        #[serde(rename = "access")]
+        pub access: Vec<super::value_types::DottedId>,
+        #[serde(rename = "steps")]
+        pub steps: Vec<TraceStepsItem>,
+    }
+
+    json_const!(
+        TraceSchema = r#""capsuleer/trace@1""#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TraceTarget {
+        #[serde(rename = "capsule")]
+        pub capsule: super::value_types::DottedId,
+        #[serde(rename = "revision")]
+        pub revision: i64,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TraceStepsItem {
+        #[serde(rename = "capsule")]
+        pub capsule: super::value_types::DottedId,
+        #[serde(rename = "op")]
+        pub op: super::capsule::OpName,
+        #[serde(rename = "inputs")]
+        pub inputs: std::collections::BTreeMap<String, TraceStepsItemInputsValue>,
+        #[serde(rename = "outputs")]
+        pub outputs: std::collections::BTreeMap<String, TraceStepsItemOutputsValue>,
+        #[serde(rename = "exit", deserialize_with = "crate::nullable")]
+        pub exit: Option<super::value_types::Token>,
+        #[serde(rename = "error_code", deserialize_with = "crate::nullable")]
+        pub error_code: Option<super::value_types::Token>,
+        #[serde(rename = "log", default, deserialize_with = "crate::present")]
+        pub log: Option<TraceStepsItemLog>,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum TraceStepsItemInputsValue {
+        Secret(TraceStepsItemInputsValueSecret),
+        Secret1(TraceStepsItemInputsValueSecret1),
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TraceStepsItemInputsValueSecret {
+        #[serde(rename = "secret")]
+        pub secret: TraceStepsItemInputsValueSecretSecret,
+        #[serde(rename = "source")]
+        pub source: TraceStepsItemInputsValueSecretSource,
+    }
+
+    json_const!(
+        TraceStepsItemInputsValueSecretSecret = r#"true"#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum TraceStepsItemInputsValueSecretSource {
+        Port(TraceStepsItemInputsValueSecretSourcePort),
+        Setting(TraceStepsItemInputsValueSecretSourceSetting),
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TraceStepsItemInputsValueSecretSourcePort {
+        #[serde(rename = "kind")]
+        pub kind: TraceStepsItemInputsValueSecretSourcePortKind,
+        #[serde(rename = "capsule")]
+        pub capsule: super::value_types::DottedId,
+        #[serde(rename = "port")]
+        pub port: super::value_types::Token,
+    }
+
+    json_const!(
+        TraceStepsItemInputsValueSecretSourcePortKind = r#""port""#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TraceStepsItemInputsValueSecretSourceSetting {
+        #[serde(rename = "kind")]
+        pub kind: TraceStepsItemInputsValueSecretSourceSettingKind,
+        #[serde(rename = "capsule")]
+        pub capsule: super::value_types::DottedId,
+        #[serde(rename = "setting")]
+        pub setting: super::value_types::DottedId,
+    }
+
+    json_const!(
+        TraceStepsItemInputsValueSecretSourceSettingKind = r#""setting""#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TraceStepsItemInputsValueSecret1 {
+        #[serde(rename = "secret")]
+        pub secret: TraceStepsItemInputsValueSecret1Secret,
+        #[serde(rename = "source")]
+        pub source: TraceStepsItemInputsValueSecret1Source,
+        #[serde(rename = "value")]
+        pub value: serde_json::Value,
+    }
+
+    json_const!(
+        TraceStepsItemInputsValueSecret1Secret = r#"false"#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum TraceStepsItemInputsValueSecret1Source {
+        Port(TraceStepsItemInputsValueSecret1SourcePort),
+        Setting(TraceStepsItemInputsValueSecret1SourceSetting),
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TraceStepsItemInputsValueSecret1SourcePort {
+        #[serde(rename = "kind")]
+        pub kind: TraceStepsItemInputsValueSecret1SourcePortKind,
+        #[serde(rename = "capsule")]
+        pub capsule: super::value_types::DottedId,
+        #[serde(rename = "port")]
+        pub port: super::value_types::Token,
+    }
+
+    json_const!(
+        TraceStepsItemInputsValueSecret1SourcePortKind = r#""port""#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TraceStepsItemInputsValueSecret1SourceSetting {
+        #[serde(rename = "kind")]
+        pub kind: TraceStepsItemInputsValueSecret1SourceSettingKind,
+        #[serde(rename = "capsule")]
+        pub capsule: super::value_types::DottedId,
+        #[serde(rename = "setting")]
+        pub setting: super::value_types::DottedId,
+    }
+
+    json_const!(
+        TraceStepsItemInputsValueSecret1SourceSettingKind = r#""setting""#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum TraceStepsItemOutputsValue {
+        Secret(TraceStepsItemOutputsValueSecret),
+        Secret1(TraceStepsItemOutputsValueSecret1),
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TraceStepsItemOutputsValueSecret {
+        #[serde(rename = "secret")]
+        pub secret: TraceStepsItemOutputsValueSecretSecret,
+        #[serde(rename = "source")]
+        pub source: TraceStepsItemOutputsValueSecretSource,
+    }
+
+    json_const!(
+        TraceStepsItemOutputsValueSecretSecret = r#"true"#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum TraceStepsItemOutputsValueSecretSource {
+        Port(TraceStepsItemOutputsValueSecretSourcePort),
+        Setting(TraceStepsItemOutputsValueSecretSourceSetting),
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TraceStepsItemOutputsValueSecretSourcePort {
+        #[serde(rename = "kind")]
+        pub kind: TraceStepsItemOutputsValueSecretSourcePortKind,
+        #[serde(rename = "capsule")]
+        pub capsule: super::value_types::DottedId,
+        #[serde(rename = "port")]
+        pub port: super::value_types::Token,
+    }
+
+    json_const!(
+        TraceStepsItemOutputsValueSecretSourcePortKind = r#""port""#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TraceStepsItemOutputsValueSecretSourceSetting {
+        #[serde(rename = "kind")]
+        pub kind: TraceStepsItemOutputsValueSecretSourceSettingKind,
+        #[serde(rename = "capsule")]
+        pub capsule: super::value_types::DottedId,
+        #[serde(rename = "setting")]
+        pub setting: super::value_types::DottedId,
+    }
+
+    json_const!(
+        TraceStepsItemOutputsValueSecretSourceSettingKind = r#""setting""#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TraceStepsItemOutputsValueSecret1 {
+        #[serde(rename = "secret")]
+        pub secret: TraceStepsItemOutputsValueSecret1Secret,
+        #[serde(rename = "source")]
+        pub source: TraceStepsItemOutputsValueSecret1Source,
+        #[serde(rename = "value")]
+        pub value: serde_json::Value,
+    }
+
+    json_const!(
+        TraceStepsItemOutputsValueSecret1Secret = r#"false"#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum TraceStepsItemOutputsValueSecret1Source {
+        Port(TraceStepsItemOutputsValueSecret1SourcePort),
+        Setting(TraceStepsItemOutputsValueSecret1SourceSetting),
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TraceStepsItemOutputsValueSecret1SourcePort {
+        #[serde(rename = "kind")]
+        pub kind: TraceStepsItemOutputsValueSecret1SourcePortKind,
+        #[serde(rename = "capsule")]
+        pub capsule: super::value_types::DottedId,
+        #[serde(rename = "port")]
+        pub port: super::value_types::Token,
+    }
+
+    json_const!(
+        TraceStepsItemOutputsValueSecret1SourcePortKind = r#""port""#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TraceStepsItemOutputsValueSecret1SourceSetting {
+        #[serde(rename = "kind")]
+        pub kind: TraceStepsItemOutputsValueSecret1SourceSettingKind,
+        #[serde(rename = "capsule")]
+        pub capsule: super::value_types::DottedId,
+        #[serde(rename = "setting")]
+        pub setting: super::value_types::DottedId,
+    }
+
+    json_const!(
+        TraceStepsItemOutputsValueSecret1SourceSettingKind = r#""setting""#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TraceStepsItemLog {
+        #[serde(rename = "level")]
+        pub level: super::value_types::Token,
+        #[serde(rename = "message_key")]
+        pub message_key: super::value_types::DottedId,
+    }
+}
+
+/// Types from test.schema.json (urn:capsuleer:test:1).
+pub mod test {
+
+    /// Fixed inputs and expectations; no execution is performed by the schema checker. Every reachable effect and emit is stubbed, never dispatched. Test runs read only this isolated input snapshot.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Test {
+        /// Fixed snapshots for every binding read in the target call graph; no live context, table, variable or setting is read.
+        #[serde(rename = "bindings")]
+        pub bindings: Vec<TestBindingsItem>,
+        #[serde(rename = "target")]
+        pub target: TestTarget,
+        #[serde(rename = "mode")]
+        pub mode: TestMode,
+        #[serde(rename = "inputs")]
+        pub inputs: std::collections::BTreeMap<String, serde_json::Value>,
+        #[serde(rename = "triggers")]
+        pub triggers: Vec<TestTriggersItem>,
+        #[serde(rename = "expect")]
+        pub expect: TestExpect,
+        #[serde(rename = "effects")]
+        pub effects: TestEffects,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TestBindingsItem {
+        #[serde(rename = "capsule")]
+        pub capsule: super::value_types::DottedId,
+        #[serde(rename = "port")]
+        pub port: super::value_types::Token,
+        #[serde(rename = "value", default, deserialize_with = "crate::present")]
+        pub value: Option<serde_json::Value>,
+        /// A fixed signal occurrence; signals carry no stored value.
+        #[serde(rename = "signal", default, deserialize_with = "crate::present")]
+        pub signal: Option<TestBindingsItemSignal>,
+    }
+
+    json_const!(
+        /// A fixed signal occurrence; signals carry no stored value.
+        TestBindingsItemSignal = r#"true"#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TestTarget {
+        #[serde(rename = "capsule")]
+        pub capsule: super::value_types::DottedId,
+        #[serde(rename = "revision")]
+        pub revision: i64,
+    }
+
+    json_const!(
+        TestMode = r#""isolated""#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TestTriggersItem {
+        #[serde(rename = "capsule")]
+        pub capsule: super::value_types::DottedId,
+        #[serde(rename = "payload")]
+        pub payload: std::collections::BTreeMap<String, serde_json::Value>,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TestExpect {
+        #[serde(rename = "outputs", default, deserialize_with = "crate::present")]
+        pub outputs: Option<std::collections::BTreeMap<String, serde_json::Value>>,
+        #[serde(rename = "exits", default, deserialize_with = "crate::present")]
+        pub exits: Option<Vec<TestExpectExitsItem>>,
+        #[serde(rename = "error_code", default, deserialize_with = "crate::present")]
+        pub error_code: Option<Option<super::value_types::Token>>,
+        #[serde(rename = "verdict", default, deserialize_with = "crate::present")]
+        pub verdict: Option<bool>,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TestExpectExitsItem {
+        #[serde(rename = "capsule")]
+        pub capsule: super::value_types::DottedId,
+        #[serde(rename = "exit", deserialize_with = "crate::nullable")]
+        pub exit: Option<super::value_types::Token>,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TestEffects {
+        #[serde(rename = "mode")]
+        pub mode: TestEffectsMode,
+        #[serde(rename = "responses")]
+        pub responses: Vec<TestEffectsResponsesItem>,
+    }
+
+    json_const!(
+        TestEffectsMode = r#""stub""#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TestEffectsResponsesItem {
+        #[serde(rename = "capsule")]
+        pub capsule: super::value_types::DottedId,
+        #[serde(rename = "outputs")]
+        pub outputs: std::collections::BTreeMap<String, serde_json::Value>,
+        #[serde(rename = "exit", deserialize_with = "crate::nullable")]
+        pub exit: Option<super::value_types::Token>,
+        #[serde(rename = "error_code", deserialize_with = "crate::nullable")]
+        pub error_code: Option<super::value_types::Token>,
+    }
+}
+
 /// Types from app-image.schema.json (urn:capsuleer:app-image:1).
 pub mod app_image {
 
@@ -53,9 +448,9 @@ pub mod app_image {
         /// The core catalogue's version (renderers, types, ops, events, effect actions).
         #[serde(rename = "core")]
         pub core: i64,
-        /// The $id of every schema in the set, sorted.
-        #[serde(rename = "schemas")]
-        pub schemas: Vec<String>,
+        /// The schema index entries the image is checked against: the sha256, in lower-case hex, of the canonical JSON array of the sorted $ids of this schema and every schema it reaches through $ref, each listed in schemas/index.json. A reader refuses an image whose digest differs from its own. Adding a schema the image doesn't use leaves it unchanged; a new major version of one it uses changes it.
+        #[serde(rename = "schema_index")]
+        pub schema_index: String,
     }
 
     /// One capsule: its declaration exactly as written, which the capsule schema itself checks, so every field a schema step adds is carried with no change here; beside it the compiled forms ARC-0011 requires - pinned home and family, expanded text, resolved ports, setting layers, capabilities and its source. Programs, scripts and machines are compiled in their own sections. DeclarationFields says how each capsule field is carried.
@@ -68,10 +463,10 @@ pub mod app_image {
         /// The catalogue renderer id that draws it, from its type. The renderer binds to exactly this id (REQ-0023).
         #[serde(rename = "renderer")]
         pub renderer: super::value_types::Token,
-        #[serde(rename = "home")]
+        #[serde(rename = "home", default, deserialize_with = "crate::present")]
         pub home: Option<CapsuleHome>,
         /// A family member, expanded: the fields it takes from its family capsule are copied into it and listed in provides, each found at the same path in the family capsule.
-        #[serde(rename = "family")]
+        #[serde(rename = "family", default, deserialize_with = "crate::present")]
         pub family: Option<CapsuleFamily>,
         /// As in the capsule, with a family member's intent and description filled in.
         #[serde(rename = "text")]
@@ -79,8 +474,8 @@ pub mod app_image {
         /// Every port, resolved from the op's signature, the type and the capsule's own declarations; sorted by direction (in before out), then name.
         #[serde(rename = "ports")]
         pub ports: Vec<Port>,
-        /// Every capsule reference inside the declaration that no compiled form pins (in logic, bindings or content), keyed by the pointer to it in this entry, at the revision the image was built from.
-        #[serde(rename = "pins")]
+        /// Every capsule reference inside the declaration that no compiled form pins, keyed by the pointer to it in this entry (/declaration/...), with the capsule and the revision the image was built from. A reference is a field whose declared meaning is a capsule, as ResidualReferences lists - never a string that merely equals a capsule id, such as prose. Every such reference has a pin, and every pin is such a reference.
+        #[serde(rename = "pins", default, deserialize_with = "crate::present")]
         pub pins: Option<std::collections::BTreeMap<String, Pin>>,
         /// Keyed by setting id. Lists every setting the type turns off, locks or hides, and every setting with a type default or an own value. Any other setting resolves plainly: policy on, the catalogue default, no type default or own value, and the stored layers its scopes allow.
         #[serde(rename = "settings")]
@@ -140,9 +535,9 @@ pub mod app_image {
         pub direction: PortDirection,
         #[serde(rename = "value_type")]
         pub value_type: super::value_types::ValueType,
-        #[serde(rename = "required")]
+        #[serde(rename = "required", default, deserialize_with = "crate::present")]
         pub required: Option<bool>,
-        #[serde(rename = "many")]
+        #[serde(rename = "many", default, deserialize_with = "crate::present")]
         pub many: Option<bool>,
         #[serde(rename = "source")]
         pub source: Source,
@@ -460,7 +855,7 @@ pub mod app_image {
         /// Sorted by target capsule, then target port (each input has one writer).
         #[serde(rename = "wires")]
         pub wires: Vec<Wire>,
-        #[serde(rename = "verdict")]
+        #[serde(rename = "verdict", default, deserialize_with = "crate::present")]
         pub verdict: Option<ProgramVerdict>,
         #[serde(rename = "source")]
         pub source: Source,
@@ -527,7 +922,7 @@ pub mod app_image {
         #[serde(rename = "wires")]
         pub wires: Vec<Wire>,
         /// The cleanup entry every path passes, when the script has one.
-        #[serde(rename = "finally")]
+        #[serde(rename = "finally", default, deserialize_with = "crate::present")]
         pub finally: Option<ScriptFinally>,
         #[serde(rename = "source")]
         pub source: Source,
@@ -554,7 +949,7 @@ pub mod app_image {
         #[serde(rename = "to")]
         pub to: Pin,
         /// Only on a catch exit: the error codes it handles, sorted. Omitted means every error.
-        #[serde(rename = "codes")]
+        #[serde(rename = "codes", default, deserialize_with = "crate::present")]
         pub codes: Option<Vec<super::value_types::Token>>,
         #[serde(rename = "source")]
         pub source: Source,
@@ -636,7 +1031,7 @@ pub mod app_image {
         #[serde(rename = "priority")]
         pub priority: i64,
         /// The owned boolean output port that must read true.
-        #[serde(rename = "guard")]
+        #[serde(rename = "guard", default, deserialize_with = "crate::present")]
         pub guard: Option<PortPin>,
         #[serde(rename = "source")]
         pub source: Source,
@@ -662,68 +1057,82 @@ pub mod app_image {
         pub source: Source,
     }
 
+    json_const!(
+        /// Where a declaration names a capsule outside the fields compiled with pins (home, family, wires, verdict, finally, flow, machine), and so where capsules.*.pins must pin it. op_params mirrors the references validate.mjs counts when it refuses deleting a capsule still in use: a parameter of the declared logic op, for those ops, and for trigger only when on is button or change. binding_kinds: a binding whose source kind names a capsule. typed: a value read by its value type - each setting value by the setting's value type, each state field's default by its value_type, logic.op.value by logic.op.value_type - names a capsule where the type is a ref to capsule, a menu's link item (kind menu), a keymap target's capsule or menu, or - in a keymap target that sets a setting - wherever the value it sets names one, read by that setting's own value type. The const is the table; app-image.test.mjs checks it against validate.mjs.
+        ResidualReferences = r#"{"op_params":[{"ops":["use","map","filter","reduce","group"],"param":"component"},{"ops":["set"],"param":"variable"},{"ops":["effect"],"param":"compensate"},{"ops":["trigger"],"param":"ref","when_on":["button","change"]},{"ops":["state_get","state_set"],"param":"capsule"},{"ops":["timer_start","timer_cancel"],"param":"timer"}],"binding_kinds":["variable"],"typed":["ref to capsule","menu link","keymap target capsule or menu","keymap target set value, by its setting's value type"]}"#
+    );
+
     /// How the image carries each field of the capsule schema. Every one is in the declaration as written; those that hold references or need compiling also have the compiled form named here. app-image.test.mjs fails when the capsule schema has a field this list doesn't name, so a new field gets a decision, and a compiled form where ARC-0011 needs one.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     pub struct DeclarationFields {
         /// As declared.
-        #[serde(rename = "schema")]
+        #[serde(rename = "schema", default, deserialize_with = "crate::present")]
         pub schema: Option<serde_json::Value>,
         /// As declared; also the entry's key in capsules.
-        #[serde(rename = "id")]
+        #[serde(rename = "id", default, deserialize_with = "crate::present")]
         pub id: Option<serde_json::Value>,
         /// As declared; renderer holds its type's catalogue renderer id.
-        #[serde(rename = "type")]
+        #[serde(rename = "type", default, deserialize_with = "crate::present")]
         pub type_: Option<serde_json::Value>,
         /// As declared; every pin to this capsule names it.
-        #[serde(rename = "revision")]
+        #[serde(rename = "revision", default, deserialize_with = "crate::present")]
         pub revision: Option<serde_json::Value>,
         /// As declared.
-        #[serde(rename = "owner")]
+        #[serde(rename = "owner", default, deserialize_with = "crate::present")]
         pub owner: Option<serde_json::Value>,
         /// As declared.
-        #[serde(rename = "origin")]
+        #[serde(rename = "origin", default, deserialize_with = "crate::present")]
         pub origin: Option<serde_json::Value>,
         /// As declared; compiled to capsules.*.family, its family pinned and the fields it provides listed.
-        #[serde(rename = "family")]
+        #[serde(rename = "family", default, deserialize_with = "crate::present")]
         pub family: Option<serde_json::Value>,
         /// As declared; compiled to capsules.*.text with a family member's intent and description filled in.
-        #[serde(rename = "text")]
+        #[serde(rename = "text", default, deserialize_with = "crate::present")]
         pub text: Option<serde_json::Value>,
         /// As declared; compiled to capsules.*.home, pinned.
-        #[serde(rename = "home")]
+        #[serde(rename = "home", default, deserialize_with = "crate::present")]
         pub home: Option<serde_json::Value>,
         /// As declared; its props follow the renderer contracts.
-        #[serde(rename = "content")]
+        #[serde(rename = "content", default, deserialize_with = "crate::present")]
         pub content: Option<serde_json::Value>,
         /// As declared; compiled to capsules.*.ports, resolved from the op, the type and the declaration, each with its source.
-        #[serde(rename = "ports")]
+        #[serde(rename = "ports", default, deserialize_with = "crate::present")]
         pub ports: Option<serde_json::Value>,
-        /// As declared.
-        #[serde(rename = "bindings")]
+        /// As declared; a binding to a capsule (a variable) is pinned in capsules.*.pins.
+        #[serde(rename = "bindings", default, deserialize_with = "crate::present")]
         pub bindings: Option<serde_json::Value>,
         /// As declared.
-        #[serde(rename = "state_fields")]
+        #[serde(rename = "state_fields", default, deserialize_with = "crate::present")]
         pub state_fields: Option<serde_json::Value>,
+        /// As declared; confidentiality remains attached to the capsule and its values.
+        #[serde(rename = "secret", default, deserialize_with = "crate::present")]
+        pub secret: Option<serde_json::Value>,
+        /// As declared; the recorded run retains its snapshot target, access provenance and secret-use markers.
+        #[serde(rename = "trace", default, deserialize_with = "crate::present")]
+        pub trace: Option<serde_json::Value>,
+        /// As declared; fixed inputs, expected results and stub effect declarations remain isolated test data.
+        #[serde(rename = "test", default, deserialize_with = "crate::present")]
+        pub test: Option<serde_json::Value>,
         /// As declared; capsule references inside it are pinned in capsules.*.pins.
-        #[serde(rename = "logic")]
+        #[serde(rename = "logic", default, deserialize_with = "crate::present")]
         pub logic: Option<serde_json::Value>,
         /// As declared; compiled to machines, with pinned actions and guards and sourced states and transitions.
-        #[serde(rename = "machine")]
+        #[serde(rename = "machine", default, deserialize_with = "crate::present")]
         pub machine: Option<serde_json::Value>,
         /// As declared; compiled to the wires of programs, scripts or machines, pinned and sourced.
-        #[serde(rename = "wires")]
+        #[serde(rename = "wires", default, deserialize_with = "crate::present")]
         pub wires: Option<serde_json::Value>,
         /// As declared; compiled to programs.*.verdict, pinned.
-        #[serde(rename = "verdict")]
+        #[serde(rename = "verdict", default, deserialize_with = "crate::present")]
         pub verdict: Option<serde_json::Value>,
         /// As declared; compiled to scripts.*.finally, pinned.
-        #[serde(rename = "finally")]
+        #[serde(rename = "finally", default, deserialize_with = "crate::present")]
         pub finally: Option<serde_json::Value>,
         /// As declared; compiled to scripts.*.edges, pinned and sourced, with catch codes.
-        #[serde(rename = "flow")]
+        #[serde(rename = "flow", default, deserialize_with = "crate::present")]
         pub flow: Option<serde_json::Value>,
-        /// As declared; compiled to the own layer of capsules.*.settings.
-        #[serde(rename = "values")]
+        /// As declared; compiled to the own layer of capsules.*.settings; capsule references inside it are pinned in capsules.*.pins.
+        #[serde(rename = "values", default, deserialize_with = "crate::present")]
         pub values: Option<serde_json::Value>,
     }
 }
@@ -767,7 +1176,7 @@ pub mod change_set {
         #[serde(rename = "capsule")]
         pub capsule: super::capsule::Capsule,
         /// Null for a new capsule; otherwise the current stored revision this put replaces.
-        #[serde(rename = "replaces_revision")]
+        #[serde(rename = "replaces_revision", deserialize_with = "crate::nullable")]
         pub replaces_revision: Option<i64>,
     }
 
@@ -806,27 +1215,27 @@ pub mod capsule_type {
         #[serde(rename = "forms")]
         pub forms: Vec<CapsuleTypeFormsItem>,
         /// This type's default for any catalogue setting. Checked against the setting's value type.
-        #[serde(rename = "defaults")]
+        #[serde(rename = "defaults", default, deserialize_with = "crate::present")]
         pub defaults: Option<std::collections::BTreeMap<String, serde_json::Value>>,
         #[serde(rename = "policy")]
         pub policy: std::collections::BTreeMap<String, CapsuleTypePolicyValue>,
         /// Text shown beside a locked setting.
-        #[serde(rename = "locked_reason_key")]
+        #[serde(rename = "locked_reason_key", default, deserialize_with = "crate::present")]
         pub locked_reason_key: Option<super::value_types::DottedId>,
         /// Its stylable parts for the Design group.
         #[serde(rename = "parts")]
         pub parts: Vec<super::design::Part>,
         /// Places inside it that hold child capsules.
-        #[serde(rename = "hosts")]
+        #[serde(rename = "hosts", default, deserialize_with = "crate::present")]
         pub hosts: Option<Vec<CapsuleTypeHostsItem>>,
         /// Ports every capsule of this type has. Logic types also get the ports their op defines.
-        #[serde(rename = "ports")]
+        #[serde(rename = "ports", default, deserialize_with = "crate::present")]
         pub ports: Option<Vec<super::capsule::Port>>,
         /// Capsules of this type are made at runtime, one per object (a tab per record, a cell per field, a field capsule per setting). The family capsule declares the pattern; each member is <family id>.<key> and binds to its object.
-        #[serde(rename = "family")]
+        #[serde(rename = "family", default, deserialize_with = "crate::present")]
         pub family: Option<CapsuleTypeFamily>,
         /// Logic types: which op their capsules run.
-        #[serde(rename = "logic")]
+        #[serde(rename = "logic", default, deserialize_with = "crate::present")]
         pub logic: Option<CapsuleTypeLogic>,
     }
 
@@ -878,7 +1287,7 @@ pub mod capsule_type {
         pub accepts: Vec<String>,
         #[serde(rename = "max_children")]
         pub max_children: i64,
-        #[serde(rename = "arrangement")]
+        #[serde(rename = "arrangement", default, deserialize_with = "crate::present")]
         pub arrangement: Option<CapsuleTypeHostsItemArrangement>,
     }
 
@@ -905,7 +1314,7 @@ pub mod capsule_type {
         /// What each member stands for.
         #[serde(rename = "binds_to")]
         pub binds_to: CapsuleTypeFamilyBindsTo,
-        #[serde(rename = "max_members")]
+        #[serde(rename = "max_members", default, deserialize_with = "crate::present")]
         pub max_members: Option<i64>,
     }
 
@@ -936,16 +1345,158 @@ pub mod capsule_type {
     pub struct CapsuleTypeLogic {
         #[serde(rename = "op")]
         pub op: super::capsule::OpName,
+        /// Inherited effect volume for a script or program instance without its own op parameters.
+        #[serde(rename = "max_effects", default, deserialize_with = "crate::present")]
+        pub max_effects: Option<i64>,
     }
 }
 
 /// Types from capsule.schema.json (urn:capsuleer:capsule:1).
 pub mod capsule {
 
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpName {
+        #[serde(rename = "log")]
+        Log,
+        #[serde(rename = "state_machine")]
+        StateMachine,
+        #[serde(rename = "program")]
+        Program,
+        #[serde(rename = "input")]
+        Input,
+        #[serde(rename = "const")]
+        Const,
+        #[serde(rename = "disabled")]
+        Disabled,
+        #[serde(rename = "clock")]
+        Clock,
+        #[serde(rename = "compare")]
+        Compare,
+        #[serde(rename = "range")]
+        Range,
+        #[serde(rename = "member")]
+        Member,
+        #[serde(rename = "math")]
+        Math,
+        #[serde(rename = "clamp")]
+        Clamp,
+        #[serde(rename = "round")]
+        Round,
+        #[serde(rename = "convert")]
+        Convert,
+        #[serde(rename = "all")]
+        All,
+        #[serde(rename = "any")]
+        Any,
+        #[serde(rename = "not")]
+        Not,
+        #[serde(rename = "count_in_window")]
+        CountInWindow,
+        #[serde(rename = "timer")]
+        Timer,
+        #[serde(rename = "cycle")]
+        Cycle,
+        #[serde(rename = "latch")]
+        Latch,
+        #[serde(rename = "sample")]
+        Sample,
+        #[serde(rename = "peak")]
+        Peak,
+        #[serde(rename = "emit")]
+        Emit,
+        #[serde(rename = "select")]
+        Select,
+        #[serde(rename = "fallback")]
+        Fallback,
+        #[serde(rename = "cache")]
+        Cache,
+        #[serde(rename = "variable")]
+        Variable,
+        #[serde(rename = "use")]
+        Use,
+        #[serde(rename = "script")]
+        Script,
+        #[serde(rename = "trigger")]
+        Trigger,
+        #[serde(rename = "branch")]
+        Branch,
+        #[serde(rename = "loop")]
+        Loop,
+        #[serde(rename = "set")]
+        Set,
+        #[serde(rename = "return")]
+        Return,
+        #[serde(rename = "effect")]
+        Effect,
+        #[serde(rename = "fail")]
+        Fail,
+        #[serde(rename = "wait")]
+        Wait,
+        #[serde(rename = "record_get")]
+        RecordGet,
+        #[serde(rename = "record_make")]
+        RecordMake,
+        #[serde(rename = "map")]
+        Map,
+        #[serde(rename = "filter")]
+        Filter,
+        #[serde(rename = "reduce")]
+        Reduce,
+        #[serde(rename = "sort")]
+        Sort,
+        #[serde(rename = "group")]
+        Group,
+        #[serde(rename = "optional_make")]
+        OptionalMake,
+        #[serde(rename = "optional_read")]
+        OptionalRead,
+        #[serde(rename = "union_make")]
+        UnionMake,
+        #[serde(rename = "union_read")]
+        UnionRead,
+        #[serde(rename = "interval_make")]
+        IntervalMake,
+        #[serde(rename = "interval_read")]
+        IntervalRead,
+        #[serde(rename = "interval_math")]
+        IntervalMath,
+        #[serde(rename = "interval_contains")]
+        IntervalContains,
+        #[serde(rename = "date_add")]
+        DateAdd,
+        #[serde(rename = "time_add")]
+        TimeAdd,
+        #[serde(rename = "time_at")]
+        TimeAt,
+        #[serde(rename = "time_parts")]
+        TimeParts,
+        #[serde(rename = "format")]
+        Format,
+        #[serde(rename = "state_get")]
+        StateGet,
+        #[serde(rename = "state_set")]
+        StateSet,
+        #[serde(rename = "debounce")]
+        Debounce,
+        #[serde(rename = "throttle")]
+        Throttle,
+        #[serde(rename = "timer_start")]
+        TimerStart,
+        #[serde(rename = "timer_cancel")]
+        TimerCancel,
+    }
+
     /// The one schema every capsule is an instance of: screen capsules, bars, pages, controls, table cells, setting fields, and data and logic capsules alike. A capsule has every setting in the catalogue; this record holds only what is not a setting (its identity, home, ports, bindings, logic and wires) plus sparse instance values. Groups: identity, text, content, structure, placement, layout, behaviour, lifecycle, appearance, design, interaction, attention, data, logic, settings, access, state. Settings carry the configurable part of every group; see the setting catalogue.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct Capsule {
+        /// All values of this capsule are confidential. Traces record use, never payloads.
+        #[serde(rename = "secret", default, deserialize_with = "crate::present")]
+        pub secret: Option<bool>,
+        #[serde(rename = "trace", default, deserialize_with = "crate::present")]
+        pub trace: Option<super::trace::Trace>,
+        #[serde(rename = "test", default, deserialize_with = "crate::present")]
+        pub test: Option<super::test::Test>,
         #[serde(rename = "schema")]
         pub schema: CapsuleSchema,
         /// Identity. One canonical id for every kind of capsule: dotted, lower case. A family member is <family id>.<key>. Package capsules start with the package name.
@@ -962,46 +1513,46 @@ pub mod capsule {
         #[serde(rename = "origin")]
         pub origin: CapsuleOrigin,
         /// Structure. Set on a family member: the family capsule it belongs to and the object it stands for. Detaching it keeps the binding (a moved tab still switches its record).
-        #[serde(rename = "family")]
+        #[serde(rename = "family", default, deserialize_with = "crate::present")]
         pub family: Option<CapsuleFamily>,
         /// Text. The label is a key into the text table (per locale), never literal, and must resolve. intent and description are the maker's own words in the base language, like a commit message: required on every capsule except a family member, which takes its family's. A person's own name for it is the setting text.name.
         #[serde(rename = "text")]
         pub text: CapsuleText,
         /// Structure. The host inside a parent it belongs to and returns to when the place it was moved to goes away. Where it currently sits is the setting placement.target.
-        #[serde(rename = "home")]
+        #[serde(rename = "home", default, deserialize_with = "crate::present")]
         pub home: Option<CapsuleHome>,
         /// Content. Inputs for its type's renderer. Data only: plain JSON values, checked by the renderer's own contract.
-        #[serde(rename = "content")]
+        #[serde(rename = "content", default, deserialize_with = "crate::present")]
         pub content: Option<CapsuleContent>,
         /// Data. Its typed inputs and outputs, beyond those its type gives it. A logic capsule's ports are exactly its op's signature in the catalogue (core.json ops): each one declared here must be one of them, in its direction and type, and those left out are filled in from the signature. A program or script declares its own interface here.
-        #[serde(rename = "ports")]
+        #[serde(rename = "ports", default, deserialize_with = "crate::present")]
         pub ports: Option<Vec<Port>>,
         /// Data. Where an input port's value comes from.
-        #[serde(rename = "bindings")]
+        #[serde(rename = "bindings", default, deserialize_with = "crate::present")]
         pub bindings: Option<Vec<CapsuleBindingsItem>>,
         /// Fields owned by this capsule instance; personal values belong to the active local profile.
-        #[serde(rename = "state_fields")]
+        #[serde(rename = "state_fields", default, deserialize_with = "crate::present")]
         pub state_fields: Option<std::collections::BTreeMap<String, StateField>>,
         /// Logic. The op a logic capsule runs, with its parameters.
-        #[serde(rename = "logic")]
+        #[serde(rename = "logic", default, deserialize_with = "crate::present")]
         pub logic: Option<CapsuleLogic>,
         /// State-machine declaration. Highest priority eligible transition runs first. Each transition takes exit actions, changes state, then takes entry actions, in array order. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. All work shares the run budgets; exceeding max_steps_per_event fails with step_budget.
-        #[serde(rename = "machine")]
+        #[serde(rename = "machine", default, deserialize_with = "crate::present")]
         pub machine: Option<CapsuleMachine>,
         /// Logic. A program capsule's wiring between its children's ports. Output to input; one writer per input; types (and units) must match.
-        #[serde(rename = "wires")]
+        #[serde(rename = "wires", default, deserialize_with = "crate::present")]
         pub wires: Option<Vec<CapsuleWiresItem>>,
         /// Logic. A program's boolean result port.
-        #[serde(rename = "verdict")]
+        #[serde(rename = "verdict", default, deserialize_with = "crate::present")]
         pub verdict: Option<PortRef>,
         /// Script cleanup entry. Explicit finally exits lead here on completion or an uncaught failure; every path must pass this entry. Cleanup failure ends the run with its code.
-        #[serde(rename = "finally")]
+        #[serde(rename = "finally", default, deserialize_with = "crate::present")]
         pub finally: Option<String>,
         /// Logic. A script capsule's order of steps: from a step's exit to the next step. Exits: trigger, set, effect and use have next; branch has then and else; loop has body (run per pass) and done. Each exit leads to one step, every step is reachable from a trigger, and the flow has no cycles (a loop repeats its body itself).
-        #[serde(rename = "flow")]
+        #[serde(rename = "flow", default, deserialize_with = "crate::present")]
         pub flow: Option<Vec<CapsuleFlowItem>>,
         /// Settings. This instance's own values (the layer above its type defaults, below shared and personal). Sparse: only what differs.
-        #[serde(rename = "values")]
+        #[serde(rename = "values", default, deserialize_with = "crate::present")]
         pub values: Option<std::collections::BTreeMap<String, serde_json::Value>>,
     }
 
@@ -1046,7 +1597,7 @@ pub mod capsule {
         #[serde(rename = "made_by")]
         pub made_by: CapsuleOriginMadeBy,
         /// name@version when it came from a package.
-        #[serde(rename = "package")]
+        #[serde(rename = "package", default, deserialize_with = "crate::present")]
         pub package: Option<String>,
         #[serde(rename = "created_ms")]
         pub created_ms: i64,
@@ -1119,14 +1670,14 @@ pub mod capsule {
         #[serde(rename = "title_key")]
         pub title_key: super::value_types::DottedId,
         /// One line: why this capsule exists, what it is for.
-        #[serde(rename = "intent")]
+        #[serde(rename = "intent", default, deserialize_with = "crate::present")]
         pub intent: Option<String>,
         /// What it does and how it behaves.
-        #[serde(rename = "description")]
+        #[serde(rename = "description", default, deserialize_with = "crate::present")]
         pub description: Option<String>,
-        #[serde(rename = "purpose_key")]
+        #[serde(rename = "purpose_key", default, deserialize_with = "crate::present")]
         pub purpose_key: Option<super::value_types::DottedId>,
-        #[serde(rename = "help_key")]
+        #[serde(rename = "help_key", default, deserialize_with = "crate::present")]
         pub help_key: Option<super::value_types::DottedId>,
     }
 
@@ -1144,23 +1695,26 @@ pub mod capsule {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct CapsuleContent {
-        #[serde(rename = "props")]
+        #[serde(rename = "props", default, deserialize_with = "crate::present")]
         pub props: Option<std::collections::BTreeMap<String, serde_json::Value>>,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct Port {
+        /// Confidential port data is redacted in records and propagates through computation.
+        #[serde(rename = "secret", default, deserialize_with = "crate::present")]
+        pub secret: Option<bool>,
         #[serde(rename = "name")]
         pub name: super::value_types::Token,
         #[serde(rename = "direction")]
         pub direction: PortDirection,
         #[serde(rename = "value_type")]
         pub value_type: super::value_types::ValueType,
-        #[serde(rename = "required")]
+        #[serde(rename = "required", default, deserialize_with = "crate::present")]
         pub required: Option<bool>,
         /// An input that accepts several wires (all, any, emit gates).
-        #[serde(rename = "many")]
+        #[serde(rename = "many", default, deserialize_with = "crate::present")]
         pub many: Option<bool>,
     }
 
@@ -1275,7 +1829,9 @@ pub mod capsule {
         BranchRanges(OpBranchRanges),
         Fail(OpFail),
         Wait(OpWait),
-        ProgramEtc(OpProgramEtc),
+        DisabledEtc(OpDisabledEtc),
+        Program(OpProgram),
+        Log(OpLog),
         SelectFallbackReturn(OpSelectFallbackReturn),
         Script(OpScript),
         Cache(OpCache),
@@ -1344,7 +1900,7 @@ pub mod capsule {
         pub event: super::value_types::DottedId,
         #[serde(rename = "duration_ms")]
         pub duration_ms: i64,
-        #[serde(rename = "timeout_ms")]
+        #[serde(rename = "timeout_ms", default, deserialize_with = "crate::present")]
         pub timeout_ms: Option<i64>,
     }
 
@@ -1363,7 +1919,7 @@ pub mod capsule {
         pub duration_ms: i64,
         #[serde(rename = "edge")]
         pub edge: OpThrottleEdge,
-        #[serde(rename = "timeout_ms")]
+        #[serde(rename = "timeout_ms", default, deserialize_with = "crate::present")]
         pub timeout_ms: Option<i64>,
     }
 
@@ -1414,7 +1970,7 @@ pub mod capsule {
         pub name: OpRecordMakeName,
         #[serde(rename = "value_type")]
         pub value_type: super::value_types::ObjectType,
-        #[serde(rename = "field_ports")]
+        #[serde(rename = "field_ports", default, deserialize_with = "crate::present")]
         pub field_ports: Option<std::collections::BTreeMap<String, super::value_types::Token>>,
     }
 
@@ -1536,9 +2092,9 @@ pub mod capsule {
         pub name: OpIntervalMakeName,
         #[serde(rename = "value_type")]
         pub value_type: super::value_types::IntervalType,
-        #[serde(rename = "lo_inclusive")]
+        #[serde(rename = "lo_inclusive", default, deserialize_with = "crate::present")]
         pub lo_inclusive: Option<bool>,
-        #[serde(rename = "hi_inclusive")]
+        #[serde(rename = "hi_inclusive", default, deserialize_with = "crate::present")]
         pub hi_inclusive: Option<bool>,
     }
 
@@ -1748,7 +2304,7 @@ pub mod capsule {
         pub name: OpWaitName,
         #[serde(rename = "event")]
         pub event: super::value_types::DottedId,
-        #[serde(rename = "timeout_ms")]
+        #[serde(rename = "timeout_ms", default, deserialize_with = "crate::present")]
         pub timeout_ms: Option<i64>,
     }
 
@@ -1758,15 +2314,13 @@ pub mod capsule {
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
-    pub struct OpProgramEtc {
+    pub struct OpDisabledEtc {
         #[serde(rename = "name")]
-        pub name: OpProgramEtcName,
+        pub name: OpDisabledEtcName,
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
-    pub enum OpProgramEtcName {
-        #[serde(rename = "program")]
-        Program,
+    pub enum OpDisabledEtcName {
         #[serde(rename = "disabled")]
         Disabled,
         #[serde(rename = "clock")]
@@ -1786,6 +2340,35 @@ pub mod capsule {
         #[serde(rename = "peak")]
         Peak,
     }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpProgram {
+        #[serde(rename = "name")]
+        pub name: OpProgramName,
+        /// Maximum emits per evaluation, including component calls; omitted means zero.
+        #[serde(rename = "max_effects", default, deserialize_with = "crate::present")]
+        pub max_effects: Option<i64>,
+    }
+
+    json_const!(
+        OpProgramName = r#""program""#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpLog {
+        #[serde(rename = "name")]
+        pub name: OpLogName,
+        #[serde(rename = "level")]
+        pub level: super::value_types::Token,
+        #[serde(rename = "message_key")]
+        pub message_key: super::value_types::DottedId,
+    }
+
+    json_const!(
+        OpLogName = r#""log""#
+    );
 
     /// select: inputs when (true/false), then and else, output out; gives then when when is a known true, else otherwise. fallback: inputs value and otherwise, output out; gives value when it is known, otherwise when it is unknown or an error. Inputs and output share one value type. branch: exits then or else on its when input; return: ends the script, its inputs giving the script's outputs.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -1864,12 +2447,12 @@ pub mod capsule {
         #[serde(rename = "revision")]
         pub revision: i64,
         /// Script calls only; defaults to logic.call_timeout_ms.
-        #[serde(rename = "timeout_ms")]
+        #[serde(rename = "timeout_ms", default, deserialize_with = "crate::present")]
         pub timeout_ms: Option<i64>,
         /// Lift every interface port to a list and apply the component once per position. Input lengths must agree at runtime.
-        #[serde(rename = "each")]
+        #[serde(rename = "each", default, deserialize_with = "crate::present")]
         pub each: Option<OpUseEach>,
-        #[serde(rename = "max_items")]
+        #[serde(rename = "max_items", default, deserialize_with = "crate::present")]
         pub max_items: Option<i64>,
     }
 
@@ -1890,13 +2473,13 @@ pub mod capsule {
         pub name: OpTriggerName,
         #[serde(rename = "on")]
         pub on: super::core_schema::TriggerKindName,
-        #[serde(rename = "ref")]
+        #[serde(rename = "ref", default, deserialize_with = "crate::present")]
         pub ref_: Option<String>,
-        #[serde(rename = "every_ms")]
+        #[serde(rename = "every_ms", default, deserialize_with = "crate::present")]
         pub every_ms: Option<i64>,
-        #[serde(rename = "source")]
+        #[serde(rename = "source", default, deserialize_with = "crate::present")]
         pub source: Option<OpTriggerSource>,
-        #[serde(rename = "field")]
+        #[serde(rename = "field", default, deserialize_with = "crate::present")]
         pub field: Option<super::value_types::Token>,
     }
 
@@ -1963,10 +2546,10 @@ pub mod capsule {
         #[serde(rename = "needs_approval")]
         pub needs_approval: bool,
         /// Defaults to logic.effect_timeout_ms; overrun fails with timeout.
-        #[serde(rename = "timeout_ms")]
+        #[serde(rename = "timeout_ms", default, deserialize_with = "crate::present")]
         pub timeout_ms: Option<i64>,
         /// Effect step in this script, checked against its action signature, to undo this effect on failure or cancellation. Completed effects are undone in reverse order.
-        #[serde(rename = "compensate")]
+        #[serde(rename = "compensate", default, deserialize_with = "crate::present")]
         pub compensate: Option<String>,
     }
 
@@ -2174,11 +2757,11 @@ pub mod capsule {
         pub end: OpCycleEnd,
         #[serde(rename = "duration_ms")]
         pub duration_ms: i64,
-        #[serde(rename = "quantum")]
+        #[serde(rename = "quantum", default, deserialize_with = "crate::present")]
         pub quantum: Option<super::value_types::Decimal>,
         #[serde(rename = "rounding")]
         pub rounding: Rounding,
-        #[serde(rename = "max_levels")]
+        #[serde(rename = "max_levels", default, deserialize_with = "crate::present")]
         pub max_levels: Option<i64>,
     }
 
@@ -2220,6 +2803,9 @@ pub mod capsule {
         pub name: OpEmitName,
         #[serde(rename = "event")]
         pub event: super::value_types::DottedId,
+        /// Uses the usual approval flow and cannot lower the event's approval requirement.
+        #[serde(rename = "needs_approval")]
+        pub needs_approval: bool,
     }
 
     json_const!(
@@ -2262,7 +2848,7 @@ pub mod capsule {
         pub event: super::value_types::DottedId,
         #[serde(rename = "priority")]
         pub priority: i64,
-        #[serde(rename = "guard")]
+        #[serde(rename = "guard", default, deserialize_with = "crate::present")]
         pub guard: Option<PortRef>,
     }
 
@@ -2292,140 +2878,10 @@ pub mod capsule {
         #[serde(rename = "exit")]
         pub exit: super::value_types::Token,
         /// Only on a catch exit: handled error codes. Omitted means all errors. Catch lists from one step must not overlap.
-        #[serde(rename = "codes")]
+        #[serde(rename = "codes", default, deserialize_with = "crate::present")]
         pub codes: Option<Vec<super::value_types::Token>>,
         #[serde(rename = "to")]
         pub to: String,
-    }
-
-    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
-    pub enum OpName {
-        #[serde(rename = "state_machine")]
-        StateMachine,
-        #[serde(rename = "program")]
-        Program,
-        #[serde(rename = "input")]
-        Input,
-        #[serde(rename = "const")]
-        Const,
-        #[serde(rename = "disabled")]
-        Disabled,
-        #[serde(rename = "clock")]
-        Clock,
-        #[serde(rename = "compare")]
-        Compare,
-        #[serde(rename = "range")]
-        Range,
-        #[serde(rename = "member")]
-        Member,
-        #[serde(rename = "math")]
-        Math,
-        #[serde(rename = "clamp")]
-        Clamp,
-        #[serde(rename = "round")]
-        Round,
-        #[serde(rename = "convert")]
-        Convert,
-        #[serde(rename = "all")]
-        All,
-        #[serde(rename = "any")]
-        Any,
-        #[serde(rename = "not")]
-        Not,
-        #[serde(rename = "count_in_window")]
-        CountInWindow,
-        #[serde(rename = "timer")]
-        Timer,
-        #[serde(rename = "cycle")]
-        Cycle,
-        #[serde(rename = "latch")]
-        Latch,
-        #[serde(rename = "sample")]
-        Sample,
-        #[serde(rename = "peak")]
-        Peak,
-        #[serde(rename = "emit")]
-        Emit,
-        #[serde(rename = "select")]
-        Select,
-        #[serde(rename = "fallback")]
-        Fallback,
-        #[serde(rename = "cache")]
-        Cache,
-        #[serde(rename = "variable")]
-        Variable,
-        #[serde(rename = "use")]
-        Use,
-        #[serde(rename = "script")]
-        Script,
-        #[serde(rename = "trigger")]
-        Trigger,
-        #[serde(rename = "branch")]
-        Branch,
-        #[serde(rename = "loop")]
-        Loop,
-        #[serde(rename = "set")]
-        Set,
-        #[serde(rename = "return")]
-        Return,
-        #[serde(rename = "effect")]
-        Effect,
-        #[serde(rename = "fail")]
-        Fail,
-        #[serde(rename = "wait")]
-        Wait,
-        #[serde(rename = "record_get")]
-        RecordGet,
-        #[serde(rename = "record_make")]
-        RecordMake,
-        #[serde(rename = "map")]
-        Map,
-        #[serde(rename = "filter")]
-        Filter,
-        #[serde(rename = "reduce")]
-        Reduce,
-        #[serde(rename = "sort")]
-        Sort,
-        #[serde(rename = "group")]
-        Group,
-        #[serde(rename = "optional_make")]
-        OptionalMake,
-        #[serde(rename = "optional_read")]
-        OptionalRead,
-        #[serde(rename = "union_make")]
-        UnionMake,
-        #[serde(rename = "union_read")]
-        UnionRead,
-        #[serde(rename = "interval_make")]
-        IntervalMake,
-        #[serde(rename = "interval_read")]
-        IntervalRead,
-        #[serde(rename = "interval_math")]
-        IntervalMath,
-        #[serde(rename = "interval_contains")]
-        IntervalContains,
-        #[serde(rename = "date_add")]
-        DateAdd,
-        #[serde(rename = "time_add")]
-        TimeAdd,
-        #[serde(rename = "time_at")]
-        TimeAt,
-        #[serde(rename = "time_parts")]
-        TimeParts,
-        #[serde(rename = "format")]
-        Format,
-        #[serde(rename = "state_get")]
-        StateGet,
-        #[serde(rename = "state_set")]
-        StateSet,
-        #[serde(rename = "debounce")]
-        Debounce,
-        #[serde(rename = "throttle")]
-        Throttle,
-        #[serde(rename = "timer_start")]
-        TimerStart,
-        #[serde(rename = "timer_cancel")]
-        TimerCancel,
     }
 }
 
@@ -2450,6 +2906,9 @@ pub mod core_schema {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct Core {
+        /// Closed catalogue of trace log levels.
+        #[serde(rename = "log_levels")]
+        pub log_levels: Vec<super::value_types::Token>,
         /// The engine's closed trigger vocabulary; packages cannot add kinds.
         #[serde(rename = "trigger_kinds")]
         pub trigger_kinds: Vec<CoreTriggerKindsItem>,
@@ -2477,7 +2936,7 @@ pub mod core_schema {
         #[serde(rename = "effects")]
         pub effects: Vec<EffectAction>,
         /// Built-in capsules every app has, such as the default right-click menu.
-        #[serde(rename = "capsules")]
+        #[serde(rename = "capsules", default, deserialize_with = "crate::present")]
         pub capsules: Option<Vec<super::capsule::Capsule>>,
     }
 
@@ -2547,24 +3006,24 @@ pub mod core_schema {
         /// Its parameters by name, each with what it holds. Their shapes are in the capsule schema's Op.
         #[serde(rename = "params")]
         pub params: std::collections::BTreeMap<String, String>,
-        #[serde(rename = "type_vars")]
+        #[serde(rename = "type_vars", default, deserialize_with = "crate::present")]
         pub type_vars: Option<std::collections::BTreeMap<String, TypeVar>>,
         #[serde(rename = "ports")]
         pub ports: Vec<PortSignature>,
         /// Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action. direction, when given, is the direction they take on this capsule.
-        #[serde(rename = "ports_from")]
+        #[serde(rename = "ports_from", default, deserialize_with = "crate::present")]
         pub ports_from: Option<OpSignaturePortsFrom>,
         /// A script step: only a step capsule runs it, inside a script.
-        #[serde(rename = "step")]
+        #[serde(rename = "step", default, deserialize_with = "crate::present")]
         pub step: Option<bool>,
         /// The exits a script's flow can leave it by.
-        #[serde(rename = "exits")]
+        #[serde(rename = "exits", default, deserialize_with = "crate::present")]
         pub exits: Option<Vec<OpSignatureExitsItem>>,
         /// Keeps state from one evaluation to the next, so a wire loop may run through it.
         #[serde(rename = "stateful")]
         pub stateful: bool,
         /// Additional branch exits come from cases or ranges; default is always required.
-        #[serde(rename = "exits_from")]
+        #[serde(rename = "exits_from", default, deserialize_with = "crate::present")]
         pub exits_from: Option<OpSignatureExitsFrom>,
     }
 
@@ -2572,13 +3031,13 @@ pub mod core_schema {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct TypeVar {
-        #[serde(rename = "unit")]
+        #[serde(rename = "unit", default, deserialize_with = "crate::present")]
         pub unit: Option<super::value_types::Token>,
-        #[serde(rename = "kinds")]
+        #[serde(rename = "kinds", default, deserialize_with = "crate::present")]
         pub kinds: Option<Vec<ValueKind>>,
-        #[serde(rename = "kinds_when")]
+        #[serde(rename = "kinds_when", default, deserialize_with = "crate::present")]
         pub kinds_when: Option<TypeVarKindsWhen>,
-        #[serde(rename = "unit_param")]
+        #[serde(rename = "unit_param", default, deserialize_with = "crate::present")]
         pub unit_param: Option<super::value_types::Token>,
     }
 
@@ -2654,12 +3113,12 @@ pub mod core_schema {
         #[serde(rename = "type")]
         pub type_: PortSignatureType,
         /// An input that must have a writer or binding.
-        #[serde(rename = "required")]
+        #[serde(rename = "required", default, deserialize_with = "crate::present")]
         pub required: Option<bool>,
         /// An input that accepts several wires.
-        #[serde(rename = "many")]
+        #[serde(rename = "many", default, deserialize_with = "crate::present")]
         pub many: Option<bool>,
-        #[serde(rename = "only_when")]
+        #[serde(rename = "only_when", default, deserialize_with = "crate::present")]
         pub only_when: Option<std::collections::BTreeMap<String, String>>,
     }
 
@@ -2733,7 +3192,7 @@ pub mod core_schema {
     pub struct OpSignaturePortsFrom {
         #[serde(rename = "source")]
         pub source: OpSignaturePortsFromSource,
-        #[serde(rename = "direction")]
+        #[serde(rename = "direction", default, deserialize_with = "crate::present")]
         pub direction: Option<OpSignaturePortsFromDirection>,
     }
 
@@ -2792,6 +3251,9 @@ pub mod core_schema {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct Event {
+        /// Minimum approval requirement for an emit. Approval uses access.edit_shared and the normal effect approval path.
+        #[serde(rename = "needs_approval", default, deserialize_with = "crate::present")]
+        pub needs_approval: Option<bool>,
         #[serde(rename = "id")]
         pub id: super::value_types::DottedId,
         #[serde(rename = "purpose")]
@@ -2820,7 +3282,7 @@ pub mod core_schema {
         pub name: super::value_types::Token,
         #[serde(rename = "value_type")]
         pub value_type: super::value_types::ValueType,
-        #[serde(rename = "purpose")]
+        #[serde(rename = "purpose", default, deserialize_with = "crate::present")]
         pub purpose: Option<String>,
     }
 
@@ -2842,7 +3304,7 @@ pub mod core_schema {
         #[serde(rename = "needs_approval")]
         pub needs_approval: bool,
         /// How long an approval request stays open; 3600000 (one hour) when absent.
-        #[serde(rename = "request_lifetime_ms")]
+        #[serde(rename = "request_lifetime_ms", default, deserialize_with = "crate::present")]
         pub request_lifetime_ms: Option<i64>,
     }
 
@@ -2869,7 +3331,7 @@ pub mod design {
         pub name: super::value_types::Token,
         #[serde(rename = "label_key")]
         pub label_key: super::value_types::DottedId,
-        #[serde(rename = "states")]
+        #[serde(rename = "states", default, deserialize_with = "crate::present")]
         pub states: Option<Vec<PartStatesItem>>,
     }
 
@@ -2919,40 +3381,40 @@ pub mod design {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct Properties {
-        #[serde(rename = "background")]
+        #[serde(rename = "background", default, deserialize_with = "crate::present")]
         pub background: Option<Colour>,
-        #[serde(rename = "text_colour")]
+        #[serde(rename = "text_colour", default, deserialize_with = "crate::present")]
         pub text_colour: Option<Colour>,
-        #[serde(rename = "border_width")]
+        #[serde(rename = "border_width", default, deserialize_with = "crate::present")]
         pub border_width: Option<Box>,
-        #[serde(rename = "border_style")]
+        #[serde(rename = "border_style", default, deserialize_with = "crate::present")]
         pub border_style: Option<PropertiesBorderStyle>,
-        #[serde(rename = "border_colour")]
+        #[serde(rename = "border_colour", default, deserialize_with = "crate::present")]
         pub border_colour: Option<Colour>,
-        #[serde(rename = "radius")]
+        #[serde(rename = "radius", default, deserialize_with = "crate::present")]
         pub radius: Option<Box>,
-        #[serde(rename = "shadow")]
+        #[serde(rename = "shadow", default, deserialize_with = "crate::present")]
         pub shadow: Option<PropertiesShadow>,
-        #[serde(rename = "font_family")]
+        #[serde(rename = "font_family", default, deserialize_with = "crate::present")]
         pub font_family: Option<PropertiesFontFamily>,
-        #[serde(rename = "font_size")]
+        #[serde(rename = "font_size", default, deserialize_with = "crate::present")]
         pub font_size: Option<PropertiesFontSize>,
-        #[serde(rename = "font_weight")]
+        #[serde(rename = "font_weight", default, deserialize_with = "crate::present")]
         pub font_weight: Option<PropertiesFontWeight>,
-        #[serde(rename = "letter_spacing")]
+        #[serde(rename = "letter_spacing", default, deserialize_with = "crate::present")]
         pub letter_spacing: Option<i64>,
-        #[serde(rename = "text_transform")]
+        #[serde(rename = "text_transform", default, deserialize_with = "crate::present")]
         pub text_transform: Option<PropertiesTextTransform>,
-        #[serde(rename = "padding")]
+        #[serde(rename = "padding", default, deserialize_with = "crate::present")]
         pub padding: Option<Box>,
-        #[serde(rename = "opacity")]
+        #[serde(rename = "opacity", default, deserialize_with = "crate::present")]
         pub opacity: Option<i64>,
-        #[serde(rename = "blur")]
+        #[serde(rename = "blur", default, deserialize_with = "crate::present")]
         pub blur: Option<i64>,
         /// A named effect from the animation library; never custom keyframes.
-        #[serde(rename = "animation")]
+        #[serde(rename = "animation", default, deserialize_with = "crate::present")]
         pub animation: Option<PropertiesAnimation>,
-        #[serde(rename = "animation_ms")]
+        #[serde(rename = "animation_ms", default, deserialize_with = "crate::present")]
         pub animation_ms: Option<i64>,
     }
 
@@ -3058,17 +3520,17 @@ pub mod design {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct PartStyle {
-        #[serde(rename = "base")]
+        #[serde(rename = "base", default, deserialize_with = "crate::present")]
         pub base: Option<Properties>,
-        #[serde(rename = "hover")]
+        #[serde(rename = "hover", default, deserialize_with = "crate::present")]
         pub hover: Option<Properties>,
-        #[serde(rename = "active")]
+        #[serde(rename = "active", default, deserialize_with = "crate::present")]
         pub active: Option<Properties>,
-        #[serde(rename = "focus")]
+        #[serde(rename = "focus", default, deserialize_with = "crate::present")]
         pub focus: Option<Properties>,
-        #[serde(rename = "selected")]
+        #[serde(rename = "selected", default, deserialize_with = "crate::present")]
         pub selected: Option<Properties>,
-        #[serde(rename = "disabled")]
+        #[serde(rename = "disabled", default, deserialize_with = "crate::present")]
         pub disabled: Option<Properties>,
     }
 }
@@ -3094,7 +3556,7 @@ pub mod keymap {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct Chord {
-        #[serde(rename = "modifiers")]
+        #[serde(rename = "modifiers", default, deserialize_with = "crate::present")]
         pub modifiers: Option<Vec<Modifier>>,
         #[serde(rename = "key")]
         pub key: Key,
@@ -3146,7 +3608,7 @@ pub mod keymap {
         #[serde(rename = "hold")]
         pub hold: Vec<Modifier>,
         /// Show what each step will do while the keys are held; act when they are let go (the layout switcher's behaviour). Without it, every notch acts at once.
-        #[serde(rename = "preview")]
+        #[serde(rename = "preview", default, deserialize_with = "crate::present")]
         pub preview: Option<bool>,
     }
 
@@ -3254,10 +3716,10 @@ pub mod keymap {
         #[serde(rename = "action")]
         pub action: Action,
         /// For a switch on a key: which way it steps.
-        #[serde(rename = "direction")]
+        #[serde(rename = "direction", default, deserialize_with = "crate::present")]
         pub direction: Option<TargetActionDirection>,
         /// Which capsule it acts on; default the capsule using this keymap (or the one with focus, for global bindings).
-        #[serde(rename = "capsule")]
+        #[serde(rename = "capsule", default, deserialize_with = "crate::present")]
         pub capsule: Option<String>,
     }
 
@@ -3285,16 +3747,16 @@ pub mod keymap {
         #[serde(rename = "do")]
         pub do_: TargetSettingDo,
         /// For step: how much each press or notch changes it (a whole number or exact decimal).
-        #[serde(rename = "step")]
+        #[serde(rename = "step", default, deserialize_with = "crate::present")]
         pub step: Option<TargetSettingStep>,
-        #[serde(rename = "direction")]
+        #[serde(rename = "direction", default, deserialize_with = "crate::present")]
         pub direction: Option<TargetSettingDirection>,
         /// For set: checked against the setting's value type.
-        #[serde(rename = "value")]
+        #[serde(rename = "value", default, deserialize_with = "crate::present")]
         pub value: Option<serde_json::Value>,
-        #[serde(rename = "scope")]
+        #[serde(rename = "scope", default, deserialize_with = "crate::present")]
         pub scope: Option<TargetSettingScope>,
-        #[serde(rename = "capsule")]
+        #[serde(rename = "capsule", default, deserialize_with = "crate::present")]
         pub capsule: Option<String>,
     }
 
@@ -3391,9 +3853,9 @@ pub mod keymap {
         pub target: Target,
         #[serde(rename = "scope")]
         pub scope: BindingScope,
-        #[serde(rename = "label_key")]
+        #[serde(rename = "label_key", default, deserialize_with = "crate::present")]
         pub label_key: Option<super::value_types::DottedId>,
-        #[serde(rename = "enabled")]
+        #[serde(rename = "enabled", default, deserialize_with = "crate::present")]
         pub enabled: Option<bool>,
     }
 
@@ -3465,7 +3927,7 @@ pub mod menu {
         pub kind: ItemActionKind,
         #[serde(rename = "action")]
         pub action: Action,
-        #[serde(rename = "label_key")]
+        #[serde(rename = "label_key", default, deserialize_with = "crate::present")]
         pub label_key: Option<super::value_types::DottedId>,
     }
 
@@ -3485,9 +3947,9 @@ pub mod menu {
         #[serde(rename = "show")]
         pub show: ItemSettingShow,
         /// Which layer the change writes to; default personal where the setting allows it.
-        #[serde(rename = "scope")]
+        #[serde(rename = "scope", default, deserialize_with = "crate::present")]
         pub scope: Option<ItemSettingScope>,
-        #[serde(rename = "label_key")]
+        #[serde(rename = "label_key", default, deserialize_with = "crate::present")]
         pub label_key: Option<super::value_types::DottedId>,
     }
 
@@ -3522,7 +3984,7 @@ pub mod menu {
         pub kind: ItemPartStyleKind,
         #[serde(rename = "part")]
         pub part: super::value_types::Token,
-        #[serde(rename = "label_key")]
+        #[serde(rename = "label_key", default, deserialize_with = "crate::present")]
         pub label_key: Option<super::value_types::DottedId>,
     }
 
@@ -3554,7 +4016,7 @@ pub mod menu {
         #[serde(rename = "menu")]
         pub menu: String,
         /// Defaults to the linked menu capsule's title.
-        #[serde(rename = "label_key")]
+        #[serde(rename = "label_key", default, deserialize_with = "crate::present")]
         pub label_key: Option<super::value_types::DottedId>,
     }
 
@@ -3578,7 +4040,7 @@ pub mod menu {
     pub struct Menu {
         #[serde(rename = "items")]
         pub items: Vec<Item>,
-        #[serde(rename = "ask_before_remove")]
+        #[serde(rename = "ask_before_remove", default, deserialize_with = "crate::present")]
         pub ask_before_remove: Option<bool>,
     }
 }
@@ -3595,7 +4057,7 @@ pub mod migration {
         #[serde(rename = "layer")]
         pub layer: MigrationLayer,
         /// For a capsule-type or theme migration: which one.
-        #[serde(rename = "subject")]
+        #[serde(rename = "subject", default, deserialize_with = "crate::present")]
         pub subject: Option<String>,
         #[serde(rename = "from_version")]
         pub from_version: i64,
@@ -3740,25 +4202,25 @@ pub mod package {
         pub publisher: String,
         #[serde(rename = "requires")]
         pub requires: PackageRequires,
-        #[serde(rename = "settings")]
+        #[serde(rename = "settings", default, deserialize_with = "crate::present")]
         pub settings: Option<Vec<super::setting_definition::SettingDefinition>>,
         /// Units the package adds, each id starting <package name>- (acme-unit), since a unit id is a token and can't hold a dot.
-        #[serde(rename = "units")]
+        #[serde(rename = "units", default, deserialize_with = "crate::present")]
         pub units: Option<Vec<super::value_types::UnitDefinition>>,
-        #[serde(rename = "types")]
+        #[serde(rename = "types", default, deserialize_with = "crate::present")]
         pub types: Option<Vec<super::capsule_type::CapsuleType>>,
         /// Events the package adds, each id starting <package name>. and raised by logic, since a package supplies no renderer.
-        #[serde(rename = "events")]
+        #[serde(rename = "events", default, deserialize_with = "crate::present")]
         pub events: Option<Vec<super::core_schema::Event>>,
         /// Effect actions the package adds, each id starting <package name>. and run by one of the engine's fixed handlers.
-        #[serde(rename = "effects")]
+        #[serde(rename = "effects", default, deserialize_with = "crate::present")]
         pub effects: Option<Vec<super::core_schema::EffectAction>>,
-        #[serde(rename = "capsules")]
+        #[serde(rename = "capsules", default, deserialize_with = "crate::present")]
         pub capsules: Option<Vec<super::capsule::Capsule>>,
-        #[serde(rename = "themes")]
+        #[serde(rename = "themes", default, deserialize_with = "crate::present")]
         pub themes: Option<Vec<super::theme::Theme>>,
         /// Base-language text for the package's own text keys.
-        #[serde(rename = "text")]
+        #[serde(rename = "text", default, deserialize_with = "crate::present")]
         pub text: Option<super::text::Entries>,
     }
 
@@ -3814,7 +4276,7 @@ pub mod renderer_props {
         #[serde(rename = "props")]
         pub props: std::collections::BTreeMap<String, Prop>,
         /// Required when props is empty: that it takes no props, and where it reads its inputs instead.
-        #[serde(rename = "no_props")]
+        #[serde(rename = "no_props", default, deserialize_with = "crate::present")]
         pub no_props: Option<String>,
     }
 
@@ -3890,6 +4352,9 @@ pub mod setting_definition {
         pub id: String,
         #[serde(rename = "group")]
         pub group: Group,
+        /// Record only that this setting was used, never its value.
+        #[serde(rename = "secret", default, deserialize_with = "crate::present")]
+        pub secret: Option<bool>,
         #[serde(rename = "value_type")]
         pub value_type: super::value_types::ValueType,
         /// The catalogue default; a capsule type may set its own. Checked against value_type by the validator.
@@ -3899,21 +4364,21 @@ pub mod setting_definition {
         pub scopes: Vec<Scope>,
         #[serde(rename = "label_key")]
         pub label_key: super::value_types::DottedId,
-        #[serde(rename = "help_key")]
+        #[serde(rename = "help_key", default, deserialize_with = "crate::present")]
         pub help_key: Option<super::value_types::DottedId>,
         /// live: takes effect at once; reload: on the next load of the capsule.
-        #[serde(rename = "applies")]
+        #[serde(rename = "applies", default, deserialize_with = "crate::present")]
         pub applies: Option<SettingDefinitionApplies>,
         /// This setting only has an effect when every listed setting equals the given value (e.g. layout.width needs layout.resize_x = true to be dragged).
-        #[serde(rename = "depends_on")]
+        #[serde(rename = "depends_on", default, deserialize_with = "crate::present")]
         pub depends_on: Option<Vec<SettingDefinitionDependsOnItem>>,
         /// Can be brought onto the screen as its own setting-field capsule (CHG-0019). Default true.
-        #[serde(rename = "summonable")]
+        #[serde(rename = "summonable", default, deserialize_with = "crate::present")]
         pub summonable: Option<bool>,
         /// Catalogue version that added it.
         #[serde(rename = "since")]
         pub since: i64,
-        #[serde(rename = "deprecated")]
+        #[serde(rename = "deprecated", default, deserialize_with = "crate::present")]
         pub deprecated: Option<SettingDefinitionDeprecated>,
     }
 
@@ -3992,7 +4457,7 @@ pub mod setting_definition {
     pub struct SettingDefinitionDeprecated {
         #[serde(rename = "since")]
         pub since: i64,
-        #[serde(rename = "replaced_by")]
+        #[serde(rename = "replaced_by", default, deserialize_with = "crate::present")]
         pub replaced_by: Option<String>,
     }
 }
@@ -4022,6 +4487,9 @@ pub mod setting_value {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct SettingValue {
+        /// This stored value and computations derived from it are redacted in records.
+        #[serde(rename = "secret", default, deserialize_with = "crate::present")]
+        pub secret: Option<bool>,
         #[serde(rename = "schema")]
         pub schema: SettingValueSchema,
         /// The capsule id, or * for an app-wide value of a system setting.
@@ -4032,16 +4500,16 @@ pub mod setting_value {
         #[serde(rename = "scope")]
         pub scope: SettingValueScope,
         /// Required for personal.
-        #[serde(rename = "person")]
+        #[serde(rename = "person", default, deserialize_with = "crate::present")]
         pub person: Option<String>,
         /// Required for locale, e.g. en-GB.
-        #[serde(rename = "locale")]
+        #[serde(rename = "locale", default, deserialize_with = "crate::present")]
         pub locale: Option<String>,
         /// Checked against the setting's value type.
         #[serde(rename = "value")]
         pub value: serde_json::Value,
         /// Overrides only: an override can be switched off without losing its value.
-        #[serde(rename = "enabled")]
+        #[serde(rename = "enabled", default, deserialize_with = "crate::present")]
         pub enabled: Option<bool>,
         /// Compare-and-swap: a write names the revision it replaces.
         #[serde(rename = "revision")]
@@ -4109,7 +4577,7 @@ pub mod theme {
         pub version: i64,
         #[serde(rename = "label_key")]
         pub label_key: super::value_types::DottedId,
-        #[serde(rename = "colour_scheme")]
+        #[serde(rename = "colour_scheme", default, deserialize_with = "crate::present")]
         pub colour_scheme: Option<ThemeColourScheme>,
         #[serde(rename = "tokens")]
         pub tokens: std::collections::BTreeMap<String, ThemeTokensValue>,
@@ -4332,7 +4800,7 @@ pub mod value_types {
         #[serde(rename = "of")]
         pub of: IntervalTypeOf,
         /// Whether values may carry best; omitted means false.
-        #[serde(rename = "with_best")]
+        #[serde(rename = "with_best", default, deserialize_with = "crate::present")]
         pub with_best: Option<bool>,
     }
 
@@ -4359,10 +4827,10 @@ pub mod value_types {
         pub min: i64,
         #[serde(rename = "max")]
         pub max: i64,
-        #[serde(rename = "unit")]
+        #[serde(rename = "unit", default, deserialize_with = "crate::present")]
         pub unit: Option<Token>,
         /// Values outside min..max that carry a meaning, e.g. -1 = use the place's gap.
-        #[serde(rename = "special")]
+        #[serde(rename = "special", default, deserialize_with = "crate::present")]
         pub special: Option<Vec<IntTypeSpecialItem>>,
     }
 
@@ -4387,9 +4855,9 @@ pub mod value_types {
         pub kind: DecimalTypeKind,
         #[serde(rename = "unit")]
         pub unit: Token,
-        #[serde(rename = "min")]
+        #[serde(rename = "min", default, deserialize_with = "crate::present")]
         pub min: Option<Decimal>,
-        #[serde(rename = "max")]
+        #[serde(rename = "max", default, deserialize_with = "crate::present")]
         pub max: Option<Decimal>,
     }
 
@@ -4537,9 +5005,9 @@ pub mod value_types {
         pub kind: LengthTypeKind,
         #[serde(rename = "units")]
         pub units: Vec<LengthTypeUnitsItem>,
-        #[serde(rename = "min_px")]
+        #[serde(rename = "min_px", default, deserialize_with = "crate::present")]
         pub min_px: Option<i64>,
-        #[serde(rename = "max_px")]
+        #[serde(rename = "max_px", default, deserialize_with = "crate::present")]
         pub max_px: Option<i64>,
     }
 
@@ -4604,12 +5072,12 @@ pub mod value_types {
         pub kind: ListTypeKind,
         #[serde(rename = "item")]
         pub item: Box<ValueType>,
-        #[serde(rename = "min_items")]
+        #[serde(rename = "min_items", default, deserialize_with = "crate::present")]
         pub min_items: Option<i64>,
         #[serde(rename = "max_items")]
         pub max_items: i64,
         /// Whether items must be distinct. Omitted means false.
-        #[serde(rename = "unique")]
+        #[serde(rename = "unique", default, deserialize_with = "crate::present")]
         pub unique: Option<bool>,
     }
 
@@ -4624,7 +5092,7 @@ pub mod value_types {
         #[serde(rename = "kind")]
         pub kind: MapTypeKind,
         /// What the keys name; omitted = free Tokens.
-        #[serde(rename = "key")]
+        #[serde(rename = "key", default, deserialize_with = "crate::present")]
         pub key: Option<RefTarget>,
         #[serde(rename = "value")]
         pub value: Box<ValueType>,
@@ -4644,7 +5112,7 @@ pub mod value_types {
         pub kind: ObjectTypeKind,
         #[serde(rename = "fields")]
         pub fields: std::collections::BTreeMap<String, ValueType>,
-        #[serde(rename = "required")]
+        #[serde(rename = "required", default, deserialize_with = "crate::present")]
         pub required: Option<Vec<Token>>,
     }
 
@@ -4771,6 +5239,8 @@ pub mod value_types {
 /// Every world document that names its schema, chosen by its `schema` field.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Document {
+    /// `capsuleer/trace@1`
+    Trace(Box<trace::Trace>),
     /// `capsuleer/app-image@1`
     AppImage(Box<app_image::AppImage>),
     /// `capsuleer/change-set@1`
@@ -4801,7 +5271,7 @@ pub enum Document {
 
 impl Document {
     /// The `schema` value of every document kind, in index order.
-    pub const SCHEMAS: &'static [&'static str] = &["capsuleer/app-image@1", "capsuleer/change-set@1", "capsuleer/capsule-type@1", "capsuleer/capsule@1", "capsuleer/core@1", "capsuleer/migration@1", "capsuleer/package@1", "capsuleer/renderer-contracts@1", "capsuleer/setting-catalogue@1", "capsuleer/setting-ledger@1", "capsuleer/setting-value@1", "capsuleer/text@1", "capsuleer/theme@1"];
+    pub const SCHEMAS: &'static [&'static str] = &["capsuleer/trace@1", "capsuleer/app-image@1", "capsuleer/change-set@1", "capsuleer/capsule-type@1", "capsuleer/capsule@1", "capsuleer/core@1", "capsuleer/migration@1", "capsuleer/package@1", "capsuleer/renderer-contracts@1", "capsuleer/setting-catalogue@1", "capsuleer/setting-ledger@1", "capsuleer/setting-value@1", "capsuleer/text@1", "capsuleer/theme@1"];
 
     /// Reads a document from JSON text: its `schema` field picks the type, and the rest must match that type.
     pub fn parse(json: &str) -> Result<Self, String> {
@@ -4816,6 +5286,7 @@ impl Document {
             None => return Err("the document has no schema field".to_owned()),
         };
         let document = match schema.as_str() {
+            "capsuleer/trace@1" => serde_json::from_value::<trace::Trace>(value).map(|d| Self::Trace(Box::new(d))),
             "capsuleer/app-image@1" => serde_json::from_value::<app_image::AppImage>(value).map(|d| Self::AppImage(Box::new(d))),
             "capsuleer/change-set@1" => serde_json::from_value::<change_set::ChangeSet>(value).map(|d| Self::ChangeSet(Box::new(d))),
             "capsuleer/capsule-type@1" => serde_json::from_value::<capsule_type::CapsuleType>(value).map(|d| Self::CapsuleType(Box::new(d))),

@@ -2,6 +2,227 @@
 // Do not edit: run `node crates/capsule-types/generate.mjs` to regenerate; `--check` fails when this file is stale.
 
 /**
+ * Types from trace.schema.json (urn:capsuleer:trace:1).
+ */
+export namespace trace {
+
+  /**
+   * Validate against the run starting snapshot. Access is the intersection of all listed source capsules. Secret-use records contain provenance only; no value or free-text error is allowed.
+   */
+  export interface Trace {
+    schema: TraceSchema;
+    run_id: value_types.DottedId;
+    world_revision: number;
+    target: TraceTarget;
+    access: Array<value_types.DottedId>;
+    steps: Array<TraceStepsItem>;
+  }
+
+  export type TraceSchema = "capsuleer/trace@1";
+
+  export interface TraceTarget {
+    capsule: value_types.DottedId;
+    revision: number;
+  }
+
+  export interface TraceStepsItem {
+    capsule: value_types.DottedId;
+    op: capsule.OpName;
+    inputs: Record<string, TraceStepsItemInputsValue>;
+    outputs: Record<string, TraceStepsItemOutputsValue>;
+    exit: value_types.Token | null;
+    error_code: value_types.Token | null;
+    log?: TraceStepsItemLog;
+  }
+
+  export type TraceStepsItemInputsValue = TraceStepsItemInputsValueSecret | TraceStepsItemInputsValueSecret1;
+
+  export interface TraceStepsItemInputsValueSecret {
+    secret: TraceStepsItemInputsValueSecretSecret;
+    source: TraceStepsItemInputsValueSecretSource;
+  }
+
+  export type TraceStepsItemInputsValueSecretSecret = true;
+
+  export type TraceStepsItemInputsValueSecretSource = TraceStepsItemInputsValueSecretSourcePort | TraceStepsItemInputsValueSecretSourceSetting;
+
+  export interface TraceStepsItemInputsValueSecretSourcePort {
+    kind: TraceStepsItemInputsValueSecretSourcePortKind;
+    capsule: value_types.DottedId;
+    port: value_types.Token;
+  }
+
+  export type TraceStepsItemInputsValueSecretSourcePortKind = "port";
+
+  export interface TraceStepsItemInputsValueSecretSourceSetting {
+    kind: TraceStepsItemInputsValueSecretSourceSettingKind;
+    capsule: value_types.DottedId;
+    setting: value_types.DottedId;
+  }
+
+  export type TraceStepsItemInputsValueSecretSourceSettingKind = "setting";
+
+  export interface TraceStepsItemInputsValueSecret1 {
+    secret: TraceStepsItemInputsValueSecret1Secret;
+    source: TraceStepsItemInputsValueSecret1Source;
+    value: unknown;
+  }
+
+  export type TraceStepsItemInputsValueSecret1Secret = false;
+
+  export type TraceStepsItemInputsValueSecret1Source = TraceStepsItemInputsValueSecret1SourcePort | TraceStepsItemInputsValueSecret1SourceSetting;
+
+  export interface TraceStepsItemInputsValueSecret1SourcePort {
+    kind: TraceStepsItemInputsValueSecret1SourcePortKind;
+    capsule: value_types.DottedId;
+    port: value_types.Token;
+  }
+
+  export type TraceStepsItemInputsValueSecret1SourcePortKind = "port";
+
+  export interface TraceStepsItemInputsValueSecret1SourceSetting {
+    kind: TraceStepsItemInputsValueSecret1SourceSettingKind;
+    capsule: value_types.DottedId;
+    setting: value_types.DottedId;
+  }
+
+  export type TraceStepsItemInputsValueSecret1SourceSettingKind = "setting";
+
+  export type TraceStepsItemOutputsValue = TraceStepsItemOutputsValueSecret | TraceStepsItemOutputsValueSecret1;
+
+  export interface TraceStepsItemOutputsValueSecret {
+    secret: TraceStepsItemOutputsValueSecretSecret;
+    source: TraceStepsItemOutputsValueSecretSource;
+  }
+
+  export type TraceStepsItemOutputsValueSecretSecret = true;
+
+  export type TraceStepsItemOutputsValueSecretSource = TraceStepsItemOutputsValueSecretSourcePort | TraceStepsItemOutputsValueSecretSourceSetting;
+
+  export interface TraceStepsItemOutputsValueSecretSourcePort {
+    kind: TraceStepsItemOutputsValueSecretSourcePortKind;
+    capsule: value_types.DottedId;
+    port: value_types.Token;
+  }
+
+  export type TraceStepsItemOutputsValueSecretSourcePortKind = "port";
+
+  export interface TraceStepsItemOutputsValueSecretSourceSetting {
+    kind: TraceStepsItemOutputsValueSecretSourceSettingKind;
+    capsule: value_types.DottedId;
+    setting: value_types.DottedId;
+  }
+
+  export type TraceStepsItemOutputsValueSecretSourceSettingKind = "setting";
+
+  export interface TraceStepsItemOutputsValueSecret1 {
+    secret: TraceStepsItemOutputsValueSecret1Secret;
+    source: TraceStepsItemOutputsValueSecret1Source;
+    value: unknown;
+  }
+
+  export type TraceStepsItemOutputsValueSecret1Secret = false;
+
+  export type TraceStepsItemOutputsValueSecret1Source = TraceStepsItemOutputsValueSecret1SourcePort | TraceStepsItemOutputsValueSecret1SourceSetting;
+
+  export interface TraceStepsItemOutputsValueSecret1SourcePort {
+    kind: TraceStepsItemOutputsValueSecret1SourcePortKind;
+    capsule: value_types.DottedId;
+    port: value_types.Token;
+  }
+
+  export type TraceStepsItemOutputsValueSecret1SourcePortKind = "port";
+
+  export interface TraceStepsItemOutputsValueSecret1SourceSetting {
+    kind: TraceStepsItemOutputsValueSecret1SourceSettingKind;
+    capsule: value_types.DottedId;
+    setting: value_types.DottedId;
+  }
+
+  export type TraceStepsItemOutputsValueSecret1SourceSettingKind = "setting";
+
+  export interface TraceStepsItemLog {
+    level: value_types.Token;
+    message_key: value_types.DottedId;
+  }
+}
+
+/**
+ * Types from test.schema.json (urn:capsuleer:test:1).
+ */
+export namespace test {
+
+  /**
+   * Fixed inputs and expectations; no execution is performed by the schema checker. Every reachable effect and emit is stubbed, never dispatched. Test runs read only this isolated input snapshot.
+   */
+  export interface Test {
+    /**
+     * Fixed snapshots for every binding read in the target call graph; no live context, table, variable or setting is read.
+     */
+    bindings: Array<TestBindingsItem>;
+    target: TestTarget;
+    mode: TestMode;
+    inputs: Record<string, unknown>;
+    triggers: Array<TestTriggersItem>;
+    expect: TestExpect;
+    effects: TestEffects;
+  }
+
+  export interface TestBindingsItem {
+    capsule: value_types.DottedId;
+    port: value_types.Token;
+    value?: unknown;
+    /**
+     * A fixed signal occurrence; signals carry no stored value.
+     */
+    signal?: TestBindingsItemSignal;
+  }
+
+  /**
+   * A fixed signal occurrence; signals carry no stored value.
+   */
+  export type TestBindingsItemSignal = true;
+
+  export interface TestTarget {
+    capsule: value_types.DottedId;
+    revision: number;
+  }
+
+  export type TestMode = "isolated";
+
+  export interface TestTriggersItem {
+    capsule: value_types.DottedId;
+    payload: Record<string, unknown>;
+  }
+
+  export interface TestExpect {
+    outputs?: Record<string, unknown>;
+    exits?: Array<TestExpectExitsItem>;
+    error_code?: value_types.Token | null;
+    verdict?: boolean;
+  }
+
+  export interface TestExpectExitsItem {
+    capsule: value_types.DottedId;
+    exit: value_types.Token | null;
+  }
+
+  export interface TestEffects {
+    mode: TestEffectsMode;
+    responses: Array<TestEffectsResponsesItem>;
+  }
+
+  export type TestEffectsMode = "stub";
+
+  export interface TestEffectsResponsesItem {
+    capsule: value_types.DottedId;
+    outputs: Record<string, unknown>;
+    exit: value_types.Token | null;
+    error_code: value_types.Token | null;
+  }
+}
+
+/**
  * Types from app-image.schema.json (urn:capsuleer:app-image:1).
  */
 export namespace app_image {
@@ -61,9 +282,9 @@ export namespace app_image {
      */
     core: number;
     /**
-     * The $id of every schema in the set, sorted.
+     * The schema index entries the image is checked against: the sha256, in lower-case hex, of the canonical JSON array of the sorted $ids of this schema and every schema it reaches through $ref, each listed in schemas/index.json. A reader refuses an image whose digest differs from its own. Adding a schema the image doesn't use leaves it unchanged; a new major version of one it uses changes it.
      */
-    schemas: Array<string>;
+    schema_index: string;
   }
 
   /**
@@ -92,7 +313,7 @@ export namespace app_image {
      */
     ports: Array<Port>;
     /**
-     * Every capsule reference inside the declaration that no compiled form pins (in logic, bindings or content), keyed by the pointer to it in this entry, at the revision the image was built from.
+     * Every capsule reference inside the declaration that no compiled form pins, keyed by the pointer to it in this entry (/declaration/...), with the capsule and the revision the image was built from. A reference is a field whose declared meaning is a capsule, as ResidualReferences lists - never a string that merely equals a capsule id, such as prose. Every such reference has a pin, and every pin is such a reference.
      */
     pins?: Record<string, Pin>;
     /**
@@ -475,6 +696,69 @@ export namespace app_image {
   }
 
   /**
+   * Where a declaration names a capsule outside the fields compiled with pins (home, family, wires, verdict, finally, flow, machine), and so where capsules.*.pins must pin it. op_params mirrors the references validate.mjs counts when it refuses deleting a capsule still in use: a parameter of the declared logic op, for those ops, and for trigger only when on is button or change. binding_kinds: a binding whose source kind names a capsule. typed: a value read by its value type - each setting value by the setting's value type, each state field's default by its value_type, logic.op.value by logic.op.value_type - names a capsule where the type is a ref to capsule, a menu's link item (kind menu), a keymap target's capsule or menu, or - in a keymap target that sets a setting - wherever the value it sets names one, read by that setting's own value type. The const is the table; app-image.test.mjs checks it against validate.mjs.
+   */
+  export type ResidualReferences = {
+    op_params: [
+      {
+        ops: [
+          "use",
+          "map",
+          "filter",
+          "reduce",
+          "group"
+        ];
+        param: "component";
+      },
+      {
+        ops: [
+          "set"
+        ];
+        param: "variable";
+      },
+      {
+        ops: [
+          "effect"
+        ];
+        param: "compensate";
+      },
+      {
+        ops: [
+          "trigger"
+        ];
+        param: "ref";
+        when_on: [
+          "button",
+          "change"
+        ];
+      },
+      {
+        ops: [
+          "state_get",
+          "state_set"
+        ];
+        param: "capsule";
+      },
+      {
+        ops: [
+          "timer_start",
+          "timer_cancel"
+        ];
+        param: "timer";
+      }
+    ];
+    binding_kinds: [
+      "variable"
+    ];
+    typed: [
+      "ref to capsule",
+      "menu link",
+      "keymap target capsule or menu",
+      "keymap target set value, by its setting's value type"
+    ];
+  };
+
+  /**
    * How the image carries each field of the capsule schema. Every one is in the declaration as written; those that hold references or need compiling also have the compiled form named here. app-image.test.mjs fails when the capsule schema has a field this list doesn't name, so a new field gets a decision, and a compiled form where ARC-0011 needs one.
    */
   export interface DeclarationFields {
@@ -523,13 +807,25 @@ export namespace app_image {
      */
     ports?: unknown;
     /**
-     * As declared.
+     * As declared; a binding to a capsule (a variable) is pinned in capsules.*.pins.
      */
     bindings?: unknown;
     /**
      * As declared.
      */
     state_fields?: unknown;
+    /**
+     * As declared; confidentiality remains attached to the capsule and its values.
+     */
+    secret?: unknown;
+    /**
+     * As declared; the recorded run retains its snapshot target, access provenance and secret-use markers.
+     */
+    trace?: unknown;
+    /**
+     * As declared; fixed inputs, expected results and stub effect declarations remain isolated test data.
+     */
+    test?: unknown;
     /**
      * As declared; capsule references inside it are pinned in capsules.*.pins.
      */
@@ -555,7 +851,7 @@ export namespace app_image {
      */
     flow?: unknown;
     /**
-     * As declared; compiled to the own layer of capsules.*.settings.
+     * As declared; compiled to the own layer of capsules.*.settings; capsule references inside it are pinned in capsules.*.pins.
      */
     values?: unknown;
     [field: string]: unknown;
@@ -700,6 +996,10 @@ export namespace capsule_type {
    */
   export interface CapsuleTypeLogic {
     op: capsule.OpName;
+    /**
+     * Inherited effect volume for a script or program instance without its own op parameters.
+     */
+    max_effects?: number;
   }
 }
 
@@ -708,10 +1008,18 @@ export namespace capsule_type {
  */
 export namespace capsule {
 
+  export type OpName = "log" | "state_machine" | "program" | "input" | "const" | "disabled" | "clock" | "compare" | "range" | "member" | "math" | "clamp" | "round" | "convert" | "all" | "any" | "not" | "count_in_window" | "timer" | "cycle" | "latch" | "sample" | "peak" | "emit" | "select" | "fallback" | "cache" | "variable" | "use" | "script" | "trigger" | "branch" | "loop" | "set" | "return" | "effect" | "fail" | "wait" | "record_get" | "record_make" | "map" | "filter" | "reduce" | "sort" | "group" | "optional_make" | "optional_read" | "union_make" | "union_read" | "interval_make" | "interval_read" | "interval_math" | "interval_contains" | "date_add" | "time_add" | "time_at" | "time_parts" | "format" | "state_get" | "state_set" | "debounce" | "throttle" | "timer_start" | "timer_cancel";
+
   /**
    * The one schema every capsule is an instance of: screen capsules, bars, pages, controls, table cells, setting fields, and data and logic capsules alike. A capsule has every setting in the catalogue; this record holds only what is not a setting (its identity, home, ports, bindings, logic and wires) plus sparse instance values. Groups: identity, text, content, structure, placement, layout, behaviour, lifecycle, appearance, design, interaction, attention, data, logic, settings, access, state. Settings carry the configurable part of every group; see the setting catalogue.
    */
   export interface Capsule {
+    /**
+     * All values of this capsule are confidential. Traces record use, never payloads.
+     */
+    secret?: boolean;
+    trace?: trace.Trace;
+    test?: test.Test;
     schema: CapsuleSchema;
     /**
      * Identity. One canonical id for every kind of capsule: dotted, lower case. A family member is <family id>.<key>. Package capsules start with the package name.
@@ -866,6 +1174,10 @@ export namespace capsule {
   }
 
   export interface Port {
+    /**
+     * Confidential port data is redacted in records and propagates through computation.
+     */
+    secret?: boolean;
     name: value_types.Token;
     direction: PortDirection;
     value_type: value_types.ValueType;
@@ -920,7 +1232,7 @@ export namespace capsule {
   /**
    * The logic engine's catalogued vocabulary. Every op's parameters, ports, exits and state are in the catalogue's ops.
    */
-  export type Op = OpStateGetStateSet | OpTimerStartTimerCancel | OpDebounce | OpThrottle | OpStateMachine | OpRecordGet | OpRecordMake | OpMapFilterGroup | OpReduce | OpSort | OpOptionalMakeOptionalRead | OpUnionMakeUnionRead | OpIntervalMake | OpIntervalReadIntervalContains | OpIntervalMath | OpDateAddTimeAtTimeParts | OpTimeAdd | OpFormat | OpBranch | OpBranchUnion | OpBranchRanges | OpFail | OpWait | OpProgramEtc | OpSelectFallbackReturn | OpScript | OpCache | OpVariable | OpUse | OpTrigger | OpLoop | OpSet | OpEffect | OpInput | OpConst | OpCompare | OpRange | OpMember | OpMath | OpRound | OpConvert | OpCountInWindow | OpTimer | OpCycle | OpEmit;
+  export type Op = OpStateGetStateSet | OpTimerStartTimerCancel | OpDebounce | OpThrottle | OpStateMachine | OpRecordGet | OpRecordMake | OpMapFilterGroup | OpReduce | OpSort | OpOptionalMakeOptionalRead | OpUnionMakeUnionRead | OpIntervalMake | OpIntervalReadIntervalContains | OpIntervalMath | OpDateAddTimeAtTimeParts | OpTimeAdd | OpFormat | OpBranch | OpBranchUnion | OpBranchRanges | OpFail | OpWait | OpDisabledEtc | OpProgram | OpLog | OpSelectFallbackReturn | OpScript | OpCache | OpVariable | OpUse | OpTrigger | OpLoop | OpSet | OpEffect | OpInput | OpConst | OpCompare | OpRange | OpMember | OpMath | OpRound | OpConvert | OpCountInWindow | OpTimer | OpCycle | OpEmit;
 
   export interface OpStateGetStateSet {
     name: OpStateGetStateSetName;
@@ -1133,11 +1445,29 @@ export namespace capsule {
 
   export type OpWaitName = "wait";
 
-  export interface OpProgramEtc {
-    name: OpProgramEtcName;
+  export interface OpDisabledEtc {
+    name: OpDisabledEtcName;
   }
 
-  export type OpProgramEtcName = "program" | "disabled" | "clock" | "clamp" | "all" | "any" | "not" | "latch" | "sample" | "peak";
+  export type OpDisabledEtcName = "disabled" | "clock" | "clamp" | "all" | "any" | "not" | "latch" | "sample" | "peak";
+
+  export interface OpProgram {
+    name: OpProgramName;
+    /**
+     * Maximum emits per evaluation, including component calls; omitted means zero.
+     */
+    max_effects?: number;
+  }
+
+  export type OpProgramName = "program";
+
+  export interface OpLog {
+    name: OpLogName;
+    level: value_types.Token;
+    message_key: value_types.DottedId;
+  }
+
+  export type OpLogName = "log";
 
   /**
    * select: inputs when (true/false), then and else, output out; gives then when when is a known true, else otherwise. fallback: inputs value and otherwise, output out; gives value when it is known, otherwise when it is unknown or an error. Inputs and output share one value type. branch: exits then or else on its when input; return: ends the script, its inputs giving the script's outputs.
@@ -1382,6 +1712,10 @@ export namespace capsule {
   export interface OpEmit {
     name: OpEmitName;
     event: value_types.DottedId;
+    /**
+     * Uses the usual approval flow and cannot lower the event's approval requirement.
+     */
+    needs_approval: boolean;
   }
 
   export type OpEmitName = "emit";
@@ -1429,8 +1763,6 @@ export namespace capsule {
     codes?: Array<value_types.Token>;
     to: string;
   }
-
-  export type OpName = "state_machine" | "program" | "input" | "const" | "disabled" | "clock" | "compare" | "range" | "member" | "math" | "clamp" | "round" | "convert" | "all" | "any" | "not" | "count_in_window" | "timer" | "cycle" | "latch" | "sample" | "peak" | "emit" | "select" | "fallback" | "cache" | "variable" | "use" | "script" | "trigger" | "branch" | "loop" | "set" | "return" | "effect" | "fail" | "wait" | "record_get" | "record_make" | "map" | "filter" | "reduce" | "sort" | "group" | "optional_make" | "optional_read" | "union_make" | "union_read" | "interval_make" | "interval_read" | "interval_math" | "interval_contains" | "date_add" | "time_add" | "time_at" | "time_parts" | "format" | "state_get" | "state_set" | "debounce" | "throttle" | "timer_start" | "timer_cancel";
 }
 
 /**
@@ -1444,6 +1776,10 @@ export namespace core_schema {
    * What the app itself ships: the approved renderers (the only code that draws capsules, which packages can name but not supply), the core units, the core capsule types, the signature of every logic op, the events logic can listen to and the effect actions a script can take.
    */
   export interface Core {
+    /**
+     * Closed catalogue of trace log levels.
+     */
+    log_levels: Array<value_types.Token>;
     /**
      * The engine's closed trigger vocabulary; packages cannot add kinds.
      */
@@ -1617,6 +1953,10 @@ export namespace core_schema {
    * A declared event and its payload. raised_by is renderer, logic or engine. Emits raise only logic events. Packages supply only namespaced logic events; engine and renderer events belong to the core.
    */
   export interface Event {
+    /**
+     * Minimum approval requirement for an emit. Approval uses access.edit_shared and the normal effect approval path.
+     */
+    needs_approval?: boolean;
     id: value_types.DottedId;
     purpose: string;
     raised_by: Array<EventRaisedByItem>;
@@ -2306,6 +2646,10 @@ export namespace setting_definition {
      */
     id: string;
     group: Group;
+    /**
+     * Record only that this setting was used, never its value.
+     */
+    secret?: boolean;
     value_type: value_types.ValueType;
     /**
      * The catalogue default; a capsule type may set its own. Checked against value_type by the validator.
@@ -2384,6 +2728,10 @@ export namespace setting_value {
    * One stored value: only values that differ from what the layer below resolves to are stored (sparse). Resolution for a capsule's setting, lowest first: catalogue default, capsule type default, capsule instance value, shared, personal (the viewer's own), global override (when enabled). A setting the type marks locked resolves to the type default and refuses stored values; off and hidden settings have no effect.
    */
   export interface SettingValue {
+    /**
+     * This stored value and computations derived from it are redacted in records.
+     */
+    secret?: boolean;
     schema: SettingValueSchema;
     /**
      * The capsule id, or * for an app-wide value of a system setting.
@@ -2849,4 +3197,4 @@ export namespace value_types {
 }
 
 /** Every world document that names its schema, chosen by its `schema` field. */
-export type Document = app_image.AppImage | change_set.ChangeSet | capsule_type.CapsuleType | capsule.Capsule | core_schema.Core | migration.Migration | package.Package | renderer_props.RendererProps | setting_catalogue.SettingCatalogue | setting_ledger.SettingLedger | setting_value.SettingValue | text.Text | theme.Theme;
+export type Document = trace.Trace | app_image.AppImage | change_set.ChangeSet | capsule_type.CapsuleType | capsule.Capsule | core_schema.Core | migration.Migration | package.Package | renderer_props.RendererProps | setting_catalogue.SettingCatalogue | setting_ledger.SettingLedger | setting_value.SettingValue | text.Text | theme.Theme;

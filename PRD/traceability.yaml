@@ -58442,7 +58442,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
-  reviewed_sha256: cb249991a9ff525fc4eb3ed34abed37a4d8a870462ccf8b72c8a8421001f7245
+  reviewed_sha256: 2f49b74765a08d4ad82865d7a245864398041a1b14c3e93ebad48a1764615b86
 - path: crates/capsule-types/generate.mjs
   role: implementation
   mode: inline
@@ -58533,7 +58533,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
       1.
-  reviewed_sha256: 941df3c0e27ce092f30a85c70092a0f6e220d28e5f4581c4322f243ebebe7afe
+  reviewed_sha256: ffecf47aa758c06839da3a6df9f5be5a5d301384a68ef3e102102b00bc165f55
 - path: crates/capsule-types/src/generated.rs
   role: implementation
   mode: generated
@@ -58541,6 +58541,8 @@ files:
   generated_from:
   - crates/capsule-types/generate.mjs
   - capsuleer-schemas/schemas/index.json
+  - capsuleer-schemas/schemas/trace.schema.json
+  - capsuleer-schemas/schemas/test.schema.json
   - capsuleer-schemas/schemas/app-image.schema.json
   - capsuleer-schemas/schemas/change-set.schema.json
   - capsuleer-schemas/schemas/capsule-type.schema.json
@@ -58624,7 +58626,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
-  reviewed_sha256: 32babf7fc3df82f9b820791df1cb2928c7d57906710915369d55aee345f972d7
+  reviewed_sha256: 06b3399a1bf039575b72467313a4b1fd0ff58cce07fd09e02221370a65756c59
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -58693,7 +58695,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - crate root for the generated types; reviewed against revision 1.
-  reviewed_sha256: 9ffa204723ca6c977ce0f49a19a670648a041abba9ee96c99825b49587a296a5
+  reviewed_sha256: 84987718c7c6183f2e93d27ef975b8c8d9df506ad315b84b06ed3ca9db18cff3
 - path: crates/capsule-types/tests/examples.rs
   role: test
   mode: inline
@@ -58800,7 +58802,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
       reviewed against revision 2.
-  reviewed_sha256: be3db2c5a4c2cc3e1732e31a0c3f9ecb14062fecaf573fff7e8e779cc152ac15
+  reviewed_sha256: 2a3487001e7dc245e4678adc326de895aa868cacaef5bf11907f638344fc3d91
 - path: crates/capsule-types/ts/capsuleer-types.ts
   role: implementation
   mode: generated
@@ -58808,6 +58810,8 @@ files:
   generated_from:
   - crates/capsule-types/generate.mjs
   - capsuleer-schemas/schemas/index.json
+  - capsuleer-schemas/schemas/trace.schema.json
+  - capsuleer-schemas/schemas/test.schema.json
   - capsuleer-schemas/schemas/app-image.schema.json
   - capsuleer-schemas/schemas/change-set.schema.json
   - capsuleer-schemas/schemas/capsule-type.schema.json
@@ -58891,7 +58895,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
-  reviewed_sha256: 6508f03e433c2e68d1b6522b00c14e2751bd175169f9bd8e464c7d93e4b1ac3d
+  reviewed_sha256: 63250df4865068591ef8bd4a987266e7031a1433fbdeb04a7d5ef9fad9fbc99f
 - path: decisions.yaml
   role: support
   mode: inline

@@ -58,6 +58,31 @@ fn refused_examples_that_fail_for_structure_do_not_deserialise() {
 }
 
 #[test]
+fn an_explicit_null_is_kept_apart_from_an_absent_field() {
+    use capsule_types::{keymap::TargetSetting, trace::TraceStepsItem};
+    use serde_json::{json, Value};
+    let set = |extra: Value| {
+        let mut target = json!({"kind": "setting", "setting": "layout.width", "do": "set"});
+        for (k, v) in extra.as_object().expect("an object") {
+            target[k] = v.clone();
+        }
+        serde_json::from_value::<TargetSetting>(target)
+    };
+    // An optional field: absent is None, an explicit null is Some(null) where the type allows null.
+    assert_eq!(set(json!({"value": null})).expect("null is a value to set").value, Some(Value::Null));
+    assert_eq!(set(json!({})).expect("the value may be omitted").value, None);
+    assert_eq!(set(json!({"value": 240})).expect("a value").value, Some(json!(240)));
+    // A null where the type allows none is refused, not read as absent.
+    assert!(set(json!({"scope": null})).is_err(), "scope can't be null");
+    // A required nullable field: null is None, and leaving it out is refused.
+    let step = json!({"capsule": "x.step", "op": "not", "inputs": {}, "outputs": {}, "exit": null, "error_code": null});
+    assert_eq!(serde_json::from_value::<TraceStepsItem>(step.clone()).expect("null exit").exit, None);
+    let mut missing = step;
+    missing.as_object_mut().expect("an object").remove("exit");
+    assert!(serde_json::from_value::<TraceStepsItem>(missing).is_err(), "exit is required");
+}
+
+#[test]
 fn a_document_must_name_a_known_schema() {
     assert!(Document::parse(r#"{"id": "x"}"#).unwrap_err().contains("no schema field"));
     assert!(Document::parse(r#"{"schema": "capsuleer/nothing@1"}"#).unwrap_err().contains("unknown document schema"));

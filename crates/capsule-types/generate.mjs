@@ -123,12 +123,23 @@ export function model(dir = SCHEMAS) {
     for (const k of Object.keys(node)) if (!STRUCTURE.has(k) && !CONSTRAINTS.has(k)) fail(`${doc.file}: ${pointer || '/'} uses ${k}, which the generator doesn't support`)
   }
 
+  // A oneOf/anyOf of one type and null is that type, nullable (an Option in Rust).
+  const isNull = alt => alt.type === 'null' && Object.keys(alt).every(k => k === 'type' || k === 'description')
+  const nullable = (doc, pointer, node) => {
+    const word = node.oneOf ? 'oneOf' : 'anyOf', alternatives = node[word]
+    if (!alternatives || node.properties || !alternatives.some(isNull)) return null
+    const rest = alternatives.map((alt, i) => [alt, i]).filter(([alt]) => !isNull(alt))
+    return rest.length === 1 ? { k: 'option', of: typeOf(doc, `${pointer}/${word}/${rest[0][1]}`, rest[0][0]) } : null
+  }
+
   const typeOf = (doc, pointer, node) => {
     checkKeywords(doc, pointer, node)
     if (node.$ref) {
       const [target, p] = resolve(doc, node.$ref), t = at(target.schema, p)
-      return p === '' || /^\/\$defs\/[^/]+$/.test(p) || needsName(t) ? ref(target, p) : typeOf(target, p, t)
+      return p === '' || /^\/\$defs\/[^/]+$/.test(p) || needsName(t) && !nullable(target, p, t) ? ref(target, p) : typeOf(target, p, t)
     }
+    const option = nullable(doc, pointer, node)
+    if (option) return option
     if (needsName(node)) return ref(doc, pointer)
     if (Array.isArray(node.type)) {
       const others = node.type.filter(t => t !== 'null')
@@ -145,7 +156,7 @@ export function model(dir = SCHEMAS) {
       default: return primitive(doc, pointer, node.type)
     }
   }
-  const primitive = (doc, pointer, type) => ['string', 'integer', 'number', 'boolean'].includes(type) ? { k: type } : fail(`${doc.file}: ${pointer || '/'} has type ${type}`)
+  const primitive = (doc, pointer, type) => ['string', 'integer', 'number', 'boolean', 'null'].includes(type) ? { k: type } : fail(`${doc.file}: ${pointer || '/'} has type ${type}`)
 
   // oneOf/anyOf/not beside properties may only narrow those properties (which of them are required, their values).
   const narrowsOnly = (doc, pointer, alt, properties) => {
@@ -161,7 +172,8 @@ export function model(dir = SCHEMAS) {
     checkKeywords(doc, pointer, node)
     if ('const' in node) return { kind: 'const', json: node.const }
     if (node.enum) return node.enum.every(v => typeof v === 'string') ? { kind: 'enum', values: node.enum } : { kind: 'json_enum', values: node.enum }
-    const word = node.oneOf ? 'oneOf' : 'anyOf', alternatives = node[word]
+    const word = node.oneOf ? 'oneOf' : 'anyOf', alternatives = node[word], option = nullable(doc, pointer, node)
+    if (option) return { kind: 'alias', type: option }
     if (alternatives && !node.properties) {
       const names = labels(doc, alternatives)
       return { kind: 'union', variants: alternatives.map((alt, i) => ({ name: names[i], type: typeOf(doc, `${pointer}/${word}/${i}`, alt) })) }
@@ -245,6 +257,7 @@ function rust(m) {
       case 'integer': return 'i64'
       case 'number': return 'f64'
       case 'boolean': return 'bool'
+      case 'null': return '()'
       case 'value': return 'serde_json::Value'
       case 'option': return `${std('Option', module)}<${typeName(t.of, module)}>`
       case 'vec': return `${std('Vec', module)}<${typeName(t.of, module)}>`
@@ -286,10 +299,14 @@ function rust(m) {
           out.push('    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]')
           if (def.closed) out.push('    #[serde(deny_unknown_fields)]')
           out.push(`    pub struct ${name} {`)
+          // Presence is kept apart from null. An optional field is None when absent and Some(...) when present, so an
+          // explicit null is Some(null) where the type allows null (Value, or a nullable type's Some(None)) and refused
+          // where it doesn't. A required nullable field must be present, even as null.
           def.fields.forEach((f, i) => {
             const type = held(key, f.type, doc.module)
-            out.push(...rustDoc(f.description, '        '), `        #[serde(rename = ${JSON.stringify(f.json)})]`,
-              `        pub ${idents[i]}: ${f.required || f.type.k === 'option' ? type : `${std('Option', doc.module)}<${type}>`},`)
+            const attrs = f.required ? (f.type.k === 'option' ? ', deserialize_with = "crate::nullable"' : '') : ', default, deserialize_with = "crate::present"'
+            out.push(...rustDoc(f.description, '        '), `        #[serde(rename = ${JSON.stringify(f.json)}${attrs})]`,
+              `        pub ${idents[i]}: ${f.required ? type : `${std('Option', doc.module)}<${type}>`},`)
           })
           out.push('    }')
           break
@@ -339,6 +356,7 @@ function typescript(m) {
       case 'string': return 'string'
       case 'integer': case 'number': return 'number'
       case 'boolean': return 'boolean'
+      case 'null': return 'null'
       case 'value': return 'unknown'
       case 'option': return `${typeName(t.of, module)} | null`
       case 'vec': return `Array<${typeName(t.of, module)}>`

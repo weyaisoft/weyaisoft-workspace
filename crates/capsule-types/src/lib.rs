@@ -58,5 +58,16 @@ fn one_of<'de, D: serde::Deserializer<'de>>(deserializer: D, allowed: &[&str]) -
     Err(<D::Error as serde::de::Error>::custom(format!("expected {}, got {value}", allowed.join(" or "))))
 }
 
+/// An optional field that is present: Some of its value, which is null only where the field's type allows null.
+/// With `#[serde(default)]`, an absent field stays None, so absence and an explicit null are told apart.
+fn present<'de, D: serde::Deserializer<'de>, T: serde::Deserialize<'de>>(deserializer: D) -> Result<Option<T>, D::Error> {
+    <T as serde::Deserialize>::deserialize(deserializer).map(Some)
+}
+
+/// A required field whose type allows null: None for null, and (with no default) an error when it is absent.
+fn nullable<'de, D: serde::Deserializer<'de>, T: serde::Deserialize<'de>>(deserializer: D) -> Result<Option<T>, D::Error> {
+    <Option<T> as serde::Deserialize>::deserialize(deserializer)
+}
+
 mod generated;
 pub use generated::*;
