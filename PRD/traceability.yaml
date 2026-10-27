@@ -7249,7 +7249,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: 4b7cf989f7228189c38a198c0cd05ca95b4bb0897a618360cbe85e2d614d75fc
+  reviewed_sha256: d589c3dd6043646ec58d1df70195fb8507bf2568ed8dff709793f946d761d790
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -22109,7 +22109,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: e003f83d2778fd563171dd392caa05c454cf2de860907551c2184c08d851d96a
+  reviewed_sha256: f90fe5e6100132c9ce5503996d6d08be43321ae37b656b9bc421b4eb40af408e
 - path: decisions.yaml
   role: support
   mode: inline
@@ -22145,7 +22145,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: ad678d29c3c29f9acc4b6df50bb694591b3aa6dd9192fc0ee1d38d76a06aa1f0
+  reviewed_sha256: 648e98cbcec068f520728aeeca3fa01e4e74d19599b135d2a5490b39b7e61cdb
 - path: patterns.yaml
   role: support
   mode: inline
@@ -22163,7 +22163,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 703431f483d6865dbc46669bbc73bcf68ba63d914dd1c38dc289fe3b09af6064
+  reviewed_sha256: d13ba2928e378d72da9e7487c7ebd0e5f4f1a4227423086ddfe14315ccf2a44b
 - path: scripts/README.md
   role: support
   mode: inline

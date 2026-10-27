@@ -83,9 +83,7 @@ context:
 preferences:
   - id: uk_display
     description: Use GBP for selected UK display values and 24-hour Europe/London times where applicable. Preserve source currency and UTC timestamps in exports; label conversions and timezone boundaries.
-open_questions:
-  - id: unslop_commit_reference
-    question: AGENTS.md (from App_Shell) says to commit using an `unslop-commit` skill, which doesn't exist here, in Job_Sniper or in installed skills. Drop that reference, or write commit messages with the vendored unslop skill instead? Found 2026-10-26 that Codex's global AGENTS.md names unslop-commit, unslop-review, unslop-file, unslop-reasoning and unslop-help, so they exist on the Codex side but not in Claude Code or this repo.
+open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
@@ -97,7 +95,16 @@ active_tasks:
       - Run as InterChat tickets (pattern product_work_goes_to_the_team). Step 1A, canonical comparison and the schema index - ticket 1, merged as PR 17 (eb85d8d, 2026-10-27); the lead ran node validate.mjs (29 valid, 60 refused), the traceability check and the 94 unit tests on 57cc085.
       - Step 1B, op, event and effect signatures - ticket 3, merged as PR 22 (27050c2); its Codex follow-up (package type ports, loop effect counts) - ticket 25, PR 23 (17e3d4b).
       - Step 2, change sets (change-set@1) - ticket 30, merged as PR 25 (834892e); its Codex follow-up (a replaced capsule must take exactly the next revision) - ticket 36, PR 27 (efc4a27). Review and QA reported node validate.mjs at 34 valid and 77 refused; the lead reran it, the unit tests and the traceability check on 9d60d43, all passing.
-      - Next in ARC-0018's order - run rules and budgets, then errors, data types, variable lifetimes, state machines, and trace, log and test capsules, one ticket each.
+      - Step 3, run rules and budgets - ticket 44, merged as PR 31 (e7e3613); its Codex follow-up (programs without a logic field still get the limits) - ticket 51, PR 33 (da3de4e).
+      - Step 4, errors, catch, finally, compensation and timeouts - ticket 56, PR 36; QA passed on 3940a5c (36 valid examples, all expected refusals, 98 tests).
+      - Next in ARC-0018's order - data types, variable lifetimes, state machines, and trace, log and test capsules, one ticket each.
+    blockers: []
+  - id: use_type_declared_program
+    outcome: A use capsule accepts a program or script whose op comes only from its type, as the rest of validate.mjs now does (pattern one_place_for_a_capsules_op).
+    status: open
+    acceptance_check: A use pointing at a program without its own logic field passes, with a valid example; existing refusals still hold.
+    evidence:
+      - Found by cap-qa on ticket 51 (message 127); the same behaviour on the base commit, so not caused by that ticket. Opened as a ticket once ticket 56 merges, since both change validate.mjs.
     blockers: []
   - id: schema_index_followups
     outcome: Two small follow-ups from ticket 1 - the validator prints every schema-index problem at start-up, not only the first; and the index gets a JSON Schema of its own instead of a check in code.
@@ -106,14 +113,10 @@ active_tasks:
     evidence:
       - Raised by cap-review (message 18) and the lead's sign-off of ticket 1.
     blockers: []
-  - id: dev_team_rollout
-    outcome: Capsuleer's InterChat team runs as agreed in memory.yaml interchat.seats, each seat following its role skill.
-    status: in_progress
-    acceptance_check: team show capsuleer lists the four seats with their models, efforts and briefs; the role skills are merged to main; owner has reviewed the skill test results.
+  - id: interchat_github_flow
+    outcome: Capsuleer opts into InterChat's GitHub pull-request flow (InterChat ticket 809), so the host opens and updates pull requests and `ticket merge` merges them.
+    status: open
+    acceptance_check: A live pilot on a scratch repository with owner works end to end; the lead skill's GitHub section is switched to the flow.
     evidence:
-      - All four seats run their recorded briefs, pointing at their role skills, in InterChat workers settings revision 194 (checked live, 2026-10-26; Lobby #19).
-      - Role skills and test cases merged to main with PRs 1 and 4-8 (merge ba51ca3, 2026-10-26; REQ-0002, IMP-0002); the seats are live in InterChat's workers settings with their fallbacks (InterChat ticket 807 merged, 2026-10-26).
-    blockers:
-      - owner hasn't yet confirmed reviewing the role skills' test results.
-      - cap-dev-2 (Claude) runs on linux-host with a sandboxed shell since InterChat workers revision 203, Python checks only until InterChat ticket 941 adds Node (see interchat.seats).
-      - InterChat's GitHub PR flow (ticket 809) is merged but needs the lead's live pilot with owner on a scratch repository before Capsuleer opts in; until then the lead opens PRs by hand at sign-off.
+      - Ticket 809 is merged in InterChat; until the pilot, the lead opens pull requests by hand at sign-off.
+    blockers: []
