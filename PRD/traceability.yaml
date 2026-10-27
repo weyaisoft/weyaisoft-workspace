@@ -9691,7 +9691,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
       and regenerated digests preserve main's trace and test schema dependencies.
-  reviewed_sha256: 831b457a24d8ccbcf271645904ff124ea775f0fd005aca3dae72e2a21c2ac1bd
+  reviewed_sha256: 6917521c585efaa039220b466d53a495da9dad3ba9710acc774d94941cebef29
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -24956,7 +24956,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
       103 round 5).
-  reviewed_sha256: 9cbd2c0c8e24dd1ef3717a0d3bfd60a6aebd6ac3203f0753605f147b002e584d
+  reviewed_sha256: dbcc7b436b30244611ba021b90ac2055abd3b81ca3a8775d477cc01185d7f1a1
 - path: capsuleer-schemas/examples/invalid/observe-log-key.json
   role: test
   mode: manifest
@@ -27074,7 +27074,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
       103 round 4).
-  reviewed_sha256: 8c4728b85aff079246ac94fb36f38856690755b012ca4f18ea3446ee8fa79189
+  reviewed_sha256: 0c6d4914fd644155daac16fe82711737e47dcd82f742963d17031fc830ed16af
 - path: capsuleer-schemas/examples/invalid/observe-test-binding.json
   role: test
   mode: manifest
@@ -31149,7 +31149,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: c306a509794dad2a4df2312544476ddca0f223a65a5c7b3a9779e0082dfaa8ff
+  reviewed_sha256: 275e6c67d7d81c2b86e435593c77e603e9366ee28fb15dd8dacdc5ed30337836
 - path: capsuleer-schemas/examples/invalid/observe-trace-op.json
   role: test
   mode: manifest
@@ -31964,7 +31964,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 55ce0b37680322452449d7ec4ed1ac0cf17ca29c34e3cf8c7278058bd83f32ba
+  reviewed_sha256: 67252167de4497560761550de667885a97ea137a712441d0afdd2daf8ab6b835
 - path: capsuleer-schemas/examples/invalid/observe-variable-write-secret.json
   role: test
   mode: manifest
@@ -32127,7 +32127,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed secret propagation through set destinations and subsequent variable reads (ticket
       103 round 3).
-  reviewed_sha256: 9331f9499047e5ba56df13c23c2bbb047774df3c7921ac77011fd16313c208bb
+  reviewed_sha256: 63f4834cf64e0bf2f6eb8bbb9ef77cbad98cf1fc42babb4671d61df403419b72
 - path: capsuleer-schemas/examples/invalid/op-port-unknown.json
   role: test
   mode: manifest
@@ -49830,7 +49830,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
       revision 5.
-  reviewed_sha256: a2372fb83b56718d48cac313a1e24b7ccf938439db8a1de28246394620c5fd02
+  reviewed_sha256: ac0bb53ee530181598a57adae2fb11ba408456792b56060c1ec59cb58964fec9
 - path: capsuleer-schemas/examples/invalid/trace-snapshot-misstated.json
   role: test
   mode: manifest
@@ -50154,7 +50154,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
       revision 5.
-  reviewed_sha256: 8cc24b3ae2922c393fec75d07c61c4bdd181b3ba862efc1eaa2bf589e2dc5f05
+  reviewed_sha256: a206a5701c54dacbcab5be4c5640e9b5dd9580e62296b79938a96d632d3d3b8b
 - path: capsuleer-schemas/examples/invalid/trigger-unknown-event.json
   role: test
   mode: manifest
@@ -52847,7 +52847,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 2a31d16f333bdc52884e351486a6de12363f74ffedcbc9d16db33cf3f4a9476a
+  reviewed_sha256: def6856e215a153b3473a26bd38a475a241b12ee3ac9599a394ee7591c9a08e1
 - path: capsuleer-schemas/examples/valid/observe-review-regressions.json
   role: test
   mode: manifest
@@ -53010,7 +53010,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: f65ca0337dc4b0b32a0bb69311796424ba954e7ab245fc6eb164729a6b07e2a4
+  reviewed_sha256: 7ce9308a85d4cda57abfdccb8cf03bdd995cbcc459d8f17aa0e3d533ef79bd2f
 - path: capsuleer-schemas/examples/valid/package-acme.json
   role: support
   mode: manifest
@@ -56646,7 +56646,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 52a0437eedd0e45f483c3e14f2132ce3e39036e35c9dfb251109a668be3710c1
+  reviewed_sha256: 7820caf2be17e4b695134b0e398106f0b915a8002ed9d8f3113f5a973454a78a
 - path: capsuleer-schemas/schemas/change-set.schema.json
   role: implementation
   mode: manifest
@@ -58003,7 +58003,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: a99278c769af664c32f13f2a53030d2db6782bfee37e34c56aee4453a5c1c713
+  reviewed_sha256: 71ca6438e238f1a35d414148fb41818636f92931dad04de2b157da00ef41b44b
 - path: capsuleer-schemas/schemas/value-types.schema.json
   role: support
   mode: manifest
@@ -58398,7 +58398,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
       regressions (ticket 114 round 2).
-  reviewed_sha256: 10fcf790ddddb9d7bca8ebe10f2e31a0e8d59572796ddfbc37ff4eef39be5aa9
+  reviewed_sha256: 47d93cef30640a6918eb2ac1f12924a5f4763f0d7c47cc874c3a003cb0d278d2
 - path: changelog.yaml
   role: support
   mode: inline
@@ -59719,7 +59719,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
-  reviewed_sha256: 391c019c4a11d54e4cb0b7b4dbaf9cfc130fab35a217648a3d8336407f90462b
+  reviewed_sha256: 07f283b7bb44efa743b1b2468128d044178c876d85b96fcc340318c7f2394fb9
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -59992,7 +59992,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
-  reviewed_sha256: 1f423b8fc5caed25253df22f6cf257114ac2fa6688992cf1ffb8c76bfb3781de
+  reviewed_sha256: b03327f258b3443c297c9d2aa8010b77f73ff1ea5d54f352425d4ba78fc4c6b9
 - path: decisions.yaml
   role: support
   mode: inline
@@ -63061,4 +63061,4 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: d382438e404840a112f3844538c0695d25eb5b542de01d56ff43558cf3166ebd
+  reviewed_sha256: 4088dd1f90f1378f29fc2ed2b3e795e9f6ae5225e94a88fb60bfd502bcd5972f

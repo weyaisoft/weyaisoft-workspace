@@ -44,7 +44,10 @@
           },
           "access": [
             "observability.script",
-            "observability.script.log"
+            "observability.script.log",
+            "observability.script.end",
+            "observability.script.open",
+            "observability.script.start"
           ],
           "steps": [
             {
