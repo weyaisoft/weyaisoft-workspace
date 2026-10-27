@@ -1,0 +1,6 @@
+{
+  "base": "damp-and-loop.json",
+  "about": "A flow edge naming its target step by bare id instead of a pinned reference.",
+  "changes": [{ "path": "/scripts/loopboth.script/edges/0/to", "value": "loopboth.script.tell" }],
+  "expect": "edges[0].to: expected object, got string"
+}

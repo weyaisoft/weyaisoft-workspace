@@ -532,12 +532,24 @@ function confidentiality(world, portsOf, declaredPorts, container) {
     for (const p of declaredPorts(c)) if (p.secret) mark(port(c.id, p.name))
     for (const b of c.bindings ?? []) {
       const to = port(c.id, b.port)
-      if (b.source.kind === 'setting') connect(setting(b.source.ref), to)
-      if (b.source.kind === 'variable') connect(port(b.source.ref, 'value'), to)
-      // Caller context is opaque: any confidential interface input can influence a context binding.
-      if (b.source.kind === 'context' && owner) across(inputs(owner), [to])
-      if (b.source.kind === 'table_field') for (const id of world.capsules.keys())
-        if (b.source.ref.startsWith(id + '.')) connect(key('capsule', id), to)
+      const { kind, ref } = b.source
+      let sources = []
+      if (kind === 'setting' && world.settings.has(ref)) sources = [setting(ref)]
+      else if (kind === 'variable' && effectiveOp(world, world.capsules.get(ref))?.name === 'variable') sources = [port(ref, 'value')]
+      else if (kind === 'context' && owner) {
+        if (ref.startsWith('event.')) {
+          const field = ref.slice('event.'.length)
+          const receivers = [...world.capsules.values()].filter(x => container(x.id)?.id === owner.id
+            && (effectiveOp(world, x)?.name === 'trigger' || EVENT_WAITS.has(effectiveOp(world, x)?.name)))
+          for (const receiver of receivers) {
+            const event = eventOf(effectiveOp(world, receiver))
+            if (world.events.get(event)?.payload.some(p => p.name === field)) sources.push(port(receiver.id, field))
+            else mark(to) // Every possible receiving path must declare this context value.
+          }
+        } else if (portsOf(owner).some(p => p.direction === 'in' && p.name === ref)) sources = inputs(owner)
+      }
+      if (sources.length) across(sources, [to])
+      else mark(to) // An unrecognised or unresolved source is confidential, never implicitly public.
     }
     for (const w of c.wires ?? []) connect(port(w.from.capsule, w.from.port), port(w.to.capsule, w.to.port))
     if (!o) continue
@@ -1803,9 +1815,6 @@ if (args.length) {
     ['state owner', 'lifetimes.panel', null, 'lifetimes.run', 'lifetimes.run.state_get', 'out', true],
     ['setting binding', null, null, 'reviewchecks.secret_program', 'reviewchecks.secret_program.input', 'out', true, settingReader],
     ['stored setting binding', null, null, 'reviewchecks.secret_program', 'reviewchecks.secret_program.input', 'out', true, settingReader],
-    ['table field binding', 'lifetimes.panel', null, 'reviewchecks.secret_program', 'reviewchecks.secret_program.input', 'out', true, probe => {
-      probe.capsules.get('reviewchecks.secret_program.input').bindings[0].source = { kind: 'table_field', ref: 'lifetimes.panel.person' }
-    }],
     ['record constructor', 'typeops.p.record_make', 'reading', 'typeops.p', 'typeops.p.record_make', 'out', { reading: '1' }],
     ['record projection', 'typeops.p.record_get', 'record', 'typeops.p', 'typeops.p.record_get', 'out', '1'],
     ...['map', 'filter', 'reduce', 'sort', 'group'].map(name => [name, `typeops.p.${name}`, 'items', 'typeops.p', `typeops.p.${name}`, 'out', name === 'reduce' ? '1' : name === 'group' ? { group: ['1'] } : ['1']]),
@@ -1831,6 +1840,21 @@ if (args.length) {
     // Existing trace payloads remain valid when a probe makes additional values confidential.
     for (const c of probe.capsules.values()) for (const step of c.trace?.steps ?? [])
       for (const record of [...Object.values(step.inputs), ...Object.values(step.outputs)]) { record.secret = true; delete record.value }
+    // Give public controls declared caller inputs instead of assuming opaque fixture context is public.
+    const publicPorts = inspectPorts(probe).ports
+    let publicInput = 0
+    for (const c of probe.capsules.values()) for (const binding of c.bindings ?? []) {
+      if (!['context', 'table_field'].includes(binding.source.kind)) continue
+      const owner = probe.capsules.get(c.home?.capsule)
+      if (!owner) continue
+      const type = publicPorts.get(c.id).find(p => p.name === binding.port).value_type
+      let input = publicPorts.get(owner.id).find(p => p.direction === 'in' && sameType(p.value_type, type))
+      if (!input) {
+        input = { name: `public_${publicInput++}`, direction: 'in', value_type: type }
+        owner.ports = [...(owner.ports ?? []), input]
+      }
+      binding.source = { kind: 'context', ref: input.name }
+    }
     setup?.(probe)
     const resolved = inspectPorts(probe); assert.deepEqual(resolved.errors, [], name)
     const p = resolved.ports.get(sink).find(p => p.name === sinkPort)
@@ -1875,6 +1899,40 @@ if (args.length) {
   stateWrite.put[1].capsule.trace.target.revision = otherOwner.revision
   assert.deepEqual(checkChangeSet(world, stateWrite, 'other-state-owner'), [])
   console.log(`PASS confidentiality table: ${confidentialityCases.length} channels, public/leaking/redacted and reversed order; state fields remain distinct`)
+  const eventContext = read(join(ROOT, 'examples/invalid/observe-event-context-secret.json'))
+  const eventEmitter = eventContext.put.find(p => p.capsule.id === 'lifetimes.run.emit').capsule
+  const contextReader = eventContext.put.find(p => p.capsule.id === 'lifetimes.watch_event.end').capsule
+  const contextTrace = eventContext.put.find(p => p.capsule.trace).capsule.trace
+  const contextRecord = contextTrace.steps[0].inputs.result
+  const refusesContext = label => assert(checkChangeSet(world, eventContext, label).some(e => e.includes('trace must redact a secret or derived value')), label)
+  refusesContext('emit-trigger-context-return leak')
+  eventEmitter.ports[0].secret = false
+  assert.deepEqual(checkChangeSet(world, eventContext, 'public-event-context'), [])
+  eventEmitter.ports[0].secret = true
+  contextRecord.secret = true; delete contextRecord.value
+  assert.deepEqual(checkChangeSet(world, eventContext, 'redacted-event-context'), [])
+  eventEmitter.ports[0].secret = false
+  for (const source of [
+    { kind: 'context', ref: 'event.undeclared' },
+    { kind: 'context', ref: 'unknown.context' },
+    { kind: 'table_field', ref: 'unknown.field' },
+    { kind: 'table_field', ref: 'lifetimes.panel.person' },
+  ]) {
+    contextReader.bindings[0].source = source
+    contextRecord.secret = false; contextRecord.value = true
+    refusesContext(`unknown ${source.kind} source`)
+    contextRecord.secret = true; delete contextRecord.value
+    assert.deepEqual(checkChangeSet(world, eventContext, 'redacted-unknown-source'), [])
+  }
+  console.log('PASS composed emit/trigger/context/return confidentiality and unresolved-source redaction')
+  // Exercise the dataflow fallback even if a later schema adds another binding kind.
+  const futureBinding = structuredClone(world)
+  futureBinding.capsules.get('reviewchecks.secret_program.input').bindings[0].source = { kind: 'future_source', ref: 'future.input' }
+  const futureRecord = futureBinding.capsules.get('reviewchecks.secret_trace').trace.steps[0].outputs.out
+  futureRecord.secret = false; futureRecord.value = true
+  assert(meaning(futureBinding).some(e => e.includes('trace must redact a secret or derived value')))
+  futureRecord.secret = true; delete futureRecord.value
+  assert.deepEqual(meaning(futureBinding), [])
   storedSecret.settings.get('content.observability.confidential').secret = false
   assert.deepEqual(meaning(storedSecret), [])
   const record = storedSecret.capsules.get('observability.trace').trace.steps[3].outputs.out

@@ -1,0 +1,6 @@
+{
+  "base": "damp-and-loop.json",
+  "about": "A renderer id that isn't a catalogue renderer token.",
+  "changes": [{ "path": "/capsules/monitor.damp/renderer", "value": "Logic Graph" }],
+  "expect": "renderer: \"Logic Graph\" does not match"
+}

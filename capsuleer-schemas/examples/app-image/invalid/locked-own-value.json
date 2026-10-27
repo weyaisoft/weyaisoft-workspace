@@ -1,0 +1,13 @@
+{
+  "base": "damp-and-loop.json",
+  "about": "A setting the type locks, with an own value that would override the type default. Closing the own layer makes it valid.",
+  "changes": [
+    { "path": "/capsules/menus.default/settings/appearance.show_title/policy", "value": "locked" },
+    { "path": "/capsules/menus.default/settings/appearance.show_title/layers/own", "value": { "value": true, "source": { "capsule": "menus.default", "path": "" } } },
+    { "path": "/capsules/menus.default/settings/appearance.show_title/layers/shared", "value": { "closed": "locked", "source": { "type": "menu", "path": "/policy/*" } } },
+    { "path": "/capsules/menus.default/settings/appearance.show_title/layers/personal", "value": { "closed": "locked", "source": { "type": "menu", "path": "/policy/*" } } },
+    { "path": "/capsules/menus.default/settings/appearance.show_title/layers/global_override", "value": { "closed": "locked", "source": { "type": "menu", "path": "/policy/*" } } }
+  ],
+  "expect": "settings.appearance.show_title: matches none of oneOf",
+  "fix": [{ "path": "/capsules/menus.default/settings/appearance.show_title/layers/own", "value": { "closed": "locked", "source": { "type": "menu", "path": "/policy/*" } } }]
+}

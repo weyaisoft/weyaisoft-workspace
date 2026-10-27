@@ -1,4 +1,5 @@
 {
+ "observe-event-context-secret.json": "trace must redact a secret or derived value",
  "observe-state-write-secret.json": "trace must redact a secret or derived value",
  "observe-variable-write-secret.json": "trace must redact a secret or derived value",
  "observe-variable-binding-secret.json": "trace must redact a secret or derived value",

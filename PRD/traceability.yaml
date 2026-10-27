@@ -3224,7 +3224,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: a24bae6f299721ef749d9d8d1d0065d6cff1dff566b59849d5ff2608e3f1931e
+  reviewed_sha256: 62e058fcb89ef1539f5eb9ac115b3c3b293e16ddeba1114bfebcb0824a003b16
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -9532,7 +9532,16 @@ files:
   - id: REQ-0023
     reviewed_revision: 2
     review_note: Added when ticket 123 merged with main (renderer contracts section of the README).
-  reviewed_sha256: 4b92606bf8313eb90de3557ab52e092afd643a6833839af229dbe26471e96f15
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Added when ticket 135 merged with main (App image section of the README).
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Added when ticket 135 merged with main (App image section of the README).
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Added when ticket 135 merged with main (App image section of the README).
+  reviewed_sha256: 318d6b6a8fe4bd9c564302a4b5c24eb5672ca32b85da4d103308bf02ac207f4c
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -15653,7 +15662,7 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 1.
-  reviewed_sha256: 8b72b8a1a8d2a120db4d55028bd0efb07ecaee8287cd940c9f27a561fd468a38
+  reviewed_sha256: c32ca23552836ac2ab7223ad0019caeb7f73e26cede68c4d618dffbdc30e037c
 - path: capsuleer-schemas/examples/invalid/error-call-capsule-timeout.json
   role: test
   mode: manifest
@@ -24539,6 +24548,168 @@ files:
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
   reviewed_sha256: 8d0fce56b94ca6ae6fd08d4b63cc8d90cccd9553aa1c93d241e7fa023c76f8c1
+- path: capsuleer-schemas/examples/invalid/observe-event-context-secret.json
+  role: test
+  mode: manifest
+  reason: Composed event-context confidentiality refusal; JSON has no comments.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
+      103 round 5).
+  reviewed_sha256: 1e955471b4ecaf89ce1d74f94845ffd8f1b030702aceebd43fbebad1a21f900d
 - path: capsuleer-schemas/examples/invalid/observe-log-key.json
   role: test
   mode: manifest
@@ -54509,7 +54680,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: e46b871f437f702720065c9b2db7834aecb9bc9334e109b66410b432471f95f7
+  reviewed_sha256: c765034cf27183f9b786e2b62900f4c25c37bcbb50b24d4e1585788c6f2bb962
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -55579,7 +55750,7 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 1.
-  reviewed_sha256: d4843f94faa15ddf42249a27b63c9e92d8723112a56d918b68e30ac9c5243273
+  reviewed_sha256: 29b2a16d4888279df8dc92ebb48d85ee5af8e8259217c36a96cbc65777e6df20
 - path: capsuleer-schemas/schemas/keymap.schema.json
   role: support
   mode: manifest
@@ -56834,7 +57005,7 @@ files:
     reviewed_revision: 3
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: c10b32fc194da15afd3c855fc33cd3f29feeca9bb317117389afc9443bab30f2
+  reviewed_sha256: 612a037563143447db09fd905c7c09ddb64cca93821b2b5a0f607af1ac8bc672
 - path: changelog.yaml
   role: support
   mode: inline
@@ -57042,7 +57213,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b89817005a46ebbecc695f2d64e789444f8f31d880b6ecc8e4320ab1829623ff
+  reviewed_sha256: a4349421c02b0c7307d734a6b4d1b53c5760c6a09b30dce9ab15370b59f271c2
 - path: memory.yaml
   role: support
   mode: inline
@@ -57078,7 +57249,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 282af7866b0ceeb14d16d83ba97464c738e525593709146a3528637a6139f0d4
+  reviewed_sha256: d43f9657a9bb47ca6d8fecc83119bda7f2abc9efc63a5f2449b34c9efa3c416d
 - path: scripts/README.md
   role: support
   mode: inline
@@ -58413,3 +58584,1680 @@ files:
     reviewed_revision: 4
     review_note: Ticket 123 - adds the renderer input contracts to the schema set.
   reviewed_sha256: 39c47afcfd4b9d20f5de1ac5eadaa8b741b55ccec1267c042690d911912380e1
+- path: capsuleer-schemas/app-image.test.mjs
+  role: test
+  mode: inline
+  reason: Checks the app image schema on its examples - the valid image passes, is canonical, matches
+    its world and every source resolves; each refused image fails for its reason (ticket 117).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; the test checks the image holds exactly its world's
+      capsules.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 117 - verified by TST-0007; the test checks the image schema with the checker's
+      keyword subset.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - verified by TST-0007; the example image holds a script's flow graph.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - verified by TST-0007; the example image holds a program's evaluation order
+      and wires.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 117 - verified by TST-0007; refusals name the field path and reason.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - checks each capsule's renderer id against its type and refuses a malformed
+      one.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - checks the image a passing world builds - pinned references, layers, programs,
+      scripts, text and source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - checks revision 3's guarantees - no part without a source, pinned references,
+      canonical bytes.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - tests the image's own schema; emitting images stays with the compiler.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image-format part of TST-0007; the compiler's identical-bytes check
+      comes with the emitter.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  reviewed_sha256: 4963d80f4e225affc849f90a99022d7afc9cc5cc384169ae7662b8bebd669387
+- path: capsuleer-schemas/examples/app-image/.gitattributes
+  role: support
+  mode: inline
+  reason: Keeps the canonical example images' line feeds identical in every checkout (ticket 117 round
+    2).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - canonical JSON gives the same bytes in every checkout, as revision 3 requires.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 3ea81ec1aeb72bb930d762666cc12e7996129152c5d9890fde5c50fda635afa4
+- path: capsuleer-schemas/examples/app-image/invalid/codes-on-non-catch-edge.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - error codes on a next exit.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - each script as a flow graph of steps, its catch filters included (revision
+      3).
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 1dc33c8b12ae8cf0933e842a2ec66812401cdbcd7c7fc83df03f273df7538119
+- path: capsuleer-schemas/examples/app-image/invalid/locked-own-value.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a locked setting with an own value; its fix must
+    pass.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - setting layers with type locks (revision 3); a lock closes every overriding
+      layer.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: d5402981f73392c35df9d991bb4c84d7b99add2da394998948efde6db6829aa1
+- path: capsuleer-schemas/examples/app-image/invalid/machine-transition-without-source.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a machine transition with no source.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 1ee4efc5cb5fd4bcce91110933ecbf12014ffd06e318a9b861ed07d58bb32e3e
+- path: capsuleer-schemas/examples/app-image/invalid/part-without-source.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a wire with no source.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 95f14338be69e078835f5f659b3485a2c0a69c70d9e002c016eb75fdbb89fcb4
+- path: capsuleer-schemas/examples/app-image/invalid/positional-catalogue-source.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a catalogue source naming an op's port by position
+    (ticket 135); its fix with the named path must pass.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 59870d9c9e86353adcaa9f6854bd33e44151417ed6c5a12fbce690915324cc8a
+- path: capsuleer-schemas/examples/app-image/invalid/renderer-id-shape.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a renderer id that is not a token.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: a66c55b8d7f0f76af2773429dd06b005aeb21e510788b837adc75d3a6d360ac0
+- path: capsuleer-schemas/examples/app-image/invalid/script-wire-without-source.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a script data wire with no source.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - a source map from every compiled part, script wires included (revision 3).
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 5f8cefc60ae5638d4b17dfec7dc4bbed888c6f9e77160191b8021c9d4af3f5e1
+- path: capsuleer-schemas/examples/app-image/invalid/setting-missing-layer.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a setting missing one of its six layers.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: dc151d27774d78f8ef90b8400c26d61ed656428f50831b381876c17f0ef5e12d
+- path: capsuleer-schemas/examples/app-image/invalid/unpinned-flow-step.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a flow edge naming a bare step id.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 45bf922a17434e6cf8f69225dd1dcce0fb000d13a3a085ba017114318f9599a9
+- path: capsuleer-schemas/examples/app-image/invalid/unpinned-home.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a home without its revision.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 2a06310ef14c01fbce2832c44141064a7714d48db46477074941e22e4ec72a93
+- path: capsuleer-schemas/examples/app-image/invalid/unpinned-machine-action.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a machine entry action without its revision.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 8f0bbf2fea02de9d4399a6c770bf14a46e4677ddff10bb22064d56d750bc203f
+- path: capsuleer-schemas/examples/app-image/valid/alerts-and-errors.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. The second valid example image, built by hand from the catalogue and core
+    with the valid examples logic-script, error-handling and text.en-GB - script data wires, catch codes
+    and a finally entry.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - each script as a flow graph of steps with its data wires, catch filters
+      and finally entry.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  reviewed_sha256: 0d2ab1815a933b62a61b6250d4bc6b72ebd662f123944359e5aa29ef25a210d8
+- path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. The valid example image, built by hand from the catalogue and core with
+    the valid examples program-damp, rule-gate, rule-minimum, cell-family, cell-humidity, loop-exits-effects
+    and text.en-GB.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  reviewed_sha256: 834b15f78a22b484d800da6ae1fbaa588b11a72887bce569f04875255e906350
+- path: capsuleer-schemas/examples/app-image/valid/machines.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. The third valid example image, built by hand from the catalogue and core
+    with the valid example state-machines - four machines with ordered actions, guarded transitions and
+    wires.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  reviewed_sha256: fce8a52fc388be6ea23f5b6950b6f5a478899ad17c8ba0c3a2a10f34a8baf083
+- path: capsuleer-schemas/schemas/app-image.schema.json
+  role: implementation
+  mode: manifest
+  reason: JSON has no comments. The app image format the compiler writes and the renderer and runtime
+    read (IMP-0009).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
+      (ticket 103 round 5).
+  reviewed_sha256: 063fb1bd20c57e16fa8abb26d426011b9682113627b2644be014f7f6203dd0a9

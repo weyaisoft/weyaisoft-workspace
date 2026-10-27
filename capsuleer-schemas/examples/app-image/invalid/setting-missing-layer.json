@@ -1,0 +1,6 @@
+{
+  "base": "damp-and-loop.json",
+  "about": "A setting with five of its six layers: every layered setting carries all six.",
+  "changes": [{ "path": "/capsules/menus.default/settings/appearance.show_title/layers/personal", "remove": true }],
+  "expect": "layers: missing \"personal\""
+}
