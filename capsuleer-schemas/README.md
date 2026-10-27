@@ -4,7 +4,7 @@
 <!-- trace: BRN-0027 BRN-0030 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0018 IMP-0022 TST-0009 TST-0024 -->
 <!-- trace: BRN-0013 BRN-0021 BRN-0025 -->
 <!-- trace: BRN-0022 BRN-0023 BRN-0024 BRN-0028 ARC-0012 TST-0025 TST-0026 -->
-<!-- trace: TST-0008 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 -->
+<!-- trace: TST-0008 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 -->
 
 The foundation for Capsuleer: what a capsule is, every setting it can have, how capsule types work, how capsules are
 styled, wired and shipped. Written 26 October 2026; the history behind it is recorded in `PRD/`.

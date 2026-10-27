@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 BRN-0022 REQ-0021 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 REQ-0037 BRN-0030 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0042 BRN-0031 BRN-0032 REQ-0043 BRN-0033 REQ-0044 BRN-0034 REQ-0045 REQ-0046 REQ-0047 BRN-0035 REQ-0048 REQ-0049 DOC-0002
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 BRN-0022 REQ-0021 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 REQ-0037 BRN-0030 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0042 BRN-0031 BRN-0032 REQ-0043 BRN-0033 REQ-0044 BRN-0034 REQ-0045 REQ-0046 REQ-0047 BRN-0035 REQ-0048 REQ-0049 BRN-0036 REQ-0050 DOC-0002
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
-revision: 19
+revision: 21
 document: product_requirements
 status: draft
 title: Product requirements
@@ -464,23 +464,23 @@ items:
     summary: Draft the agent's perception for owner to check.
   evidence: []
 - id: REQ-0022
-  revision: 6
+  revision: 7
   kind: product_requirement
   title: First release - CAS, the TradeSniper-V2 UI shell rebuilt with everything a capsule
-  description: owner opens CAS on his Windows PC (browser, local Fork) and gets the shell that became
-    TradeSniper, rebuilt as capsules with no trading content - on the capsule foundation of REQ-0007 to
-    REQ-0012, REQ-0014 and REQ-0015, with change sets and lookup (REQ-0025, REQ-0026) - the frame, forms,
-    placement, settings, menus, appearance, text and help, app map and failure handling of REQ-0028 to REQ-0036,
-    on the scripting foundation of REQ-0037 to REQ-0041, with spatial awareness (REQ-0043), self-awareness
-    signals and tokens, histories and selective rollback (REQ-0044 to REQ-0046), and semantic commands with a
-    live preview (REQ-0047, REQ-0048) - built by the method of REQ-0027 and compiled by the compiler of
-    REQ-0024. CAS runs for local profiles on the PC, with no sign-in - each profile owns its personal settings,
-    state and histories, and other profiles can't read them. Acceptance - every requirement linked from this one
-    passes its acceptance test; the no-cheating check of REQ-0023 passes on the running shell at desktop and
-    phone widths; owner uses the shell and accepts it. Not in this release, kept visible by their IDs - editing
-    in the app map and its 3D view (BRN-0017), connector capsules (BRN-0012), the agent harness (BRN-0021,
-    REQ-0016 to REQ-0021), content capsules such as video, voice, ambient sound, chat and the code editor,
-    sign-in, roles and sharing between people, and any trading content.
+  description: owner opens CAS on his Windows PC (browser, local Fork) and gets the shell that became TradeSniper, rebuilt as
+    capsules with no trading content - on the capsule foundation of REQ-0007 to REQ-0012, REQ-0014 and REQ-0015,
+    with change sets and lookup (REQ-0025, REQ-0026) - the frame, forms, placement, settings, menus, appearance,
+    text and help, app map and failure handling of REQ-0028 to REQ-0036, on the scripting foundation of REQ-0037 to
+    REQ-0041, with spatial awareness (REQ-0043), self-awareness signals and tokens, histories and selective rollback
+    (REQ-0044 to REQ-0046), semantic commands with a live preview (REQ-0047, REQ-0048), and the capability matrix
+    (REQ-0050) - built by the method of REQ-0027 and compiled by the compiler of REQ-0024. CAS runs for local
+    profiles on the PC, with no sign-in - each profile owns its personal settings, state and histories, and other
+    profiles can't read them. Acceptance - every requirement linked from this one passes its acceptance test; the
+    no-cheating check of REQ-0023 passes on the running shell at desktop and phone widths; owner uses the shell and
+    accepts it. Not in this release, kept visible by their IDs - editing in the app map and its 3D view (BRN-0017),
+    connector capsules (BRN-0012), the agent harness (BRN-0021, REQ-0016 to REQ-0021), content capsules such as
+    video, voice, ambient sound, chat and the code editor, sign-in, roles and sharing between people, and any
+    trading content.
   status: accepted
   origin_ids:
   - BRN-0007
@@ -506,6 +506,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: BRN-0023
     relation: derives_from
@@ -647,6 +648,10 @@ items:
     relation: depends_on
     reviewed_revision: 2
     review_note: Part of the CAS release.
+  - id: REQ-0050
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Part of the CAS release.
   history:
   - revision: 1
     summary: Draft CAS's release outcome, acceptance and exclusions for owner to approve.
@@ -660,6 +665,8 @@ items:
     summary: Add semantic commands and the live command preview (REQ-0047, REQ-0048) to the release scope; owner approved them on 2026-10-27.
   - revision: 6
     summary: Name every requirement in the release as a link, add change sets, lookup and the foundations, and give CAS local profiles (plan audit).
+  - revision: 7
+    summary: Add the capability matrix (REQ-0050) to the release scope; owner approved it on 2026-10-27.
   evidence: []
 - id: REQ-0023
   revision: 2
@@ -1582,4 +1589,45 @@ items:
     summary: Record plain-English and voice commands for the harness release; owner approved it on 2026-10-27.
   - revision: 2
     summary: Links and origins updated in the plan audit of 2026-10-27.
+  evidence: []
+- id: REQ-0050
+  revision: 1
+  kind: product_requirement
+  title: A capability matrix shows what every capsule type can do, contain and drive, generated from the schemas
+  description: A capability matrix is generated from the schema set and catalogue, never written by hand, in three views - per
+    capsule type, its forms, setting groups, events raised, actions accepted and switchable abilities; which types
+    can contain which; and which events and outputs can feed which inputs and actions. Agents read it as data,
+    people see it as a view in the app map, and the command bar's suggestions use the same source. The build reports
+    dead ends - an event no type raises or nothing can receive, an action nothing can trigger, a type with an action
+    but no help. Acceptance - the matrix regenerates identically from the same schemas and changes when they do;
+    every catalogued type, event, op and effect appears in it; each pairing it lists is one the checker accepts and
+    each it leaves out is one the checker refuses, on sampled pairs; the dead-end report names each planted dead
+    end.
+  status: accepted
+  origin_ids:
+  - BRN-0013
+  - BRN-0022
+  - BRN-0024
+  - BRN-0027
+  - BRN-0028
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
+  - BRN-0036
+  links:
+  - id: BRN-0036
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the three views and dead-end report owner approved.
+  - id: REQ-0026
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: Extends looking up types, ops and ports to how they combine.
+  - id: REQ-0047
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: Capability lists are the matrix's action columns.
+  history:
+  - revision: 1
+    summary: Define the capability matrix; owner approved it on 2026-10-27.
   evidence: []
