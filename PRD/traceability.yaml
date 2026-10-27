@@ -3138,7 +3138,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 1115f6dbafd1c1162171293daf6e5bd3e84537fec069fa06b45da0d9c0e018d6
+  reviewed_sha256: a24bae6f299721ef749d9d8d1d0065d6cff1dff566b59849d5ff2608e3f1931e
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -14937,210 +14937,6 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
   reviewed_sha256: 89964189b8cf96dee0aea7b68ed7eba0996b2bbad3245aede526519adddde0a4
-- path: capsuleer-schemas/examples/invalid/expect.json
-  role: support
-  mode: manifest
-  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0007
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0014
-    reviewed_revision: 1
-    review_note: Reviewed against the mandatory identity and catalogue history requirement.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0015
-    reviewed_revision: 1
-    review_note: Reviewed against the cache op requirement.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0039
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: ARC-0018
-    reviewed_revision: 4
-    review_note: Reviewed current planning revisions and merged origins; ticket 73 covers static op contracts
-      and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
-      delivery.
-  - id: IMP-0022
-    reviewed_revision: 4
-    review_note: Reviewed current planning revisions and merged origins; ticket 73 covers static op contracts
-      and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
-      delivery.
-  - id: TST-0009
-    reviewed_revision: 4
-    review_note: Reviewed TST-0009 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
-  - id: TST-0024
-    reviewed_revision: 4
-    review_note: Reviewed current planning revisions and merged origins; ticket 73 covers static op contracts
-      and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
-      delivery.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: TST-0025
-    reviewed_revision: 5
-    review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
-  - id: TST-0026
-    reviewed_revision: 5
-    review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
-  - id: ARC-0012
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0012 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: TST-0008
-    reviewed_revision: 4
-    review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. the record in line with this file; no change needed here. worlds; saving is outside
-      this slice.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 2.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: TST-0022
-    reviewed_revision: 4
-    review_note: Reviewed TST-0022 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0023
-    reviewed_revision: 5
-    review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
-      revision 1.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of ARC-0018; reviewed
-      against revision 1.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of ARC-0018; reviewed
-      against revision 1.
-  - id: REQ-0051
-    reviewed_revision: 1
-    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of IMP-0022; reviewed
-      against revision 1.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
-      against revision 1.
-  reviewed_sha256: 43610a3acad9ff2e9ad255cbe12362bd898ed5bbdaa1b4263379e21ed5348113
 - path: capsuleer-schemas/examples/invalid/error-call-capsule-timeout.json
   role: test
   mode: manifest
@@ -19092,6 +18888,210 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0023; reviewed
       against revision 1.
   reviewed_sha256: 7ff9f9f825ea4c196b443d5e7725aeb81d4c6d41fcfa51e24724732aedd8c7cb
+- path: capsuleer-schemas/examples/invalid/expect.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
+      the record in line with this file; no change needed here.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Reviewed against the mandatory identity and catalogue history requirement.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Reviewed against the cache op requirement.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Reviewed current planning revisions and merged origins; ticket 73 covers static op contracts
+      and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
+      delivery.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Reviewed current planning revisions and merged origins; ticket 73 covers static op contracts
+      and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
+      delivery.
+  - id: TST-0009
+    reviewed_revision: 4
+    review_note: Reviewed TST-0009 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Reviewed current planning revisions and merged origins; ticket 73 covers static op contracts
+      and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
+      delivery.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here. the record in line with this file; no change needed here.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here. the record in line with this file; no change needed here.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Reviewed ARC-0012 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
+      the record in line with this file; no change needed here.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here. worlds; saving is outside
+      this slice.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
+      against revision 2.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
+      against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
+      against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
+      against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
+      against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
+      against revision 1.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Reviewed TST-0022 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: TST-0023
+    reviewed_revision: 5
+    review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of ARC-0018; reviewed
+      against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of ARC-0018; reviewed
+      against revision 1.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of IMP-0022; reviewed
+      against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
+      against revision 1.
+  reviewed_sha256: 43610a3acad9ff2e9ad255cbe12362bd898ed5bbdaa1b4263379e21ed5348113
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -35485,6 +35485,24 @@ files:
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
   reviewed_sha256: 304fa416ee4176a89319129557e4b9b36f16fb17ad5e3f03b58ef74536259d23
+- path: scripts/seat_watch.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 413cab1169f2f1d8d2b3d8b189be8fb05b73500013e68016633951efacde958e
 - path: scripts/session_brief.py
   role: implementation
   mode: inline
