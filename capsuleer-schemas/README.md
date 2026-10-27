@@ -728,8 +728,11 @@ exactly what the target could reach: the target, everything homed under it and e
 component it calls. Readers must satisfy all those capsules' access rules. Access
 must not depend on the run, or it would say which arm of a branch ran. So naming only
 the recorded steps is refused, and so is naming a capsule the target can't reach.
-An older trace may still name capsules its target no longer reaches, but must name
-everything it reaches today.
+Reach is judged against the loaded world for every trace, whatever its revision. An
+older revision is no evidence of what the target could reach then, and an extra name
+could still carry what ran. So an old trace naming a capsule its target no longer
+reaches is refused, and such names must be dropped from old traces, as values
+declared secret since must be redacted in them.
 
 A trace is checked against the snapshot it recorded: the world at its `world_revision`.
 The validator holds one snapshot, the loaded world, and an older revision proves

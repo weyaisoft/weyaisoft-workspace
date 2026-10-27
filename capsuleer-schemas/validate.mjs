@@ -1534,12 +1534,13 @@ function meaning(world, resolvedPorts) {
     if (!access.has(target.id)) E(L, 'trace access must include its target')
     for (const id of access) if (!world.capsules.has(id)) E(L, 'trace access names unknown capsule')
     // Access names what a reader must be allowed to read, and must not depend on the run, or it would say which
-    // branch ran: it names exactly what the target could reach, whatever the trace recorded. An older trace may also
-    // name capsules its target no longer reaches, but must name everything it reaches today (fail closed).
+    // branch ran: it names exactly what the target could reach, whatever the trace recorded. This holds at every
+    // revision: an older revision is no evidence its target could reach anything it doesn't reach today, and an extra
+    // name could still carry what ran (old_traces_fail_closed relaxes only target revisions and port and exit shapes).
     const unnamed = [...nodes].filter(id => id !== target.id && !access.has(id))
     const unreachable = [...access].filter(id => world.capsules.has(id) && !nodes.has(id))
     if (unnamed.length) E(L, `trace access must name everything its target could reach, not only what ran (missing ${unnamed.join(', ')})`)
-    if (unreachable.length && !older) E(L, `trace access names ${unreachable.join(', ')}, which its target can't reach`)
+    if (unreachable.length) E(L, `trace access names ${unreachable.join(', ')}, which its target can't reach`)
     for (const step of trace.steps) {
       const c = world.capsules.get(step.capsule)
       if (!nodes.has(step.capsule) || !op(c)) { E(L, 'trace step must belong to its target component'); continue }
@@ -2181,6 +2182,19 @@ if (args.length) {
     assert(meaning(secret).some(e => e.includes('observability.script, which its target can\'t reach')), 'access metadata: and so would naming what it can\'t reach')
     secret.capsules.get('observability.branch_trace').trace = leak
     assert.deepEqual(meaning(secret), [], 'access metadata: redacted')
+    // The rule holds at every revision (review #536): under a revision-1 world, the trace at revision 0 (older) and
+    // at revision 1 (current) are both refused for an unreachable name, and both accepted with exactly the reach.
+    const revisions = structuredClone(world), stored = revisions.capsules.get('observability.branch_trace').trace
+    revisions.revision = 1
+    for (const worldRevision of [0, 1]) {
+      stored.world_revision = worldRevision
+      stored.access = [...reach]
+      assert.deepEqual(meaning(revisions), [], `access metadata at revision ${worldRevision}: exactly the reach`)
+      stored.access = [...reach, 'observability.script']
+      assert(meaning(revisions).some(e => e.includes('observability.script, which its target can\'t reach')), `access metadata at revision ${worldRevision}: an unreachable name`)
+      stored.access = reach.filter(id => id !== 'observability.branch_script.no')
+      assert(meaning(revisions).some(e => e.includes('not only what ran (missing observability.branch_script.no)')), `access metadata at revision ${worldRevision}: only the arm taken`)
+    }
   }
   console.log('PASS confidentiality of PR 69\'s cases: a callee\'s secret termination reaches its caller; access names the whole reach, never the arm taken')
   // A state machine's decision is one node: its edges grow with transitions plus actions, never with their product,
