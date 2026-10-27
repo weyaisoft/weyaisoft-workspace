@@ -406,3 +406,19 @@ entries:
       - node validate.mjs passes - 27 valid examples together and all 56 refused examples refused for their stated reasons; the agent compared each original refusal list and found them unchanged apart from renamed ids.
       - No pool, liquidity, strategy, trading, usd, gbp, sniper, readings or lux appears in the schemas or catalogue; the remaining matches of a wider search are the ordinary word "order".
       - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-27"
+    task_id: one_capsule_experiment
+    summary: Run the one-capsule experiment on Qwen 3.8 27B and GPT-6.1 Sol and report what they built and couldn't do
+    status: verified
+    changes:
+      - Four runs, each given world.app, the builder skill and no direction - Qwen run 1 on the TradeSniper-worded schemas (a trading monitor, stopped as contaminated), Qwen run 2 on the blank-slate schemas (Kiln, a focus timer, 68 capsules), Sol 1 (stopped by a harness fault after 16 capsules) and Sol 2 (Nightwatch, a stargazing guide, 153 capsules).
+      - Report PRD/experiments/one-capsule.md with the run records and kit archived in PRD/experiments/one-capsule/; findings in BRN-0027, carried into REQ-0025, REQ-0026 and IMP-0007.
+      - Harness faults fixed in the kit - UTF-8 pipes and saves that swap in a whole file; recorded as patterns agent_tool_io and stale_memory_lock.
+    verification:
+      - Qwen run 2's and Sol 2's final worlds passed validate.mjs (final_check empty in their records).
+      - Sol's Codex event streams hold only capsule MCP calls - 447 in Sol 1 and 3,096 in Sol 2 - and no shell, file, web or other tool items.
+      - The encoding fix was checked by replaying Sol's failing call with curly quotes, dashes, accents and an emoji.
+      - The GPU booking on gpu-7900xtx was released at 02:49 GMT and the board showed the card free.
+    remaining_work:
+      - The findings are fixed through the CAS plan (IMP-0007, IMP-0008) once owner approves it.
+      - A value type for ranges or uncertainty is a candidate for the schema set, not yet planned.

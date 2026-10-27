@@ -6722,7 +6722,7 @@ files:
   - id: BRN-0022
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: bd6baebd68588fba07e119a6fdad90c63fdd4ece2b7858eb392bb54fad255b69
+  reviewed_sha256: 57be1904737db9fb233cbae6732144bb8a1fd83821c3bd7363ffb91657f252ee
 - path: PRD/experiments/one-capsule.md
   role: support
   mode: inline
@@ -6740,7 +6740,7 @@ files:
   - id: REQ-0026
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 35d0d7524ccb0f0f2be22f89c2bc5d9c66ff69a749b7094f774baf49fbd7cb05
+  reviewed_sha256: 13cd5edc76d73d42c83db7b4e553e7d9de8032f69ac283b06d2b67bab3ab7c6a
 - path: PRD/experiments/one-capsule/kit.zip
   role: support
   mode: manifest
@@ -6817,6 +6817,25 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: fdbceef1ab92d63b198fa757bc51e7bc7ded0df188cf54201ca91ff39553bd24
+- path: PRD/experiments/one-capsule/sol-2.zip
+  role: support
+  mode: manifest
+  reason: Archived run record of the one-capsule experiment (zip of JSON and Markdown), kept as evidence
+    for the report.
+  references:
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 1f1f5627414f26078e21497445854e74383e29f0853f4360478ef8af537d1343
 - path: PRD/fork-capabilities.md
   role: support
   mode: inline
@@ -9182,7 +9201,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 05d126de219ac2a5bb387ea3c79a94e1739cf8cae5726cb790a679e35c8173af
+  reviewed_sha256: 00da2dfef78ade7994ae91f70e597862521719366c113af024a474524be86603
 - path: decisions.yaml
   role: support
   mode: inline
@@ -9218,7 +9237,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c141bbe48da6da0ce6ef96864ba4977637651259f707d3ad44db1aa442f3ea71
+  reviewed_sha256: 2e4cfd89662f4eee2d0989eb561c1ccc75c1fb745fd8565339a09efe1906e0a4
 - path: patterns.yaml
   role: support
   mode: inline

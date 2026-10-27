@@ -57,7 +57,7 @@ interchat:
       brief: Capsuleer QA (GPT-6.1 Sol). Before every turn, read .agents/skills/capsuleer-qa/SKILL.md in your checkout and follow it.
   claude_seats: Claude seats have no shell on Windows (Claude Code's sandbox doesn't run on native Windows), so they can't run tests. owner approved running them sandboxed on linux-host; InterChat is planning it (Lobby #11).
   merge_suite: D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests -f (runs in the main checkout on ticket merge; needs that venv, see PRD/README.md).
-  gpu: Capsuleer books GPU work through InterChat only for experiments owner asks for - first the one-capsule experiment (Qwen 3.8 27B on the RX 7900 XTX, 2026-10-26). Nothing else books a card.
+  gpu: Capsuleer books GPU work through InterChat only for experiments owner asks for - first the one-capsule experiment (Qwen 3.8 27B on the RX 7900 XTX, 2026-10-27, booking released at 02:49 GMT). Nothing else books a card.
 context:
   - id: method_source
     description: The planning, tracking, agent and Git method is adopted from D:/Projects/App_Shell (decision adopt_app_shell_method). Its validator and schemas are copies; port later App_Shell fixes deliberately.
@@ -93,14 +93,6 @@ active_tasks:
       - Drafted on branch docs/cas-plan (2026-10-27).
     blockers:
       - owner's approval; no product work until then (decision cas_first_release).
-  - id: one_capsule_experiment
-    outcome: Qwen 3.8 27B on the RX 7900 XTX is given one capsule (world.app), a starting builder skill and the instruction to build whatever it wants, with capsule tools checked by validate.mjs; its record shows what it built, what was refused and what it couldn't express.
-    status: in_progress
-    acceptance_check: A run record exists (every step, refusal and note) and a written result says what was built, how many writes were refused and why, and the gaps it found, compared against the drafts REQ-0016 to REQ-0021.
-    evidence:
-      - Kit in temp/experiments/one-capsule (builder-skill.md, driver.py - throwaway scaffolding, not the harness); dry run passed (start world valid, a capsule with no intent refused with its reasons, then saved once fixed).
-    blockers:
-      - The InterChat booking waits for system memory - the model needs 22.7 GiB of commit and 7.6 GiB was free (2026-10-27 00:0x UK); a watcher starts the run when the server comes up.
   - id: dev_team_rollout
     outcome: Capsuleer's InterChat team runs as agreed in memory.yaml interchat.seats, each seat following its role skill.
     status: in_progress

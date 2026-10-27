@@ -451,7 +451,8 @@ items:
     schemas by name. A title's text had to be saved before its capsule. Both built blind, and after context resets
     Qwen stopped keeping its changelog and gave two programs the same title. Two harness faults surfaced - text read in the wrong
     encoding and saves that could leave a truncated file - and Sol locked itself out for about 250 restarts by obeying
-    a stale note in its own memory. validate.mjs itself was wrong once - it compared value types by key order, so
+    a stale note in its own memory. Neither model could run or see what it built, and Sol found that a port can carry
+    only a single value, never a range or an uncertainty. validate.mjs itself was wrong once - it compared value types by key order, so
     identical types written in a different order were refused. owner - adopt the lessons and fix them in the schemas
     before CAS is built.
   status: accepted

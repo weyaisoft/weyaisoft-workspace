@@ -31,7 +31,7 @@ build, and above all what they try and can't do. The findings feed CAS's plan (B
 | 1 | Qwen | 00:11 to 00:36, stopped | 23 | 39 | 23 | 16 |
 | 2 | Qwen | 00:49 to 02:50 | 68 | 138 | 85 | 53 |
 | Sol 1 | Sol | 02:53 to 04:39, stopped | 16 | 31 | 26 | 5 |
-| Sol 2 | Sol | 04:40 to 06:40 | see below | | | |
+| Sol 2 | Sol | 04:40 to 06:40 | 153 | 289 | 285 | 4 |
 
 **Run 1: contaminated.** Qwen built "Pool Watch", a trading risk monitor with a pools table and liquidity and spread
 rules. The schemas it was given still carried TradeSniper's trading vocabulary, so this run shows contamination, not
@@ -72,8 +72,47 @@ fixed (UTF-8 pipes, saves that swap in a whole file) and checked by replaying th
 An earlier Sol launch at 02:50 never reached the tools. Turning off Codex's code-mode host also cut off its MCP tools.
 Probing showed code mode's JavaScript has no file, network, shell or process access, so it was left on for the runs.
 
-**Sol 2.** Sol is building "Nightwatch", a guide for planning an evening of stargazing. This section is completed when
-the run ends.
+**Sol 2: Sol on the blank slate, with the harness fixed.** Sol built "Nightwatch", a guide to planning, doing and
+reviewing an evening of stargazing. It's one page holding:
+- 12 panels: before you go, in your bag, is it worth setting up, choose a goal, a session plan, outside, the observing
+  record, a time review, practising with a sky chart, a walkthrough, and what to do when observing never starts;
+- 90 text capsules;
+- 5 programs (is it worth setting up, does the session fit, which goal, is the notebook entry complete, and recorded
+  time against the plan), built from 44 rules, with the session check reusing the readiness check through a `use`.
+
+It has no bars, docks, controls or menus. Where Qwen built an app's frame, Sol built a careful document with logic
+behind it. The final world passed every rule.
+
+How Sol worked:
+- **Almost every save was accepted:** 285 of 289. Sol read capsules back 2,133 times to confirm each save exactly,
+  and revised 67 capsules after first saving them.
+- **Its 4 refusals:**
+  - wires on a rule (twice);
+  - repeated port names;
+  - the script deadlock, met for the third time across the runs. Sol noted it and built a program instead.
+- **It ended its own turn 55 times,** each time after a "finish", so it had 56 sessions in two hours. Only one was
+  stopped by the 20-minute limit. Its memory carried the work across all of them without the lock-out of Sol 1.
+- **Its notes name what it couldn't do:**
+  - it had no renderer or runtime, so it couldn't show that anything works when run;
+  - it had no data sources for weather or the sky, so it took conditions as inputs and said so in the text;
+  - its interfaces couldn't carry a range or an uncertainty, only single whole numbers.
+- **Audit:** all 3,096 of its tool calls in Codex's event stream went to the capsule tools. There were no shell,
+  file, web or other tool calls. Sol 1's 447 calls were the same.
+
+## Qwen and Sol compared
+
+| | Qwen run 2 | Sol 2 |
+|---|---|---|
+| What it built | Kiln, a focus timer app | Nightwatch, a stargazing guide |
+| Shape | App frame: bar, dock, pages, controls, chart, table, menu, hotkeys | One page of panels and text |
+| Logic | 9 variables, 7 programs | 5 programs, 44 rules |
+| Capsules built | 68 | 153 |
+| Saves accepted | 85 of 138 (62%) | 285 of 289 (99%) |
+| Hit the script deadlock | Yes | Yes |
+| Kept its notes across resets | Mostly; changelog stopped at 01:56 | Yes, across 56 sessions |
+
+Qwen explored more of the capsule types and learned them by being refused. Sol read and checked before writing, and
+was refused almost never. Neither could see or run what it built.
 
 ## What the experiment found, and where each finding is handled
 
@@ -88,6 +127,8 @@ the run ends.
 | Drift after resets: the changelog stopped, two programs share a title | Qwen run 2 | The harness release, REQ-0020; pattern `stale_memory_lock` |
 | Tool server read text in the wrong encoding; a failed save truncated a file | Sol 1 | Pattern `agent_tool_io`; atomic change sets, REQ-0025 |
 | A stale memory note locked an agent out | Sol 1 | Pattern `stale_memory_lock` |
+| Agents can't run what they build, so can't show it works | Sol 2 | The logic runtime and renderer, ARC-0012, ARC-0013 |
+| A port can't carry a range or an uncertainty | Sol 2 | Not yet planned; a candidate value type for the schema set |
 
 ## What this doesn't show
 
