@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0013 BRN-0018 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 ARC-0007 ARC-0008 ARC-0009 ARC-0010 ARC-0011 ARC-0012 ARC-0013 ARC-0014 ARC-0015 ARC-0016 ARC-0017 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0025 BRN-0027 BRN-0022 BRN-0024 BRN-0028 BRN-0023 BRN-0017 BRN-0026 BRN-0011 BRN-0030 ARC-0018 ARC-0019 BRN-0031 BRN-0032 DOC-0003
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0013 BRN-0018 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 ARC-0007 ARC-0008 ARC-0009 ARC-0010 ARC-0011 ARC-0012 ARC-0013 ARC-0014 ARC-0015 ARC-0016 ARC-0017 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0025 BRN-0027 BRN-0022 BRN-0024 BRN-0028 BRN-0023 BRN-0017 BRN-0026 BRN-0011 BRN-0030 ARC-0018 ARC-0019 BRN-0031 BRN-0032 ARC-0020 BRN-0033 DOC-0003
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 12
+revision: 13
 document: architecture
 status: draft
 title: Architecture
@@ -474,8 +474,8 @@ items:
   links:
   - id: REQ-0022
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0022 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0022 revision 3 - spatial awareness joins the release scope; no change needed here.
   - id: REQ-0028
     relation: implements
     reviewed_revision: 2
@@ -660,4 +660,33 @@ items:
     summary: Draft the see-and-run kit and protocol.
   - revision: 2
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  evidence: []
+- id: ARC-0020
+  revision: 1
+  kind: product_component
+  title: Spatial awareness - measured boxes and relations delivered as layout events
+  description: The renderer engine (ARC-0012) measures every drawn capsule's box for the box map; for a capsule whose
+    spatial setting is on, it also raises a catalogued layout event carrying the box in px and screen fractions and the
+    relations to its connected or named capsules, coalesced to at most one per frame and only when a value changed. The
+    logic runtime (ARC-0013) delivers it as a trigger in the next step. The schema set (ARC-0018) adds the spatial
+    setting (off by default), the layout event's payload, and point, vector and box records with px and px-per-ms units.
+    Relations are computed only for declared pairs, never all pairs.
+  status: accepted
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0022
+  - BRN-0024
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0033
+  links:
+  - id: REQ-0043
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the box, relations, toggle and next-step delivery.
+  history:
+  - revision: 1
+    summary: Design spatial awareness; owner approved it on 2026-10-27.
   evidence: []
