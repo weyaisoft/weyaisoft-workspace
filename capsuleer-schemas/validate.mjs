@@ -541,14 +541,26 @@ const PRESS = 'gesture.press'
 function eventOf(o) {
   return o.name === 'emit' || EVENT_WAITS.has(o.name) ? o.event : o.on === 'event' ? o.ref : o.on === 'button' ? PRESS : o.on === 'change' ? 'state.changed' : null
 }
-// One monotone dataflow for all catalogue value channels; no operation declassifies its inputs. Control flow is part of
-// it: a step's outcome (its exit and error code) derives from its inputs, and a step reached through a flow edge from a
-// confidential outcome (a path) is derived from that outcome, every value and outcome of it included.
+// Confidentiality is one monotone dataflow; no operation declassifies its inputs. Values flow along bindings, wires,
+// variables, state, events and component interfaces. Control flow follows one program-counter label: pc(x), how secret
+// it is that step x runs at all (trace_confidentiality_pc_label).
+// - Everything a step computes is at least as secret as its pc.
+// - A step's decision (which exit it takes, how it fails) is at least as secret as its pc, its inputs, its own secrecy,
+//   and for a call, a component or a list call, how the component ended (term).
+// - The pc after a decision is at least as secret as the decision: every flow edge (catch and loop exits included)
+//   leads from a step's decision to the next step's pc. A component's members run under its pc, and a call runs its
+//   component under the call's pc, inputs or none, so a component is judged by its most confidential caller (a trace
+//   doesn't say who called it). How a component ends (term) is at least as secret as every member's decision.
+// - An emit fires its event under its pc and its when condition, and the receivers (triggers, waits) run under that;
+//   a set or state_set fires the change triggers watching it under its pc.
+// - A state machine's guards and transition events decide its actions through one decision node per machine.
+// - Anything unresolved (a binding source, say) is secret: unknown dependence is never assumed public.
 // trace: BRN-0030 REQ-0041 ARC-0018 IMP-0022 TST-0026
 function confidentiality(world, portsOf, declaredPorts, container) {
   const key = (...parts) => JSON.stringify(parts), port = (id, name) => key('port', id, name)
   const state = (id, field) => key('state', id, field), setting = id => key('setting', id)
-  const outcome = id => key('outcome', id), path = id => key('path', id), fired = (...parts) => key('fired', ...parts)
+  const pc = id => key('pc', id), decision = id => key('decision', id), term = id => key('term', id)
+  const fired = (...parts) => key('fired', ...parts)
   const edges = new Map(), hidden = new Set(), pending = []
   const connect = (from, to) => { if (!edges.has(from)) edges.set(from, new Set()); edges.get(from).add(to) }
   const mark = node => { if (!hidden.has(node)) { hidden.add(node); pending.push(node) } }
@@ -560,10 +572,10 @@ function confidentiality(world, portsOf, declaredPorts, container) {
   for (const c of world.capsules.values()) {
     const o = effectiveOp(world, c), owner = container(c.id), all = portsOf(c).map(p => port(c.id, p.name))
     if (c.secret) mark(key('capsule', c.id))
+    connect(pc(c.id), key('capsule', c.id))
     across([key('capsule', c.id)], all)
-    connect(path(c.id), key('capsule', c.id))
-    across([key('capsule', c.id), ...inputs(c)], [outcome(c.id)])
-    for (const f of c.flow ?? []) connect(outcome(f.from), path(f.to))
+    across([key('capsule', c.id), term(c.id), ...inputs(c)], [decision(c.id)])
+    for (const f of c.flow ?? []) connect(decision(f.from), pc(f.to))
     for (const field of Object.keys(c.state_fields ?? {})) connect(key('capsule', c.id), state(c.id, field))
     for (const p of declaredPorts(c)) if (p.secret) mark(port(c.id, p.name))
     for (const b of c.bindings ?? []) {
@@ -589,25 +601,13 @@ function confidentiality(world, portsOf, declaredPorts, container) {
     }
     for (const w of c.wires ?? []) connect(port(w.from.capsule, w.from.port), port(w.to.capsule, w.to.port))
     if (!o) continue
-    // Execution is control flow too (implicit flow): whatever a step on a confidential path causes to run is on that
-    // path. A component's executable members run when it runs; a call runs its component, inputs or none; an emit
-    // fires its event's receivers (triggers and waits), and a set or state_set the change triggers watching it. A
-    // component is judged by its most confidential caller, since a trace doesn't say who called it.
-    if (owner && o.name !== 'variable') connect(path(owner.id), path(c.id))
-    // A state machine's actions run as its guards and events decide: every guard port and transition event of the
-    // machine leads to every action it names, since which ones run (and how often) is the decision.
-    if (c.machine) {
-      const actions = c.machine.states.flatMap(s => [...s.entry, ...s.exit]).map(path)
-      for (const t of c.machine.transitions) {
-        if (t.guard) across([port(t.guard.capsule, t.guard.port)], actions)
-        across([fired('event', t.event)], actions)
-      }
-    }
-    if (o.name === 'emit' && o.event) across([path(c.id), port(c.id, 'when')], [fired('event', o.event)])
-    else if (eventOf(o) && world.ops.get(o.name)?.ports_from?.source === 'event') connect(fired('event', eventOf(o)), path(c.id))
-    if (o.name === 'set') connect(path(c.id), fired('variable', o.variable))
-    if (o.name === 'state_set') connect(path(c.id), fired('state', o.capsule, o.field))
-    if (o.name === 'trigger' && o.on === 'change') connect(o.source === 'variable' ? fired('variable', o.ref) : fired('state', o.ref, o.field), path(c.id))
+    if (owner && o.name !== 'variable') { connect(pc(owner.id), pc(c.id)); connect(decision(c.id), term(owner.id)) }
+    if (c.machine) for (const [from, to] of machineDecision(c, port, fired, pc)) connect(from, to)
+    if (o.name === 'emit' && o.event) across([pc(c.id), port(c.id, 'when')], [fired('event', o.event)])
+    else if (eventOf(o) && world.ops.get(o.name)?.ports_from?.source === 'event') connect(fired('event', eventOf(o)), pc(c.id))
+    if (o.name === 'set') connect(pc(c.id), fired('variable', o.variable))
+    if (o.name === 'state_set') connect(pc(c.id), fired('state', o.capsule, o.field))
+    if (o.name === 'trigger' && o.on === 'change') connect(o.source === 'variable' ? fired('variable', o.ref) : fired('state', o.ref, o.field), pc(c.id))
     // Includes record/list constructors and projections, selectors, transforms and stateful ops.
     across(inputs(c), outputs(c))
     if (o.name === 'set') connect(port(c.id, 'value'), port(o.variable, 'value'))
@@ -623,7 +623,8 @@ function confidentiality(world, portsOf, declaredPorts, container) {
       across(inputs(c), inputs(component))
       across(outputs(component), outputs(c))
       connect(key('capsule', component.id), key('capsule', c.id))
-      connect(path(c.id), path(component.id))
+      connect(pc(c.id), pc(component.id))
+      connect(term(component.id), decision(c.id))
     }
     const event = eventOf(o)
     if (world.ops.get(o.name)?.ports_from?.source === 'event' && event) {
@@ -635,7 +636,33 @@ function confidentiality(world, portsOf, declaredPorts, container) {
   }
   for (let i = 0; i < pending.length; i++) for (const to of edges.get(pending[i]) ?? []) mark(to)
   return { port: (id, name) => hidden.has(port(id, name)), setting: id => hidden.has(setting(id)),
-    outcome: id => hidden.has(outcome(id)), reached: id => hidden.has(path(id)) }
+    outcome: id => hidden.has(decision(id)), reached: id => hidden.has(pc(id)) }
+}
+// A state machine's guards and transition events decide which actions run, and how often, through one decision node
+// per machine: guards and events lead to it, and it leads to every action's pc. Edges grow with transitions plus
+// actions, never with their product.
+function machineDecision(c, port, fired, pc) {
+  const node = JSON.stringify(['machine', c.id]), edges = []
+  for (const t of c.machine.transitions) {
+    if (t.guard) edges.push([port(t.guard.capsule, t.guard.port), node])
+    edges.push([fired('event', t.event), node])
+  }
+  for (const action of new Set(c.machine.states.flatMap(s => [...s.entry, ...s.exit]))) edges.push([node, pc(action)])
+  return edges
+}
+// What a component could reach, whatever a run takes: it, everything homed under it, and every component it calls.
+// Tests and traces belong to it, and a trace's access names exactly it.
+function reachOf(world, root) {
+  const seen = new Set(), pending = [root]
+  while (pending.length) {
+    const id = pending.pop()
+    if (seen.has(id)) continue
+    seen.add(id)
+    for (const c of world.capsules.values()) if (c.home?.capsule === id) pending.push(c.id)
+    const o = effectiveOp(world, world.capsules.get(id))
+    if (o?.component) pending.push(o.component)
+  }
+  return seen
 }
 // Every trace a world stores: trace documents and trace capsules.
 const recordedTraces = world => [...world.traces, ...[...world.capsules.values()].filter(c => c.trace).map(c => ({ doc: c.trace, label: c.id }))]
@@ -1398,18 +1425,7 @@ function meaning(world, resolvedPorts) {
       if (effects > most) E(L, `may run up to ${effects} effects, over its max_effects of ${most}`)
     }
   }
-  const componentNodes = root => {
-    const seen = new Set(), pending = [root]
-    while (pending.length) {
-      const id = pending.pop()
-      if (seen.has(id)) continue
-      seen.add(id)
-      for (const c of world.capsules.values()) if (c.home?.capsule === id) pending.push(c.id)
-      const o = op(world.capsules.get(id))
-      if (o?.component) pending.push(o.component)
-    }
-    return seen
-  }
+  const componentNodes = root => reachOf(world, root)
   const targetOf = (ref, L, exact = false) => {
     const c = world.capsules.get(ref.capsule)
     if (!['program', 'script'].includes(op(c)?.name)) { E(L, 'target must name a program or script'); return null }
@@ -1517,6 +1533,13 @@ function meaning(world, resolvedPorts) {
     const nodes = componentNodes(target.id), access = new Set(trace.access), decided = new Set()
     if (!access.has(target.id)) E(L, 'trace access must include its target')
     for (const id of access) if (!world.capsules.has(id)) E(L, 'trace access names unknown capsule')
+    // Access names what a reader must be allowed to read, and must not depend on the run, or it would say which
+    // branch ran: it names exactly what the target could reach, whatever the trace recorded. An older trace may also
+    // name capsules its target no longer reaches, but must name everything it reaches today (fail closed).
+    const unnamed = [...nodes].filter(id => id !== target.id && !access.has(id))
+    const unreachable = [...access].filter(id => world.capsules.has(id) && !nodes.has(id))
+    if (unnamed.length) E(L, `trace access must name everything its target could reach, not only what ran (missing ${unnamed.join(', ')})`)
+    if (unreachable.length && !older) E(L, `trace access names ${unreachable.join(', ')}, which its target can't reach`)
     for (const step of trace.steps) {
       const c = world.capsules.get(step.capsule)
       if (!nodes.has(step.capsule) || !op(c)) { E(L, 'trace step must belong to its target component'); continue }
@@ -1800,7 +1823,7 @@ function load(files, world, errs) {
 }
 const BASE = [join(ROOT, 'catalogue/settings.json'), join(ROOT, 'catalogue/setting-ledger.json'), join(ROOT, 'catalogue/text.en-GB.json'), join(ROOT, 'catalogue/core.json'), ...jsonFiles(join(ROOT, 'themes'))]
 const VALID = jsonFiles(join(ROOT, 'examples/valid'))
-export { BASE, VALID, ROOT, parseJson, canonical, normaliseType, sameType, policyOf, resolvedDefault, hostAccepts, structure, newWorld, add, load, meaning, checkWorld, checkChangeSet, effectiveOp, eventOf }
+export { BASE, VALID, ROOT, parseJson, canonical, normaliseType, sameType, policyOf, resolvedDefault, hostAccepts, structure, newWorld, add, load, meaning, checkWorld, checkChangeSet, effectiveOp, eventOf, reachOf }
 export function inspectPorts(world) {
   let ports
   const errors = meaning(world, resolved => { ports = resolved })
@@ -1977,7 +2000,7 @@ if (args.length) {
     step[p.direction === 'in' ? 'inputs' : 'outputs'][sinkPort] = record
     if (['trigger', 'use', 'effect'].includes(step.op)) step.exit = 'next'
     const trace = { schema: 'capsuleer/trace@1', run_id: 'reviewchecks.channel', world_revision: 0,
-      target: { capsule: target, revision: probe.capsules.get(target).revision }, access: [...new Set([target, sink])], steps: [step] }
+      target: { capsule: target, revision: probe.capsules.get(target).revision }, access: [...reachOf(probe, target)], steps: [step] }
     assert.deepEqual(structure(trace, name), [])
     probe.traces.push({ doc: trace, label: name })
     assert.deepEqual(meaning(probe), [], `${name}: public`)
@@ -2034,7 +2057,7 @@ if (args.length) {
     const next = owner.flow.find(f => f.from === id && f.exit === exit).to
     const step = { capsule: id, op: effectiveOp(probe, decision).name, inputs: {}, outputs: {}, exit, error_code: null }
     const trace = { schema: 'capsuleer/trace@1', run_id: 'reviewchecks.outcome', world_revision: 0,
-      target: { capsule: owner.id, revision: owner.revision }, access: [owner.id, id, next], steps: [step] }
+      target: { capsule: owner.id, revision: owner.revision }, access: [...reachOf(probe, owner.id)], steps: [step] }
     assert.deepEqual(structure(trace, name), [])
     probe.traces.push({ doc: trace, label: name })
     assert.deepEqual(meaning(probe), [], `${name}: public`)
@@ -2088,7 +2111,7 @@ if (args.length) {
     const first = step(id, exit), later = after.map(([capsule, e]) => step(capsule, e))
     const target = receivingTarget ? probe.capsules.get(receivingTarget) : owner
     const trace = { schema: 'capsuleer/trace@1', run_id: 'reviewchecks.path', world_revision: 0,
-      target: { capsule: target.id, revision: target.revision }, access: [...new Set([target.id, owner.id, id, ...after.map(([c]) => c)])],
+      target: { capsule: target.id, revision: target.revision }, access: [...reachOf(probe, target.id)],
       steps: receivingTarget ? later : [first, ...later] }
     assert.deepEqual(structure(trace, name), [])
     probe.traces.push({ doc: trace, label: name })
@@ -2108,6 +2131,73 @@ if (args.length) {
     assert.deepEqual(meaning(probe), [], `${name}: redacted`)
   }
   console.log(`PASS confidentiality of paths: ${pathCases.length} implicit flows (a call on a branch, a loop's count, conditional event occurrence), public/leaking/redacted and reversed order`)
+  // Codex on PR 69, finding 1: how a callee ended is part of its caller's decision. alerts.on_alert.log calls
+  // alerts.log; once alerts.log.end returns a secret, the call's outcome is secret and the caller's next step is
+  // reached through it.
+  {
+    const probe = structuredClone(world)
+    for (const c of probe.capsules.values()) for (const s of c.trace?.steps ?? []) hide(s)
+    // The branch before the call decides on a public caller input, so the call starts recordable.
+    const owner = probe.capsules.get('alerts.on_alert'), big = probe.capsules.get('alerts.on_alert.big')
+    owner.ports = [...(owner.ports ?? []), { name: 'decide', direction: 'in', value_type: { kind: 'bool' }, required: false }]
+    owner.wires = owner.wires.filter(w => !(w.to.capsule === big.id && w.to.port === 'when'))
+    big.bindings = [{ port: 'when', source: { kind: 'context', ref: 'decide' } }]
+    for (const c of probe.capsules.values()) if (c.test?.target.capsule === owner.id) c.test.bindings.push({ capsule: big.id, port: 'when', value: false })
+    const step = (capsule, exit) => ({ capsule, op: effectiveOp(probe, probe.capsules.get(capsule)).name, inputs: {}, outputs: {}, exit, error_code: null })
+    const call = step('alerts.on_alert.log', 'next'), after = step('alerts.on_alert.end', null)
+    const trace = { schema: 'capsuleer/trace@1', run_id: 'reviewchecks.callee', world_revision: 0,
+      target: { capsule: owner.id, revision: owner.revision }, access: [...reachOf(probe, owner.id)], steps: [step(big.id, 'else'), call, after] }
+    assert.deepEqual(structure(trace, 'callee'), [])
+    probe.traces.push({ doc: trace, label: 'callee' })
+    assert.deepEqual(meaning(probe), [], 'callee termination: public')
+    const yes = probe.capsules.get('alerts.log.yes')
+    yes.ports = yes.ports.map(p => ({ ...p, secret: true }))
+    const errors = meaning(probe)
+    assert(errors.some(e => e.includes('trace must redact a secret or derived outcome')), 'callee termination: the call\'s outcome leaks')
+    assert(errors.some(e => e.includes('record alerts.on_alert.end, reached through')), 'callee termination: so does the caller\'s next step')
+    hide(call)
+    assert(meaning(probe).some(e => e.includes('record alerts.on_alert.end, reached through')), 'callee termination: redacting the outcome still shows the next step')
+    trace.steps.pop()
+    assert.deepEqual(meaning(probe), [], 'callee termination: redacted')
+  }
+  // Finding 2: access names exactly what the target could reach, so it can't say which arm ran. Public: a public
+  // branch recorded with its taken arm, full access. Leaking: a secret branch whose access names only the arm taken.
+  // Redacted: the same run, with full access and no arm recorded.
+  {
+    const probe = structuredClone(world), script = probe.capsules.get('observability.branch_script')
+    const trace = probe.capsules.get('observability.branch_trace').trace, reach = [...reachOf(probe, script.id)]
+    script.ports = script.ports.map(p => ({ ...p, secret: false }))
+    trace.steps = trace.steps.map(s => s.capsule === 'observability.branch_script.branch'
+      ? { ...s, inputs: { when: { secret: false, source: s.inputs.when.source, value: true } }, exit: 'then', error_code: null } : s)
+    trace.steps.push({ capsule: 'observability.branch_script.yes', op: 'return', inputs: {}, outputs: {}, exit: null, error_code: null })
+    assert.deepEqual(meaning(probe), [], 'access metadata: public')
+    trace.access = reach.filter(id => id !== 'observability.branch_script.yes')
+    assert(meaning(probe).some(e => e.includes('trace access must name everything its target could reach')), 'access metadata: even a public run lists the whole reach')
+    const leak = structuredClone(world).capsules.get('observability.branch_trace').trace
+    const secret = structuredClone(world)
+    secret.capsules.get('observability.branch_trace').trace.access = reach.filter(id => id !== 'observability.branch_script.no')
+    assert(meaning(secret).some(e => e.includes('trace access must name everything its target could reach, not only what ran (missing observability.branch_script.no)')), 'access metadata: naming the arm taken leaks')
+    secret.capsules.get('observability.branch_trace').trace.access = [...reach, 'observability.script']
+    assert(meaning(secret).some(e => e.includes('observability.script, which its target can\'t reach')), 'access metadata: and so would naming what it can\'t reach')
+    secret.capsules.get('observability.branch_trace').trace = leak
+    assert.deepEqual(meaning(secret), [], 'access metadata: redacted')
+  }
+  console.log('PASS confidentiality of PR 69\'s cases: a callee\'s secret termination reaches its caller; access names the whole reach, never the arm taken')
+  // A state machine's decision is one node: its edges grow with transitions plus actions, never with their product,
+  // and the schema bounds both.
+  {
+    const machine = [...world.capsules.values()].find(c => c.machine), id = (...parts) => JSON.stringify(parts)
+    const many = n => Array.from({ length: n }, (_, i) => `big.action_${i}`)
+    const big = { ...machine, machine: { ...machine.machine,
+      states: [{ name: 'only', entry: many(3000), exit: [] }],
+      transitions: Array.from({ length: 3000 }, (_, i) => ({ from: 'only', to: 'only', event: 'gesture.press', priority: i, guard: { capsule: 'big.guard', port: 'out' } })) } }
+    assert.equal(machineDecision(big, (c, p) => id('port', c, p), (...p) => id('fired', ...p), c => id('pc', c)).length, 2 * 3000 + 3000,
+      'a machine with thousands of transitions and actions adds edges linearly')
+    const { label, ...doc } = big
+    assert(structure(doc, 'big').some(e => e.includes('machine.transitions: more than 256 items')), 'the schema bounds transitions')
+    assert(structure(doc, 'big').some(e => e.includes('entry: more than 32 items')), 'and actions')
+  }
+  console.log('PASS state machines decide through one node per machine; transitions and actions are bounded')
   // A trace keeps the snapshot it recorded. Raising its program's revision leaves it valid, in the change set and in
   // the world after it; a trace naming a snapshot that can't exist is refused.
   const bump = read(join(ROOT, 'examples/valid/change-set-trace-snapshot.json'))
@@ -2141,7 +2231,7 @@ if (args.length) {
   renamed.capsules.get('observability.signal_test').test.bindings = [{ capsule: 'observability.signal_script.end', port: 'seen', value: true }]
   const seen = { secret: true, source: { kind: 'port', capsule: 'observability.signal_script.end', port: 'seen' } }
   const renamedTrace = { schema: 'capsuleer/trace@1', run_id: 'observability.seen_run', world_revision: 0,
-    target: { capsule: 'observability.signal_script', revision: 1 }, access: ['observability.signal_script', 'observability.signal_script.end'],
+    target: { capsule: 'observability.signal_script', revision: 1 }, access: [...reachOf(renamed, 'observability.signal_script')],
     steps: [{ capsule: 'observability.signal_script.end', op: 'return', inputs: { seen }, outputs: {}, exit: null, error_code: null }] }
   assert.deepEqual(structure(renamedTrace, 'renamed'), [])
   renamed.traces.push({ doc: renamedTrace, label: 'renamed' })

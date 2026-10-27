@@ -5,7 +5,7 @@
 /// Types from trace.schema.json (urn:capsuleer:trace:1).
 pub mod trace {
 
-    /// Validate against the run starting snapshot: the world at world_revision. A trace older than the loaded world gets every check that doesn't depend on its target's past form, confidentiality by today's declarations included; a port or exit since changed is accepted only redacted. A change set stores a trace only at the revision it produces. Access is the intersection of all listed source capsules. Secret-use records contain provenance only; no value or free-text error is allowed. A step whose outcome derives from a secret or derived value records its exit and error_code redacted, and a step whose execution depends on such an outcome (reached through it, called from it, fired by it) is not recorded, nor is a step deciding on a secret recorded twice.
+    /// Validate against the run starting snapshot: the world at world_revision. A trace older than the loaded world gets every check that doesn't depend on its target's past form, confidentiality by today's declarations included; a port or exit since changed is accepted only redacted. A change set stores a trace only at the revision it produces. Access names exactly what the target could reach (never what this run reached), and readers must satisfy all those capsules' access rules. Secret-use records contain provenance only; no value or free-text error is allowed. Confidentiality follows a program-counter label: a step whose decision is secret or derived (its label, its inputs, or how a callee ended) records its exit and error_code redacted; a step whose label is secret (it runs only because of such a decision: reached through it, called from it, fired by it) is not recorded, nor is a step deciding on a secret recorded twice.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct Trace {
@@ -1021,10 +1021,10 @@ pub mod app_image {
         pub initial: super::value_types::Token,
         #[serde(rename = "max_steps_per_event")]
         pub max_steps_per_event: crate::Integer,
-        /// Keyed by state name.
+        /// Keyed by state name; at most 64, as the capsule schema allows.
         #[serde(rename = "states")]
         pub states: std::collections::BTreeMap<String, MachineStatesValue>,
-        /// Sorted by source state, event, priority (highest first), then target state.
+        /// Sorted by source state, event, priority (highest first), then target state; at most 256.
         #[serde(rename = "transitions")]
         pub transitions: Vec<MachineTransitionsItem>,
         /// Every capsule the machine owns (its actions, guards and the capsules feeding them), sorted by capsule id.
@@ -2860,12 +2860,14 @@ pub mod capsule {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct CapsuleMachine {
+        /// At most 64 states, each with at most 32 entry and 32 exit actions, so checking a machine stays bounded.
         #[serde(rename = "states")]
         pub states: Vec<CapsuleMachineStatesItem>,
         #[serde(rename = "initial")]
         pub initial: super::value_types::Token,
         #[serde(rename = "max_steps_per_event")]
         pub max_steps_per_event: crate::Integer,
+        /// At most 256 transitions.
         #[serde(rename = "transitions")]
         pub transitions: Vec<CapsuleMachineTransitionsItem>,
     }
