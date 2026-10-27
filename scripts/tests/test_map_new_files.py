@@ -62,6 +62,20 @@ class MapNewFilesTests(unittest.TestCase):
         after = self.entries()
         self.assertEqual({path: after[path] for path in before}, before)
 
+    def test_existing_entries_keep_their_order(self):
+        # A map merged from parallel branches isn't sorted; adding a file must not reorder it.
+        map_path = self.root / "PRD/traceability.yaml"
+        header, body = map_path.read_text(encoding="utf-8").split("\n", 1)
+        manifest = yaml.safe_load(body)
+        manifest["files"].reverse()
+        map_path.write_text(header + "\n" + yaml.safe_dump(manifest, sort_keys=False, width=100), encoding="utf-8")
+        before = [entry["path"] for entry in manifest["files"]]
+        self.write("tool.py", "# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001\nVALUE = 2\n")
+        self.assertEqual(self.run_script().returncode, 0)
+        after = list(self.entries())
+        self.assertIn("tool.py", after)
+        self.assertEqual([path for path in after if path != "tool.py"], before)
+
     def test_file_without_trace_comment_is_refused(self):
         self.write("notes.md", "No trace comment here.\n")
         result = self.run_script()
