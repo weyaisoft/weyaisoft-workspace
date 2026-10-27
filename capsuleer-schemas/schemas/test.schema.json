@@ -2,7 +2,16 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:capsuleer:test:1",
   "title": "Isolated component test declaration",
-  "description": "Fixed inputs and expectations; no execution is performed by the schema checker. Every reachable effect and emit is stubbed, never dispatched. Test runs read only this isolated input snapshot.",
+  "description": "Fixed inputs and expectations; no execution is performed by the schema checker. Every reachable effect and emit is stubbed, never dispatched. Test runs read only this isolated input snapshot. A signal carries no stored value: wherever a fixed input, trigger payload, expected output or stub output names a signal port, its value is the occurrence marker {\"signal\": true}.",
+  "$defs": {
+    "SignalOccurrence": {
+      "description": "One occurrence of a signal, in place of a stored value on a signal port.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["signal"],
+      "properties": { "signal": { "const": true } }
+    }
+  },
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -95,6 +104,7 @@
           "additionalProperties": {}
         },
         "exits": {
+          "description": "Each step's expected result. A run that stops with an error expects exit null with the error_code; a stubbed step's expected result is its stub's.",
           "type": "array",
           "items": {
             "type": "object",
@@ -108,6 +118,17 @@
                 "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
               },
               "exit": {
+                "oneOf": [
+                  {
+                    "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error_code": {
+                "description": "The error the step stops with, beside exit null; omitted or null when it doesn't fail.",
                 "oneOf": [
                   {
                     "$ref": "urn:capsuleer:value-types:1#/$defs/Token"

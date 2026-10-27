@@ -1065,8 +1065,8 @@
                 }
               }
             },
-            "exit": null,
-            "error_code": null
+            "exit": { "secret": true },
+            "error_code": { "secret": true }
           },
           {
             "capsule": "observability.program.derived",
@@ -1091,8 +1091,8 @@
                 }
               }
             },
-            "exit": null,
-            "error_code": null
+            "exit": { "secret": true },
+            "error_code": { "secret": true }
           },
           {
             "capsule": "observability.program.setting",
@@ -1165,6 +1165,589 @@
           }
         ]
       }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "observability.script_refused_test",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "observability"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "observability"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.observability.script_refused_test.title",
+        "intent": "Declares a checked test observability example.",
+        "description": "Defines static inputs, trace records or isolated expectations; execution and recording belong to the runtime."
+      },
+      "test": {
+        "bindings": [
+          {
+            "capsule": "observability.script.open",
+            "port": "capsule",
+            "value": "rooms.main"
+          },
+          {
+            "capsule": "observability.script.end",
+            "port": "done",
+            "value": true
+          }
+        ],
+        "target": {
+          "capsule": "observability.script",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {
+          "ready": true
+        },
+        "triggers": [
+          {
+            "capsule": "observability.script.start",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "observability.script.open",
+              "exit": null,
+              "error_code": "refused"
+            }
+          ],
+          "error_code": "refused"
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": [
+            {
+              "capsule": "observability.script.open",
+              "outputs": {},
+              "exit": null,
+              "error_code": "refused"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "observability.signal_script",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "observability"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "observability"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.observability.signal_script.title",
+        "intent": "Declares a checked script observability example.",
+        "description": "Defines static inputs, trace records or isolated expectations; execution and recording belong to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "ports": [
+        {
+          "name": "tick",
+          "direction": "in",
+          "value_type": {
+            "kind": "signal"
+          },
+          "required": true
+        }
+      ],
+      "flow": [
+        {
+          "from": "observability.signal_script.start",
+          "exit": "next",
+          "to": "observability.signal_script.end"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "observability.signal_script.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "observability"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "observability"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.observability.signal_script.start.title",
+        "intent": "Declares a checked step observability example.",
+        "description": "Defines static inputs, trace records or isolated expectations; execution and recording belong to the runtime."
+      },
+      "home": {
+        "capsule": "observability.signal_script",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "observability.signal_script.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "observability"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "observability"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.observability.signal_script.end.title",
+        "intent": "Declares a checked step observability example.",
+        "description": "Defines static inputs, trace records or isolated expectations; execution and recording belong to the runtime."
+      },
+      "home": {
+        "capsule": "observability.signal_script",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "observability.signal_test",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "observability"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "observability"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.observability.signal_test.title",
+        "intent": "Declares a checked test observability example.",
+        "description": "Defines static inputs, trace records or isolated expectations; execution and recording belong to the runtime."
+      },
+      "test": {
+        "target": {
+          "capsule": "observability.signal_script",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {
+          "tick": {
+            "signal": true
+          }
+        },
+        "bindings": [],
+        "triggers": [
+          {
+            "capsule": "observability.signal_script.start",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "observability.signal_script.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": []
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "observability.branch_script",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "observability"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "observability"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.observability.branch_script.title",
+        "intent": "Declares a checked script observability example.",
+        "description": "Defines static inputs, trace records or isolated expectations; execution and recording belong to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "ports": [
+        {
+          "name": "when",
+          "direction": "in",
+          "value_type": {
+            "kind": "bool"
+          },
+          "required": true,
+          "secret": true
+        }
+      ],
+      "flow": [
+        {
+          "from": "observability.branch_script.start",
+          "exit": "next",
+          "to": "observability.branch_script.branch"
+        },
+        {
+          "from": "observability.branch_script.branch",
+          "exit": "then",
+          "to": "observability.branch_script.yes"
+        },
+        {
+          "from": "observability.branch_script.branch",
+          "exit": "else",
+          "to": "observability.branch_script.no"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "observability.branch_script.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "observability"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "observability"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.observability.branch_script.start.title",
+        "intent": "Declares a checked step observability example.",
+        "description": "Defines static inputs, trace records or isolated expectations; execution and recording belong to the runtime."
+      },
+      "home": {
+        "capsule": "observability.branch_script",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "observability.branch_script.branch",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "observability"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "observability"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.observability.branch_script.branch.title",
+        "intent": "Declares a checked step observability example.",
+        "description": "Defines static inputs, trace records or isolated expectations; execution and recording belong to the runtime."
+      },
+      "home": {
+        "capsule": "observability.branch_script",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "branch"
+        }
+      },
+      "bindings": [
+        {
+          "port": "when",
+          "source": {
+            "kind": "context",
+            "ref": "when"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "observability.branch_script.yes",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "observability"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "observability"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.observability.branch_script.yes.title",
+        "intent": "Declares a checked step observability example.",
+        "description": "Defines static inputs, trace records or isolated expectations; execution and recording belong to the runtime."
+      },
+      "home": {
+        "capsule": "observability.branch_script",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "observability.branch_script.no",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "observability"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "observability"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.observability.branch_script.no.title",
+        "intent": "Declares a checked step observability example.",
+        "description": "Defines static inputs, trace records or isolated expectations; execution and recording belong to the runtime."
+      },
+      "home": {
+        "capsule": "observability.branch_script",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "observability.branch_test",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "observability"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "observability"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.observability.branch_test.title",
+        "intent": "Declares a checked test observability example.",
+        "description": "Defines static inputs, trace records or isolated expectations; execution and recording belong to the runtime."
+      },
+      "test": {
+        "target": {
+          "capsule": "observability.branch_script",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {
+          "when": false
+        },
+        "bindings": [
+          {
+            "capsule": "observability.branch_script.branch",
+            "port": "when",
+            "value": false
+          }
+        ],
+        "triggers": [
+          {
+            "capsule": "observability.branch_script.start",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "observability.branch_script.no",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": []
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "observability.branch_trace",
+      "type": {
+        "id": "trace",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "observability"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "observability"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.observability.branch_trace.title",
+        "intent": "Declares a checked trace observability example.",
+        "description": "Defines static inputs, trace records or isolated expectations; execution and recording belong to the runtime."
+      },
+      "trace": {
+        "schema": "capsuleer/trace@1",
+        "run_id": "observability.branch_run",
+        "world_revision": 0,
+        "target": {
+          "capsule": "observability.branch_script",
+          "revision": 1
+        },
+        "access": [
+          "observability.branch_script",
+          "observability.branch_script.start",
+          "observability.branch_script.branch",
+          "observability.branch_script.yes"
+        ],
+        "steps": [
+          {
+            "capsule": "observability.branch_script.start",
+            "op": "trigger",
+            "inputs": {},
+            "outputs": {},
+            "exit": "next",
+            "error_code": null
+          },
+          {
+            "capsule": "observability.branch_script.branch",
+            "op": "branch",
+            "inputs": {
+              "when": {
+                "secret": true,
+                "source": {
+                  "kind": "port",
+                  "capsule": "observability.branch_script.branch",
+                  "port": "when"
+                }
+              }
+            },
+            "outputs": {},
+            "exit": {
+              "secret": true
+            },
+            "error_code": {
+              "secret": true
+            }
+          }
+        ]
+      }
     }
   ],
   "text": {
@@ -1189,6 +1772,18 @@
     "capsule.observability.emit_test.title": "emit_test",
     "capsule.observability.trace.title": "trace",
     "capsule.observability.log_trace.title": "log_trace",
+    "capsule.observability.script_refused_test.title": "script_refused_test",
+    "capsule.observability.signal_script.title": "signal_script",
+    "capsule.observability.signal_script.start.title": "signal_script start",
+    "capsule.observability.signal_script.end.title": "signal_script end",
+    "capsule.observability.signal_test.title": "signal_test",
+    "capsule.observability.branch_script.title": "branch_script",
+    "capsule.observability.branch_script.start.title": "branch_script start",
+    "capsule.observability.branch_script.branch.title": "branch_script branch",
+    "capsule.observability.branch_script.yes.title": "branch_script yes",
+    "capsule.observability.branch_script.no.title": "branch_script no",
+    "capsule.observability.branch_test.title": "branch_test",
+    "capsule.observability.branch_trace.title": "branch_trace",
     "observability.message": "The isolated example reached this step.",
     "setting.observability.confidential.label": "Confidential example",
     "setting.observability.confidential.help": "Only secret use is recorded; the example payload is a boolean."

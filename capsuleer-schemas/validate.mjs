@@ -541,11 +541,14 @@ const PRESS = 'gesture.press'
 function eventOf(o) {
   return o.name === 'emit' || EVENT_WAITS.has(o.name) ? o.event : o.on === 'event' ? o.ref : o.on === 'button' ? PRESS : o.on === 'change' ? 'state.changed' : null
 }
-// One monotone dataflow for all catalogue value channels; no operation declassifies its inputs.
+// One monotone dataflow for all catalogue value channels; no operation declassifies its inputs. Control flow is part of
+// it: a step's outcome (its exit and error code) derives from its inputs, and a step reached through a flow edge from a
+// confidential outcome (a path) is derived from that outcome, every value and outcome of it included.
 // trace: BRN-0030 REQ-0041 ARC-0018 IMP-0022 TST-0026
 function confidentiality(world, portsOf, declaredPorts, container) {
   const key = (...parts) => JSON.stringify(parts), port = (id, name) => key('port', id, name)
   const state = (id, field) => key('state', id, field), setting = id => key('setting', id)
+  const outcome = id => key('outcome', id), path = id => key('path', id)
   const edges = new Map(), hidden = new Set(), pending = []
   const connect = (from, to) => { if (!edges.has(from)) edges.set(from, new Set()); edges.get(from).add(to) }
   const mark = node => { if (!hidden.has(node)) { hidden.add(node); pending.push(node) } }
@@ -558,6 +561,9 @@ function confidentiality(world, portsOf, declaredPorts, container) {
     const o = effectiveOp(world, c), owner = container(c.id), all = portsOf(c).map(p => port(c.id, p.name))
     if (c.secret) mark(key('capsule', c.id))
     across([key('capsule', c.id)], all)
+    connect(path(c.id), key('capsule', c.id))
+    across([key('capsule', c.id), ...inputs(c)], [outcome(c.id)])
+    for (const f of c.flow ?? []) connect(outcome(f.from), path(f.to))
     for (const field of Object.keys(c.state_fields ?? {})) connect(key('capsule', c.id), state(c.id, field))
     for (const p of declaredPorts(c)) if (p.secret) mark(port(c.id, p.name))
     for (const b of c.bindings ?? []) {
@@ -608,9 +614,13 @@ function confidentiality(world, portsOf, declaredPorts, container) {
       across([o.source === 'variable' ? port(o.ref, 'value') : state(o.ref, o.field)], outputs(c))
   }
   for (let i = 0; i < pending.length; i++) for (const to of edges.get(pending[i]) ?? []) mark(to)
-  return { port: (id, name) => hidden.has(port(id, name)), setting: id => hidden.has(setting(id)) }
+  return { port: (id, name) => hidden.has(port(id, name)), setting: id => hidden.has(setting(id)),
+    outcome: id => hidden.has(outcome(id)), reached: id => hidden.has(path(id)) }
 }
-function meaning(world, resolvedPorts) {
+// Every trace a world stores: trace documents and trace capsules.
+const recordedTraces = world => [...world.traces, ...[...world.capsules.values()].filter(c => c.trace).map(c => ({ doc: c.trace, label: c.id }))]
+// traces: the traces to check against this world as their snapshot (all it stores, unless a change set says otherwise).
+function meaning(world, resolvedPorts, traces = recordedTraces(world)) {
   const errs = []
   const E = (label, msg) => errs.push(`${label}: ${msg}`)
   for (const code of ['step_budget', 'time_budget', 'memory_budget', 'value_size', 'chain_budget', 'queue_full',
@@ -1387,11 +1397,17 @@ function meaning(world, resolvedPorts) {
     if (ref.revision > c.revision || exact && ref.revision !== c.revision) E(L, 'target revision must match an available snapshot')
     return c
   }
+  // A signal carries no stored value: a fixed input, trigger payload, expected output or stub output on a signal port
+  // marks one occurrence as {"signal": true}, as a fixed signal binding does.
   const valuesOf = (values, ports, direction, L, required = false) => {
     for (const [name, value] of Object.entries(values)) {
       const port = ports.find(p => p.name === name && p.direction === direction)
       if (!port) E(L, `undeclared ${direction} port ${name}`)
-      else checkValue(world, port.value_type, value, `${L}.${name}`, errs)
+      else if (port.value_type.kind === 'signal') {
+        const test = schemas.get('urn:capsuleer:test:1'), marker = []
+        check(test.$defs.SignalOccurrence, value, `${L}.${name}`, test, marker)
+        if (marker.length) E(L, `signal ${name} takes {"signal": true}, an occurrence, not a stored value`)
+      } else checkValue(world, port.value_type, value, `${L}.${name}`, errs)
     }
     if (required) for (const port of ports) if (port.direction === direction && port.required && !Object.hasOwn(values, port.name)) E(L, `missing fixed input ${port.name}`)
   }
@@ -1444,10 +1460,14 @@ function meaning(world, resolvedPorts) {
     if (op(target)?.name === 'script' && !triggers.size) E(L, 'script test requires a fixed trigger')
     if (op(target)?.name === 'program' && t.triggers.length) E(L, 'program test cannot fire script triggers')
     if (!Object.keys(t.expect.outputs ?? {}).length && !(t.expect.exits?.length) && t.expect.error_code == null && t.expect.verdict === undefined) E(L, 'test requires an output, exit or error expectation')
+    // An expected exit may be null with the error the run stops on; a stubbed step's expected result is its stub's.
     for (const result of t.expect.exits ?? []) {
       const node = world.capsules.get(result.capsule)
-      if (!nodes.has(result.capsule) || !node) E(L, 'expected exit must belong to the target component')
-      else resultOf(result, node, L)
+      if (!nodes.has(result.capsule) || !node) { E(L, 'expected exit must belong to the target component'); continue }
+      resultOf(result, node, L)
+      const stub = t.effects.responses.find(s => s.capsule === result.capsule)
+      if (stub && (stub.exit !== result.exit || stub.error_code !== (result.error_code ?? null)))
+        E(L, `expected exit of ${result.capsule} differs from its effect stub`)
     }
     if (t.expect.error_code != null && !world.errors.has(t.expect.error_code)) E(L, 'test names unknown expected error code')
     const responses = new Set()
@@ -1462,11 +1482,15 @@ function meaning(world, resolvedPorts) {
     for (const id of nodes) if (['effect', 'emit'].includes(op(world.capsules.get(id))?.name) && !responses.has(id)) E(L, `missing effect stub for ${id}`)
   }
   const confidential = confidentiality(world, portsOf, declaredPorts, container)
-  const traces = [...world.traces, ...[...world.capsules.values()].filter(c => c.trace).map(c => ({ doc: c.trace, label: c.id }))]
+  // A trace is checked against the snapshot it recorded: the world at its world_revision. The validator holds one
+  // snapshot, this world; a trace from an earlier revision was checked against its own when it was stored, and here
+  // must only name a snapshot that can have existed (its target at that revision or before).
+  const redacted = outcome => outcome !== null && typeof outcome === 'object'
   for (const { doc: trace, label } of traces) {
-    const L = `trace ${trace.run_id} (${label})`, target = targetOf(trace.target, L, true)
-    if (!target) continue
-    if (trace.world_revision > world.revision) E(L, 'trace world_revision is newer than the loaded snapshot')
+    const L = `trace ${trace.run_id} (${label})`
+    if (trace.world_revision > world.revision) { E(L, 'trace world_revision is newer than the loaded snapshot'); continue }
+    const target = targetOf(trace.target, L, trace.world_revision === world.revision)
+    if (!target || trace.world_revision < world.revision) continue
     const nodes = componentNodes(target.id), access = new Set(trace.access)
     if (!access.has(target.id)) E(L, 'trace access must include its target')
     for (const id of access) if (!world.capsules.has(id)) E(L, 'trace access names unknown capsule')
@@ -1475,7 +1499,14 @@ function meaning(world, resolvedPorts) {
       if (!nodes.has(step.capsule) || !op(c)) { E(L, 'trace step must belong to its target component'); continue }
       if (!access.has(c.id)) E(L, 'trace access must include every recorded capsule')
       if (step.op !== op(c).name || !world.ops.has(step.op)) E(L, 'trace step op differs from the loaded snapshot')
-      resultOf(step, c, L)
+      // Which way a step went is as confidential as what decided it: its outcome is recorded redacted, and a step
+      // reached through a confidential outcome isn't recorded at all, since its presence would show the way.
+      if (confidential.reached(c.id)) E(L, `trace must not record ${c.id}, reached through a redacted outcome`)
+      if (redacted(step.exit) !== redacted(step.error_code)) E(L, 'trace redacts an outcome whole: its exit and error_code together')
+      else if (!redacted(step.exit)) {
+        if (confidential.outcome(c.id)) E(L, 'trace must redact a secret or derived outcome')
+        resultOf(step, c, L)
+      }
       if (step.log) {
         if (op(c).name !== 'log' || step.log.level !== op(c).level || step.log.message_key !== op(c).message_key) E(L, 'trace log differs from its log op')
         if (!world.logLevels.has(step.log.level)) E(L, 'trace log names unknown level')
@@ -1699,7 +1730,9 @@ function checkChangeSet(world, doc, label) {
     for (const [path, target] of refs) if (target === entry.id)
       errs.push(`${label}.delete[${i}]: capsule ${entry.id} is still used by ${c.id} at ${path}`)
   }
-  errs.push(...meaning(trial).map(e => `${label}: ${e}`))
+  // Traces already stored keep the snapshot they recorded; only the traces this change set stores are checked here.
+  const storing = validPuts.filter(({ entry }) => entry.capsule.trace).map(({ entry }) => ({ doc: entry.capsule.trace, label: entry.capsule.id }))
+  errs.push(...meaning(trial, undefined, storing).map(e => `${label}: ${e}`))
   return errs
 }
 function checkWorld(world) {
@@ -1856,7 +1889,8 @@ if (args.length) {
     ['inherited component op', 'lib.min_level.floor', 'out', 'lib.check', 'lib.check.minlevel', 'ok', true, probe => { delete probe.capsules.get('lib.min_level').logic }],
     ['return', 'alerts.log.end', 'logged', 'alerts.log', 'alerts.log', 'logged', true],
     ['script call result', 'alerts.log.end', 'logged', 'alerts.on_alert', 'alerts.on_alert.log', 'logged', true],
-    ['caller context', 'observability.script', 'input', 'observability.script', 'observability.script.end', 'done', true, probe => {
+    // The step that reads the caller's context; a step after it is reached through its outcome (the outcome table).
+    ['caller context', 'observability.script', 'input', 'observability.script', 'observability.script.open', 'capsule', 'rooms.main', probe => {
       probe.capsules.get('observability.script').ports.push({ name: 'input', direction: 'in', value_type: { kind: 'bool' } })
     }],
     ['event payload', 'lifetimes.run.emit', 'value', 'lifetimes.watch_event', 'lifetimes.watch_event.start', 'value', true, probe => {
@@ -1868,8 +1902,10 @@ if (args.length) {
   for (const [name, source, sourcePort, target, sink, sinkPort, value, setup] of confidentialityCases) {
     const probe = structuredClone(world)
     // Existing trace payloads remain valid when a probe makes additional values confidential.
-    for (const c of probe.capsules.values()) for (const step of c.trace?.steps ?? [])
+    for (const c of probe.capsules.values()) for (const step of c.trace?.steps ?? []) {
       for (const record of [...Object.values(step.inputs), ...Object.values(step.outputs)]) { record.secret = true; delete record.value }
+      step.exit = { secret: true }; step.error_code = { secret: true }
+    }
     // Give public controls declared caller inputs instead of assuming opaque fixture context is public.
     const publicPorts = inspectPorts(probe).ports
     let publicInput = 0
@@ -1892,8 +1928,7 @@ if (args.length) {
     const step = { capsule: sink, op: effectiveOp(probe, probe.capsules.get(sink)).name,
       inputs: {}, outputs: {}, exit: null, error_code: null }
     step[p.direction === 'in' ? 'inputs' : 'outputs'][sinkPort] = record
-    if (step.op === 'trigger') step.exit = 'next'
-    if (step.op === 'use') step.exit = 'next'
+    if (['trigger', 'use', 'effect'].includes(step.op)) step.exit = 'next'
     const trace = { schema: 'capsuleer/trace@1', run_id: 'reviewchecks.channel', world_revision: 0,
       target: { capsule: target, revision: probe.capsules.get(target).revision }, access: [...new Set([target, sink])], steps: [step] }
     assert.deepEqual(structure(trace, name), [])
@@ -1915,6 +1950,7 @@ if (args.length) {
     probe.capsules = new Map([...probe.capsules].reverse())
     assert(meaning(probe).some(e => e.includes('trace must redact a secret or derived value')), `${name}: reversed`)
     record.secret = true; delete record.value
+    step.exit = { secret: true }; step.error_code = { secret: true }
     assert.deepEqual(meaning(probe), [], `${name}: redacted`)
   }
   const stateWrite = read(join(ROOT, 'examples/invalid/observe-state-write-secret.json'))
@@ -1929,6 +1965,76 @@ if (args.length) {
   stateWrite.put[1].capsule.trace.target.revision = otherOwner.revision
   assert.deepEqual(checkChangeSet(world, stateWrite, 'other-state-owner'), [])
   console.log(`PASS confidentiality table: ${confidentialityCases.length} channels, public/leaking/redacted and reversed order; state fields remain distinct`)
+  // The table's outcome rows: which way a step went is as confidential as the input that decided it. Each decision is
+  // recorded public, then leaking once that input is secret, then redacted; a step reached through the redacted
+  // outcome may not be recorded at all.
+  const outcomeCases = [
+    // name, deciding step, its deciding input, the exit recorded while it's public
+    ['branch', 'runrules.s0.branch', 'when', 'then'],
+    ['union choose', 'typeops.union.branch', 'value', 'reading'],
+    ['ranges choose', 'typeops.ranges.branch', 'value', 'negative'],
+    ['loop exit', 'typeops.indices.loop', 'until', 'body'],
+    ['effect exit', 'observability.script.open', 'capsule', 'next'],
+  ]
+  for (const [name, id, decider, exit] of outcomeCases) {
+    const probe = structuredClone(world)
+    for (const c of probe.capsules.values()) for (const s of c.trace?.steps ?? []) { s.exit = { secret: true }; s.error_code = { secret: true } }
+    const decision = probe.capsules.get(id), owner = probe.capsules.get(decision.home.capsule)
+    const type = inspectPorts(probe).ports.get(id).find(p => p.name === decider).value_type
+    // Feed the deciding input from a declared caller input, so it starts public.
+    owner.ports = [...(owner.ports ?? []), { name: 'decide', direction: 'in', value_type: type, required: false }]
+    decision.bindings = decision.bindings.map(b => b.port === decider ? { ...b, source: { kind: 'context', ref: 'decide' } } : b)
+    const next = owner.flow.find(f => f.from === id && f.exit === exit).to
+    const step = { capsule: id, op: effectiveOp(probe, decision).name, inputs: {}, outputs: {}, exit, error_code: null }
+    const trace = { schema: 'capsuleer/trace@1', run_id: 'reviewchecks.outcome', world_revision: 0,
+      target: { capsule: owner.id, revision: owner.revision }, access: [owner.id, id, next], steps: [step] }
+    assert.deepEqual(structure(trace, name), [])
+    probe.traces.push({ doc: trace, label: name })
+    assert.deepEqual(meaning(probe), [], `${name}: public`)
+    decision.ports = [...(decision.ports ?? []).filter(p => p.name !== decider), { name: decider, direction: 'in', value_type: type, secret: true }]
+    assert(meaning(probe).some(e => e.includes('trace must redact a secret or derived outcome')), `${name}: leak`)
+    probe.capsules = new Map([...probe.capsules].reverse())
+    assert(meaning(probe).some(e => e.includes('trace must redact a secret or derived outcome')), `${name}: reversed`)
+    step.exit = { secret: true }; step.error_code = { secret: true }
+    assert.deepEqual(meaning(probe), [], `${name}: redacted`)
+    trace.steps.push({ capsule: next, op: effectiveOp(probe, probe.capsules.get(next)).name, inputs: {}, outputs: {}, exit: { secret: true }, error_code: { secret: true } })
+    assert(meaning(probe).some(e => e.includes(`trace must not record ${next}, reached through a redacted outcome`)), `${name}: path`)
+    step.exit = exit
+    assert(meaning(probe).some(e => e.includes('redacts an outcome whole')), `${name}: half redacted`)
+  }
+  console.log(`PASS confidentiality of outcomes: ${outcomeCases.length} decisions, public/leaking/redacted and reversed order; no step past a redacted outcome`)
+  // A trace keeps the snapshot it recorded. Raising its program's revision leaves it valid, in the change set and in
+  // the world after it; a trace naming a snapshot that can't exist is refused.
+  const bump = read(join(ROOT, 'examples/valid/change-set-trace-snapshot.json'))
+  assert.deepEqual(checkChangeSet(world, bump, 'trace-snapshot'), [])
+  const applied = structuredClone(world)
+  applied.revision = 1
+  applied.capsules.get('observability.program').revision = 2
+  assert.deepEqual(meaning(applied), [], 'after the edit, stored traces still name the snapshot they recorded')
+  const beyond = structuredClone(applied)
+  beyond.capsules.get('observability.trace').trace.target.revision = 3
+  assert(meaning(beyond).some(e => e.includes('target revision must match an available snapshot')), 'a target revision no snapshot had')
+  const claimed = structuredClone(applied)
+  claimed.capsules.get('observability.trace').trace.world_revision = 1
+  assert(meaning(claimed).some(e => e.includes('target revision must match an available snapshot')), 'a trace claiming the current snapshot must match it')
+  const ahead = structuredClone(world)
+  ahead.capsules.get('observability.trace').trace.world_revision = 1
+  assert(meaning(ahead).some(e => e.includes('trace world_revision is newer than the loaded snapshot')))
+  console.log('PASS traces checked against their own snapshot: a change set or an applied edit leaves stored traces valid; misstated snapshots refused')
+  // A test may expect a step to stop with an error; a stubbed step's expected result must be its stub's.
+  const errorTest = structuredClone(world), expected = errorTest.capsules.get('observability.script_refused_test').test.expect.exits[0]
+  delete expected.error_code
+  assert(meaning(errorTest).some(e => e.includes('expected exit of observability.script.open differs from its effect stub')), 'the error must be expected')
+  expected.exit = 'next'; expected.error_code = null
+  assert(meaning(errorTest).some(e => e.includes('expected exit of observability.script.open differs from its effect stub')), 'and not a success')
+  const signalTest = structuredClone(world), signal = signalTest.capsules.get('observability.signal_test').test
+  for (const value of [true, null, { signal: false }, { signal: true, value: 1 }]) {
+    signal.inputs.tick = value
+    assert(meaning(signalTest).some(e => e.includes('signal tick takes {"signal": true}')), JSON.stringify(value))
+  }
+  delete signal.inputs.tick
+  assert(meaning(signalTest).some(e => e.includes('missing fixed input tick')), 'a required signal input must occur')
+  console.log('PASS tests expect error exits matching their stubs, and mark signal inputs as occurrences')
   const eventContext = read(join(ROOT, 'examples/invalid/observe-event-context-secret.json'))
   const eventEmitter = eventContext.put.find(p => p.capsule.id === 'lifetimes.run.emit').capsule
   const contextReader = eventContext.put.find(p => p.capsule.id === 'lifetimes.watch_event.end').capsule
@@ -1940,6 +2046,7 @@ if (args.length) {
   assert.deepEqual(checkChangeSet(world, eventContext, 'public-event-context'), [])
   eventEmitter.ports[0].secret = true
   contextRecord.secret = true; delete contextRecord.value
+  contextTrace.steps[0].exit = { secret: true }; contextTrace.steps[0].error_code = { secret: true }
   assert.deepEqual(checkChangeSet(world, eventContext, 'redacted-event-context'), [])
   eventEmitter.ports[0].secret = false
   for (const source of [

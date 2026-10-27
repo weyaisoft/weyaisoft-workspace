@@ -1,0 +1,96 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "cs.error_exit",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Add a test that expects the effect to go on while its stub stops the run with an error.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "refusedtests.error_exit",
+        "type": {
+          "id": "test",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "agent",
+          "id": "builder"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "agent",
+            "id": "builder"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.refusedtests.error_exit.title",
+          "intent": "Declares a checked test observability example.",
+          "description": "Defines static inputs, trace records or isolated expectations; execution and recording belong to the runtime."
+        },
+        "test": {
+          "bindings": [
+            {
+              "capsule": "observability.script.open",
+              "port": "capsule",
+              "value": "rooms.main"
+            },
+            {
+              "capsule": "observability.script.end",
+              "port": "done",
+              "value": true
+            }
+          ],
+          "target": {
+            "capsule": "observability.script",
+            "revision": 1
+          },
+          "mode": "isolated",
+          "inputs": {
+            "ready": true
+          },
+          "triggers": [
+            {
+              "capsule": "observability.script.start",
+              "payload": {}
+            }
+          ],
+          "expect": {
+            "exits": [
+              {
+                "capsule": "observability.script.open",
+                "exit": "next",
+                "error_code": null
+              }
+            ],
+            "error_code": "refused"
+          },
+          "effects": {
+            "mode": "stub",
+            "responses": [
+              {
+                "capsule": "observability.script.open",
+                "outputs": {},
+                "exit": null,
+                "error_code": "refused"
+              }
+            ]
+          }
+        }
+      },
+      "replaces_revision": null
+    }
+  ],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "capsule.refusedtests.error_exit.title": "error exit"
+    }
+  }
+}

@@ -9687,7 +9687,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
       regressions (ticket 114 round 2).
-  reviewed_sha256: b1ec02e9d63d3df5e438798de403b59987215eb123f976e6053e800cebad698d
+  reviewed_sha256: e73db06d55c13d82ff50ccc2b057d8c7015ca75be674e8420c64dd64d48c25c4
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -19856,7 +19856,7 @@ files:
     reviewed_revision: 1
     review_note: Reviewed the shared parse contract regressions for the compiler spike (ticket 114 round
       2).
-  reviewed_sha256: 2b5d30c67895a0701892cbaa10e0e39a69ae785ea8cdbb6c561642cd6fe51ed8
+  reviewed_sha256: 8ee8b91c4d159776e137c4ef820f866cf83b8aa1cece7637d51c2f133d2109d0
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -49309,6 +49309,330 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
   reviewed_sha256: 76e7edf6573e3dac9744440d49f6c664056d8200f5e3dc4edcc3657bbd8b3b6a
+- path: capsuleer-schemas/examples/invalid/test-error-exit-unexpected.json
+  role: test
+  mode: manifest
+  reason: Static regression for ticket 188 traces, tests and outcome confidentiality; JSON has no comments.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 4.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 4.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 2.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 3.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 2.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 2.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 3.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 3.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 1.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
+      against revision 5.
+  reviewed_sha256: 44e458cefd4057851ac01ec663323f8bae7ac48dd066634e6c7402610c9b48ff
+- path: capsuleer-schemas/examples/invalid/test-signal-input-value.json
+  role: test
+  mode: manifest
+  reason: Static regression for ticket 188 traces, tests and outcome confidentiality; JSON has no comments.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      4.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      4.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      2.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      3.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      2.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      2.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      3.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      3.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      1.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 188 - a stored value given to a required signal input; reviewed against revision
+      5.
+  reviewed_sha256: 809fb2a40b0801b5caa731a8348a32fd5aa80b183de1ee59774afa3c59beb4bc
 - path: capsuleer-schemas/examples/invalid/text-key-missing.json
   role: support
   mode: manifest
@@ -49341,6 +49665,492 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: 87de35b0a1502ce29d99633e1257e85cc3ff94786c183dd8eadf904f4f9648cc
+- path: capsuleer-schemas/examples/invalid/trace-branch-outcome-secret.json
+  role: test
+  mode: manifest
+  reason: Static regression for ticket 188 traces, tests and outcome confidentiality; JSON has no comments.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 4.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 4.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 2.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 3.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 2.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 2.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 3.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 3.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 1.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 188 - a trace showing which way a branch on a secret input went; reviewed against
+      revision 5.
+  reviewed_sha256: a2372fb83b56718d48cac313a1e24b7ccf938439db8a1de28246394620c5fd02
+- path: capsuleer-schemas/examples/invalid/trace-snapshot-misstated.json
+  role: test
+  mode: manifest
+  reason: Static regression for ticket 188 traces, tests and outcome confidentiality; JSON has no comments.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 4.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 4.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 2.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 3.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 2.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 2.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 3.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 3.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 1.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 188 - a trace naming a target revision its own snapshot did not have; reviewed
+      against revision 5.
+  reviewed_sha256: 1dbf63823324e62e7fb00c10d8d0d657d500d1cca6f1947ae4f489596a473151
+- path: capsuleer-schemas/examples/invalid/trace-step-after-redacted-outcome.json
+  role: test
+  mode: manifest
+  reason: Static regression for ticket 188 traces, tests and outcome confidentiality; JSON has no comments.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 4.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 4.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 2.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 3.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 2.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 2.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 3.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 3.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 1.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 188 - a trace recording a step reached through a redacted outcome; reviewed against
+      revision 5.
+  reviewed_sha256: 8cc24b3ae2922c393fec75d07c61c4bdd181b3ba862efc1eaa2bf589e2dc5f05
 - path: capsuleer-schemas/examples/invalid/trigger-unknown-event.json
   role: test
   mode: manifest
@@ -50584,6 +51394,168 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0008; reviewed
       against revision 1.
   reviewed_sha256: 5cdcae9cdd4bd152632006e74fc3e5fafa353989684cb7e957b8c4de59161c9c
+- path: capsuleer-schemas/examples/valid/change-set-trace-snapshot.json
+  role: test
+  mode: manifest
+  reason: Static example for ticket 188 traces, tests and outcome confidentiality; JSON has no comments.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 4.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 4.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 2.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 3.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 2.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 2.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 3.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 3.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 1.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
+      their snapshot; reviewed against revision 5.
+  reviewed_sha256: bd4fbb8aeba01833c70564dd2c4133d8e492876abd51531eb8c16fb76e7d6ace
 - path: capsuleer-schemas/examples/valid/data-value-types.json
   role: test
   mode: manifest
@@ -51871,7 +52843,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 7e25986265cee8c198d742fee17c81ebce0c78ec86e503be7a6db76b2e93f9ef
+  reviewed_sha256: 2a31d16f333bdc52884e351486a6de12363f74ffedcbc9d16db33cf3f4a9476a
 - path: capsuleer-schemas/examples/valid/observe-review-regressions.json
   role: test
   mode: manifest
@@ -53434,7 +54406,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: a433aa543244101ea285b39da0a6fb311f0d7d11619f3c60d49f9ab350b49d31
+  reviewed_sha256: 49e336b12ccbf3325c5a76c276effffc5d3bf12d281c3ee47d378d259de6241c
 - path: capsuleer-schemas/examples/valid/type-op-ports.json
   role: test
   mode: manifest
@@ -54864,7 +55836,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: b3e27e2a5dd8cf458e52c32c4439f3ea1d0a408602fc3cd6a054161bdf1a69fe
+  reviewed_sha256: 7e626a2cf6d219b88339ea097f5f42ebcc6f59fbad07f294e14a217cae17a13e
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -55085,7 +56057,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: c765034cf27183f9b786e2b62900f4c25c37bcbb50b24d4e1585788c6f2bb962
+  reviewed_sha256: 8942a84e176e0e5ad746ccc664d277b3c023d346e8a34ec973d2631152af5e04
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -56832,7 +57804,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 3bad72b5b3e06a226b15ace044951d4956be108bad4472251ac8f751eead3248
+  reviewed_sha256: 04d1546375b011aa13e0233baa5ae181dabefa29eb6a0db97b47a2edf085f698
 - path: capsuleer-schemas/schemas/text.schema.json
   role: support
   mode: manifest
@@ -57027,7 +57999,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 31c635942acfec2bc31d16442e260ad306f57da9271c43a0e5603fd70424fd43
+  reviewed_sha256: 2ab2071d70efd8a9db1b65865f7d3c64f113b0ab86affdb75b3d847ffc5d376d
 - path: capsuleer-schemas/schemas/value-types.schema.json
   role: support
   mode: manifest
@@ -57422,7 +58394,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
       regressions (ticket 114 round 2).
-  reviewed_sha256: 0bd522548995daba4e7fbf3bf0a904af740ef71fb41c8fb9261c7d5ff5ef04bd
+  reviewed_sha256: 14cb3d1cdc523e32ee22bcea5ad7a033f935a03d78934ba3d86078789182a5f5
 - path: changelog.yaml
   role: support
   mode: inline
