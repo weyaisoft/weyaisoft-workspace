@@ -6463,10 +6463,26 @@ files:
   - id: BRN-0026
     reviewed_revision: 1
     review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: ARC-0018
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: ARC-0019
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0031
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0003
-    reviewed_revision: 9
-    review_note: 'Reviewed revision 9: adds CAS''s architecture ARC-0011 to ARC-0017 and makes ARC-0009
-      the capsule compiler.'
+    reviewed_revision: 10
+    review_note: 'Reviewed this revision: adds the scripting survey (BRN-0030) and the see-and-run rerun
+      (BRN-0031), with their requirements, architecture and plan (REQ-0037 to REQ-0042, ARC-0018, ARC-0019,
+      IMP-0022, IMP-0023, TST-0022 to TST-0027), and puts the schema revision first.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6543,7 +6559,7 @@ files:
   - id: ARC-0010
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 05a37f13e27ba8cf9944f2821e7ecc2268b782eff1c7a9545b6a045416020287
+  reviewed_sha256: 8bcfd4f1def1183641ab02864835a38bda07c207afa645982b8f359629c8af77
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -6606,10 +6622,17 @@ files:
   - id: BRN-0029
     reviewed_revision: 1
     review_note: Reviewed for the tool ecosystem idea (revision 1).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0031
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0001
-    reviewed_revision: 12
-    review_note: 'Reviewed revision 12: adds owner''s three-circle tool ecosystem (BRN-0029) - the organising
-      map now, a CAS screen only if useful.'
+    reviewed_revision: 13
+    review_note: 'Reviewed this revision: adds the scripting survey (BRN-0030) and the see-and-run rerun
+      (BRN-0031), with their requirements, architecture and plan (REQ-0037 to REQ-0042, ARC-0018, ARC-0019,
+      IMP-0022, IMP-0023, TST-0022 to TST-0027), and puts the schema revision first.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6722,7 +6745,7 @@ files:
   - id: BRN-0022
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 57be1904737db9fb233cbae6732144bb8a1fd83821c3bd7363ffb91657f252ee
+  reviewed_sha256: 9f69d668ab7e51cf4a75c82546dc7bbc600bedceafad2e19b8c1cea98d3264de
 - path: PRD/experiments/one-capsule.md
   role: support
   mode: inline
@@ -7066,10 +7089,65 @@ files:
   - id: REQ-0022
     reviewed_revision: 1
     review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: TST-0001
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: REQ-0037
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: REQ-0038
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: REQ-0040
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: IMP-0022
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: REQ-0039
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: REQ-0041
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: IMP-0023
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0031
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: REQ-0042
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: TST-0022
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: TST-0023
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: TST-0024
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: TST-0025
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: TST-0026
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: TST-0027
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
-    reviewed_revision: 9
-    review_note: 'Reviewed revision 9: adds CAS''s delivery plan IMP-0007 to IMP-0021 and acceptance tests
-      TST-0007 to TST-0021.'
+    reviewed_revision: 10
+    review_note: 'Reviewed this revision: adds the scripting survey (BRN-0030) and the see-and-run rerun
+      (BRN-0031), with their requirements, architecture and plan (REQ-0037 to REQ-0042, ARC-0018, ARC-0019,
+      IMP-0022, IMP-0023, TST-0022 to TST-0027), and puts the schema revision first.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -7116,7 +7194,7 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Reviewed against the Git hook acceptance test.
-  reviewed_sha256: ae25eb78011fdee69d656647a12824fba93f1397f98b09749c3f28b236e917b8
+  reviewed_sha256: faa5272cbd0c431bf9e40a25e804c669d2ca7eb3bb56654ccdb36e95b63ffcb0
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -7221,10 +7299,35 @@ files:
   - id: BRN-0028
     reviewed_revision: 1
     review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0037
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: REQ-0038
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: REQ-0039
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: REQ-0040
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: REQ-0041
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: REQ-0042
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0031
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0002
-    reviewed_revision: 11
-    review_note: 'Reviewed revision 11: adds CAS''s requirements REQ-0022 to REQ-0036 and moves the harness
-      release (REQ-0016) after CAS.'
+    reviewed_revision: 12
+    review_note: 'Reviewed this revision: adds the scripting survey (BRN-0030) and the see-and-run rerun
+      (BRN-0031), with their requirements, architecture and plan (REQ-0037 to REQ-0042, ARC-0018, ARC-0019,
+      IMP-0022, IMP-0023, TST-0022 to TST-0027), and puts the schema revision first.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -7355,7 +7458,31 @@ files:
   - id: REQ-0021
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 659aa86277474043ac48ed9a8f680a60882476fa4789ba4573bff91e04c388a5
+  reviewed_sha256: 8c2128463726dbc0b433c33a6578ba189477c6c04f6d8ec56ba8deda38e78cb5
+- path: PRD/research/scripting-needs.md
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0011 BRN-0027 BRN-0030 REQ-0011 REQ-0025).
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the experiment findings the report answers.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 95aaaffeed3468e9b559cd7ecf58b552a59af67854f2fd520daa4773521e0b3a
 - path: PRD/traceability.yaml
   role: planning
   mode: inline
@@ -9237,7 +9364,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 2e4cfd89662f4eee2d0989eb561c1ccc75c1fb745fd8565339a09efe1906e0a4
+  reviewed_sha256: f819e0d9c9e5c5b3c205442c636c6f78ffe02c702fca770ac2ea27d4f822c69a
 - path: patterns.yaml
   role: support
   mode: inline

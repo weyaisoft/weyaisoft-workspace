@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 BRN-0022 REQ-0021 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 DOC-0002
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 BRN-0022 REQ-0021 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 REQ-0037 BRN-0030 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0042 BRN-0031 DOC-0002
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
-revision: 11
+revision: 12
 document: product_requirements
 status: draft
 title: Product requirements
@@ -452,8 +452,8 @@ items:
   title: First release - CAS, the TradeSniper-V2 UI shell rebuilt with everything a capsule
   description: owner opens CAS on his Windows PC (browser, local Fork) and gets the shell that became TradeSniper,
     rebuilt as capsules with no trading content - the frame, forms, placement, settings, menus, appearance, text and
-    help, app map and failure handling of REQ-0028 to REQ-0036 - built by the method of REQ-0027 and compiled by the
-    compiler of REQ-0024. Acceptance - every requirement linked from this one passes its acceptance test; the
+    help, app map and failure handling of REQ-0028 to REQ-0036, on the scripting foundation of REQ-0037 to REQ-0041 -
+    built by the method of REQ-0027 and compiled by the compiler of REQ-0024. Acceptance - every requirement linked from this one passes its acceptance test; the
     no-cheating check of REQ-0023 passes on the running shell at desktop and phone widths; owner uses the shell and
     accepts it. Not in this release, kept visible by their IDs - editing in the app map and its 3D view (BRN-0017),
     connector capsules (BRN-0012), the agent harness (BRN-0021, REQ-0016 to REQ-0021), content capsules such as
@@ -542,7 +542,9 @@ items:
   description: A change set of new or changed capsules, deletions and text entries is checked as one unit against the
     world and saved all or nothing. A refusal lists every failing item with its reason and saves nothing, and an
     interrupted save leaves the world as it was. A script and its trigger, or a capsule and its title's text, go in one
-    change set. Acceptance - the experiment's script-and-trigger case saves as one change set; a change set with one bad
+    change set. A change set names the world revision it was built on and each replaced capsule's revision, so a stale
+    edit is refused rather than lost; it can be checked without saving; and deleting a capsule others use is refused
+    unless the set also changes them. Acceptance - the experiment's script-and-trigger case saves as one change set; a change set with one bad
     item saves nothing and names it; a save stopped part way leaves no partial file or row.
   status: draft
   origin_ids:
@@ -562,7 +564,9 @@ items:
   kind: product_requirement
   title: Builders can look up every type, op, port and schema instead of guessing
   description: The catalogue lists every logic op with its ports (name, direction, value type, whether required) and
-    every capsule type with its hosts and what each accepts. A schema index lists every schema by name and purpose.
+    every capsule type with its hosts and what each accepts, and every event and effect action has a declared
+    signature. A rule's ports are exactly its op's, so a compare's two inputs must share a type. A schema index lists
+    every schema by name and purpose.
     Agents, the app map and the compiler's suggestions read these, so a builder never has to guess a name.
     Acceptance - every op the capsule schema allows has its ports in the catalogue; the compiler refuses a port not
     listed and suggests the nearest; the index lists every file in capsuleer-schemas/schemas.
@@ -816,4 +820,180 @@ items:
   history:
   - revision: 1
     summary: Draft failure isolation and responsiveness.
+  evidence: []
+- id: REQ-0037
+  revision: 1
+  kind: product_requirement
+  title: Every logic run is bounded and deterministic, with its rules written down
+  description: A run reads its wired values and variables as one snapshot taken when it starts, and its writes apply
+    when it ends. Runs of one script are serialised - a trigger during a run waits in a bounded queue or is dropped by
+    the script's stated policy. Every run has a step budget, a time budget and a memory and value-size limit, and the
+    catalogue's logic limits (nodes, depth, fan in and out) are enforced. Use depth is bounded and recursion refused,
+    timers have a minimum period, and time comes from the run's recorded clock. A run that overruns ends with a coded
+    error and never changes a result silently. Acceptance - a refused example exists for every limit; a run over its
+    step or time budget ends with its error code; replaying a run from its trace gives the same result.
+  status: draft
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0027
+  - BRN-0030
+  links:
+  - id: BRN-0030
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the survey's run-semantics and bounds rows (D1 to D5, T5, T6, F2, P4).
+  - id: REQ-0011
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Extends the script requirement's bounded and safe promise to whole runs.
+  history:
+  - revision: 1
+    summary: Draft run semantics and bounds from the scripting survey.
+  evidence: []
+- id: REQ-0038
+  revision: 1
+  kind: product_requirement
+  title: Logic can fail with a coded reason, catch it, time out and roll back
+  description: A step or rule can fail a run with an error code from the catalogue and a reason. A script can catch
+    errors by code, run a finally path, and undo what it did through compensating effects. Every wait and effect has a
+    timeout. Errors are values with codes and explicit exits, visible in the flow and the trace, never invisible
+    unwinding. Acceptance - a CAS layout switch that fails part way rolls back to the previous layout (REQ-0030); every
+    error code has a refused or failing example; a caught error takes its catch exit and an uncaught one ends the run
+    with its code.
+  status: draft
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0027
+  - BRN-0030
+  links:
+  - id: BRN-0030
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the survey's error rows (X1 to X4, X6).
+  - id: REQ-0011
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Adds failure handling to scripts.
+  history:
+  - revision: 1
+    summary: Draft error handling from the scripting survey.
+  evidence: []
+- id: REQ-0039
+  revision: 1
+  kind: product_requirement
+  title: Logic can compute with optional values, records, lists, text, time and ranges
+  description: Value types gain optional values, tagged unions, records, lists and maps as data, intervals (a range with
+    an optional best value, covering bounded uncertainty), dates, times of day and zones, with zone rules pinned in the
+    app image. Ops read and build records, map, filter, reduce, sort and group lists, format text through text keys,
+    and do arithmetic only on matching units. A multi-way branch, early return and loop index exist, components can be
+    applied over a list by name, and two value types are equal when their fields match in any order. Acceptance - each
+    new type and op has valid and refused examples; mismatched units and unlisted ops are refused; the experiment's
+    key-order case passes.
+  status: draft
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0027
+  - BRN-0030
+  links:
+  - id: BRN-0030
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the survey's values, control-flow and function rows (V1 to V10, V12, S4, C1 to C3,
+      F3) and its interval fix.
+  - id: REQ-0011
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Adds the data a script computes with.
+  history:
+  - revision: 1
+    summary: Draft data types and ops from the scripting survey.
+  evidence: []
+- id: REQ-0040
+  revision: 1
+  kind: product_requirement
+  title: Logic reacts to declared events and time, and keeps state in machines and scoped variables
+  description: Triggers come in stated kinds, and every event has a declared name and payload in the catalogue, so
+    nothing an agent wires is guessed. A script can wait (with a timeout), debounce, throttle and cancel timers. A
+    state machine capsule has states, guarded transitions in priority order, entry and exit actions and a bounded number
+    of steps per event, refusing cycles of unguarded transitions. A variable states its lifetime and audience - run,
+    session, device, person or world - and a capsule instance can keep its own state. Acceptance - CAS's drag, bar,
+    pop-out and layout-switch behaviour is expressible as state machines; a script that triggers itself is refused;
+    each lifetime persists exactly as long as it says.
+  status: draft
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0027
+  - BRN-0030
+  links:
+  - id: BRN-0030
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the survey's events, state-machine and scope rows (T1 to T4, T7, H1, H2, S1, S2, P3).
+  - id: REQ-0011
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Adds events, time and state to scripts.
+  history:
+  - revision: 1
+    summary: Draft events, time and state from the scripting survey.
+  evidence: []
+- id: REQ-0041
+  revision: 1
+  kind: product_requirement
+  title: Every effect is declared, and every run can be traced, logged and tested
+  description: Effects come from a catalogue of actions with signatures, each mapped to one of the engine's fixed
+    handlers; emit in programs is permissioned like an effect, and each script states its effect volume. A run leaves a
+    trace of steps, values and decisions that follows the access rules of what it records and holds no secrets. A log
+    step writes to the trace. Test capsules give a program or script fixed inputs and expected outputs, and never run
+    real effects. Acceptance - an effect or emit not in the catalogue is refused; a failing capsule's trace shows where
+    and why (REQ-0036); every CAS script has a test capsule that passes.
+  status: draft
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0027
+  - BRN-0030
+  links:
+  - id: BRN-0030
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the survey's effects and observability rows (J1, J2, J5, O1 to O3).
+  - id: REQ-0011
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Tightens the effect rule and makes scripts testable.
+  history:
+  - revision: 1
+    summary: Draft effect catalogues, traces, logs and tests from the scripting survey.
+  evidence: []
+- id: REQ-0042
+  revision: 1
+  kind: experiment_requirement
+  title: Measure how seeing and running its work changes what the local model builds
+  description: On the fixed schema set, Qwen 3.8 27B runs the one-capsule experiment in two arms - A with the
+    experiment's tools as before (plus change sets), B with the same tools plus see (a screenshot it views natively, a
+    box map and spatial answers) and run (evaluate a program with inputs, fire a script and get its trace). Each run is
+    fresh - a new world, empty memory, no files from earlier runs within reach, a skill that never mentions them, and the
+    model server restarted - with the same skill, time limit, resets and keep-going prompt in both arms apart from the
+    new tools. Acceptance - three runs per arm complete; the report compares capsules built, saves accepted, types used,
+    scripts that run, layout faults in the box map and self-corrections after looking, with each run's record archived.
+  status: draft
+  origin_ids:
+  - BRN-0013
+  - BRN-0022
+  - BRN-0024
+  - BRN-0028
+  - BRN-0031
+  links:
+  - id: BRN-0031
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against owner's rerun and the before-and-after design.
+  history:
+  - revision: 1
+    summary: Draft the see-and-run experiment for owner to approve, three runs per arm as proposed.
   evidence: []

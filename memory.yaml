@@ -74,14 +74,18 @@ context:
     description: The PRD files use permanent IDs and reviewed revisions. Validate with scripts/validate_traceability.py and follow PRD/README.md when changing records or file mappings.
   - id: the_fork
     description: The Fork is owner's fork of SpacetimeDB at D:/Projects/Fork, with its wiki (wiki/index.md) and D:/Projects/Fork-Fabric-Wiki. It has no InterChat team of its own; its interim owner is InterChat's project with lead agent fork-claude2 (InterChat AGENTS.md), so Fork questions go to fork-claude2 through InterChat, raised directly as shared items (chat.py shared add --as Capsuleer --category fork --kind question ...; Lobby 23). Its guide to fast apps is wiki/web/low-latency-apps.md.
+  - id: qwen_vision
+    description: Qwen 3.8 27B sees images and video natively; llama-server needs its vision projector too - add --mmproj E:/Models/qwen3.8-27b/mmproj/mmproj-F16.gguf (from huggingface.co/unsloth/Qwen3.8-27B-GGUF, sha256 cbb841a9...4e43e matching the repository's). Checked 2026-10-27 on the RX 7900 XTX - the server reported vision and video, and Qwen read a test screenshot's text, positions and colours correctly in 7.4 s.
 preferences:
   - id: uk_display
     description: Use GBP for selected UK display values and 24-hour Europe/London times where applicable. Preserve source currency and UTC timestamps in exports; label conversions and timezone boundaries.
 open_questions:
   - id: unslop_commit_reference
     question: AGENTS.md (from App_Shell) says to commit using an `unslop-commit` skill, which doesn't exist here, in Job_Sniper or in installed skills. Drop that reference, or write commit messages with the vendored unslop skill instead? Found 2026-10-26 that Codex's global AGENTS.md names unslop-commit, unslop-review, unslop-file, unslop-reasoning and unslop-help, so they exist on the Codex side but not in Claude Code or this repo.
+  - id: scripting_choices
+    question: Four scripting choices from the survey (PRD/research/scripting-needs.md section 5), each with the lead's recommendation - uncertainty as bounds through an interval type (recommended) or a statistical spread; the renderer giving fixed gestures reported as declared events, with every decision in capsule logic (recommended); only owner approves money-moving effects and requests expire and fail closed (recommended); no money-moving effect in a loop or parallel branch unless the whole batch is approved at once (recommended).
   - id: product_purpose
-    question: Does owner approve the CAS plan - brainstorm BRN-0023 to BRN-0029, requirements REQ-0022 to REQ-0036, architecture ARC-0009 and ARC-0011 to ARC-0017, implementation IMP-0007 to IMP-0021 and tests TST-0007 to TST-0021? He made CAS the first release on 2026-10-27 (decision cas_first_release); the harness drafts REQ-0016 to REQ-0021 now follow it. Open inside the plan - whether the app map's 3D view comes last (BRN-0017).
+    question: Does owner approve the CAS plan - brainstorm BRN-0023 to BRN-0031, requirements REQ-0022 to REQ-0042, architecture ARC-0009 and ARC-0011 to ARC-0019, implementation IMP-0007 to IMP-0023 and tests TST-0007 to TST-0027? The schema revision (IMP-0022) now comes first, before the compiler, and the see-and-run experiment (IMP-0023) follows it with three fresh runs per arm. He made CAS the first release on 2026-10-27 (decision cas_first_release); the harness drafts REQ-0016 to REQ-0021 now follow it. Open inside the plan - whether the app map's 3D view comes last (BRN-0017).
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:

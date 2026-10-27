@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0013 BRN-0018 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 ARC-0007 ARC-0008 ARC-0009 ARC-0010 ARC-0011 ARC-0012 ARC-0013 ARC-0014 ARC-0015 ARC-0016 ARC-0017 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0025 BRN-0027 BRN-0022 BRN-0024 BRN-0028 BRN-0023 BRN-0017 BRN-0026 DOC-0003
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0013 BRN-0018 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 ARC-0007 ARC-0008 ARC-0009 ARC-0010 ARC-0011 ARC-0012 ARC-0013 ARC-0014 ARC-0015 ARC-0016 ARC-0017 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0025 BRN-0027 BRN-0022 BRN-0024 BRN-0028 BRN-0023 BRN-0017 BRN-0026 BRN-0011 BRN-0030 ARC-0018 ARC-0019 BRN-0031 DOC-0003
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 9
+revision: 10
 document: architecture
 status: draft
 title: Architecture
@@ -216,10 +216,12 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0025
   - BRN-0027
+  - BRN-0030
   links:
   - id: REQ-0018
     relation: implements
@@ -237,6 +239,18 @@ items:
     relation: implements
     reviewed_revision: 1
     review_note: Reviewed against suggestions read from the catalogue's ports, types and schema index.
+  - id: REQ-0039
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against checking the new types, ops and canonical comparison.
+  - id: REQ-0040
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against checking events, machines and self-triggering scripts.
+  - id: REQ-0041
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against checking effects against the catalogue.
   history:
   - revision: 1
     summary: Draft one implementation of the schema rules, for owner to check.
@@ -306,7 +320,9 @@ items:
     it reads changes. Generic mechanics - drag and drop, resize, focus and keyboard routing, opening menus and
     pop-outs, themes applied as tokens - live in the engine and are driven only by capsule settings, keymaps and theme
     capsules; anything that decides what one capsule does or says is a capsule. Words come from the image's text
-    table.
+    table. Pointer gestures (press, drag, long press, resize) are a closed list in the catalogue, configured by settings
+    and reported as declared events, with every decision left to capsule logic - the lead's recommendation, waiting
+    for owner's answer.
   status: draft
   origin_ids:
   - BRN-0022
@@ -356,13 +372,19 @@ items:
     only through set steps on variables and through effect steps, whose handlers are the engine's fixed, permissioned
     list. Changes that must last - shared variables, per-person placement, folds and layouts - are written as change
     sets to the capsule store; the rest stays in the session. Loops are bounded by their maximum count, so a script
-    always ends.
+    always ends. Each run reads one snapshot, runs of a script are serialised behind a bounded queue, budgets and
+    timeouts end a run with a coded error, errors are caught by code with finally and compensation paths, state
+    machines step by declared events, and every run writes a trace.
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
+  - BRN-0013
   - BRN-0023
   - BRN-0024
   - BRN-0025
+  - BRN-0027
+  - BRN-0030
   links:
   - id: REQ-0024
     relation: implements
@@ -372,6 +394,18 @@ items:
     relation: implements
     reviewed_revision: 1
     review_note: Reviewed against moves, layout switches and their rollback running as scripts.
+  - id: REQ-0037
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against snapshots, serialised runs and budgets.
+  - id: REQ-0038
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against catching, finally, compensation and timeouts.
+  - id: REQ-0040
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against timers, state machines and lifetimes at run time.
   - id: REQ-0031
     relation: implements
     reviewed_revision: 1
@@ -524,4 +558,87 @@ items:
   history:
   - revision: 1
     summary: Draft the build pipeline and screen check for owner to approve with the CAS plan.
+  evidence: []
+- id: ARC-0018
+  revision: 1
+  kind: data_model
+  title: The scripting model in the schema set - catalogues, change sets, run rules and new types
+  description: One schema revision adds, in this order. First, catalogues in core.json - an ops section giving each op
+    its parameters, type variables, ports, exits and whether it is stateful, plus events with payloads, effect actions
+    mapped to the engine's fixed handlers, error codes and the renderer's fixed gestures; a rule's ports must be
+    exactly its op's. Second, the capsuleer/change-set@1 document - puts, deletes and text checked as one unit against a
+    base world revision, with replaces_revision for stale edits and check_only for a dry run. Third, run rules - snapshot
+    reads, serialised runs with a bounded queue, step, time and size budgets, enforced logic limits and coded errors
+    with catch, finally and timeouts. Fourth, data - optional, union, record, list, map, interval, date, time-of-day and
+    zone value types and their ops, with value types compared in canonical form. Fifth, variable lifetime and instance
+    state. Sixth, a state_machine capsule type. Seventh, trace, log and test capsules. Every addition brings a valid
+    and a refused example, and validate.mjs enforces it until the compiler takes over. Choices that wait for owner -
+    uncertainty as bounds (recommended) or a spread; the renderer providing fixed gestures reported as declared events
+    (recommended); who approves effects and whether requests expire; money-moving effects in loops.
+  status: draft
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0027
+  - BRN-0030
+  links:
+  - id: REQ-0025
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the change-set document and its rules.
+  - id: REQ-0026
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against op, event and effect signatures in the catalogue and the schema index.
+  - id: REQ-0037
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the run rules and budgets.
+  - id: REQ-0038
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against error codes, catch, finally and timeouts.
+  - id: REQ-0039
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the new value types, ops and canonical comparison.
+  - id: REQ-0040
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against events, timers, state machines and variable lifetimes.
+  - id: REQ-0041
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the effect catalogue, traces, logs and test capsules.
+  history:
+  - revision: 1
+    summary: Draft the scripting model from the survey for owner to approve.
+  evidence: []
+- id: ARC-0019
+  revision: 1
+  kind: experiment_design
+  title: The experiment's see and run tools and the before-and-after protocol
+  description: Throwaway kit tools beside the existing ones in temp/experiments/one-capsule, not the CAS renderer or
+    runtime. see draws the world with a rough preview renderer in a hidden headless browser and returns a screenshot
+    (sent to Qwen as an image through llama-server with its vision projector), the box map of every capsule's box,
+    centre and corners, and a short text description; where answers left of, above, inside, overlapping and distance.
+    run evaluates a program with given inputs and returns every rule's value, or fires a script's trigger and returns
+    its steps and variable changes, using a small evaluator for the revised op catalogue. A save tool takes change sets.
+    Each run gets a new world and memory folder, the model server restarts between runs, and nothing from earlier runs
+    is in the prompt or reachable by the tools. Arm A has every tool except see, where and run; arm B has all of them.
+  status: draft
+  origin_ids:
+  - BRN-0013
+  - BRN-0022
+  - BRN-0024
+  - BRN-0028
+  - BRN-0031
+  links:
+  - id: REQ-0042
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the two arms, fresh runs and the measures.
+  history:
+  - revision: 1
+    summary: Draft the see-and-run kit and protocol.
   evidence: []

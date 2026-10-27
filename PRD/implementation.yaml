@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 TST-0006 IMP-0007 IMP-0008 IMP-0009 IMP-0010 IMP-0011 IMP-0012 IMP-0013 IMP-0014 IMP-0015 IMP-0016 IMP-0017 IMP-0018 IMP-0019 IMP-0020 IMP-0021 TST-0007 TST-0008 TST-0009 TST-0010 TST-0011 TST-0012 TST-0013 TST-0014 TST-0015 TST-0016 TST-0017 TST-0018 TST-0019 TST-0020 TST-0021 BRN-0007 BRN-0013 BRN-0021 BRN-0025 BRN-0027 REQ-0024 REQ-0025 REQ-0026 BRN-0022 BRN-0024 BRN-0028 BRN-0023 REQ-0023 REQ-0036 BRN-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0031 REQ-0030 REQ-0032 REQ-0033 REQ-0034 BRN-0017 REQ-0035 REQ-0022 DOC-0004
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 TST-0006 IMP-0007 IMP-0008 IMP-0009 IMP-0010 IMP-0011 IMP-0012 IMP-0013 IMP-0014 IMP-0015 IMP-0016 IMP-0017 IMP-0018 IMP-0019 IMP-0020 IMP-0021 TST-0007 TST-0008 TST-0009 TST-0010 TST-0011 TST-0012 TST-0013 TST-0014 TST-0015 TST-0016 TST-0017 TST-0018 TST-0019 TST-0020 TST-0021 BRN-0007 BRN-0013 BRN-0021 BRN-0025 BRN-0027 REQ-0024 REQ-0025 REQ-0026 BRN-0022 BRN-0024 BRN-0028 BRN-0023 REQ-0023 REQ-0036 BRN-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0031 REQ-0030 REQ-0032 REQ-0033 REQ-0034 BRN-0017 REQ-0035 REQ-0022 TST-0001 BRN-0011 BRN-0030 REQ-0037 REQ-0038 REQ-0040 IMP-0022 REQ-0039 REQ-0041 IMP-0023 BRN-0031 REQ-0042 TST-0022 TST-0023 TST-0024 TST-0025 TST-0026 TST-0027 DOC-0004
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 9
+revision: 10
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -291,7 +291,7 @@ items:
   kind: product_delivery
   title: Build the capsule compiler's checks to agree with validate.mjs (spike S3)
   description: Create the Rust workspace under crates/ with the capsule-compiler library and the capc command line.
-    Port every rule of capsuleer-schemas/validate.mjs into the compiler's phases, each refusal with a stable code,
+    Port every rule of capsuleer-schemas/validate.mjs, as revised by IMP-0022, into the compiler's phases, each refusal with a stable code,
     capsule id, field path, message, suggested fix and nearest names. A differential test runs both on every valid and
     refused example and fails on any disagreement. A fault found in validate.mjs, such as comparing value types by key
     order, is fixed in both with a regression example. This is spike S3 - if a rule turns out loosely specified, the
@@ -299,10 +299,12 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0025
   - BRN-0027
+  - BRN-0030
   links:
   - id: REQ-0024
     relation: implements
@@ -312,6 +314,10 @@ items:
     relation: implements
     reviewed_revision: 2
     review_note: Reviewed against the compiler's phases, codes and parity with validate.mjs.
+  - id: IMP-0022
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Ports the rules of the revised schema set.
   history:
   - revision: 1
     summary: Plan the compiler's first delivery for owner to approve.
@@ -319,18 +325,19 @@ items:
 - id: IMP-0008
   revision: 1
   kind: product_delivery
-  title: Fix the experiment's findings in the schemas and the compiler, then retire validate.mjs
-  description: Add change sets - capsules, deletions and text entries checked and saved as one unit - to the schemas
-    and compiler. List every logic op's ports and every type's hosts in the catalogue and add the schema index. Each
-    change brings its valid and refused examples. Once the compiler agrees with validate.mjs on every example,
-    including the new ones, retire validate.mjs and move its examples to the compiler's tests.
+  title: Give the compiler change sets and catalogue suggestions, then retire validate.mjs
+  description: The schema side of these fixes lands first, in IMP-0022. Here the compiler checks change sets as one
+    unit and draws its nearest-name suggestions from the catalogue's ops, events, effects, types and schema index. Once
+    it agrees with validate.mjs on every example, retire validate.mjs and move its examples to the compiler's tests.
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0025
   - BRN-0027
+  - BRN-0030
   links:
   - id: REQ-0025
     relation: implements
@@ -361,6 +368,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -368,6 +376,7 @@ items:
   - BRN-0025
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0024
     relation: implements
@@ -396,12 +405,14 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0023
   - BRN-0024
   - BRN-0025
   - BRN-0027
+  - BRN-0030
   links:
   - id: REQ-0025
     relation: implements
@@ -429,6 +440,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -437,6 +449,7 @@ items:
   - BRN-0025
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0024
     relation: implements
@@ -446,6 +459,18 @@ items:
     relation: implements
     reviewed_revision: 1
     review_note: Reviewed against the runtime's triggers, steps and writes.
+  - id: REQ-0037
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against running within budgets from one snapshot.
+  - id: REQ-0038
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against catching errors, finally paths and timeouts.
+  - id: REQ-0040
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against timers, machines and lifetimes.
   - id: IMP-0009
     relation: depends_on
     reviewed_revision: 1
@@ -466,6 +491,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -474,6 +500,7 @@ items:
   - BRN-0025
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0023
     relation: implements
@@ -510,6 +537,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -519,6 +547,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0027
     relation: implements
@@ -549,6 +578,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -558,6 +588,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0028
     relation: implements
@@ -584,6 +615,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -593,6 +625,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0029
     relation: implements
@@ -619,6 +652,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -628,6 +662,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0031
     relation: implements
@@ -654,6 +689,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -663,6 +699,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0030
     relation: implements
@@ -689,6 +726,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -698,6 +736,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0032
     relation: implements
@@ -724,6 +763,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -733,6 +773,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0033
     relation: implements
@@ -759,6 +800,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -768,6 +810,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0034
     relation: implements
@@ -794,6 +837,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0017
   - BRN-0021
@@ -804,6 +848,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0035
     relation: implements
@@ -831,6 +876,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -838,6 +884,7 @@ items:
   - BRN-0025
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0024
     relation: verifies
@@ -865,12 +912,14 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0023
   - BRN-0024
   - BRN-0025
   - BRN-0027
+  - BRN-0030
   links:
   - id: REQ-0025
     relation: verifies
@@ -897,10 +946,12 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0025
   - BRN-0027
+  - BRN-0030
   links:
   - id: REQ-0026
     relation: verifies
@@ -924,6 +975,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -933,6 +985,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0027
     relation: verifies
@@ -955,6 +1008,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -964,6 +1018,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0023
     relation: verifies
@@ -990,6 +1045,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -999,6 +1055,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0028
     relation: verifies
@@ -1022,6 +1079,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -1031,6 +1089,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0029
     relation: verifies
@@ -1053,6 +1112,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -1062,6 +1122,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0030
     relation: verifies
@@ -1084,6 +1145,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -1093,6 +1155,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0031
     relation: verifies
@@ -1115,6 +1178,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -1124,6 +1188,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0032
     relation: verifies
@@ -1146,6 +1211,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -1155,6 +1221,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0033
     relation: verifies
@@ -1177,6 +1244,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -1186,6 +1254,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0034
     relation: verifies
@@ -1208,6 +1277,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0017
   - BRN-0021
@@ -1218,6 +1288,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0035
     relation: verifies
@@ -1241,6 +1312,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0021
   - BRN-0022
@@ -1250,6 +1322,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0036
     relation: verifies
@@ -1276,6 +1349,7 @@ items:
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0011
   - BRN-0013
   - BRN-0017
   - BRN-0021
@@ -1286,6 +1360,7 @@ items:
   - BRN-0026
   - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0022
     relation: verifies
@@ -1347,7 +1422,310 @@ items:
     relation: depends_on
     reviewed_revision: 1
     review_note: Release gate.
+  - id: TST-0022
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
+  - id: TST-0023
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
+  - id: TST-0024
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
+  - id: TST-0025
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
+  - id: TST-0026
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
   history:
   - revision: 1
     summary: Plan the release acceptance test.
+  evidence: []
+- id: IMP-0022
+  revision: 1
+  kind: product_delivery
+  title: Revise the schema set - experiment fixes and the scripting model - before anything else
+  description: First delivery. Add to capsuleer-schemas, in ARC-0018's order, the catalogues, the change-set document,
+    run rules, errors, data types and ops, variable lifetime, the state machine type and trace, log and test capsules,
+    with the schema index, canonical comparison of value types and owner's answers to the four scripting choices.
+    validate.mjs enforces every rule, and each addition has a valid and a refused example.
+  status: draft
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0027
+  - BRN-0030
+  links:
+  - id: REQ-0025
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against change sets in the schema set and validate.mjs.
+  - id: REQ-0026
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the catalogues and schema index.
+  - id: REQ-0037
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the run rules the schema set states and validate.mjs checks.
+  - id: REQ-0038
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against error codes and their steps.
+  - id: REQ-0039
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the new types, ops and canonical comparison.
+  - id: REQ-0040
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against events, timers, state machines and lifetimes.
+  - id: REQ-0041
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the effect catalogue and trace, log and test capsules.
+  - id: ARC-0018
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the scripting model's order and contents.
+  history:
+  - revision: 1
+    summary: Plan the schema revision as the first delivery, as owner asked.
+  evidence: []
+- id: IMP-0023
+  revision: 1
+  kind: experiment_delivery
+  title: Build the see and run tools and run the before-and-after on Qwen
+  description: Add see, where, run and change-set saving to the kit, then run arm A and arm B three times each on the
+    revised schema set, fresh every time, booked on the RX 7900 XTX through InterChat, and write the comparison into
+    PRD/experiments with each run's record archived.
+  status: draft
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0022
+  - BRN-0024
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0031
+  links:
+  - id: REQ-0042
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the two arms and the measures.
+  - id: ARC-0019
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the kit tools and the protocol.
+  - id: IMP-0022
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: The runs use the revised schema set.
+  history:
+  - revision: 1
+    summary: Plan the see-and-run experiment.
+  evidence: []
+- id: TST-0022
+  revision: 1
+  kind: acceptance_test
+  title: Runs stay within their budgets and replay exactly
+  description: Refused examples cover every limit; runs over their step or time budget end with their error codes; a
+    run replayed from its trace gives the same result; a trigger during a run follows its queue policy.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0011
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  links:
+  - id: REQ-0037
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the run-semantics acceptance points.
+  - id: IMP-0022
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests the schema rules.
+  - id: IMP-0011
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests budgets and replay in the runtime.
+  history:
+  - revision: 1
+    summary: Plan the run-semantics test.
+  evidence: []
+- id: TST-0023
+  revision: 1
+  kind: acceptance_test
+  title: Errors are caught by code, time out and roll back
+  description: A layout switch failing part way rolls back; every error code has its example; caught errors take their
+    catch exit and uncaught ones end the run with their code; a wait past its timeout fails with the timeout code.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0011
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  links:
+  - id: REQ-0038
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the error-handling acceptance points.
+  - id: IMP-0022
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests the error steps and codes.
+  - id: IMP-0011
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests catching and rollback at run time.
+  history:
+  - revision: 1
+    summary: Plan the error-handling test.
+  evidence: []
+- id: TST-0024
+  revision: 1
+  kind: acceptance_test
+  title: The new types and ops compute correctly and refuse mismatches
+  description: Each new value type and op has valid and refused examples; arithmetic on mismatched units and unlisted
+    ops are refused; value types with reordered keys compare equal; interval values outside their bounds are refused.
+  status: draft
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0027
+  - BRN-0030
+  links:
+  - id: REQ-0039
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the data acceptance points.
+  - id: IMP-0022
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests the types and ops.
+  history:
+  - revision: 1
+    summary: Plan the data test.
+  evidence: []
+- id: TST-0025
+  revision: 1
+  kind: acceptance_test
+  title: Events, timers, machines and lifetimes behave as declared
+  description: CAS's drag, bar, pop-out and layout-switch behaviour runs as state machines; a self-triggering script is
+    refused; an unguarded transition cycle is refused; each variable lifetime persists exactly as long as it says.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0011
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  links:
+  - id: REQ-0040
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the events and state acceptance points.
+  - id: IMP-0022
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests the declarations.
+  - id: IMP-0011
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests timers, machines and lifetimes at run time.
+  history:
+  - revision: 1
+    summary: Plan the events and state test.
+  evidence: []
+- id: TST-0026
+  revision: 1
+  kind: acceptance_test
+  title: Effects are declared and every run can be traced and tested
+  description: An effect or emit missing from the catalogue is refused; a forced failure's trace shows where and why;
+    every CAS script has a passing test capsule; a test capsule never runs a real effect.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0011
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  links:
+  - id: REQ-0041
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the effects and observability acceptance points.
+  - id: IMP-0022
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests the catalogue and test capsules.
+  - id: IMP-0011
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests traces at run time.
+  history:
+  - revision: 1
+    summary: Plan the effects and observability test.
+  evidence: []
+- id: TST-0027
+  revision: 1
+  kind: acceptance_test
+  title: The before-and-after report is complete and fresh
+  description: The report holds three runs per arm with the measures REQ-0042 names, each run's archived record shows a
+    new world and empty memory at its start, and the prompts differ between arms only in the new tools.
+  status: draft
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0022
+  - BRN-0024
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0031
+  links:
+  - id: REQ-0042
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the experiment's acceptance points.
+  - id: IMP-0023
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Checks the runs and report.
+  history:
+  - revision: 1
+    summary: Plan the experiment's check.
   evidence: []
