@@ -27,8 +27,46 @@
             "enum": [
               "inline",
               "manifest",
-              "generated"
+              "generated",
+              "vendored"
             ]
+          },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lock_file": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "source"
+            ],
+            "anyOf": [
+              {
+                "required": [
+                  "version"
+                ]
+              },
+              {
+                "required": [
+                  "lock_file"
+                ]
+              }
+            ]
+          },
+          "licence": {
+            "type": "string",
+            "minLength": 1
           },
           "reason": {
             "type": "string",
@@ -89,7 +127,20 @@
           "reason",
           "references",
           "reviewed_sha256"
-        ]
+        ],
+        "if": {
+          "properties": {
+            "mode": {
+              "const": "vendored"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "provenance",
+            "licence"
+          ]
+        }
       },
       "minItems": 1
     }

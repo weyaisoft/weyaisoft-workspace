@@ -1,0 +1,1576 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "reviewchecks",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": ["logic_graph"]
+  },
+  "types": [
+    {
+      "schema": "capsuleer/capsule-type@1",
+      "id": "reviewchecks.script_type",
+      "version": 1,
+      "label_key": "type.script",
+      "purpose": "A script that explicitly hosts a nested program for effect-volume regression coverage.",
+      "renderer": "logic_graph",
+      "forms": [
+        "full",
+        "compact",
+        "icon"
+      ],
+      "defaults": {},
+      "policy": {
+        "*": "on",
+        "layout.edge": "off",
+        "layout.edge_order": "off",
+        "layout.thickness": "off",
+        "layout.min_thickness": "off",
+        "layout.max_thickness": "off",
+        "layout.length": "off",
+        "layout.length_px": "off",
+        "layout.align": "off",
+        "layout.layer": "off",
+        "layout.on_top": "off",
+        "layout.space_above": "off",
+        "layout.space_below": "off",
+        "behaviour.show": "off",
+        "behaviour.opens": "off",
+        "behaviour.closed": "off",
+        "behaviour.push": "off",
+        "behaviour.expand": "off",
+        "behaviour.splittable": "off",
+        "content.menu.items": "off",
+        "content.menu.opens": "off",
+        "content.table.page_size": "off",
+        "content.table.columns": "off",
+        "content.table.sort": "off",
+        "content.table.pinned_first": "off",
+        "content.chart.height": "off",
+        "content.chart.legend": "off",
+        "content.chart.crosshair": "off",
+        "content.chart.range": "off",
+        "content.chart.max_lines": "off",
+        "group:logic": "on",
+        "content.keymap.bindings": "off",
+        "content.keymap.show_hints": "off"
+      },
+      "parts": [
+        {
+          "name": "frame",
+          "label_key": "part.frame",
+          "states": [
+            "hover",
+            "focus",
+            "selected"
+          ]
+        },
+        {
+          "name": "head",
+          "label_key": "part.head"
+        },
+        {
+          "name": "title",
+          "label_key": "part.title"
+        },
+        {
+          "name": "status_line",
+          "label_key": "part.status_line"
+        },
+        {
+          "name": "follows_chip",
+          "label_key": "part.follows_chip"
+        },
+        {
+          "name": "body",
+          "label_key": "part.body"
+        },
+        {
+          "name": "toolbar",
+          "label_key": "part.toolbar"
+        },
+        {
+          "name": "grip",
+          "label_key": "part.grip",
+          "states": [
+            "hover",
+            "active"
+          ]
+        },
+        {
+          "name": "fold_toggle",
+          "label_key": "part.fold_toggle",
+          "states": [
+            "hover",
+            "active"
+          ]
+        },
+        {
+          "name": "edges",
+          "label_key": "part.edges"
+        },
+        {
+          "name": "resize_handle",
+          "label_key": "part.resize_handle",
+          "states": [
+            "hover",
+            "active"
+          ]
+        },
+        {
+          "name": "count_badge",
+          "label_key": "part.count_badge"
+        },
+        {
+          "name": "icon",
+          "label_key": "part.icon"
+        },
+        {
+          "name": "cog",
+          "label_key": "part.cog",
+          "states": [
+            "hover",
+            "active"
+          ]
+        },
+        {
+          "name": "canvas",
+          "label_key": "part.canvas"
+        },
+        {
+          "name": "node",
+          "label_key": "part.node"
+        },
+        {
+          "name": "wire",
+          "label_key": "part.wire"
+        },
+        {
+          "name": "progress_wire",
+          "label_key": "part.progress_wire"
+        },
+        {
+          "name": "port",
+          "label_key": "part.port"
+        }
+      ],
+      "locked_reason_key": "type.script.locked_reason",
+      "hosts": [
+        {
+          "name": "steps",
+          "label_key": "host.steps",
+          "accepts": [
+            "rule",
+            "cell",
+            "variable",
+            "use",
+            "step",
+            "program"
+          ],
+          "max_children": 500,
+          "arrangement": "free"
+        }
+      ],
+      "logic": {
+        "op": "script",
+        "max_effects": 0
+      }
+    }
+  ],
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.shared",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.shared.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.shared.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "bool"
+          },
+          "value": true,
+          "lifetime": "session",
+          "audience": "shared"
+        }
+      },
+      "secret": true
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.secret_program",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.secret_program.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.secret_program.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "program"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.secret_program.input",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.secret_program.input.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.secret_program.input.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "input",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.secret_program",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "out",
+          "source": {
+            "kind": "variable",
+            "ref": "reviewchecks.shared"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.secret_trace",
+      "type": {
+        "id": "trace",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.secret_trace.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.secret_trace.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "trace": {
+        "schema": "capsuleer/trace@1",
+        "run_id": "reviewchecks.hidden_run",
+        "world_revision": 0,
+        "target": {
+          "capsule": "reviewchecks.secret_program",
+          "revision": 1
+        },
+        "access": [
+          "reviewchecks.secret_program",
+          "reviewchecks.secret_program.input"
+        ],
+        "steps": [
+          {
+            "capsule": "reviewchecks.secret_program.input",
+            "op": "input",
+            "inputs": {},
+            "outputs": {
+              "out": {
+                "secret": true,
+                "source": {
+                  "kind": "port",
+                  "capsule": "reviewchecks.secret_program.input",
+                  "port": "out"
+                }
+              }
+            },
+            "exit": null,
+            "error_code": null
+          }
+        ]
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.emitter",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.emitter.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.emitter.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "program",
+          "max_effects": 1
+        }
+      },
+      "ports": [
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ],
+      "wires": [
+        {
+          "from": {
+            "capsule": "reviewchecks.emitter.value",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "reviewchecks.emitter",
+            "port": "out"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.emitter.value",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.emitter.value.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.emitter.value.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "bool"
+          },
+          "value": true
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.emitter",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.emitter.raise",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.emitter.raise.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.emitter.raise.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "emit",
+          "event": "observability.changed",
+          "needs_approval": true
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.emitter",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "when",
+          "source": {
+            "kind": "context",
+            "ref": "fixture.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.mapper",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.mapper.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.mapper.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "program",
+          "max_effects": 1
+        }
+      },
+      "ports": [
+        {
+          "name": "item",
+          "direction": "in",
+          "value_type": {
+            "kind": "bool"
+          },
+          "required": true
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ],
+      "wires": [
+        {
+          "from": {
+            "capsule": "reviewchecks.mapper.value",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "reviewchecks.mapper",
+            "port": "out"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.mapper.value",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.mapper.value.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.mapper.value.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "bool"
+          },
+          "value": true
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.mapper",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.mapper.raise",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.mapper.raise.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.mapper.raise.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "emit",
+          "event": "observability.changed",
+          "needs_approval": true
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.mapper",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "when",
+          "source": {
+            "kind": "context",
+            "ref": "fixture.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.script",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.script.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.script.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 1
+        }
+      },
+      "flow": [
+        {
+          "from": "reviewchecks.script.start",
+          "exit": "next",
+          "to": "reviewchecks.script.branch"
+        },
+        {
+          "from": "reviewchecks.script.branch",
+          "exit": "then",
+          "to": "reviewchecks.script.end"
+        },
+        {
+          "from": "reviewchecks.script.branch",
+          "exit": "else",
+          "to": "reviewchecks.script.end"
+        }
+      ],
+      "wires": [
+        {
+          "from": {
+            "capsule": "reviewchecks.script.call",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "reviewchecks.script.branch",
+            "port": "when"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.script.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.script.start.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.script.start.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.script.branch",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.script.branch.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.script.branch.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "branch"
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.script.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.script.end.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.script.end.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.script.call",
+      "type": {
+        "id": "use",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.script.call.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.script.call.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "use",
+          "component": "reviewchecks.emitter",
+          "revision": 1
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.each_script",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.each_script.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.each_script.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 3
+        }
+      },
+      "flow": [
+        {
+          "from": "reviewchecks.each_script.start",
+          "exit": "next",
+          "to": "reviewchecks.each_script.branch"
+        },
+        {
+          "from": "reviewchecks.each_script.branch",
+          "exit": "then",
+          "to": "reviewchecks.each_script.end"
+        },
+        {
+          "from": "reviewchecks.each_script.branch",
+          "exit": "else",
+          "to": "reviewchecks.each_script.end"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.each_script.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.each_script.start.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.each_script.start.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.each_script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.each_script.branch",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.each_script.branch.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.each_script.branch.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "branch"
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.each_script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "when",
+          "source": {
+            "kind": "context",
+            "ref": "fixture.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.each_script.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.each_script.end.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.each_script.end.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.each_script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.each_script.call",
+      "type": {
+        "id": "use",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.each_script.call.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.each_script.call.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "use",
+          "component": "reviewchecks.emitter",
+          "revision": 1,
+          "each": true,
+          "max_items": 3
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.each_script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.map_script",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.map_script.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.map_script.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 3
+        }
+      },
+      "flow": [
+        {
+          "from": "reviewchecks.map_script.start",
+          "exit": "next",
+          "to": "reviewchecks.map_script.branch"
+        },
+        {
+          "from": "reviewchecks.map_script.branch",
+          "exit": "then",
+          "to": "reviewchecks.map_script.end"
+        },
+        {
+          "from": "reviewchecks.map_script.branch",
+          "exit": "else",
+          "to": "reviewchecks.map_script.end"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.map_script.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.map_script.start.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.map_script.start.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.map_script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.map_script.branch",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.map_script.branch.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.map_script.branch.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "branch"
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.map_script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "when",
+          "source": {
+            "kind": "context",
+            "ref": "fixture.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.map_script.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.map_script.end.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.map_script.end.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.map_script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.map_script.call",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.map_script.call.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.map_script.call.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "map",
+          "component": "reviewchecks.mapper",
+          "revision": 1,
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "bool"
+            },
+            "max_items": 3
+          }
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.map_script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "context",
+            "ref": "fixture.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.nested_script",
+      "type": {
+        "id": "reviewchecks.script_type",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.nested_script.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.nested_script.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 1
+        }
+      },
+      "flow": [
+        {
+          "from": "reviewchecks.nested_script.start",
+          "exit": "next",
+          "to": "reviewchecks.nested_script.branch"
+        },
+        {
+          "from": "reviewchecks.nested_script.branch",
+          "exit": "then",
+          "to": "reviewchecks.nested_script.end"
+        },
+        {
+          "from": "reviewchecks.nested_script.branch",
+          "exit": "else",
+          "to": "reviewchecks.nested_script.end"
+        }
+      ],
+      "wires": [
+        {
+          "from": {
+            "capsule": "reviewchecks.nested_script.program",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "reviewchecks.nested_script.branch",
+            "port": "when"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.nested_script.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.nested_script.start.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.nested_script.start.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.nested_script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.nested_script.branch",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.nested_script.branch.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.nested_script.branch.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "branch"
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.nested_script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.nested_script.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.nested_script.end.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.nested_script.end.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.nested_script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.nested_script.program",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.nested_script.program.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.nested_script.program.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "program",
+          "max_effects": 1
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.nested_script",
+        "host": "steps"
+      },
+      "ports": [
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ],
+      "wires": [
+        {
+          "from": {
+            "capsule": "reviewchecks.nested_script.program.value",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "reviewchecks.nested_script.program",
+            "port": "out"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.nested_script.program.value",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.nested_script.program.value.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.nested_script.program.value.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "bool"
+          },
+          "value": true
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.nested_script.program",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "reviewchecks.nested_script.program.raise",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "reviewchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.reviewchecks.nested_script.program.raise.title",
+        "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.nested_script.program.raise.",
+        "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+      },
+      "logic": {
+        "op": {
+          "name": "emit",
+          "event": "observability.changed",
+          "needs_approval": true
+        }
+      },
+      "home": {
+        "capsule": "reviewchecks.nested_script.program",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "when",
+          "source": {
+            "kind": "context",
+            "ref": "fixture.input"
+          }
+        }
+      ]
+    }
+  ],
+  "text": {
+    "capsule.reviewchecks.shared.title": "shared contract",
+    "capsule.reviewchecks.secret_program.title": "secret_program contract",
+    "capsule.reviewchecks.secret_program.input.title": "input contract",
+    "capsule.reviewchecks.secret_trace.title": "secret_trace contract",
+    "capsule.reviewchecks.emitter.title": "emitter contract",
+    "capsule.reviewchecks.emitter.value.title": "value contract",
+    "capsule.reviewchecks.emitter.raise.title": "raise contract",
+    "capsule.reviewchecks.mapper.title": "mapper contract",
+    "capsule.reviewchecks.mapper.value.title": "value contract",
+    "capsule.reviewchecks.mapper.raise.title": "raise contract",
+    "capsule.reviewchecks.script.title": "script contract",
+    "capsule.reviewchecks.script.start.title": "start contract",
+    "capsule.reviewchecks.script.branch.title": "branch contract",
+    "capsule.reviewchecks.script.end.title": "end contract",
+    "capsule.reviewchecks.script.call.title": "call contract",
+    "capsule.reviewchecks.each_script.title": "each_script contract",
+    "capsule.reviewchecks.each_script.start.title": "start contract",
+    "capsule.reviewchecks.each_script.branch.title": "branch contract",
+    "capsule.reviewchecks.each_script.end.title": "end contract",
+    "capsule.reviewchecks.each_script.call.title": "call contract",
+    "capsule.reviewchecks.map_script.title": "map_script contract",
+    "capsule.reviewchecks.map_script.start.title": "start contract",
+    "capsule.reviewchecks.map_script.branch.title": "branch contract",
+    "capsule.reviewchecks.map_script.end.title": "end contract",
+    "capsule.reviewchecks.map_script.call.title": "call contract",
+    "capsule.reviewchecks.nested_script.title": "nested_script contract",
+    "capsule.reviewchecks.nested_script.start.title": "start contract",
+    "capsule.reviewchecks.nested_script.branch.title": "branch contract",
+    "capsule.reviewchecks.nested_script.end.title": "end contract",
+    "capsule.reviewchecks.nested_script.program.title": "program contract",
+    "capsule.reviewchecks.nested_script.program.value.title": "value contract",
+    "capsule.reviewchecks.nested_script.program.raise.title": "raise contract"
+  }
+}

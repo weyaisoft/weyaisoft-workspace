@@ -1,0 +1,78 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "reviewchecks.observe_script_nested_volume",
+  "made_by": {
+    "kind": "package",
+    "id": "reviewchecks"
+  },
+  "intent": "Refuse the reviewed confidentiality or effect-volume violation.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "delete": [],
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "reviewchecks.nested_script",
+        "type": {
+          "id": "reviewchecks.script_type",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "reviewchecks"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.reviewchecks.nested_script.title",
+          "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.nested_script.",
+          "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+        },
+        "logic": {
+          "op": {
+            "name": "script",
+            "max_effects": 0
+          }
+        },
+        "flow": [
+          {
+            "from": "reviewchecks.nested_script.start",
+            "exit": "next",
+            "to": "reviewchecks.nested_script.branch"
+          },
+          {
+            "from": "reviewchecks.nested_script.branch",
+            "exit": "then",
+            "to": "reviewchecks.nested_script.end"
+          },
+          {
+            "from": "reviewchecks.nested_script.branch",
+            "exit": "else",
+            "to": "reviewchecks.nested_script.end"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "capsule": "reviewchecks.nested_script.program",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "reviewchecks.nested_script.branch",
+              "port": "when"
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "text": {}
+}

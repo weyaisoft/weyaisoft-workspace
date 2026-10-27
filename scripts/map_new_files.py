@@ -2,6 +2,8 @@
 # trace: BRN-0004 REQ-0004 ARC-0004 IMP-0004
 """Add PRD/traceability.yaml entries for files that have none; report stale reviews. Never edits existing entries.
 
+Files under a directory mapped with mode `vendored` are covered by that entry and are skipped.
+
 Usage: python scripts/map_new_files.py [--root PATH] [--role PATH=ROLE ...] [--manifest PATH=REASON ...] [--dry-run]
 
 A new file's references are the IDs in its trace comment, each at that item's current revision. Its role defaults to
@@ -67,9 +69,12 @@ def plan(root, roles, manifests, manifest_ids):
     revisions.update({document["id"]: document["revision"] for document in documents.values()})
     manifest = read_yaml(root / MAP)
     mapped = {entry["path"] for entry in manifest["files"]}
+    # trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
+    # Files under a vendored directory are covered by its entry and never get one of their own.
+    vendored = tuple(entry["path"] + "/" for entry in manifest["files"] if entry["mode"] == "vendored")
     added, problems = [], []
     for path in repo_files(root):
-        if path in mapped:
+        if path in mapped or path.startswith(vendored):
             continue
         if path in manifests:
             ids, mode, reason = manifest_ids, "manifest", manifests[path]

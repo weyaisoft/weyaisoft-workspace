@@ -11,7 +11,7 @@ from pathlib import Path
 
 import yaml
 
-from validate_traceability import ANNOTATION, artifact_hash, read_yaml, safe_path, schema_check
+from validate_traceability import ANNOTATION, entry_hash, read_yaml, repository_files, schema_check
 
 
 def refresh(root):
@@ -19,10 +19,10 @@ def refresh(root):
     manifest_path = root / "PRD/traceability.yaml"
     manifest = read_yaml(manifest_path)
     schema_check(root, "traceability.schema.json", manifest, "PRD/traceability.yaml")
+    inventory = repository_files(root)
     changed = []
     for entry in manifest["files"]:
-        path = safe_path(root, entry["path"])
-        digest = None if entry["path"] == "PRD/traceability.yaml" else artifact_hash(path)
+        digest = None if entry["path"] == "PRD/traceability.yaml" else entry_hash(root, entry, inventory)
         if entry["reviewed_sha256"] != digest:
             entry["reviewed_sha256"] = digest
             changed.append(entry["path"])

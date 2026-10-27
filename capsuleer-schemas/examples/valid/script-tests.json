@@ -981,9 +981,703 @@
           "responses": []
         }
       }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.review_0",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.review_0.title",
+        "intent": "Pins the isolated script inputs for reviewchecks.script.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "reviewchecks.script",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [
+          {
+            "capsule": "reviewchecks.emitter.raise",
+            "port": "when",
+            "value": false
+          }
+        ],
+        "triggers": [
+          {
+            "capsule": "reviewchecks.script.start",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "reviewchecks.script.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": [
+            {
+              "capsule": "reviewchecks.emitter.raise",
+              "outputs": {},
+              "exit": null,
+              "error_code": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.review_1",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.review_1.title",
+        "intent": "Pins the isolated script inputs for reviewchecks.each_script.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "reviewchecks.each_script",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [
+          {
+            "capsule": "reviewchecks.emitter.raise",
+            "port": "when",
+            "value": false
+          },
+          {
+            "capsule": "reviewchecks.each_script.branch",
+            "port": "when",
+            "value": false
+          }
+        ],
+        "triggers": [
+          {
+            "capsule": "reviewchecks.each_script.start",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "reviewchecks.each_script.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": [
+            {
+              "capsule": "reviewchecks.emitter.raise",
+              "outputs": {},
+              "exit": null,
+              "error_code": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.review_2",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.review_2.title",
+        "intent": "Pins the isolated script inputs for reviewchecks.map_script.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "reviewchecks.map_script",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [
+          {
+            "capsule": "reviewchecks.map_script.call",
+            "port": "items",
+            "value": []
+          },
+          {
+            "capsule": "reviewchecks.mapper.raise",
+            "port": "when",
+            "value": false
+          },
+          {
+            "capsule": "reviewchecks.map_script.branch",
+            "port": "when",
+            "value": false
+          }
+        ],
+        "triggers": [
+          {
+            "capsule": "reviewchecks.map_script.start",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "reviewchecks.map_script.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": [
+            {
+              "capsule": "reviewchecks.mapper.raise",
+              "outputs": {},
+              "exit": null,
+              "error_code": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.review_3",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.review_3.title",
+        "intent": "Pins the isolated script inputs for reviewchecks.nested_script.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "reviewchecks.nested_script",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [
+          {
+            "capsule": "reviewchecks.nested_script.program.raise",
+            "port": "when",
+            "value": false
+          }
+        ],
+        "triggers": [
+          {
+            "capsule": "reviewchecks.nested_script.start",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "reviewchecks.nested_script.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": [
+            {
+              "capsule": "reviewchecks.nested_script.program.raise",
+              "outputs": {},
+              "exit": null,
+              "error_code": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.review_4",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.review_4.title",
+        "intent": "Pins the isolated script inputs for lifetimes.run.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "lifetimes.run",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [
+          {
+            "capsule": "lifetimes.run.emit",
+            "port": "when",
+            "value": false
+          },
+          {
+            "capsule": "lifetimes.run.emit",
+            "port": "value",
+            "value": false
+          },
+          {
+            "capsule": "lifetimes.run.set",
+            "port": "value",
+            "value": false
+          },
+          {
+            "capsule": "lifetimes.run.state_set",
+            "port": "value",
+            "value": false
+          }
+        ],
+        "triggers": [
+          {
+            "capsule": "lifetimes.run.start",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "lifetimes.run.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": [
+            {
+              "capsule": "lifetimes.run.emit",
+              "outputs": {},
+              "exit": null,
+              "error_code": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.review_5",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.review_5.title",
+        "intent": "Pins the isolated script inputs for lifetimes.watch_variable.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "lifetimes.watch_variable",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [],
+        "triggers": [
+          {
+            "capsule": "lifetimes.watch_variable.start",
+            "payload": {
+              "capsule": "rooms.main",
+              "field": "fixture"
+            }
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "lifetimes.watch_variable.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": []
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.review_6",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.review_6.title",
+        "intent": "Pins the isolated script inputs for lifetimes.watch_state.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "lifetimes.watch_state",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [],
+        "triggers": [
+          {
+            "capsule": "lifetimes.watch_state.start",
+            "payload": {
+              "capsule": "rooms.main",
+              "field": "fixture"
+            }
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "lifetimes.watch_state.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": []
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.review_7",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.review_7.title",
+        "intent": "Pins the isolated script inputs for lifetimes.watch_event.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "lifetimes.watch_event",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [],
+        "triggers": [
+          {
+            "capsule": "lifetimes.watch_event.start",
+            "payload": {
+              "value": false
+            }
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "lifetimes.watch_event.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": []
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.review_8",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.review_8.title",
+        "intent": "Pins the isolated script inputs for lifetimes.watch_clock.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "lifetimes.watch_clock",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [],
+        "triggers": [
+          {
+            "capsule": "lifetimes.watch_clock.start",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "lifetimes.watch_clock.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": []
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.review_9",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.review_9.title",
+        "intent": "Pins the isolated script inputs for lifetimes.watch_button.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "lifetimes.watch_button",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [],
+        "triggers": [
+          {
+            "capsule": "lifetimes.watch_button.start",
+            "payload": {
+              "capsule": "rooms.main"
+            }
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "lifetimes.watch_button.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": []
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.review_10",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.review_10.title",
+        "intent": "Pins the isolated script inputs for lifetimes.other.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "lifetimes.other",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [
+          {
+            "capsule": "lifetimes.other.timer",
+            "port": "start",
+            "signal": true
+          }
+        ],
+        "triggers": [
+          {
+            "capsule": "lifetimes.other.start",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "lifetimes.other.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": []
+        }
+      }
     }
   ],
   "text": {
+    "capsule.scriptchecks.review_0.title": "Test reviewchecks.script",
+    "capsule.scriptchecks.review_1.title": "Test reviewchecks.each_script",
+    "capsule.scriptchecks.review_2.title": "Test reviewchecks.map_script",
+    "capsule.scriptchecks.review_3.title": "Test reviewchecks.nested_script",
+    "capsule.scriptchecks.review_4.title": "Test lifetimes.run",
+    "capsule.scriptchecks.review_5.title": "Test lifetimes.watch_variable",
+    "capsule.scriptchecks.review_6.title": "Test lifetimes.watch_state",
+    "capsule.scriptchecks.review_7.title": "Test lifetimes.watch_event",
+    "capsule.scriptchecks.review_8.title": "Test lifetimes.watch_clock",
+    "capsule.scriptchecks.review_9.title": "Test lifetimes.watch_button",
+    "capsule.scriptchecks.review_10.title": "Test lifetimes.other",
     "capsule.scriptchecks.case_0.title": "Test errorcases.uncaught",
     "capsule.scriptchecks.case_1.title": "Test errorcases.helper",
     "capsule.scriptchecks.case_2.title": "Test errorcases.s",

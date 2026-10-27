@@ -15,10 +15,16 @@
     "events",
     "effects",
     "errors",
-    "log_levels"
+    "log_levels",
+    "trigger_kinds"
   ],
   "properties": {
     "log_levels": { "description": "Closed catalogue of trace log levels.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } },
+    "trigger_kinds": {
+      "description": "The engine's closed trigger vocabulary; packages cannot add kinds.",
+      "type": "array", "minItems": 1,
+      "items": { "type": "object", "additionalProperties": false, "required": ["name", "purpose"], "properties": { "name": { "$ref": "#/$defs/TriggerKindName" }, "purpose": { "type": "string", "minLength": 1 } } }
+    },
     "errors": {
       "description": "Stable codes for declared failures, timeouts, approval expiry and run overruns. Raising and handling them during execution belongs to the runtime.",
       "type": "array", "minItems": 1,
@@ -136,6 +142,7 @@
     }
   },
   "$defs": {
+    "TriggerKindName": { "enum": ["call", "event", "button", "clock", "change"] },
     "TypeVarName": {
       "description": "A type variable: one capital letter, then letters or digits (T, From, To).",
       "type": "string",
@@ -371,7 +378,7 @@
               ],
               "properties": {
                 "from": {
-                  "description": "value_type: the parameter; variable: set's target type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items.",
+                  "description": "value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items.",
                   "enum": [
                     "value_type",
                     "variable",
@@ -383,7 +390,8 @@
                     "list_result",
                     "filtered_list",
                     "groups",
-                    "result_type"
+                    "result_type",
+                    "state_field"
                   ]
                 }
               }
@@ -434,7 +442,7 @@
       }
     },
     "Event": {
-      "description": "An event logic can listen to. A trigger on it gets its payload as outputs; an emit raising it gives the payload as inputs. raised_by: renderer (a gesture the renderer reports) or logic (an emit may raise it). A package's events start with its name and can't be renderer events, since a package supplies no renderer.",
+      "description": "A declared event and its payload. raised_by is renderer, logic or engine. Emits raise only logic events. Packages supply only namespaced logic events; engine and renderer events belong to the core.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -459,7 +467,8 @@
           "items": {
             "enum": [
               "renderer",
-              "logic"
+              "logic",
+              "engine"
             ]
           }
         },

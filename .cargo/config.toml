@@ -1,0 +1,8 @@
+# trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007
+# trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014
+# Builds use the vendored crates only, so seats without network can build (see vendor/crates/LICENSES.md).
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "vendor/crates"

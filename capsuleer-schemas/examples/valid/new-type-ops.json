@@ -2268,7 +2268,8 @@
             "unit": "count"
           },
           "value": 0,
-          "scope": "local"
+          "audience": "local",
+          "lifetime": "session"
         }
       },
       "home": {

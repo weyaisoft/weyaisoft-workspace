@@ -1,5 +1,6 @@
 <!-- trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0012 BRN-0015 BRN-0016 REQ-0012 BRN-0017 BRN-0019 REQ-0014 BRN-0020 REQ-0015 -->
 # Capsuleer schema set, version 1 (draft, awaiting the owner's approval)
+<!-- trace: ARC-0023 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 IMP-0028 REQ-0050 TST-0035 -->
 
 <!-- trace: BRN-0027 BRN-0030 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0018 IMP-0022 TST-0009 TST-0024 -->
 <!-- trace: BRN-0013 BRN-0021 BRN-0025 -->
@@ -248,7 +249,7 @@ The logic engine's model:
 - running programs pin capsule revisions, so editing never changes a running program
 
 Added on top of the engine's model (BRN-0008 to BRN-0011):
-- **Variables.** A variable capsule has a name, a value type with its unit, a starting value and a scope. A local
+- **Variables.** A variable capsule declares a value type, starting value, lifetime and audience. A local
   one lives inside a program or script and is read by wire from its `value` output; a shared one is read anywhere
   through a `variable` binding. Only `set` steps change it, and they must all be in one script.
 - **select and fallback.** select gives `then` or `else` by its true/false `when`; fallback gives `otherwise` when
@@ -261,7 +262,7 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   component's interface ports. Inside a component, its own input ports feed its children and its outputs are fed
   by them. A component can't use itself, directly or through others.
 - **Scripts.** A script is a capsule whose body is capsules: steps run in `flow` order when a `trigger` fires
-  (a call, a catalogued event, a button's press gesture or a clock). `branch` exits then or else; `loop` repeats
+  (a call, a catalogued event, a button's press gesture, a clock or a declared value change). `branch` exits then or else; `loop` repeats
   its body for each item or until a condition, never more than `max_iterations`; `set` writes a variable; a `use`
   of a script is a call; `return` gives the script's outputs; `effect` is the only way out, and one that can move
   money must need approval. Each exit leads to one step, every step is reachable from a trigger, and the flow has
@@ -306,6 +307,87 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
     pop-out it is about.
 - **Groups.** For hosts and for belonging to a program or script, a group's members count as its parent's: a host
   that takes a type takes it inside a group too.
+
+## Variable lifetime, instance state and timer controls
+
+Variables require `lifetime` and `audience` alongside `value_type` and starting `value`. Unknown or
+missing declarations are refused. `audience` replaces the old `scope` field without changing its
+local/shared meaning: local variables live inside a program or script and are wired there; shared
+variables may be read by permitted components through a variable binding. All set steps for one
+variable still belong to one script. Existing variable examples now declare session lifetimes.
+
+| Lifetime | Value lasts |
+|---|---|
+| `run` | Until the run ends; a new run starts from the declared value/default |
+| `session` | Until the app closes or restarts |
+| `device` | On this device until cleared |
+| `person` | With the person's local profile |
+| `world` | In the store |
+
+Person state belongs to the active local profile (REQ-0022, decision `plan_audit_choices`); no sign-in
+or global person id is required. Audience controls which components can see a value. It does not let
+one profile read another profile's personal state. The runtime supplies the run, session, device and
+profile identity; these schemas declare the contract and do not implement storage or retention.
+
+Every capsule instance can declare typed state with defaults, for example:
+
+```json
+"state_fields": {
+  "folded": {
+    "value_type": {"kind":"bool"},
+    "default": false,
+    "lifetime": "person",
+    "audience": "shared"
+  }
+}
+```
+
+Field defaults must fit their descriptors, including nested values and units. Every field requires
+a lifetime and audience. Local instance fields can be read or written only by that instance's
+contained logic; shared fields are available to other permitted components. Fields belong to the
+instance, so two instances have separate values. Reads and writes of undeclared fields are refused.
+Lasting writes use the store's atomic change-set path when a run ends. A waiting run keeps its starting
+snapshot; waiting does not commit writes early or refresh that snapshot.
+
+The catalogue adds these signatures. All steps have next/catch/finally exits and error_code/error_reason
+outputs using the existing error descriptors. State_get is a rule with no exits. Here `T` is the exact
+descriptor of `capsule.state_fields[field]`, and an event's payload ports come from its catalogue entry.
+
+| Op and parameters | Inputs → outputs | Stateful |
+|---|---|---|
+| `state_get(capsule, field)` | none → `out: T` | false |
+| `state_set(capsule, field)` | `value: T` → error outputs | false |
+| `wait(event, timeout_ms?)` | none → event payload and error outputs | false |
+| `debounce(event, duration_ms, timeout_ms?)` | none → latest event payload after a quiet period, plus error outputs | true |
+| `throttle(event, duration_ms, edge, timeout_ms?)` | none → event payload and error outputs | true |
+| `timer_start(timer)` | none → `started: signal` and error outputs | false |
+| `timer_cancel(timer)` | none → error outputs | false |
+
+Debounce waits for an event and restarts its quiet period whenever another arrives. Throttle passes at
+most one event per window across runs of the same step: `edge: leading` takes the first; `trailing`
+takes the latest at the window end. Both name catalogued events, preserve their payload types and use
+the existing logic.wait_timeout_ms default and applicable ceilings; expiry reports timeout. Their
+duration, timer duration and clock period must meet logic.min_period_ms.
+
+The existing timer rule retains start/stop/reset signal inputs and due output. Timer_start names a
+timer rule in the same script and must wire its started output to that timer's start input. Timer_cancel
+must name a timer owned by the same script, and every flow path to cancellation must pass a successful
+timer_start for that timer. A foreign timer, an unstarted timer and a branch or trigger that bypasses
+the start are refused. A start's catch/finally route does not establish a successful start.
+
+`core.json.trigger_kinds` is the closed list: call, event, button, clock and change. Packages cannot add
+kinds. Existing event and button triggers retain their catalogued payloads. A change trigger declares
+`source: variable` with ref naming the variable, or `source: state` with ref naming the instance and
+field naming its declared field. Its payload is the engine's catalogued `state.changed` event:
+capsule (a capsule reference) and field (token text). Variable changes use field value. Packages cannot
+raise engine events. Unrelated trigger parameters and unknown kinds, events, variables or fields are refused.
+
+A script is refused if its own emit names an event that triggers it, or its own set/state_set writes
+the variable or field that triggers it. A generic event trigger on state.changed also conflicts with
+the script's own writes. This check covers direct self-triggering; causal-chain limits continue to
+bound other event chains. `examples/valid/state-and-time.json` covers the declarations and all new ops;
+the state-*.json refused examples and expect.json entries cover invalid contracts. Executing timers,
+keeping values across the named boundaries and proving actual timing remain IMP-0011's work.
 
 ## Data value types
 
@@ -644,7 +726,9 @@ A `test` capsule holds a `test` declaration naming a program or script and a
 minimum compatible target revision; checks use the currently loaded target.
 `inputs` fixes its interface inputs, `triggers` fixes script trigger payloads,
 and `bindings` fixes every bound read in its call graph. Those snapshots replace
-live settings, variables, tables and context. Expectations name typed outputs,
+live settings, variables, tables and context.
+Signal bindings use `signal: true` instead of `value` to fix an occurrence without
+storing a payload; the marker is refused on value ports. Expectations name typed outputs,
 program verdicts, step exits or catalogued error codes. `mode: isolated` and
 `effects.mode: stub` are required. Every reachable effect and emit, including
 ones in called components, needs a typed stub response. Test declarations never
@@ -659,10 +743,44 @@ static validation. Producing traces and executing tests belong to IMP-0011.
 
 Scripts declare `max_effects` on their op or inherit an explicit volume from
 their type. Existing branch, loop, call and compensation counting still applies.
+Their volume includes emissions from called and nested programs; list calls and
+`use each` multiply the called program's bound by their declared item limit.
 Programs default to zero emissions; ones that emit declare `max_effects`,
 including emissions through components. Every emit declares `needs_approval`,
 which cannot lower the event catalogue's requirement. Approved emits follow the
 same access.edit_shared approval path as effects.
+
+## Capability matrix
+
+Run `node capsuleer-schemas/matrix.mjs` from the repository root to regenerate the
+canonical JSON in `capsuleer-schemas/matrix/`. The generator loads the catalogue,
+core types and checked valid example packages through the validator's loader.
+Pairing probes retain capsule dependencies and use each type's catalogued version.
+Invalid probe setup fails explicitly instead of appearing as an unsupported pairing.
+
+- `types.json` lists forms, supported setting groups, declared event producers and
+  switchable boolean settings. Accepted actions stay empty until IMP-0026 supplies
+  capability lists.
+- `contains.json` lists hosts, allowed child types and Design parts, using the
+  checker's containment rule. A group's children still obey its surrounding host.
+- `drives.json` lists events and script targets, all op and effect signatures, and
+  groups of compatible input/output ports at an exact value type and unit.
+  Port groups describe the concrete signatures exercised by checked examples;
+  witness capsule IDs identify their parameters. Keep those parameters and obey
+  component boundaries, required bindings and script flow when assembling a graph.
+
+`report.json` records sources and discovery gaps. An event with no receiver or an
+action with no triggering step is reported without failing. An event with no
+producer type or an action lacking help (the current effect `purpose`) fails.
+Renderer producers reflect the catalogue's renderer role, rather than a runtime
+gesture test. The report also names ops without concrete port witnesses.
+
+Run `node capsuleer-schemas/matrix.mjs --check` to refuse stale or missing committed
+output and contract errors. Run `node capsuleer-schemas/matrix.test.mjs` for
+determinism, catalogue coverage, real checker pairing probes and planted error/gap
+regressions. The tests write only to a fresh system temporary directory and remove
+it afterwards, so they can run in a read-only checkout. JSON uses sorted keys and
+LF endings so regeneration is byte-identical.
 
 ## Open, not in version 1
 

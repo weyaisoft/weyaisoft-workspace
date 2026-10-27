@@ -19,11 +19,16 @@
       "description": "Fixed snapshots for every binding read in the target call graph; no live context, table, variable or setting is read.",
       "type": "array",
       "items": {
-        "type": "object", "additionalProperties": false, "required": ["capsule", "port", "value"],
+        "type": "object", "additionalProperties": false, "required": ["capsule", "port"],
+        "oneOf": [
+          { "required": ["value"], "not": { "required": ["signal"] } },
+          { "required": ["signal"], "not": { "required": ["value"] } }
+        ],
         "properties": {
           "capsule": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
           "port": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
-          "value": {}
+          "value": {},
+          "signal": { "description": "A fixed signal occurrence; signals carry no stored value.", "const": true }
         }
       }
     },
