@@ -156,6 +156,7 @@ patterns:
     examples:
       - On 2026-10-27 the branches of tickets 30 and 36 fell behind origin/main, and the lead merged main into each seat worktree by hand (8465bd1, 9d60d43). InterChat ticket 982 (3dacbc5) fixed it at the source.
       - Ticket 103 round 5 failed QA only because main moved during the stage (the Clef records raised the brainstorm's revision, so the branch read as "revision decreased"); a whole implement-review-QA round went on a merge. QA reported it correctly as drift, not a defect.
+      - Ticket 188's QA ran on a base from before ticket 179, so its differential didn't cover resolve; the disagreement (capc still requiring a trace's exact revision) showed only when the lead merged main at sign-off. Merging main and rerunning the cross-checker tests at sign-off is what catches this.
   - id: cross_role_duplicate_checks
     name: Look for duplicate work across roles, not just within one
     context: Each role skill has its own efficiency rules, which stop a role repeating itself but can't see the same check run by another role on the same commit.
@@ -183,6 +184,7 @@ patterns:
     examples:
       - On 2026-10-27 tickets 94 and 117 had to come back as integration tickets (110, 135) after main moved under them; textual merges of the trace map left duplicate entries (cap-dev's lesson on ticket 103, and the lead's on PR 50); a canonical image fixture failed on a CRLF checkout (ticket 117 review).
       - Tickets 103 and 158 both changed the one-line app image fixtures, so git couldn't merge them; the lead merged them field by field from the three index stages and re-derived the schema digest, which changed as designed because 103's schemas are reachable from the images.
+      - Ticket 188 changed the trace schema that ticket 181's generated types and test are built from. The drift check failed at integration, as designed, and the types were regenerated and one test expectation updated in the merge.
   - id: references_by_name_not_position
     name: Refer to catalogue entries by name, never by position
     context: Formats that point into the catalogue (the app image, sources, maps) and a catalogue that keeps growing.
