@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs'
 import { join, resolve, basename, sep } from 'node:path'
 import { tmpdir } from 'node:os'
 import { loadMatrixWorld, generateMatrix, matrixStatus, runMatrix, validateProbe, probeCapsule } from './matrix.mjs'
-import { BASE, newWorld, load, add, structure, meaning, canonical, inspectPorts } from './validate.mjs'
+import { BASE, newWorld, load, add, structure, meaning, canonical, inspectPorts, effectiveOp } from './validate.mjs'
 
 const world = loadMatrixWorld(), first = generateMatrix(world), second = generateMatrix(world)
 for (const name of Object.keys(first)) assert.equal(canonical(first[name]), canonical(second[name]), `deterministic ${name}`)
@@ -14,6 +14,25 @@ for (const [key, map] of [['events', world.events], ['ops', world.ops], ['effect
   assert.deepEqual(first['drives.json'][key].map(x => x.id ?? x.name).sort(), [...map.keys()].sort())
 assert.deepEqual(first['report.json'].unwitnessed_ops, [])
 for (const row of first['types.json'].types) assert.deepEqual(row.actions_accepted, [])
+
+// Every op form the checker gives an event's payload to is one of that event's receivers; emit, which raises it, isn't.
+const receivers = Object.fromEntries(first['drives.json'].events.map(e => [e.id, e.receivers]))
+for (const [capsule, form, event] of [
+  ['lifetimes.watch_event.start', { name: 'trigger', on: 'event' }, 'lifetimes.input'],
+  ['lifetimes.watch_button.start', { name: 'trigger', on: 'button' }, 'gesture.press'],
+  ['lifetimes.watch_variable.start', { name: 'trigger', on: 'change', source: 'variable' }, 'state.changed'],
+  ['lifetimes.watch_state.start', { name: 'trigger', on: 'change', source: 'state' }, 'state.changed'],
+  ['lifetimes.run.wait', { name: 'wait' }, 'lifetimes.input'],
+  ['lifetimes.run.debounce', { name: 'debounce' }, 'lifetimes.input'],
+  ['lifetimes.run.throttle', { name: 'throttle' }, 'lifetimes.input'],
+]) {
+  const op = effectiveOp(world, world.capsules.get(capsule))
+  for (const [key, value] of Object.entries(form)) assert.equal(op?.[key], value, `${capsule} keeps its ${key}`)
+  assert(receivers[event].includes(capsule), `${capsule} (${Object.values(form).join(' ')}) receives ${event}`)
+}
+assert.equal(effectiveOp(world, world.capsules.get('lifetimes.run.emit'))?.name, 'emit')
+assert(!receivers['lifetimes.finished'].includes('lifetimes.run.emit'), 'emit raises its event rather than receiving it')
+assert(!first['report.json'].discovery_gaps.some(g => g.id === 'state.changed'), 'state.changed has receivers')
 
 const groups = first['drives.json'].port_groups, resolved = inspectPorts(world).ports
 const listed = (from, output, to, input) => groups.some(g => g.outputs.some(p => p.op === from && p.port === output) && g.inputs.some(p => p.op === to && p.port === input))
@@ -147,4 +166,4 @@ try {
   assert(target.startsWith(resolve(tmpdir()) + sep) && basename(target).startsWith('capsuleer-matrix-test-'), 'delete only this test-owned directory')
   rmSync(target, { recursive: true })
 }
-console.log('PASS matrix determinism, coverage, checker pairings, stale bytes, contract errors and discovery gaps')
+console.log('PASS matrix determinism, coverage, event receivers, checker pairings, stale bytes, contract errors and discovery gaps')
