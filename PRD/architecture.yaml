@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0013 BRN-0018 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 ARC-0007 ARC-0008 ARC-0009 ARC-0010 ARC-0011 ARC-0012 ARC-0013 ARC-0014 ARC-0015 ARC-0016 ARC-0017 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0025 BRN-0027 BRN-0022 BRN-0024 BRN-0028 BRN-0023 BRN-0017 BRN-0026 BRN-0011 BRN-0030 ARC-0018 ARC-0019 BRN-0031 BRN-0032 ARC-0020 BRN-0033 ARC-0021 BRN-0034 DOC-0003
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0013 BRN-0018 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 ARC-0007 ARC-0008 ARC-0009 ARC-0010 ARC-0011 ARC-0012 ARC-0013 ARC-0014 ARC-0015 ARC-0016 ARC-0017 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0025 BRN-0027 BRN-0022 BRN-0024 BRN-0028 BRN-0023 BRN-0017 BRN-0026 BRN-0011 BRN-0030 ARC-0018 ARC-0019 BRN-0031 BRN-0032 ARC-0020 BRN-0033 ARC-0021 BRN-0034 ARC-0022 BRN-0035 DOC-0003
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 14
+revision: 15
 document: architecture
 status: draft
 title: Architecture
@@ -474,8 +474,8 @@ items:
   links:
   - id: REQ-0022
     relation: implements
-    reviewed_revision: 4
-    review_note: Reviewed REQ-0022 revision 4 - self-awareness, histories and rollback join the release scope; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed REQ-0022 revision 5 - semantic commands join the release scope; no change needed here.
   - id: REQ-0028
     relation: implements
     reviewed_revision: 2
@@ -729,4 +729,40 @@ items:
   history:
   - revision: 1
     summary: Design signals, tokens, histories and rollback; owner approved it on 2026-10-27.
+  evidence: []
+- id: ARC-0022
+  revision: 1
+  kind: product_component
+  title: Capability lists in the app image, a command parser, and a preview worldline over check-only change sets
+  description: The compiler (ARC-0009) derives each capsule's capability list from its type and the catalogues and writes it
+    into the app image. The runtime (ARC-0013) parses command text against those lists into a draft change set. The
+    preview runs that change set check-only in a worldline overlay over the saved world; the renderer (ARC-0012)
+    draws the overlay and redraws only capsules whose token the draft changes. Each edit recomputes the draft from
+    the whole text, so there is no undo stack to keep. Effects whose catalogue kind leaves the shell are replaced by
+    pending markers in the overlay. Enter submits the change set through the capsule store's one write path
+    (ARC-0014), with outside effects routed through the request approval; Escape drops the overlay.
+  status: accepted
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0022
+  - BRN-0024
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
+  links:
+  - id: REQ-0047
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against capability lists and the command language.
+  - id: REQ-0048
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the command bar, worldline preview and commit on Enter.
+  history:
+  - revision: 1
+    summary: Design semantic commands and the worldline preview; owner approved it on 2026-10-27.
   evidence: []

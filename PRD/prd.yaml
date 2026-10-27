@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 BRN-0022 REQ-0021 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 REQ-0037 BRN-0030 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0042 BRN-0031 BRN-0032 REQ-0043 BRN-0033 REQ-0044 BRN-0034 REQ-0045 REQ-0046 DOC-0002
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 BRN-0022 REQ-0021 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 REQ-0037 BRN-0030 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0042 BRN-0031 BRN-0032 REQ-0043 BRN-0033 REQ-0044 BRN-0034 REQ-0045 REQ-0046 REQ-0047 BRN-0035 REQ-0048 REQ-0049 DOC-0002
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
-revision: 16
+revision: 17
 document: product_requirements
 status: draft
 title: Product requirements
@@ -447,12 +447,12 @@ items:
     summary: Draft the agent's perception for owner to check.
   evidence: []
 - id: REQ-0022
-  revision: 4
+  revision: 5
   kind: product_requirement
   title: First release - CAS, the TradeSniper-V2 UI shell rebuilt with everything a capsule
   description: owner opens CAS on his Windows PC (browser, local Fork) and gets the shell that became TradeSniper,
     rebuilt as capsules with no trading content - the frame, forms, placement, settings, menus, appearance, text and
-    help, app map and failure handling of REQ-0028 to REQ-0036, on the scripting foundation of REQ-0037 to REQ-0041, with spatial awareness (REQ-0043), self-awareness signals and tokens, histories and selective rollback (REQ-0044 to REQ-0046) -
+    help, app map and failure handling of REQ-0028 to REQ-0036, on the scripting foundation of REQ-0037 to REQ-0041, with spatial awareness (REQ-0043), self-awareness signals and tokens, histories and selective rollback (REQ-0044 to REQ-0046), and semantic commands with a live preview (REQ-0047, REQ-0048) -
     built by the method of REQ-0027 and compiled by the compiler of REQ-0024. Acceptance - every requirement linked from this one passes its acceptance test; the
     no-cheating check of REQ-0023 passes on the running shell at desktop and phone widths; owner uses the shell and
     accepts it. Not in this release, kept visible by their IDs - editing in the app map and its 3D view (BRN-0017),
@@ -481,6 +481,8 @@ items:
     summary: Add spatial awareness (REQ-0043) to the release scope; owner approved it on 2026-10-27.
   - revision: 4
     summary: Add self-awareness, histories and selective rollback (REQ-0044 to REQ-0046) to the release scope; owner approved them on 2026-10-27.
+  - revision: 5
+    summary: Add semantic commands and the live command preview (REQ-0047, REQ-0048) to the release scope; owner approved them on 2026-10-27.
   evidence: []
 - id: REQ-0023
   revision: 2
@@ -1210,4 +1212,124 @@ items:
   history:
   - revision: 1
     summary: Define selective rollback; owner approved it on 2026-10-27.
+  evidence: []
+- id: REQ-0047
+  revision: 1
+  kind: product_requirement
+  title: Each capsule lists what it can do, and a strict command language strings its actions together
+  description: Every capsule exposes a capability list - the actions it accepts, each with typed arguments and allowed values
+    taken from its type and the schema catalogues. A command names a capsule, an action and its arguments, and can
+    chain follow-up actions on the same or other capsules (capsule, action, follow-up). A command translates to one
+    change set. Acceptance - every capsule type in CAS publishes its capability list; a valid command produces the
+    change set its actions describe; an unknown capsule, action or value is refused with the reason and the valid
+    choices; a name matching more than one capsule is refused until one is chosen.
+  status: accepted
+  origin_ids:
+  - BRN-0013
+  - BRN-0022
+  - BRN-0024
+  - BRN-0027
+  - BRN-0028
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
+  links:
+  - id: BRN-0035
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the command form owner described.
+  - id: REQ-0026
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: Capabilities come from the same catalogues builders look up.
+  - id: REQ-0025
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: A command becomes one change set.
+  history:
+  - revision: 1
+    summary: Define capability lists and the strict command language; owner approved it on 2026-10-27.
+  evidence: []
+- id: REQ-0048
+  revision: 1
+  kind: product_requirement
+  title: The command bar suggests as you type and previews the result live, saving nothing until Enter
+  description: A command bar, reachable by keyboard, suggests only what the focused capsule can do and the valid values for
+    each argument, and focuses a capsule as soon as its name is typed. The screen previews the command as typed in a
+    worldline - a draft change set checked but not saved - recomputed from the text on every edit, so deleting words
+    removes their effect and clearing the text returns the screen exactly to where it was. Enter saves the command
+    as one checked change set, kept in history and open to rollback; Escape discards it. Effects that leave the
+    shell never run in a preview; they show as pending and on Enter go through the request approval. Acceptance -
+    after each keystroke, including deletions, the preview equals the result of the current text applied to the
+    saved world; clearing the text leaves every token unchanged; nothing is saved before Enter; no outside effect
+    runs before Enter, and one that would needs approval on Enter; preview latency while typing is measured and
+    reported at 1440 and 375 px.
+  status: accepted
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0022
+  - BRN-0024
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
+  links:
+  - id: BRN-0035
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against live preview, reversal by deleting and commit on Enter.
+  - id: REQ-0047
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: The bar suggests from capability lists and previews commands.
+  - id: REQ-0044
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Tokens show the preview left nothing behind.
+  - id: REQ-0046
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: A committed command can be rolled back.
+  history:
+  - revision: 1
+    summary: Define the command bar, live worldline preview and commit on Enter; owner approved it on 2026-10-27.
+  evidence: []
+- id: REQ-0049
+  revision: 1
+  kind: product_requirement
+  title: Plain English and voice become strict commands, with the same preview
+  description: With the agent harness after CAS, a person can say or type a request in plain English; the agent translates it
+    into the strict command form of REQ-0047, shows it, and previews it in the command bar exactly as if it had been
+    typed. Nothing is saved until the person accepts it.
+  status: draft
+  origin_ids:
+  - BRN-0013
+  - BRN-0018
+  - BRN-0021
+  - BRN-0022
+  - BRN-0024
+  - BRN-0027
+  - BRN-0028
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
+  links:
+  - id: BRN-0035
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against plain English and voice following the harness.
+  - id: REQ-0047
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: The translation target is the strict command form.
+  - id: REQ-0016
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: Part of the harness release.
+  history:
+  - revision: 1
+    summary: Record plain-English and voice commands for the harness release; owner approved it on 2026-10-27.
   evidence: []

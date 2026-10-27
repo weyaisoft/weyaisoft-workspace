@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 TST-0006 IMP-0007 IMP-0008 IMP-0009 IMP-0010 IMP-0011 IMP-0012 IMP-0013 IMP-0014 IMP-0015 IMP-0016 IMP-0017 IMP-0018 IMP-0019 IMP-0020 IMP-0021 TST-0007 TST-0008 TST-0009 TST-0010 TST-0011 TST-0012 TST-0013 TST-0014 TST-0015 TST-0016 TST-0017 TST-0018 TST-0019 TST-0020 TST-0021 BRN-0007 BRN-0013 BRN-0021 BRN-0025 BRN-0027 REQ-0024 REQ-0025 REQ-0026 BRN-0022 BRN-0024 BRN-0028 BRN-0023 REQ-0023 REQ-0036 BRN-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0031 REQ-0030 REQ-0032 REQ-0033 REQ-0034 BRN-0017 REQ-0035 REQ-0022 TST-0001 BRN-0011 BRN-0030 REQ-0037 REQ-0038 REQ-0040 IMP-0022 REQ-0039 REQ-0041 IMP-0023 BRN-0031 REQ-0042 TST-0022 TST-0023 TST-0024 TST-0025 TST-0026 TST-0027 BRN-0032 BRN-0033 IMP-0024 REQ-0043 TST-0028 BRN-0034 IMP-0025 REQ-0044 REQ-0045 REQ-0046 TST-0029 TST-0030 TST-0031 DOC-0004
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 TST-0006 IMP-0007 IMP-0008 IMP-0009 IMP-0010 IMP-0011 IMP-0012 IMP-0013 IMP-0014 IMP-0015 IMP-0016 IMP-0017 IMP-0018 IMP-0019 IMP-0020 IMP-0021 TST-0007 TST-0008 TST-0009 TST-0010 TST-0011 TST-0012 TST-0013 TST-0014 TST-0015 TST-0016 TST-0017 TST-0018 TST-0019 TST-0020 TST-0021 BRN-0007 BRN-0013 BRN-0021 BRN-0025 BRN-0027 REQ-0024 REQ-0025 REQ-0026 BRN-0022 BRN-0024 BRN-0028 BRN-0023 REQ-0023 REQ-0036 BRN-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0031 REQ-0030 REQ-0032 REQ-0033 REQ-0034 BRN-0017 REQ-0035 REQ-0022 TST-0001 BRN-0011 BRN-0030 REQ-0037 REQ-0038 REQ-0040 IMP-0022 REQ-0039 REQ-0041 IMP-0023 BRN-0031 REQ-0042 TST-0022 TST-0023 TST-0024 TST-0025 TST-0026 TST-0027 BRN-0032 BRN-0033 IMP-0024 REQ-0043 TST-0028 BRN-0034 IMP-0025 REQ-0044 REQ-0045 REQ-0046 TST-0029 TST-0030 TST-0031 BRN-0035 IMP-0026 REQ-0047 REQ-0048 TST-0032 TST-0033 DOC-0004
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 13
+revision: 14
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -1401,7 +1401,7 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0021
-  revision: 4
+  revision: 5
   kind: acceptance_test
   title: CAS release acceptance
   description: Every acceptance test linked here passes on the release build; the screen check passes at 1440 and 375
@@ -1424,11 +1424,12 @@ items:
   - BRN-0032
   - BRN-0033
   - BRN-0034
+  - BRN-0035
   links:
   - id: REQ-0022
     relation: verifies
-    reviewed_revision: 4
-    review_note: Reviewed REQ-0022 revision 4 - self-awareness, histories and rollback join the release scope; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed REQ-0022 revision 5 - semantic commands join the release scope; no change needed here.
   - id: TST-0007
     relation: depends_on
     reviewed_revision: 2
@@ -1521,6 +1522,14 @@ items:
     relation: depends_on
     reviewed_revision: 1
     review_note: Release gate.
+  - id: TST-0032
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
+  - id: TST-0033
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
   history:
   - revision: 1
     summary: Plan the release acceptance test.
@@ -1530,6 +1539,8 @@ items:
     summary: Add the spatial awareness test (TST-0028) to the release gate.
   - revision: 4
     summary: Add the self-awareness, history and rollback tests (TST-0029 to TST-0031) to the release gate.
+  - revision: 5
+    summary: Add the semantic command tests (TST-0032, TST-0033) to the release gate.
   evidence: []
 - id: IMP-0022
   revision: 2
@@ -2057,6 +2068,128 @@ items:
     relation: depends_on
     reviewed_revision: 1
     review_note: Tests the package.
+  history:
+  - revision: 1
+    summary: Plan the test; owner approved it on 2026-10-27.
+  evidence: []
+- id: IMP-0026
+  revision: 1
+  kind: product_delivery
+  title: Build capability lists, the command language, the command bar and the worldline preview
+  description: Add capability lists to the schema set and app image, the command parser, the command bar with suggestions and
+    focus, the worldline preview with pending markers for outside effects, and commit on Enter through the store.
+  status: accepted
+  origin_ids:
+  - BRN-0007
+  - BRN-0011
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
+  links:
+  - id: REQ-0047
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against capability lists and commands.
+  - id: REQ-0048
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the bar and preview.
+  - id: ARC-0022
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the design.
+  - id: IMP-0025
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tokens and rollback underpin the preview and commit.
+  - id: IMP-0018
+    relation: depends_on
+    reviewed_revision: 2
+    review_note: The bar is reached through menus and keys.
+  history:
+  - revision: 1
+    summary: Plan semantic commands; owner approved it on 2026-10-27.
+  evidence: []
+- id: TST-0032
+  revision: 1
+  kind: acceptance_test
+  title: Capability lists and commands are complete and strict
+  description: Every CAS capsule type publishes its capability list; valid commands produce the change sets they describe;
+    unknown capsules, actions or values and ambiguous names are refused with the reason and the valid choices.
+  status: accepted
+  origin_ids:
+  - BRN-0007
+  - BRN-0011
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
+  links:
+  - id: REQ-0047
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against REQ-0047's acceptance points.
+  - id: IMP-0026
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests semantic commands.
+  history:
+  - revision: 1
+    summary: Plan the test; owner approved it on 2026-10-27.
+  evidence: []
+- id: TST-0033
+  revision: 1
+  kind: acceptance_test
+  title: The preview follows the text and saves nothing until Enter
+  description: After each keystroke, including deletions, the preview equals the current text applied to the saved world;
+    clearing the text leaves every token unchanged; nothing is saved before Enter; no outside effect runs before
+    Enter and one that would asks for approval on Enter; Escape discards; preview latency is reported at 1440 and
+    375 px.
+  status: accepted
+  origin_ids:
+  - BRN-0007
+  - BRN-0011
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
+  links:
+  - id: REQ-0048
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against REQ-0048's acceptance points.
+  - id: IMP-0026
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests semantic commands.
   history:
   - revision: 1
     summary: Plan the test; owner approved it on 2026-10-27.
