@@ -1,7 +1,7 @@
 <!-- trace: BRN-0013 BRN-0027 REQ-0025 REQ-0026 -->
 # The one-capsule experiment
 
-Run on 2026-10-27, UK time (GMT). Two models were each given one capsule (`world.app`), a builder skill and the
+Run on 2026-10-27, UK time (GMT). Three models (Qwen, Sol and Terra) were each given one capsule (`world.app`), a builder skill and the
 instruction to build whatever they wanted, with nothing else to steer them (BRN-0013). The point was to see what they
 build, and above all what they try and can't do. The findings feed CAS's plan (BRN-0027).
 
@@ -32,6 +32,7 @@ build, and above all what they try and can't do. The findings feed CAS's plan (B
 | 2 | Qwen | 00:49 to 02:50 | 68 | 138 | 85 | 53 |
 | Sol 1 | Sol | 02:53 to 04:39, stopped | 16 | 31 | 26 | 5 |
 | Sol 2 | Sol | 04:40 to 06:40 | 153 | 289 | 285 | 4 |
+| Terra | Terra (high) | 08:50 to 10:50 | 389 | 486 | 458 | 28 |
 
 **Run 1: contaminated.** Qwen built "Pool Watch", a trading risk monitor with a pools table and liquidity and spread
 rules. The schemas it was given still carried TradeSniper's trading vocabulary, so this run shows contamination, not
@@ -99,6 +100,16 @@ How Sol worked:
 - **Audit:** all 3,096 of its tool calls in Codex's event stream went to the capsule tools. There were no shell,
   file, web or other tool calls. Sol 1's 447 calls were the same.
 
+**Terra: fast, and all text.** GPT-6.1 Terra at high effort, with the same harness as Sol 2, built "The noticing
+room", a set of guided observation and writing exercises:
+- 389 capsules: 312 text, 61 pages, 15 panels and the app. No variables, programs, scripts or rules, so nothing
+  in it does anything when run.
+- 458 of 486 saves accepted. Every one of the 28 refusals was the kit's own fault, not Terra's: from 10:25 the
+  checker passed every capsule file on one command line, which Windows refused as too long (WinError 206). The kit
+  needs fixing before the see-and-run runs (IMP-0023).
+- All 3,279 tool calls went to the capsule tools.
+- Its memory kept saying that display and ordering stayed unverified because it couldn't see what it built.
+
 ## Qwen and Sol compared
 
 | | Qwen run 2 | Sol 2 |
@@ -128,19 +139,20 @@ was refused almost never. Neither could see or run what it built.
 | Tool server read text in the wrong encoding; a failed save truncated a file | Sol 1 | Pattern `agent_tool_io`; atomic change sets, REQ-0025 |
 | A stale memory note locked an agent out | Sol 1 | Pattern `stale_memory_lock` |
 | Agents can't run what they build, so can't show it works | Sol 2 | The logic runtime and renderer, ARC-0012, ARC-0013 |
-| A port can't carry a range or an uncertainty | Sol 2 | Not yet planned; a candidate value type for the schema set |
+| A port can't carry a range or an uncertainty | Sol 2 | Ranges as interval values, REQ-0039; uncertainty is not planned |
+| The kit's checker fails past about 380 capsules (command line too long) | Terra | Kit fix before IMP-0023's runs; the compiler checks a world, not a file list, IMP-0007 |
 
 ## What this doesn't show
 
 - One run per model, so nothing here is a statistic. Run 1 tells us about contamination, not preference.
 - The kit isn't the product. It ran on files, not the Fork, with `validate.mjs` as the checker and no renderer.
-- The two models didn't get identical harnesses:
+- The models didn't get identical harnesses (Terra had the same harness as Sol 2):
   - Qwen's driver kept a running conversation and reset it every 20 minutes;
   - Sol's sessions ended whenever Sol ended its turn, so it saw many more fresh starts;
   - Sol could batch calls through code mode;
   - Codex still loaded owner's global `~/.codex/AGENTS.md` (writing and process rules, no domain content), which
     Sol mentioned as an "Unslop" preference. It had no other effect we could see.
-- Both models reached for focus and planning tools (Kiln, the focus desk). The schemas offer a generic `timer` op but
+- Qwen and Sol both reached for focus and planning tools (Kiln, the focus desk). The schemas offer a generic `timer` op but
   no example or wording about timers. Whether this is a model habit or a nudge from the primitives can't be told from
   one run each.
 
@@ -150,5 +162,6 @@ The run folders are archived in `PRD/experiments/one-capsule/`. Each holds the f
 (capsules, text, memory and changelog), and for Sol, Codex's event stream (`events.jsonl`).
 - `run-1.zip`, `run-2.zip`: Qwen.
 - `sol-1.zip`, `sol-2.zip`: Sol.
+- `terra.zip`: Terra, with Codex's event stream.
 - `kit.zip`: the driver, the MCP server, the Sol runner, the live viewer and the builder skill, as they ran after the
   encoding fix.

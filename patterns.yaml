@@ -148,3 +148,9 @@ patterns:
     approach: Open a ticket per reviewable change on Capsuleer's board and let the seats implement, review and QA it, with the lead signing off. Keep sub-agents for the lead's own research, planning and records work. Before opening tickets, keep the main checkout on main, since seats' checkouts are made from its HEAD.
     examples:
       - On 2026-10-27 the lead started schema revision step 1 as a private Opus sub-agent, out of habit from a session of research sub-agents; owner asked why the team and tickets weren't being used. The sub-agent was stopped and the step became tickets 1 and 3.
+  - id: seat_base_drift
+    name: Keep the seats' base current - fast-forward local main after every GitHub merge
+    context: InterChat seats work in checkouts cut from the main checkout, and the supervisor merges local main into a seat's branch before each attempt. Pull requests merge on GitHub, so local main falls behind unless the lead updates it.
+    approach: After each merge on GitHub, fast-forward local main before opening or retrying a ticket that depends on it. When a seat's branch has drifted anyway, the lead merges main into the seat's worktree and leaves the merge staged but uncommitted, so the seat's turn commits it - seats can't create Git's ORIG_HEAD.lock and so can't merge themselves, and a stage with nothing to commit fails.
+    examples:
+      - On 2026-10-27 the branches of tickets 30 and 36 fell behind origin/main, and the lead merged main into each seat worktree by hand (8465bd1, 9d60d43). InterChat ticket 982 (merged in InterChat's repository, 3dacbc5) makes the supervisor use origin/main when local main is behind.

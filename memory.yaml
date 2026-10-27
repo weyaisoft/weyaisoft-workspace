@@ -39,7 +39,7 @@ interchat:
       fallback: gpt-6.1-sol high
       sandbox: worktree
       host: linux-host
-      host_note: Hosted on linux-host with a sandboxed shell since InterChat workers revision 203 (Lobby 30); Python checks only until InterChat ticket 941 adds a pinned Node container (owner approved it, Lobby 32). Claude fallbacks of the other seats get a host when InterChat ticket 938 merges.
+      host_note: Hosted on linux-host with a sandboxed shell since InterChat workers revision 203 (Lobby 30); Python checks only until InterChat ticket 941 adds a pinned Node container (owner approved it, Lobby 32; not merged in InterChat's repository as of 2026-10-27 11:40 GMT). Hosted Claude fallbacks for the other seats (InterChat ticket 938) are merged in InterChat's repository (5fa7e86); whether they are live is unverified.
       brief: Capsuleer developer (Claude Opus 5.5). Before every turn, read .agents/skills/capsuleer-developer/SKILL.md in your checkout and follow it. You can't run commands; list the checks as not run.
     - name: cap-review
       role: reviewer
@@ -95,7 +95,9 @@ active_tasks:
     acceptance_check: node validate.mjs passes on every valid example and refuses every refused example for its stated reason; TST-0024 and the schema-level parts of TST-0022, TST-0023, TST-0025 and TST-0026 pass; validate_traceability.py --base origin/main passes.
     evidence:
       - Run as InterChat tickets (pattern product_work_goes_to_the_team). Step 1A, canonical comparison and the schema index - ticket 1, merged as PR 17 (eb85d8d, 2026-10-27); the lead ran node validate.mjs (29 valid, 60 refused), the traceability check and the 94 unit tests on 57cc085.
-      - Step 1B, op, event and effect signatures - ticket 3, with cap-dev-2.
+      - Step 1B, op, event and effect signatures - ticket 3, merged as PR 22 (27050c2); its Codex follow-up (package type ports, loop effect counts) - ticket 25, PR 23 (17e3d4b).
+      - Step 2, change sets (change-set@1) - ticket 30, merged as PR 25 (834892e); its Codex follow-up (a replaced capsule must take exactly the next revision) - ticket 36, PR 27 (efc4a27). Review and QA reported node validate.mjs at 34 valid and 77 refused; the lead reran it, the unit tests and the traceability check on 9d60d43, all passing.
+      - Next in ARC-0018's order - run rules and budgets, then errors, data types, variable lifetimes, state machines, and trace, log and test capsules, one ticket each.
     blockers: []
   - id: schema_index_followups
     outcome: Two small follow-ups from ticket 1 - the validator prints every schema-index problem at start-up, not only the first; and the index gets a JSON Schema of its own instead of a check in code.
@@ -113,5 +115,5 @@ active_tasks:
       - Role skills and test cases merged to main with PRs 1 and 4-8 (merge ba51ca3, 2026-10-26; REQ-0002, IMP-0002); the seats are live in InterChat's workers settings with their fallbacks (InterChat ticket 807 merged, 2026-10-26).
     blockers:
       - owner hasn't yet confirmed reviewing the role skills' test results.
-      - Claude seats can't run tests until InterChat ticket 811 (sandboxed shell on linux-host) ships; it was at sign-off on 2026-10-26.
+      - cap-dev-2 (Claude) runs on linux-host with a sandboxed shell since InterChat workers revision 203, Python checks only until InterChat ticket 941 adds Node (see interchat.seats).
       - InterChat's GitHub PR flow (ticket 809) is merged but needs the lead's live pilot with owner on a scratch repository before Capsuleer opts in; until then the lead opens PRs by hand at sign-off.

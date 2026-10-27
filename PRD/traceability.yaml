@@ -6794,7 +6794,7 @@ files:
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
-  reviewed_sha256: 13cd5edc76d73d42c83db7b4e553e7d9de8032f69ac283b06d2b67bab3ab7c6a
+  reviewed_sha256: ad26f3d344e75e4da40e835aaa90178b5b71fbdd482c6fffd7c00765787f9cd6
 - path: PRD/experiments/one-capsule/kit.zip
   role: support
   mode: manifest
@@ -6890,6 +6890,25 @@ files:
     reviewed_revision: 2
     review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
   reviewed_sha256: 1f1f5627414f26078e21497445854e74383e29f0853f4360478ef8af537d1343
+- path: PRD/experiments/one-capsule/terra.zip
+  role: support
+  mode: manifest
+  reason: Archived run record of the one-capsule experiment's Terra run (zip of JSON and Markdown), kept
+    as evidence for the report.
+  references:
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: ef92867a1c7c4c80f3b4adb5d1b5ce267c69f02d4164799b4f1aa9d618ff5c4c
 - path: PRD/fork-capabilities.md
   role: support
   mode: inline
@@ -12596,7 +12615,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 8f54f73c4324268b97b2295df066b51a3121dcebf42fe13c005686f7dd9a0ea8
+  reviewed_sha256: f9913833f9aeeac3a245b937a63fcfea3ade192454a6116eef2041bdd9f4acdd
 - path: patterns.yaml
   role: support
   mode: inline
@@ -12614,7 +12633,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b603fcc8364860e83593a339c19114694da6cb5c32243108a0a4e3a01c02c6cb
+  reviewed_sha256: 819e10a33a499a946554b5963e8cb0f0ddee11f4d85b7c6d8e46b6d7355c7f23
 - path: scripts/README.md
   role: support
   mode: inline
