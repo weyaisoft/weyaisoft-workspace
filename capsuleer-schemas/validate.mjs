@@ -520,7 +520,7 @@ function meaning(world) {
       if (rule.unit_param && vt.unit !== o[rule.unit_param]) E(L, `${o.name}'s ${name} must be in ${o[rule.unit_param]}, its ${rule.unit_param}`)
     }
     const declared = new Map()
-    for (const d of own) {
+    for (const d of [...typePorts, ...own]) {
       if (declared.has(d.name)) { E(L, 'port names repeat'); continue }
       declared.set(d.name, d)
       const s = sig.find(x => x.name === d.name)
@@ -540,7 +540,7 @@ function meaning(world) {
       if (!vt) { if (v) E(L, `${o.name} needs its ${s.name} port declared, to say what ${s.type.list_of ? 'its list holds' : v} is`); continue }
       ports.push({ name: s.name, direction: s.direction, value_type: vt, required: s.required, many: s.many })
     }
-    return [...typePorts, ...ports]
+    return ports
   }
   const portsByCapsule = new Map()
   for (const [id, c] of world.capsules) portsByCapsule.set(id, matchPorts(c, `capsule ${id} (${c.label})`))
@@ -773,7 +773,7 @@ function meaning(world) {
       }
       const triggers = steps.filter(x => op(x).name === 'trigger')
       if (!triggers.length) E(L, 'a script needs a trigger')
-      const reached = new Set(), state = new Map()
+      const reached = new Set(), state = new Map(), order = []
       let cyclic = false
       const walk = n => {
         reached.add(n)
@@ -782,20 +782,28 @@ function meaning(world) {
         state.set(n, 1)
         for (const m of next.get(n) ?? []) walk(m)
         state.set(n, 2)
+        order.push(n)
       }
       for (const tr of triggers) walk(tr.id)
       if (cyclic) E(L, 'the flow loops back on itself; repeat steps with a loop step instead')
       for (const s of steps) if (!reached.has(s.id)) E(L, `step ${s.id} can't be reached from a trigger`)
       // Effects per run: an effect step counts once per pass of every loop body it sits in, and a call counts the
-      // called script's own max_effects. Both ways out of a branch count, so this is the most one run can take.
-      const passes = new Map()
-      const count = (n, k, trail) => {
-        if (trail.has(n) || (passes.get(n) ?? 0) >= k) return
-        passes.set(n, k)
-        const times = op(world.capsules.get(n))?.max_iterations ?? 1
-        for (const f of c.flow ?? []) if (f.from === n && isStep.has(f.to)) count(f.to, f.exit === 'body' ? k * times : k, new Set([...trail, n]))
+      // called script's own max_effects. Both branch paths and both loop exits count, even when they join.
+      const passes = new Map(), outgoing = new Map(), forward = order.reverse()
+      for (const f of c.flow ?? []) if (isStep.has(f.from) && isStep.has(f.to))
+        outgoing.set(f.from, [...(outgoing.get(f.from) ?? []), f])
+      for (const tr of triggers) {
+        const visits = new Map([[tr.id, 1]])
+        // Add all incoming executions before visiting a step. Separate triggers retain the previous maximum.
+        for (const n of forward) {
+          const k = visits.get(n) ?? 0
+          if (!k) continue
+          passes.set(n, Math.max(passes.get(n) ?? 0, k))
+          const times = op(world.capsules.get(n))?.max_iterations ?? 1
+          for (const f of outgoing.get(n) ?? [])
+            visits.set(f.to, (visits.get(f.to) ?? 0) + (f.exit === 'body' ? k * times : k))
+        }
       }
-      for (const tr of triggers) count(tr.id, 1, new Set())
       let effects = 0
       for (const [n, k] of passes) {
         const x = world.capsules.get(n)

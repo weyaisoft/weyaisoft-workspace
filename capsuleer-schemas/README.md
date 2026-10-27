@@ -265,12 +265,15 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   money must need approval. Each exit leads to one step, every step is reachable from a trigger, and the flow has
   no cycles. A script states `max_effects`, the most effects one run may take: each effect step counts once per
   pass of every loop it sits in, a call counts the called script's own maximum, and both ways out of a branch
-  count. Rules, cells, variables and uses of programs are its values, wired and checked as in a program. A text
+  count. Executions through a loop's body and done exits add when they reach the same step: a three-pass loop
+  reaching one notify step through both exits needs `max_effects` of at least four.
+  Rules, cells, variables and uses of programs are its values, wired and checked as in a program. A text
   view of a script is an editor feature over the same capsules, so it needs nothing here.
 - **Op signatures.** `core.json` has an `ops` section with one entry per op the capsule schema allows: its
   parameters, type variables and what they may be, its ports (name, direction, type or type variable, required,
   many), the exits of a script step and whether it keeps state. A logic capsule's ports are exactly its op's: a
-  declared port the op lacks is refused with the nearest names suggested, and each type variable is bound to one
+  port declared on the capsule or its type that the op lacks is refused with the nearest names suggested, and
+  each type variable is bound to one
   value type per capsule, so a compare's `a` and `b` must share a type. Ports the op fixes may be left out and are
   filled in. Ports that come from elsewhere say so: a variable's, an input's and a const's from their
   `value_type`, a set's from its variable, a use's from its component, a trigger's from its event, an emit's from
@@ -342,13 +345,14 @@ node validate.mjs
 
 It checks every schema and refuses any schema keyword it doesn't support, so nothing goes silently unchecked. It
 checks the schema index, catalogue, core types and that every op has a signature, and runs comparison regressions.
-The 29 valid examples must pass together. Each of the 70 invalid examples must be refused for its stated reason:
+The 31 valid examples must pass together. Each of the 72 invalid examples must be refused for its stated reason:
 
 | Area | Refused examples |
 |---|---|
 | Packages | a script field, an unshipped renderer |
 | Ops, events and effects | a port the op lacks, a compare of two different types, a trigger on an unknown event, an emit of an uncatalogued event, an effect step on an unknown action, an effect step lowering `moves_money`, a script over its `max_effects` |
 | Approval and supplied inputs | a request action without approval, a select without its then input, an effect without its amount parameter |
+| Type ports and joined loop exits | an unknown port on a package-defined logic type, a shared body/done effect exceeding its script's maximum |
 | Canonical types and schema index | value types differing in uniqueness, an index missing a schema, unknown index fields at the top level or in an entry |
 | Variables, reuse, cache | a cache with input and output of different types, a cache with no maximum age, two scripts setting one variable, a binding to a local variable, a use of itself, a use pinned past the component's revision |
 | Scripts | a loop with no maximum, an unreachable step, a flow that loops, an unapproved effect that moves money, a step outside a script, select inputs of different types |
