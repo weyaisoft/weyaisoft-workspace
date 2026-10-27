@@ -7405,7 +7405,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed offline Rust build and corpus differential enforcement in the Traceability job
       (ticket 161).
-  reviewed_sha256: af5edfda3767c9f70bfc9559e93650172c61f63dc5501b90372d421aecba4c60
+  reviewed_sha256: c16235da2eb10d00c531bbbd77329b1a1b1dfe3a0eeb3b28ddf30115cccd6ca1
 - path: .gitignore
   role: support
   mode: inline
@@ -7511,6 +7511,7 @@ files:
   generated_from:
   - Cargo.toml
   - crates/capsule-compiler/Cargo.toml
+  - crates/capsule-types/Cargo.toml
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -7580,7 +7581,7 @@ files:
     reviewed_revision: 1
     review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
       reviewed against revision 1.
-  reviewed_sha256: aab62d2c0836edc476b6779bf6a6be688e8437e589635071ec7a861832c4c1aa
+  reviewed_sha256: e0efd84da448fd39271a6e367f790333e7a36ab52f9deeafbb4ed15f6e42e510
 - path: Cargo.toml
   role: implementation
   mode: inline
@@ -58305,6 +58306,721 @@ files:
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
   reviewed_sha256: 29bc935a258184fe53e8928bd4eb532bd7f19d7fc5ea690f30102e4226a46f10
+- path: crates/capsule-types/.gitattributes
+  role: support
+  mode: inline
+  reason: Keeps the generated types' line feeds identical in every checkout, so the drift check compares
+    the same bytes everywhere.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      3.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      3.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      4.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      2.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
+      1.
+  reviewed_sha256: 140728e5e1af18622205ad19bf49aeb50b0ec4d893be89894b1f5b49835fd0bd
+- path: crates/capsule-types/Cargo.toml
+  role: implementation
+  mode: inline
+  reason: Manifest of the capsule-types crate (serde types generated from the schemas).
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
+      1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
+      1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
+      1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
+      1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
+      2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
+      1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
+      1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
+      1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
+      2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
+      1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
+      1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
+      1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
+      2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
+      2.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
+      1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
+      1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
+      1.
+  reviewed_sha256: 8dc41506fbca017eefbdf4cb860a2d437e2bf08425f26011d670b009ad600474
+- path: crates/capsule-types/README.md
+  role: support
+  mode: inline
+  reason: How to regenerate the Rust and TypeScript types, where they live, and what the drift check guards.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 2.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
+  reviewed_sha256: 4f87436d4506517e7e63767ad6fe256b15c1103ad34bbd587796ab855ee36c7f
+- path: crates/capsule-types/generate.mjs
+  role: implementation
+  mode: inline
+  reason: Generates the Rust and TypeScript types from every schema in the index, and with --check fails
+    when the committed output is stale.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
+      1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
+      1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
+      1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
+      1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
+      2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
+      1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
+      1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
+      1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
+      2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
+      1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
+      1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
+      1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
+      2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
+      2.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
+      1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
+      1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
+      1.
+  reviewed_sha256: 36530358b50d327295d663221de0233833dd7c3fabf785880ea69b235f594a26
+- path: crates/capsule-types/src/generated.rs
+  role: implementation
+  mode: generated
+  reason: The Rust types generate.mjs writes from the schemas; never edited by hand.
+  generated_from:
+  - crates/capsule-types/generate.mjs
+  - capsuleer-schemas/schemas/index.json
+  - capsuleer-schemas/schemas/trace.schema.json
+  - capsuleer-schemas/schemas/test.schema.json
+  - capsuleer-schemas/schemas/app-image.schema.json
+  - capsuleer-schemas/schemas/change-set.schema.json
+  - capsuleer-schemas/schemas/capsule-type.schema.json
+  - capsuleer-schemas/schemas/capsule.schema.json
+  - capsuleer-schemas/schemas/core.schema.json
+  - capsuleer-schemas/schemas/design.schema.json
+  - capsuleer-schemas/schemas/keymap.schema.json
+  - capsuleer-schemas/schemas/menu.schema.json
+  - capsuleer-schemas/schemas/migration.schema.json
+  - capsuleer-schemas/schemas/package.schema.json
+  - capsuleer-schemas/schemas/renderer-contracts.json
+  - capsuleer-schemas/schemas/renderer-props.schema.json
+  - capsuleer-schemas/schemas/setting-catalogue.schema.json
+  - capsuleer-schemas/schemas/setting-definition.schema.json
+  - capsuleer-schemas/schemas/setting-ledger.schema.json
+  - capsuleer-schemas/schemas/setting-value.schema.json
+  - capsuleer-schemas/schemas/text.schema.json
+  - capsuleer-schemas/schemas/theme.schema.json
+  - capsuleer-schemas/schemas/value-types.schema.json
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 181 - generated Rust types; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 181 - generated Rust types; reviewed against revision 2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 181 - generated Rust types; reviewed against revision 2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 181 - generated Rust types; reviewed against revision 2.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
+  reviewed_sha256: ad621fd9e0a2f5f93425ab28efdfb5b60e976ab9d670e73111cb8c20748d60cc
+- path: crates/capsule-types/src/lib.rs
+  role: implementation
+  mode: inline
+  reason: The crate root, with the const and enum helpers the generated types use, and the generated modules.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 2.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 1.
+  reviewed_sha256: 54b33c7d06d8630d206d40550dd36619a2b72fa4b5ccf68ff6baa3d6d3767b49
+- path: crates/capsule-types/tests/examples.rs
+  role: test
+  mode: inline
+  reason: Every valid example and app image deserialises into the generated Rust types; structurally refused
+    examples do not.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 2.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 1.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
+      reviewed against revision 2.
+  reviewed_sha256: 9b6bbe825795435599b1d99ecbfa2b5bd5fea17b2de83bba91facf2cd75a2de1
+- path: crates/capsule-types/ts/capsuleer-types.ts
+  role: implementation
+  mode: generated
+  reason: The TypeScript types generate.mjs writes from the schemas; never edited by hand.
+  generated_from:
+  - crates/capsule-types/generate.mjs
+  - capsuleer-schemas/schemas/index.json
+  - capsuleer-schemas/schemas/trace.schema.json
+  - capsuleer-schemas/schemas/test.schema.json
+  - capsuleer-schemas/schemas/app-image.schema.json
+  - capsuleer-schemas/schemas/change-set.schema.json
+  - capsuleer-schemas/schemas/capsule-type.schema.json
+  - capsuleer-schemas/schemas/capsule.schema.json
+  - capsuleer-schemas/schemas/core.schema.json
+  - capsuleer-schemas/schemas/design.schema.json
+  - capsuleer-schemas/schemas/keymap.schema.json
+  - capsuleer-schemas/schemas/menu.schema.json
+  - capsuleer-schemas/schemas/migration.schema.json
+  - capsuleer-schemas/schemas/package.schema.json
+  - capsuleer-schemas/schemas/renderer-contracts.json
+  - capsuleer-schemas/schemas/renderer-props.schema.json
+  - capsuleer-schemas/schemas/setting-catalogue.schema.json
+  - capsuleer-schemas/schemas/setting-definition.schema.json
+  - capsuleer-schemas/schemas/setting-ledger.schema.json
+  - capsuleer-schemas/schemas/setting-value.schema.json
+  - capsuleer-schemas/schemas/text.schema.json
+  - capsuleer-schemas/schemas/theme.schema.json
+  - capsuleer-schemas/schemas/value-types.schema.json
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 3.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 3.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 4.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 2.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
+  reviewed_sha256: 46d2060e7a6d5d9050160cf57d1336a68fb1601b3510ee9bc03ff6fd76f5bd0b
 - path: decisions.yaml
   role: support
   mode: inline
