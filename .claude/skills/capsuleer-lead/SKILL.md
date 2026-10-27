@@ -78,6 +78,7 @@ now, not by overall rank. A free model that does the task well beats a stronger 
 | Well-specified coding | Qwen where it has passed similar tasks, else GPT-6.1 Sol | Sol, then Opus |
 | Hard logic, architecture, root-cause debugging | Claude Opus 5.5 high | GPT-6.1 Sol high |
 | Front-end, UI and 3D | Claude Opus 5.5 high (owner's preference) | GPT-6.1 Sol high |
+| Testing in a real browser (headless) | GPT-6.1 Terra medium, the `browser-testing` role (owner's choice: fastest at computer use) | Claude Opus 5.5 medium |
 | Review, QA, sign-off, security | The seats as configured (Opus, Sol) | Their configured fallbacks; Qwen only as a pre-pass, never the verdict |
 
 Never use GPT-6 Astra, for anything: owner hasn't authorised it (decision `no_gpt6_astra`). Fallbacks follow the same test: good enough for the task in hand. When a stage fails on a cheaper model, escalate one

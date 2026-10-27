@@ -444,3 +444,17 @@ entries:
       - The lead repaired .git/config by hand after the leak (core.bare, the identity, core.hooksPath, diff.orderFile) and unstaged the leaked fixtures; no commit carried the test identity.
     verification:
       - The lead ran unittest discover -s scripts/tests -f on 0fe8d87 - 98 tests on Windows (Python 3.14) and 98 on Linux with Python 3.11.18 in WSL; validate_traceability.py --base origin/main passed (142 items, 475 files); .git/config unchanged afterwards. Merged as PR 20 (3f10d37).
+  - date: "2026-10-27"
+    task_id: terra_browser_testing
+    summary: Added GPT-6.1 Terra to the team for testing in a real (headless) browser, at owner's request, as a new agents.json browser-testing role and a row in the lead's routing table.
+    status: verified
+    changes:
+      - agents.json gains the terra model and the browser-testing role (Terra medium to high, worktree, Opus medium to high fallback).
+      - .claude/skills/capsuleer-lead/SKILL.md routing table gains the browser-testing row.
+      - decisions.yaml gains terra_browser_testing.
+    verification:
+      - agents_config.py check reported 7 roles and 0 problems; resolve browser-testing gives gpt-6.1-terra at medium.
+      - skill-creator quick_validate.py passed for capsuleer-lead.
+      - validate_traceability.py --base origin/main passed (498 files).
+    evidence:
+      - decisions.yaml terra_browser_testing

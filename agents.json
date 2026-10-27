@@ -15,6 +15,10 @@
         "sol": {
           "id": "gpt-6.1-sol",
           "label": "GPT-6.1 Sol"
+        },
+        "terra": {
+          "id": "gpt-6.1-terra",
+          "label": "GPT-6.1 Terra"
         }
       },
       "fallbackAtPercent": 95
@@ -128,6 +132,24 @@
       ],
       "runs": "worktree",
       "use": "Front-end, UI and 3D work (owner's preference: Claude Opus 5.5 on high)."
+    },
+    "browser-testing": {
+      "platform": "codex",
+      "model": "terra",
+      "effort": [
+        "medium",
+        "high"
+      ],
+      "runs": "worktree",
+      "use": "Testing in a real (headless) browser: navigate, click, check layouts and flows, capture screenshots.",
+      "fallback": {
+        "platform": "claude",
+        "model": "opus",
+        "effort": [
+          "medium",
+          "high"
+        ]
+      }
     }
   }
 }
