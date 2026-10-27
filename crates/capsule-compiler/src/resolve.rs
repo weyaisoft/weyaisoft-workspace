@@ -1,0 +1,1296 @@
+// trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007
+// trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014
+// trace: TST-0007 BRN-0022 BRN-0024 BRN-0028
+//! Name lookup and private trial worlds. Value/port compatibility and execution graphs belong to later phases.
+use crate::{entries, list, s, schema::Schemas, Diagnostic, Phase};
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Clone)]
+struct Entry {
+    value: Value,
+    path: String,
+}
+type Table = BTreeMap<String, Entry>;
+#[derive(Clone, Default)]
+struct World {
+    tables: BTreeMap<&'static str, Table>,
+    values: Vec<Entry>,
+    migrations: Vec<Entry>,
+    changes: Vec<Entry>,
+}
+impl World {
+    fn table(&self, kind: &str) -> &Table {
+        &self.tables[kind]
+    }
+    fn get(&self, kind: &str, id: &str) -> Option<&Value> {
+        self.table(kind).get(id).map(|e| &e.value)
+    }
+    fn op(&self, c: &Value) -> Value {
+        if c["logic"]["op"].is_object() {
+            c["logic"]["op"].clone()
+        } else if let Some(name) = self
+            .get("type", s(&c["type"]["id"]))
+            .and_then(|t| t["logic"]["op"].as_str())
+        {
+            json!({"name":name})
+        } else {
+            Value::Null
+        }
+    }
+    fn insert(
+        &mut self,
+        kind: &'static str,
+        v: &Value,
+        path: String,
+        errors: &mut Vec<Diagnostic>,
+    ) {
+        let id = s(&v[if ["op", "trigger"].contains(&kind) {
+            "name"
+        } else {
+            "id"
+        }]);
+        let table = self.tables.get_mut(kind).unwrap();
+        if table.contains_key(id) {
+            issue(
+                errors,
+                "R_DUPLICATE",
+                if kind == "capsule" { id } else { "" },
+                &path,
+                format!("{kind} {id} is declared twice"),
+                "Remove the duplicate declaration; updates belong in a change set.",
+            );
+        } else {
+            table.insert(
+                id.into(),
+                Entry {
+                    value: v.clone(),
+                    path,
+                },
+            );
+        }
+    }
+    fn add(&mut self, doc: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
+        let tag = s(&doc["schema"]);
+        if tag == "capsuleer/change-set@1" {
+            self.changes.push(Entry {
+                value: doc.clone(),
+                path: path.into(),
+            });
+            return;
+        }
+        let fields = match tag {
+            "capsuleer/setting-catalogue@1" => vec![("settings", "setting")],
+            "capsuleer/core@1" => vec![
+                ("units", "unit"),
+                ("types", "type"),
+                ("ops", "op"),
+                ("trigger_kinds", "trigger"),
+                ("events", "event"),
+                ("effects", "effect"),
+                ("errors", "error"),
+                ("capsules", "capsule"),
+            ],
+            "capsuleer/package@1" => vec![
+                ("settings", "setting"),
+                ("units", "unit"),
+                ("types", "type"),
+                ("events", "event"),
+                ("effects", "effect"),
+                ("capsules", "capsule"),
+            ],
+            _ => vec![],
+        };
+        for (field, kind) in fields {
+            for (i, v) in list(&doc[field]).iter().enumerate() {
+                self.insert(kind, v, format!("{path}.{field}[{i}]"), errors);
+            }
+        }
+        match tag {
+            "capsuleer/capsule@1" => self.insert("capsule", doc, path.into(), errors),
+            "capsuleer/capsule-type@1" => self.insert("type", doc, path.into(), errors),
+            "capsuleer/setting-value@1" => self.values.push(Entry {
+                value: doc.clone(),
+                path: path.into(),
+            }),
+            "capsuleer/migration@1" => self.migrations.push(Entry {
+                value: doc.clone(),
+                path: path.into(),
+            }),
+            _ => (),
+        }
+        // The reference deliberately lets later renderer/theme declarations replace earlier ones.
+        if tag == "capsuleer/core@1" {
+            for (i, r) in list(&doc["renderers"]).iter().enumerate() {
+                self.tables.get_mut("renderer").unwrap().insert(
+                    s(&r["id"]).into(),
+                    Entry {
+                        value: r.clone(),
+                        path: format!("{path}.renderers[{i}]"),
+                    },
+                );
+            }
+        }
+    }
+    fn need(
+        &self,
+        errors: &mut Vec<Diagnostic>,
+        kind: &str,
+        name: &str,
+        cap: &str,
+        path: &str,
+    ) -> bool {
+        if self.get(kind, name).is_some() {
+            return true;
+        }
+        let mut d = Diagnostic::new(
+            Phase::Resolve,
+            "R_UNKNOWN_NAME",
+            cap,
+            path,
+            format!("unknown {kind} {name}"),
+        );
+        d.fix = format!("Name a declared {kind}, or add its declaration to this world.");
+        d.nearest = nearest(name, self.table(kind).keys().map(String::as_str));
+        errors.push(d);
+        false
+    }
+    fn capsule_refs(&self, c: &Value) -> Vec<(String, String)> {
+        let mut refs = vec![];
+        for (path, v) in [
+            ("home.capsule", &c["home"]["capsule"]),
+            ("family.of", &c["family"]["of"]),
+            ("verdict.capsule", &c["verdict"]["capsule"]),
+            ("finally", &c["finally"]),
+        ] {
+            if let Some(id) = v.as_str() {
+                refs.push((path.into(), id.into()));
+            }
+        }
+        let o = self.op(c);
+        let field = match s(&o["name"]) {
+            "use" | "map" | "filter" | "reduce" | "group" => Some("component"),
+            "set" => Some("variable"),
+            "effect" => Some("compensate"),
+            "state_get" | "state_set" => Some("capsule"),
+            "timer_start" | "timer_cancel" => Some("timer"),
+            "trigger" if ["button", "change"].contains(&s(&o["on"])) => Some("ref"),
+            _ => None,
+        };
+        if let Some(f) = field {
+            if let Some(id) = o[f].as_str() {
+                refs.push((format!("logic.op.{f}"), id.into()));
+            }
+        }
+        for (i, w) in list(&c["wires"]).iter().enumerate() {
+            for end in ["from", "to"] {
+                refs.push((
+                    format!("wires[{i}].{end}.capsule"),
+                    s(&w[end]["capsule"]).into(),
+                ));
+            }
+        }
+        for (i, b) in list(&c["bindings"]).iter().enumerate() {
+            if s(&b["source"]["kind"]) == "variable" {
+                refs.push((
+                    format!("bindings[{i}].source.ref"),
+                    s(&b["source"]["ref"]).into(),
+                ));
+            }
+        }
+        for (i, f) in list(&c["flow"]).iter().enumerate() {
+            for end in ["from", "to"] {
+                refs.push((format!("flow[{i}].{end}"), s(&f[end]).into()));
+            }
+        }
+        if let Some(m) = c.get("machine") {
+            for (i, state) in list(&m["states"]).iter().enumerate() {
+                for phase in ["entry", "exit"] {
+                    for (j, a) in list(&state[phase]).iter().enumerate() {
+                        refs.push((format!("machine.states[{i}].{phase}[{j}]"), s(a).into()));
+                    }
+                }
+            }
+            for (i, tr) in list(&m["transitions"]).iter().enumerate() {
+                if let Some(id) = tr["guard"]["capsule"].as_str() {
+                    refs.push((format!("machine.transitions[{i}].guard.capsule"), id.into()));
+                }
+            }
+        }
+        refs
+    }
+    fn resolve(&self, schemas: &Schemas, errors: &mut Vec<Diagnostic>) {
+        for (kind, names) in [
+            (
+                "trigger",
+                list(&schemas.docs["urn:capsuleer:core:1"]["$defs"]["TriggerKindName"]["enum"]),
+            ),
+            (
+                "op",
+                list(&schemas.docs["urn:capsuleer:capsule:1"]["$defs"]["OpName"]["enum"]),
+            ),
+        ] {
+            for n in names {
+                self.need(errors, kind, s(n), "", &format!("catalogue.{kind}"));
+            }
+        }
+        for code in [
+            "step_budget",
+            "time_budget",
+            "memory_budget",
+            "value_size",
+            "chain_budget",
+            "queue_full",
+            "unknown_input",
+            "div_by_zero",
+            "overflow",
+            "timeout",
+            "refused",
+            "cancelled",
+            "not_approved",
+            "parse_failed",
+            "approval_expired",
+        ] {
+            self.need(errors, "error", code, "", "catalogue.errors");
+        }
+        if !self.table("op").is_empty() {
+            self.need(errors, "event", "gesture.press", "", "catalogue.events");
+        }
+        for e in self.table("setting").values() {
+            let d = &e.value;
+            self.value_refs(
+                &d["value_type"],
+                &d["default"],
+                "",
+                &format!("{}.default", e.path),
+                schemas,
+                errors,
+            );
+            for (i, dep) in list(&d["depends_on"]).iter().enumerate() {
+                self.need(
+                    errors,
+                    "setting",
+                    s(&dep["setting"]),
+                    "",
+                    &format!("{}.depends_on[{i}].setting", e.path),
+                );
+            }
+            for (i, dep) in list(&d["depends_on"]).iter().enumerate() {
+                if let Some(other) = self.get("setting", s(&dep["setting"])) {
+                    self.value_refs(
+                        &other["value_type"],
+                        &dep["equals"],
+                        "",
+                        &format!("{}.depends_on[{i}].equals", e.path),
+                        schemas,
+                        errors,
+                    );
+                }
+            }
+            if let Some(n) = d["deprecated"]["replaced_by"].as_str() {
+                self.need(
+                    errors,
+                    "setting",
+                    n,
+                    "",
+                    &format!("{}.deprecated.replaced_by", e.path),
+                );
+            }
+        }
+        for e in self.table("type").values() {
+            let t = &e.value;
+            self.need(
+                errors,
+                "renderer",
+                s(&t["renderer"]),
+                "",
+                &format!("{}.renderer", e.path),
+            );
+            for (k, _) in entries(&t["policy"]) {
+                if let Some(group) = k.strip_prefix("group:") {
+                    let groups = list(
+                        &schemas.docs["urn:capsuleer:setting-definition:1"]["$defs"]["Group"]
+                            ["enum"],
+                    );
+                    if !groups.iter().any(|v| s(v) == group) {
+                        let mut d = Diagnostic::new(
+                            Phase::Resolve,
+                            "R_UNKNOWN_GROUP",
+                            "",
+                            &format!("{}.policy.{k}", e.path),
+                            format!("policy names unknown group {k}"),
+                        );
+                        d.fix = "Name a declared setting group.".into();
+                        d.nearest = nearest(group, groups.iter().map(s));
+                        errors.push(d);
+                    }
+                } else if k != "*" {
+                    self.need(errors, "setting", k, "", &format!("{}.policy.{k}", e.path));
+                }
+            }
+            for (k, v) in entries(&t["defaults"]) {
+                self.need(
+                    errors,
+                    "setting",
+                    k,
+                    "",
+                    &format!("{}.defaults.{k}", e.path),
+                );
+                if let Some(d) = self.get("setting", k) {
+                    self.value_refs(
+                        &d["value_type"],
+                        v,
+                        "",
+                        &format!("{}.defaults.{k}", e.path),
+                        schemas,
+                        errors,
+                    );
+                }
+            }
+            for (i, h) in list(&t["hosts"]).iter().enumerate() {
+                for (j, a) in list(&h["accepts"]).iter().enumerate() {
+                    if s(a) != "*" {
+                        self.need(
+                            errors,
+                            "type",
+                            s(a),
+                            "",
+                            &format!("{}.hosts[{i}].accepts[{j}]", e.path),
+                        );
+                    }
+                }
+            }
+        }
+        for e in self.table("capsule").values() {
+            let c = &e.value;
+            let id = s(&c["id"]);
+            let path = &e.path;
+            if !self.need(
+                errors,
+                "type",
+                s(&c["type"]["id"]),
+                id,
+                &format!("{path}.type.id"),
+            ) {
+                continue;
+            }
+            let t = self.get("type", s(&c["type"]["id"])).unwrap();
+            if t["version"].as_f64() != c["type"]["version"].as_f64() {
+                issue(
+                    errors,
+                    "R_TYPE_VERSION",
+                    id,
+                    &format!("{path}.type.version"),
+                    format!(
+                        "type {} is version {}, not {}",
+                        s(&t["id"]),
+                        t["version"],
+                        c["type"]["version"]
+                    ),
+                    "Pin the installed type version.",
+                );
+            }
+            let effective = self.op(c);
+            let effective_name = s(&effective["name"]);
+            for (field, target) in self.capsule_refs(c) {
+                if field.starts_with("machine.") && effective_name != "state_machine" {
+                    continue;
+                }
+                if (field.starts_with("flow[") || field == "finally") && effective_name != "script"
+                {
+                    continue;
+                }
+                if field == "logic.op.ref"
+                    && s(&effective["on"]) == "change"
+                    && !["variable", "state"].contains(&s(&effective["source"]))
+                {
+                    continue;
+                }
+                self.need(errors, "capsule", &target, id, &format!("{path}.{field}"));
+            }
+            if let Some(family) = c["family"]["of"].as_str() {
+                if !id.starts_with(&format!("{family}.")) {
+                    issue(
+                        errors,
+                        "R_FAMILY_ID",
+                        id,
+                        &format!("{path}.id"),
+                        format!("a family member's id must start with {family}."),
+                        "Give the member an id within its family's namespace.",
+                    );
+                }
+            }
+            if let Some(home) = c.get("home") {
+                if s(&t["id"]) == "app" {
+                    issue(
+                        errors,
+                        "R_HOME_ROOT",
+                        id,
+                        &format!("{path}.home"),
+                        "an app is the root of its capsules and has no home",
+                        "Remove the app's home.",
+                    );
+                }
+                if let Some(parent) = self.get("capsule", s(&home["capsule"])) {
+                    if let Some(pt) = self.get("type", s(&parent["type"]["id"])) {
+                        let hosts = list(&pt["hosts"]);
+                        if !hosts.iter().any(|h| h["name"] == home["host"]) {
+                            let mut d = Diagnostic::new(
+                                Phase::Resolve,
+                                "R_UNKNOWN_HOST",
+                                id,
+                                &format!("{path}.home.host"),
+                                format!("{} has no host {}", s(&home["capsule"]), home["host"]),
+                            );
+                            d.fix = "Name a host declared by the parent capsule's type.".into();
+                            d.nearest =
+                                nearest(s(&home["host"]), hosts.iter().map(|h| s(&h["name"])));
+                            errors.push(d);
+                        } else if s(&t["id"]) != "group" {
+                            let mut holder = parent;
+                            let mut host = hosts.iter().find(|h| h["name"] == home["host"]);
+                            let mut seen = BTreeSet::new();
+                            while s(&holder["type"]["id"]) == "group"
+                                && holder["home"].is_object()
+                                && seen.insert(s(&holder["id"]))
+                            {
+                                let Some(up) = self.get("capsule", s(&holder["home"]["capsule"]))
+                                else {
+                                    host = None;
+                                    break;
+                                };
+                                host = self.get("type", s(&up["type"]["id"])).and_then(|ty| {
+                                    list(&ty["hosts"])
+                                        .iter()
+                                        .find(|h| h["name"] == holder["home"]["host"])
+                                });
+                                holder = up;
+                            }
+                            if let Some(h) = host {
+                                if s(&t["id"]) == "app"
+                                    || !list(&h["accepts"])
+                                        .iter()
+                                        .any(|v| s(v) == "*" || v == &t["id"])
+                                {
+                                    issue(
+                                        errors,
+                                        "R_HOST_TYPE",
+                                        id,
+                                        &format!("{path}.home.host"),
+                                        format!("host does not accept type {}", s(&t["id"])),
+                                        "Choose a host that accepts this capsule's type.",
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+                let mut seen = BTreeSet::from([id]);
+                let mut at = self.get("capsule", s(&home["capsule"]));
+                while let Some(p) = at {
+                    if !p["home"].is_object() {
+                        break;
+                    }
+                    if !seen.insert(s(&p["id"])) {
+                        issue(
+                            errors,
+                            "R_HOME_CYCLE",
+                            id,
+                            &format!("{path}.home"),
+                            "home chain loops back",
+                            "Choose a parent outside this capsule's descendants.",
+                        );
+                        break;
+                    }
+                    at = self.get("capsule", s(&p["home"]["capsule"]));
+                }
+            }
+            for (k, v) in entries(&c["values"]) {
+                self.need(errors, "setting", k, id, &format!("{path}.values.{k}"));
+                if let Some(d) = self.get("setting", k) {
+                    self.value_refs(
+                        &d["value_type"],
+                        v,
+                        id,
+                        &format!("{path}.values.{k}"),
+                        schemas,
+                        errors,
+                    );
+                }
+            }
+            for (field, d) in entries(&c["state_fields"]) {
+                self.value_refs(
+                    &d["value_type"],
+                    &d["default"],
+                    id,
+                    &format!("{path}.state_fields.{field}.default"),
+                    schemas,
+                    errors,
+                );
+            }
+            for (i, b) in list(&c["bindings"]).iter().enumerate() {
+                let kind = s(&b["source"]["kind"]);
+                let name = s(&b["source"]["ref"]);
+                let p = format!("{path}.bindings[{i}].source.ref");
+                if kind == "setting" {
+                    self.need(errors, "setting", name, id, &p);
+                }
+                if kind == "variable" {
+                    if let Some(v) = self.get("capsule", name) {
+                        if s(&self.op(v)["name"]) != "variable" {
+                            issue(
+                                errors,
+                                "R_TARGET_KIND",
+                                id,
+                                &p,
+                                format!("{name} is not a variable"),
+                                "Name a variable capsule.",
+                            );
+                        }
+                    }
+                }
+            }
+            let o = self.op(c);
+            let name = s(&o["name"]);
+            let p = format!("{path}.logic.op");
+            if !name.is_empty() {
+                self.need(errors, "op", name, id, &format!("{p}.name"));
+            }
+            if ["const", "variable"].contains(&name) {
+                self.value_refs(
+                    &o["value_type"],
+                    &o["value"],
+                    id,
+                    &format!("{p}.value"),
+                    schemas,
+                    errors,
+                );
+            }
+            if ["use", "map", "filter", "reduce", "group"].contains(&name) {
+                if let Some(comp) = self.get("capsule", s(&o["component"])) {
+                    let kind = self.op(comp);
+                    let accepted = if name == "use" {
+                        ["program", "script"].contains(&s(&kind["name"]))
+                    } else {
+                        s(&kind["name"]) == "program"
+                    };
+                    if !accepted {
+                        issue(
+                            errors,
+                            "R_TARGET_KIND",
+                            id,
+                            &format!("{p}.component"),
+                            format!(
+                                "{name} requires a {} component",
+                                if name == "use" {
+                                    "program or script"
+                                } else {
+                                    "program"
+                                }
+                            ),
+                            "Name an executable component of the required kind.",
+                        );
+                    }
+                    if o["revision"].as_f64() > comp["revision"].as_f64() {
+                        issue(
+                            errors,
+                            "R_COMPONENT_REVISION",
+                            id,
+                            &format!("{p}.revision"),
+                            format!("{name} pins a future component revision"),
+                            "Pin an available component revision.",
+                        );
+                    }
+                }
+            }
+            if name == "set" {
+                if let Some(v) = self.get("capsule", s(&o["variable"])) {
+                    if s(&self.op(v)["name"]) != "variable" {
+                        issue(
+                            errors,
+                            "R_TARGET_KIND",
+                            id,
+                            &format!("{p}.variable"),
+                            "set target is not a variable",
+                            "Name a variable capsule.",
+                        );
+                    }
+                }
+            }
+            if ["state_get", "state_set"].contains(&name)
+                || (name == "trigger" && s(&o["on"]) == "change" && s(&o["source"]) == "state")
+            {
+                let dest = if name == "trigger" {
+                    s(&o["ref"])
+                } else {
+                    s(&o["capsule"])
+                };
+                let field = s(&o["field"]);
+                if let Some(owner) = self.get("capsule", dest) {
+                    if owner["state_fields"].get(field).is_none() {
+                        let mut d = Diagnostic::new(
+                            Phase::Resolve,
+                            "R_UNKNOWN_STATE",
+                            id,
+                            &format!("{p}.field"),
+                            format!("undeclared state field {dest}.{field}"),
+                        );
+                        d.fix = "Name a state field declared by the destination capsule.".into();
+                        d.nearest = nearest(
+                            field,
+                            entries(&owner["state_fields"]).map(|(k, _)| k.as_str()),
+                        );
+                        errors.push(d);
+                    }
+                }
+            }
+            if name == "trigger" {
+                self.need(errors, "trigger", s(&o["on"]), id, &format!("{p}.on"));
+                if s(&o["on"]) == "event" && o["ref"].is_string() {
+                    self.need(errors, "event", s(&o["ref"]), id, &format!("{p}.ref"));
+                }
+                if s(&o["on"]) == "change" {
+                    self.need(errors, "event", "state.changed", id, &p);
+                    if s(&o["source"]) == "variable" && !o["ref"].is_string() {
+                        self.need(errors, "capsule", "", id, &format!("{p}.ref"));
+                    }
+                    if s(&o["source"]) == "variable" {
+                        if let Some(v) = self.get("capsule", s(&o["ref"])) {
+                            if s(&self.op(v)["name"]) != "variable" {
+                                issue(
+                                    errors,
+                                    "R_TARGET_KIND",
+                                    id,
+                                    &format!("{p}.ref"),
+                                    "change trigger target is not a variable",
+                                    "Name a variable capsule.",
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+            if ["emit", "wait", "debounce", "throttle"].contains(&name) {
+                let found = self.need(errors, "event", s(&o["event"]), id, &format!("{p}.event"));
+                if !found && name == "emit" {
+                    errors.last_mut().unwrap().nearest = nearest(
+                        s(&o["event"]),
+                        self.table("event")
+                            .iter()
+                            .filter(|(_, e)| {
+                                list(&e.value["raised_by"]).iter().any(|v| s(v) == "logic")
+                            })
+                            .map(|(k, _)| k.as_str()),
+                    );
+                }
+            }
+            if name == "effect" {
+                self.need(
+                    errors,
+                    "effect",
+                    s(&o["action"]),
+                    id,
+                    &format!("{p}.action"),
+                );
+            }
+            if name == "fail" {
+                self.need(errors, "error", s(&o["code"]), id, &format!("{p}.code"));
+            }
+            for (i, f) in list(&c["flow"]).iter().enumerate() {
+                for (j, code) in list(&f["codes"]).iter().enumerate() {
+                    if s(&f["exit"]) == "catch" {
+                        self.need(
+                            errors,
+                            "error",
+                            s(code),
+                            id,
+                            &format!("{path}.flow[{i}].codes[{j}]"),
+                        );
+                    }
+                }
+            }
+            if name == "state_machine" {
+                for (i, tr) in list(&c["machine"]["transitions"]).iter().enumerate() {
+                    self.need(
+                        errors,
+                        "event",
+                        s(&tr["event"]),
+                        id,
+                        &format!("{path}.machine.transitions[{i}].event"),
+                    );
+                }
+            }
+            // Menus and keymaps are capsule references even when supplied by an inherited default.
+            for setting in ["interaction.menu", "interaction.keymap"] {
+                if policy(t, setting) == "off" {
+                    continue;
+                }
+                let v = c["values"]
+                    .get(setting)
+                    .or_else(|| t["defaults"].get(setting))
+                    .or_else(|| self.get("setting", setting).and_then(|d| d.get("default")));
+                if let Some(v) = v.and_then(Value::as_str) {
+                    self.need(
+                        errors,
+                        "capsule",
+                        v,
+                        id,
+                        &format!("{path}.values.{setting}"),
+                    );
+                    if setting == "interaction.menu" {
+                        self.menu_refs(
+                            v,
+                            id,
+                            &format!("{path}.values.{setting}"),
+                            &mut BTreeSet::new(),
+                            0,
+                            errors,
+                        );
+                    }
+                }
+            }
+        }
+        for e in &self.values {
+            let v = &e.value;
+            self.need(
+                errors,
+                "setting",
+                s(&v["setting"]),
+                s(&v["capsule"]),
+                &format!("{}.setting", e.path),
+            );
+            if s(&v["capsule"]) != "*" {
+                self.need(
+                    errors,
+                    "capsule",
+                    s(&v["capsule"]),
+                    s(&v["capsule"]),
+                    &format!("{}.capsule", e.path),
+                );
+            }
+            if let Some(d) = self.get("setting", s(&v["setting"])) {
+                self.value_refs(
+                    &d["value_type"],
+                    &v["value"],
+                    s(&v["capsule"]),
+                    &format!("{}.value", e.path),
+                    schemas,
+                    errors,
+                );
+            }
+        }
+        for e in &self.migrations {
+            for (i, step) in list(&e.value["steps"]).iter().enumerate() {
+                let kind = match s(&step["op"]) {
+                    "rename_setting" if s(&e.value["layer"]) == "setting-catalogue" => {
+                        Some("setting")
+                    }
+                    "retype_capsules" => Some("type"),
+                    _ => None,
+                };
+                if let Some(kind) = kind {
+                    self.need(
+                        errors,
+                        kind,
+                        s(&step["to"]),
+                        "",
+                        &format!("{}.steps[{i}].to", e.path),
+                    );
+                }
+            }
+        }
+    }
+    fn value_refs(
+        &self,
+        vt: &Value,
+        v: &Value,
+        cap: &str,
+        path: &str,
+        schemas: &Schemas,
+        errors: &mut Vec<Diagnostic>,
+    ) {
+        match s(&vt["kind"]) {
+            "ref" => {
+                let kind = s(&vt["to"]);
+                if ["setting", "type", "capsule"].contains(&kind) {
+                    if let Some(n) = v.as_str() {
+                        if crate::pattern::matches("^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$", n)
+                            == Ok(true)
+                        {
+                            self.need(errors, kind, n, cap, path);
+                        }
+                    }
+                }
+            }
+            "optional" if !v.is_null() => self.value_refs(&vt["of"], v, cap, path, schemas, errors),
+            "union" => {
+                if let Some(case) = v["case"].as_str() {
+                    if let Some(ty) = vt["cases"].get(case) {
+                        if let Some(value) = v.get("value") {
+                            self.value_refs(
+                                ty,
+                                value,
+                                cap,
+                                &format!("{path}.value"),
+                                schemas,
+                                errors,
+                            );
+                        }
+                    }
+                }
+            }
+            "list" => {
+                for (i, value) in list(v).iter().enumerate() {
+                    self.value_refs(
+                        &vt["item"],
+                        value,
+                        cap,
+                        &format!("{path}[{i}]"),
+                        schemas,
+                        errors,
+                    );
+                }
+            }
+            "map" => {
+                for (k, value) in entries(v) {
+                    self.value_refs(
+                        &vt["value"],
+                        value,
+                        cap,
+                        &format!("{path}.{k}"),
+                        schemas,
+                        errors,
+                    );
+                }
+            }
+            "object" => {
+                for (k, value) in entries(v) {
+                    if let Some(ty) = vt["fields"].get(k) {
+                        self.value_refs(ty, value, cap, &format!("{path}.{k}"), schemas, errors);
+                    }
+                }
+            }
+            "keymap" | "menu" => {
+                let kind = s(&vt["kind"]);
+                let sc = &schemas.docs[&format!("urn:capsuleer:{kind}:1")];
+                let def = if kind == "menu" { "Menu" } else { "Keymap" };
+                if !schemas
+                    .check(&sc["$defs"][def], v, path, sc, cap)
+                    .is_empty()
+                {
+                    return;
+                }
+                if kind == "menu" {
+                    self.menu_settings(&v["items"], cap, path, errors);
+                } else {
+                    for (i, b) in list(&v["bindings"]).iter().enumerate() {
+                        let tg = &b["target"];
+                        let p = format!("{path}.bindings[{i}].target");
+                        if s(&tg["kind"]) == "setting" {
+                            self.need(
+                                errors,
+                                "setting",
+                                s(&tg["setting"]),
+                                cap,
+                                &format!("{p}.setting"),
+                            );
+                            if s(&tg["do"]) == "set" {
+                                if let Some(d) = self.get("setting", s(&tg["setting"])) {
+                                    self.value_refs(
+                                        &d["value_type"],
+                                        &tg["value"],
+                                        cap,
+                                        &format!("{p}.value"),
+                                        schemas,
+                                        errors,
+                                    );
+                                }
+                            }
+                        }
+                        if s(&tg["kind"]) == "menu" {
+                            self.need(errors, "capsule", s(&tg["menu"]), cap, &format!("{p}.menu"));
+                        }
+                        if let Some(n) = tg["capsule"].as_str() {
+                            self.need(errors, "capsule", n, cap, &format!("{p}.capsule"));
+                        }
+                    }
+                }
+            }
+            _ => (),
+        }
+    }
+    fn menu_settings(&self, items: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnostic>) {
+        for (i, item) in list(items).iter().enumerate() {
+            let p = format!("{path}[{i}]");
+            if s(&item["kind"]) == "setting" {
+                self.need(
+                    errors,
+                    "setting",
+                    s(&item["setting"]),
+                    cap,
+                    &format!("{p}.setting"),
+                );
+            }
+            if s(&item["kind"]) == "submenu" {
+                self.menu_settings(&item["items"], cap, &p, errors);
+            }
+        }
+    }
+    fn menu_refs(
+        &self,
+        id: &str,
+        cap: &str,
+        path: &str,
+        seen: &mut BTreeSet<String>,
+        depth: usize,
+        errors: &mut Vec<Diagnostic>,
+    ) {
+        if depth > 6 || !seen.insert(id.into()) {
+            return;
+        }
+        if let Some(c) = self.get("capsule", id) {
+            if s(&c["type"]["id"]) != "menu" {
+                return;
+            }
+            let t = self.get("type", "menu");
+            let items = c["values"]
+                .get("content.menu.items")
+                .or_else(|| t.and_then(|t| t["defaults"].get("content.menu.items")))
+                .or_else(|| {
+                    self.get("setting", "content.menu.items")
+                        .map(|d| &d["default"])
+                });
+            if let Some(items) = items {
+                self.menu_links(&items["items"], cap, path, seen, depth + 1, errors);
+            }
+        }
+        seen.remove(id);
+    }
+    fn menu_links(
+        &self,
+        items: &Value,
+        cap: &str,
+        path: &str,
+        seen: &mut BTreeSet<String>,
+        depth: usize,
+        errors: &mut Vec<Diagnostic>,
+    ) {
+        if depth > 6 {
+            return;
+        }
+        for (i, item) in list(items).iter().enumerate() {
+            let p = format!("{path}[{i}]");
+            if s(&item["kind"]) == "menu" {
+                let id = s(&item["menu"]);
+                self.need(errors, "capsule", id, cap, &p);
+                self.menu_refs(id, cap, &p, seen, depth, errors);
+            }
+            if s(&item["kind"]) == "submenu" {
+                self.menu_links(&item["items"], cap, &p, seen, depth + 1, errors);
+            }
+        }
+    }
+}
+fn policy<'a>(t: &'a Value, setting: &str) -> &'a str {
+    s(t["policy"]
+        .get(setting)
+        .or_else(|| {
+            t["policy"].get(format!("group:{}", setting.split('.').next().unwrap()).as_str())
+        })
+        .or_else(|| t["policy"].get("*"))
+        .unwrap_or(&Value::Null))
+}
+fn issue(
+    errors: &mut Vec<Diagnostic>,
+    code: &'static str,
+    cap: &str,
+    path: &str,
+    message: impl Into<String>,
+    fix: &str,
+) {
+    let mut d = Diagnostic::new(Phase::Resolve, code, cap, path, message);
+    d.fix = fix.into();
+    errors.push(d);
+}
+fn nearest<'a>(name: &str, names: impl Iterator<Item = &'a str>) -> Vec<String> {
+    let a: Vec<_> = name.encode_utf16().collect();
+    let mut ranked: Vec<_> = names
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .map(|n| {
+            let b: Vec<_> = n.encode_utf16().collect();
+            let mut prev: Vec<_> = (0..=b.len()).collect();
+            for (i, x) in a.iter().enumerate() {
+                let mut row = vec![i + 1];
+                for (j, y) in b.iter().enumerate() {
+                    row.push(
+                        (prev[j + 1] + 1)
+                            .min(row[j] + 1)
+                            .min(prev[j] + usize::from(x != y)),
+                    );
+                }
+                prev = row;
+            }
+            (prev[b.len()], n.encode_utf16().collect::<Vec<_>>(), n)
+        })
+        .collect();
+    ranked.sort();
+    ranked
+        .into_iter()
+        .take(3)
+        .map(|(_, _, n)| n.into())
+        .collect()
+}
+pub fn check(
+    documents: &[(String, Value)],
+    baseline_count: usize,
+    custom: bool,
+    revision: u64,
+    schemas: &Schemas,
+) -> Vec<Diagnostic> {
+    let mut errors = vec![];
+    let mut w = World::default();
+    for kind in [
+        "setting", "unit", "type", "op", "trigger", "event", "effect", "error", "capsule",
+        "renderer",
+    ] {
+        w.tables.insert(kind, Table::new());
+    }
+    for (i, (path, doc)) in documents.iter().enumerate() {
+        if custom && i == baseline_count {
+            w.changes.clear();
+        }
+        w.add(doc, path, &mut errors);
+    }
+    for (path, doc) in documents {
+        if s(&doc["schema"]) == "capsuleer/package@1" {
+            for (j, r) in list(&doc["requires"]["renderers"]).iter().enumerate() {
+                w.need(
+                    &mut errors,
+                    "renderer",
+                    s(r),
+                    "",
+                    &format!("{path}.requires.renderers[{j}]"),
+                );
+            }
+        }
+    }
+    w.resolve(schemas, &mut errors);
+    for change in &w.changes {
+        let d = &change.value;
+        let path = &change.path;
+        if d["base_world_revision"].as_f64() != Some(revision as f64) {
+            issue(
+                &mut errors,
+                "R_WORLD_REVISION",
+                "",
+                &format!("{path}.base_world_revision"),
+                format!(
+                    "expected world revision {}, current revision {revision}",
+                    d["base_world_revision"]
+                ),
+                "Rebase the change set on the current world revision.",
+            );
+        }
+        let mut trial = w.clone();
+        let mut touched = BTreeSet::new();
+        for (i, entry) in list(&d["put"]).iter().enumerate() {
+            let c = &entry["capsule"];
+            let id = s(&c["id"]);
+            let p = format!("{path}.put[{i}]");
+            if !touched.insert(id) {
+                issue(
+                    &mut errors,
+                    "R_DUPLICATE_TOUCH",
+                    id,
+                    &p,
+                    "capsule occurs more than once in put/delete",
+                    "Touch a capsule once per change set.",
+                );
+            }
+            let current = w
+                .get("capsule", id)
+                .map(|v| v["revision"].clone())
+                .unwrap_or(Value::Null);
+            if !revision_equal(&entry["replaces_revision"], &current) {
+                issue(
+                    &mut errors,
+                    "R_REPLACES_REVISION",
+                    id,
+                    &format!("{p}.replaces_revision"),
+                    format!(
+                        "replaces revision {}, current revision {current}",
+                        entry["replaces_revision"]
+                    ),
+                    "Use the stored capsule revision, or null for a new capsule.",
+                );
+            }
+            if let Some(n) = current.as_f64() {
+                if c["revision"].as_f64() != Some(n + 1.0) {
+                    issue(
+                        &mut errors,
+                        "R_CAPSULE_REVISION",
+                        id,
+                        &format!("{p}.capsule.revision"),
+                        format!("expected capsule revision {}", n + 1.0),
+                        "Increment the stored revision by one.",
+                    );
+                }
+            }
+            trial.tables.get_mut("capsule").unwrap().insert(
+                id.into(),
+                Entry {
+                    value: c.clone(),
+                    path: format!("{p}.capsule"),
+                },
+            );
+        }
+        for (i, entry) in list(&d["delete"]).iter().enumerate() {
+            let id = s(&entry["id"]);
+            let p = format!("{path}.delete[{i}]");
+            if !touched.insert(id) {
+                issue(
+                    &mut errors,
+                    "R_DUPLICATE_TOUCH",
+                    id,
+                    &p,
+                    "capsule occurs more than once in put/delete",
+                    "Touch a capsule once per change set.",
+                );
+            }
+            let current = w
+                .get("capsule", id)
+                .map(|v| v["revision"].clone())
+                .unwrap_or(Value::Null);
+            if !revision_equal(&entry["revision"], &current) {
+                issue(
+                    &mut errors,
+                    "R_DELETE_REVISION",
+                    id,
+                    &format!("{p}.revision"),
+                    format!(
+                        "deletes revision {}, current revision {current}",
+                        entry["revision"]
+                    ),
+                    "Delete an existing capsule at its stored revision.",
+                );
+            }
+            trial.tables.get_mut("capsule").unwrap().remove(id);
+        }
+        for (i, entry) in list(&d["delete"]).iter().enumerate() {
+            let id = s(&entry["id"]);
+            for c in trial.table("capsule").values() {
+                for (field, target) in trial.capsule_refs(&c.value) {
+                    if target == id {
+                        issue(
+                            &mut errors,
+                            "R_DELETE_USED",
+                            id,
+                            &format!("{path}.delete[{i}]"),
+                            format!(
+                                "capsule {id} is still used by {} at {field}",
+                                s(&c.value["id"])
+                            ),
+                            "Remove or update surviving references in the same change set.",
+                        );
+                    }
+                }
+            }
+        }
+        trial.resolve(schemas, &mut errors);
+    }
+    errors
+}
+fn revision_equal(a: &Value, b: &Value) -> bool {
+    (a.is_null() && b.is_null()) || (a.is_number() && b.is_number() && a.as_f64() == b.as_f64())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn catalogue_references_and_independent_entries() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas");
+        let mut shape = vec![];
+        let schemas = Schemas::load(&root, &mut shape);
+        assert!(shape.is_empty());
+        let mut paths = vec![
+            root.join("catalogue/settings.json"),
+            root.join("catalogue/setting-ledger.json"),
+            root.join("catalogue/text.en-GB.json"),
+            root.join("catalogue/core.json"),
+        ];
+        paths.extend(crate::json_files(&root.join("themes")));
+        paths.extend(crate::json_files(&root.join("examples/valid")));
+        let mut docs: Vec<_> = paths
+            .iter()
+            .map(|p| (p.display().to_string(), crate::read_json(p).unwrap()))
+            .collect();
+        assert!(check(&docs, docs.len(), false, 0, &schemas).is_empty());
+        // Missing catalogue entries and independent reference failures must all survive the same phase.
+        let core = docs
+            .iter_mut()
+            .find(|(_, d)| s(&d["schema"]) == "capsuleer/core@1")
+            .unwrap();
+        core.1["ops"]
+            .as_array_mut()
+            .unwrap()
+            .retain(|o| s(&o["name"]) != "compare");
+        core.1["trigger_kinds"]
+            .as_array_mut()
+            .unwrap()
+            .retain(|o| s(&o["name"]) != "clock");
+        core.1["errors"]
+            .as_array_mut()
+            .unwrap()
+            .retain(|o| s(&o["id"]) != "overflow");
+        let setting = docs
+            .iter_mut()
+            .find(|(_, d)| s(&d["schema"]) == "capsuleer/setting-catalogue@1")
+            .unwrap();
+        setting.1["settings"][0]["depends_on"] = json!([{"setting":"layout.absent","equals":true}]);
+        let failures = check(&docs, docs.len(), false, 0, &schemas);
+        for missing in [
+            "unknown op compare",
+            "unknown trigger clock",
+            "unknown error overflow",
+            "unknown setting layout.absent",
+        ] {
+            assert!(failures.iter().any(|e| e.message == missing), "{missing}");
+        }
+        assert!(failures
+            .iter()
+            .all(|e| e.phase == Phase::Resolve && !e.fix.is_empty()));
+        let first: Vec<_> = failures.iter().map(Diagnostic::json).collect();
+        assert_eq!(
+            first,
+            check(&docs, docs.len(), false, 0, &schemas)
+                .iter()
+                .map(Diagnostic::json)
+                .collect::<Vec<_>>()
+        );
+    }
+    #[test]
+    fn inherited_ops_and_nearest_names() {
+        let mut w = World::default();
+        w.tables.insert(
+            "type",
+            Table::from([(
+                "component".into(),
+                Entry {
+                    value: json!({"logic":{"op":"program"}}),
+                    path: "type".into(),
+                },
+            )]),
+        );
+        let mut c = json!({"type":{"id":"component"}});
+        assert_eq!(w.op(&c), json!({"name":"program"}));
+        c["logic"] = json!({"op":{"name":"use","component":"other"}});
+        assert_eq!(s(&w.op(&c)["name"]), "use");
+        assert_eq!(
+            nearest("cat", ["cut", "bat", "cat", "cat", "dog"].into_iter()),
+            vec!["cat", "bat", "cut"]
+        );
+        assert_eq!(nearest("absent", std::iter::empty()), Vec::<String>::new());
+    }
+}

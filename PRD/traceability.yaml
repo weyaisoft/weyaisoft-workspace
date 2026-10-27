@@ -47586,93 +47586,93 @@ files:
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
-  reason: Records S3 stage-one scope, baseline fingerprint and parse/schema parity results.
+  reason: Ticket 179 - native resolve, closed world document types and per-phase differential checks.
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0007
     reviewed_revision: 2
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0010
     reviewed_revision: 2
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0011
     reviewed_revision: 1
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0012
     reviewed_revision: 1
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0014
     reviewed_revision: 1
-    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
-      full S3 acceptance.
-  reviewed_sha256: bcfad2f7747f67561261c11b04ab10d41fa6153cc4324090051e812fcf9c5ced
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  reviewed_sha256: 6edb9779dcfc1bcb3f062d91f839afe1fe84d5ef4f4f2f01894baa0be3218e5b
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -47766,89 +47766,93 @@ files:
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
-  reason: Mapped from its trace comment (BRN-0025 REQ-0024 ARC-0009 IMP-0007).
+  reason: Ticket 179 - native resolve, closed world document types and per-phase differential checks.
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of BRN-0025;
-      reviewed against revision 1.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
-      reviewed against revision 1.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
-      reviewed against revision 1.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
-      reviewed against revision 1.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
-      reviewed against revision 2.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
-      reviewed against revision 1.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
-      reviewed against revision 1.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
-      reviewed against revision 1.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
-      reviewed against revision 2.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
-      reviewed against revision 1.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
-      reviewed against revision 1.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
-      reviewed against revision 1.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0007
     reviewed_revision: 2
-    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
-      reviewed against revision 2.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0010
     reviewed_revision: 2
-    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
-      reviewed against revision 2.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0011
     reviewed_revision: 1
-    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
-      reviewed against revision 1.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0012
     reviewed_revision: 1
-    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
-      reviewed against revision 1.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0014
     reviewed_revision: 1
-    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
-      reviewed against revision 1.
-  reviewed_sha256: e213811c34382c4d0881fd76e74188ec1ac3b0ea19c5358a1f45bd6d15c5491f
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  reviewed_sha256: 68dc6ca612ca0abc8836e32360b3cb1b94fd1703f4de4a40f0873fc1037b6e5a
 - path: crates/capsule-compiler/src/pattern.rs
   role: implementation
   mode: inline
@@ -47930,324 +47934,430 @@ files:
     reviewed_revision: 2
     review_note: Retained compiler origin; this partial spike does not claim product acceptance.
   reviewed_sha256: f64305f4460c45206e477d909be60dd8d6402808b471b8239c4939f496a83449
+- path: crates/capsule-compiler/src/resolve.rs
+  role: implementation
+  mode: inline
+  reason: Native resolve and unit regressions for catalogue lookups, effective ops and suggestions.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  reviewed_sha256: 1c9fc83f1d65b0e5b682cc4502a46c25ed8c1b6dc61589c61339d046da5f301b
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
-  reason: Native schema subset, declared document tags and canonical JSON equality.
+  reason: Ticket 179 - native resolve, closed world document types and per-phase differential checks.
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0007
     reviewed_revision: 2
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0010
     reviewed_revision: 2
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0011
     reviewed_revision: 1
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0012
     reviewed_revision: 1
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0014
     reviewed_revision: 1
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: TST-0007
     reviewed_revision: 4
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
-      uniqueness regressions.
-  reviewed_sha256: d9470e1bad37dbf5e9cae2dc3ed5c778e0b069ac73adda2f689b02c5ea722627
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  reviewed_sha256: 9e8d20ad8137c0342551d2d169e2de8613fef491705623b40a9a6eb4f161498e
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
-  reason: Per-phase corpus parity and supplemental diagnostic, cutoff and argument probes.
+  reason: Ticket 179 - native resolve, closed world document types and per-phase differential checks.
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0007
     reviewed_revision: 2
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0010
     reviewed_revision: 2
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0011
     reviewed_revision: 1
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0012
     reviewed_revision: 1
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0014
     reviewed_revision: 1
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: TST-0007
     reviewed_revision: 4
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
-      verdicts are outside stage one.
-  reviewed_sha256: 3707cec3cb37c7e4fb286747a3aafbb6510e125129063299586da39b68ae7ab0
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  reviewed_sha256: cb047202cf5c9b67d9b5aa14c32dff2a3687f54b3df73a0da344de7e97712b33
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
-  reason: Cargo differential entry point with visible phase reports and hidden Windows child.
+  reason: Ticket 179 - native resolve, closed world document types and per-phase differential checks.
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0007
     reviewed_revision: 2
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0010
     reviewed_revision: 2
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0011
     reviewed_revision: 1
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0012
     reviewed_revision: 1
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: REQ-0014
     reviewed_revision: 1
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: TST-0007
     reviewed_revision: 4
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
-      test process.
-  reviewed_sha256: a0d32ff8b91ffc4efd08cadabfb3e4272ca61c42a97feafcdf24d2ef82517892
+    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
+      parity.
+  reviewed_sha256: 29bc935a258184fe53e8928bd4eb532bd7f19d7fc5ea690f30102e4226a46f10
 - path: decisions.yaml
   role: support
   mode: inline

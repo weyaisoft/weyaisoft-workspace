@@ -173,9 +173,26 @@ impl Schemas {
             return self.index(doc, path);
         }
         let schema = s(&doc["schema"]);
-        // Reusable definitions are not world documents. Select only an explicitly declared document tag.
+        // This is validate.mjs's BY_SCHEMA contract, not every installed document schema.
+        let world_document = [
+            "setting-catalogue",
+            "setting-value",
+            "capsule-type",
+            "capsule",
+            "theme",
+            "package",
+            "migration",
+            "core",
+            "text",
+            "setting-ledger",
+            "change-set",
+        ]
+        .iter()
+        .any(|name| schema == format!("capsuleer/{name}@1"));
         if let Some(d) = self.docs.values().find(|d| {
-            d["properties"]["schema"]["const"].as_str() == Some(schema) && !schema.is_empty()
+            world_document
+                && d["properties"]["schema"]["const"].as_str() == Some(schema)
+                && !schema.is_empty()
         }) {
             self.check(d, doc, path, d, s(&doc["id"]))
         } else {
