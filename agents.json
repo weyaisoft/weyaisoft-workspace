@@ -105,6 +105,24 @@
       "runs": "read-only",
       "use": "Fast triage and lookups."
     },
+    "context-scout": {
+      "platform": "codex",
+      "model": "terra",
+      "effort": [
+        "medium",
+        "medium"
+      ],
+      "runs": "read-only",
+      "use": "Before a ticket goes out, find the functions, files, tests, patterns and earlier tickets it builds on, as hints for the developer (owner's choice: Terra on medium).",
+      "fallback": {
+        "platform": "claude",
+        "model": "haiku",
+        "effort": [
+          "medium",
+          "medium"
+        ]
+      }
+    },
     "qa": {
       "platform": "codex",
       "model": "sol",
