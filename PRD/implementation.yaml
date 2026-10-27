@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 TST-0006 IMP-0007 IMP-0008 IMP-0009 IMP-0010 IMP-0011 IMP-0012 IMP-0013 IMP-0014 IMP-0015 IMP-0016 IMP-0017 IMP-0018 IMP-0019 IMP-0020 IMP-0021 TST-0007 TST-0008 TST-0009 TST-0010 TST-0011 TST-0012 TST-0013 TST-0014 TST-0015 TST-0016 TST-0017 TST-0018 TST-0019 TST-0020 TST-0021 BRN-0007 BRN-0013 BRN-0021 BRN-0025 BRN-0027 REQ-0024 REQ-0025 REQ-0026 BRN-0022 BRN-0024 BRN-0028 BRN-0023 REQ-0023 REQ-0036 BRN-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0031 REQ-0030 REQ-0032 REQ-0033 REQ-0034 BRN-0017 REQ-0035 REQ-0022 TST-0001 BRN-0011 BRN-0030 REQ-0037 REQ-0038 REQ-0040 IMP-0022 REQ-0039 REQ-0041 IMP-0023 BRN-0031 REQ-0042 TST-0022 TST-0023 TST-0024 TST-0025 TST-0026 TST-0027 BRN-0032 BRN-0033 IMP-0024 REQ-0043 TST-0028 BRN-0034 IMP-0025 REQ-0044 REQ-0045 REQ-0046 TST-0029 TST-0030 TST-0031 BRN-0035 IMP-0026 REQ-0047 REQ-0048 TST-0032 TST-0033 BRN-0010 BRN-0015 BRN-0016 BRN-0019 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 BRN-0008 BRN-0009 BRN-0020 REQ-0008 REQ-0009 REQ-0015 TST-0034 IMP-0027 DOC-0004
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 TST-0006 IMP-0007 IMP-0008 IMP-0009 IMP-0010 IMP-0011 IMP-0012 IMP-0013 IMP-0014 IMP-0015 IMP-0016 IMP-0017 IMP-0018 IMP-0019 IMP-0020 IMP-0021 TST-0007 TST-0008 TST-0009 TST-0010 TST-0011 TST-0012 TST-0013 TST-0014 TST-0015 TST-0016 TST-0017 TST-0018 TST-0019 TST-0020 TST-0021 BRN-0007 BRN-0013 BRN-0021 BRN-0025 BRN-0027 REQ-0024 REQ-0025 REQ-0026 BRN-0022 BRN-0024 BRN-0028 BRN-0023 REQ-0023 REQ-0036 BRN-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0031 REQ-0030 REQ-0032 REQ-0033 REQ-0034 BRN-0017 REQ-0035 REQ-0022 TST-0001 BRN-0011 BRN-0030 REQ-0037 REQ-0038 REQ-0040 IMP-0022 REQ-0039 REQ-0041 IMP-0023 BRN-0031 REQ-0042 TST-0022 TST-0023 TST-0024 TST-0025 TST-0026 TST-0027 BRN-0032 BRN-0033 IMP-0024 REQ-0043 TST-0028 BRN-0034 IMP-0025 REQ-0044 REQ-0045 REQ-0046 TST-0029 TST-0030 TST-0031 BRN-0035 IMP-0026 REQ-0047 REQ-0048 TST-0032 TST-0033 BRN-0010 BRN-0015 BRN-0016 BRN-0019 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 BRN-0008 BRN-0009 BRN-0020 REQ-0008 REQ-0009 REQ-0015 TST-0034 IMP-0027 BRN-0036 IMP-0028 REQ-0050 TST-0035 DOC-0004
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 16
+revision: 20
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -689,7 +689,7 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0014
-  revision: 3
+  revision: 4
   kind: product_delivery
   title: Build CAS's frame - app, header, navigation, pages, bars and docks
   description: First CAS piece, built fail fast through the pipeline. Add the capsules under packages/cas/ and any
@@ -720,6 +720,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0028
     relation: implements
@@ -727,8 +728,8 @@ items:
     review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0015 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0013
     relation: depends_on
     reviewed_revision: 3
@@ -740,9 +741,11 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0015
-  revision: 3
+  revision: 4
   kind: product_delivery
   title: Build capsule forms and lifecycles
   description: Add the forms, fold and lifecycle settings and the capsules that show each one, including the protected
@@ -773,6 +776,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0029
     relation: implements
@@ -780,12 +784,12 @@ items:
     review_note: Reviewed REQ-0029 revision 2 - its acceptance changes only its status.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0015 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0014
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0014 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0014 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   history:
   - revision: 1
     summary: Plan forms and lifecycles.
@@ -793,9 +797,11 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0016
-  revision: 3
+  revision: 4
   kind: product_delivery
   title: Build settings as capsules
   description: Add setting-field capsules, cogs, the six layers and type locks, the revision-keyed
@@ -826,6 +832,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0031
     relation: implements
@@ -833,12 +840,12 @@ items:
     review_note: Reviewed REQ-0031 revision 3 in the plan audit; no further change needed here.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0015 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0015
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0015 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0015 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   history:
   - revision: 1
     summary: Plan settings.
@@ -846,9 +853,11 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Six layers, type locks and the resolved-value cache (plan audit).
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0017
-  revision: 3
+  revision: 4
   kind: product_delivery
   title: Build placement, sizing and whole-shell layouts
   description: Add move rules, drop, swap, reorder, Place-in, return home, keyboard moves, resizing, gaps, the layout
@@ -879,6 +888,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0030
     relation: implements
@@ -886,12 +896,12 @@ items:
     review_note: Reviewed REQ-0030 revision 2 - its acceptance changes only its status.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0015 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0016
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0016 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0016 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   history:
   - revision: 1
     summary: Plan placement and layouts.
@@ -899,9 +909,11 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0018
-  revision: 3
+  revision: 4
   kind: product_delivery
   title: Build menus and keys
   description: Add the actions menu capsules and their opening routes, submenus, keymaps, Escape handling and focus
@@ -932,6 +944,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0032
     relation: implements
@@ -939,12 +952,12 @@ items:
     review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0015 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0017
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0017 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0017 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   history:
   - revision: 1
     summary: Plan menus and keys.
@@ -952,9 +965,11 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0019
-  revision: 3
+  revision: 4
   kind: product_delivery
   title: Build appearance
   description: Add theme capsules, presets, device following, tokens and scalars, backgrounds, shapes, theme rules, the
@@ -985,6 +1000,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0033
     relation: implements
@@ -992,12 +1008,12 @@ items:
     review_note: Reviewed REQ-0033 revision 3 in the plan audit; no further change needed here.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0015 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0018
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0018 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0018 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   history:
   - revision: 1
     summary: Plan appearance.
@@ -1005,9 +1021,11 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0020
-  revision: 3
+  revision: 4
   kind: product_delivery
   title: Build text, Help, About and the manual
   description: Add Help capsules for every capsule and bar, About from the brand, and the manual generated from the
@@ -1038,6 +1056,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0034
     relation: implements
@@ -1045,12 +1064,12 @@ items:
     review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0015 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0019
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0019 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0019 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   history:
   - revision: 1
     summary: Plan text and help.
@@ -1058,9 +1077,11 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0021
-  revision: 3
+  revision: 4
   kind: product_delivery
   title: Build the app map
   description: Add the app map page - structure view, logic view in Blueprint style, bindings and settings
@@ -1092,6 +1113,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0035
     relation: implements
@@ -1103,8 +1125,8 @@ items:
     review_note: Reviewed ARC-0016 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0020
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0020 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0020 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   history:
   - revision: 1
     summary: Plan the app map.
@@ -1112,6 +1134,8 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Add the scoped zoom views (plan audit).
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0007
   revision: 3
@@ -1350,7 +1374,7 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0012
-  revision: 3
+  revision: 4
   kind: acceptance_test
   title: The frame is built from capsules alone
   description: A shell with a header, navigation, three pages, a bar on each edge and a dock compiles and passes
@@ -1382,6 +1406,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0028
     relation: verifies
@@ -1389,8 +1414,8 @@ items:
     review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
   - id: IMP-0014
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0014 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0014 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   history:
   - revision: 1
     summary: Plan the frame test.
@@ -1398,9 +1423,11 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Test that a dock shows one child at a time (plan audit).
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0013
-  revision: 3
+  revision: 4
   kind: acceptance_test
   title: Every form and lifecycle works and none depends on a key
   description: Each form and lifecycle is shown by a CAS capsule; folds persist per person; a protected capsule
@@ -1433,6 +1460,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0029
     relation: verifies
@@ -1440,12 +1468,12 @@ items:
     review_note: Reviewed REQ-0029 revision 2 - its acceptance changes only its status.
   - id: IMP-0015
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0015 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0015 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0021
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Needs it to run.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0021 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   history:
   - revision: 1
     summary: Plan the forms test.
@@ -1453,9 +1481,11 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Test running while hidden, transient cleanup, restoring removed capsules and confirmation preferences (plan audit).
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0014
-  revision: 3
+  revision: 4
   kind: acceptance_test
   title: Placement obeys move rules and layouts roll back
   description: Every move rule is enforced on drop and by keyboard, a capsule returns home when its place goes,
@@ -1488,6 +1518,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0030
     relation: verifies
@@ -1495,8 +1526,8 @@ items:
     review_note: Reviewed REQ-0030 revision 2 - its acceptance changes only its status.
   - id: IMP-0017
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0017 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0017 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   history:
   - revision: 1
     summary: Plan the placement test.
@@ -1504,9 +1535,11 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Test swap and reorder, resize bounds, layout lock, and saving and previewing named layouts (plan audit).
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0015
-  revision: 3
+  revision: 4
   kind: acceptance_test
   title: Setting layers resolve in order and refusals change nothing
   description: Each of the six layers wins in the schema set's order, including a capsule's own value over its
@@ -1541,6 +1574,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0031
     relation: verifies
@@ -1548,8 +1582,8 @@ items:
     review_note: Reviewed REQ-0031 revision 3 in the plan audit; no further change needed here.
   - id: IMP-0016
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0016 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0016 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   history:
   - revision: 1
     summary: Plan the settings test.
@@ -1557,9 +1591,11 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Test all six layers, locks, own-value marking, reset all, make default, placement and the cache (plan audit).
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0016
-  revision: 3
+  revision: 4
   kind: acceptance_test
   title: Every action is reachable by keyboard
   description: Each menu opening route works, a keyboard-only pass reaches every action on every CAS screen,
@@ -1591,6 +1627,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0032
     relation: verifies
@@ -1598,8 +1635,8 @@ items:
     review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
   - id: IMP-0018
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0018 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0018 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   history:
   - revision: 1
     summary: Plan the keyboard test.
@@ -1607,9 +1644,11 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Test Back, submenu arrows and Escape cancelling a drag (plan audit).
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0017
-  revision: 3
+  revision: 4
   kind: acceptance_test
   title: Themes restyle everything, refuse poor contrast and respect reduced motion
   description: Switching theme restyles every capsule with no reload; following the device's light or dark
@@ -1642,6 +1681,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0033
     relation: verifies
@@ -1649,8 +1689,8 @@ items:
     review_note: Reviewed REQ-0033 revision 3 in the plan audit; no further change needed here.
   - id: IMP-0019
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0019 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0019 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   history:
   - revision: 1
     summary: Plan the appearance test.
@@ -1658,9 +1698,11 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Test device following, theme rules, the person's pick and the contrast thresholds (plan audit).
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0018
-  revision: 3
+  revision: 4
   kind: acceptance_test
   title: All text comes from keys and every capsule has help
   description: The screen check finds no text outside a text key on any CAS screen, every capsule has Help,
@@ -1692,6 +1734,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0034
     relation: verifies
@@ -1699,8 +1742,8 @@ items:
     review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
   - id: IMP-0020
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0020 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0020 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   history:
   - revision: 1
     summary: Plan the text and help test.
@@ -1708,9 +1751,11 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Test About opening from the brand (plan audit).
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0019
-  revision: 3
+  revision: 4
   kind: acceptance_test
   title: The app map shows everything and restores hidden capsules
   description: Every compiled capsule and wire appears in the map, search finds any capsule by name or id,
@@ -1744,6 +1789,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0035
     relation: verifies
@@ -1751,8 +1797,8 @@ items:
     review_note: Reviewed REQ-0035 revision 2 - its acceptance changes only its status.
   - id: IMP-0021
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0021 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0021 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   history:
   - revision: 1
     summary: Plan the app map test.
@@ -1760,6 +1806,8 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Test the scoped zoom views of REQ-0035 (plan audit).
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0020
   revision: 3
@@ -1814,7 +1862,7 @@ items:
     summary: Test data states and subscription updates, and pin the performance workload and measurement (plan audit).
   evidence: []
 - id: TST-0021
-  revision: 6
+  revision: 8
   kind: acceptance_test
   title: CAS release acceptance
   description: Every acceptance test linked here passes on the release build; the screen check passes at 1440 and 375
@@ -1845,11 +1893,12 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0022
     relation: verifies
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0022 revision 6 in the plan audit; no further change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed REQ-0022 revision 8 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0007
     relation: depends_on
     reviewed_revision: 3
@@ -1872,36 +1921,36 @@ items:
     review_note: Reviewed TST-0011 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0012
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed TST-0012 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0012 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0013
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed TST-0013 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0013 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0014
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed TST-0014 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0014 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0015
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed TST-0015 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0015 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0016
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed TST-0016 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0016 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0017
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed TST-0017 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0017 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0018
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed TST-0018 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0018 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0019
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed TST-0019 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0019 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0020
     relation: depends_on
     reviewed_revision: 3
@@ -1912,20 +1961,20 @@ items:
     review_note: Reviewed TST-0022 revision 3 in the plan audit; no further change needed here.
   - id: TST-0023
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed TST-0023 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0024
     relation: depends_on
     reviewed_revision: 3
     review_note: Reviewed TST-0024 revision 3 in the plan audit; no further change needed here.
   - id: TST-0025
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0026
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0028
     relation: depends_on
     reviewed_revision: 2
@@ -1944,20 +1993,24 @@ items:
     review_note: Reviewed TST-0031 revision 2 in the plan audit; no further change needed here.
   - id: TST-0032
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Reviewed TST-0032 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0032 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0033
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Reviewed TST-0033 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0033 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0034
     relation: depends_on
     reviewed_revision: 1
     review_note: Needs it to run.
   - id: IMP-0027
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Needs it to run.
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0027 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+  - id: TST-0035
+    relation: depends_on
+    reviewed_revision: 2
+    review_note: Reviewed TST-0035 revision 2 in the plan audit; no further change needed here.
   history:
   - revision: 1
     summary: Plan the release acceptance test.
@@ -1970,6 +2023,10 @@ items:
   - revision: 5
     summary: Add the semantic command tests (TST-0032, TST-0033) to the release gate.
   - revision: 6
+    summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 7
+    summary: Add the capability matrix test (TST-0035) to the release gate.
+  - revision: 8
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0022
@@ -2117,7 +2174,7 @@ items:
     summary: Test snapshots, size limits, full queues, chain budgets and replayed time-outs (plan audit).
   evidence: []
 - id: TST-0023
-  revision: 3
+  revision: 4
   kind: acceptance_test
   title: Errors are caught by code, time out and roll back
   description: A layout switch failing part way rolls back; every error code has its example; caught errors take
@@ -2150,6 +2207,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0038
     relation: verifies
@@ -2165,8 +2223,8 @@ items:
     review_note: Reviewed IMP-0011 revision 3 in the plan audit; no further change needed here.
   - id: IMP-0017
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0017 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0017 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   history:
   - revision: 1
     summary: Plan the error-handling test.
@@ -2174,6 +2232,8 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Test finally paths, compensation and effect time-outs (plan audit).
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0024
   revision: 3
@@ -2224,7 +2284,7 @@ items:
     summary: Check the new ops compute their results at run time (plan audit).
   evidence: []
 - id: TST-0025
-  revision: 3
+  revision: 4
   kind: acceptance_test
   title: Events, timers, machines and lifetimes behave as declared
   description: CAS's drag, bar, pop-out and layout-switch behaviour runs as state machines; transitions fire in
@@ -2257,6 +2317,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0040
     relation: verifies
@@ -2272,8 +2333,8 @@ items:
     review_note: Reviewed IMP-0011 revision 3 in the plan audit; no further change needed here.
   - id: IMP-0017
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0017 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0017 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   history:
   - revision: 1
     summary: Plan the events and state test.
@@ -2281,9 +2342,11 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Test transition order and actions, timers on a recorded clock and lifetime boundaries (plan audit).
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0026
-  revision: 3
+  revision: 4
   kind: acceptance_test
   title: Effects are declared and every run can be traced and tested
   description: An effect or emit missing from the catalogue is refused; an effect outside its handler's
@@ -2316,6 +2379,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0041
     relation: verifies
@@ -2331,8 +2395,8 @@ items:
     review_note: Reviewed IMP-0011 revision 3 in the plan audit; no further change needed here.
   - id: IMP-0021
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Needs it to run.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0021 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   history:
   - revision: 1
     summary: Plan the effects and observability test.
@@ -2340,6 +2404,8 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Test permissions, approval expiry, effect volume and secrecy (plan audit).
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0027
   revision: 3
@@ -2664,13 +2730,13 @@ items:
     summary: The person accepts any dependants a rollback would add before it applies (plan audit).
   evidence: []
 - id: IMP-0026
-  revision: 2
+  revision: 4
   kind: product_delivery
   title: Build capability lists, the command language, the command bar and the worldline preview
   description: Start with the command grammar and its example set, reviewed before the parser is built. Add
     capability lists to the schema set and app image, the command parser, the command bar with suggestions and
     focus, the worldline preview with pending markers for outside effects, and commit on Enter through the
-    store.
+    store; fill the capability matrix's action columns from the capability lists (REQ-0050).
   status: accepted
   origin_ids:
   - BRN-0007
@@ -2697,6 +2763,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0047
     relation: implements
@@ -2716,16 +2783,32 @@ items:
     review_note: Reviewed IMP-0025 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0018
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0018 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0018 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+  - id: REQ-0050
+    relation: implements
+    reviewed_revision: 2
+    review_note: Fills the matrix's action columns.
+  - id: IMP-0028
+    relation: depends_on
+    reviewed_revision: 2
+    review_note: Extends the generated matrix.
+  - id: ARC-0023
+    relation: implements
+    reviewed_revision: 2
+    review_note: Fills the matrix's action columns.
   history:
   - revision: 1
     summary: Plan semantic commands; owner approved it on 2026-10-27.
   - revision: 2
     summary: Start with the grammar and its example set (plan audit).
+  - revision: 3
+    summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 4
+    summary: Fill the capability matrix's action columns (Codex on PR 41).
   evidence: []
 - id: TST-0032
-  revision: 2
+  revision: 4
   kind: acceptance_test
   title: Capability lists and commands are complete and strict
   description: Every CAS capsule type publishes its capability list; the grammar's example set, complete and
@@ -2758,6 +2841,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0047
     relation: verifies
@@ -2765,16 +2849,20 @@ items:
     review_note: Reviewed REQ-0047 revision 2 in the plan audit; no further change needed here.
   - id: IMP-0026
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0026 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0026 revision 4 in the plan audit; no further change needed here.
   history:
   - revision: 1
     summary: Plan the test; owner approved it on 2026-10-27.
   - revision: 2
     summary: Test the grammar's example set (plan audit).
+  - revision: 3
+    summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0033
-  revision: 2
+  revision: 4
   kind: acceptance_test
   title: The preview follows the text and saves nothing until Enter
   description: Suggestions list only the focused capsule's valid actions and values, and typing a name focuses
@@ -2810,6 +2898,7 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0048
     relation: verifies
@@ -2817,13 +2906,17 @@ items:
     review_note: Reviewed REQ-0048 revision 2 in the plan audit; no further change needed here.
   - id: IMP-0026
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0026 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0026 revision 4 in the plan audit; no further change needed here.
   history:
   - revision: 1
     summary: Plan the test; owner approved it on 2026-10-27.
   - revision: 2
     summary: Test suggestions and focus, live updates while typing, the commit path, stale commits and effects after commit (plan audit).
+  - revision: 3
+    summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0034
   revision: 1
@@ -2889,7 +2982,7 @@ items:
     summary: Add run-time acceptance for the capsule foundation (plan audit).
   evidence: []
 - id: IMP-0027
-  revision: 1
+  revision: 3
   kind: product_delivery
   title: Assemble CAS and run it on owner's PC
   description: Build the standard CAS fixture world and install it into a fresh local capsule store; start the
@@ -2922,24 +3015,133 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0022
     relation: implements
-    reviewed_revision: 6
-    review_note: Reviewed against the release, its local operation and profiles.
+    reviewed_revision: 8
+    review_note: Reviewed REQ-0022 revision 8 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0015 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0021
     relation: depends_on
-    reviewed_revision: 3
-    review_note: The shell is complete.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0021 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0026
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Semantic commands are complete.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0026 revision 4 in the plan audit; no further change needed here.
   history:
   - revision: 1
     summary: Give the release its own delivery item (plan audit).
+  - revision: 2
+    summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 3
+    summary: Links and origins updated in the plan audit of 2026-10-27.
+  evidence: []
+- id: IMP-0028
+  revision: 2
+  kind: product_delivery
+  title: Generate the capability matrix and its dead-end report
+  description: Generate the three views and the dead-end report from capsuleer-schemas with the schema checker,
+    add a check that the committed matrix matches what the schemas produce, leaving the action columns to
+    IMP-0026, which fills them from the capability lists. The compiler takes over generation with the rest of
+    the checker (IMP-0008), and the app map shows it (IMP-0021).
+  status: accepted
+  origin_ids:
+  - BRN-0007
+  - BRN-0010
+  - BRN-0011
+  - BRN-0013
+  - BRN-0015
+  - BRN-0016
+  - BRN-0017
+  - BRN-0019
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0032
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
+  - BRN-0036
+  links:
+  - id: REQ-0050
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0050 revision 2 in the plan audit; no further change needed here.
+  - id: ARC-0023
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0023 revision 2 in the plan audit; no further change needed here.
+  - id: IMP-0022
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: Built on the revised schema set.
+  history:
+  - revision: 1
+    summary: Plan the capability matrix; owner approved it on 2026-10-27.
+  - revision: 2
+    summary: The action columns are filled by the semantic commands delivery, which depends on this (Codex on PR 41).
+  evidence: []
+- id: TST-0035
+  revision: 2
+  kind: acceptance_test
+  title: The capability matrix is complete, current and agrees with the checker
+  description: The matrix regenerates byte for byte from the same schemas and changes when they do; every
+    catalogued type, event, op and effect appears; sampled pairings it lists pass the checker and sampled ones
+    it leaves out are refused; each planted contract error fails the build, and each planted discovery gap is
+    reported without failing it; the action columns are filled once capability lists exist.
+  status: accepted
+  origin_ids:
+  - BRN-0007
+  - BRN-0008
+  - BRN-0009
+  - BRN-0010
+  - BRN-0011
+  - BRN-0013
+  - BRN-0015
+  - BRN-0016
+  - BRN-0017
+  - BRN-0019
+  - BRN-0020
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0032
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
+  - BRN-0036
+  links:
+  - id: REQ-0050
+    relation: verifies
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0050 revision 2 in the plan audit; no further change needed here.
+  - id: IMP-0028
+    relation: depends_on
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0028 revision 2 in the plan audit; no further change needed here.
+  - id: IMP-0026
+    relation: depends_on
+    reviewed_revision: 4
+    review_note: The complete matrix needs capability lists.
+  history:
+  - revision: 1
+    summary: Plan the test; owner approved it on 2026-10-27.
+  - revision: 2
+    summary: Test blocking contract errors separately from reported gaps, on the complete matrix (Codex on PR 41).
   evidence: []

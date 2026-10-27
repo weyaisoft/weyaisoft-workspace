@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0030 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 DOC-0001
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0030 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 DOC-0001
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0001
-revision: 20
+revision: 24
 document: brainstorm
 status: draft
 title: Brainstorm
@@ -711,4 +711,39 @@ items:
   history:
   - revision: 1
     summary: Record owner's semantic commands and worldline preview with the lead's design; owner approved it on 2026-10-27.
+  evidence: []
+- id: BRN-0036
+  revision: 1
+  kind: product_idea
+  title: A capability matrix, generated from the schemas, for discovering what features can do together
+  description: owner - a capabilities matrix for cross-feature discovery and feature combinations. The lead's design -
+    generate it from the schemas, never by hand, in three views. What each capsule type can do (forms, setting
+    groups, events it raises, actions it accepts, and the abilities it can switch on such as spatial awareness,
+    signals and history). What can contain what (which types may live inside which). What can drive what (which
+    events and outputs can feed which inputs and actions), which shows untried combinations and dead ends - an event
+    nothing listens to, an action nothing can trigger. It lists pairs, not every combination, so it stays manageable
+    as types grow.
+  status: accepted
+  origin_ids:
+  - BRN-0013
+  - BRN-0022
+  - BRN-0024
+  - BRN-0027
+  - BRN-0028
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
+  - BRN-0036
+  links:
+  - id: BRN-0027
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the experiment's agents guessing at what exists.
+  - id: BRN-0035
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against capability lists, which become the matrix's action columns.
+  history:
+  - revision: 1
+    summary: Record owner's capability matrix with the lead's design; owner approved it on 2026-10-27.
   evidence: []

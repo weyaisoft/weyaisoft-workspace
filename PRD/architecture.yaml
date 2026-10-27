@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0013 BRN-0018 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 ARC-0007 ARC-0008 ARC-0009 ARC-0010 ARC-0011 ARC-0012 ARC-0013 ARC-0014 ARC-0015 ARC-0016 ARC-0017 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0025 BRN-0027 BRN-0022 BRN-0024 BRN-0028 BRN-0023 BRN-0017 BRN-0026 BRN-0011 BRN-0030 ARC-0018 ARC-0019 BRN-0031 BRN-0032 ARC-0020 BRN-0033 ARC-0021 BRN-0034 ARC-0022 BRN-0035 BRN-0010 BRN-0015 BRN-0016 BRN-0019 BRN-0008 BRN-0009 BRN-0020 DOC-0003
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0013 BRN-0018 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 ARC-0007 ARC-0008 ARC-0009 ARC-0010 ARC-0011 ARC-0012 ARC-0013 ARC-0014 ARC-0015 ARC-0016 ARC-0017 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0025 BRN-0027 BRN-0022 BRN-0024 BRN-0028 BRN-0023 BRN-0017 BRN-0026 BRN-0011 BRN-0030 ARC-0018 ARC-0019 BRN-0031 BRN-0032 ARC-0020 BRN-0033 ARC-0021 BRN-0034 ARC-0022 BRN-0035 BRN-0010 BRN-0015 BRN-0016 BRN-0019 BRN-0008 BRN-0009 BRN-0020 BRN-0036 ARC-0023 DOC-0003
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 17
+revision: 21
 document: architecture
 status: draft
 title: Architecture
@@ -599,7 +599,7 @@ items:
     summary: Store schemas, types and catalogues, with type propagation and image pinning, and define S4's fixture (plan audit).
   evidence: []
 - id: ARC-0015
-  revision: 3
+  revision: 5
   kind: product_component
   title: CAS is a package of capsules under one app capsule
   description: The shell is a package of capsule files under one app capsule, built from catalogue types - app, bar,
@@ -634,11 +634,12 @@ items:
   - BRN-0033
   - BRN-0034
   - BRN-0035
+  - BRN-0036
   links:
   - id: REQ-0022
     relation: implements
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0022 revision 6 in the plan audit; no further change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed REQ-0022 revision 8 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: REQ-0028
     relation: implements
     reviewed_revision: 2
@@ -685,6 +686,10 @@ items:
   - revision: 2
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
+    summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: ARC-0016
@@ -1079,4 +1084,57 @@ items:
     summary: Design semantic commands and the worldline preview; owner approved it on 2026-10-27.
   - revision: 2
     summary: Rebase the overlay on live updates, sandbox preview runs, recompute stale commits and keep approval requests in the store (plan audit).
+  evidence: []
+- id: ARC-0023
+  revision: 2
+  kind: product_component
+  title: The capability matrix as a generated catalogue product, shown in the app map
+  description: The schema checker, then the compiler (ARC-0009), derives the matrix from the catalogue and type
+    schemas - forms, hosts and parts, settings groups, event producers and payloads, op and effect signatures,
+    and the capability lists of ARC-0022 - and writes it as canonical JSON beside the catalogue, with a report
+    that fails the build only for contract errors (a catalogued event no type can raise, an action with no help)
+    and lists discovery gaps (events nothing receives, actions nothing triggers) without failing it. Pairings
+    come from the same rules the checker enforces, so the matrix can't claim a combination the checker refuses.
+    The app map (ARC-0016) renders it as a view; agents read the JSON.
+  status: accepted
+  origin_ids:
+  - BRN-0007
+  - BRN-0010
+  - BRN-0011
+  - BRN-0013
+  - BRN-0015
+  - BRN-0016
+  - BRN-0017
+  - BRN-0019
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0032
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
+  - BRN-0036
+  links:
+  - id: REQ-0050
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0050 revision 2 in the plan audit; no further change needed here.
+  - id: ARC-0009
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: The compiler takes over generating it.
+  - id: ARC-0016
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: Shown as a view in the app map.
+  history:
+  - revision: 1
+    summary: Design the capability matrix; owner approved it on 2026-10-27.
+  - revision: 2
+    summary: Blocking only for contract errors, reporting for discovery gaps (Codex on PR 41).
   evidence: []

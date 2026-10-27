@@ -7372,9 +7372,9 @@ files:
     reviewed_revision: 2
     review_note: Reviewed ARC-0014 revision 2; this document carries it.
   - id: ARC-0015
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0015 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here. needed here.
   - id: ARC-0016
     reviewed_revision: 3
     review_note: Reviewed ARC-0016 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
@@ -7384,8 +7384,9 @@ files:
     review_note: Reviewed ARC-0017 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: REQ-0022
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0022 revision 6; this document carries it.
+    reviewed_revision: 8
+    review_note: Reviewed REQ-0022 revision 8 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: REQ-0023
     reviewed_revision: 2
     review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
@@ -7511,9 +7512,15 @@ files:
   - id: BRN-0020
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0023 revision 2; this document carries it.
   - id: DOC-0003
-    reviewed_revision: 17
-    review_note: Reviewed the plan audit fixes of 2026-10-27.
+    reviewed_revision: 21
+    review_note: Reviewed the PR 41 fixes.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -7590,7 +7597,7 @@ files:
   - id: ARC-0010
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: da7c53d08d68b964168d4d5d154dfc7222d298ef1790c53f2717d57780985265
+  reviewed_sha256: 91c3e362c4511b2ac998132a1b23f361979bdf3264fa8bf32a7f6ef3a3edb977
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -7675,9 +7682,12 @@ files:
   - id: BRN-0035
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0001
-    reviewed_revision: 20
-    review_note: Reviewed the plan audit fixes of 2026-10-27.
+    reviewed_revision: 24
+    review_note: Reviewed the PR 41 fixes.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -7790,7 +7800,7 @@ files:
   - id: BRN-0022
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: ce0db813567f5a8c6c275eac3869024094d93aa2f831ab2a84ce4bcd146f267b
+  reviewed_sha256: 85309d26eb88cebf5e81942625fb5937619d8483fa9d9318c28f4ae45f427bd8
 - path: PRD/experiments/one-capsule.md
   role: support
   mode: inline
@@ -8025,35 +8035,37 @@ files:
     review_note: Reviewed IMP-0013 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0014
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0014 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0014 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here.
   - id: IMP-0015
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0015 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0015 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here.
   - id: IMP-0016
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0016 revision 3; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0016 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: IMP-0017
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0017 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0017 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here.
   - id: IMP-0018
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0018 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0018 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here.
   - id: IMP-0019
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0019 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0019 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here.
   - id: IMP-0020
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0020 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0020 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here.
   - id: IMP-0021
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0021 revision 3; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0021 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: TST-0007
     reviewed_revision: 3
     review_note: Reviewed TST-0007 revision 3; this document carries it.
@@ -8073,35 +8085,43 @@ files:
     review_note: Reviewed TST-0011 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0012
-    reviewed_revision: 3
-    review_note: Reviewed TST-0012 revision 3; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0012 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: TST-0013
-    reviewed_revision: 3
-    review_note: Reviewed TST-0013 revision 3; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0013 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: TST-0014
-    reviewed_revision: 3
-    review_note: Reviewed TST-0014 revision 3; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0014 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: TST-0015
-    reviewed_revision: 3
-    review_note: Reviewed TST-0015 revision 3; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0015 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: TST-0016
-    reviewed_revision: 3
-    review_note: Reviewed TST-0016 revision 3; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0016 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: TST-0017
-    reviewed_revision: 3
-    review_note: Reviewed TST-0017 revision 3; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0017 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: TST-0018
-    reviewed_revision: 3
-    review_note: Reviewed TST-0018 revision 3; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0018 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: TST-0019
-    reviewed_revision: 3
-    review_note: Reviewed TST-0019 revision 3; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0019 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: TST-0020
     reviewed_revision: 3
     review_note: Reviewed TST-0020 revision 3; this document carries it.
   - id: TST-0021
-    reviewed_revision: 6
-    review_note: Reviewed TST-0021 revision 6 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 8
+    review_note: Reviewed TST-0021 revision 8 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: BRN-0007
     reviewed_revision: 1
@@ -8180,8 +8200,9 @@ files:
     reviewed_revision: 2
     review_note: Reviewed REQ-0035 revision 2 - its acceptance changes only its status.
   - id: REQ-0022
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0022 revision 6; this document carries it.
+    reviewed_revision: 8
+    review_note: Reviewed REQ-0022 revision 8 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: TST-0001
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
@@ -8223,17 +8244,20 @@ files:
     reviewed_revision: 3
     review_note: Reviewed TST-0022 revision 3; this document carries it.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Reviewed TST-0023 revision 3; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: TST-0024
     reviewed_revision: 3
     review_note: Reviewed TST-0024 revision 3; this document carries it.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: TST-0027
     reviewed_revision: 3
     review_note: Reviewed TST-0027 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
@@ -8285,8 +8309,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: IMP-0026
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0026 revision 2; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0026 revision 4; this document carries it.
   - id: REQ-0047
     reviewed_revision: 2
     review_note: Reviewed REQ-0047 revision 2; this document carries it.
@@ -8294,11 +8318,13 @@ files:
     reviewed_revision: 2
     review_note: Reviewed REQ-0048 revision 2; this document carries it.
   - id: TST-0032
-    reviewed_revision: 2
-    review_note: Reviewed TST-0032 revision 2; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0032 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here.
   - id: TST-0033
-    reviewed_revision: 2
-    review_note: Reviewed TST-0033 revision 2; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0033 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
@@ -8348,11 +8374,24 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: IMP-0027
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0027 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here.
+  - id: BRN-0036
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: IMP-0028
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0028 revision 2; this document carries it.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0050 revision 2; this document carries it.
+  - id: TST-0035
+    reviewed_revision: 2
+    review_note: Reviewed TST-0035 revision 2; this document carries it.
   - id: DOC-0004
-    reviewed_revision: 16
-    review_note: Reviewed the plan audit fixes of 2026-10-27.
+    reviewed_revision: 20
+    review_note: Reviewed the PR 41 fixes.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -8399,7 +8438,7 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Reviewed against the Git hook acceptance test.
-  reviewed_sha256: fe63d5d662fc0d368443a0531f019f889bd2064a3937fec10f275597c30367d5
+  reviewed_sha256: 5223fbfb2d84d52cd72ca48054ca717df3c5a67b7987721330cbc79ed524032a
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -8446,8 +8485,9 @@ files:
     review_note: Reviewed IMP-0003 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: REQ-0022
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0022 revision 6; this document carries it.
+    reviewed_revision: 8
+    review_note: Reviewed REQ-0022 revision 8 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: REQ-0023
     reviewed_revision: 2
     review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
@@ -8568,9 +8608,15 @@ files:
     reviewed_revision: 2
     review_note: Reviewed REQ-0049 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0050 revision 2; this document carries it.
   - id: DOC-0002
-    reviewed_revision: 19
-    review_note: Reviewed the plan audit fixes of 2026-10-27.
+    reviewed_revision: 23
+    review_note: Reviewed the PR 41 fixes.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -8701,7 +8747,7 @@ files:
   - id: REQ-0021
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 057c59cdf7e72422af091bdc1b528a10a7f1752b05188471f00e96accb2c53ce
+  reviewed_sha256: 3faf4e0039569e88c4da356c5b2bb63d8d3cfc3f75f85a5700ed55d714ed06b8
 - path: PRD/research/scripting-needs.md
   role: support
   mode: inline
@@ -8989,13 +9035,13 @@ files:
     review_note: Reviewed ARC-0012 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0008
     reviewed_revision: 3
     review_note: Reviewed TST-0008 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
@@ -9024,9 +9070,14 @@ files:
     reviewed_revision: 3
     review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
-  reviewed_sha256: 1b25f487ce8eec5f1d1086caaac77238b33eb8f1a1c1bf0d445a63d4ff11de65
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
+  reviewed_sha256: a8e35dabacc962b2870f6ffda5007fde49af86376ff40e6678cc767e85ae2634
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -10021,13 +10072,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -10080,6 +10131,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: ff7b5a82fefdf3105039ecbed6b15942d1ac5004add8a9ffbda3980bc976d969
 - path: capsuleer-schemas/examples/invalid/convert-across-dimensions.json
   role: support
@@ -13311,13 +13366,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -13370,6 +13425,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: 12fcb9cf3f9bf3d206003192af7bbf3a1d7edff46001302d1f6afe63910f3171
 - path: capsuleer-schemas/examples/invalid/effect-missing-input.json
   role: test
@@ -13451,13 +13510,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -13510,6 +13569,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: 9928ca30328f9dc02b53224b206ea55fb83b8bea57d1678dd93b80235b596c57
 - path: capsuleer-schemas/examples/invalid/effect-money-unapproved.json
   role: test
@@ -13572,13 +13635,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -13631,6 +13694,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: 098ced030d1b9f8e205daf3ceea60516966a60777109786a51d24044efdc33eb
 - path: capsuleer-schemas/examples/invalid/effect-unknown-action.json
   role: test
@@ -13686,13 +13753,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -13745,6 +13812,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: 864b23a02f0240f51c3105a993e2687f2582af3148da3e4ade922d5ac8a6d531
 - path: capsuleer-schemas/examples/invalid/emit-uncatalogued.json
   role: test
@@ -13800,13 +13871,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -13859,6 +13930,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: 89964189b8cf96dee0aea7b68ed7eba0996b2bbad3245aede526519adddde0a4
 - path: capsuleer-schemas/examples/invalid/expect.json
   role: support
@@ -13959,13 +14034,13 @@ files:
     reviewed_revision: 2
     review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: ARC-0012
     reviewed_revision: 3
     review_note: Reviewed ARC-0012 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
@@ -14022,8 +14097,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: fad71a24d5e4f17dc26e04f22c3e9506110cd56ce42c49ce8adef969445a2cf3
 - path: capsuleer-schemas/examples/invalid/error-call-capsule-timeout.json
   role: test
@@ -14136,8 +14216,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 733b3d994499ef3bab0418d30a5503dae7ec4ee973bbd3c9d0a999e0798e745f
 - path: capsuleer-schemas/examples/invalid/error-call-timeout-high.json
   role: test
@@ -14244,8 +14329,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: ebce87549d2d8dceabe38b4fe9766e6832309bbdc4a2f4ae1fb529f9902ca04d
 - path: capsuleer-schemas/examples/invalid/error-call-timeout-low.json
   role: test
@@ -14352,8 +14442,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 723b0d3fcc47f8d9c4f18817689a1d16e769d3ce4bfb9e25a4e0ee7293e4f81b
 - path: capsuleer-schemas/examples/invalid/error-catch-code.json
   role: test
@@ -14460,8 +14555,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: fab6a8c6baf270d8d375845ff158a23f2b5731e9e5b373110921a2bc726c486b
 - path: capsuleer-schemas/examples/invalid/error-catch-overlap.json
   role: test
@@ -14568,8 +14668,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: a22015f9150a9347951057d9a024120b808941ac39119bd89b9fe20f8720c3e8
 - path: capsuleer-schemas/examples/invalid/error-codes-on-next.json
   role: test
@@ -14676,8 +14781,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 2ceda37740a034999bd6c5a138ca5110ded9b32e1f71f15afdbc759adbdb4283
 - path: capsuleer-schemas/examples/invalid/error-compensation-action.json
   role: test
@@ -14784,8 +14894,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: ae7e60c23227c0d93a7bf12357c0bece7f31962db8fa36699f2f652fc94f4742
 - path: capsuleer-schemas/examples/invalid/error-compensation-approval.json
   role: test
@@ -14892,8 +15007,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: d9c7bf11fe44477459412af84d655433c3cdd5d022ce8e7484e3b5fa74cb9ded
 - path: capsuleer-schemas/examples/invalid/error-compensation-budget.json
   role: test
@@ -15000,8 +15120,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 3446b38a2800126c1feeafea94de40666dcb1946a727f04727fbed645cf3a95f
 - path: capsuleer-schemas/examples/invalid/error-compensation-cycle.json
   role: test
@@ -15108,8 +15233,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: b968fd3c0e6d32b84a7b9f63fd8fc7e6f0679b7b467e60e97886d376fbe1ceae
 - path: capsuleer-schemas/examples/invalid/error-compensation-input.json
   role: test
@@ -15216,8 +15346,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 759cafa6efd6fe158c4d899fa55637bfc1e070be8f04be4d6bf34c0b293257e4
 - path: capsuleer-schemas/examples/invalid/error-compensation-kind.json
   role: test
@@ -15324,8 +15459,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 6c23bf3fcc4f45b1a9b53e7041ee7c43ce6853f55a7623b4bd3a7030d9251d4a
 - path: capsuleer-schemas/examples/invalid/error-compensation-signature.json
   role: test
@@ -15432,8 +15572,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: c03537e80f7815b04cee828d9a53bdec980c5ca62165b92fbbcdc16cbd724d95
 - path: capsuleer-schemas/examples/invalid/error-effect-capsule-timeout.json
   role: test
@@ -15546,8 +15691,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 519aa7dbd258927030a7ee1c52ab12c2543df69653d73d661f334b1489d929e5
 - path: capsuleer-schemas/examples/invalid/error-effect-timeout-high.json
   role: test
@@ -15654,8 +15804,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 03a5a02caffcf85a599a5fb5ae4e22a13dfd3460770722a384655e6d93d4b233
 - path: capsuleer-schemas/examples/invalid/error-effect-timeout-low.json
   role: test
@@ -15762,8 +15917,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: fa9b9f33241b779e72582d9a1c25067471b16b9184e9dcffe807016e7a4d3396
 - path: capsuleer-schemas/examples/invalid/error-finally-entry.json
   role: test
@@ -15870,8 +16030,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 9ba2bb1fa9499ebdd265cbc32c3b6400ee3c2ab00a71b6b53d7f064019bcbc07
 - path: capsuleer-schemas/examples/invalid/error-finally-normal-exit.json
   role: test
@@ -15978,8 +16143,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 9c4fe8e2fec1f522c33ee0dd4673ccb0abd765511119c033aef2c8a505b7fd42
 - path: capsuleer-schemas/examples/invalid/error-finally-skip-success.json
   role: test
@@ -16086,8 +16256,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 4ceb2f93246a16ce81151ce9286c5bc884bfe07ec1060d576657e5c62dc74a8c
 - path: capsuleer-schemas/examples/invalid/error-finally-skip-wait.json
   role: test
@@ -16194,8 +16369,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 33d44d525335e5118277c613ade49301c6cee2655ee5c1935c6e15d988d9e3c4
 - path: capsuleer-schemas/examples/invalid/error-finally-target.json
   role: test
@@ -16302,8 +16482,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: cbffee7b761efcd58647f0b6419ed7da0fd2f2fd8d42302a6881e2e9a1381d28
 - path: capsuleer-schemas/examples/invalid/error-missing-reason.json
   role: test
@@ -16410,8 +16595,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 5d0d51ad441d3d221ffeba3a8615d201710fe30a085d263142a2440eba31c021
 - path: capsuleer-schemas/examples/invalid/error-reason-key.json
   role: test
@@ -16518,8 +16708,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 93277e3eea86b224e1782f59e5c34bc582d9b71d97061d523e1aaacf17f3f217
 - path: capsuleer-schemas/examples/invalid/error-rule-call-timeout.json
   role: test
@@ -16626,8 +16821,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 907abbd548b66dbae056469040f4f20d69911137993da9522f4089230dccc490
 - path: capsuleer-schemas/examples/invalid/error-system-timeout.json
   role: test
@@ -16734,8 +16934,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 3655eb9b9d228f29d7351c4a6a855addb7c343a4b439dfd8237cd2ac453d18fe
 - path: capsuleer-schemas/examples/invalid/error-unknown-code.json
   role: test
@@ -16842,8 +17047,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: ab3f2691cdcc18e5f6d31ed9cfd6bae74f254ee2048b3da346c955801a66e953
 - path: capsuleer-schemas/examples/invalid/error-wait-capsule-timeout.json
   role: test
@@ -16956,8 +17166,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 5e2b8170a1c44bdc438cf0ea0b33bf9824e67683b649c5302a564c8f452b6ad9
 - path: capsuleer-schemas/examples/invalid/error-wait-event.json
   role: test
@@ -17064,8 +17279,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 115bb3f8e57b5cc0bb21981787483e5ed3143a0a9979887b3f4545166f6c9933
 - path: capsuleer-schemas/examples/invalid/error-wait-timeout-high.json
   role: test
@@ -17172,8 +17392,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 42781361a812aa2a11158b99c188dd6a1c163f699dea6dc596c49a8fc6923fa9
 - path: capsuleer-schemas/examples/invalid/error-wait-timeout-low.json
   role: test
@@ -17280,8 +17505,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 7ff9f9f825ea4c196b443d5e7725aeb81d4c6d41fcfa51e24724732aedd8c7cb
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
@@ -17357,13 +17587,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here. count.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here. count.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -17416,6 +17646,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: 8c15fb7180028d3cfb0d2522e5a4cc4506e6e24de5c6589eba784ba5b7704ad8
 - path: capsuleer-schemas/examples/invalid/group-host-refuses.json
   role: support
@@ -17623,13 +17857,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -17682,6 +17916,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: 5007b7c7a937d9e9bbec493e3274c8a7a2da91c38198f2b16de2856c3b92adea
 - path: capsuleer-schemas/examples/invalid/loop-no-limit.json
   role: test
@@ -17744,13 +17982,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -17803,6 +18041,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: 7a7dc023bf211745fc2f4c411e418939e1098c99812f4719c4f2a740f046d68a
 - path: capsuleer-schemas/examples/invalid/menu-link-loop.json
   role: support
@@ -17982,13 +18224,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -18041,6 +18283,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: 99c1ac9bd0c534bb2df6679ccff61fdd480b6f1f7b70e2bc096491570df6c825
 - path: capsuleer-schemas/examples/invalid/package-needs-renderer.json
   role: support
@@ -18161,13 +18407,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -18220,6 +18466,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: e1d602b4dcac31afd2c3fa50b34fe59e00255999ff4f55d773bc0a0d7c4eff91
 - path: capsuleer-schemas/examples/invalid/run-chain-length-high.json
   role: test
@@ -21244,13 +21494,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -21303,6 +21553,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: d6c3799263ff37acb83f2cd693b72e4891ca8f675e7455ec537e57ba8992f968
 - path: capsuleer-schemas/examples/invalid/select-missing-input.json
   role: test
@@ -21384,13 +21638,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -21443,6 +21697,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: d8720c85e5e5f0da97ee5398019689b19face38937db2a8270d574ada044133a
 - path: capsuleer-schemas/examples/invalid/select-type-mismatch.json
   role: support
@@ -21600,13 +21858,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -21659,6 +21917,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: 76e7edf6573e3dac9744440d49f6c664056d8200f5e3dc4edcc3657bbd8b3b6a
 - path: capsuleer-schemas/examples/invalid/text-key-missing.json
   role: support
@@ -21746,13 +22008,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -21805,6 +22067,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: e04355ac2380b6722f71328ef7681e4c8abcc0c788026f4cb1d96a0d11ea5b4e
 - path: capsuleer-schemas/examples/invalid/type-op-port-unknown.json
   role: test
@@ -21886,13 +22152,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -21945,6 +22211,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: df9cc2e9a09e7f43bc5517269445a4a19ddf5ec3514c06369e8307eacc1f7b58
 - path: capsuleer-schemas/examples/invalid/type-unknown-setting.json
   role: support
@@ -22226,13 +22496,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -22281,6 +22551,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: 22c02c5c22925e6e16010dc2080780209ee0dcf95623591c6165d14e465e9586
 - path: capsuleer-schemas/examples/invalid/verdict-not-bool.json
   role: support
@@ -22863,8 +23137,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: 44b74e944247d9f40c98461fd9b40c56751421de7d05d6d45a8c2fbd05e167b9
 - path: capsuleer-schemas/examples/valid/keymap-tables.json
   role: support
@@ -22978,13 +23257,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Reviewed REQ-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
@@ -23055,6 +23334,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: b439ef4222808af5d4419db736437b28cd662e5c9940898f1599677f70a0df2d
 - path: capsuleer-schemas/examples/valid/logic-use-component.json
   role: support
@@ -23190,13 +23473,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -23249,6 +23532,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: 19afdcec4096b775ca0bfbac8894da2a6c1dc0e091f43271d4566b04d3ba2b1d
 - path: capsuleer-schemas/examples/valid/menu-layout.json
   role: support
@@ -23386,13 +23673,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -23445,6 +23732,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: 7fe9adf3b6abff95794360b37fecdb579efcea1b71a7b02e0d261d625da087de
 - path: capsuleer-schemas/examples/valid/page-rooms.json
   role: support
@@ -23765,13 +24056,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -23824,6 +24115,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: de150d517102625cae9c83297847019f12b20c9d73be07285bd7623d98f07de7
 - path: capsuleer-schemas/examples/valid/unique-record-data.json
   role: test
@@ -24051,8 +24346,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
+      revision 1.
   reviewed_sha256: ad56bdd4e9ed0e80489949cdeea947c9cc13b741156ec90a702ca6909b9ff20c
 - path: capsuleer-schemas/examples/valid/value-override-opacity.json
   role: support
@@ -24181,13 +24481,13 @@ files:
     review_note: Reviewed ARC-0012 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -24240,6 +24540,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: 1dd27185b696d21ea050151053faa495d444282a5eec1a7d1d68506735055b1f
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
@@ -24563,13 +24867,13 @@ files:
     review_note: Reviewed TST-0009 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -24622,6 +24926,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: 69121144ad58a84ae2c7187305959f0daf0a652bd1db9e505a906bc9617c1618
 - path: capsuleer-schemas/schemas/design.schema.json
   role: support
@@ -24725,13 +25033,13 @@ files:
     review_note: Reviewed ARC-0012 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here. them.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here. look up.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here. look up.
   - id: TST-0008
     reviewed_revision: 3
     review_note: Reviewed TST-0008 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
@@ -24788,6 +25096,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
   reviewed_sha256: 9fe6e910ca721dec31e03ee1683a628b46ff1158cb5b44b34a166e833ae05095
 - path: capsuleer-schemas/schemas/keymap.schema.json
   role: support
@@ -25290,13 +25602,13 @@ files:
     review_note: Reviewed ARC-0012 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here. events.
   - id: TST-0025
-    reviewed_revision: 3
-    review_note: Reviewed TST-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0025 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
-    reviewed_revision: 3
-    review_note: Reviewed TST-0026 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0026 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0008
     reviewed_revision: 3
     review_note: Reviewed TST-0008 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
@@ -25329,9 +25641,14 @@ files:
     reviewed_revision: 3
     review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
   - id: TST-0023
-    reviewed_revision: 3
-    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
-  reviewed_sha256: 1532a9dca1fd3edf46b59ed58e7d637fa150445935a8db66d05282c15a647184
+    reviewed_revision: 4
+    review_note: Reviewed TST-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
+  reviewed_sha256: c8d978883e82ae7cbd64ce969949fc8ca1d5c08ea87d917ed6bfcbe5b6e2d4e8
 - path: changelog.yaml
   role: support
   mode: inline
