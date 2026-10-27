@@ -267,8 +267,8 @@ items:
     working), the app's structure (nested boxes with their slots) and the logic in 2D Blueprint style (thin wires
     carry values for programs, thick wires carry execution order for scripts, live values on the wires). Every
     gesture is the same tool call an agent makes. CAS's first release ships the map for reading and navigating;
-    editing in the map and the 3D view come after it. Open for owner - whether the 3D view comes last, as the lead
-    suggests, or earlier.
+    editing in the map and the 3D view come after it. The 3D view comes last, after editing in the map (decided by the
+    lead with WWUD, decision app_map_3d_last).
   status: draft
   origin_ids:
   - BRN-0017
@@ -533,9 +533,8 @@ items:
     uncertainty. There are no state machines, and variables have no lifetime or audience. Nothing traces, logs or
     tests logic. It also lists what not to add - eval, unbounded loops, recursion, closures, threads and locks,
     invisible exceptions, regular expressions, floats, mini-languages in strings, wall-clock or network reads from logic,
-    logic spawned at run time and user-written effect handlers. Four choices are owner's - what uncertainty means,
-    where the renderer stops and capsule logic starts for pointer gestures, who approves effects and when a request
-    expires, and whether a money-moving effect may run in a loop.
+    logic spawned at run time and user-written effect handlers. Its four open choices were decided by the lead with
+    WWUD (decision scripting_choices).
   status: accepted
   origin_ids:
   - BRN-0011

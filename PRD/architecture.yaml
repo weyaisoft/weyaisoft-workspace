@@ -321,8 +321,7 @@ items:
     pop-outs, themes applied as tokens - live in the engine and are driven only by capsule settings, keymaps and theme
     capsules; anything that decides what one capsule does or says is a capsule. Words come from the image's text
     table. Pointer gestures (press, drag, long press, resize) are a closed list in the catalogue, configured by settings
-    and reported as declared events, with every decision left to capsule logic - the lead's recommendation, waiting
-    for owner's answer.
+    and reported as declared events, with every decision left to capsule logic (decision scripting_choices).
   status: draft
   origin_ids:
   - BRN-0022
@@ -572,9 +571,10 @@ items:
     with catch, finally and timeouts. Fourth, data - optional, union, record, list, map, interval, date, time-of-day and
     zone value types and their ops, with value types compared in canonical form. Fifth, variable lifetime and instance
     state. Sixth, a state_machine capsule type. Seventh, trace, log and test capsules. Every addition brings a valid
-    and a refused example, and validate.mjs enforces it until the compiler takes over. Choices that wait for owner -
-    uncertainty as bounds (recommended) or a spread; the renderer providing fixed gestures reported as declared events
-    (recommended); who approves effects and whether requests expire; money-moving effects in loops.
+    and a refused example, and validate.mjs enforces it until the compiler takes over. Per decision
+    scripting_choices - uncertainty is bounds through the interval type; the renderer gives fixed gestures reported as
+    declared events; only owner approves a money-moving effect, and an unanswered request expires and fails closed;
+    no money-moving effect runs in a loop or parallel branch unless the whole batch is approved at once.
   status: draft
   origin_ids:
   - BRN-0011

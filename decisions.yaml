@@ -195,3 +195,28 @@ decisions:
     decision: The compiler (BRN-0025, ARC-0009) is a Rust workspace that checks a world or a world plus a change set, builds the app image the renderer and runtime read, and explains every refusal with a code, the capsule, the field and a fix. It runs in the Fork, in the browser and on the command line. validate.mjs runs beside it until they agree on every example, then is retired. The renderer draws only compiled output, which is how no cheating is enforced.
     consequences:
       - Every schema gap or compiler fault found while building CAS leaves a test (REQ-0027).
+  - id: scripting_choices
+    date: "2026-10-27"
+    title: The four open choices from the scripting survey
+    status: accepted
+    context: The scripting survey (PRD/research/scripting-needs.md, BRN-0030) left four choices. owner answered "wwud", so the lead decided them; owner can overturn any.
+    decision: Uncertainty is bounds, through one interval type with an optional best value - exact with decimals, no statistical assumptions, and a spread can be added beside it when a real need appears. The renderer gives a closed list of gestures (press, drag, long press, resize) configured by settings and reported as declared events, and every decision stays in capsule logic - per-frame pointer tracking in scripts would be slow and hard to bound, and a closed catalogue list is engine vocabulary like the ops, not hidden behaviour. Only owner approves an effect that moves money; other approvals follow access.edit_shared; each effect action states how long a request lasts (one hour by default) and an unanswered request fails closed. No money-moving effect runs in a loop or parallel branch unless the whole batch, as a stated list of actions, is approved at once.
+    consequences:
+      - ARC-0012 and ARC-0018 and the schema revision (IMP-0022) build these in.
+      - CAS has no money-moving effects; the approval rules matter from the harness onwards.
+  - id: plan_order_and_runs
+    date: "2026-10-27"
+    title: The schema revision comes first, and the see-and-run experiment runs three times per arm
+    status: accepted
+    context: owner asked to fix the experiment's findings in the schemas first and to rerun the local model with see and run tools, then answered "wwud" on the order and the run count.
+    decision: The schema revision (IMP-0022), with the experiment fixes and the scripting model enforced by validate.mjs, comes before the compiler, which then ports the revised rules (IMP-0007). The see-and-run experiment (IMP-0023) runs arm A and arm B three times each, fresh every time, following owner's rule of three or more runs per condition before adopting a change. Decided by the lead; owner can overturn it.
+    consequences:
+      - The experiment's six runs need about 12 hours on the RX 7900 XTX, booked through InterChat.
+  - id: app_map_3d_last
+    date: "2026-10-27"
+    title: The app map's 3D view comes last
+    status: accepted
+    context: owner wants the app map to work like Unreal's Blueprints and imagined it in 3D (BRN-0017). CAS's first release ships the map for reading only. owner answered "wwud" on when 3D comes.
+    decision: The order is the 2D map for reading (CAS), then editing in the map, then the 3D world view. Editing logic needs 2D's precision and readable wires; 3D is for overview and watching agents build, which needs the editing and the harness to exist first. Decided by the lead; owner can bring 3D forward.
+    consequences:
+      - BRN-0017 stays draft for editing and 3D until the release after CAS is planned.

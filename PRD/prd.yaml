@@ -995,5 +995,5 @@ items:
     review_note: Reviewed against owner's rerun and the before-and-after design.
   history:
   - revision: 1
-    summary: Draft the see-and-run experiment for owner to approve, three runs per arm as proposed.
+    summary: Draft the see-and-run experiment, three runs per arm (owner's rule of three or more runs per condition).
   evidence: []

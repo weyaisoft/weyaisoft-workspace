@@ -6559,7 +6559,7 @@ files:
   - id: ARC-0010
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 8bcfd4f1def1183641ab02864835a38bda07c207afa645982b8f359629c8af77
+  reviewed_sha256: 73cb0239697f9f8dcc81e9cbcf58d9e35fe3731b488f7cd80118d520ae63fe40
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -6745,7 +6745,7 @@ files:
   - id: BRN-0022
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 9f69d668ab7e51cf4a75c82546dc7bbc600bedceafad2e19b8c1cea98d3264de
+  reviewed_sha256: a9c0c4a4195ba07fd2d7287e109a300b72122d7ef796c874e0be9ae13ba00827
 - path: PRD/experiments/one-capsule.md
   role: support
   mode: inline
@@ -7458,7 +7458,7 @@ files:
   - id: REQ-0021
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 8c2128463726dbc0b433c33a6578ba189477c6c04f6d8ec56ba8deda38e78cb5
+  reviewed_sha256: 7b88ec43b0090d4781487cf05a1b9ec1a125bbc2edcd84f692d49fdddf97e8b7
 - path: PRD/research/scripting-needs.md
   role: support
   mode: inline
@@ -9346,7 +9346,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 7a3595c80015be40f542766400bd2690ffe24e23153a9ab3458df634ecc4391e
+  reviewed_sha256: f6d08f70358ddf69583384a2b1694a7a4433c18ebc6b6d5d19237f6f97f13225
 - path: memory.yaml
   role: support
   mode: inline
@@ -9364,7 +9364,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: f819e0d9c9e5c5b3c205442c636c6f78ffe02c702fca770ac2ea27d4f822c69a
+  reviewed_sha256: 4fb6261df2135a98e4f61a27102ee345d775b8cf7a3b59bdfcceac5ec1393a21
 - path: patterns.yaml
   role: support
   mode: inline
