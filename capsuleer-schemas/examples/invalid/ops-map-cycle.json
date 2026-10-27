@@ -1,0 +1,73 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "typeops.map_cycle",
+  "made_by": {
+    "kind": "package",
+    "id": "typeops"
+  },
+  "intent": "Refuse a mismatched operation contract before execution.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "typeops.mapper.recursive",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "typeops"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.typeops.p.map.title",
+          "intent": "Checks the p.map operation contract.",
+          "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+        },
+        "logic": {
+          "op": {
+            "name": "map",
+            "value_type": {
+              "kind": "list",
+              "item": {
+                "kind": "decimal",
+                "min": "-100",
+                "max": "100",
+                "unit": "percent"
+              },
+              "max_items": 4
+            },
+            "component": "typeops.mapper",
+            "revision": 1
+          }
+        },
+        "home": {
+          "capsule": "typeops.mapper",
+          "host": "nodes"
+        },
+        "bindings": [
+          {
+            "port": "items",
+            "source": {
+              "kind": "context",
+              "ref": "example.input"
+            }
+          }
+        ]
+      },
+      "replaces_revision": null
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

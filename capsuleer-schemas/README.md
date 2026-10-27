@@ -124,7 +124,7 @@ stored.
 | text | text | text from the text table |
 | setting_field | setting_field | a family: one capsule per setting, summonable |
 | cell | cell | a family: one capsule per data field, can feed logic |
-| rule | logic_node | runs one op from the logic engine's 22 |
+| rule | logic_node | runs an op from the catalogue |
 | program | logic_graph | wired rules and cells with a true/false verdict |
 | variable | logic_node | a named, typed value, local to a program or script or shared |
 | use | logic_node | a program or script used by reference, pinned to a revision |
@@ -311,8 +311,8 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
 
 These descriptors work on ports and in stored values. Records, lists and maps reuse `ObjectType`, `ListType`
 and `MapType`; their shapes are checked on const and variable values and preserved across wires. Existing
-const and cache capsules carry the examples in `examples/valid/data-value-types.json`. Computing ops for
-these types are a later step.
+const and cache capsules carry the examples in `examples/valid/data-value-types.json`. Their computing
+signatures and control forms are listed below.
 
 | Type | Descriptor example | Value example |
 |---|---|---|
@@ -342,6 +342,91 @@ Dates use four-digit years and valid Gregorian months and days, including leap-y
 are integers from 0 through 86399999 ms. Zone checks cover identifier shape: letters, digits, underscore,
 plus or minus, optionally separated by slashes, with each component beginning with a letter. They do not
 consult the host's zone database or prove that a name exists. Zone rule data will be pinned in the app image.
+
+## Ops on structured values
+
+These are static contracts for REQ-0039; executing them belongs to IMP-0011. All new ops are stateless,
+have no flow exits, and run on `rule` capsules. `catalogue/core.json` lists their parameters and ports;
+`schemas/capsule.schema.json` checks the parameter shapes. `value_type` supplies the exact descriptor
+shown as `V` below. Ports preserve nested descriptors, including units, bounds and list constraints.
+An input is required unless marked `?`. An optional value is written `optional<T>`.
+
+| Op and parameters | Inputs → outputs |
+|---|---|
+| `record_get(value_type: object, field)` | `record: V` → `out: field type`, wrapped as optional when the field is not required |
+| `record_make(value_type: object, field_ports?)` | One input per declared field, optionally renamed by field_ports, required according to `V.required` → `out: V` |
+| `map(value_type: list, component, revision)` | `items: V` → `out: list<component.out>` |
+| `filter(value_type: list, component, revision)` | `items: V` → `out: V` with `min_items: 0` |
+| `reduce(value_type: list, result_type: A, component, revision)` | `items: V, initial: A` → `out: A` |
+| `sort(value_type: list, order: asc/desc)` | `items: V` → `out: V` |
+| `group(value_type: list, component, revision)` | `items: V` → `out: map<list<V.item>>` keyed by token text |
+| `optional_make(value_type: optional<T>)` | `value: T` → `out: V`; use `const` null for absence |
+| `optional_read(value_type: optional<T>)` | `value: V, fallback: T` → `present: bool, out: T` |
+| `union_make(value_type: union, case)` | `value: V.cases[case]` → `out: V` |
+| `union_read(value_type: union, case)` | `value: V` → `matched: bool, out: optional<V.cases[case]>` |
+| `interval_make(value_type: interval<T>, lo_inclusive?, hi_inclusive?)` | `lo?: T, hi?: T, best?: T` → `out: V` |
+| `interval_read(value_type: interval<T>)` | `value: V` → `lo: optional<T>, hi: optional<T>, best: optional<T>, lo_inclusive: bool, hi_inclusive: bool` |
+| `interval_math(value_type: interval<T>, fn: add/sub/min/max)` | `a: V, b: V` → `out: V` |
+| `interval_contains(value_type: interval<T>)` | `interval: V, value: T` → `out: bool` |
+| `date_add()` | `date: date, days: Days, zone: zone` → `out: date`; declare `days` as an int descriptor in `count` |
+| `time_add(fn: add/sub)` | `at: timestamp, duration: Duration, zone: zone` → `out: timestamp`; declare `duration` as a duration descriptor |
+| `time_at()` | `date: date, time: time_of_day, zone: zone` → `out: timestamp` |
+| `time_parts()` | `at: timestamp, zone: zone` → `date: date, time: time_of_day` |
+| `format(value_type: object, text_key)` | `args: V` → `out: text` (plain, at most 16384 UTF-8 bytes) |
+
+Record field and union case names must exist. `record_make` reserves `out` for its result; use
+`field_ports: {"out":"value"}` to build a record containing an out field. Aliases must name declared
+fields and produce unique input names. The `best` port exists on interval make/read only when `with_best` is true.
+Missing interval bounds are open ends; inclusivity defaults to true. Interval arithmetic supports int,
+decimal and duration, using exact comparisons and matching inner units; it does not add timestamps.
+Bounds propagate under the chosen operation, with best absent unless both inputs supply it. Runtime
+checks reject results outside the descriptor and a best value outside its bounds.
+
+List functions name a pinned **program** interface: map takes `item → out`; filter takes
+`item → out: bool`; group takes `item → out: text` with format `token` and `max_bytes: 64`;
+reduce takes `item, accumulator → out`, with accumulator and out exactly `result_type`. The interface
+combines ports declared by the component's type and the component itself. Extra ports,
+wrong directions and mismatched item or result types are refused. These calls participate in cycle and
+depth checks, including when a component takes its op from its type. Map preserves order and the input
+maximum length; its result does not promise uniqueness or a minimum length. Filter preserves order and
+uniqueness. Reduce folds left, returning initial for an empty list. Sort is stable and accepts int,
+decimal, duration, timestamp, date and time_of_day items. Group preserves item order within each key;
+its entry and group-size bounds are the input maximum length.
+
+Date addition uses signed civil days in the supplied zone. Time addition uses elapsed milliseconds;
+subtraction selects `fn: sub`. Combining local date/time with a zone refuses ambiguous or nonexistent
+local times at runtime. Zone rules and arithmetic execution are outside this validator. Formatting
+resolves `text_key` in the text table and substitutes the named args; a literal template or missing key
+is refused before a run. The rendered result is plain text.
+
+The existing control ops have these additional forms:
+
+| Op and parameters | Ports and flow |
+|---|---|
+| `branch(kind: union, value_type, cases: [{case, exit}])` | Input `value: V`; each named case exit plus required `default` |
+| `branch(kind: ranges, value_type, ranges: [{interval, exit}])` | Input `value: V`; first matching interval exit plus required `default` |
+| `loop(kind, max_iterations)` | Existing items/item or until ports, plus `index: int` in count, from 0 through 99999; body/done exits |
+| `return()` | Inputs are the containing script's outputs; ends the current run immediately, including from a branch or loop body |
+| `use(component, revision, each: true, max_items)` | Each interface port becomes a list of its original type, bounded by max_items; script calls retain next/catch/finally |
+
+A branch without kind keeps its boolean `when` input and then/else exits. Multi-way branches require a
+flow edge for every arm and default; case names and arm exits cannot repeat. Arm exits cannot reuse
+the reserved control exit names. Unlisted union cases, unknown values and values outside all ranges
+take default. Range bounds are checked as interval values of the branch's scalar type. Ordered,
+overlapping ranges use their declaration order. All branch forms also permit catch/finally.
+
+The loop index is zero-based and only readable in body steps or rules wired into those steps, never
+after done. Every flow path to an index consumer must enter through that loop's body exit; a second
+trigger or another path cannot bypass it. Return uses the existing finally routing when cleanup is declared. With `use.each`, all
+input lists must have equal length at runtime and calls run in list order; empty lists make no calls.
+Outputs collect results in the same order. Each and max_items must appear together. A script call's
+maximum effects are multiplied by max_items when checking its caller; ordinary calls keep their
+existing signatures and timeout checks.
+
+`examples/valid/new-type-ops.json` covers every new op, typed wires, both multi-way branches, early
+returns, loop index and list application of programs and scripts. Each new op has a refused signature
+in `examples/invalid/ops-*.json` and an entry in `expect.json`, with additional checks for units,
+component interfaces and cycles, interval best, formatting keys, branch defaults and batch effects.
 
 ## Value type equality
 

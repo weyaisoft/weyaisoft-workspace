@@ -530,6 +530,8 @@ function meaning(world) {
     return c?.logic?.op ?? (name ? { name } : undefined)
   }
   const effectBudget = c => op(c)?.max_effects ?? 0
+  const LIST_CALLS = new Set(['map', 'filter', 'reduce', 'group'])
+  const ordered = ['int', 'decimal', 'duration', 'timestamp', 'date', 'time_of_day']
   // The ops catalogue: one signature for every op the capsule schema allows, each type variable it names declared.
   for (const name of schemas.get('urn:capsuleer:capsule:1').$defs.OpName.enum) if (!world.ops.has(name)) E('ops catalogue', `op ${name} has no signature`)
   for (const [name, e] of world.ops) for (const p of e.ports) {
@@ -560,15 +562,44 @@ function meaning(world) {
   // its set's variable, and those that come from elsewhere (the component it uses, its event, its action or its
   // script's outputs). null when the capsule declares its own (a program's or script's interface).
   const given = (list, direction) => (list ?? []).map(p => ({ name: p.name, direction: direction ?? p.direction, type: p.value_type, required: p.required ?? direction === 'in', many: p.many }))
+  const declaredPorts = c => [...(world.types.get(c?.type?.id)?.ports ?? []), ...(c?.ports ?? [])]
+  const optional = of => of && ({ kind: 'optional', of })
+  const list = (item, max_items) => item && ({ kind: 'list', item, max_items })
+  const recordPort = (o, field) => Object.hasOwn(o.field_ports ?? {}, field) ? o.field_ports[field] : field
+  const derivedType = (o, from) => {
+    const vt = o.value_type, field = vt?.fields?.[o.field]
+    const payload = Object.hasOwn(vt?.cases ?? {}, o.case) ? vt.cases[o.case] : undefined
+    const result = declaredPorts(world.capsules.get(o.component)).find(p => p.name === 'out' && p.direction === 'out')?.value_type
+    switch (from) {
+      case 'value_type': return vt
+      case 'variable': return op(world.capsules.get(o.variable))?.value_type
+      case 'inner': return vt?.of
+      case 'field': return Object.hasOwn(vt?.fields ?? {}, o.field) ? (vt.required?.includes(o.field) ? field : optional(field)) : undefined
+      case 'case_value': return payload
+      case 'optional_case': return optional(payload)
+      case 'optional_inner': return optional(vt?.of)
+      case 'result_type': return o.result_type
+      case 'list_result': return list(result, vt?.max_items)
+      case 'filtered_list': return vt && { ...vt, min_items: 0 }
+      case 'groups': return vt && { kind: 'map', value: list(vt.item, vt.max_items), max_entries: vt.max_items }
+    }
+  }
+  for (const [name, e] of world.ops) for (const rule of Object.values(e.type_vars ?? {})) if (rule.unit) checkUnit(rule.unit, `op ${name} type variable`)
+  const exitsOf = c => {
+    const o = op(c)
+    if (world.ops.get(o?.name)?.exits_from === 'branch_arms') return o.kind ? ['default', 'catch', 'finally', ...(o.cases ?? o.ranges ?? []).map(a => a.exit)] : ['then', 'else', 'catch', 'finally']
+    return EXITS[o?.name] ?? []
+  }
   const signature = (c, e) => {
     const o = op(c), from = e.ports_from
-    const own = e.ports.filter(p => Object.entries(p.only_when ?? {}).every(([k, v]) => o[k] === v)).map(p => ({
-      ...p, type: p.type.from === 'value_type' ? o.value_type : p.type.from === 'variable' ? op(world.capsules.get(o.variable))?.value_type : p.type,
+    const own = e.ports.filter(p => Object.entries(p.only_when ?? {}).every(([k, v]) => String(k.split('.').reduce((value, part) => value?.[part], o) ?? (o.name === 'branch' && k === 'kind' ? 'boolean' : undefined)) === v)).map(p => ({
+      ...p, type: p.type.from ? derivedType(o, p.type.from) : p.type,
     }))
     if (!from) return own
     if (from.source === 'interface') return null
-    if (from.source === 'component') return [...own, ...given(world.capsules.get(o.component)?.ports, from.direction)]
-    if (from.source === 'script_outputs') return [...own, ...given((container(c.id)?.ports ?? []).filter(p => p.direction === 'out'), from.direction)]
+    if (from.source === 'component') return [...own, ...given(declaredPorts(world.capsules.get(o.component)), from.direction).map(p => o.each ? { ...p, type: list(p.type, o.max_items) } : p)]
+    if (from.source === 'record_fields') return [...own, ...Object.entries(o.value_type?.fields ?? {}).map(([field, type]) => ({ name: recordPort(o, field), direction: 'in', type, required: o.value_type.required?.includes(field) ?? false }))]
+    if (from.source === 'script_outputs') return [...own, ...given(declaredPorts(container(c.id)).filter(p => p.direction === 'out'), from.direction)]
     if (from.source === 'action') return [...own, ...given(world.effects.get(o.action)?.ports, from.direction)]
     const ev = ['emit', 'wait'].includes(o.name) ? o.event : o.on === 'event' ? o.ref : o.on === 'button' ? PRESS : null
     return [...own, ...given(world.events.get(ev)?.payload, from.direction)]
@@ -576,10 +607,10 @@ function meaning(world) {
   // A logic capsule's ports are exactly its op's: each declared port must be one of them, in its direction and type,
   // and each type variable is bound to one value type per capsule. Ports left out are filled in from the signature.
   const matchPorts = (c, L) => {
-    const typePorts = world.types.get(c.type.id)?.ports ?? [], own = c.ports ?? []
+    const declarations = declaredPorts(c)
     const o = op(c), e = o && world.ops.get(o.name)
     const sig = e && signature(c, e)
-    if (!sig) return [...typePorts, ...own]
+    if (!sig) return declarations
     const vars = e.type_vars ?? {}, bound = new Map()
     const sharing = v => sig.filter(s => s.type === v || s.type?.list_of === v).map(s => s.name)
     const bind = (v, vt, name) => {
@@ -590,9 +621,10 @@ function meaning(world) {
       const kinds = when && when.values.includes(o[when.param]) ? when.kinds : rule.kinds
       if (kinds && !kinds.includes(vt.kind)) E(L, `${o.name}'s ${name} can't be ${vt.kind}; it must be ${kinds.join(', ')}`)
       if (rule.unit_param && vt.unit !== o[rule.unit_param]) E(L, `${o.name}'s ${name} must be in ${o[rule.unit_param]}, its ${rule.unit_param}`)
+      if (rule.unit && vt.unit !== rule.unit) E(L, `${o.name}'s ${name} must be in ${rule.unit}`)
     }
     const declared = new Map()
-    for (const d of [...typePorts, ...own]) {
+    for (const d of declarations) {
       if (declared.has(d.name)) { E(L, 'port names repeat'); continue }
       declared.set(d.name, d)
       const s = sig.find(x => x.name === d.name)
@@ -609,7 +641,7 @@ function meaning(world) {
       const d = declared.get(s.name)
       const v = typeof s.type === 'string' ? s.type : s.type?.list_of
       const vt = d ? d.value_type : v ? (typeof s.type === 'string' ? bound.get(v)?.vt : undefined) : s.type
-      if (!vt) { if (v) E(L, `${o.name} needs its ${s.name} port declared, to say what ${s.type.list_of ? 'its list holds' : v} is`); continue }
+      if (!vt) { E(L, v ? `${o.name} needs its ${s.name} port declared, to say what ${s.type.list_of ? 'its list holds' : v} is` : `${o.name} cannot resolve type of port ${s.name}`); continue }
       ports.push({ name: s.name, direction: s.direction, value_type: vt, required: s.required, many: s.many })
     }
     return ports
@@ -716,6 +748,38 @@ function meaning(world) {
       if (policyOf(t, 'logic.bypassed') === 'off') E(L, `type ${t.id} has logic switched off`)
       if (t.logic && t.logic.op !== o.name) E(L, `type ${t.id} runs ${t.logic.op}, not ${o.name}`)
       checkUnits(o.value_type, `${L} ${o.name}`)
+      checkUnits(o.result_type, `${L} ${o.name} result`)
+      if (!world.ops.has(o.name)) E(L, `unknown op ${o.name}`)
+      if (o.name === 'record_get' && !Object.hasOwn(o.value_type.fields, o.field)) E(L, `record_get names unknown field ${o.field}`)
+      if (o.name === 'record_make') {
+        const fields = o.value_type.fields, names = Object.keys(fields).map(k => recordPort(o, k))
+        if (new Set(names).size !== names.length || names.includes('out') || Object.keys(o.field_ports ?? {}).some(k => !Object.hasOwn(fields, k))) E(L, 'record_make field ports must name declared fields, be unique and avoid output out')
+      }
+      if (['union_make', 'union_read'].includes(o.name) && !Object.hasOwn(o.value_type.cases, o.case)) E(L, `${o.name} names unknown case ${o.case}`)
+      if (o.name === 'interval_math' && !['int', 'decimal', 'duration'].includes(o.value_type.of.kind)) E(L, 'interval_math requires numeric intervals, not timestamps')
+      if (o.name === 'sort' && !ordered.includes(o.value_type.item.kind)) E(L, 'sort requires ordered scalar items')
+      if (LIST_CALLS.has(o.name)) {
+        const comp = world.capsules.get(o.component), iface = declaredPorts(comp)
+        if (op(comp)?.name !== 'program') E(L, `${o.name} requires a program component`)
+        if (comp && o.revision > comp.revision) E(L, `${o.name} pins a future component revision`)
+        const result = iface.find(p => p.name === 'out' && p.direction === 'out')?.value_type
+        const expected = [{ name: 'item', direction: 'in', value_type: o.value_type.item },
+          ...(o.name === 'reduce' ? [{ name: 'accumulator', direction: 'in', value_type: o.result_type }] : []),
+          { name: 'out', direction: 'out', value_type: o.name === 'filter' ? { kind: 'bool' } : o.name === 'group' ? { kind: 'text', max_bytes: 64, format: 'token' } : o.name === 'reduce' ? o.result_type : result }]
+        if (!result || iface.length !== expected.length || expected.some(p => !iface.some(q => q.name === p.name && q.direction === p.direction && sameType(q.value_type, p.value_type) && !q.many)))
+          E(L, `${o.name} component interface must be ${o.name === 'reduce' ? 'item, accumulator -> out' : 'item -> out'} with matching types and units`)
+      }
+      if (o.name === 'branch' && o.kind) {
+        const arms = o.cases ?? o.ranges, exits = arms.map(a => a.exit)
+        if (new Set(exits).size !== exits.length || exits.some(e => ['default', 'catch', 'finally', 'next', 'then', 'else', 'body', 'done'].includes(e))) E(L, 'branch exits must be unique and not reserved')
+        if (o.kind === 'union') {
+          const cases = arms.map(a => a.case)
+          if (new Set(cases).size !== cases.length || cases.some(k => !Object.hasOwn(o.value_type.cases, k))) E(L, 'branch cases must be unique declared union cases')
+        } else {
+          if (!['int', 'decimal', 'duration', 'timestamp'].includes(o.value_type.kind)) E(L, 'branch ranges require interval-compatible scalar types')
+          for (const [i, a] of arms.entries()) checkValue(world, { kind: 'interval', of: o.value_type }, a.interval, `${L} range[${i}]`, errs)
+        }
+      }
       if (o.unit) checkUnit(o.unit, `${L} ${o.name}`)
       // A convert changes scale within one dimension (percent to ratio), never what is measured (percent to ms).
       const to = o.name === 'convert' && world.units.get(o.unit)
@@ -788,6 +852,7 @@ function meaning(world) {
         }
       }
       if (o.name === 'use') {
+        if (Boolean(o.each) !== (o.max_items !== undefined)) E(L, 'use each and max_items must be declared together')
         const comp = world.capsules.get(o.component), kind = op(comp)?.name
         if (!comp) E(L, `use names unknown component ${o.component}`)
         else if (kind !== 'program' && kind !== 'script') E(L, `use names ${o.component}, which is not a program or script`)
@@ -902,7 +967,7 @@ function meaning(world) {
         const from = world.capsules.get(f.from), to = world.capsules.get(f.to)
         if (!isStep.has(f.from)) { E(L, `flow starts at ${f.from}, which is not a step of this script`); continue }
         if (!isStep.has(f.to)) { E(L, `flow leads to ${f.to}, which is not a step of this script`); continue }
-        if (!(EXITS[op(from).name] ?? []).includes(f.exit)) E(L, `${f.from} (${op(from).name}) has no ${f.exit} exit`)
+        if (!exitsOf(from).includes(f.exit)) E(L, `${f.from} (${op(from).name}) has no ${f.exit} exit`)
         if (f.exit === 'catch') {
           for (const code of f.codes ?? []) if (!world.errors?.has(code)) E(L, `catch names unknown error code ${code}`)
           const prior = caught.get(f.from) ?? []
@@ -919,6 +984,37 @@ function meaning(world) {
         next.set(f.from, [...(next.get(f.from) ?? []), f.to])
       }
       const triggers = steps.filter(x => op(x).name === 'trigger')
+      // Every path to an index consumer must enter through this loop's body exit.
+      const reachableFrom = (start, skipBodyOf) => {
+        const found = new Set(), pending = start ? [start] : []
+        while (pending.length) {
+          const id = pending.pop()
+          if (found.has(id)) continue
+          found.add(id)
+          const following = id === skipBodyOf ? (c.flow ?? []).filter(f => f.from === id && f.exit !== 'body').map(f => f.to) : next.get(id) ?? []
+          pending.push(...following)
+        }
+        return found
+      }
+      for (const s of steps.filter(s => op(s)?.name === 'loop')) {
+        const body = reachableFrom(c.flow?.find(f => f.from === s.id && f.exit === 'body')?.to)
+        const done = reachableFrom(c.flow?.find(f => f.from === s.id && f.exit === 'done')?.to)
+        const bypass = new Set(triggers.flatMap(t => [...reachableFrom(t.id, s.id)]))
+        for (const w of c.wires ?? []) if (w.from.capsule === s.id && w.from.port === 'index') {
+          const consumers = new Set(), pending = [w.to.capsule], seen = new Set()
+          while (pending.length) {
+            const id = pending.pop()
+            if (seen.has(id)) continue
+            seen.add(id)
+            if (isStep.has(id)) consumers.add(id)
+            else pending.push(...(c.wires ?? []).filter(e => e.from.capsule === id).map(e => e.to.capsule))
+          }
+          if (!consumers.size || [...consumers].some(id => !body.has(id) || done.has(id) || bypass.has(id))) E(L, `loop index ${s.id} is only readable inside its body`)
+        }
+      }
+      for (const s of steps) if (op(s)?.name === 'branch' && op(s).kind)
+        for (const exit of exitsOf(s).filter(e => !['catch', 'finally'].includes(e)))
+          if (!used.has(`${s.id}.${exit}`)) E(L, `multi-way branch ${s.id} needs its ${exit} exit`)
       if (!triggers.length) E(L, 'a script needs a trigger')
       const reached = new Set(), state = new Map(), order = []
       let cyclic = false
@@ -954,7 +1050,7 @@ function meaning(world) {
         for (const s of steps) if (!cleanup.has(s.id)) {
           // Every step can fail (including budgets); uncaught failures have an explicit cleanup route.
           if (!used.has(`${s.id}.finally`)) E(L, `finally path can be skipped: ${s.id} has no finally exit`)
-          for (const exit of (EXITS[op(s)?.name] ?? []).filter(e => !['catch', 'finally'].includes(e)))
+          for (const exit of exitsOf(s).filter(e => !['catch', 'finally'].includes(e)))
             if (!used.has(`${s.id}.${exit}`)) E(L, `finally path can be skipped: ${s.id} has no ${exit} exit`)
           if (!guaranteed(s.id)) E(L, `finally path can be skipped from ${s.id}`)
         }
@@ -980,7 +1076,7 @@ function meaning(world) {
       for (const [n, k] of passes) {
         const x = world.capsules.get(n)
         if (op(x)?.name === 'effect') effects += k * (1 + compensationChain(x).length)
-        else if (calls(x)) effects += k * effectBudget(world.capsules.get(op(x).component))
+        else if (calls(x)) effects += k * (op(x).each ? op(x).max_items : 1) * effectBudget(world.capsules.get(op(x).component))
       }
       const most = effectBudget(c)
       if (effects > most) E(L, `may run up to ${effects} effects, over its max_effects of ${most}`)
@@ -998,7 +1094,7 @@ function meaning(world) {
   for (const [id, c] of world.capsules) {
     const box = container(id), kind = op(c)?.name
     if (!box) continue
-    if (kind === 'use') parts.set(box.id, [...(parts.get(box.id) ?? []), op(c).component])
+    if (kind === 'use' || LIST_CALLS.has(kind)) parts.set(box.id, [...(parts.get(box.id) ?? []), op(c).component])
     if (kind === 'program' || kind === 'script') parts.set(box.id, [...(parts.get(box.id) ?? []), id])
   }
   const mark = new Map()
@@ -1031,7 +1127,7 @@ function meaning(world) {
     let depth = 0
     for (const c of children.get(id) ?? []) {
       const kind = op(c)?.name
-      if (kind === 'use') depth = Math.max(depth, 1 + useDepth(op(c).component, next))
+      if (kind === 'use' || LIST_CALLS.has(kind)) depth = Math.max(depth, 1 + useDepth(op(c).component, next))
       else if (children.has(c.id)) depth = Math.max(depth, useDepth(c.id, next))
     }
     depthMemo.set(id, depth)
@@ -1179,7 +1275,7 @@ function checkChangeSet(world, doc, label) {
   for (const [i, entry] of doc.delete.entries()) for (const c of trial.capsules.values()) {
     const refs = [['home.capsule', c.home?.capsule], ['family.of', c.family?.of], ['verdict.capsule', c.verdict?.capsule], ['finally', c.finally]]
     const o = c.logic?.op
-    if (o?.name === 'use') refs.push(['logic.op.component', o.component])
+    if (['use', 'map', 'filter', 'reduce', 'group'].includes(o?.name)) refs.push(['logic.op.component', o.component])
     if (o?.name === 'set') refs.push(['logic.op.variable', o.variable])
     if (o?.name === 'effect') refs.push(['logic.op.compensate', o.compensate])
     if (o?.name === 'trigger' && o.on === 'button') refs.push(['logic.op.ref', o.ref])
@@ -1295,6 +1391,55 @@ if (args.length) {
   errs.push(...checkWorld(world))
   assert.deepEqual(world, before, 'validation must not change the supplied world')
   if (errs.length) { for (const e of errs) console.log('FAIL', e); process.exit(1) }
+  // A reachable body consumer can still run without a loop pass through another flow path.
+  for (const route of ['trigger', 'branch', 'catch']) {
+    const probe = structuredClone(world), script = probe.capsules.get('typeops.indices')
+    delete script.label
+    const loop = 'typeops.indices.loop', consumer = 'typeops.indices.save'
+    if (route === 'catch') script.flow.push({ from: loop, exit: 'catch', to: consumer })
+    else {
+      const bypass = structuredClone(probe.capsules.get('typeops.indices.start'))
+      delete bypass.label; bypass.id = 'typeops.indices.bypass'
+      if (route === 'branch') {
+        bypass.logic.op = { name: 'branch' }
+        bypass.bindings = [{ port: 'when', source: { kind: 'context', ref: 'example.input' } }]
+        script.flow.find(f => f.from === 'typeops.indices.start').to = bypass.id
+        script.flow.push({ from: bypass.id, exit: 'then', to: loop }, { from: bypass.id, exit: 'else', to: consumer })
+      } else script.flow.push({ from: bypass.id, exit: 'next', to: consumer })
+      assert.deepEqual(structure(bypass, 'index-bypass'), [])
+      const errors = []; add(probe, bypass, errors, 'index-bypass'); assert.deepEqual(errors, [])
+    }
+    assert.deepEqual(structure(script, 'index-bypass-script'), [])
+    assert(meaning(probe).some(e => e.includes(`loop index ${loop} is only readable inside its body`)), `${route} must not bypass the loop body`)
+  }
+  // Complete and split type-supplied interfaces work with implicit program ops and use.each too.
+  for (const split of [false, true]) {
+    const probe = structuredClone(world)
+    for (const id of ['mapper', 'predicate', 'reducer', 'keyer']) {
+      const component = probe.capsules.get(`typeops.${id}`), type = structuredClone(probe.types.get('program'))
+      delete component.label; delete type.label
+      type.id = `typeops.${id}_interface`
+      type.ports = component.ports.filter(p => !split || p.direction === 'out')
+      component.ports = split ? component.ports.filter(p => p.direction === 'in') : []
+      component.type.id = type.id
+      assert.equal(component.logic, undefined, 'exercise the type-declared program op')
+      assert.deepEqual(structure(type, 'component-interface-type'), [])
+      assert.deepEqual(structure(component, 'component-interface'), [])
+      const errors = []; add(probe, type, errors, 'component-interface-type'); assert.deepEqual(errors, [])
+    }
+    assert.deepEqual(meaning(probe), [], `list calls must accept ${split ? 'split' : 'type-supplied'} interfaces`)
+    // Inherited inputs, result types and extra ports still take part in refusal checks.
+    for (const [id, port] of [['mapper', 'item'], ['predicate', 'out'], ['reducer', 'accumulator'], ['keyer', 'out']]) {
+      const bad = structuredClone(probe), component = bad.capsules.get(`typeops.${id}`)
+      const declaration = [...bad.types.get(component.type.id).ports, ...component.ports].find(p => p.name === port)
+      declaration.value_type = { kind: 'zone' }
+      assert(meaning(bad).some(e => e.includes('component interface must be')), `${id} must refuse a mismatched ${port}`)
+    }
+    const extra = structuredClone(probe)
+    extra.types.get('typeops.mapper_interface').ports.push({ name: 'unexpected', direction: 'out', value_type: { kind: 'bool' } })
+    assert(meaning(extra).some(e => e.includes('map component interface must be')))
+  }
+  console.log('PASS loop-index dominance and complete type-supplied list component interfaces')
   // Revisions order versions of one record, never app-wide versus capsule-specific limits.
   const systemProbe = (setting, records) => {
     const probe = structuredClone(world)

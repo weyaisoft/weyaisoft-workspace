@@ -1,0 +1,66 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "typeops.union_default",
+  "made_by": {
+    "kind": "package",
+    "id": "typeops"
+  },
+  "intent": "Refuse a mismatched operation contract before execution.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "typeops.union",
+        "type": {
+          "id": "script",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "typeops"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.typeops.union.title",
+          "intent": "Checks the union operation contract.",
+          "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+        },
+        "logic": {
+          "op": {
+            "name": "script",
+            "max_effects": 0
+          }
+        },
+        "flow": [
+          {
+            "from": "typeops.union.start",
+            "exit": "next",
+            "to": "typeops.union.branch"
+          },
+          {
+            "from": "typeops.union.branch",
+            "exit": "reading",
+            "to": "typeops.union.reading"
+          },
+          {
+            "from": "typeops.union.branch",
+            "exit": "ready",
+            "to": "typeops.union.ready"
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

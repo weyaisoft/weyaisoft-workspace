@@ -1,0 +1,67 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "typeops.record_alias",
+  "made_by": {
+    "kind": "package",
+    "id": "typeops"
+  },
+  "intent": "Refuse a mismatched operation contract before execution.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "typeops.p.record_alias",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "typeops"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.typeops.p.record_alias.title",
+          "intent": "Builds a record whose field is named out.",
+          "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+        },
+        "logic": {
+          "op": {
+            "name": "record_make",
+            "value_type": {
+              "kind": "object",
+              "fields": {
+                "out": {
+                  "kind": "bool"
+                }
+              },
+              "required": [
+                "out"
+              ]
+            },
+            "field_ports": {
+              "out": "out"
+            }
+          }
+        },
+        "home": {
+          "capsule": "typeops.p",
+          "host": "nodes"
+        },
+        "bindings": []
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

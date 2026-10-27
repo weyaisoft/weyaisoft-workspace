@@ -108,7 +108,7 @@
         "type": "object", "additionalProperties": false, "required": ["from", "exit", "to"],
         "properties": {
           "from": { "type": "string", "maxLength": 160 },
-          "exit": { "enum": ["next", "then", "else", "body", "done", "catch", "finally"] },
+          "exit": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
           "codes": { "description": "Only on a catch exit: handled error codes. Omitted means all errors. Catch lists from one step must not overlap.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } },
           "to": { "type": "string", "maxLength": 160 }
         }
@@ -137,11 +137,28 @@
     },
     "OpName": {
       "enum": ["program", "input", "const", "disabled", "clock", "compare", "range", "member", "math", "clamp", "round", "convert", "all", "any", "not", "count_in_window", "timer", "cycle", "latch", "sample", "peak", "emit",
-        "select", "fallback", "cache", "variable", "use", "script", "trigger", "branch", "loop", "set", "return", "effect", "fail", "wait"]
+        "select", "fallback", "cache", "variable", "use", "script", "trigger", "branch", "loop", "set", "return", "effect", "fail", "wait",
+        "record_get", "record_make", "map", "filter", "reduce", "sort", "group", "optional_make", "optional_read", "union_make", "union_read", "interval_make", "interval_read", "interval_math", "interval_contains", "date_add", "time_add", "time_at", "time_parts", "format"]
     },
     "Op": {
-      "description": "The logic engine's vocabulary (22 ops), plus: select and fallback (value choices); variable (a named value); use (a program or script by reference); script (a capsule of steps); and the script steps trigger, branch, loop, set, return and effect. Every op's parameters, ports, exits and state are in the catalogue's ops.",
+      "description": "The logic engine's catalogued vocabulary. Every op's parameters, ports, exits and state are in the catalogue's ops.",
       "oneOf": [
+        {"type":"object","additionalProperties":false,"required":["name","value_type","field"],"properties":{"name":{"enum":["record_get"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ObjectType"},"field":{"$ref":"urn:capsuleer:value-types:1#/$defs/Token"}}},
+        {"type":"object","additionalProperties":false,"required":["name","value_type"],"properties":{"name":{"enum":["record_make"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ObjectType"},"field_ports":{"type":"object","propertyNames":{"$ref":"urn:capsuleer:value-types:1#/$defs/Token"},"additionalProperties":{"$ref":"urn:capsuleer:value-types:1#/$defs/Token"}}}},
+        {"type":"object","additionalProperties":false,"required":["name","value_type","component","revision"],"properties":{"name":{"enum":["map","filter","group"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ListType"},"component":{"type":"string","maxLength":160},"revision":{"type":"integer","minimum":1}}},
+        {"type":"object","additionalProperties":false,"required":["name","value_type","component","revision","result_type"],"properties":{"name":{"enum":["reduce"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ListType"},"component":{"type":"string","maxLength":160},"revision":{"type":"integer","minimum":1},"result_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ValueType"}}},
+        {"type":"object","additionalProperties":false,"required":["name","value_type","order"],"properties":{"name":{"enum":["sort"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ListType"},"order":{"enum":["asc","desc"]}}},
+        {"type":"object","additionalProperties":false,"required":["name","value_type"],"properties":{"name":{"enum":["optional_make","optional_read"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/OptionalType"}}},
+        {"type":"object","additionalProperties":false,"required":["name","value_type","case"],"properties":{"name":{"enum":["union_make","union_read"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/UnionType"},"case":{"$ref":"urn:capsuleer:value-types:1#/$defs/Token"}}},
+        {"type":"object","additionalProperties":false,"required":["name","value_type"],"properties":{"name":{"enum":["interval_make"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/IntervalType"},"lo_inclusive":{"type":"boolean"},"hi_inclusive":{"type":"boolean"}}},
+        {"type":"object","additionalProperties":false,"required":["name","value_type"],"properties":{"name":{"enum":["interval_read","interval_contains"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/IntervalType"}}},
+        {"type":"object","additionalProperties":false,"required":["name","value_type","fn"],"properties":{"name":{"enum":["interval_math"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/IntervalType"},"fn":{"enum":["add","sub","min","max"]}}},
+        {"type":"object","additionalProperties":false,"required":["name"],"properties":{"name":{"enum":["date_add","time_at","time_parts"]}}},
+        {"type":"object","additionalProperties":false,"required":["name","fn"],"properties":{"name":{"const":"time_add"},"fn":{"enum":["add","sub"]}}},
+        {"type":"object","additionalProperties":false,"required":["name","value_type","text_key"],"properties":{"name":{"enum":["format"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ObjectType"},"text_key":{"$ref":"urn:capsuleer:value-types:1#/$defs/DottedId"}}},
+        {"type":"object","additionalProperties":false,"required":["name"],"properties":{"name":{"const":"branch"}}},
+        {"type":"object","additionalProperties":false,"required":["name","value_type","kind","cases"],"properties":{"name":{"enum":["branch"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/UnionType"},"kind":{"const":"union"},"cases":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"object","additionalProperties":false,"required":["case","exit"],"properties":{"case":{"$ref":"urn:capsuleer:value-types:1#/$defs/Token"},"exit":{"$ref":"urn:capsuleer:value-types:1#/$defs/Token"}}}}}},
+        {"type":"object","additionalProperties":false,"required":["name","value_type","kind","ranges"],"properties":{"name":{"enum":["branch"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ValueType"},"kind":{"const":"ranges"},"ranges":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["exit","interval"],"properties":{"exit":{"$ref":"urn:capsuleer:value-types:1#/$defs/Token"},"interval":{}}}}}},
         { "description": "Fail a run with a catalogued code and a reason from the text table. May run on a step or rule capsule.",
           "type": "object", "additionalProperties": false, "required": ["name", "code", "reason_key"],
           "properties": { "name": { "const": "fail" }, "code": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" }, "reason_key": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" } } },
@@ -150,7 +167,7 @@
           "properties": { "name": { "const": "wait" }, "event": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" }, "timeout_ms": { "type": "integer", "minimum": 1 } } },
         { "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "enum": ["program", "disabled", "clock", "clamp", "all", "any", "not", "latch", "sample", "peak"] } } },
         { "description": "select: inputs when (true/false), then and else, output out; gives then when when is a known true, else otherwise. fallback: inputs value and otherwise, output out; gives value when it is known, otherwise when it is unknown or an error. Inputs and output share one value type. branch: exits then or else on its when input; return: ends the script, its inputs giving the script's outputs.",
-          "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "enum": ["select", "fallback", "branch", "return"] } } },
+          "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "enum": ["select", "fallback", "return"] } } },
         { "description": "A capsule of steps. max_effects: the most effects one run may take, counting each effect step once per pass of every loop it sits in and a call as the called script's own maximum.",
           "type": "object", "additionalProperties": false, "required": ["name", "max_effects"],
           "properties": { "name": { "const": "script" }, "max_effects": { "type": "integer", "minimum": 0 } } },
@@ -162,7 +179,7 @@
           "properties": { "name": { "const": "variable" }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" }, "value": {}, "scope": { "enum": ["local", "shared"] } } },
         { "description": "Runs a program or script by reference, pinned to the revision it was built against. Its ports are exactly that component's interface ports.",
           "type": "object", "additionalProperties": false, "required": ["name", "component", "revision"],
-          "properties": { "name": { "const": "use" }, "component": { "type": "string", "maxLength": 160 }, "revision": { "type": "integer", "minimum": 1 }, "timeout_ms": { "description": "Script calls only; defaults to logic.call_timeout_ms.", "type": "integer", "minimum": 1 } } },
+          "properties": { "name": { "const": "use" }, "component": { "type": "string", "maxLength": 160 }, "revision": { "type": "integer", "minimum": 1 }, "timeout_ms": { "description": "Script calls only; defaults to logic.call_timeout_ms.", "type": "integer", "minimum": 1 }, "each": { "description": "Lift every interface port to a list and apply the component once per position. Input lengths must agree at runtime.", "const": true }, "max_items": { "type": "integer", "minimum": 1, "maximum": 1024 } } },
         { "description": "What starts a script. call: another script's use step; event: a catalogued event (ref, its id); button: the press gesture on a capsule (ref, a capsule id); clock: every every_ms milliseconds. Its output ports are the event's payload.",
           "type": "object", "additionalProperties": false, "required": ["name", "on"],
           "properties": { "name": { "const": "trigger" }, "on": { "enum": ["call", "event", "button", "clock"] }, "ref": { "type": "string", "maxLength": 160 }, "every_ms": { "type": "integer", "minimum": 1 } } },

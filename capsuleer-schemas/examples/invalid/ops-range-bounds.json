@@ -1,0 +1,83 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "typeops.range_bounds",
+  "made_by": {
+    "kind": "package",
+    "id": "typeops"
+  },
+  "intent": "Refuse a mismatched operation contract before execution.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "typeops.ranges.branch",
+        "type": {
+          "id": "step",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "typeops"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.typeops.ranges.branch.title",
+          "intent": "Checks the ranges.branch operation contract.",
+          "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+        },
+        "logic": {
+          "op": {
+            "name": "branch",
+            "kind": "ranges",
+            "value_type": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "ranges": [
+              {
+                "exit": "negative",
+                "interval": {
+                  "lo": "20",
+                  "hi": "10"
+                }
+              },
+              {
+                "exit": "positive",
+                "interval": {
+                  "lo": "0"
+                }
+              }
+            ]
+          }
+        },
+        "home": {
+          "capsule": "typeops.ranges",
+          "host": "steps"
+        },
+        "bindings": [
+          {
+            "port": "value",
+            "source": {
+              "kind": "context",
+              "ref": "example.input"
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

@@ -1,0 +1,80 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "typeops.interval_output_unit",
+  "made_by": {
+    "kind": "package",
+    "id": "typeops"
+  },
+  "intent": "Refuse a mismatched operation contract before execution.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "typeops.p.interval_math",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "typeops"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.typeops.p.interval_math.title",
+          "intent": "Checks the p.interval_math operation contract.",
+          "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+        },
+        "logic": {
+          "op": {
+            "name": "interval_math",
+            "value_type": {
+              "kind": "interval",
+              "of": {
+                "kind": "decimal",
+                "min": "-100",
+                "max": "100",
+                "unit": "percent"
+              },
+              "with_best": true
+            },
+            "fn": "add"
+          }
+        },
+        "home": {
+          "capsule": "typeops.p",
+          "host": "nodes"
+        },
+        "bindings": [],
+        "ports": [
+          {
+            "name": "out",
+            "direction": "out",
+            "value_type": {
+              "kind": "interval",
+              "of": {
+                "kind": "decimal",
+                "min": "-100",
+                "max": "100",
+                "unit": "ms"
+              },
+              "with_best": true
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}
