@@ -19,7 +19,7 @@
       }
     },
     "settings": { "type": "array", "maxItems": 512, "items": { "$ref": "urn:capsuleer:setting-definition:1#/$defs/SettingDefinition" } },
-    "units": { "description": "Units the package adds, each id starting <package name>- (acme-lux), since a unit id is a token and can't hold a dot.", "type": "array", "maxItems": 64, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/UnitDefinition" } },
+    "units": { "description": "Units the package adds, each id starting <package name>- (acme-unit), since a unit id is a token and can't hold a dot.", "type": "array", "maxItems": 64, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/UnitDefinition" } },
     "types": { "type": "array", "maxItems": 128, "items": { "$ref": "urn:capsuleer:capsule-type:1" } },
     "capsules": { "type": "array", "maxItems": 4096, "items": { "$ref": "urn:capsuleer:capsule:1" } },
     "themes": { "type": "array", "maxItems": 32, "items": { "$ref": "urn:capsuleer:theme:1" } },

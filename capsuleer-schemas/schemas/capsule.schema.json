@@ -79,7 +79,7 @@
           "source": {
             "type": "object", "additionalProperties": false, "required": ["kind", "ref"],
             "properties": {
-              "kind": { "description": "table_field: a live data table's field (readings.value); setting: a setting's resolved value; context: supplied by the caller; variable: a shared variable capsule's value (ref is its id).", "enum": ["table_field", "setting", "context", "variable"] },
+              "kind": { "description": "table_field: a live data table's field (<table>.<field>); setting: a setting's resolved value; context: supplied by the caller; variable: a shared variable capsule's value (ref is its id).", "enum": ["table_field", "setting", "context", "variable"] },
               "ref": { "type": "string", "maxLength": 128 }
             }
           }

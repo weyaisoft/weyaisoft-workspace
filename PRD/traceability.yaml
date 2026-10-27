@@ -8410,7 +8410,7 @@ files:
   - id: REQ-0015
     reviewed_revision: 1
     review_note: Reviewed against the cache op requirement.
-  reviewed_sha256: 5ad7b990915c9b6717f6f6e446b62b985f0e7e3fdf53d513e56a6838eee33fc0
+  reviewed_sha256: bc3f6cc41d16bf31b18c61750bfe06afcada0b5e6fd19dc65a07703abd184a20
 - path: capsuleer-schemas/schemas/core.schema.json
   role: support
   mode: manifest
@@ -8488,7 +8488,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Reviewed against the mandatory identity and catalogue history requirement.
-  reviewed_sha256: 9572fe554d7aeee3546f741037bcaa9617965e48ab2a6f9e3f28b5fa7d6f0669
+  reviewed_sha256: 4a7e185c130872346c197864d0454a2266dc3a5193fed61e308117ef106d4a17
 - path: capsuleer-schemas/schemas/setting-catalogue.schema.json
   role: support
   mode: manifest
