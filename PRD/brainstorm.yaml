@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 DOC-0001
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 DOC-0001
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0001
-revision: 11
+revision: 12
 document: brainstorm
 status: draft
 title: Brainstorm
@@ -493,4 +493,26 @@ items:
   history:
   - revision: 1
     summary: Record the lead's renderer proposal for owner's approval with the CAS plan.
+  evidence: []
+- id: BRN-0029
+  revision: 1
+  kind: product_idea
+  title: Capsuleer's tools as an ecosystem in three circles - Build, Check and Run
+  description: owner - turn the tools into an ecosystem shown as a three-circle Venn diagram, like the DevOps one
+    (Development, QA, Operations). In capsule terms the circles are Build (schemas, catalogue, assembler, packages),
+    Check (examples, screen check, keyboard pass, failure log) and Run (Fork capsule store, logic runtime, renderer).
+    The overlaps hold the tools that join two jobs - the compiler, change sets and the fail-fast loop between Build and
+    Check; the app map and worldlines between Build and Run; the box map and perception between Check and Run. The
+    centre is not a role but the one thing every tool works on - the capsules and the compiled app image built from
+    them. The map shows gaps (Run has nothing yet for hosting a CAS app for other people or watching it in use) and
+    matches the team (developers build, reviewer and QA check, the lead runs merges and releases). The lead suggests
+    using it as the organising map for the tools now, and as a CAS home screen made of capsules after the first
+    release; that choice is owner's.
+  status: draft
+  origin_ids:
+  - BRN-0029
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's three-circle tool ecosystem with the lead's placement of the planned tools.
   evidence: []

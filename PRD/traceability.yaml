@@ -6603,11 +6603,12 @@ files:
   - id: BRN-0028
     reviewed_revision: 1
     review_note: Reviewed for the CAS plan (revision 1).
+  - id: BRN-0029
+    reviewed_revision: 1
+    review_note: Reviewed for the tool ecosystem idea (revision 1).
   - id: DOC-0001
-    reviewed_revision: 11
-    review_note: 'Reviewed revision 11: adds CAS as the first release (BRN-0023), no cheating (BRN-0024),
-      the compiler (BRN-0025), the fail-fast build method (BRN-0026), the experiment''s findings (BRN-0027)
-      and the renderer proposal (BRN-0028); revises BRN-0013, BRN-0017 and BRN-0021.'
+    reviewed_revision: 12
+    review_note: 'Reviewed revision 12: adds owner''s three-circle tool ecosystem (BRN-0029) as a draft.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6720,7 +6721,7 @@ files:
   - id: BRN-0022
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: d09b9f49e977730f0b4a5d05ba76ca14d5eca862413db343db813c7e6461f2c1
+  reviewed_sha256: 33985717f729692b1ac43d644c27d621dfdb3bbdbe5bd1433790600a2469bad1
 - path: PRD/experiments/one-capsule.md
   role: support
   mode: inline
