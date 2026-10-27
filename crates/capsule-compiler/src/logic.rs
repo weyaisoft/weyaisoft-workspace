@@ -1,0 +1,1963 @@
+// trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
+//! Static graphs and declared run limits. No execution, confidentiality or trace acceptance.
+use super::{nearest, policy, types, World, EVENT_WAITS, LIST_CALLS};
+use crate::{integer, list, s, schema::Schemas, Diagnostic, Phase};
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
+
+type Graph = BTreeMap<String, Vec<String>>;
+const RESERVED_BRANCH_EXITS: &[&str] = &[
+    "default", "catch", "finally", "next", "then", "else", "body", "done",
+];
+
+#[derive(Default)]
+pub(super) struct Cache {
+    previous: Option<(u64, Vec<Diagnostic>)>,
+}
+pub(super) fn base(
+    w: &World,
+    schemas: &Schemas,
+    ports: &types::Ports,
+    errors: &mut Vec<Diagnostic>,
+    cache: &mut Cache,
+    unchanged: bool,
+) {
+    if let Some((_, previous)) = cache
+        .previous
+        .as_ref()
+        .filter(|(r, _)| unchanged && *r == w.revision)
+    {
+        errors.extend(previous.iter().cloned());
+        return;
+    }
+    let mut found = vec![];
+    check(w, schemas, ports, &mut found);
+    if unchanged {
+        cache.previous = Some((w.revision, found.clone()));
+    }
+    errors.extend(found);
+}
+fn issue(
+    errors: &mut Vec<Diagnostic>,
+    code: &'static str,
+    cap: &str,
+    path: &str,
+    message: impl Into<String>,
+) {
+    let mut d = Diagnostic::new(Phase::Logic, code, cap, path, message);
+    d.fix = "Correct the named graph declaration or declare a run budget within the catalogue and system limits.".into();
+    errors.push(d);
+}
+fn edge(graph: &mut Graph, from: &str, to: &str) {
+    graph.entry(from.into()).or_default().push(to.into());
+}
+fn reachable(graph: &Graph, starts: impl IntoIterator<Item = String>) -> BTreeSet<String> {
+    let mut found = BTreeSet::new();
+    let mut pending: Vec<_> = starts.into_iter().collect();
+    while let Some(id) = pending.pop() {
+        if found.insert(id.clone()) {
+            pending.extend(graph.get(&id).into_iter().flatten().cloned());
+        }
+    }
+    found
+}
+// Postorder supplies a topological evaluation order for acyclic graphs; stateful edges are removed by the caller.
+fn order(
+    graph: &Graph,
+    starts: impl IntoIterator<Item = String>,
+) -> (BTreeSet<String>, Vec<String>, bool) {
+    let mut state = BTreeMap::new();
+    let mut post = vec![];
+    let mut cyclic = false;
+    for start in starts {
+        let mut pending = vec![(start, false)];
+        while let Some((id, leaving)) = pending.pop() {
+            if leaving {
+                state.insert(id.clone(), 2);
+                post.push(id);
+                continue;
+            }
+            match state.get(&id) {
+                Some(1) => {
+                    cyclic = true;
+                    continue;
+                }
+                Some(2) => continue,
+                _ => {}
+            }
+            state.insert(id.clone(), 1);
+            pending.push((id.clone(), true));
+            for next in graph.get(&id).into_iter().flatten().rev() {
+                pending.push((next.clone(), false));
+            }
+        }
+    }
+    (state.into_keys().collect(), post, cyclic)
+}
+
+struct Logic<'a> {
+    w: &'a World,
+    schemas: &'a Schemas,
+    ops: BTreeMap<String, Value>,
+    ports: &'a types::Ports,
+    owners: BTreeMap<String, String>,
+    members: Graph,
+    children: Graph,
+}
+impl<'a> Logic<'a> {
+    fn new(w: &'a World, schemas: &'a Schemas, ports: &'a types::Ports) -> Self {
+        let mut this = Self {
+            w,
+            schemas,
+            ops: BTreeMap::new(),
+            ports,
+            owners: BTreeMap::new(),
+            members: Graph::new(),
+            children: Graph::new(),
+        };
+        for (id, e) in w.table("capsule") {
+            this.ops.insert(id.clone(), w.op(&e.value));
+            if let Some(owner) = types::container(w, &e.value) {
+                this.owners.insert(id.clone(), s(&owner["id"]).into());
+                edge(&mut this.members, s(&owner["id"]), id);
+            }
+            if let Some(parent) = e.value["home"]["capsule"].as_str() {
+                edge(&mut this.children, parent, id);
+            }
+        }
+        this
+    }
+    fn cap(&self, id: &str) -> &Value {
+        self.w.get("capsule", id).unwrap_or(&Value::Null)
+    }
+    fn op(&self, id: &str) -> &Value {
+        self.ops.get(id).unwrap_or(&Value::Null)
+    }
+    fn kind(&self, id: &str) -> &str {
+        s(&self.op(id)["name"])
+    }
+    fn owner(&self, id: &str) -> &str {
+        self.owners.get(id).map(String::as_str).unwrap_or("")
+    }
+    fn children_of(&self, id: &str) -> impl Iterator<Item = &String> {
+        self.members.get(id).into_iter().flatten()
+    }
+    fn ps(&self, id: &str) -> &[Value] {
+        self.ports.get(id).map(Vec::as_slice).unwrap_or(&[])
+    }
+    fn members(&self, owner: &str, id: &str) -> bool {
+        owner == id || self.owner(id) == owner
+    }
+    fn step(&self, id: &str) -> bool {
+        self.w
+            .get("op", self.kind(id))
+            .is_some_and(|o| o["step"] == true)
+    }
+    fn call(&self, id: &str) -> bool {
+        self.kind(id) == "use" && self.kind(s(&self.op(id)["component"])) == "script"
+    }
+    fn within(&self, id: &str, root: &str) -> bool {
+        let mut at = id;
+        let mut seen = BTreeSet::new();
+        while seen.insert(at) {
+            if at == root {
+                return true;
+            }
+            let Some(parent) = self.cap(at)["home"]["capsule"].as_str() else {
+                break;
+            };
+            at = parent;
+        }
+        false
+    }
+    fn exits(&self, id: &str) -> Vec<String> {
+        let o = self.op(id);
+        if self
+            .w
+            .get("op", self.kind(id))
+            .is_some_and(|e| e["exits_from"] == "branch_arms")
+        {
+            let mut exits = if o["kind"].is_string() {
+                vec!["default", "catch", "finally"]
+            } else {
+                vec!["then", "else", "catch", "finally"]
+            }
+            .into_iter()
+            .map(String::from)
+            .collect::<Vec<_>>();
+            if o["kind"].is_string() {
+                exits.extend(
+                    list(o.get("cases").unwrap_or(&o["ranges"]))
+                        .iter()
+                        .map(|a| s(&a["exit"]).into()),
+                );
+            }
+            exits
+        } else {
+            self.w
+                .get("op", self.kind(id))
+                .map(|e| list(&e["exits"]).iter().map(|v| s(v).into()).collect())
+                .unwrap_or_default()
+        }
+    }
+    fn limit(&self, c: &Value, setting: &str, parents: &[&Value]) -> f64 {
+        let scopes: Vec<_> = std::iter::once(c).chain(parents.iter().copied()).collect();
+        let mut current: BTreeMap<&str, &Value> = BTreeMap::new();
+        for e in &self.w.values {
+            let v = &e.value;
+            let target = s(&v["capsule"]);
+            if v["setting"] != setting
+                || v["scope"] != "system"
+                || (target != "*" && !scopes.iter().any(|c| s(&c["id"]) == target))
+            {
+                continue;
+            }
+            if current
+                .get(target)
+                .is_none_or(|old| integer(&v["revision"]) > integer(&old["revision"]))
+            {
+                current.insert(target, v);
+            }
+        }
+        let combine = |a: f64, b: f64| {
+            if setting == "logic.min_period_ms" {
+                a.max(b)
+            } else {
+                a.min(b)
+            }
+        };
+        let system = current
+            .values()
+            .filter_map(|v| integer(&v["value"]))
+            .reduce(combine);
+        let declaration = scopes.iter().find_map(|c| c["values"].get(setting));
+        let default = scopes.iter().find_map(|c| {
+            self.w
+                .get("type", s(&c["type"]["id"]))
+                .and_then(|t| t["defaults"].get(setting))
+        });
+        let declared = declaration
+            .or(default)
+            .or_else(|| {
+                self.w
+                    .get("setting", setting)
+                    .and_then(|s| s.get("default"))
+            })
+            .and_then(integer)
+            .unwrap_or(f64::INFINITY);
+        match (system, declaration) {
+            (Some(system), Some(_)) => combine(system, declared),
+            (Some(system), None) => system,
+            (None, _) => declared,
+        }
+    }
+    fn budget(&self, id: &str) -> f64 {
+        integer(&self.op(id)["max_effects"]).unwrap_or(0.0)
+    }
+    fn component_effects(&self, id: &str) -> f64 {
+        let o = self.op(id);
+        let Some(component) = o["component"].as_str() else {
+            return 0.0;
+        };
+        let times = if o["each"] == true {
+            integer(&o["max_items"]).unwrap_or(0.0)
+        } else if LIST_CALLS.contains(&self.kind(id)) {
+            integer(&o["value_type"]["max_items"]).unwrap_or(0.0)
+        } else {
+            1.0
+        };
+        times * self.budget(component)
+    }
+    fn program_effects(&self, id: &str) -> f64 {
+        match self.kind(id) {
+            "emit" => 1.0,
+            "program" => self.budget(id),
+            _ if self.kind(s(&self.op(id)["component"])) == "program" => self.component_effects(id),
+            _ => 0.0,
+        }
+    }
+    fn compensation(&self, id: &str) -> Vec<String> {
+        let mut seen = BTreeSet::from([id.to_string()]);
+        let mut at = id;
+        let mut chain = vec![];
+        while let Some(next) = self.op(at)["compensate"].as_str() {
+            if self.w.get("capsule", next).is_none() || !seen.insert(next.into()) {
+                break;
+            }
+            chain.push(next.into());
+            at = next;
+        }
+        chain
+    }
+    fn port<'b>(
+        &'b self,
+        owner: &str,
+        endpoint: &Value,
+        direction: &str,
+        path: &str,
+        errors: &mut Vec<Diagnostic>,
+    ) -> Option<&'b Value> {
+        let id = s(&endpoint["capsule"]);
+        let name = s(&endpoint["port"]);
+        if !self.members(owner, id) {
+            issue(
+                errors,
+                "L_WIRE_MEMBER",
+                owner,
+                path,
+                format!("wire capsule {id} is not inside this component"),
+            );
+        }
+        let Some(p) = self.ps(id).iter().find(|p| p["name"] == name) else {
+            issue(
+                errors,
+                "L_WIRE_PORT",
+                owner,
+                &format!("{path}.port"),
+                format!("{id} has no port {name}"),
+            );
+            errors.last_mut().unwrap().nearest =
+                nearest(name, self.ps(id).iter().map(|p| s(&p["name"])));
+            return None;
+        };
+        let want = if id == owner {
+            if direction == "out" {
+                "in"
+            } else {
+                "out"
+            }
+        } else {
+            direction
+        };
+        if p["direction"] != want {
+            issue(
+                errors,
+                "L_WIRE_DIRECTION",
+                owner,
+                path,
+                format!(
+                    "{id}.{name} is an {} port, wired as {direction}",
+                    s(&p["direction"])
+                ),
+            );
+        }
+        Some(p)
+    }
+    fn wires(
+        &self,
+        id: &str,
+        c: &Value,
+        path: &str,
+        supplied: &mut BTreeSet<(String, String)>,
+        errors: &mut Vec<Diagnostic>,
+    ) {
+        let kind = self.kind(id);
+        if c.get("flow").is_some() && kind != "script" {
+            issue(
+                errors,
+                "L_FLOW_OWNER",
+                id,
+                &format!("{path}.flow"),
+                "only a script capsule has a flow",
+            );
+        }
+        if c.get("finally").is_some() && kind != "script" {
+            issue(
+                errors,
+                "L_FINALLY_OWNER",
+                id,
+                &format!("{path}.finally"),
+                "only a script capsule declares a finally entry",
+            );
+        }
+        if c.get("verdict").is_some() && kind != "program" {
+            issue(
+                errors,
+                "L_VERDICT_OWNER",
+                id,
+                &format!("{path}.verdict"),
+                "only a program capsule has a verdict",
+            );
+        }
+        if !["wires", "verdict", "flow"]
+            .iter()
+            .any(|k| c.get(*k).is_some())
+        {
+            return;
+        }
+        if !["program", "script", "state_machine"].contains(&kind) {
+            issue(
+                errors,
+                "L_WIRE_OWNER",
+                id,
+                path,
+                "only a program, script or state_machine capsule has wires",
+            );
+        }
+        let mut writers = BTreeMap::new();
+        for child in std::iter::once(id).chain(self.children_of(id).map(String::as_str)) {
+            for b in list(&self.cap(child)["bindings"]) {
+                writers.insert((child.to_string(), s(&b["port"]).to_string()), 1usize);
+            }
+        }
+        let mut graph = Graph::new();
+        for (i, wire) in list(&c["wires"]).iter().enumerate() {
+            let at = format!("{path}.wires[{i}]");
+            let a = self.port(id, &wire["from"], "out", &format!("{at}.from"), errors);
+            let b = self.port(id, &wire["to"], "in", &format!("{at}.to"), errors);
+            let from = s(&wire["from"]["capsule"]);
+            let to = s(&wire["to"]["capsule"]);
+            let key = (to.to_string(), s(&wire["to"]["port"]).to_string());
+            if let (Some(a), Some(b)) = (a, b) {
+                supplied.insert(key.clone());
+                if !types::same_type(&a["value_type"], &b["value_type"]) {
+                    issue(
+                        errors,
+                        "L_WIRE_TYPE",
+                        id,
+                        &at,
+                        format!("wire {from} -> {to} joins different value types or units"),
+                    );
+                }
+            }
+            let n = writers.entry(key).or_insert(0);
+            *n += 1;
+            if b.is_some_and(|p| p["many"] != true) && *n > 1 {
+                issue(
+                    errors,
+                    "L_WRITERS",
+                    id,
+                    &format!("{at}.to"),
+                    "input has more than one writer",
+                );
+            }
+            if from != id
+                && to != id
+                && !self
+                    .w
+                    .get("op", self.kind(to))
+                    .is_some_and(|e| e["stateful"] == true)
+            {
+                edge(&mut graph, from, to);
+            }
+        }
+        if order(&graph, graph.keys().cloned()).2 {
+            issue(
+                errors,
+                "L_WIRE_CYCLE",
+                id,
+                &format!("{path}.wires"),
+                "wires make a loop with no stateful op on it",
+            );
+        }
+        if c.get("verdict").is_some() {
+            if let Some(p) = self.port(id, &c["verdict"], "out", &format!("{path}.verdict"), errors)
+            {
+                if p["value_type"]["kind"] != "bool" {
+                    issue(
+                        errors,
+                        "L_VERDICT_TYPE",
+                        id,
+                        &format!("{path}.verdict"),
+                        "the verdict must be a true/false output",
+                    );
+                }
+            }
+        }
+    }
+    fn operation(&self, id: &str, c: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
+        let o = self.op(id);
+        let kind = self.kind(id);
+        let at = format!("{path}.logic.op");
+        if kind == "script" && o.get("max_effects").is_none() {
+            issue(
+                errors,
+                "L_EFFECT_DECLARATION",
+                id,
+                &at,
+                "script must declare max_effects on itself or its type",
+            );
+        }
+        if c.get("machine").is_some() && kind != "state_machine" {
+            issue(
+                errors,
+                "L_MACHINE_OWNER",
+                id,
+                &format!("{path}.machine"),
+                "only a state_machine capsule declares a machine",
+            );
+        }
+        let mut bindings = BTreeSet::new();
+        for (i, b) in list(&c["bindings"]).iter().enumerate() {
+            if !bindings.insert(s(&b["port"])) {
+                issue(
+                    errors,
+                    "L_BINDING_DUPLICATE",
+                    id,
+                    &format!("{path}.bindings[{i}]"),
+                    "a port is bound twice",
+                );
+            }
+            if b["source"]["kind"] == "variable"
+                && self.op(s(&b["source"]["ref"]))["audience"] != "shared"
+            {
+                issue(
+                    errors,
+                    "L_LOCAL_BINDING",
+                    id,
+                    &format!("{path}.bindings[{i}]"),
+                    "a local variable must be wired inside its component",
+                );
+            }
+        }
+        if c.get("logic").is_none() {
+            return;
+        }
+        if self
+            .w
+            .get("type", s(&c["type"]["id"]))
+            .is_some_and(|t| policy(t, "logic.bypassed") == "off")
+        {
+            issue(
+                errors,
+                "L_LOGIC_POLICY",
+                id,
+                &at,
+                "capsule type has logic switched off",
+            );
+        }
+        let period = match kind {
+            "timer" | "debounce" | "throttle" => o.get("duration_ms"),
+            "count_in_window" => o.get("window_ms"),
+            "trigger" if o["on"] == "clock" => o.get("every_ms"),
+            _ => None,
+        };
+        if let Some(period) = period.and_then(integer) {
+            let owner = if self.owner(id).is_empty() {
+                c
+            } else {
+                self.cap(self.owner(id))
+            };
+            let floor = self.limit(owner, "logic.min_period_ms", &[]);
+            if period < floor {
+                issue(
+                    errors,
+                    "L_PERIOD",
+                    id,
+                    &at,
+                    format!("period {period} ms is below logic.min_period_ms {floor}"),
+                );
+            }
+        }
+        if kind == "branch" && o["kind"].is_string() {
+            let arms = list(o.get("cases").unwrap_or(&o["ranges"]));
+            let mut exits = BTreeSet::new();
+            if arms.iter().any(|a| {
+                !exits.insert(s(&a["exit"])) || RESERVED_BRANCH_EXITS.contains(&s(&a["exit"]))
+            }) {
+                issue(
+                    errors,
+                    "L_BRANCH_EXITS",
+                    id,
+                    &at,
+                    "branch exits must be unique and not reserved",
+                );
+            }
+            if o["kind"] == "union" {
+                let mut cases = BTreeSet::new();
+                if arms.iter().any(|a| {
+                    !cases.insert(s(&a["case"]))
+                        || o["value_type"]["cases"].get(s(&a["case"])).is_none()
+                }) {
+                    issue(
+                        errors,
+                        "L_BRANCH_CASES",
+                        id,
+                        &at,
+                        "branch cases must be unique declared union cases",
+                    );
+                }
+            }
+        }
+        if kind == "variable"
+            && o["audience"] == "local"
+            && !["program", "script", "state_machine"].contains(&self.kind(self.owner(id)))
+        {
+            issue(
+                errors,
+                "L_VARIABLE_OWNER",
+                id,
+                &at,
+                "a local variable lives inside a program, script or state_machine",
+            );
+        }
+        if ["state_get", "state_set"].contains(&kind) {
+            let target = s(&o["capsule"]);
+            let field = &self.cap(target)["state_fields"][s(&o["field"])];
+            if field["audience"] == "local" && !self.within(id, target) {
+                issue(
+                    errors,
+                    "L_LOCAL_STATE",
+                    id,
+                    &at,
+                    "cannot access a local state field from another instance",
+                );
+            }
+        }
+        if ["timer_start", "timer_cancel"].contains(&kind) {
+            let timer = s(&o["timer"]);
+            let owner = self.owner(id);
+            if self.kind(timer) != "timer"
+                || self.kind(owner) != "script"
+                || self.owner(timer) != owner
+            {
+                issue(
+                    errors,
+                    "L_TIMER_OWNER",
+                    id,
+                    &at,
+                    "timer operation requires a timer owned by the same script",
+                );
+            } else if kind == "timer_start"
+                && !list(&self.cap(owner)["wires"]).iter().any(|w| {
+                    w["from"]["capsule"] == id
+                        && w["from"]["port"] == "started"
+                        && w["to"]["capsule"] == timer
+                        && w["to"]["port"] == "start"
+                })
+            {
+                issue(
+                    errors,
+                    "L_TIMER_START_WIRE",
+                    id,
+                    &at,
+                    "timer_start must wire started to its timer start input",
+                );
+            }
+        }
+        let ty = s(&c["type"]["id"]);
+        if kind == "fail" {
+            if !["rule", "step"].contains(&ty) {
+                issue(
+                    errors,
+                    "L_STEP_TYPE",
+                    id,
+                    &at,
+                    "fail runs on a rule or step capsule",
+                );
+            }
+        } else if self.step(id) != (ty == "step") {
+            issue(
+                errors,
+                "L_STEP_TYPE",
+                id,
+                &at,
+                "step capsule and catalogue script-step kind must agree",
+            );
+        }
+        if self.step(id)
+            && ty == "step"
+            && self.kind(self.owner(id)) != "script"
+            && !(self.kind(self.owner(id)) == "state_machine" && ["set", "effect"].contains(&kind))
+        {
+            issue(
+                errors,
+                "L_STEP_OWNER",
+                id,
+                &at,
+                format!("a {kind} step lives inside a script"),
+            );
+        }
+        let timeout = if kind == "effect" {
+            Some("logic.effect_timeout_ms")
+        } else if EVENT_WAITS.contains(&kind) {
+            Some("logic.wait_timeout_ms")
+        } else if self.call(id) {
+            Some("logic.call_timeout_ms")
+        } else {
+            None
+        };
+        if let Some(setting) = timeout {
+            if self.w.get("setting", setting).is_none() {
+                issue(
+                    errors,
+                    "L_TIMEOUT_SETTING",
+                    id,
+                    &at,
+                    format!("missing timeout setting {setting}"),
+                );
+            } else {
+                let mut declaration = c.clone();
+                if let Some(explicit) = o.get("timeout_ms") {
+                    declaration["values"][setting] = explicit.clone();
+                }
+                let parents = if self.owner(id).is_empty() {
+                    vec![]
+                } else {
+                    vec![self.cap(self.owner(id))]
+                };
+                let effective = self.limit(&declaration, setting, &parents);
+                if integer(&o["timeout_ms"]).is_some_and(|n| n > effective) {
+                    issue(
+                        errors,
+                        "L_TIMEOUT_LIMIT",
+                        id,
+                        &format!("{at}.timeout_ms"),
+                        format!("timeout exceeds system limit {effective}"),
+                    );
+                }
+            }
+        } else if o.get("timeout_ms").is_some() {
+            issue(
+                errors,
+                "L_TIMEOUT_KIND",
+                id,
+                &format!("{at}.timeout_ms"),
+                "timeout_ms on a use is only for a script call",
+            );
+        }
+        if kind == "trigger" {
+            let on = s(&o["on"]);
+            let message = if ["event", "button"].contains(&on) && o.get("ref").is_none() {
+                Some("an event or button trigger names what it listens to (ref)")
+            } else if on == "clock" && integer(&o["every_ms"]).is_none_or(|n| n == 0.0) {
+                Some("a clock trigger needs every_ms")
+            } else if on != "clock" && o.get("every_ms").is_some() {
+                Some("every_ms is only for clock triggers")
+            } else if ["call", "clock"].contains(&on) && o.get("ref").is_some() {
+                Some("ref is only for event, button or change triggers")
+            } else if on != "change" && (o.get("source").is_some() || o.get("field").is_some()) {
+                Some("source and field are only for change triggers")
+            } else if on == "change" && !["variable", "state"].contains(&s(&o["source"])) {
+                Some("a change trigger needs source variable or state")
+            } else if on == "change" && o["source"] == "variable" && o.get("field").is_some() {
+                Some("variable change triggers cannot declare field")
+            } else {
+                None
+            };
+            if let Some(message) = message {
+                issue(errors, "L_TRIGGER", id, &at, message);
+            }
+            if on == "change" {
+                let target = s(&o["ref"]);
+                if o["source"] == "variable"
+                    && self.op(target)["audience"] == "local"
+                    && self.owner(target) != self.owner(id)
+                {
+                    issue(
+                        errors,
+                        "L_TRIGGER_LOCAL",
+                        id,
+                        &at,
+                        "change trigger cannot observe a local variable in another component",
+                    );
+                }
+                if o["source"] == "state"
+                    && self.cap(target)["state_fields"][s(&o["field"])]["audience"] == "local"
+                    && !self.within(id, target)
+                {
+                    issue(
+                        errors,
+                        "L_TRIGGER_LOCAL",
+                        id,
+                        &at,
+                        "change trigger cannot observe local state in another instance",
+                    );
+                }
+            }
+        }
+        if kind == "emit" {
+            if let Some(event) = self.w.get("event", s(&o["event"])) {
+                if !list(&event["raised_by"]).iter().any(|v| v == "logic") {
+                    issue(
+                        errors,
+                        "L_EMIT_SOURCE",
+                        id,
+                        &at,
+                        "emit names an event only raised by the renderer or engine",
+                    );
+                }
+                if event["needs_approval"] == true && o["needs_approval"] != true {
+                    issue(
+                        errors,
+                        "L_APPROVAL",
+                        id,
+                        &at,
+                        "emit cannot lower its event approval requirement",
+                    );
+                }
+            }
+        }
+        if kind == "effect" {
+            if let Some(action) = self.w.get("effect", s(&o["action"])) {
+                if action["moves_money"] == true && o["moves_money"] != true {
+                    issue(
+                        errors,
+                        "L_EFFECT_MONEY",
+                        id,
+                        &at,
+                        "effect cannot lower the catalogue's money-moving declaration",
+                    );
+                }
+                if (action["needs_approval"] == true || action["handler"] == "request")
+                    && o["needs_approval"] != true
+                {
+                    issue(
+                        errors,
+                        "L_APPROVAL",
+                        id,
+                        &at,
+                        "effect cannot drop the catalogue's approval requirement",
+                    );
+                }
+            }
+            if o["moves_money"] == true && o["needs_approval"] != true {
+                issue(
+                    errors,
+                    "L_APPROVAL",
+                    id,
+                    &at,
+                    "a money-moving effect must need approval",
+                );
+            }
+            if let Some(undo) = o["compensate"].as_str() {
+                if self.kind(undo) != "effect"
+                    || self.cap(undo)["type"]["id"] != "step"
+                    || self.owner(undo) != self.owner(id)
+                {
+                    issue(
+                        errors,
+                        "L_COMPENSATION_OWNER",
+                        id,
+                        &format!("{at}.compensate"),
+                        "compensation must be an effect step in the same script",
+                    );
+                }
+                let mut seen = BTreeSet::from([id]);
+                let mut at_id = id;
+                while let Some(next) = self.op(at_id)["compensate"].as_str() {
+                    if !seen.insert(next) {
+                        issue(
+                            errors,
+                            "L_COMPENSATION_CYCLE",
+                            id,
+                            &at,
+                            "compensation chain is recursive",
+                        );
+                        break;
+                    }
+                    at_id = next;
+                }
+            }
+        }
+        if kind == "use" && ((o["each"] == true) != o.get("max_items").is_some()) {
+            issue(
+                errors,
+                "L_USE_EACH",
+                id,
+                &at,
+                "use each and max_items must be declared together",
+            );
+        }
+    }
+
+    fn script(&self, id: &str, c: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
+        let all_steps: Vec<_> = self
+            .children_of(id)
+            .filter(|child| self.cap(child)["type"]["id"] == "step" || self.call(child))
+            .cloned()
+            .collect();
+        let undo: BTreeSet<_> = all_steps
+            .iter()
+            .flat_map(|s| self.compensation(s))
+            .collect();
+        let steps: BTreeSet<_> = all_steps
+            .into_iter()
+            .filter(|s| !undo.contains(s))
+            .collect();
+        let triggers: Vec<_> = steps
+            .iter()
+            .filter(|s| self.kind(s) == "trigger")
+            .cloned()
+            .collect();
+        let cleanup = c["finally"].as_str();
+        let mut graph = Graph::new();
+        let mut used = BTreeSet::new();
+        let mut caught: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+        if cleanup.is_some_and(|s| !steps.contains(s)) {
+            issue(
+                errors,
+                "L_FINALLY_ENTRY",
+                id,
+                &format!("{path}.finally"),
+                "finally entry must be a normal step of this script",
+            );
+        }
+        for (i, f) in list(&c["flow"]).iter().enumerate() {
+            let from = s(&f["from"]);
+            let to = s(&f["to"]);
+            let exit = s(&f["exit"]);
+            let at = format!("{path}.flow[{i}]");
+            if !steps.contains(from) || !steps.contains(to) {
+                issue(
+                    errors,
+                    "L_FLOW_MEMBER",
+                    id,
+                    &at,
+                    "flow endpoints must be normal steps of this script",
+                );
+                continue;
+            }
+            let exits = self.exits(from);
+            if !exits.iter().any(|e| e == exit) {
+                issue(
+                    errors,
+                    "L_FLOW_EXIT",
+                    id,
+                    &format!("{at}.exit"),
+                    format!("{from} has no {exit} exit"),
+                );
+                errors.last_mut().unwrap().nearest =
+                    nearest(exit, exits.iter().map(String::as_str));
+            }
+            if exit == "catch" {
+                let codes: BTreeSet<_> = f
+                    .get("codes")
+                    .map(|v| list(v).iter().map(s).collect())
+                    .unwrap_or(BTreeSet::from(["*"]));
+                let prior = caught.entry(from).or_default();
+                if prior.contains("*")
+                    || (codes.contains("*") && !prior.is_empty())
+                    || !prior.is_disjoint(&codes)
+                {
+                    issue(
+                        errors,
+                        "L_CATCH_OVERLAP",
+                        id,
+                        &at,
+                        "catch exits from a step overlap",
+                    );
+                }
+                prior.extend(codes);
+            } else {
+                if f.get("codes").is_some() {
+                    issue(
+                        errors,
+                        "L_CATCH_CODES",
+                        id,
+                        &at,
+                        "codes are only allowed on a catch exit",
+                    );
+                }
+                if !used.insert((from.to_string(), exit.to_string())) {
+                    issue(
+                        errors,
+                        "L_FLOW_DUPLICATE",
+                        id,
+                        &at,
+                        "exit leads to more than one step",
+                    );
+                }
+            }
+            if exit == "finally" && cleanup != Some(to) {
+                issue(
+                    errors,
+                    "L_FINALLY_ROUTE",
+                    id,
+                    &at,
+                    "a finally exit must lead to the script finally entry",
+                );
+            }
+            if self.kind(to) == "trigger" {
+                issue(
+                    errors,
+                    "L_TRIGGER_INCOMING",
+                    id,
+                    &at,
+                    "flow leads into a trigger; a trigger only starts a script",
+                );
+            }
+            edge(&mut graph, from, to);
+        }
+        let own_nodes = reachable(
+            &self.children,
+            self.children.get(id).into_iter().flatten().cloned(),
+        );
+        for trigger in &triggers {
+            let tr = self.op(trigger);
+            let event = if tr["on"] == "event" {
+                s(&tr["ref"])
+            } else if tr["on"] == "change" {
+                "state.changed"
+            } else {
+                ""
+            };
+            let retriggers = own_nodes.iter().map(|child| self.op(child)).any(|write| {
+                if write["name"] == "emit" {
+                    return write["event"] == event;
+                }
+                if !["set", "state_set"].contains(&s(&write["name"])) {
+                    return false;
+                }
+                if tr["on"] == "event" {
+                    return tr["ref"] == "state.changed";
+                }
+                tr["on"] == "change"
+                    && if tr["source"] == "variable" {
+                        write["name"] == "set" && write["variable"] == tr["ref"]
+                    } else {
+                        write["name"] == "state_set"
+                            && write["capsule"] == tr["ref"]
+                            && write["field"] == tr["field"]
+                    }
+            });
+            if retriggers {
+                issue(
+                    errors,
+                    "L_RETRIGGER",
+                    id,
+                    &format!("{path}.flow"),
+                    format!("script directly re-triggers itself through {trigger}"),
+                );
+            }
+        }
+        let reach_skipping = |skip: &dyn Fn(&Value) -> bool| {
+            let mut next = Graph::new();
+            for f in list(&c["flow"]) {
+                if !skip(f) {
+                    edge(&mut next, s(&f["from"]), s(&f["to"]));
+                }
+            }
+            reachable(&next, triggers.clone())
+        };
+        for step in &steps {
+            if self.kind(step) == "loop" {
+                let start = |exit: &str| {
+                    list(&c["flow"])
+                        .iter()
+                        .find(|f| f["from"] == step.as_str() && f["exit"] == exit)
+                        .map(|f| s(&f["to"]).to_string())
+                };
+                let body = reachable(&graph, start("body"));
+                let done = reachable(&graph, start("done"));
+                let bypass = reach_skipping(&|f| f["from"] == step.as_str() && f["exit"] == "body");
+                for (i, wire) in list(&c["wires"]).iter().enumerate() {
+                    if wire["from"]["capsule"] != step.as_str() || wire["from"]["port"] != "index" {
+                        continue;
+                    }
+                    let mut consumers = BTreeSet::new();
+                    let mut seen = BTreeSet::new();
+                    let mut pending = vec![s(&wire["to"]["capsule"]).to_string()];
+                    while let Some(next) = pending.pop() {
+                        if !seen.insert(next.clone()) {
+                            continue;
+                        }
+                        if steps.contains(&next) {
+                            consumers.insert(next);
+                        } else {
+                            pending.extend(
+                                list(&c["wires"])
+                                    .iter()
+                                    .filter(|w| w["from"]["capsule"] == next)
+                                    .map(|w| s(&w["to"]["capsule"]).to_string()),
+                            );
+                        }
+                    }
+                    if consumers.is_empty()
+                        || consumers
+                            .iter()
+                            .any(|c| !body.contains(c) || done.contains(c) || bypass.contains(c))
+                    {
+                        issue(
+                            errors,
+                            "L_LOOP_INDEX",
+                            id,
+                            &format!("{path}.wires[{i}]"),
+                            "loop index is only readable inside its body",
+                        );
+                    }
+                }
+            }
+            if self.kind(step) == "branch" && self.op(step)["kind"].is_string() {
+                for exit in self
+                    .exits(step)
+                    .into_iter()
+                    .filter(|e| !["catch", "finally"].contains(&e.as_str()))
+                {
+                    if !used.contains(&(step.clone(), exit.clone())) {
+                        issue(
+                            errors,
+                            "L_BRANCH_ROUTE",
+                            id,
+                            &format!("{path}.flow"),
+                            format!("multi-way branch {step} needs its {exit} exit"),
+                        );
+                    }
+                }
+            }
+            if self.kind(step) == "timer_cancel" {
+                let starters: BTreeSet<_> = steps
+                    .iter()
+                    .filter(|s| {
+                        self.kind(s) == "timer_start"
+                            && self.op(s)["timer"] == self.op(step)["timer"]
+                    })
+                    .cloned()
+                    .collect();
+                let bypass =
+                    reach_skipping(&|f| starters.contains(s(&f["from"])) && f["exit"] == "next");
+                if starters.is_empty() || bypass.contains(step) {
+                    issue(
+                        errors,
+                        "L_TIMER_DOMINANCE",
+                        id,
+                        &format!("{path}.flow"),
+                        "timer_cancel must follow a successful start of its timer on every path",
+                    );
+                }
+            }
+        }
+        if triggers.is_empty() {
+            issue(
+                errors,
+                "L_TRIGGER_MISSING",
+                id,
+                &format!("{path}.flow"),
+                "a script needs a trigger",
+            );
+        }
+        let (reached, post, cyclic) = order(&graph, triggers.clone());
+        if cyclic {
+            issue(
+                errors,
+                "L_FLOW_CYCLE",
+                id,
+                &format!("{path}.flow"),
+                "the flow loops back on itself; repeat steps with a loop step instead",
+            );
+        }
+        for step in &steps {
+            if !reached.contains(step) {
+                issue(
+                    errors,
+                    "L_FLOW_UNREACHABLE",
+                    id,
+                    &format!("{path}.flow"),
+                    format!("step {step} cannot be reached from a trigger"),
+                );
+            }
+        }
+        if let Some(cleanup) = cleanup.filter(|s| steps.contains(*s)) {
+            let cleanup_nodes = reachable(&graph, [cleanup.to_string()]);
+            // A finite acyclic suffix is guaranteed only when every outgoing path reaches cleanup.
+            let mut guaranteed = BTreeSet::from([cleanup.to_string()]);
+            loop {
+                let prior = guaranteed.len();
+                for step in &steps {
+                    if graph.get(step).is_some_and(|next| {
+                        !next.is_empty() && next.iter().all(|n| guaranteed.contains(n))
+                    }) {
+                        guaranteed.insert(step.clone());
+                    }
+                }
+                if prior == guaranteed.len() {
+                    break;
+                }
+            }
+            for step in steps.iter().filter(|s| !cleanup_nodes.contains(*s)) {
+                if !used.contains(&(step.clone(), "finally".into())) {
+                    issue(
+                        errors,
+                        "L_FINALLY_COVERAGE",
+                        id,
+                        &format!("{path}.flow"),
+                        format!("finally path can be skipped: {step} has no finally exit"),
+                    );
+                }
+                for exit in self
+                    .exits(step)
+                    .into_iter()
+                    .filter(|e| !["catch", "finally"].contains(&e.as_str()))
+                {
+                    if !used.contains(&(step.clone(), exit.clone())) {
+                        issue(
+                            errors,
+                            "L_FINALLY_COVERAGE",
+                            id,
+                            &format!("{path}.flow"),
+                            format!("finally path can be skipped: {step} has no {exit} exit"),
+                        );
+                    }
+                }
+                if !guaranteed.contains(step) {
+                    issue(
+                        errors,
+                        "L_FINALLY_COVERAGE",
+                        id,
+                        &format!("{path}.flow"),
+                        format!("finally path can be skipped from {step}"),
+                    );
+                }
+            }
+        }
+        let mut passes: BTreeMap<String, f64> = BTreeMap::new();
+        for trigger in &triggers {
+            let mut visits = BTreeMap::from([(trigger.clone(), 1.0f64)]);
+            for step in post.iter().rev() {
+                let k = visits.get(step).copied().unwrap_or(0.0);
+                if k == 0.0 {
+                    continue;
+                }
+                let most = passes.entry(step.clone()).or_default();
+                *most = most.max(k);
+                let times = integer(&self.op(step)["max_iterations"]).unwrap_or(1.0);
+                for f in list(&c["flow"])
+                    .iter()
+                    .filter(|f| f["from"] == step.as_str() && steps.contains(s(&f["to"])))
+                {
+                    *visits.entry(s(&f["to"]).to_string()).or_default() +=
+                        if f["exit"] == "body" { k * times } else { k };
+                }
+            }
+        }
+        let mut effects: f64 = self
+            .children_of(id)
+            .map(|child| self.program_effects(child))
+            .sum();
+        for (step, k) in passes {
+            if self.kind(&step) == "effect" {
+                effects += k * (1.0 + self.compensation(&step).len() as f64);
+            } else if self.call(&step) {
+                effects += k * self.component_effects(&step);
+            }
+        }
+        if effects > self.budget(id) {
+            issue(
+                errors,
+                "L_EFFECT_BUDGET",
+                id,
+                &format!("{path}.logic.op.max_effects"),
+                format!(
+                    "may run up to {effects} effects, over its max_effects of {}",
+                    self.budget(id)
+                ),
+            );
+        }
+    }
+    fn machine(&self, id: &str, c: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
+        let at = format!("{path}.machine");
+        let Some(m) = c.get("machine") else {
+            issue(
+                errors,
+                "L_MACHINE_MISSING",
+                id,
+                &at,
+                "state_machine requires a machine declaration",
+            );
+            return;
+        };
+        let mut states = BTreeMap::new();
+        let mut actions = BTreeSet::new();
+        for (i, state) in list(&m["states"]).iter().enumerate() {
+            let name = s(&state["name"]);
+            if states.insert(name, state).is_some() {
+                issue(
+                    errors,
+                    "L_MACHINE_STATE_DUPLICATE",
+                    id,
+                    &format!("{at}.states[{i}]"),
+                    "machine state names repeat",
+                );
+            }
+            for phase in ["entry", "exit"] {
+                for (j, action) in list(&state[phase]).iter().enumerate() {
+                    let action = s(action);
+                    actions.insert(action);
+                    let action_path = format!("{at}.states[{i}].{phase}[{j}]");
+                    if self.owner(action) != id {
+                        issue(
+                            errors,
+                            "L_MACHINE_ACTION_OWNER",
+                            id,
+                            &action_path,
+                            "machine action must name an owned capsule",
+                        );
+                    }
+                    let operation = self.op(action);
+                    if self.w.get("op", self.kind(action)).is_none() {
+                        issue(
+                            errors,
+                            "L_MACHINE_ACTION",
+                            id,
+                            &action_path,
+                            "machine action must run a catalogued op or effect",
+                        );
+                    } else {
+                        let schema = &self.schemas.docs["urn:capsuleer:capsule:1"];
+                        for e in self.schemas.check(
+                            &schema["$defs"]["Op"],
+                            operation,
+                            &action_path,
+                            schema,
+                            id,
+                        ) {
+                            if e.code == "C_PATTERN_INTERNAL" {
+                                let mut e = e;
+                                e.phase = Phase::Logic;
+                                errors.push(e);
+                            } else {
+                                issue(errors, "L_MACHINE_ACTION", id, &e.path, e.message);
+                            }
+                        }
+                        if ["program", "script", "state_machine"].contains(&self.kind(action))
+                            || (self.step(action)
+                                && !["set", "effect"].contains(&self.kind(action)))
+                        {
+                            issue(errors, "L_MACHINE_ACTION", id, &action_path, "machine action cannot run a control op; call a component through use");
+                        }
+                    }
+                }
+            }
+        }
+        let initial = s(&m["initial"]);
+        if !states.contains_key(initial) {
+            issue(
+                errors,
+                "L_MACHINE_INITIAL",
+                id,
+                &format!("{at}.initial"),
+                format!("machine initial names unknown state {initial}"),
+            );
+            errors.last_mut().unwrap().nearest = nearest(initial, states.keys().copied());
+        }
+        let mut priorities = BTreeSet::new();
+        let mut graph = Graph::new();
+        let mut unguarded = Graph::new();
+        for (i, t) in list(&m["transitions"]).iter().enumerate() {
+            let from = s(&t["from"]);
+            let to = s(&t["to"]);
+            let tr_path = format!("{at}.transitions[{i}]");
+            for (field, name) in [("from", from), ("to", to)] {
+                if !states.contains_key(name) {
+                    issue(
+                        errors,
+                        "L_MACHINE_STATE",
+                        id,
+                        &format!("{tr_path}.{field}"),
+                        format!("machine transition {field} names unknown state {name}"),
+                    );
+                    errors.last_mut().unwrap().nearest = nearest(name, states.keys().copied());
+                }
+            }
+            let priority = integer(&t["priority"]).unwrap_or(0.0);
+            let key = (
+                from,
+                s(&t["event"]),
+                if priority == 0.0 {
+                    0.0f64.to_bits()
+                } else {
+                    priority.to_bits()
+                },
+            );
+            if !priorities.insert(key) {
+                issue(
+                    errors,
+                    "L_MACHINE_PRIORITY",
+                    id,
+                    &tr_path,
+                    "machine transitions have equal priority for the same state and event",
+                );
+            }
+            if let Some(guard) = t.get("guard") {
+                let owner = s(&guard["capsule"]);
+                let port = self
+                    .ps(owner)
+                    .iter()
+                    .find(|p| p["name"] == guard["port"] && p["direction"] == "out");
+                if self.owner(owner) != id
+                    || self.step(owner)
+                    || !port.is_some_and(|p| {
+                        types::same_type(&p["value_type"], &json!({"kind":"bool"}))
+                    })
+                {
+                    issue(
+                        errors,
+                        "L_MACHINE_GUARD",
+                        id,
+                        &format!("{tr_path}.guard"),
+                        "machine guard must read an owned boolean output port",
+                    );
+                }
+            }
+            if states.contains_key(from) && states.contains_key(to) {
+                edge(&mut graph, from, to);
+                if t.get("guard").is_none() {
+                    edge(&mut unguarded, from, to);
+                }
+            }
+        }
+        let reached = reachable(&graph, [initial.to_string()]);
+        for state in states.keys() {
+            if !reached.contains(*state) {
+                issue(
+                    errors,
+                    "L_MACHINE_UNREACHABLE",
+                    id,
+                    &at,
+                    format!("machine state {state} is unreachable from {initial}"),
+                );
+            }
+        }
+        if order(&unguarded, states.keys().map(|s| s.to_string())).2 {
+            issue(
+                errors,
+                "L_MACHINE_CYCLE",
+                id,
+                &at,
+                "machine has a cycle of unguarded transitions",
+            );
+        }
+        let count = integer(&m["max_steps_per_event"]).unwrap_or(0.0);
+        let ceiling = self
+            .w
+            .get("setting", "logic.step_budget")
+            .and_then(|d| integer(&d["value_type"]["max"]))
+            .unwrap_or(f64::INFINITY);
+        if count > ceiling {
+            issue(
+                errors,
+                "L_MACHINE_CEILING",
+                id,
+                &format!("{at}.max_steps_per_event"),
+                format!("machine max_steps_per_event exceeds catalogue ceiling {ceiling}"),
+            );
+        }
+        let mut cost = 1usize;
+        for t in list(&m["transitions"]) {
+            cost = cost.max(
+                1 + states
+                    .get(s(&t["from"]))
+                    .map(|s| list(&s["exit"]).len())
+                    .unwrap_or(0)
+                    + states
+                        .get(s(&t["to"]))
+                        .map(|s| list(&s["entry"]).len())
+                        .unwrap_or(0),
+            );
+        }
+        let budget = self.limit(c, "logic.step_budget", &[]);
+        if count * cost as f64
+            + states
+                .get(initial)
+                .map(|s| list(&s["entry"]).len())
+                .unwrap_or(0) as f64
+            > budget
+        {
+            issue(
+                errors,
+                "L_MACHINE_BUDGET",
+                id,
+                &at,
+                format!("machine work per event exceeds logic.step_budget {budget}"),
+            );
+        }
+        for child in self
+            .children_of(id)
+            .filter(|child| ["effect", "set"].contains(&self.kind(child)))
+        {
+            if !actions.contains(child.as_str()) {
+                issue(
+                    errors,
+                    "L_MACHINE_ACTION_UNUSED",
+                    id,
+                    &at,
+                    format!("machine action {child} is not named in any entry or exit"),
+                );
+            }
+        }
+    }
+    fn depth(
+        &self,
+        id: &str,
+        trail: &mut BTreeSet<String>,
+        memo: &mut BTreeMap<String, f64>,
+    ) -> f64 {
+        if trail.contains(id) {
+            return f64::INFINITY;
+        }
+        if let Some(depth) = memo.get(id) {
+            return *depth;
+        }
+        trail.insert(id.to_string());
+        let mut depth = 0.0f64;
+        for child in self.children.get(id).into_iter().flatten() {
+            if self.kind(child) == "use" || LIST_CALLS.contains(&self.kind(child)) {
+                depth = depth.max(1.0 + self.depth(s(&self.op(child)["component"]), trail, memo));
+            } else if self.children.contains_key(child) {
+                depth = depth.max(self.depth(child, trail, memo));
+            }
+        }
+        trail.remove(id);
+        memo.insert(id.to_string(), depth);
+        depth
+    }
+    fn bounds(
+        &self,
+        id: &str,
+        c: &Value,
+        path: &str,
+        memo: &mut BTreeMap<String, f64>,
+        errors: &mut Vec<Diagnostic>,
+    ) {
+        let mut nodes = reachable(
+            &self.children,
+            self.children.get(id).into_iter().flatten().cloned(),
+        );
+        nodes.remove(id);
+        let count = nodes
+            .iter()
+            .filter(|child| {
+                !self.op(child).is_null()
+                    || !self.ps(child).is_empty()
+                    || self
+                        .w
+                        .get("type", s(&self.cap(child)["type"]["id"]))
+                        .is_some_and(|t| t["logic"].is_object())
+            })
+            .count();
+        let most = self.limit(c, "logic.max_nodes", &[]);
+        if count as f64 > most {
+            issue(
+                errors,
+                "L_NODE_LIMIT",
+                id,
+                path,
+                format!("has {count} nodes, over logic.max_nodes {most}"),
+            );
+        }
+        let depth = self.depth(id, &mut BTreeSet::new(), memo);
+        let most = self.limit(c, "logic.max_depth", &[]);
+        if depth > most {
+            issue(
+                errors,
+                "L_DEPTH_LIMIT",
+                id,
+                path,
+                format!("use depth {depth} is over logic.max_depth {most}"),
+            );
+        }
+        let mut incoming: BTreeMap<String, usize> = BTreeMap::new();
+        let mut outgoing: BTreeMap<String, usize> = BTreeMap::new();
+        let mut add = |from: &str, to: &str| {
+            *outgoing.entry(from.to_string()).or_default() += 1;
+            *incoming.entry(to.to_string()).or_default() += 1;
+        };
+        let mut binding_inputs = vec![];
+        for child in std::iter::once(id).chain(nodes.iter().map(String::as_str)) {
+            let cap = self.cap(child);
+            for wire in list(&cap["wires"]) {
+                add(s(&wire["from"]["capsule"]), s(&wire["to"]["capsule"]));
+            }
+            for f in list(&cap["flow"]) {
+                add(s(&f["from"]), s(&f["to"]));
+            }
+            for b in list(&cap["bindings"]) {
+                if b["source"]["kind"] == "variable" {
+                    add(s(&b["source"]["ref"]), child);
+                } else {
+                    binding_inputs.push(child);
+                }
+            }
+        }
+        for child in binding_inputs {
+            *incoming.entry(child.to_string()).or_default() += 1;
+        }
+        for (direction, counts) in [("in", incoming), ("out", outgoing)] {
+            let setting = format!("logic.max_fan_{direction}");
+            let most = self.limit(c, &setting, &[]);
+            for (child, n) in counts {
+                if n as f64 > most {
+                    issue(
+                        errors,
+                        if direction == "in" {
+                            "L_FAN_IN"
+                        } else {
+                            "L_FAN_OUT"
+                        },
+                        id,
+                        path,
+                        format!("{child} fan {direction} {n} is over {setting} {most}"),
+                    );
+                }
+            }
+        }
+    }
+    fn check(&self, errors: &mut Vec<Diagnostic>) {
+        let mut supplied = BTreeSet::new();
+        let mut setters: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        let mut parts = Graph::new();
+        for (id, e) in self.w.table("capsule") {
+            let c = &e.value;
+            let path = &e.path;
+            for b in list(&c["bindings"]) {
+                supplied.insert((id.clone(), s(&b["port"]).to_string()));
+            }
+            self.operation(id, c, path, errors);
+            self.wires(id, c, path, &mut supplied, errors);
+            if self.kind(id) == "script" {
+                self.script(id, c, path, errors);
+            }
+            if self.kind(id) == "state_machine" {
+                self.machine(id, c, path, errors);
+            }
+            if self.kind(id) == "program" {
+                let effects: f64 = self
+                    .children_of(id)
+                    .map(|child| match self.kind(child) {
+                        "emit" => 1.0,
+                        "program" => self.budget(child),
+                        _ => self.component_effects(child),
+                    })
+                    .sum();
+                if effects > self.budget(id) {
+                    issue(
+                        errors,
+                        "L_EFFECT_BUDGET",
+                        id,
+                        &format!("{path}.logic.op.max_effects"),
+                        format!(
+                            "program may emit {effects} events, over its max_effects of {}",
+                            self.budget(id)
+                        ),
+                    );
+                }
+            }
+            if self.kind(id) == "set" {
+                setters
+                    .entry(s(&self.op(id)["variable"]).to_string())
+                    .or_default()
+                    .insert(self.owner(id).to_string());
+            }
+            let owner = self.owner(id);
+            if !owner.is_empty() {
+                if self.kind(id) == "use" || LIST_CALLS.contains(&self.kind(id)) {
+                    edge(&mut parts, owner, s(&self.op(id)["component"]));
+                }
+                if ["program", "script"].contains(&self.kind(id)) {
+                    edge(&mut parts, owner, id);
+                }
+            }
+        }
+        for (id, e) in self.w.table("capsule") {
+            if self.op(id).is_null() || ["program", "script"].contains(&self.kind(id)) {
+                continue;
+            }
+            for (i, p) in self.ps(id).iter().enumerate() {
+                if p["direction"] == "in"
+                    && p["required"] == true
+                    && !supplied.contains(&(id.clone(), s(&p["name"]).to_string()))
+                {
+                    issue(
+                        errors,
+                        "L_INPUT_REQUIRED",
+                        id,
+                        &format!("{}.ports[{i}]", e.path),
+                        format!("required input {} needs a wire or binding", s(&p["name"])),
+                    );
+                }
+            }
+        }
+        for (variable, writers) in setters {
+            if writers.len() > 1 {
+                let path = self
+                    .w
+                    .table("capsule")
+                    .get(&variable)
+                    .map(|e| e.path.as_str())
+                    .unwrap_or("$");
+                issue(
+                    errors,
+                    "L_VARIABLE_WRITERS",
+                    &variable,
+                    path,
+                    "set by more than one script; one script writes a variable",
+                );
+            }
+        }
+        if order(&parts, parts.keys().cloned()).2 {
+            let id = parts
+                .keys()
+                .find(|id| reachable(&parts, parts.get(*id).unwrap().clone()).contains(*id))
+                .map(String::as_str)
+                .expect("a cyclic component graph has a member on a cycle");
+            let path = self
+                .w
+                .table("capsule")
+                .get(id)
+                .map(|e| e.path.as_str())
+                .unwrap_or("$");
+            issue(
+                errors,
+                "L_USE_CYCLE",
+                id,
+                path,
+                "component uses itself, directly or through other components",
+            );
+        }
+        let mut memo = BTreeMap::new();
+        for (id, e) in self.w.table("capsule") {
+            if ["program", "script", "state_machine"].contains(&self.kind(id)) {
+                self.bounds(id, &e.value, &e.path, &mut memo, errors);
+            }
+        }
+        for e in self.w.table("effect").values() {
+            let action = &e.value;
+            if (action["moves_money"] == true || action["handler"] == "request")
+                && action["needs_approval"] != true
+            {
+                issue(
+                    errors,
+                    "L_APPROVAL",
+                    "",
+                    &e.path,
+                    "a money-moving effect or request handler must need approval",
+                );
+            }
+        }
+    }
+}
+
+pub(super) fn check(
+    w: &World,
+    schemas: &Schemas,
+    ports: &types::Ports,
+    errors: &mut Vec<Diagnostic>,
+) {
+    let logic = Logic::new(w, schemas, ports);
+    logic.check(errors);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) {
+        let ports = types::check(w, schemas, &mut vec![]);
+        super::check(w, schemas, &ports, errors);
+    }
+    fn world() -> (World, Schemas) {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas");
+        let mut errors = vec![];
+        let schemas = Schemas::load(&root, &mut errors);
+        assert!(errors.is_empty(), "{errors:?}");
+        let mut w = World::default();
+        for kind in [
+            "setting",
+            "unit",
+            "type",
+            "op",
+            "trigger",
+            "event",
+            "effect",
+            "error",
+            "capsule",
+            "renderer",
+            "log level",
+        ] {
+            w.tables.insert(kind, BTreeMap::new());
+        }
+        let mut paths = vec![
+            root.join("catalogue/settings.json"),
+            root.join("catalogue/setting-ledger.json"),
+            root.join("catalogue/text.en-GB.json"),
+            root.join("catalogue/core.json"),
+        ];
+        paths.extend(crate::json_files(&root.join("themes")));
+        paths.extend(crate::json_files(&root.join("examples/valid")));
+        for path in paths {
+            w.add(
+                &crate::read_json(&path).unwrap(),
+                &path.display().to_string(),
+                &mut errors,
+            );
+        }
+        assert!(errors.is_empty(), "{errors:?}");
+        (w, schemas)
+    }
+    #[test]
+    fn evaluation_order_and_cycles() {
+        let graph = Graph::from([
+            ("source".into(), vec!["left".into(), "right".into()]),
+            ("left".into(), vec!["join".into()]),
+            ("right".into(), vec!["join".into()]),
+        ]);
+        let (reached, post, cyclic) = order(&graph, ["source".into()]);
+        assert!(!cyclic);
+        assert_eq!(reached.len(), 4);
+        let position = |node: &str| post.iter().position(|s| s == node).unwrap();
+        for (from, targets) in &graph {
+            for to in targets {
+                assert!(position(to) < position(from));
+            }
+        }
+        let mut cycle = graph;
+        edge(&mut cycle, "join", "source");
+        assert!(order(&cycle, ["source".into()]).2);
+    }
+    #[test]
+    fn inherited_integer_limits_and_joined_loop_effects() {
+        let (mut w, schemas) = world();
+        let mut errors = vec![];
+        check(&w, &schemas, &mut errors);
+        assert!(errors.is_empty(), "{errors:?}");
+        for spelling in ["1", "1.0", "1e0"] {
+            let p = &mut w
+                .tables
+                .get_mut("capsule")
+                .unwrap()
+                .get_mut("runrules.p")
+                .unwrap()
+                .value;
+            p.as_object_mut().unwrap().remove("logic");
+            p["values"]["logic.max_nodes"] = serde_json::from_str(spelling).unwrap();
+            errors.clear();
+            check(&w, &schemas, &mut errors);
+            assert!(
+                errors
+                    .iter()
+                    .any(|e| e.code == "L_NODE_LIMIT" && e.capsule == "runrules.p"),
+                "{spelling}: {errors:?}"
+            );
+        }
+        for (budget, refused) in [("4.0", false), ("3e0", true)] {
+            let script = &mut w
+                .tables
+                .get_mut("capsule")
+                .unwrap()
+                .get_mut("loopboth.script")
+                .unwrap()
+                .value;
+            script["logic"]["op"]["max_effects"] = serde_json::from_str(budget).unwrap();
+            errors.clear();
+            check(&w, &schemas, &mut errors);
+            assert_eq!(
+                errors
+                    .iter()
+                    .any(|e| e.code == "L_EFFECT_BUDGET" && e.capsule == "loopboth.script"),
+                refused
+            );
+        }
+        let t = &mut w
+            .tables
+            .get_mut("type")
+            .unwrap()
+            .get_mut("script")
+            .unwrap()
+            .value;
+        t["logic"]["max_effects"] = json!(3.0);
+        let script = &mut w
+            .tables
+            .get_mut("capsule")
+            .unwrap()
+            .get_mut("loopboth.script")
+            .unwrap()
+            .value;
+        script.as_object_mut().unwrap().remove("logic");
+        let script = script.clone();
+        assert_eq!(w.op(&script)["max_effects"], json!(3.0));
+        errors.clear();
+        check(&w, &schemas, &mut errors);
+        assert!(errors
+            .iter()
+            .any(|e| e.code == "L_EFFECT_BUDGET" && e.capsule == "loopboth.script"));
+    }
+    #[test]
+    fn system_limits_use_latest_records_and_combine_targets() {
+        let (mut w, schemas) = world();
+        for (target, revision, value) in [("*", 1, 5), ("*", 2, 4), ("runrules.p", 1, 3)] {
+            w.values.push(super::super::Entry { path:"system".into(),
+                value:json!({"capsule":target,"scope":"system","setting":"logic.max_nodes","revision":revision,"value":value}) });
+        }
+        let ports = types::check(&w, &schemas, &mut vec![]);
+        let logic = Logic::new(&w, &schemas, &ports);
+        let mut c = logic.cap("runrules.p").clone();
+        c["values"]["logic.max_nodes"] = json!(100.0);
+        assert_eq!(logic.limit(&c, "logic.max_nodes", &[]), 3.0);
+        c["values"]["logic.max_nodes"] = json!(2.0);
+        assert_eq!(logic.limit(&c, "logic.max_nodes", &[]), 2.0);
+        c["values"]
+            .as_object_mut()
+            .unwrap()
+            .remove("logic.max_nodes");
+        assert_eq!(logic.limit(&c, "logic.max_nodes", &[]), 3.0);
+    }
+    #[test]
+    fn mirrored_branch_exit_table() {
+        let mut command = std::process::Command::new("node");
+        command.args(["-e",r#"
+const fs=require('node:fs')
+const reference=fs.readFileSync(process.argv[1],'utf8')
+const source=reference.split('exits.some(e => ')[1]
+const reserved=Function('return ('+source.slice(0,source.indexOf('].includes')+1)+')')()
+const branch=reference.split("if (world.ops.get(o?.name)?.exits_from === 'branch_arms') return ")[1].split('\n')[0]
+const exits=Function('o','return ('+branch+')')
+const cases=[{name:'branch'},{name:'branch',kind:'union',cases:[{exit:'alpha'},{exit:'beta'}]},
+  {name:'branch',kind:'ranges',ranges:[{exit:'positive'}]}]
+process.stdout.write(JSON.stringify({reserved,cases,exits:cases.map(exits)}))
+"#]).arg(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas/validate.mjs"));
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            command.creation_flags(0x08000000);
+        }
+        let result = command.output().unwrap();
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        let reference: Value = serde_json::from_slice(&result.stdout).unwrap();
+        let expected: Vec<&str> = list(&reference["reserved"]).iter().map(s).collect();
+        assert_eq!(
+            RESERVED_BRANCH_EXITS
+                .iter()
+                .copied()
+                .collect::<BTreeSet<_>>(),
+            expected.iter().copied().collect()
+        );
+        assert_eq!(RESERVED_BRANCH_EXITS.len(), expected.len());
+        let (w, schemas) = world();
+        let ports = types::check(&w, &schemas, &mut vec![]);
+        let mut logic = Logic::new(&w, &schemas, &ports);
+        for (o, exits) in list(&reference["cases"])
+            .iter()
+            .zip(list(&reference["exits"]))
+        {
+            logic.ops.insert("probe".into(), o.clone());
+            assert_eq!(json!(logic.exits("probe")), *exits);
+        }
+    }
+    #[test]
+    fn machine_priorities_use_javascript_numeric_equality() {
+        let (mut w, schemas) = world();
+        let c = &mut w
+            .tables
+            .get_mut("capsule")
+            .unwrap()
+            .get_mut("casmachines.drag")
+            .unwrap()
+            .value;
+        let mut tr = c["machine"]["transitions"][0].clone();
+        tr["priority"] = json!(0.0);
+        c["machine"]["transitions"]
+            .as_array_mut()
+            .unwrap()
+            .push(tr.clone());
+        tr["priority"] = json!(-0.0);
+        c["machine"]["transitions"].as_array_mut().unwrap().push(tr);
+        let mut errors = vec![];
+        check(&w, &schemas, &mut errors);
+        assert!(errors
+            .iter()
+            .any(|e| e.code == "L_MACHINE_PRIORITY" && e.capsule == "casmachines.drag"));
+    }
+}

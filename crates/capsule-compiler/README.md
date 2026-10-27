@@ -1,8 +1,9 @@
 <!-- trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 -->
-# Capsule compiler: S3 stage three
+# Capsule compiler: S3 stage four
 
-This stage ports parse, schema checking, reference resolution and types. Logic and
-text remain for later tickets. Full S3 parity and acceptance of ARC-0009 still depend on those
+This stage ports parse, schema checking, reference resolution, types and static logic.
+Text, confidentiality, access policy and remaining test/trace acceptance stay unported.
+Full S3 parity and acceptance of ARC-0009 still depend on those
 stages; `validate.mjs` remains the complete checker.
 
 The schema baseline is `ce3189f87c9cb3f029cb53a91f7aa4bba234b917`, including
@@ -117,18 +118,32 @@ Effective ops use the resolve phase's shared helper. The types phase derives cat
 signatures and component/event/action/record/return ports, binds type variables,
 checks directions and required/many flags, enforces shared compare input types and
 units, checks unit dimensions for conversions and validates list component interfaces.
-Unknown declared and bound ports include nearest-name suggestions. Wire compatibility,
-execution graphs, ownership, access and trace confidentiality remain logic checks.
+Unknown declared and bound ports include nearest-name suggestions.
 
-**A world cannot pass yet.** After all four ported phases pass, the command emits
-`C_PHASE_UNIMPLEMENTED` at logic and exits 1. It reports skipped later phases
+Logic checks wire endpoints, directions, types and units, required inputs, competing
+writers and cycles without a stateful break. It validates script membership, exits,
+catch overlap, reachability, cycles, finally coverage, loop-index scope and timer-start
+dominance. Programs and scripts account for nested calls, loops, joined paths and
+compensation effects. State machines check guards, actions, reachability, unguarded
+cycles and work per event. Component-use cycles, physical node counts, use depth,
+fan-in/fan-out, period floors and timeout ceilings use catalogue/type declarations
+and the latest applicable system values. Step and time declarations remain bounded
+by their value descriptors; these static checks do not execute a run or measure time.
+Inherited operations retain their type's effect budget through the shared resolver.
+Logic reuses the ports produced by types rather than deriving a second signature map.
+Integer limits use the shared JavaScript-compatible reader; the copied branch-exit
+table has a two-way reference check. Unchanged baseline diagnostics are cached
+separately from each trial world.
+
+**A world cannot pass yet.** After all five ported phases pass, the command emits
+`C_PHASE_UNIMPLEMENTED` at text and exits 1. It reports skipped later phases
 on stderr. This limitation is distinct from a schema refusal.
 
 ## Differential results and regressions
 
 `cargo test --offline` runs native unit tests and the differential
 integration test. Node executes the reference checker only in the test harness.
-It compares parse, schema, resolve and types verdicts separately; it does not treat a semantic
+It compares parse, schema, resolve, types and logic verdicts separately; it does not treat a semantic
 refusal as a schema refusal or require an unported world to pass.
 
 The current corpus agreement counts are printed by the differential below each
@@ -136,7 +151,7 @@ run's source fingerprint. Parse failures skip schema checking, and schema failur
 skip resolve. A refused example can pass the ported phases when its problem belongs
 to a later phase.
 At the recorded baseline the complete run has **382 parse, 380 schema, 350 resolve
-and 307 types agreements, zero disagreements**, covering 49 valid and 333 refused examples.
+307 types and 184 logic agreements, zero disagreements**, covering 49 valid and 333 refused examples.
 The focused dispatch check can be run with `--document-types-only` in place of
 `--probes-only` in the command below.
 The test prints supplemental agreement counts for each phase. Probes verify the 64/65-level boundary for

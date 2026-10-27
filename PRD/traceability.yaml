@@ -58506,8 +58506,8 @@ files:
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
-  reason: Ticket 252 - document JavaScript character-class semantics, installed-pattern audit and explicit
-    pattern compilation errors.
+  reason: Ticket 258 - document static logic coverage, deferred confidentiality and trace acceptance,
+    and the text cutoff.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -58593,7 +58593,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: b6d42510af9f85641bc916c3f25377c0350139f0fb319c2a538639ae1a426eab
+  reviewed_sha256: 888ed1679531709a810137cfb22bacc369d59a07d708a324d59fa8667ee13059
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -58687,8 +58687,7 @@ files:
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
-  reason: Ticket 232 round 2 - shared JavaScript-compatible integer reads for schema-validated limits
-    and revisions.
+  reason: Ticket 258 - refuse at text after parse, schema, resolve, types and static logic checks.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -58774,7 +58773,114 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 9170fad0ce545869fff3437a1876930461c1c1a64f26fd333adb2b890fc76844
+  reviewed_sha256: 33712268a4ed538e4b49e7f3628ce3bc11cc495ad803d4bd86b42c813109566d
+- path: crates/capsule-compiler/src/logic.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 258 - static wire and flow graphs, component cycles, state machines and declared run
+    budgets, with focused regressions.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
+      confidentiality and trace acceptance remain deferred.
+  reviewed_sha256: bdaa4d512cfd112fad99d2fca93937a8533f33e9eaf7c402b697f73207749ae2
 - path: crates/capsule-compiler/src/pattern.rs
   role: implementation
   mode: inline
@@ -58865,7 +58971,8 @@ files:
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
-  reason: Ticket 252 - retain explicit internal errors when a reference-format pattern cannot compile.
+  reason: Ticket 258 - stage logic after types for independent baseline and trial worlds, and retain inherited
+    effect budgets.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -58967,7 +59074,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: d0ceeb8261ee36e49340838241b3adfcbe165f223c7c3bfea1c2058c3fa72a1a
+  reviewed_sha256: 8ef4531a0d8e89a4607ca93400df3661397f6d8eed27ff5d939aebfe292959c5
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -59078,8 +59185,7 @@ files:
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
-  reason: Ticket 252 - propagate cached format compilation failures and preserve internal diagnostics
-    from schema-based value checks.
+  reason: Ticket 258 - share checked port, value-type and containment helpers with static logic.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59181,11 +59287,12 @@ files:
     reviewed_revision: 2
     review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
       remain refused.
-  reviewed_sha256: 5f4b5f73a477f5b6a7f5bb230df9fc49339d20f647443a4feaf48ae210d53b17
+  reviewed_sha256: 6ad1c7491adadcb23d6d439f3737cd2ad68388483788cf4f949c0bb22fff997d
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
-  reason: Ticket 252 - grouped URI, JavaScript whitespace and ASCII digit value-format parity probes.
+  reason: Ticket 258 - independently project reference logic diagnostics and compare graph and run-budget
+    verdicts, including inherited limits and numeric aliases.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59287,11 +59394,11 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: a8944c9c178d9c55d643d35b24769e7c775604456207aa74d3bf552870a609fb
+  reviewed_sha256: f19f06f12c3dbbb68bb946f6baec91a0a16d81c166be79ee208fc873d36a675a
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
-  reason: Ticket 179 - native resolve, closed world document types and per-phase differential checks.
+  reason: Ticket 258 - run fail-fast parse, schema, resolve, types and logic differential checks.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59393,7 +59500,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: a3cfccc9256b4f22564edceb3e1349554594320f2dc5862f2480c19dff352a92
+  reviewed_sha256: 2fec5f147c352023033a7dbcd4fca3523e7dfa7fbc9e7080e29f8206b2a5e002
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
