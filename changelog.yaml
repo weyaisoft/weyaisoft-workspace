@@ -422,3 +422,16 @@ entries:
     remaining_work:
       - The findings are fixed through the CAS plan (IMP-0007, IMP-0008) once owner approves it.
       - A value type for ranges or uncertainty is a candidate for the schema set, not yet planned.
+  - date: "2026-10-27"
+    task_id: cas_plan
+    summary: Plan CAS, the capsule compiler, the scripting model and the see-and-run experiment, approved by owner
+    status: verified
+    changes:
+      - Brainstorm BRN-0023 to BRN-0032, requirements REQ-0022 to REQ-0042, architecture ARC-0009 and ARC-0011 to ARC-0019, delivery IMP-0007 to IMP-0023 and tests TST-0007 to TST-0027; REQ-0016 becomes the harness release after CAS.
+      - Research report PRD/research/scripting-needs.md and the one-capsule experiment report with archived runs.
+      - Decisions cas_first_release, capsule_compiler, scripting_choices, plan_order_and_runs and app_map_3d_last; patterns agent_tool_io and stale_memory_lock.
+      - owner approved the plan on 2026-10-27; 68 items moved to accepted. ARC-0009 and ARC-0014 stay draft until spikes S3 and S4 pass.
+    verification:
+      - validate_traceability.py --base origin/main passes (142 items, 467 files).
+    remaining_work:
+      - The schema revision (IMP-0022) is the first delivery, tracked as cas_schema_revision.

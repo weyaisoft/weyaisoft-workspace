@@ -6374,71 +6374,71 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: ARC-0011
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0011 revision 2 - its acceptance changes only its status.
   - id: ARC-0012
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0012 revision 2 - its acceptance changes only its status.
   - id: ARC-0013
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0013 revision 2 - its acceptance changes only its status.
   - id: ARC-0014
     reviewed_revision: 1
     review_note: Reviewed for the CAS plan (revision 1).
   - id: ARC-0015
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0015 revision 2 - its acceptance changes only its status.
   - id: ARC-0016
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0016 revision 2 - its acceptance changes only its status.
   - id: ARC-0017
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0017 revision 2 - its acceptance changes only its status.
   - id: REQ-0022
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0022 revision 2 - its acceptance changes only its status.
   - id: REQ-0023
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
   - id: REQ-0024
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0024 revision 2 - its acceptance changes only its status.
   - id: REQ-0025
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
   - id: REQ-0026
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
   - id: REQ-0027
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0027 revision 2 - its acceptance changes only its status.
   - id: REQ-0028
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
   - id: REQ-0029
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0029 revision 2 - its acceptance changes only its status.
   - id: REQ-0030
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0030 revision 2 - its acceptance changes only its status.
   - id: REQ-0031
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0031 revision 2 - its acceptance changes only its status.
   - id: REQ-0032
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
   - id: REQ-0033
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0033 revision 2 - its acceptance changes only its status.
   - id: REQ-0034
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
   - id: REQ-0035
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0035 revision 2 - its acceptance changes only its status.
   - id: REQ-0036
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0036 revision 2 - its acceptance changes only its status.
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
@@ -6452,8 +6452,8 @@ files:
     reviewed_revision: 1
     review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
   - id: BRN-0028
-    reviewed_revision: 1
-    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed BRN-0028 revision 2 - its acceptance changes only its status.
   - id: BRN-0023
     reviewed_revision: 1
     review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
@@ -6470,11 +6470,11 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: ARC-0018
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0018 revision 2 - its acceptance changes only its status.
   - id: ARC-0019
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0019 revision 2 - its acceptance changes only its status.
   - id: BRN-0031
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
@@ -6482,9 +6482,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0003
-    reviewed_revision: 11
-    review_note: 'Reviewed this revision: adds owner''s scoped views (BRN-0032) and carries them into
-      the app map''s requirement and design.'
+    reviewed_revision: 12
+    review_note: Reviewed revision 12 - marks the approved CAS plan items accepted.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6561,7 +6560,7 @@ files:
   - id: ARC-0010
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 9535b1d1484f5f2bdccb1d95b6352b59a187e6ce78932728fe2d5c98cca561fa
+  reviewed_sha256: 63ee63ef4840e646cb713b328eb02cc3cae8741cc3afed2157762f5be2a48f7a
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -6619,8 +6618,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the CAS plan (revision 1).
   - id: BRN-0028
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed BRN-0028 revision 2 - its acceptance changes only its status.
   - id: BRN-0029
     reviewed_revision: 1
     review_note: Reviewed for the tool ecosystem idea (revision 1).
@@ -6634,9 +6633,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0001
-    reviewed_revision: 14
-    review_note: 'Reviewed this revision: adds owner''s scoped views (BRN-0032) and carries them into
-      the app map''s requirement and design.'
+    reviewed_revision: 15
+    review_note: Reviewed revision 15 - marks the approved CAS plan items accepted.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6749,7 +6747,7 @@ files:
   - id: BRN-0022
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 2af24bd397a157cda3bfe519487ec11fa19a5c580fe880edaa10272631b5dcff
+  reviewed_sha256: a779c2bf131dd643f50c5a7ad07d1fb76c7efb1a7aa5a97b85655a7513289a34
 - path: PRD/experiments/one-capsule.md
   role: support
   mode: inline
@@ -6762,11 +6760,11 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0025
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
   - id: REQ-0026
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
   reviewed_sha256: 13cd5edc76d73d42c83db7b4e553e7d9de8032f69ac283b06d2b67bab3ab7c6a
 - path: PRD/experiments/one-capsule/kit.zip
   role: support
@@ -6781,11 +6779,11 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0025
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
   - id: REQ-0026
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
   reviewed_sha256: 5d7f2c4d9f2e064b794bac8fccf7027f3435dcfb080ee7d9f28373da630a5ed9
 - path: PRD/experiments/one-capsule/run-1.zip
   role: support
@@ -6800,11 +6798,11 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0025
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
   - id: REQ-0026
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
   reviewed_sha256: 512678c03a53331b3e151deba03a87deffdd5bc2745a9181d93b8689d998e1eb
 - path: PRD/experiments/one-capsule/run-2.zip
   role: support
@@ -6819,11 +6817,11 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0025
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
   - id: REQ-0026
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
   reviewed_sha256: 004634118c3d636ed6d91043fb442fea0027dc934c92cf9d7c69f6df1aab06f6
 - path: PRD/experiments/one-capsule/sol-1.zip
   role: support
@@ -6838,11 +6836,11 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0025
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
   - id: REQ-0026
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
   reviewed_sha256: fdbceef1ab92d63b198fa757bc51e7bc7ded0df188cf54201ca91ff39553bd24
 - path: PRD/experiments/one-capsule/sol-2.zip
   role: support
@@ -6857,11 +6855,11 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0025
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
   - id: REQ-0026
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
   reviewed_sha256: 1f1f5627414f26078e21497445854e74383e29f0853f4360478ef8af537d1343
 - path: PRD/fork-capabilities.md
   role: support
@@ -6926,95 +6924,95 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: IMP-0007
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0007 revision 2 - its acceptance changes only its status.
   - id: IMP-0008
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0008 revision 2 - its acceptance changes only its status.
   - id: IMP-0009
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0009 revision 2 - its acceptance changes only its status.
   - id: IMP-0010
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0010 revision 2 - its acceptance changes only its status.
   - id: IMP-0011
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0011 revision 2 - its acceptance changes only its status.
   - id: IMP-0012
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0012 revision 2 - its acceptance changes only its status.
   - id: IMP-0013
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0013 revision 2 - its acceptance changes only its status.
   - id: IMP-0014
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0014 revision 2 - its acceptance changes only its status.
   - id: IMP-0015
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0015 revision 2 - its acceptance changes only its status.
   - id: IMP-0016
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0016 revision 2 - its acceptance changes only its status.
   - id: IMP-0017
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0017 revision 2 - its acceptance changes only its status.
   - id: IMP-0018
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0018 revision 2 - its acceptance changes only its status.
   - id: IMP-0019
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0019 revision 2 - its acceptance changes only its status.
   - id: IMP-0020
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0020 revision 2 - its acceptance changes only its status.
   - id: IMP-0021
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0021 revision 2 - its acceptance changes only its status.
   - id: TST-0007
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0007 revision 2 - its acceptance changes only its status.
   - id: TST-0008
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0008 revision 2 - its acceptance changes only its status.
   - id: TST-0009
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0009 revision 2 - its acceptance changes only its status.
   - id: TST-0010
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0010 revision 2 - its acceptance changes only its status.
   - id: TST-0011
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0011 revision 2 - its acceptance changes only its status.
   - id: TST-0012
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0012 revision 2 - its acceptance changes only its status.
   - id: TST-0013
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0013 revision 2 - its acceptance changes only its status.
   - id: TST-0014
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0014 revision 2 - its acceptance changes only its status.
   - id: TST-0015
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0015 revision 2 - its acceptance changes only its status.
   - id: TST-0016
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0016 revision 2 - its acceptance changes only its status.
   - id: TST-0017
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0017 revision 2 - its acceptance changes only its status.
   - id: TST-0018
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0018 revision 2 - its acceptance changes only its status.
   - id: TST-0019
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0019 revision 2 - its acceptance changes only its status.
   - id: TST-0020
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0020 revision 2 - its acceptance changes only its status.
   - id: TST-0021
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0021 revision 2 - its acceptance changes only its status.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
@@ -7031,14 +7029,14 @@ files:
     reviewed_revision: 1
     review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
   - id: REQ-0024
-    reviewed_revision: 1
-    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0024 revision 2 - its acceptance changes only its status.
   - id: REQ-0025
-    reviewed_revision: 1
-    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
   - id: REQ-0026
-    reviewed_revision: 1
-    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
   - id: BRN-0022
     reviewed_revision: 1
     review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
@@ -7046,53 +7044,53 @@ files:
     reviewed_revision: 1
     review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
   - id: BRN-0028
-    reviewed_revision: 1
-    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed BRN-0028 revision 2 - its acceptance changes only its status.
   - id: BRN-0023
     reviewed_revision: 1
     review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
   - id: REQ-0023
-    reviewed_revision: 1
-    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
   - id: REQ-0036
-    reviewed_revision: 1
-    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0036 revision 2 - its acceptance changes only its status.
   - id: BRN-0026
     reviewed_revision: 1
     review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
   - id: REQ-0027
-    reviewed_revision: 1
-    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0027 revision 2 - its acceptance changes only its status.
   - id: REQ-0028
-    reviewed_revision: 1
-    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
   - id: REQ-0029
-    reviewed_revision: 1
-    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0029 revision 2 - its acceptance changes only its status.
   - id: REQ-0031
-    reviewed_revision: 1
-    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0031 revision 2 - its acceptance changes only its status.
   - id: REQ-0030
-    reviewed_revision: 1
-    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0030 revision 2 - its acceptance changes only its status.
   - id: REQ-0032
-    reviewed_revision: 1
-    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
   - id: REQ-0033
-    reviewed_revision: 1
-    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0033 revision 2 - its acceptance changes only its status.
   - id: REQ-0034
-    reviewed_revision: 1
-    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
   - id: BRN-0017
     reviewed_revision: 2
     review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 2.
   - id: REQ-0035
-    reviewed_revision: 1
-    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0035 revision 2 - its acceptance changes only its status.
   - id: REQ-0022
-    reviewed_revision: 1
-    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0022 revision 2 - its acceptance changes only its status.
   - id: TST-0001
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
@@ -7103,58 +7101,56 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: REQ-0037
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0037 revision 2 - its acceptance changes only its status.
   - id: REQ-0038
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0038 revision 2 - its acceptance changes only its status.
   - id: REQ-0040
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0040 revision 2 - its acceptance changes only its status.
   - id: IMP-0022
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0022 revision 2 - its acceptance changes only its status.
   - id: REQ-0039
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0039 revision 2 - its acceptance changes only its status.
   - id: REQ-0041
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0041 revision 2 - its acceptance changes only its status.
   - id: IMP-0023
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0023 revision 2 - its acceptance changes only its status.
   - id: BRN-0031
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: REQ-0042
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0042 revision 2 - its acceptance changes only its status.
   - id: TST-0022
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0022 revision 2 - its acceptance changes only its status.
   - id: TST-0023
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0023 revision 2 - its acceptance changes only its status.
   - id: TST-0024
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0024 revision 2 - its acceptance changes only its status.
   - id: TST-0025
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0025 revision 2 - its acceptance changes only its status.
   - id: TST-0026
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0026 revision 2 - its acceptance changes only its status.
   - id: TST-0027
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0027 revision 2 - its acceptance changes only its status.
   - id: BRN-0032
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
-    reviewed_revision: 10
-    review_note: 'Reviewed this revision: adds the scripting survey (BRN-0030) and the see-and-run rerun
-      (BRN-0031), with their requirements, architecture and plan (REQ-0037 to REQ-0042, ARC-0018, ARC-0019,
-      IMP-0022, IMP-0023, TST-0022 to TST-0027), and puts the schema revision first.'
+    reviewed_revision: 11
+    review_note: Reviewed revision 11 - marks the approved CAS plan items accepted.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -7201,7 +7197,7 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Reviewed against the Git hook acceptance test.
-  reviewed_sha256: c536469617063d8b99018c87231b9c04812de5db9d20e492cb0e0ae5cc99be30
+  reviewed_sha256: dd050781a998fdc3b6623303c7c74cc80fee84c53ae3b46325e5661ca8a801dc
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -7244,50 +7240,50 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: REQ-0022
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0022 revision 2 - its acceptance changes only its status.
   - id: REQ-0023
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
   - id: REQ-0024
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0024 revision 2 - its acceptance changes only its status.
   - id: REQ-0025
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
   - id: REQ-0026
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
   - id: REQ-0027
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0027 revision 2 - its acceptance changes only its status.
   - id: REQ-0028
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
   - id: REQ-0029
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0029 revision 2 - its acceptance changes only its status.
   - id: REQ-0030
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0030 revision 2 - its acceptance changes only its status.
   - id: REQ-0031
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0031 revision 2 - its acceptance changes only its status.
   - id: REQ-0032
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
   - id: REQ-0033
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0033 revision 2 - its acceptance changes only its status.
   - id: REQ-0034
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
   - id: REQ-0035
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0035 revision 2 - its acceptance changes only its status.
   - id: REQ-0036
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0036 revision 2 - its acceptance changes only its status.
   - id: BRN-0023
     reviewed_revision: 1
     review_note: Reviewed for the CAS plan (revision 1).
@@ -7304,29 +7300,29 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the CAS plan (revision 1).
   - id: BRN-0028
-    reviewed_revision: 1
-    review_note: Reviewed for the CAS plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed BRN-0028 revision 2 - its acceptance changes only its status.
   - id: REQ-0037
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0037 revision 2 - its acceptance changes only its status.
   - id: BRN-0030
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: REQ-0038
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0038 revision 2 - its acceptance changes only its status.
   - id: REQ-0039
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0039 revision 2 - its acceptance changes only its status.
   - id: REQ-0040
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0040 revision 2 - its acceptance changes only its status.
   - id: REQ-0041
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0041 revision 2 - its acceptance changes only its status.
   - id: REQ-0042
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0042 revision 2 - its acceptance changes only its status.
   - id: BRN-0031
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
@@ -7334,9 +7330,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0002
-    reviewed_revision: 13
-    review_note: 'Reviewed this revision: adds owner''s scoped views (BRN-0032) and carries them into
-      the app map''s requirement and design.'
+    reviewed_revision: 14
+    review_note: Reviewed revision 14 - marks the approved CAS plan items accepted.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -7467,7 +7462,7 @@ files:
   - id: REQ-0021
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: f588c6ad4b95ef2dbcb91681011cd1a6cf9554533d0b8c087f45948aa644f24b
+  reviewed_sha256: 90f2711562fe329f3ecae4e20ea0a8b973a95d081808a4328de14f7674c2f264
 - path: PRD/research/scripting-needs.md
   role: support
   mode: inline
@@ -7489,8 +7484,8 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0025
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
   reviewed_sha256: 95aaaffeed3468e9b559cd7ecf58b552a59af67854f2fd520daa4773521e0b3a
 - path: PRD/traceability.yaml
   role: planning
@@ -9337,7 +9332,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 00da2dfef78ade7994ae91f70e597862521719366c113af024a474524be86603
+  reviewed_sha256: 44c0da0dbb0b98ec153cd79d0d551ab096f76d7c6a4d6379b410a10897f0e87d
 - path: decisions.yaml
   role: support
   mode: inline
@@ -9373,7 +9368,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 4fb6261df2135a98e4f61a27102ee345d775b8cf7a3b59bdfcceac5ec1393a21
+  reviewed_sha256: 800046dd7dfae6c28b3722164a1864e71fe977e43d1c0d884f47bafed6b4fa1f
 - path: patterns.yaml
   role: support
   mode: inline

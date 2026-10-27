@@ -82,19 +82,15 @@ preferences:
 open_questions:
   - id: unslop_commit_reference
     question: AGENTS.md (from App_Shell) says to commit using an `unslop-commit` skill, which doesn't exist here, in Job_Sniper or in installed skills. Drop that reference, or write commit messages with the vendored unslop skill instead? Found 2026-10-26 that Codex's global AGENTS.md names unslop-commit, unslop-review, unslop-file, unslop-reasoning and unslop-help, so they exist on the Codex side but not in Claude Code or this repo.
-  - id: product_purpose
-    question: Does owner approve the CAS plan - brainstorm BRN-0023 to BRN-0031, requirements REQ-0022 to REQ-0042, architecture ARC-0009 and ARC-0011 to ARC-0019, implementation IMP-0007 to IMP-0023 and tests TST-0007 to TST-0027? The schema revision (IMP-0022) now comes first, before the compiler, and the see-and-run experiment (IMP-0023) follows it with three fresh runs per arm. He made CAS the first release on 2026-10-27 (decision cas_first_release); the harness drafts REQ-0016 to REQ-0021 now follow it.
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
-  - id: cas_plan
-    outcome: CAS (the Capsule App Shell) has a complete, approved brainstorm, requirements, architecture and implementation plan before any product work starts.
-    status: blocked
-    acceptance_check: owner approves the CAS planning items listed in open question product_purpose, and validate_traceability.py --base origin/main passes on them.
-    evidence:
-      - Drafted on branch docs/cas-plan (2026-10-27).
-    blockers:
-      - owner's approval; no product work until then (decision cas_first_release).
+  - id: cas_schema_revision
+    outcome: The schema set carries the experiment fixes and the scripting model (IMP-0022, ARC-0018) - op, event, effect, error and gesture catalogues, change sets, run rules, errors, new data types and ops, variable lifetimes, state machines, and trace, log and test capsules - each enforced by validate.mjs with a valid and a refused example.
+    status: in_progress
+    acceptance_check: node validate.mjs passes on every valid example and refuses every refused example for its stated reason; TST-0024 and the schema-level parts of TST-0022, TST-0023, TST-0025 and TST-0026 pass; validate_traceability.py --base origin/main passes.
+    evidence: []
+    blockers: []
   - id: dev_team_rollout
     outcome: Capsuleer's InterChat team runs as agreed in memory.yaml interchat.seats, each seat following its role skill.
     status: in_progress

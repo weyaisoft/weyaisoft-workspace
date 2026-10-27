@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 10
+revision: 11
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -287,7 +287,7 @@ items:
     check: python -m unittest discover -s scripts/tests -f (94 tests passed under Python 3.14, 14 for git_hooks.py)
     result: pass
 - id: IMP-0007
-  revision: 1
+  revision: 2
   kind: product_delivery
   title: Build the capsule compiler's checks to agree with validate.mjs (spike S3)
   description: Create the Rust workspace under crates/ with the capsule-compiler library and the capc command line.
@@ -296,7 +296,7 @@ items:
     refused example and fails on any disagreement. A fault found in validate.mjs, such as comparing value types by key
     order, is fixed in both with a regression example. This is spike S3 - if a rule turns out loosely specified, the
     schemas and their examples are fixed first and the architecture revised before work continues.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -308,28 +308,30 @@ items:
   links:
   - id: REQ-0024
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the compiler's checks and refusal reports.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0024 revision 2 - its acceptance changes only its status.
   - id: ARC-0009
     relation: implements
     reviewed_revision: 2
     review_note: Reviewed against the compiler's phases, codes and parity with validate.mjs.
   - id: IMP-0022
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Ports the rules of the revised schema set.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0022 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the compiler's first delivery for owner to approve.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: IMP-0008
-  revision: 1
+  revision: 2
   kind: product_delivery
   title: Give the compiler change sets and catalogue suggestions, then retire validate.mjs
   description: The schema side of these fixes lands first, in IMP-0022. Here the compiler checks change sets as one
     unit and draws its nearest-name suggestions from the catalogue's ops, events, effects, types and schema index. Once
     it agrees with validate.mjs on every example, retire validate.mjs and move its examples to the compiler's tests.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -341,31 +343,33 @@ items:
   links:
   - id: REQ-0025
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against change sets in the schemas and compiler.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
   - id: REQ-0026
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the op ports, type hosts and schema index.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
   - id: ARC-0009
     relation: implements
     reviewed_revision: 2
     review_note: Reviewed against the compiler checking a world plus a change set and reading the catalogue for names.
   - id: IMP-0007
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Needs the compiler at parity before validate.mjs can be retired.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0007 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the experiment fixes owner asked for before CAS is built.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: IMP-0009
-  revision: 1
+  revision: 2
   kind: product_delivery
   title: Emit the app image and source map
   description: Add the compiler's emit phase - the app image of ARC-0011 as canonical JSON with its source map,
     catalogue and schema versions - and the image's own schema.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -380,29 +384,31 @@ items:
   links:
   - id: REQ-0024
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the app image, source map and identical output.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0024 revision 2 - its acceptance changes only its status.
   - id: ARC-0011
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the image's contents and canonical form.
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0011 revision 2 - its acceptance changes only its status.
   - id: IMP-0007
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Emits from the checked world the earlier phases produce.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0007 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the image emitter.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: IMP-0010
-  revision: 1
+  revision: 2
   kind: product_delivery
   title: Prove the compiler in a Fork module (spike S4), then build the capsule store
   description: Spike S4 first - build the compiler into a Fork module and time a change set against a generated world
     the size of CAS, within the module's size and reducer time limits; if it doesn't fit, revise ARC-0014 before going
     on. Then build the capsule-store module under fork/capsule-store - tables for capsules, text, setting values by
     scope, global overrides and per-person state, and the change-set reducer as its only write.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -416,28 +422,30 @@ items:
   links:
   - id: REQ-0025
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against all-or-nothing saves in the store.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
   - id: ARC-0014
     relation: implements
     reviewed_revision: 1
     review_note: Reviewed against the store's tables, its one write path and spike S4.
   - id: IMP-0008
     relation: depends_on
-    reviewed_revision: 1
-    review_note: The store's reducer checks change sets, which IMP-0008 adds.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0008 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan spike S4 and the capsule store.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: IMP-0011
-  revision: 1
+  revision: 2
   kind: product_delivery
   title: Build the logic runtime for the browser
   description: Add the runtime crate built to WebAssembly - program evaluation in compiled order with unknown and error
     values, script flow graphs fired by triggers, set and effect steps, bounded loops, and change sets for lasting
     writes.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -453,34 +461,36 @@ items:
   links:
   - id: REQ-0024
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against running the image's evaluation orders and flow graphs.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0024 revision 2 - its acceptance changes only its status.
   - id: ARC-0013
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the runtime's triggers, steps and writes.
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0013 revision 2 - its acceptance changes only its status.
   - id: REQ-0037
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against running within budgets from one snapshot.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0037 revision 2 - its acceptance changes only its status.
   - id: REQ-0038
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against catching errors, finally paths and timeouts.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0038 revision 2 - its acceptance changes only its status.
   - id: REQ-0040
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against timers, machines and lifetimes.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0040 revision 2 - its acceptance changes only its status.
   - id: IMP-0009
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Runs what the image emitter produces.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0009 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the logic runtime.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: IMP-0012
-  revision: 1
+  revision: 2
   kind: product_delivery
   title: Build the renderer engine
   description: Create the React and Vite app under app/ - a renderer registry checked against the catalogue at build
@@ -488,7 +498,7 @@ items:
     subscription reads into a local cache with whole-field gating and revision-keyed rendering, and the generic
     mechanics (drag and drop, resize, focus and keyboard routing, menus, pop-outs, theme tokens) driven by capsule
     settings.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -504,37 +514,39 @@ items:
   links:
   - id: REQ-0023
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against renderer binding, image-only drawing and the box map.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
   - id: REQ-0036
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against error boundaries, whole-field gating and subscriptions.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0036 revision 2 - its acceptance changes only its status.
   - id: ARC-0012
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the engine's design.
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0012 revision 2 - its acceptance changes only its status.
   - id: IMP-0010
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Reads from the capsule store.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0010 revision 2 - its acceptance changes only its status.
   - id: IMP-0011
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Runs behaviour through the logic runtime.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0011 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the renderer engine.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: IMP-0013
-  revision: 1
+  revision: 2
   kind: product_delivery
   title: Build the fail-fast pipeline, the failure log and the screen check
   description: Run capc over all of CAS in the Git hooks and CI, stopping at the first refusal. Add
     packages/cas/failures.yaml with its schema and a check that a closed schema gap or compiler fault names an existing
     test. Add the screen check in a hidden headless browser at 1440 and 375 px, the keyboard-only pass and the
     responsiveness gate.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -551,31 +563,33 @@ items:
   links:
   - id: REQ-0027
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against stopping at the first failure and the failure log's rules.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0027 revision 2 - its acceptance changes only its status.
   - id: REQ-0023
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the screen check.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
   - id: ARC-0017
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the pipeline and check design.
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0017 revision 2 - its acceptance changes only its status.
   - id: IMP-0012
     relation: depends_on
-    reviewed_revision: 1
-    review_note: The screen check drives the renderer engine.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0012 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the build pipeline and checks.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: IMP-0014
-  revision: 1
+  revision: 2
   kind: product_delivery
   title: Build CAS's frame - app, header, navigation, pages, bars and docks
   description: First CAS piece, built fail fast through the pipeline. Add the capsules under packages/cas/ and any
     catalogue types or renderers the frame needs, each with its examples and failure-log entry.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -592,27 +606,29 @@ items:
   links:
   - id: REQ-0028
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the frame's capsules and settings.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against building from catalogue types and adding gaps through the build method.
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0015 revision 2 - its acceptance changes only its status.
   - id: IMP-0013
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Built through the fail-fast pipeline.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0013 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan CAS's first piece.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: IMP-0015
-  revision: 1
+  revision: 2
   kind: product_delivery
   title: Build capsule forms and lifecycles
   description: Add the forms, fold and lifecycle settings and the capsules that show each one, including the protected
     app map entry, restore control and top cog.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -629,27 +645,29 @@ items:
   links:
   - id: REQ-0029
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against each form and lifecycle.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0029 revision 2 - its acceptance changes only its status.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against forms and lifecycles set by types.
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0015 revision 2 - its acceptance changes only its status.
   - id: IMP-0014
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Forms are shown inside the frame.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0014 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan forms and lifecycles.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: IMP-0016
-  revision: 1
+  revision: 2
   kind: product_delivery
   title: Build settings as capsules
   description: Add setting-field capsules, cogs, the four layers, reset, reset all, make default and per-field refusal
     display.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -666,27 +684,29 @@ items:
   links:
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against layered settings and refusals shown on their fields.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0031 revision 2 - its acceptance changes only its status.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against setting fields as capsules.
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0015 revision 2 - its acceptance changes only its status.
   - id: IMP-0015
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Cogs open from capsules in their forms.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0015 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan settings.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: IMP-0017
-  revision: 1
+  revision: 2
   kind: product_delivery
   title: Build placement, sizing and whole-shell layouts
   description: Add move rules, drop, swap, reorder, Place-in, return home, keyboard moves, resizing, gaps, the layout
     lock and named layouts with preview, hotkey switching and rollback, persisted per person.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -703,27 +723,29 @@ items:
   links:
   - id: REQ-0030
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against placement, sizing and layouts.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0030 revision 2 - its acceptance changes only its status.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against move rules and layouts as capsules and settings.
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0015 revision 2 - its acceptance changes only its status.
   - id: IMP-0016
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Move rules and sizes are settings.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0016 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan placement and layouts.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: IMP-0018
-  revision: 1
+  revision: 2
   kind: product_delivery
   title: Build menus and keys
   description: Add the actions menu capsules and their opening routes, submenus, keymaps, Escape handling and focus
     return.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -740,27 +762,29 @@ items:
   links:
   - id: REQ-0032
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against every route and keyboard-only access.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against menus and keymaps as capsules.
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0015 revision 2 - its acceptance changes only its status.
   - id: IMP-0017
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Menus include move and layout actions.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0017 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan menus and keys.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: IMP-0019
-  revision: 1
+  revision: 2
   kind: product_delivery
   title: Build appearance
   description: Add theme capsules, presets, device following, tokens and scalars, backgrounds, shapes, theme rules, the
     contrast check and reduced motion.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -777,27 +801,29 @@ items:
   links:
   - id: REQ-0033
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against theming and its checks.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0033 revision 2 - its acceptance changes only its status.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against themes as capsules.
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0015 revision 2 - its acceptance changes only its status.
   - id: IMP-0018
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Theme switching is reached from menus and keys.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0018 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan appearance.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: IMP-0020
-  revision: 1
+  revision: 2
   kind: product_delivery
   title: Build text, Help, About and the manual
   description: Add Help capsules for every capsule and bar, About from the brand, and the manual generated from the
     catalogue and the capsules' intent and description.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -814,27 +840,29 @@ items:
   links:
   - id: REQ-0034
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against text keys, Help, About and the manual.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against Help, About and the manual as capsules.
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0015 revision 2 - its acceptance changes only its status.
   - id: IMP-0019
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Help draws in the themed shell.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0019 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan text and help.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: IMP-0021
-  revision: 1
+  revision: 2
   kind: product_delivery
   title: Build the app map
   description: Add the app map page - structure view, logic view in Blueprint style, bindings and settings layers,
     search, minimap, locate and restore.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -853,28 +881,30 @@ items:
   links:
   - id: REQ-0035
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the map's layers, search, locate and restore.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0035 revision 2 - its acceptance changes only its status.
   - id: ARC-0016
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the map built from capsules over the image.
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0016 revision 2 - its acceptance changes only its status.
   - id: IMP-0020
     relation: depends_on
-    reviewed_revision: 1
-    review_note: The map is the last CAS piece and shows everything built before it.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0020 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the app map.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0007
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: The compiler agrees with validate.mjs, explains refusals and builds identical images
   description: Fail-fast Rust tests show the compiler gives validate.mjs's verdict on every valid and refused example;
     every refusal code has a refused example that produces it with the capsule id, field path and a fix; an unknown
     port or type name gets the nearest valid names; and compiling the same world twice gives identical image bytes.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -889,28 +919,30 @@ items:
   links:
   - id: REQ-0024
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against each acceptance point of the compiler requirement.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0024 revision 2 - its acceptance changes only its status.
   - id: IMP-0007
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests the compiler's checks.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0007 revision 2 - its acceptance changes only its status.
   - id: IMP-0009
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests the image emitter.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0009 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the compiler's acceptance test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0008
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: Change sets save all or nothing
   description: Tests show the experiment's script-and-trigger case saves as one change set; a change set with one bad
     item saves nothing and names every failing item; and a save stopped part way, in the compiler's file mode and in
     the store, leaves no partial file or row.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -924,27 +956,29 @@ items:
   links:
   - id: REQ-0025
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the change-set acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
   - id: IMP-0008
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests change sets in the compiler.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0008 revision 2 - its acceptance changes only its status.
   - id: IMP-0010
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests change sets in the store.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0010 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the change-set test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0009
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: Every op, port, type and schema can be looked up
   description: Tests show every op the capsule schema allows has its ports in the catalogue, the compiler refuses an
     unlisted port and suggests the nearest, and the schema index lists every file in capsuleer-schemas/schemas.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -956,24 +990,26 @@ items:
   links:
   - id: REQ-0026
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the lookup acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
   - id: IMP-0008
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests the catalogue additions and schema index.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0008 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the lookup test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0010
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: The build stops at the first failure and every failure is logged with its test
   description: Tests show the pipeline stops at the first refusal, the failure-log check refuses a closed schema gap or
     compiler fault that names no existing test, and at release every logged failure has its class, its fix and a test
     that passes.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -990,23 +1026,25 @@ items:
   links:
   - id: REQ-0027
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the build method's acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0027 revision 2 - its acceptance changes only its status.
   - id: IMP-0013
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests the pipeline and the failure log's check.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0013 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the build-method test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0011
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: The screen shows compiled capsules and nothing else
   description: The screen check passes on every CAS screen at 1440 and 375 px; a build with a renderer missing from the
     catalogue, or a catalogue renderer with no component, fails; and an element injected outside the image is caught.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -1023,27 +1061,29 @@ items:
   links:
   - id: REQ-0023
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the no-cheating acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
   - id: IMP-0012
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests the renderer's binding and box map.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0012 revision 2 - its acceptance changes only its status.
   - id: IMP-0013
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Uses the screen check.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0013 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the no-cheating test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0012
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: The frame is built from capsules alone
   description: A shell with a header, navigation, three pages, a bar on each edge and a dock compiles and passes the
     screen check, and every bar show, open, close, push and phone setting changes the screen as stated.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -1060,24 +1100,26 @@ items:
   links:
   - id: REQ-0028
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the frame's acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
   - id: IMP-0014
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests the frame.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0014 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the frame test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0013
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: Every form and lifecycle works and none depends on a key
   description: Each form and lifecycle is shown by a CAS capsule; folds persist per person; a protected capsule can't be
     hidden or removed; a hidden capsule is restored from the app map; and a search of the product code finds no
     capsule key used to decide behaviour.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -1094,23 +1136,25 @@ items:
   links:
   - id: REQ-0029
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the forms and lifecycles acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0029 revision 2 - its acceptance changes only its status.
   - id: IMP-0015
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests forms and lifecycles.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0015 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the forms test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0014
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: Placement obeys move rules and layouts roll back
   description: Every move rule is enforced on drop and by keyboard, a capsule returns home when its place goes, a failed
     layout switch restores the previous layout, and placements survive a reload.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -1127,23 +1171,25 @@ items:
   links:
   - id: REQ-0030
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the placement acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0030 revision 2 - its acceptance changes only its status.
   - id: IMP-0017
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests placement and layouts.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0017 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the placement test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0015
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: Setting layers resolve in order and refusals change nothing
   description: Each layer wins in the stated order, reset returns the next layer's value, and a refused write shows its
     reason on its field and leaves the stored value unchanged.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -1160,23 +1206,25 @@ items:
   links:
   - id: REQ-0031
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the settings acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0031 revision 2 - its acceptance changes only its status.
   - id: IMP-0016
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests settings.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0016 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the settings test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0016
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: Every action is reachable by keyboard
   description: Each menu opening route works, a keyboard-only pass reaches every action on every CAS screen, Escape
     closes the topmost layer, and focus returns where it was.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -1193,23 +1241,25 @@ items:
   links:
   - id: REQ-0032
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the menus and keys acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
   - id: IMP-0018
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests menus and keys.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0018 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the keyboard test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0017
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: Themes restyle everything, refuse poor contrast and respect reduced motion
   description: Switching theme restyles every capsule with no reload, a theme failing the contrast check is refused
     with its failing pair, and with reduced motion set no animation runs.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -1226,23 +1276,25 @@ items:
   links:
   - id: REQ-0033
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the appearance acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0033 revision 2 - its acceptance changes only its status.
   - id: IMP-0019
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests appearance.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0019 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the appearance test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0018
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: All text comes from keys and every capsule has help
   description: The screen check finds no text outside a text key on any CAS screen, every capsule has Help, and the
     manual lists every capsule type and changes when the catalogue does.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -1259,23 +1311,25 @@ items:
   links:
   - id: REQ-0034
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the text and help acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
   - id: IMP-0020
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests text and help.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0020 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the text and help test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0019
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: The app map shows everything and restores hidden capsules
   description: Every compiled capsule and wire appears in the map, search finds any capsule by name or id, locate shows
     it in the shell, and restore brings a hidden capsule back to its place.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -1294,24 +1348,26 @@ items:
   links:
   - id: REQ-0035
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the app map acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0035 revision 2 - its acceptance changes only its status.
   - id: IMP-0021
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests the app map.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0021 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the app map test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0020
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: A failing capsule is contained and the shell stays responsive
   description: A capsule forced to fail shows its reason while the rest keep working; half-arrived data never renders;
     with 50 capsules each receiving 10 value updates a second the shell draws at least 200 frames in 5 seconds, the
     gate TradeSniper adopted after its re-render storm; and every screen works at 375 px wide.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -1328,27 +1384,29 @@ items:
   links:
   - id: REQ-0036
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the robustness acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0036 revision 2 - its acceptance changes only its status.
   - id: IMP-0012
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests the engine's isolation and gating.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0012 revision 2 - its acceptance changes only its status.
   - id: IMP-0013
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Uses the responsiveness gate.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0013 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the robustness test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0021
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: CAS release acceptance
   description: Every acceptance test linked here passes on the release build; the screen check passes at 1440 and 375
     px; and owner uses the shell and accepts it, recorded with the build tested.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -1367,97 +1425,99 @@ items:
   links:
   - id: REQ-0022
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the release's acceptance.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0022 revision 2 - its acceptance changes only its status.
   - id: TST-0007
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0007 revision 2 - its acceptance changes only its status.
   - id: TST-0008
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0008 revision 2 - its acceptance changes only its status.
   - id: TST-0009
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0009 revision 2 - its acceptance changes only its status.
   - id: TST-0010
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0010 revision 2 - its acceptance changes only its status.
   - id: TST-0011
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0011 revision 2 - its acceptance changes only its status.
   - id: TST-0012
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0012 revision 2 - its acceptance changes only its status.
   - id: TST-0013
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0013 revision 2 - its acceptance changes only its status.
   - id: TST-0014
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0014 revision 2 - its acceptance changes only its status.
   - id: TST-0015
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0015 revision 2 - its acceptance changes only its status.
   - id: TST-0016
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0016 revision 2 - its acceptance changes only its status.
   - id: TST-0017
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0017 revision 2 - its acceptance changes only its status.
   - id: TST-0018
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0018 revision 2 - its acceptance changes only its status.
   - id: TST-0019
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0019 revision 2 - its acceptance changes only its status.
   - id: TST-0020
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0020 revision 2 - its acceptance changes only its status.
   - id: TST-0022
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0022 revision 2 - its acceptance changes only its status.
   - id: TST-0023
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0023 revision 2 - its acceptance changes only its status.
   - id: TST-0024
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0024 revision 2 - its acceptance changes only its status.
   - id: TST-0025
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0025 revision 2 - its acceptance changes only its status.
   - id: TST-0026
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0026 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the release acceptance test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: IMP-0022
-  revision: 1
+  revision: 2
   kind: product_delivery
   title: Revise the schema set - experiment fixes and the scripting model - before anything else
   description: First delivery. Add to capsuleer-schemas, in ARC-0018's order, the catalogues, the change-set document,
     run rules, errors, data types and ops, variable lifetime, the state machine type and trace, log and test capsules,
     with the schema index, canonical comparison of value types and owner's answers to the four scripting choices.
     validate.mjs enforces every rule, and each addition has a valid and a refused example.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0011
   - BRN-0013
@@ -1466,48 +1526,50 @@ items:
   links:
   - id: REQ-0025
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against change sets in the schema set and validate.mjs.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
   - id: REQ-0026
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the catalogues and schema index.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
   - id: REQ-0037
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the run rules the schema set states and validate.mjs checks.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0037 revision 2 - its acceptance changes only its status.
   - id: REQ-0038
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against error codes and their steps.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0038 revision 2 - its acceptance changes only its status.
   - id: REQ-0039
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the new types, ops and canonical comparison.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0039 revision 2 - its acceptance changes only its status.
   - id: REQ-0040
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against events, timers, state machines and lifetimes.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0040 revision 2 - its acceptance changes only its status.
   - id: REQ-0041
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the effect catalogue and trace, log and test capsules.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0041 revision 2 - its acceptance changes only its status.
   - id: ARC-0018
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the scripting model's order and contents.
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0018 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the schema revision as the first delivery, as owner asked.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: IMP-0023
-  revision: 1
+  revision: 2
   kind: experiment_delivery
   title: Build the see and run tools and run the before-and-after on Qwen
   description: Add see, where, run and change-set saving to the kit, then run arm A and arm B three times each on the
     revised schema set, fresh every time, booked on the RX 7900 XTX through InterChat, and write the comparison into
     PRD/experiments with each run's record archived.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0011
   - BRN-0013
@@ -1520,27 +1582,29 @@ items:
   links:
   - id: REQ-0042
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the two arms and the measures.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0042 revision 2 - its acceptance changes only its status.
   - id: ARC-0019
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the kit tools and the protocol.
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0019 revision 2 - its acceptance changes only its status.
   - id: IMP-0022
     relation: depends_on
-    reviewed_revision: 1
-    review_note: The runs use the revised schema set.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0022 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the see-and-run experiment.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0022
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: Runs stay within their budgets and replay exactly
   description: Refused examples cover every limit; runs over their step or time budget end with their error codes; a
     run replayed from its trace gives the same result; a trigger during a run follows its queue policy.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -1556,27 +1620,29 @@ items:
   links:
   - id: REQ-0037
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the run-semantics acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0037 revision 2 - its acceptance changes only its status.
   - id: IMP-0022
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests the schema rules.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0022 revision 2 - its acceptance changes only its status.
   - id: IMP-0011
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests budgets and replay in the runtime.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0011 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the run-semantics test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0023
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: Errors are caught by code, time out and roll back
   description: A layout switch failing part way rolls back; every error code has its example; caught errors take their
     catch exit and uncaught ones end the run with their code; a wait past its timeout fails with the timeout code.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -1592,27 +1658,29 @@ items:
   links:
   - id: REQ-0038
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the error-handling acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0038 revision 2 - its acceptance changes only its status.
   - id: IMP-0022
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests the error steps and codes.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0022 revision 2 - its acceptance changes only its status.
   - id: IMP-0011
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests catching and rollback at run time.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0011 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the error-handling test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0024
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: The new types and ops compute correctly and refuse mismatches
   description: Each new value type and op has valid and refused examples; arithmetic on mismatched units and unlisted
     ops are refused; value types with reordered keys compare equal; interval values outside their bounds are refused.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0011
   - BRN-0013
@@ -1621,23 +1689,25 @@ items:
   links:
   - id: REQ-0039
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the data acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0039 revision 2 - its acceptance changes only its status.
   - id: IMP-0022
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests the types and ops.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0022 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the data test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0025
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: Events, timers, machines and lifetimes behave as declared
   description: CAS's drag, bar, pop-out and layout-switch behaviour runs as state machines; a self-triggering script is
     refused; an unguarded transition cycle is refused; each variable lifetime persists exactly as long as it says.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -1653,27 +1723,29 @@ items:
   links:
   - id: REQ-0040
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the events and state acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0040 revision 2 - its acceptance changes only its status.
   - id: IMP-0022
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests the declarations.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0022 revision 2 - its acceptance changes only its status.
   - id: IMP-0011
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests timers, machines and lifetimes at run time.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0011 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the events and state test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0026
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: Effects are declared and every run can be traced and tested
   description: An effect or emit missing from the catalogue is refused; a forced failure's trace shows where and why;
     every CAS script has a passing test capsule; a test capsule never runs a real effect.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -1689,27 +1761,29 @@ items:
   links:
   - id: REQ-0041
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the effects and observability acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0041 revision 2 - its acceptance changes only its status.
   - id: IMP-0022
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests the catalogue and test capsules.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0022 revision 2 - its acceptance changes only its status.
   - id: IMP-0011
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests traces at run time.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0011 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the effects and observability test.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: TST-0027
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: The before-and-after report is complete and fresh
   description: The report holds three runs per arm with the measures REQ-0042 names, each run's archived record shows a
     new world and empty memory at its start, and the prompts differ between arms only in the new tools.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0011
   - BRN-0013
@@ -1722,13 +1796,15 @@ items:
   links:
   - id: REQ-0042
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the experiment's acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0042 revision 2 - its acceptance changes only its status.
   - id: IMP-0023
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Checks the runs and report.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0023 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Plan the experiment's check.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []

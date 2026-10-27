@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 11
+revision: 12
 document: architecture
 status: draft
 title: Architecture
@@ -229,28 +229,28 @@ items:
     review_note: Reviewed against every write being checked by the schema rules.
   - id: REQ-0024
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against checking, building the image and explaining refusals.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0024 revision 2 - its acceptance changes only its status.
   - id: REQ-0025
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against checking a world plus a change set as one unit.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
   - id: REQ-0026
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against suggestions read from the catalogue's ports, types and schema index.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
   - id: REQ-0039
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against checking the new types, ops and canonical comparison.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0039 revision 2 - its acceptance changes only its status.
   - id: REQ-0040
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against checking events, machines and self-triggering scripts.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0040 revision 2 - its acceptance changes only its status.
   - id: REQ-0041
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against checking effects against the catalogue.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0041 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Draft one implementation of the schema rules, for owner to check.
@@ -278,7 +278,7 @@ items:
     summary: Draft the first app's screens for owner to check.
   evidence: []
 - id: ARC-0011
-  revision: 1
+  revision: 2
   kind: data_model
   title: The compiled app image and its source map
   description: The compiler's output for a world that passes, and the only thing the renderer and runtime read. It
@@ -288,7 +288,7 @@ items:
     per locale; the renderer id of every capsule; and a source map from every compiled part to its capsule id and
     field path. It is versioned, written as canonical JSON so the same world gives identical bytes, and carries the
     catalogue and schema versions it was built against. A part with no source in the world can't be expressed in it.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0022
@@ -298,18 +298,20 @@ items:
   links:
   - id: REQ-0024
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the app image and source map the compiler must build.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0024 revision 2 - its acceptance changes only its status.
   - id: REQ-0023
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the image being the only input to the screen.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Draft the app image format for owner to approve with the CAS plan.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: ARC-0012
-  revision: 1
+  revision: 2
   kind: product_component
   title: The renderer engine - React, bound to the catalogue, drawing only the app image
   description: A TypeScript React app (Vite, through the Fork's SDK) with one component per catalogue renderer id; the
@@ -322,7 +324,7 @@ items:
     capsules; anything that decides what one capsule does or says is a capsule. Words come from the image's text
     table. Pointer gestures (press, drag, long press, resize) are a closed list in the catalogue, configured by settings
     and reported as declared events, with every decision left to capsule logic (decision scripting_choices).
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0022
   - BRN-0023
@@ -331,38 +333,40 @@ items:
   links:
   - id: REQ-0023
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against renderer binding, drawing only the image and the box map.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
   - id: REQ-0028
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against drawing bars, docks, header, navigation and pages from their capsules.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
   - id: REQ-0029
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against forms and lifecycles coming from type settings.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0029 revision 2 - its acceptance changes only its status.
   - id: REQ-0032
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against menus, keymaps and focus as engine mechanics driven by capsules.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
   - id: REQ-0033
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against theme capsules applied as tokens.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0033 revision 2 - its acceptance changes only its status.
   - id: REQ-0034
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against every word coming from the text table.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
   - id: REQ-0036
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against per-capsule error boundaries, whole-field reads and revision-keyed rendering.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0036 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Draft the renderer engine for owner to approve with the CAS plan.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: ARC-0013
-  revision: 1
+  revision: 2
   kind: product_component
   title: The logic runtime runs compiled programs and scripts
   description: A Rust runtime from the compiler's workspace, built to WebAssembly for the browser. It evaluates each
@@ -374,7 +378,7 @@ items:
     always ends. Each run reads one snapshot, runs of a script are serialised behind a bounded queue, budgets and
     timeouts end a run with a coded error, errors are caught by code with finally and compensation paths, state
     machines step by declared events, and every run writes a trace.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0011
@@ -387,31 +391,33 @@ items:
   links:
   - id: REQ-0024
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against running the evaluation orders and flow graphs the compiler builds.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0024 revision 2 - its acceptance changes only its status.
   - id: REQ-0030
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against moves, layout switches and their rollback running as scripts.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0030 revision 2 - its acceptance changes only its status.
   - id: REQ-0037
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against snapshots, serialised runs and budgets.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0037 revision 2 - its acceptance changes only its status.
   - id: REQ-0038
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against catching, finally, compensation and timeouts.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0038 revision 2 - its acceptance changes only its status.
   - id: REQ-0040
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against timers, state machines and lifetimes at run time.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0040 revision 2 - its acceptance changes only its status.
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against setting writes going through change sets.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0031 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Draft the logic runtime for owner to approve with the CAS plan.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: ARC-0014
   revision: 1
@@ -433,26 +439,26 @@ items:
   links:
   - id: REQ-0025
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against all-or-nothing change sets with every reason returned.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
   - id: REQ-0030
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against placements and layouts persisting per person.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0030 revision 2 - its acceptance changes only its status.
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against setting layers and global overrides stored by scope.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0031 revision 2 - its acceptance changes only its status.
   - id: REQ-0036
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against reading by subscription, never polling.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0036 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Draft the capsule store and its spike for owner to approve with the CAS plan.
   evidence: []
 - id: ARC-0015
-  revision: 1
+  revision: 2
   kind: product_component
   title: CAS is a package of capsules under one app capsule
   description: The shell is a package of capsule files under one app capsule, built from catalogue types - app, bar,
@@ -461,49 +467,51 @@ items:
     navigation, a whole-shell layout, a theme, Help and the app map are candidates), it is added to the schema set
     through the build method of REQ-0027, with its examples, before the capsule that needs it is built. The package
     holds no trading content.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0023
   - BRN-0024
   links:
   - id: REQ-0022
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the release's scope and its exclusions.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0022 revision 2 - its acceptance changes only its status.
   - id: REQ-0028
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the frame being built from catalogue types.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
   - id: REQ-0029
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against forms and lifecycles set by types.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0029 revision 2 - its acceptance changes only its status.
   - id: REQ-0030
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against move rules and layouts as settings and capsules.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0030 revision 2 - its acceptance changes only its status.
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against setting fields as capsules.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0031 revision 2 - its acceptance changes only its status.
   - id: REQ-0032
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against menus and keymaps as capsules.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
   - id: REQ-0033
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against themes and theme rules as capsules.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0033 revision 2 - its acceptance changes only its status.
   - id: REQ-0034
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against Help, About and the manual as capsules.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Draft CAS as a capsule package for owner to approve with the CAS plan.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: ARC-0016
-  revision: 1
+  revision: 2
   kind: product_component
   title: The app map is built from capsules over the image and its source map
   description: The map is a CAS page of capsules. Its structure view draws the capsule tree with each capsule's slots;
@@ -513,7 +521,7 @@ items:
     its direct children from the image as closed nodes with their exposed ports, the wires between them, and one stub
     per wire crossing its boundary, found from the source map.
     The map reads; editing and the 3D world view wait for BRN-0017.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0017
   - BRN-0023
@@ -521,14 +529,16 @@ items:
   links:
   - id: REQ-0035
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the map's layers, search, locate and restore.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0035 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Draft the app map design for owner to approve with the CAS plan.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: ARC-0017
-  revision: 1
+  revision: 2
   kind: development_process
   title: The fail-fast build pipeline and the screen check
   description: The compiler's command line compiles all of CAS in the Git hooks and in CI and stops at the first
@@ -537,7 +547,7 @@ items:
     CAS in a hidden headless browser at 1440 and 375 px wide, compares the box map with the image's placements, and
     fails on an element with no capsule or a placed capsule not drawn. The same harness runs the keyboard-only pass and
     the responsiveness gate.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0022
   - BRN-0023
@@ -547,22 +557,24 @@ items:
   links:
   - id: REQ-0027
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against stopping at the first failure and logging each failure with its test.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0027 revision 2 - its acceptance changes only its status.
   - id: REQ-0023
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the screen check at desktop and phone widths.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
   - id: REQ-0036
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the responsiveness gate.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0036 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Draft the build pipeline and screen check for owner to approve with the CAS plan.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: ARC-0018
-  revision: 1
+  revision: 2
   kind: data_model
   title: The scripting model in the schema set - catalogues, change sets, run rules and new types
   description: One schema revision adds, in this order. First, catalogues in core.json - an ops section giving each op
@@ -578,7 +590,7 @@ items:
     scripting_choices - uncertainty is bounds through the interval type; the renderer gives fixed gestures reported as
     declared events; only owner approves a money-moving effect, and an unanswered request expires and fails closed;
     no money-moving effect runs in a loop or parallel branch unless the whole batch is approved at once.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0011
   - BRN-0013
@@ -587,38 +599,40 @@ items:
   links:
   - id: REQ-0025
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the change-set document and its rules.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
   - id: REQ-0026
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against op, event and effect signatures in the catalogue and the schema index.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
   - id: REQ-0037
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the run rules and budgets.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0037 revision 2 - its acceptance changes only its status.
   - id: REQ-0038
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against error codes, catch, finally and timeouts.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0038 revision 2 - its acceptance changes only its status.
   - id: REQ-0039
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the new value types, ops and canonical comparison.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0039 revision 2 - its acceptance changes only its status.
   - id: REQ-0040
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against events, timers, state machines and variable lifetimes.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0040 revision 2 - its acceptance changes only its status.
   - id: REQ-0041
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the effect catalogue, traces, logs and test capsules.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0041 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Draft the scripting model from the survey for owner to approve.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: ARC-0019
-  revision: 1
+  revision: 2
   kind: experiment_design
   title: The experiment's see and run tools and the before-and-after protocol
   description: Throwaway kit tools beside the existing ones in temp/experiments/one-capsule, not the CAS renderer or
@@ -629,7 +643,7 @@ items:
     its steps and variable changes, using a small evaluator for the revised op catalogue. A save tool takes change sets.
     Each run gets a new world and memory folder, the model server restarts between runs, and nothing from earlier runs
     is in the prompt or reachable by the tools. Arm A has every tool except see, where and run; arm B has all of them.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0013
   - BRN-0022
@@ -639,9 +653,11 @@ items:
   links:
   - id: REQ-0042
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the two arms, fresh runs and the measures.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0042 revision 2 - its acceptance changes only its status.
   history:
   - revision: 1
     summary: Draft the see-and-run kit and protocol.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
