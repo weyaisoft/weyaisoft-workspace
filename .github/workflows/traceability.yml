@@ -33,3 +33,14 @@ jobs:
           fi
       - name: Run regression tests
         run: python -m unittest discover -s scripts/tests -f
+      # trace: ARC-0023 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 IMP-0028 REQ-0050 TST-0035
+      # The schema checks and the capability matrix: a stale matrix, a contract error or a checker failure fails this job.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - name: Check schemas and examples
+        run: node capsuleer-schemas/validate.mjs
+      - name: Check the capability matrix is current
+        run: node capsuleer-schemas/matrix.mjs --check
+      - name: Run capability matrix regression tests
+        run: node capsuleer-schemas/matrix.test.mjs

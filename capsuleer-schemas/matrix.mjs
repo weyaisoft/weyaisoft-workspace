@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 
 import { join, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { BASE, VALID, ROOT, canonical, normaliseType, sameType, policyOf, resolvedDefault, hostAccepts,
-  newWorld, load, add, structure, meaning, checkWorld, effectiveOp, inspectPorts } from './validate.mjs'
+  newWorld, load, add, structure, meaning, checkWorld, effectiveOp, eventOf, inspectPorts } from './validate.mjs'
 
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0
 const sorted = (values, key) => [...values].sort((a, b) => compare(key(a), key(b)))
@@ -115,10 +115,10 @@ export function generateMatrix(world) {
     value_type: group.value_type, outputs: [...group.outputs.values()], inputs: [...group.inputs.values()],
   }))
   const declarations = sorted(world.capsules.values(), c => c.id).map(c => ({ capsule: c.id, op: effectiveOp(world, c) })).filter(c => c.op)
+  // A receiver is any op the checker gives an event's payload to, apart from emit, which raises it.
   const event_drives = events.map(event => ({ id: event.id, raised_by: event.raised_by, payload: event.payload,
     producer_types: producers.get(event.id), script_types: targets.get(event.id),
-    receivers: declarations.filter(({ op }) => op.name === 'wait' && op.event === event.id
-      || op.name === 'trigger' && (op.on === 'event' && op.ref === event.id || op.on === 'button' && event.id === 'gesture.press')).map(d => d.capsule) }))
+    receivers: declarations.filter(({ op }) => op.name !== 'emit' && eventOf(op) === event.id).map(d => d.capsule) }))
   const discovery_gaps = [
     ...event_drives.filter(e => !e.receivers.length).map(e => ({ kind: 'event_without_receiver', id: e.id })),
     ...effects.filter(e => !declarations.some(d => d.op.name === 'effect' && d.op.action === e.id)).map(e => ({ kind: 'action_without_trigger', id: e.id })),
