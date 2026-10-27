@@ -619,8 +619,7 @@ function confidentiality(world, portsOf, declaredPorts, container) {
 }
 // Every trace a world stores: trace documents and trace capsules.
 const recordedTraces = world => [...world.traces, ...[...world.capsules.values()].filter(c => c.trace).map(c => ({ doc: c.trace, label: c.id }))]
-// traces: the traces to check against this world as their snapshot (all it stores, unless a change set says otherwise).
-function meaning(world, resolvedPorts, traces = recordedTraces(world)) {
+function meaning(world, resolvedPorts) {
   const errs = []
   const E = (label, msg) => errs.push(`${label}: ${msg}`)
   for (const code of ['step_budget', 'time_budget', 'memory_budget', 'value_size', 'chain_budget', 'queue_full',
@@ -1411,9 +1410,10 @@ function meaning(world, resolvedPorts, traces = recordedTraces(world)) {
     }
     if (required) for (const port of ports) if (port.direction === direction && port.required && !Object.hasOwn(values, port.name)) E(L, `missing fixed input ${port.name}`)
   }
-  const resultOf = (result, node, L) => {
-    if (result.exit === null && exitsOf(node).some(e => !['catch', 'finally'].includes(e)) && result.error_code == null) E(L, 'null exit requires a terminal step or an error')
-    if (result.exit !== null && !exitsOf(node).includes(result.exit)) E(L, `unknown exit ${result.exit}`)
+  // shape: where the exit's errors go (a trace older than this world may have taken an exit since renamed).
+  const resultOf = (result, node, L, shape = errs) => {
+    if (result.exit === null && exitsOf(node).some(e => !['catch', 'finally'].includes(e)) && result.error_code == null) shape.push(`${L}: null exit requires a terminal step or an error`)
+    if (result.exit !== null && !exitsOf(node).includes(result.exit)) shape.push(`${L}: unknown exit ${result.exit}`)
     if (result.error_code !== undefined && result.error_code !== null && !world.errors.has(result.error_code)) E(L, `unknown error code ${result.error_code}`)
   }
   for (const c of world.capsules.values()) if (op(c)?.name === 'program') {
@@ -1482,15 +1482,18 @@ function meaning(world, resolvedPorts, traces = recordedTraces(world)) {
     for (const id of nodes) if (['effect', 'emit'].includes(op(world.capsules.get(id))?.name) && !responses.has(id)) E(L, `missing effect stub for ${id}`)
   }
   const confidential = confidentiality(world, portsOf, declaredPorts, container)
-  // A trace is checked against the snapshot it recorded: the world at its world_revision. The validator holds one
-  // snapshot, this world; a trace from an earlier revision was checked against its own when it was stored, and here
-  // must only name a snapshot that can have existed (its target at that revision or before).
+  // A trace is checked against the snapshot it recorded, and the validator holds one: this world. An older revision
+  // proves nothing, so every trace gets every check that doesn't depend on its target's exact past form - access, step
+  // membership and ops, and confidentiality and outcome redaction judged by today's declarations (a value secret today
+  // is redacted in old traces too). A trace older than this world relaxes only what later revisions may have changed:
+  // its target revision (at most the current one), and port and exit shapes - a port that no longer resolves to the
+  // same type, or an exit no longer declared, is accepted only redacted, since nothing today says it was public.
   const redacted = outcome => outcome !== null && typeof outcome === 'object'
-  for (const { doc: trace, label } of traces) {
+  for (const { doc: trace, label } of recordedTraces(world)) {
     const L = `trace ${trace.run_id} (${label})`
     if (trace.world_revision > world.revision) { E(L, 'trace world_revision is newer than the loaded snapshot'); continue }
-    const target = targetOf(trace.target, L, trace.world_revision === world.revision)
-    if (!target || trace.world_revision < world.revision) continue
+    const older = trace.world_revision < world.revision, target = targetOf(trace.target, L, !older)
+    if (!target) continue
     const nodes = componentNodes(target.id), access = new Set(trace.access)
     if (!access.has(target.id)) E(L, 'trace access must include its target')
     for (const id of access) if (!world.capsules.has(id)) E(L, 'trace access names unknown capsule')
@@ -1505,7 +1508,10 @@ function meaning(world, resolvedPorts, traces = recordedTraces(world)) {
       if (redacted(step.exit) !== redacted(step.error_code)) E(L, 'trace redacts an outcome whole: its exit and error_code together')
       else if (!redacted(step.exit)) {
         if (confidential.outcome(c.id)) E(L, 'trace must redact a secret or derived outcome')
-        resultOf(step, c, L)
+        const shape = []
+        resultOf(step, c, L, shape)
+        if (shape.length && older) E(L, `trace must redact the outcome of ${c.id}, whose exits have since changed`)
+        else errs.push(...shape)
       }
       if (step.log) {
         if (op(c).name !== 'log' || step.log.level !== op(c).level || step.log.message_key !== op(c).message_key) E(L, 'trace log differs from its log op')
@@ -1513,15 +1519,27 @@ function meaning(world, resolvedPorts, traces = recordedTraces(world)) {
       } else if (op(c).name === 'log') E(L, 'trace log step must record its level and message key')
       for (const [group, direction] of [['inputs', 'in'], ['outputs', 'out']]) for (const [name, record] of Object.entries(step[group])) {
         const p = portsOf(c).find(p => p.name === name && p.direction === direction), source = record.source
-        if (!p) { E(L, `trace names undeclared ${direction} port ${name}`); continue }
         const origin = world.capsules.get(source.capsule)
         if (!origin || !access.has(source.capsule)) { E(L, 'trace access must include each value source capsule'); continue }
         const sourceType = source.kind === 'setting' ? world.settings.get(source.setting)?.value_type
           : portsOf(origin).find(p => p.name === source.port)?.value_type
-        if (!sourceType || !sameType(sourceType, p.value_type)) E(L, 'trace value source has unknown or mismatched type')
+        // The shape a record names: its port and its source's type. On an older trace a shape that no longer holds is
+        // accepted only redacted; today's world can't vouch that it was public.
+        const shape = !p ? [`trace names undeclared ${direction} port ${name}`]
+          : !sourceType || !sameType(sourceType, p.value_type) ? ['trace value source has unknown or mismatched type'] : []
+        if (shape.length) {
+          if (!older) E(L, shape[0])
+          else if (!record.secret) E(L, `trace must redact ${c.id}.${name}, whose port has since changed`)
+          continue
+        }
         const secret = origin.secret || confidential.port(c.id, name) || (source.kind === 'setting' ? confidential.setting(source.setting) : confidential.port(source.capsule, source.port))
         if (secret && !record.secret) E(L, 'trace must redact a secret or derived value')
-        else if (!record.secret) checkValue(world, p.value_type, record.value, `${L} ${c.id}.${name}`, errs)
+        else if (!record.secret) {
+          const value = []
+          checkValue(world, p.value_type, record.value, `${L} ${c.id}.${name}`, value)
+          if (value.length && older) E(L, `trace must redact ${c.id}.${name}, whose port has since changed`)
+          else errs.push(...value)
+        }
       }
     }
   }
@@ -1730,9 +1748,12 @@ function checkChangeSet(world, doc, label) {
     for (const [path, target] of refs) if (target === entry.id)
       errs.push(`${label}.delete[${i}]: capsule ${entry.id} is still used by ${c.id} at ${path}`)
   }
-  // Traces already stored keep the snapshot they recorded; only the traces this change set stores are checked here.
-  const storing = validPuts.filter(({ entry }) => entry.capsule.trace).map(({ entry }) => ({ doc: entry.capsule.trace, label: entry.capsule.id }))
-  errs.push(...meaning(trial, undefined, storing).map(e => `${label}: ${e}`))
+  // The proposed world is the revision this change set produces. Traces already stored are older than it and get the
+  // older-trace checks; a trace this change set stores records a run on that revision, never an earlier one.
+  trial.revision = world.revision + 1
+  for (const { entry, i } of validPuts) if (entry.capsule.trace && entry.capsule.trace.world_revision !== trial.revision)
+    errs.push(`${label}.put[${i}]: a change set stores a trace only at the revision it produces (${trial.revision}), not ${entry.capsule.trace.world_revision}`)
+  errs.push(...meaning(trial).map(e => `${label}: ${e}`))
   return errs
 }
 function checkWorld(world) {
@@ -2020,7 +2041,46 @@ if (args.length) {
   const ahead = structuredClone(world)
   ahead.capsules.get('observability.trace').trace.world_revision = 1
   assert(meaning(ahead).some(e => e.includes('trace world_revision is newer than the loaded snapshot')))
-  console.log('PASS traces checked against their own snapshot: a change set or an applied edit leaves stored traces valid; misstated snapshots refused')
+  // An older revision proves nothing: a leaking trace at revision 1 under a revision-2 world is refused, and so is one
+  // whose access omits its target.
+  const leak = read(join(ROOT, 'examples/invalid/trace-branch-outcome-secret.json')), later = structuredClone(world)
+  later.revision = 2
+  later.traces.push({ doc: { ...leak, world_revision: 1 }, label: 'older-leak' })
+  assert(meaning(later).some(e => e.includes('older-leak') && e.includes('trace must redact a secret or derived outcome')), 'an older trace still redacts')
+  later.traces[later.traces.length - 1].doc.access = leak.access.filter(id => id !== leak.target.capsule)
+  assert(meaning(later).some(e => e.includes('older-leak') && e.includes('trace access must include its target')), 'an older trace still lists its target')
+  // A port a later revision renamed: a return step takes its ports from its script's outputs. A redacted record of the
+  // old port is accepted on an older trace; an unredacted one isn't, nor is the old port on a trace of today's revision.
+  const renamed = structuredClone(world), signalScript = renamed.capsules.get('observability.signal_script')
+  signalScript.ports.push({ name: 'seen', direction: 'out', value_type: { kind: 'bool' } })
+  renamed.capsules.get('observability.signal_script.end').bindings = [{ port: 'seen', source: { kind: 'context', ref: 'tick' } }]
+  renamed.capsules.get('observability.signal_test').test.bindings = [{ capsule: 'observability.signal_script.end', port: 'seen', value: true }]
+  const seen = { secret: true, source: { kind: 'port', capsule: 'observability.signal_script.end', port: 'seen' } }
+  const renamedTrace = { schema: 'capsuleer/trace@1', run_id: 'observability.seen_run', world_revision: 0,
+    target: { capsule: 'observability.signal_script', revision: 1 }, access: ['observability.signal_script', 'observability.signal_script.end'],
+    steps: [{ capsule: 'observability.signal_script.end', op: 'return', inputs: { seen }, outputs: {}, exit: null, error_code: null }] }
+  assert.deepEqual(structure(renamedTrace, 'renamed'), [])
+  renamed.traces.push({ doc: renamedTrace, label: 'renamed' })
+  assert.deepEqual(meaning(renamed), [], 'the trace holds at the revision it recorded')
+  renamed.revision = 1
+  signalScript.revision = 2
+  signalScript.ports.find(p => p.name === 'seen').name = 'noticed'
+  renamed.capsules.get('observability.signal_script.end').bindings[0].port = 'noticed'
+  renamed.capsules.get('observability.signal_test').test.bindings[0].port = 'noticed'
+  assert.deepEqual(meaning(renamed), [], 'a redacted record of a port since renamed is accepted on an older trace')
+  seen.secret = false; seen.value = true
+  assert(meaning(renamed).some(e => e.includes('trace must redact observability.signal_script.end.seen, whose port has since changed')), 'and only redacted')
+  seen.secret = true; delete seen.value
+  renamedTrace.world_revision = 1; renamedTrace.target.revision = 2
+  assert(meaning(renamed).some(e => e.includes('trace names undeclared in port seen')), 'a trace of today\'s revision names today\'s ports')
+  // A change set stores a trace only at the revision it produces.
+  const stored = structuredClone(world.capsules.get('observability.branch_trace'))
+  delete stored.label; stored.revision = 2
+  const storing = { ...bump, put: [...bump.put, { capsule: stored, replaces_revision: 1 }] }
+  assert(checkChangeSet(world, storing, 'older-trace').some(e => e.includes('a change set stores a trace only at the revision it produces (1), not 0')))
+  stored.trace.world_revision = 1
+  assert.deepEqual(checkChangeSet(world, storing, 'produced-trace'), [])
+  console.log('PASS traces checked against their own snapshot: a change set or an applied edit leaves stored traces valid; misstated snapshots, older leaks and older-revision stores refused; renamed ports accepted only redacted')
   // A test may expect a step to stop with an error; a stubbed step's expected result must be its stub's.
   const errorTest = structuredClone(world), expected = errorTest.capsules.get('observability.script_refused_test').test.expect.exits[0]
   delete expected.error_code

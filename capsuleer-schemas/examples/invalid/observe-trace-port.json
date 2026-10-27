@@ -37,7 +37,7 @@
         "trace": {
           "schema": "capsuleer/trace@1",
           "run_id": "observability.run",
-          "world_revision": 0,
+          "world_revision": 1,
           "target": {
             "capsule": "observability.program",
             "revision": 1
@@ -101,8 +101,12 @@
                   }
                 }
               },
-              "exit": null,
-              "error_code": null
+              "exit": {
+                "secret": true
+              },
+              "error_code": {
+                "secret": true
+              }
             },
             {
               "capsule": "observability.program.derived",
@@ -127,8 +131,12 @@
                   }
                 }
               },
-              "exit": null,
-              "error_code": null
+              "exit": {
+                "secret": true
+              },
+              "error_code": {
+                "secret": true
+              }
             },
             {
               "capsule": "observability.program.setting",

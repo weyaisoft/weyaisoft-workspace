@@ -727,17 +727,24 @@ capsule holds the same document in its `trace` field. Its access list includes
 the target, recorded steps and value-source capsules; readers must satisfy all
 those capsules' access rules.
 
-A trace is checked against the snapshot it recorded: the world at its `world_revision`,
-never a later or proposed one. The validator holds one snapshot, the loaded world. A
-trace recorded at that revision is checked step by step against it, and its target
-revision must be the loaded one. A trace from an earlier revision was checked
-against its own snapshot when it was stored. Here it only has to name a snapshot that
-can have existed: its target, at that revision or before. A change set never
-re-checks stored traces against the world it proposes. Only the traces it stores
-itself are checked, so raising a traced program's revision
+A trace is checked against the snapshot it recorded: the world at its `world_revision`.
+The validator holds one snapshot, the loaded world, and an older revision proves
+nothing. So every trace, whatever its revision, gets every check that doesn't depend
+on its target's exact past form: access lists, step membership and ops, and
+confidentiality and outcome redaction judged by today's declarations. A value
+declared secret since must be redacted in old traces too. A trace older than the
+loaded world relaxes only what later revisions may have changed. Its target revision
+may be any up to the current one, and a port or exit shape that no longer holds (a
+port since renamed or retyped, an exit since renamed) is accepted only redacted,
+since nothing today vouches that it was public. A trace at the loaded revision must
+name the loaded target revision and today's ports and exits. A trace newer than the
+loaded world is refused.
+
+A change set's proposed world is the revision it produces. Traces already stored are
+older than it, so raising a traced program's revision
 ([change-set-trace-snapshot.json](examples/valid/change-set-trace-snapshot.json))
-leaves its old traces valid. A trace that claims the loaded snapshot with another
-target revision is refused, and so is one newer than the loaded world.
+leaves them valid. A trace the change set stores must record that produced revision;
+a newly supplied trace naming an older revision is refused.
 
 Every recorded value carries provenance and an explicit `secret` marker.
 `secret: true` permits only the source reference, with no payload. Settings,
@@ -960,7 +967,7 @@ against it before the compiler emits one. An image holds:
 
 | Field | What it holds |
 |---|---|
-| `format_version`, `built_against` | The image format (1), the setting catalogue and core versions, and `schema_index`. That is a sha256 of the sorted `$id`s of the image schema and every schema it reaches through `$ref`, each listed in `schemas/index.json`. The runtime refuses an image built against catalogue, core or schema versions it doesn't ship. A schema the image doesn't use can be added without touching images; a new major version of one it uses changes the digest. |
+| `format_version`, `built_against` | The image format (1), the setting catalogue and core versions, and `schema_index`. That is a sha256 of the sorted `$id`s of the image schema, of each schema a value the image carries is checked against by its value type's kind (keymap, menu, or design for a style; `validate.mjs` loads these by kind, not through `$ref`), and of every schema those reach through `$ref`, each listed in `schemas/index.json`. The values are the declared typed fields: setting values in declarations and setting layers, by the setting's type, and state-field defaults and op values, by their `value_type`. Each is walked by its declared type, the same walk that finds pins, so record data that merely looks like a type declaration adds nothing. The runtime refuses an image built against catalogue, core or schema versions it doesn't ship. A schema the image doesn't use can be added without touching images, and a new keymap schema leaves an image without a keymap alone; a new major version of one it uses changes the digest. |
 | `capsules` | Every capsule, keyed by id. Its `declaration` is the capsule exactly as written, checked by the capsule schema itself, so a field a schema step adds is carried with no change to the image. Beside it are the compiled forms: `renderer` (the catalogue renderer id from its type), its text with a family member's intent and description filled in, and every port resolved from its op, type and declaration. References are pinned: `home` and `family.of` carry the revision, and `pins` pins every other capsule reference inside the declaration. A reference is a field whose declared meaning is a capsule, as the schema's `ResidualReferences` lists: the op parameters validate.mjs counts when it refuses deleting a capsule in use (a use's component, a set's variable, an effect's `compensate`, a button or change trigger's ref, a state op's capsule, a timer op's timer), a binding to a variable, and typed values (a setting value, a state field default or an op's value whose type is a ref to a capsule, a menu link, a keymap target, or a value a keymap target sets, read by that setting's type). Text that merely equals a capsule id is not a reference. A family member's borrowed fields are listed in `family.provides`. `DeclarationFields` in the schema says how each capsule field is carried. |
 | `capsules.*.settings` | Per setting, the type's policy and, unless it's off, all six layers in resolution order: `catalogue_default`, `type_default`, `own`, `shared`, `personal`, `global_override`. A layer is a value with its source, `empty`, a runtime `store` (system, shared, locale, personal or override, as the setting's scopes allow) or `closed` because the scopes don't allow it. A setting the type locks has its own layer shape: `own`, `shared`, `personal` and `global_override` are all `closed: locked`, so nothing can override the type default. Every setting the type turns off, locks or hides is listed, and so is every setting with a type default or an own value. Any other setting resolves plainly: policy on, catalogue default, the stores its scopes allow. |
 | `capsules.*.capabilities` | The capability list (ARC-0022), empty until IMP-0026. |
@@ -1015,15 +1022,24 @@ For each image, the test checks that:
 - it is canonical;
 - each capsule's declaration is the capsule exactly as written;
 - every capsule reference left in a declaration has a pin with the capsule's revision, and every pin is such a reference;
-  `ResidualReferences` covers every op reference validate.mjs counts, a description equal to a capsule id needs no
+  `ResidualReferences` covers the op and binding references observed when deleting example capsules, a description equal to a capsule id needs no
   pin, and a setting value typed as a ref to a capsule does, as does a keymap target setting `interaction.menu` to a
   capsule (setting a text setting to the same string doesn't) and a capsule ref inside a record inside a list;
-- `built_against.schema_index` matches the schema index it was built with; the test also shows that an unused new
-  schema leaves it unchanged and a new major version of a used one changes it;
+- `built_against.schema_index` matches the schemas it was built with, including those chosen by the kinds of the
+  values it carries (observed while `validate.mjs` checks keymap, menu and style samples, including helper lookups);
+  the test also shows that an unused new schema leaves it
+  unchanged, a new major version of a used one changes it, and a new keymap or menu schema changes the digest of an
+  image carrying a keymap or menu value but not of the same image less those capsules, nor of one whose record-typed
+  state field merely holds keymap-shaped text;
 - it holds exactly its world's capsules, programs, scripts and state machines, with their revisions, types and renderers;
 - every wire, flow edge, catch filter and finally entry survives;
 - every machine state, entry and exit action (in order), transition, guard, initial state and step limit survives;
 - every source names a field that exists; a named step must match exactly one entry.
+
+Dependency discovery observes schema lookups during validation and restores the lookup wrapper even if validation
+throws. It does not inspect validator source text. To refresh the example digests after a schema change, run
+`node capsuleer-schemas/app-image.test.mjs --write-digests`; this writes only changed `schema_index` digests in the
+canonical valid images, using the test's expected values. The normal test command writes no files.
 
 Each file in `invalid/` applies changes to a valid image and must be refused for its stated reason:
 

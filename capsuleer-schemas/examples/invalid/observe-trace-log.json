@@ -37,7 +37,7 @@
         "trace": {
           "schema": "capsuleer/trace@1",
           "run_id": "observability.logged_run",
-          "world_revision": 0,
+          "world_revision": 1,
           "target": {
             "capsule": "observability.script",
             "revision": 1

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:capsuleer:trace:1",
   "title": "A recorded run",
-  "description": "Validate against the run starting snapshot: the world at world_revision, never a later or proposed one. Access is the intersection of all listed source capsules. Secret-use records contain provenance only; no value or free-text error is allowed. A step whose outcome derives from a secret or derived value records its exit and error_code redacted, and a step reached through such an outcome is not recorded.",
+  "description": "Validate against the run starting snapshot: the world at world_revision. A trace older than the loaded world gets every check that doesn't depend on its target's past form, confidentiality by today's declarations included; a port or exit since changed is accepted only redacted. A change set stores a trace only at the revision it produces. Access is the intersection of all listed source capsules. Secret-use records contain provenance only; no value or free-text error is allowed. A step whose outcome derives from a secret or derived value records its exit and error_code redacted, and a step reached through such an outcome is not recorded.",
   "$defs": {
     "RedactedOutcome": {
       "description": "A step's exit or error_code withheld because a secret or derived value decided it. An outcome is redacted whole: exit and error_code together.",

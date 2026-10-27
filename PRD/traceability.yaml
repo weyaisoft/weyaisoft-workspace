@@ -9584,8 +9584,8 @@ files:
       stays in IMP-0011.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -9668,13 +9668,16 @@ files:
     review_note: Added when ticket 123 merged with main (renderer contracts section of the README).
   - id: ARC-0011
     reviewed_revision: 3
-    review_note: Added when ticket 135 merged with main (App image section of the README).
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: IMP-0009
     reviewed_revision: 4
-    review_note: Added when ticket 135 merged with main (App image section of the README).
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Added when ticket 135 merged with main (App image section of the README).
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: ARC-0009
     reviewed_revision: 3
     review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
@@ -9685,9 +9688,9 @@ files:
       regressions (ticket 114 round 2).
   - id: TST-0007
     reviewed_revision: 4
-    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
-      regressions (ticket 114 round 2).
-  reviewed_sha256: e73db06d55c13d82ff50ccc2b057d8c7015ca75be674e8420c64dd64d48c25c4
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
+  reviewed_sha256: 898a965de607e876ffc1c81fbdbbfbeb57462801f7865e083ad6319f9b9bfa77
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -24952,7 +24955,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed the composed event-context leak and fail-closed unresolved source handling (ticket
       103 round 5).
-  reviewed_sha256: 1e955471b4ecaf89ce1d74f94845ffd8f1b030702aceebd43fbebad1a21f900d
+  reviewed_sha256: 9cbd2c0c8e24dd1ef3717a0d3bfd60a6aebd6ac3203f0753605f147b002e584d
 - path: capsuleer-schemas/examples/invalid/observe-log-key.json
   role: test
   mode: manifest
@@ -26419,7 +26422,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 64f0f36d281c9377039f2ff0640aecccb6918e9b4321b78c38dbf271a0dd6c0e
+  reviewed_sha256: 3c90bc5687913ca993041998c236dafb58aaba5b010c1fff482f6c86c17cbaf5
 - path: capsuleer-schemas/examples/invalid/observe-secret-direct.json
   role: test
   mode: manifest
@@ -26582,7 +26585,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 1beb02dc49940ae2cb18c6511a2cbc813e0ec938ed01019945badb099badbb93
+  reviewed_sha256: cd5744ad07af0d5fb9d38ed9563067929946ff7637c170df94c23005a83d60d7
 - path: capsuleer-schemas/examples/invalid/observe-secret-payload.json
   role: test
   mode: manifest
@@ -26745,7 +26748,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 1f79a4011c4db0ec66d776151fc309ac4e553ba870918b4543a8c23a86ac3fe5
+  reviewed_sha256: b8480339c75e34bd7dfee56a92cb65c62dc08e8022de90f352e3cd1090005c4b
 - path: capsuleer-schemas/examples/invalid/observe-secret-setting.json
   role: test
   mode: manifest
@@ -26908,7 +26911,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 38154a676b464bc96c5940b5a66b37eca71a8634e6520df8fc7e4069eb24d269
+  reviewed_sha256: 719283b8c86e43e5bfc42b30c9c5bab071b9aa052b51e262f67ea7b657222dc0
 - path: capsuleer-schemas/examples/invalid/observe-state-write-secret.json
   role: test
   mode: manifest
@@ -27070,7 +27073,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
       103 round 4).
-  reviewed_sha256: 1684024c85e9b93678bf93732c23db10dc8697948a4e4aefcb78b52507736fab
+  reviewed_sha256: 8c4728b85aff079246ac94fb36f38856690755b012ca4f18ea3446ee8fa79189
 - path: capsuleer-schemas/examples/invalid/observe-test-binding.json
   role: test
   mode: manifest
@@ -30819,7 +30822,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: bbd3a76ffb2dfbecc24914cd7a3cba6eb5d5a1d46c07aba65fea8c16461a52a4
+  reviewed_sha256: 5b33b99c5a96dcde13039cc0b6f09f570718f568da8631fe839c8b533408daec
 - path: capsuleer-schemas/examples/invalid/observe-trace-error.json
   role: test
   mode: manifest
@@ -30982,7 +30985,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 51699bd8be024fffe68f72898f979051c40094d832a03f6818c5958ab1891b0e
+  reviewed_sha256: 2aaf4a1cc37a22bb76b8036df99294c6e7ab2c4a77930f70a5d498b631df74f9
 - path: capsuleer-schemas/examples/invalid/observe-trace-log.json
   role: test
   mode: manifest
@@ -31145,7 +31148,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: d309df820184beb24a581c00e9053ba3027a5997fb96136d7a5396cdda828347
+  reviewed_sha256: c306a509794dad2a4df2312544476ddca0f223a65a5c7b3a9779e0082dfaa8ff
 - path: capsuleer-schemas/examples/invalid/observe-trace-op.json
   role: test
   mode: manifest
@@ -31308,7 +31311,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: e33fa63ab13bcae2ebe06df8ee05cb46ff21c27a653f2d34950d58f3aa01cdf8
+  reviewed_sha256: f558b96dec7916e1a42153559fdab96f30fd4806f72f382d428de9cac6c153a6
 - path: capsuleer-schemas/examples/invalid/observe-trace-port.json
   role: test
   mode: manifest
@@ -31471,7 +31474,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: ce9f7e4988d5ab24a07478ffb224cfa6ebf6f10922b2398ad6faeec14624821b
+  reviewed_sha256: 74b0d9a642e68516247f1a7814a48281b9c30befc09d3b7405af22d7e5201895
 - path: capsuleer-schemas/examples/invalid/observe-trace-value.json
   role: test
   mode: manifest
@@ -31634,7 +31637,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 605584051b8846c072bd9cff2514f58ef9463cb9f48e690607c00b6632a4f13d
+  reviewed_sha256: 320f69a1f2602bb03bf4c272c137b01fcbad81b246a8fb7c3b9fd23b54c9ee02
 - path: capsuleer-schemas/examples/invalid/observe-trace-world.json
   role: test
   mode: manifest
@@ -31960,7 +31963,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 7ba93e30456e1288758444369943b387885bdd3cba2be17da445df2c9422f748
+  reviewed_sha256: 55ce0b37680322452449d7ec4ed1ac0cf17ca29c34e3cf8c7278058bd83f32ba
 - path: capsuleer-schemas/examples/invalid/observe-variable-write-secret.json
   role: test
   mode: manifest
@@ -32123,7 +32126,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed secret propagation through set destinations and subsequent variable reads (ticket
       103 round 3).
-  reviewed_sha256: d56448cde00ff8797d1d4d279a079850d43ae18034731390dd59778ccd49a8b1
+  reviewed_sha256: 9331f9499047e5ba56df13c23c2bbb047774df3c7921ac77011fd16313c208bb
 - path: capsuleer-schemas/examples/invalid/op-port-unknown.json
   role: test
   mode: manifest
@@ -57999,7 +58002,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 2ab2071d70efd8a9db1b65865f7d3c64f113b0ab86affdb75b3d847ffc5d376d
+  reviewed_sha256: 814131732cf5107a24bd4ec451bdd5c6df5c87a6860e8a9b9730539c0b9aedba
 - path: capsuleer-schemas/schemas/value-types.schema.json
   role: support
   mode: manifest
@@ -58394,7 +58397,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
       regressions (ticket 114 round 2).
-  reviewed_sha256: 14cb3d1cdc523e32ee22bcea5ad7a033f935a03d78934ba3d86078789182a5f5
+  reviewed_sha256: 8a82f77bfdca0daa674836398faae34b0e16b80fe9ab00a0095ef46c9d6c88d2
 - path: changelog.yaml
   role: support
   mode: inline
@@ -60590,8 +60593,8 @@ files:
     review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 117 - everything is a capsule; the test checks the image holds exactly its world's
-      capsules.
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
@@ -60627,19 +60630,20 @@ files:
       one.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 117 - checks the image a passing world builds - pinned references, layers, programs,
-      scripts, text and source map.
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: ARC-0011
     reviewed_revision: 3
-    review_note: Ticket 117 - checks revision 3's guarantees - no part without a source, pinned references,
-      canonical bytes.
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: IMP-0009
     reviewed_revision: 4
-    review_note: Ticket 117 - tests the image's own schema; emitting images stays with the compiler.
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: TST-0007
     reviewed_revision: 4
-    review_note: Ticket 117 - the image-format part of TST-0007; the compiler's identical-bytes check
-      comes with the emitter.
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: ARC-0018
     reviewed_revision: 4
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
@@ -60732,7 +60736,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: ca2b7455dc120c711b9e929b7984cd2dfc89ef66789b126943571ddc14c1d5a9
+  reviewed_sha256: d5638c966c4940dce2ac6270a8768fc65511a06d84ba0277ad8afb278167cb65
 - path: capsuleer-schemas/examples/app-image/.gitattributes
   role: support
   mode: inline
@@ -61613,8 +61617,8 @@ files:
     review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
-      came from.
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
@@ -61636,15 +61640,16 @@ files:
       to catalogue ids.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
-      setting layers, programs, scripts, text per locale and the source map.
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: ARC-0011
     reviewed_revision: 3
-    review_note: Ticket 117 - each script as a flow graph of steps with its data wires, catch filters
-      and finally entry.
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: IMP-0009
     reviewed_revision: 4
-    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: ARC-0018
     reviewed_revision: 4
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
@@ -61737,7 +61742,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: 332d1917ee798acbd567f59e34af2a1edbcd23f8b5fb59f0e93916c02a654bac
+  reviewed_sha256: 40494df615e50e58ea868c2fde02b9aef397eba007b52b4d01eba8775037f671
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
@@ -61777,8 +61782,8 @@ files:
     review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
-      came from.
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
@@ -61800,15 +61805,16 @@ files:
       to catalogue ids.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
-      setting layers, programs, scripts, text per locale and the source map.
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: ARC-0011
     reviewed_revision: 3
-    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
-      was built against.
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: IMP-0009
     reviewed_revision: 4
-    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: ARC-0018
     reviewed_revision: 4
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
@@ -61901,7 +61907,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: 09897f5d9010b5fbeabf53212fa4114ed8e531ffba6ed7bd928d31cf6f33aa2c
+  reviewed_sha256: 6d7231fa0edc24bb979a0ce844c0302e814c5a6015b3ed110515029c6a6ee9e6
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
@@ -61941,8 +61947,8 @@ files:
     review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
-      came from.
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
@@ -61964,15 +61970,16 @@ files:
       to catalogue ids.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
-      setting layers, programs, scripts, text per locale and the source map.
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: ARC-0011
     reviewed_revision: 3
-    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
-      was built against.
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: IMP-0009
     reviewed_revision: 4
-    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
+      and regenerated digests preserve main's trace and test schema dependencies.
   - id: ARC-0018
     reviewed_revision: 4
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
@@ -62065,7 +62072,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: d1b64dc30a042fe8d2547226a95ad794944451661b9b94e15cbe78d66f0d07ea
+  reviewed_sha256: 71ad0d0b233429487fa20db25f9d7283b129bb2d4120e41fd2270ef6392cf376
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest
@@ -62228,4 +62235,4 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: be3b6e32142e9211667d099ac3a42192e89e6498820cea27a6acafb14658d0c4
+  reviewed_sha256: d382438e404840a112f3844538c0695d25eb5b542de01d56ff43558cf3166ebd
