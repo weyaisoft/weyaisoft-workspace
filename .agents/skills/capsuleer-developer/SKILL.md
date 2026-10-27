@@ -55,7 +55,9 @@ The `Traceability` check rejects a change whose files aren't mapped exactly. For
 
 Use the validation environment's Python. On this PC that is
 `D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe` (it lives in the main checkout; `PRD/README.md`
-shows how to create one elsewhere). Run from the repository root of your checkout:
+shows how to create one elsewhere). A seat hosted on linux-host uses `python` and `node` instead: pinned, offline
+toolchains with the same packages. Run each command as its own call from the repository root of your checkout;
+hosted turns refuse chained commands (`a && b`), so `cd capsuleer-schemas` and `node validate.mjs` are two calls.
 
 ```
 <python> -B scripts/update_trace_hashes.py
@@ -64,7 +66,7 @@ shows how to create one elsewhere). Run from the repository root of your checkou
 ```
 
 Add or change tests with the code: a behaviour change without a test is a QA failure. Stop at the first failure,
-fix it, rerun that check, then the rest. If your seat can't run commands (a Claude seat has no shell), say so in
+fix it, rerun that check, then the rest. If your seat can't run commands (a Claude seat on this PC has no shell), say so in
 `tests` and list the exact commands above as **not run**, so QA and the lead run them. Never write "passed" for
 something you didn't see pass.
 

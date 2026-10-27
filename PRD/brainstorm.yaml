@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0030 BRN-0031 BRN-0032 BRN-0033 BRN-0034 DOC-0001
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0030 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 DOC-0001
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0001
-revision: 17
+revision: 20
 document: brainstorm
 status: draft
 title: Brainstorm
@@ -23,13 +23,15 @@ items:
     summary: Adopt App_Shell's traceability infrastructure at the user's request.
   evidence: []
 - id: BRN-0002
-  revision: 1
+  revision: 2
   kind: infrastructure_idea
   title: Run the work as a dev team with a defined workflow per role
-  description: 'owner asked for Capsuleer to work like a proper dev team on InterChat: a tech lead (this repo''s
+  description: owner asked for Capsuleer to work like a proper dev team on InterChat - a tech lead (this repo's
     Claude Code session), developers, a code reviewer and QA as seats, each following a written workflow for its
-    role, with efficiency built into each, mixed Claude and GPT models with same-strength fallbacks, and GitHub pull
-    requests reviewed by Codex before owner approves each merge.'
+    role, with efficiency built into each, mixed Claude and GPT models chosen by how well each does the task in
+    hand (decision model_per_task), and GitHub pull requests reviewed by Codex. The lead merges once the
+    required checks pass and review findings that affect real use are fixed, without asking owner first
+    (decision push_and_merge_without_asking).
   status: accepted
   origin_ids:
   - BRN-0002
@@ -37,6 +39,8 @@ items:
   history:
   - revision: 1
     summary: Record owner's request for a dev team with per-role workflows.
+  - revision: 2
+    summary: Bring the merge and fallback rules up to date with decisions push_and_merge_without_asking and model_per_task (plan audit).
   evidence: []
 - id: BRN-0003
   revision: 1
@@ -672,4 +676,39 @@ items:
   history:
   - revision: 1
     summary: Record owner's self-awareness, token history and selective rollback ideas with the lead's design; owner approved it on 2026-10-27.
+  evidence: []
+- id: BRN-0035
+  revision: 1
+  kind: product_idea
+  title: Semantic commands - tell capsules what to do in words, watch it happen as you type, commit on Enter
+  description: owner - because every capsule describes itself, commands can be strung together as capsule, order, then
+    follow-up order (hey you, move here, then do this, and show me that). They happen as you type, with suggestions
+    and completion - type capsule A and A comes into focus, then move next to capsule B and it moves - and deleting
+    words reverses the screen back word by word. Nothing is saved until Enter. It runs as a worldline - a simulation
+    of the commands alongside the person - so the live world is never changed while typing, and a person or agent
+    sees a mistake before it is committed. The lead's design - each capsule lists what it can do; a strict grammar;
+    the preview is a draft change set run check-only and recomputed from the text, so deleting words removes their
+    effect; Enter saves it as one checked change set; effects that leave the shell (a payment, a message, an outside
+    call) only show as pending in the preview and go through the usual approval on Enter. Plain English and voice,
+    translated into the strict form, come with the agent harness after CAS.
+  status: accepted
+  origin_ids:
+  - BRN-0022
+  - BRN-0024
+  - BRN-0028
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
+  links:
+  - id: BRN-0034
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against histories and rollback, which make a committed command reversible.
+  - id: BRN-0033
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against spatial awareness, which makes next-to placement exact.
+  history:
+  - revision: 1
+    summary: Record owner's semantic commands and worldline preview with the lead's design; owner approved it on 2026-10-27.
   evidence: []

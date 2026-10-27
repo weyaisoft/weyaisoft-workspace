@@ -60,15 +60,15 @@ for the lead to log; it doesn't fail this ticket.
 ## Prove what you can
 
 If your seat can run commands, run the checks that would confirm or refute a finding, using the validation
-environment's Python (`D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe` on this PC) from the checkout's
-root:
+environment's Python (`D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe` on this PC; `python` and
+`node` on a seat hosted on linux-host) from the checkout's root, one command per call (hosted turns refuse `a && b`):
 
 ```
 <python> -B scripts/validate_traceability.py --base main
 <python> -B -m unittest discover -s scripts/tests -f
 ```
 
-Report each command and how it ended. If you can't run commands (a Claude seat has no shell), say which checks are
+Report each command and how it ended. If you can't run commands (a Claude seat on this PC has no shell), say which checks are
 **not run** so QA and the lead run them; never imply they passed.
 
 ## Work efficiently

@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0013 BRN-0018 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 ARC-0007 ARC-0008 ARC-0009 ARC-0010 ARC-0011 ARC-0012 ARC-0013 ARC-0014 ARC-0015 ARC-0016 ARC-0017 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0025 BRN-0027 BRN-0022 BRN-0024 BRN-0028 BRN-0023 BRN-0017 BRN-0026 BRN-0011 BRN-0030 ARC-0018 ARC-0019 BRN-0031 BRN-0032 ARC-0020 BRN-0033 ARC-0021 BRN-0034 DOC-0003
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0013 BRN-0018 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 ARC-0007 ARC-0008 ARC-0009 ARC-0010 ARC-0011 ARC-0012 ARC-0013 ARC-0014 ARC-0015 ARC-0016 ARC-0017 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0025 BRN-0027 BRN-0022 BRN-0024 BRN-0028 BRN-0023 BRN-0017 BRN-0026 BRN-0011 BRN-0030 ARC-0018 ARC-0019 BRN-0031 BRN-0032 ARC-0020 BRN-0033 ARC-0021 BRN-0034 ARC-0022 BRN-0035 BRN-0010 BRN-0015 BRN-0016 BRN-0019 BRN-0008 BRN-0009 BRN-0020 DOC-0003
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 14
+revision: 17
 document: architecture
 status: draft
 title: Architecture
@@ -28,7 +28,7 @@ items:
     summary: Adopt App_Shell's traceability infrastructure at the user's request.
   evidence: []
 - id: ARC-0002
-  revision: 1
+  revision: 2
   kind: infrastructure_component
   title: Role skills in the repository, referenced by each seat's brief
   description: Each role's workflow is a skill made with skill-creator. Seat skills live in .agents/skills/ (read by
@@ -42,31 +42,36 @@ items:
   links:
   - id: REQ-0002
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the role-workflow requirement.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   history:
   - revision: 1
     summary: Choose repository skills referenced from seat briefs for the role workflows.
+  - revision: 2
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: ARC-0003
-  revision: 1
+  revision: 2
   kind: infrastructure_component
   title: Vendored writing skills in both skill folders
-  description: unslop (theclaymethod/unslop v2.3.0) and humanizer (blader/humanizer v3.1.0), both MIT, are copied
-    from Job_Sniper into .agents/skills/ for Codex and .claude/skills/ for Claude Code, as Job_Sniper does. Each keeps
-    its VENDORED.md with source commit and licence. The only local change is a trace comment per file; JSON and
-    licence files are mapped as manifests. Updates re-copy from upstream.
+  description: unslop (theclaymethod/unslop v2.3.0) and humanizer (blader/humanizer v3.1.0), both MIT, are
+    copied from Job_Sniper into .agents/skills/ for Codex and .claude/skills/ for Claude Code, as Job_Sniper
+    does. Each keeps its VENDORED.md with source commit and licence. Local changes are a trace comment per file
+    and the patches documented in VENDORED.md; JSON and licence files are mapped as manifests. Updates re-copy
+    from upstream and reapply the documented patches.
   status: accepted
   origin_ids:
   - BRN-0003
   links:
   - id: REQ-0003
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the writing-skills requirement.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0003 revision 2 in the plan audit; no further change needed here.
   history:
   - revision: 1
     summary: Choose vendored copies in both skill folders.
+  - revision: 2
+    summary: Record the documented local patches and keep them across upstream updates (plan audit).
   evidence: []
 - id: ARC-0004
   revision: 2
@@ -197,27 +202,37 @@ items:
     summary: Draft the agent runtime for owner to check, with its two spikes.
   evidence: []
 - id: ARC-0009
-  revision: 2
+  revision: 3
   kind: product_component
   title: The capsule compiler - one set of schema rules, in Rust, used everywhere
   description: The schema rules run in the tool reducers, in the app and in the repository's checks. To avoid
     TradeSniper's drifting copies, they are implemented once, in Rust, and compiled for the Fork modules and to
-    WebAssembly for the app and the checks; validate.mjs's valid and refused examples become that implementation's
-    test suite, and Rust and TypeScript types are generated from the schemas. Needs spike S3 - the Rust rules pass the
-    current 27 valid and 56 refused examples. This implementation is the capsule compiler (BRN-0025) - a Rust
-    workspace under crates/ with the compiler library, its command line (capc) and the logic runtime of ARC-0013. It
-    reads the JSON schemas and catalogue as data, so the schemas stay the contract. Phases run in order and stop at the
-    first phase with refusals - parse, schema check, resolve (ids, homes, hosts, use references, families), types
-    (ports, value types, units), logic (wires, loops, stateful ops, script flow), text, then emit the app image of
-    ARC-0011. A change set is checked as the world plus the change, so it passes or fails as one. Each refusal carries
-    a stable code, capsule id, field path, message, suggested fix and, for unknown names, the nearest names from the
-    catalogue's op ports, types and schema index. validate.mjs runs beside it on every example until they agree on all
-    of them, then is retired.
+    WebAssembly for the app and the checks; validate.mjs's valid and refused examples become that
+    implementation's test suite, and Rust and TypeScript types are generated from the schemas by a generator
+    whose output a build check keeps in step with them. Needs spike S3 before acceptance - the Rust rules give
+    validate.mjs's verdict on its whole example corpus at a recorded schema commit. This implementation is the
+    capsule compiler (BRN-0025) - a Rust workspace under crates/ with the compiler library, its command line
+    (capc) and the logic runtime of ARC-0013. It reads the JSON schemas and catalogue as data, so the schemas
+    stay the contract. Phases run in order - parse, schema check, resolve (ids, homes, hosts, use references,
+    families), types (ports, value types, units), logic (wires, loops, stateful ops, script flow), text, then
+    emit the app image of ARC-0011. A build stops after the first phase that refuses anything, but within a
+    phase every entry whose inputs are sound is still checked, so a refusal lists every failing item it can
+    establish and names the items left unchecked because something they depend on failed. A change set is
+    checked as the world plus the change, so it passes or fails as one. Each refusal carries a stable code,
+    capsule id, field path, message, suggested fix and, for unknown names, the nearest names from the
+    catalogue's op ports, types and schema index. It refuses a capsule without its identity fields (REQ-0014),
+    keeps apps and groups to organisation only (REQ-0012), proves scripts bounded (REQ-0011) and refuses use
+    cycles (REQ-0010). validate.mjs runs beside it on every example until they agree on all of them, then is
+    retired.
   status: draft
   origin_ids:
   - BRN-0007
+  - BRN-0010
   - BRN-0011
   - BRN-0013
+  - BRN-0015
+  - BRN-0016
+  - BRN-0019
   - BRN-0021
   - BRN-0025
   - BRN-0027
@@ -229,12 +244,12 @@ items:
     review_note: Reviewed against every write being checked by the schema rules.
   - id: REQ-0024
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0024 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0024 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: REQ-0025
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0025 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0026
     relation: implements
     reviewed_revision: 2
@@ -245,17 +260,39 @@ items:
     review_note: Reviewed REQ-0039 revision 2 - its acceptance changes only its status.
   - id: REQ-0040
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0040 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0040 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0041
     relation: implements
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0041 revision 3 in the plan audit; no further change needed here.
+  - id: REQ-0007
+    relation: implements
     reviewed_revision: 2
-    review_note: Reviewed REQ-0041 revision 2 - its acceptance changes only its status.
+    review_note: Compiler rule, per the description.
+  - id: REQ-0010
+    relation: implements
+    reviewed_revision: 2
+    review_note: Compiler rule, per the description.
+  - id: REQ-0011
+    relation: implements
+    reviewed_revision: 1
+    review_note: Compiler rule, per the description.
+  - id: REQ-0012
+    relation: implements
+    reviewed_revision: 1
+    review_note: Compiler rule, per the description.
+  - id: REQ-0014
+    relation: implements
+    reviewed_revision: 1
+    review_note: Compiler rule, per the description.
   history:
   - revision: 1
     summary: Draft one implementation of the schema rules, for owner to check.
   - revision: 2
     summary: owner asked for a capsule compiler built alongside CAS; this item becomes it.
+  - revision: 3
+    summary: Diagnostics within a phase, the whole example corpus for S3, generated types kept in step, and the foundational rules it implements (plan audit).
   evidence: []
 - id: ARC-0010
   revision: 1
@@ -278,58 +315,89 @@ items:
     summary: Draft the first app's screens for owner to check.
   evidence: []
 - id: ARC-0011
-  revision: 2
+  revision: 3
   kind: data_model
   title: The compiled app image and its source map
-  description: The compiler's output for a world that passes, and the only thing the renderer and runtime read. It
-    holds every capsule with its references resolved at their pinned revisions and its families expanded; each
-    capsule's settings as ordered layers (type default, shared, personal, global override) ready to resolve per person;
-    each program as an evaluation order over its rules and wires; each script as a flow graph of steps; the text table
-    per locale; the renderer id of every capsule; and a source map from every compiled part to its capsule id and
-    field path. It is versioned, written as canonical JSON so the same world gives identical bytes, and carries the
-    catalogue and schema versions it was built against. A part with no source in the world can't be expressed in it.
+  description: The compiler's output for a world that passes, and the only thing the renderer and runtime read.
+    It holds every capsule with its references resolved at their pinned revisions and its families expanded;
+    each capsule's settings as ordered layers (catalogue default, type default, the capsule's own value, shared,
+    personal, global override) with type locks, ready to resolve per person; each capsule's capability list
+    (ARC-0022); each program as an evaluation order over its rules and wires; each script as a flow graph of
+    steps; the text table per locale; the renderer id of every capsule; and a source map from every compiled
+    part to its capsule id and field path. It is versioned, written as canonical JSON so the same world gives
+    identical bytes, and carries the catalogue and schema versions it was built against. A part with no source
+    in the world can't be expressed in it.
   status: accepted
   origin_ids:
   - BRN-0007
+  - BRN-0010
+  - BRN-0011
+  - BRN-0013
+  - BRN-0015
+  - BRN-0016
+  - BRN-0019
+  - BRN-0021
   - BRN-0022
   - BRN-0024
   - BRN-0025
+  - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0024
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0024 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0024 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: REQ-0023
     relation: implements
     reviewed_revision: 2
     review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
+  - id: ARC-0009
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: Uses it, as the description says.
   history:
   - revision: 1
     summary: Draft the app image format for owner to approve with the CAS plan.
   - revision: 2
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  - revision: 3
+    summary: Use the schema set's six setting layers and carry capability lists (plan audit).
   evidence: []
 - id: ARC-0012
-  revision: 2
+  revision: 3
   kind: product_component
   title: The renderer engine - React, bound to the catalogue, drawing only the app image
-  description: A TypeScript React app (Vite, through the Fork's SDK) with one component per catalogue renderer id; the
-    build fails when a renderer has no catalogue entry or an entry has no renderer. It draws only the app image, tags
-    every capsule's outer element with its id, and reports a box map (each capsule's box, centre and corners) for the
-    screen check and, later, the agents. Each capsule renders inside its own error boundary and shows its own failure.
-    A capsule renders only when every field it reads has arrived, and re-renders only when its own revision or a value
-    it reads changes. Generic mechanics - drag and drop, resize, focus and keyboard routing, opening menus and
-    pop-outs, themes applied as tokens - live in the engine and are driven only by capsule settings, keymaps and theme
-    capsules; anything that decides what one capsule does or says is a capsule. Words come from the image's text
-    table. Pointer gestures (press, drag, long press, resize) are a closed list in the catalogue, configured by settings
-    and reported as declared events, with every decision left to capsule logic (decision scripting_choices).
+  description: A TypeScript React app (Vite, through the Fork's SDK) with one component per catalogue renderer
+    id; the build fails when a renderer has no catalogue entry or an entry has no renderer. It draws only the
+    app image, tags every capsule's outer element with its id, and reports a box map (each capsule's box, centre
+    and corners) for the screen check and, later, the agents. Each capsule renders inside its own error boundary
+    and shows its own failure. A capsule renders only when every field it reads has arrived, and re-renders only
+    when its own revision or a value it reads changes. Generic mechanics - drag and drop, resize, focus and
+    keyboard routing, opening menus and pop-outs, themes applied as tokens - live in the engine and are driven
+    only by capsule settings, keymaps and theme capsules; anything that decides what one capsule does or says is
+    a capsule. Words come from the image's text table. Each renderer reads only its declared input contract
+    (content.props). Resolved setting values are cached in the app keyed by the capsule, type and catalogue
+    revisions they came from, never stored in the Fork (decision capsule_caches). Pointer gestures (press, drag,
+    long press, resize) are a closed list in the catalogue, configured by settings and reported as declared
+    events, with every decision left to capsule logic (decision scripting_choices).
   status: accepted
   origin_ids:
+  - BRN-0007
+  - BRN-0010
+  - BRN-0011
+  - BRN-0013
+  - BRN-0015
+  - BRN-0016
+  - BRN-0019
+  - BRN-0021
   - BRN-0022
   - BRN-0023
   - BRN-0024
+  - BRN-0025
+  - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0023
     relation: implements
@@ -349,8 +417,8 @@ items:
     review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
   - id: REQ-0033
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0033 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0033 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0034
     relation: implements
     reviewed_revision: 2
@@ -359,106 +427,179 @@ items:
     relation: implements
     reviewed_revision: 2
     review_note: Reviewed REQ-0036 revision 2 - its acceptance changes only its status.
+  - id: ARC-0011
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: Uses it, as the description says.
   history:
   - revision: 1
     summary: Draft the renderer engine for owner to approve with the CAS plan.
   - revision: 2
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  - revision: 3
+    summary: Keep the resolved-value cache rule and read only declared renderer inputs (plan audit).
   evidence: []
 - id: ARC-0013
-  revision: 2
+  revision: 3
   kind: product_component
   title: The logic runtime runs compiled programs and scripts
-  description: A Rust runtime from the compiler's workspace, built to WebAssembly for the browser. It evaluates each
-    program in its compiled order, with unknown and error values carried through, and runs each script's flow graph
-    when a trigger fires. Clicks, keys, drops and value changes reach scripts as triggers; a script changes the world
-    only through set steps on variables and through effect steps, whose handlers are the engine's fixed, permissioned
-    list. Changes that must last - shared variables, per-person placement, folds and layouts - are written as change
-    sets to the capsule store; the rest stays in the session. Loops are bounded by their maximum count, so a script
-    always ends. Each run reads one snapshot, runs of a script are serialised behind a bounded queue, budgets and
-    timeouts end a run with a coded error, errors are caught by code with finally and compensation paths, state
-    machines step by declared events, and every run writes a trace.
+  description: A Rust runtime from the compiler's workspace, built to WebAssembly for the browser. It evaluates
+    each program in its compiled order, with unknown and error values carried through, and runs each script's
+    flow graph when a trigger fires. Clicks, keys, drops and value changes reach scripts as triggers; a script
+    changes the world only through set steps on variables and through effect steps, whose handlers are the
+    engine's fixed, permissioned list. Changes that must last - shared variables, per-person placement, folds
+    and layouts - are written as change sets to the capsule store; the rest stays in the session. Loops are
+    bounded by their maximum count, so a script always ends. Each run reads one snapshot, runs of a script are
+    serialised behind a bounded queue, budgets and timeouts end a run with a coded error, errors are caught by
+    code with finally and compensation paths, state machines step by declared events, and every run writes a
+    trace. It evaluates the value types and ops of REQ-0039, records traces and logs without secret values and
+    runs test capsules with effects stubbed (REQ-0041), bounds causal chains of event-driven runs, measures time
+    on each run's recorded clock, and keeps variables for their lifetimes. It carries the foundational logic of
+    REQ-0008 to REQ-0010 and REQ-0015 - one writer per variable, choose and fall back, pinned or following uses,
+    and the cache op.
   status: accepted
   origin_ids:
   - BRN-0007
+  - BRN-0008
+  - BRN-0009
+  - BRN-0010
   - BRN-0011
   - BRN-0013
+  - BRN-0015
+  - BRN-0016
+  - BRN-0019
+  - BRN-0020
+  - BRN-0021
+  - BRN-0022
   - BRN-0023
   - BRN-0024
   - BRN-0025
   - BRN-0027
+  - BRN-0028
   - BRN-0030
   links:
   - id: REQ-0024
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0024 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0024 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: REQ-0030
     relation: implements
     reviewed_revision: 2
     review_note: Reviewed REQ-0030 revision 2 - its acceptance changes only its status.
   - id: REQ-0037
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0037 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0037 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0038
     relation: implements
     reviewed_revision: 2
     review_note: Reviewed REQ-0038 revision 2 - its acceptance changes only its status.
   - id: REQ-0040
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0040 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0040 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0031
     relation: implements
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0031 revision 3 in the plan audit; no further change needed here.
+  - id: ARC-0011
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: Uses it, as the description says.
+  - id: REQ-0008
+    relation: implements
+    reviewed_revision: 1
+    review_note: Runtime behaviour, per the description.
+  - id: REQ-0009
+    relation: implements
+    reviewed_revision: 1
+    review_note: Runtime behaviour, per the description.
+  - id: REQ-0010
+    relation: implements
     reviewed_revision: 2
-    review_note: Reviewed REQ-0031 revision 2 - its acceptance changes only its status.
+    review_note: Runtime behaviour, per the description.
+  - id: REQ-0015
+    relation: implements
+    reviewed_revision: 1
+    review_note: Runtime behaviour, per the description.
+  - id: REQ-0039
+    relation: implements
+    reviewed_revision: 2
+    review_note: Runtime behaviour, per the description.
+  - id: REQ-0041
+    relation: implements
+    reviewed_revision: 3
+    review_note: Runtime behaviour, per the description.
   history:
   - revision: 1
     summary: Draft the logic runtime for owner to approve with the CAS plan.
   - revision: 2
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  - revision: 3
+    summary: Run the new types and ops, traces without secrets, test capsules, causal chains, recorded-clock time and lifetimes, and implement the foundational logic requirements (plan audit).
   evidence: []
 - id: ARC-0014
-  revision: 1
+  revision: 2
   kind: product_component
   title: The capsule store - a Fork database whose one write path is the change set
-  description: CAS's world lives in one Fork capsule-store database - capsules, the text table, setting values by
-    scope, global overrides and each person's state (placements, folds, layouts). Its only write is a change-set
-    reducer that runs the compiler, built into the module, on the world plus the change set and commits everything or
-    refuses with every reason; the Fork's single writer per database suits this rate of writing. Clients read by
-    subscription into a local cache and compile the image from it. ARC-0007 later adds agents' worldlines to this
-    store. Needs spike S4 before acceptance - the compiler inside a Fork module within the module's size and reducer
-    time limits, on a world the size of CAS.
+  description: CAS's world lives in one Fork capsule-store database - schemas, types and catalogues, capsules,
+    the text table, setting values by scope, global overrides and each person's state (placements, folds,
+    layouts). Its only write is a change-set reducer that runs the compiler, built into the module, on the world
+    plus the change set and commits everything or refuses with every reason; the Fork's single writer per
+    database suits this rate of writing. A new type revision reaches every capsule of that type at the next
+    compile, and a running app image keeps the revisions it was built on until it restarts (BRN-0007). Clients
+    read by subscription into a local cache and compile the image from it. ARC-0007 later adds agents'
+    worldlines to this store. Needs spike S4 before acceptance - the compiler inside a Fork module within the
+    module's size and reducer time limits, on a representative world generated at the size CAS is planned to
+    reach, with the module's actual size and reducer time limits recorded.
   status: draft
   origin_ids:
+  - BRN-0007
+  - BRN-0010
+  - BRN-0011
   - BRN-0013
+  - BRN-0015
+  - BRN-0016
+  - BRN-0019
+  - BRN-0021
   - BRN-0023
   - BRN-0024
+  - BRN-0025
   - BRN-0027
+  - BRN-0030
   links:
   - id: REQ-0025
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0025 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0030
     relation: implements
     reviewed_revision: 2
     review_note: Reviewed REQ-0030 revision 2 - its acceptance changes only its status.
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0031 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0031 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0036
     relation: implements
     reviewed_revision: 2
     review_note: Reviewed REQ-0036 revision 2 - its acceptance changes only its status.
+  - id: ARC-0009
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: Uses it, as the description says.
+  - id: REQ-0007
+    relation: implements
+    reviewed_revision: 2
+    review_note: Stores schemas, types and catalogues.
   history:
   - revision: 1
     summary: Draft the capsule store and its spike for owner to approve with the CAS plan.
+  - revision: 2
+    summary: Store schemas, types and catalogues, with type propagation and image pinning, and define S4's fixture (plan audit).
   evidence: []
 - id: ARC-0015
-  revision: 2
+  revision: 3
   kind: product_component
   title: CAS is a package of capsules under one app capsule
   description: The shell is a package of capsule files under one app capsule, built from catalogue types - app, bar,
@@ -469,13 +610,35 @@ items:
     holds no trading content.
   status: accepted
   origin_ids:
+  - BRN-0007
+  - BRN-0008
+  - BRN-0009
+  - BRN-0010
+  - BRN-0011
+  - BRN-0013
+  - BRN-0015
+  - BRN-0016
+  - BRN-0017
+  - BRN-0019
+  - BRN-0020
+  - BRN-0021
+  - BRN-0022
   - BRN-0023
   - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0032
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
   links:
   - id: REQ-0022
     relation: implements
-    reviewed_revision: 4
-    review_note: Reviewed REQ-0022 revision 4 - self-awareness, histories and rollback join the release scope; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed REQ-0022 revision 6 in the plan audit; no further change needed here.
   - id: REQ-0028
     relation: implements
     reviewed_revision: 2
@@ -490,28 +653,42 @@ items:
     review_note: Reviewed REQ-0030 revision 2 - its acceptance changes only its status.
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0031 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0031 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0032
     relation: implements
     reviewed_revision: 2
     review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
   - id: REQ-0033
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0033 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0033 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0034
     relation: implements
     reviewed_revision: 2
     review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
+  - id: ARC-0012
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: Uses it, as the description says.
+  - id: ARC-0013
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: Uses it, as the description says.
+  - id: ARC-0014
+    relation: depends_on
+    reviewed_revision: 2
+    review_note: Uses it, as the description says.
   history:
   - revision: 1
     summary: Draft CAS as a capsule package for owner to approve with the CAS plan.
   - revision: 2
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  - revision: 3
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: ARC-0016
-  revision: 2
+  revision: 3
   kind: product_component
   title: The app map is built from capsules over the image and its source map
   description: The map is a CAS page of capsules. Its structure view draws the capsule tree with each capsule's slots;
@@ -523,22 +700,46 @@ items:
     The map reads; editing and the 3D world view wait for BRN-0017.
   status: accepted
   origin_ids:
+  - BRN-0007
+  - BRN-0010
+  - BRN-0011
+  - BRN-0013
+  - BRN-0015
+  - BRN-0016
   - BRN-0017
+  - BRN-0019
+  - BRN-0021
+  - BRN-0022
   - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
   - BRN-0032
   links:
   - id: REQ-0035
     relation: implements
     reviewed_revision: 2
     review_note: Reviewed REQ-0035 revision 2 - its acceptance changes only its status.
+  - id: ARC-0011
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: Uses it, as the description says.
+  - id: ARC-0012
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: Uses it, as the description says.
   history:
   - revision: 1
     summary: Draft the app map design for owner to approve with the CAS plan.
   - revision: 2
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  - revision: 3
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: ARC-0017
-  revision: 2
+  revision: 3
   kind: development_process
   title: The fail-fast build pipeline and the screen check
   description: The compiler's command line compiles all of CAS in the Git hooks and in CI and stops at the first
@@ -549,11 +750,22 @@ items:
     the responsiveness gate.
   status: accepted
   origin_ids:
+  - BRN-0007
+  - BRN-0010
+  - BRN-0011
+  - BRN-0013
+  - BRN-0015
+  - BRN-0016
+  - BRN-0019
+  - BRN-0021
   - BRN-0022
   - BRN-0023
   - BRN-0024
+  - BRN-0025
   - BRN-0026
+  - BRN-0027
   - BRN-0028
+  - BRN-0030
   links:
   - id: REQ-0027
     relation: implements
@@ -567,29 +779,44 @@ items:
     relation: implements
     reviewed_revision: 2
     review_note: Reviewed REQ-0036 revision 2 - its acceptance changes only its status.
+  - id: ARC-0009
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: Uses it, as the description says.
+  - id: ARC-0012
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: Uses it, as the description says.
   history:
   - revision: 1
     summary: Draft the build pipeline and screen check for owner to approve with the CAS plan.
   - revision: 2
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  - revision: 3
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: ARC-0018
-  revision: 2
+  revision: 3
   kind: data_model
   title: The scripting model in the schema set - catalogues, change sets, run rules and new types
-  description: One schema revision adds, in this order. First, catalogues in core.json - an ops section giving each op
-    its parameters, type variables, ports, exits and whether it is stateful, plus events with payloads, effect actions
-    mapped to the engine's fixed handlers, error codes and the renderer's fixed gestures; a rule's ports must be
-    exactly its op's. Second, the capsuleer/change-set@1 document - puts, deletes and text checked as one unit against a
-    base world revision, with replaces_revision for stale edits and check_only for a dry run. Third, run rules - snapshot
-    reads, serialised runs with a bounded queue, step, time and size budgets, enforced logic limits and coded errors
-    with catch, finally and timeouts. Fourth, data - optional, union, record, list, map, interval, date, time-of-day and
-    zone value types and their ops, with value types compared in canonical form. Fifth, variable lifetime and instance
-    state. Sixth, a state_machine capsule type. Seventh, trace, log and test capsules. Every addition brings a valid
-    and a refused example, and validate.mjs enforces it until the compiler takes over. Per decision
-    scripting_choices - uncertainty is bounds through the interval type; the renderer gives fixed gestures reported as
-    declared events; only owner approves a money-moving effect, and an unanswered request expires and fails closed;
-    no money-moving effect runs in a loop or parallel branch unless the whole batch is approved at once.
+  description: One schema revision adds, in this order. First, catalogues in core.json - an ops section giving
+    each op its parameters, type variables, ports, exits and whether it is stateful, plus events with payloads,
+    effect actions mapped to the engine's fixed handlers, error codes and the renderer's fixed gestures; a
+    rule's ports must be exactly its op's. Second, the capsuleer/change-set@1 document - puts, deletes and text
+    checked as one unit against a base world revision, with replaces_revision for stale edits and check_only for
+    a dry run, then the rest of REQ-0025's write vocabulary (scoped setting values and resets, global overrides,
+    personal state, and type, catalogue and schema revisions). Third, run rules - snapshot reads, serialised
+    runs with a bounded queue, step, time and size budgets, enforced logic limits and coded errors with catch,
+    finally and timeouts. Fourth, data - optional, union, record, list, map, interval, date, time-of-day and
+    zone value types and their ops, with value types compared in canonical form. Fifth, variable lifetime and
+    instance state. Sixth, a state_machine capsule type. Seventh, trace, log and test capsules. Eighth, each
+    renderer's input contract (content.props) as a schema builders can look up. Every addition brings a valid
+    and a refused example. validate.mjs, then the compiler, enforce what can be checked before a run - shapes,
+    references, limits and declarations; what happens during a run (snapshots, queues, budgets, time-outs,
+    traces) is the runtime's (ARC-0013) and is proved by its tests. Per decision scripting_choices - uncertainty
+    is bounds through the interval type; the renderer gives fixed gestures reported as declared events; only
+    owner approves a money-moving effect, and an unanswered request expires and fails closed; no money-moving
+    effect runs in a loop or parallel branch unless the whole batch is approved at once.
   status: accepted
   origin_ids:
   - BRN-0011
@@ -599,16 +826,16 @@ items:
   links:
   - id: REQ-0025
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0025 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0025 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0026
     relation: implements
     reviewed_revision: 2
     review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
   - id: REQ-0037
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0037 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0037 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0038
     relation: implements
     reviewed_revision: 2
@@ -619,17 +846,19 @@ items:
     review_note: Reviewed REQ-0039 revision 2 - its acceptance changes only its status.
   - id: REQ-0040
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0040 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0040 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0041
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0041 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0041 revision 3 in the plan audit; no further change needed here.
   history:
   - revision: 1
     summary: Draft the scripting model from the survey for owner to approve.
   - revision: 2
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  - revision: 3
+    summary: Complete the write vocabulary, add renderer input contracts, and separate what the schemas enforce from what the runtime does (plan audit).
   evidence: []
 - id: ARC-0019
   revision: 2
@@ -662,7 +891,7 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: ARC-0020
-  revision: 1
+  revision: 2
   kind: product_component
   title: Spatial awareness - measured boxes and relations delivered as layout events
   description: The renderer engine (ARC-0012) measures every drawn capsule's box for the box map; for a capsule whose
@@ -673,10 +902,21 @@ items:
     Relations are computed only for declared pairs, never all pairs.
   status: accepted
   origin_ids:
+  - BRN-0007
+  - BRN-0008
+  - BRN-0009
+  - BRN-0010
   - BRN-0011
   - BRN-0013
+  - BRN-0015
+  - BRN-0016
+  - BRN-0019
+  - BRN-0020
+  - BRN-0021
   - BRN-0022
+  - BRN-0023
   - BRN-0024
+  - BRN-0025
   - BRN-0027
   - BRN-0028
   - BRN-0030
@@ -684,30 +924,53 @@ items:
   links:
   - id: REQ-0043
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the box, relations, toggle and next-step delivery.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0043 revision 2 in the plan audit; no further change needed here.
+  - id: ARC-0012
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: Uses it, as the description says.
+  - id: ARC-0013
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: Uses it, as the description says.
   history:
   - revision: 1
     summary: Design spatial awareness; owner approved it on 2026-10-27.
+  - revision: 2
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: ARC-0021
-  revision: 1
+  revision: 2
   kind: product_component
   title: Signals, tokens, histories and rollback over the capsule store and the renderer
-  description: The renderer raises visible, focused and moved from its box map and the runtime raises changed and status, all
-    as catalogued events, coalesced and only for capsules that switch them on. The runtime computes the token as a
-    hash of the capsule's canonical resolved state (the canonical comparison of ticket 1) on change or on
-    retokenise. The capsule store keeps every change set, which is the content history, indexed by capsule and time.
-    Live-state history is a per-capsule bounded log in the store or the session, by its lifetime, with an as-of
-    index; snapshots are kept only when the token changes. Redraw renders a capsule from a historical state in a
-    read-only view. Rollback builds a change set from historical values, migrates them forward if the schema moved,
-    and goes through the store's one write path. The whole-shell replay viewer follows CAS.
+  description: The renderer raises visible, focused and moved from its box map and the runtime raises changed
+    and status, all as catalogued events, coalesced and only for capsules that switch them on. The runtime
+    computes the token as a hash of the capsule's canonical resolved state (the canonical comparison of ticket
+    1) on change or on retokenise. The capsule store keeps every change set, which is the content history,
+    indexed by capsule and time. Live-state history is a per-capsule bounded log in the store or the session, by
+    its lifetime, with an as-of index; an entry is kept whenever the resolved state, box or any signal changes,
+    holding the resolved state itself and the revisions it was resolved from, so redraw and diffs need nothing
+    else, and a query outside the retained range returns no record. Redraw renders a capsule from a historical
+    state in a read-only view. Rollback builds a change set from historical values, migrates them forward if the
+    schema moved, and goes through the store's one write path. The whole-shell replay viewer follows CAS.
   status: accepted
   origin_ids:
+  - BRN-0007
+  - BRN-0008
+  - BRN-0009
+  - BRN-0010
   - BRN-0011
   - BRN-0013
+  - BRN-0015
+  - BRN-0016
+  - BRN-0019
+  - BRN-0020
+  - BRN-0021
   - BRN-0022
+  - BRN-0023
   - BRN-0024
+  - BRN-0025
   - BRN-0027
   - BRN-0028
   - BRN-0030
@@ -716,17 +979,104 @@ items:
   links:
   - id: REQ-0044
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against signals and tokens.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0044 revision 2 in the plan audit; no further change needed here.
   - id: REQ-0045
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against histories, as-of queries, redraw and diffs.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0045 revision 2 in the plan audit; no further change needed here.
   - id: REQ-0046
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against rollback as a change set.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0046 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+  - id: ARC-0012
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: Uses it, as the description says.
+  - id: ARC-0013
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: Uses it, as the description says.
+  - id: ARC-0014
+    relation: depends_on
+    reviewed_revision: 2
+    review_note: Uses it, as the description says.
   history:
   - revision: 1
     summary: Design signals, tokens, histories and rollback; owner approved it on 2026-10-27.
+  - revision: 2
+    summary: Record every historical field change with its resolved state and revisions, and answer no record outside the range (plan audit).
+  evidence: []
+- id: ARC-0022
+  revision: 2
+  kind: product_component
+  title: Capability lists in the app image, a command parser, and a preview worldline over check-only change sets
+  description: The compiler (ARC-0009) derives each capsule's capability list from its type and the catalogues
+    and writes it into the app image. The runtime (ARC-0013) parses command text against those lists into a
+    draft change set. The preview runs that change set check-only in a worldline overlay over the saved world;
+    the renderer (ARC-0012) draws the overlay and redraws only capsules whose token the draft changes. Each edit
+    recomputes the draft from the whole text, so there is no undo stack to keep. Effects whose catalogue kind
+    leaves the shell are replaced by pending markers in the overlay. Enter submits the change set through the
+    capsule store's one write path (ARC-0014), with outside effects routed through the request approval; Escape
+    drops the overlay. The overlay rebases on every live update and runs the preview's events and timers in its
+    own sandbox, never in the live session. On Enter, a base revision that moved triggers a recompute and a
+    fresh confirmation. Outside effects become approval requests linked to the committed change set, each with
+    its state, kept in the store so they survive a restart.
+  status: accepted
+  origin_ids:
+  - BRN-0007
+  - BRN-0008
+  - BRN-0009
+  - BRN-0010
+  - BRN-0011
+  - BRN-0013
+  - BRN-0015
+  - BRN-0016
+  - BRN-0019
+  - BRN-0020
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
+  links:
+  - id: REQ-0047
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0047 revision 2 in the plan audit; no further change needed here.
+  - id: REQ-0048
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0048 revision 2 in the plan audit; no further change needed here.
+  - id: ARC-0009
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: Uses it, as the description says.
+  - id: ARC-0012
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: Uses it, as the description says.
+  - id: ARC-0013
+    relation: depends_on
+    reviewed_revision: 3
+    review_note: Uses it, as the description says.
+  - id: ARC-0014
+    relation: depends_on
+    reviewed_revision: 2
+    review_note: Uses it, as the description says.
+  - id: ARC-0021
+    relation: depends_on
+    reviewed_revision: 2
+    review_note: Uses it, as the description says.
+  history:
+  - revision: 1
+    summary: Design semantic commands and the worldline preview; owner approved it on 2026-10-27.
+  - revision: 2
+    summary: Rebase the overlay on live updates, sandbox preview runs, recompute stale commits and keep approval requests in the store (plan audit).
   evidence: []
