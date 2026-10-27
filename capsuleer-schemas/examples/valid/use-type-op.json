@@ -1,0 +1,437 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "typeduse",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeduse.leaf_program",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeduse"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeduse"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeduse.leaf_program.title",
+        "intent": "Checks type-declared operations for leaf_program.",
+        "description": "A component or use that resolves its operation through the shared validator lookup and preserves its interface."
+      },
+      "ports": [
+        {
+          "name": "value",
+          "direction": "in",
+          "value_type": {
+            "kind": "bool"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ],
+      "wires": [
+        {
+          "from": {
+            "capsule": "typeduse.leaf_program",
+            "port": "value"
+          },
+          "to": {
+            "capsule": "typeduse.leaf_program",
+            "port": "out"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeduse.caller_program",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeduse"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeduse"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeduse.caller_program.title",
+        "intent": "Checks type-declared operations for caller_program.",
+        "description": "A component or use that resolves its operation through the shared validator lookup and preserves its interface."
+      },
+      "verdict": {
+        "capsule": "typeduse.caller_program.use",
+        "port": "out"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeduse.caller_program.use",
+      "type": {
+        "id": "use",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeduse"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeduse"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeduse.caller_program.use.title",
+        "intent": "Checks type-declared operations for caller_program.use.",
+        "description": "A component or use that resolves its operation through the shared validator lookup and preserves its interface."
+      },
+      "logic": {
+        "op": {
+          "name": "use",
+          "component": "typeduse.leaf_program",
+          "revision": 1
+        }
+      },
+      "home": {
+        "capsule": "typeduse.caller_program",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "flags.ready"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeduse.leaf_script",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeduse"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeduse"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeduse.leaf_script.title",
+        "intent": "Checks type-declared operations for leaf_script.",
+        "description": "A component or use that resolves its operation through the shared validator lookup and preserves its interface."
+      },
+      "flow": [
+        {
+          "from": "typeduse.leaf_script.go",
+          "exit": "next",
+          "to": "typeduse.leaf_script.wait"
+        },
+        {
+          "from": "typeduse.leaf_script.wait",
+          "exit": "next",
+          "to": "typeduse.leaf_script.end"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeduse.leaf_script.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeduse"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeduse"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeduse.leaf_script.go.title",
+        "intent": "Checks type-declared operations for leaf_script.go.",
+        "description": "A component or use that resolves its operation through the shared validator lookup and preserves its interface."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "typeduse.leaf_script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeduse.leaf_script.wait",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeduse"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeduse"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeduse.leaf_script.wait.title",
+        "intent": "Checks type-declared operations for leaf_script.wait.",
+        "description": "A component or use that resolves its operation through the shared validator lookup and preserves its interface."
+      },
+      "logic": {
+        "op": {
+          "name": "wait",
+          "event": "gesture.press",
+          "timeout_ms": 300000
+        }
+      },
+      "home": {
+        "capsule": "typeduse.leaf_script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeduse.leaf_script.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeduse"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeduse"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeduse.leaf_script.end.title",
+        "intent": "Checks type-declared operations for leaf_script.end.",
+        "description": "A component or use that resolves its operation through the shared validator lookup and preserves its interface."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "typeduse.leaf_script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeduse.caller_script",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeduse"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeduse"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeduse.caller_script.title",
+        "intent": "Checks type-declared operations for caller_script.",
+        "description": "A component or use that resolves its operation through the shared validator lookup and preserves its interface."
+      },
+      "flow": [
+        {
+          "from": "typeduse.caller_script.go",
+          "exit": "next",
+          "to": "typeduse.caller_script.call"
+        },
+        {
+          "from": "typeduse.caller_script.call",
+          "exit": "next",
+          "to": "typeduse.caller_script.end"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeduse.caller_script.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeduse"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeduse"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeduse.caller_script.go.title",
+        "intent": "Checks type-declared operations for caller_script.go.",
+        "description": "A component or use that resolves its operation through the shared validator lookup and preserves its interface."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "typeduse.caller_script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeduse.caller_script.call",
+      "type": {
+        "id": "use",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeduse"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeduse"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeduse.caller_script.call.title",
+        "intent": "Checks type-declared operations for caller_script.call.",
+        "description": "A component or use that resolves its operation through the shared validator lookup and preserves its interface."
+      },
+      "logic": {
+        "op": {
+          "name": "use",
+          "component": "typeduse.leaf_script",
+          "revision": 1,
+          "timeout_ms": 300000
+        }
+      },
+      "home": {
+        "capsule": "typeduse.caller_script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeduse.caller_script.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeduse"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeduse"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeduse.caller_script.end.title",
+        "intent": "Checks type-declared operations for caller_script.end.",
+        "description": "A component or use that resolves its operation through the shared validator lookup and preserves its interface."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "typeduse.caller_script",
+        "host": "steps"
+      }
+    }
+  ],
+  "text": {
+    "capsule.typeduse.leaf_program.title": "leaf program",
+    "capsule.typeduse.caller_program.title": "caller program",
+    "capsule.typeduse.caller_program.use.title": "caller program use",
+    "capsule.typeduse.leaf_script.title": "leaf script",
+    "capsule.typeduse.leaf_script.go.title": "leaf script go",
+    "capsule.typeduse.leaf_script.wait.title": "leaf script wait",
+    "capsule.typeduse.leaf_script.end.title": "leaf script end",
+    "capsule.typeduse.caller_script.title": "caller script",
+    "capsule.typeduse.caller_script.go.title": "caller script go",
+    "capsule.typeduse.caller_script.call.title": "caller script call",
+    "capsule.typeduse.caller_script.end.title": "caller script end"
+  }
+}

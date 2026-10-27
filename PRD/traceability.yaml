@@ -9026,7 +9026,7 @@ files:
   - id: TST-0023
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
-  reviewed_sha256: a0c9f829d6e815fb3a3b0554111401f5e39b42c0e7790c6d533d1e07903d481d
+  reviewed_sha256: 780add5bd33e13794a1e5d015c4bb1abf2843a30b98df10884e21166ee718197
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -10874,7 +10874,121 @@ files:
   - id: TST-0023
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
-  reviewed_sha256: 23c21fa3cac424760793a6cecab5e0c25c7aa31105d6a7c74f8aa1717491938a
+  reviewed_sha256: d711735f92efaaf3002f5100ed947d13ec904d6669e685e03321b2e954fd303c
+- path: capsuleer-schemas/examples/invalid/error-call-capsule-timeout.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for effective operations and applicable timeout limits.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  reviewed_sha256: 733b3d994499ef3bab0418d30a5503dae7ec4ee973bbd3c9d0a999e0798e745f
 - path: capsuleer-schemas/examples/invalid/error-call-timeout-high.json
   role: test
   mode: manifest
@@ -12171,6 +12285,120 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   reviewed_sha256: c03537e80f7815b04cee828d9a53bdec980c5ca62165b92fbbcdc16cbd724d95
+- path: capsuleer-schemas/examples/invalid/error-effect-capsule-timeout.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for effective operations and applicable timeout limits.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  reviewed_sha256: 519aa7dbd258927030a7ee1c52ab12c2543df69653d73d661f334b1489d929e5
 - path: capsuleer-schemas/examples/invalid/error-effect-timeout-high.json
   role: test
   mode: manifest
@@ -13467,6 +13695,120 @@ files:
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
   reviewed_sha256: ab3f2691cdcc18e5f6d31ed9cfd6bae74f254ee2048b3da346c955801a66e953
+- path: capsuleer-schemas/examples/invalid/error-wait-capsule-timeout.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for effective operations and applicable timeout limits.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  reviewed_sha256: 5e2b8170a1c44bdc438cf0ea0b33bf9824e67683b649c5302a564c8f452b6ad9
 - path: capsuleer-schemas/examples/invalid/error-wait-event.json
   role: test
   mode: manifest
@@ -20358,6 +20700,120 @@ files:
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 2.
   reviewed_sha256: 1b747c305d1ef25556c68e88358511f6cb8dcdf8365b6ee6097d45622cdba114
+- path: capsuleer-schemas/examples/valid/use-type-op.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for effective operations and applicable timeout limits.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 63 checks executing-capsule timeout ceilings and type-declared component reuse.
+  reviewed_sha256: ad56bdd4e9ed0e80489949cdeea947c9cc13b741156ec90a702ca6909b9ff20c
 - path: capsuleer-schemas/examples/valid/value-override-opacity.json
   role: support
   mode: manifest
@@ -21635,7 +22091,7 @@ files:
   - id: TST-0023
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
-  reviewed_sha256: a0bf2ac7189f417155e6db1c5fff2754a65e4b02b4cf4beebd05c43b3b0a5844
+  reviewed_sha256: 19f0a99319d371ea195f6fe64cd4a01da7ceb065db0ed6e104f717b2c54db32d
 - path: changelog.yaml
   role: support
   mode: inline

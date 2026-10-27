@@ -269,6 +269,8 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   pass of every loop it sits in, a call counts the called script's own maximum, and both ways out of a branch
   count. Executions through a loop's body and done exits add when they reach the same step: a three-pass loop
   reaching one notify step through both exits needs `max_effects` of at least four.
+  Operation lookup uses a capsule's own `logic.op`, falling back to its type's `logic.op`. A program or
+  script can therefore be used by reference without repeating the operation in its instance record.
   A script recognised through its type with no instance `logic` field has an effect budget of zero. Calls
   use that same budget; a script containing effects must declare a sufficient `max_effects`.
   Rules, cells, variables and uses of programs are its values, wired and checked as in a program. A text
@@ -441,7 +443,9 @@ fails closed. Lasting writes belong to the store's atomic change set; compensati
 `wait` names a catalogued event, gives its payload on output and has `next`, `catch` and `finally` exits.
 Every wait, effect and script call has a timeout measured on the recorded clock. The optional op field
 `timeout_ms` overrides its default; declarations outside the catalogue range or above an applicable system
-ceiling are refused. A use of a
+ceiling are refused. System ceilings targeting the executing effect, wait or call capsule, its containing
+script, or the whole app all apply; the smallest ceiling wins regardless of the records' relative revisions.
+A use of a
 program does not wait and cannot declare a call timeout.
 
 | Default setting | Default | Allowed timeout | Failure code |
