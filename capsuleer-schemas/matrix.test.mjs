@@ -34,6 +34,29 @@ assert.equal(effectiveOp(world, world.capsules.get('lifetimes.run.emit'))?.name,
 assert(!receivers['lifetimes.finished'].includes('lifetimes.run.emit'), 'emit raises its event rather than receiving it')
 assert(!first['report.json'].discovery_gaps.some(g => g.id === 'state.changed'), 'state.changed has receivers')
 
+// A state machine receives exactly the events its transitions name, so those events leave the gaps; an event no
+// machine, script or op receives stays a gap.
+const machines = [...world.capsules.values()].filter(c => effectiveOp(world, c)?.name === 'state_machine')
+assert(machines.length, 'the examples include state machines')
+for (const m of machines) {
+  const named = [...new Set(m.machine.transitions.map(t => t.event))].sort()
+  assert.deepEqual(Object.keys(receivers).filter(id => receivers[id].includes(m.id)).sort(), named, `${m.id} receives exactly its transitions' events`)
+}
+assert(receivers['gesture.drag'].includes('casmachines.drag'), 'the drag machine receives gesture.drag')
+assert(receivers['gesture.long_press'].includes('casmachines.popout'), 'the pop-out machine receives gesture.long_press')
+const gaps = first['report.json'].discovery_gaps.filter(g => g.kind === 'event_without_receiver').map(g => g.id)
+for (const id of ['gesture.drag', 'gesture.long_press']) assert(!gaps.includes(id), `${id} is no longer a gap`)
+assert.deepEqual(receivers['gesture.resize'], [], 'no machine or script listens for gesture.resize')
+assert(gaps.includes('gesture.resize'), 'an event nothing receives stays a gap')
+{
+  // A machine transition on an event makes the machine its receiver; without one, the event is a gap again.
+  const probe = structuredClone(world), drag = probe.capsules.get('casmachines.drag')
+  drag.machine.transitions.find(t => t.event === 'gesture.drag').event = 'gesture.resize'
+  const probed = generateMatrix(probe), drives = probed['drives.json'].events, gapsAfter = probed['report.json'].discovery_gaps.map(g => g.id)
+  assert(drives.find(e => e.id === 'gesture.resize').receivers.includes('casmachines.drag'), 'a transition on gesture.resize makes the machine its receiver')
+  assert(!drives.find(e => e.id === 'gesture.drag').receivers.length && gapsAfter.includes('gesture.drag'), 'with no transition on gesture.drag, it is a gap again')
+}
+
 const groups = first['drives.json'].port_groups, resolved = inspectPorts(world).ports
 const listed = (from, output, to, input) => groups.some(g => g.outputs.some(p => p.op === from && p.port === output) && g.inputs.some(p => p.op === to && p.port === input))
 assert(listed('not', 'out', 'not', 'in'))
