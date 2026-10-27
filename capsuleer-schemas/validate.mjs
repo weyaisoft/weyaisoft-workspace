@@ -189,7 +189,9 @@ function addText(world, locale, entries, errs, label) {
 function add(world, doc, errs, label) {
   const s = doc.schema
   if (s === 'capsuleer/change-set@1') { world.changeSets.push({ doc, label }); return }
-  if (s !== 'capsuleer/text@1') collectKeys(world, doc, label)
+  // Op parameter descriptions are documentation, including parameters named reason_key.
+  if (s !== 'capsuleer/text@1') collectKeys(world, s === 'capsuleer/core@1'
+    ? { ...doc, ops: doc.ops.map(({ params, ...signature }) => signature) } : doc, label)
   if (s === 'capsuleer/setting-catalogue@1') {
     world.catalogues.push({ version: doc.version, ids: doc.settings.map(d => d.id), since: doc.settings.map(d => [d.id, d.since]), label })
     for (const d of doc.settings) addSetting(world, d, errs, label)
@@ -420,13 +422,15 @@ function resolvedDefault(world, type, settingId) {
 
 // ---------- meaning ----------
 // trace: TST-0022
+// trace: TST-0023
 // A value that only holds a place: TODO, TBD, test, lorem ipsum, n/a, dashes or dots.
 const placeholder = v => /^\s*(todo|tbd|tba|test|testing|placeholder|n\/a|none|x+|-+|\.+|\?+)\s*\.?\s*$/i.test(v) ||
   /\b(TODO|TBD|FIXME)\b/.test(v) || /\b(lorem ipsum|fill (this|me) in)\b/i.test(v)
 function meaning(world) {
   const errs = []
   const E = (label, msg) => errs.push(`${label}: ${msg}`)
-  for (const code of ['step_budget', 'time_budget', 'memory_budget', 'value_size', 'chain_budget', 'queue_full'])
+  for (const code of ['step_budget', 'time_budget', 'memory_budget', 'value_size', 'chain_budget', 'queue_full',
+    'unknown_input', 'div_by_zero', 'overflow', 'timeout', 'refused', 'cancelled', 'not_approved', 'parse_failed', 'approval_expired'])
     if (!world.errors?.has(code)) E('errors catalogue', `missing run error code ${code}`)
   const base = world.text.get(BASE_LOCALE) ?? new Map()
   // Units: every unit a value type, port or op names is declared by the core catalogue or a package.
@@ -471,6 +475,7 @@ function meaning(world) {
   }
   const usedKeymaps = new Set()
   const op = c => c?.logic?.op
+  const effectBudget = c => op(c)?.max_effects ?? 0
   // The ops catalogue: one signature for every op the capsule schema allows, each type variable it names declared.
   for (const name of schemas.get('urn:capsuleer:capsule:1').$defs.OpName.enum) if (!world.ops.has(name)) E('ops catalogue', `op ${name} has no signature`)
   for (const [name, e] of world.ops) for (const p of e.ports) {
@@ -511,7 +516,7 @@ function meaning(world) {
     if (from.source === 'component') return [...own, ...given(world.capsules.get(o.component)?.ports, from.direction)]
     if (from.source === 'script_outputs') return [...own, ...given((container(c.id)?.ports ?? []).filter(p => p.direction === 'out'), from.direction)]
     if (from.source === 'action') return [...own, ...given(world.effects.get(o.action)?.ports, from.direction)]
-    const ev = o.name === 'emit' ? o.event : o.on === 'event' ? o.ref : o.on === 'button' ? PRESS : null
+    const ev = ['emit', 'wait'].includes(o.name) ? o.event : o.on === 'event' ? o.ref : o.on === 'button' ? PRESS : null
     return [...own, ...given(world.events.get(ev)?.payload, from.direction)]
   }
   // A logic capsule's ports are exactly its op's: each declared port must be one of them, in its direction and type,
@@ -573,6 +578,15 @@ function meaning(world) {
     return combine(system, declared)
   }
   const supplied = new Set([...world.capsules.values()].flatMap(c => (c.bindings ?? []).map(b => `${c.id}.${b.port}`)))
+  const compensationChain = c => {
+    const chain = [], seen = new Set([c.id])
+    while (op(c)?.compensate) {
+      const target = world.capsules.get(op(c).compensate)
+      if (!target || seen.has(target.id)) break
+      seen.add(target.id); chain.push(target); c = target
+    }
+    return chain
+  }
   const setters = new Map()
   for (const [id, c] of world.capsules) {
     const L = `capsule ${id} (${c.label})`
@@ -658,8 +672,25 @@ function meaning(world) {
         const box = container(id)?.logic?.op?.name
         if (o.scope === 'local' && box !== 'program' && box !== 'script') E(L, 'a local variable lives inside a program or script')
       }
-      if (STEP_OPS.has(o.name) !== (t.id === 'step')) E(L, STEP_OPS.has(o.name) ? `${o.name} is a script step; only a step capsule runs it` : `a step capsule runs a script step, not ${o.name}`)
-      if (STEP_OPS.has(o.name) && container(id)?.logic?.op?.name !== 'script') E(L, `a ${o.name} step lives inside a script`)
+      if (o.name === 'fail') {
+        if (!['rule', 'step'].includes(t.id)) E(L, 'fail runs on a rule or step capsule')
+        if (!world.errors?.has(o.code)) E(L, `fail names unknown error code ${o.code}`)
+        if (base.has(o.reason_key) && !base.get(o.reason_key).trim()) E(L, 'fail needs a non-empty reason')
+      } else if (STEP_OPS.has(o.name) !== (t.id === 'step')) E(L, STEP_OPS.has(o.name) ? `${o.name} is a script step; only a step capsule runs it` : `a step capsule runs a script step, not ${o.name}`)
+      if (STEP_OPS.has(o.name) && t.id === 'step' && world.types.get(container(id)?.type.id)?.logic?.op !== 'script') E(L, `a ${o.name} step lives inside a script`)
+      if (o.name === 'wait' && !world.events.has(o.event)) E(L, `wait names unknown event ${o.event}`)
+      const call = o.name === 'use' && world.types.get(world.capsules.get(o.component)?.type.id)?.logic?.op === 'script'
+      const timeoutSetting = o.name === 'effect' ? 'logic.effect_timeout_ms' : o.name === 'wait' ? 'logic.wait_timeout_ms' : call ? 'logic.call_timeout_ms' : null
+      if (timeoutSetting) {
+        const d = world.settings.get(timeoutSetting)
+        if (!d) E(L, `missing timeout setting ${timeoutSetting}`)
+        else {
+          const owner = container(id) ?? c
+          const effective = limit(o.timeout_ms === undefined ? owner : { ...owner, values: { ...owner.values, [timeoutSetting]: o.timeout_ms } }, timeoutSetting)
+          checkValue(world, d.value_type, o.timeout_ms ?? effective, `${L} timeout_ms`, errs)
+          if (o.timeout_ms !== undefined && o.timeout_ms > effective) E(L, `timeout_ms ${o.timeout_ms} exceeds system limit ${effective}`)
+        }
+      } else if (o.timeout_ms !== undefined) E(L, 'timeout_ms on a use is only for a script call')
       // Ports, their types and select's, fallback's and cache's shared value type are checked against the op's
       // signature (matchPorts); what follows is what a signature can't say.
       if (o.name === 'trigger') {
@@ -686,9 +717,21 @@ function meaning(world) {
           if ((a.needs_approval || a.handler === 'request') && !o.needs_approval) E(L, `effect ${o.action} needs approval in the catalogue, so this step can't drop it`)
         }
         if (o.moves_money && !o.needs_approval) E(L, `effect ${o.action} can move money, so it must need approval`)
+        if (o.compensate) {
+          const undo = world.capsules.get(o.compensate)
+          if (op(undo)?.name !== 'effect' || undo?.type.id !== 'step' || container(undo.id)?.id !== container(id)?.id)
+            E(L, `compensation ${o.compensate} must be an effect step in the same script`)
+          const seen = new Set([id])
+          let at = c
+          while (op(at)?.compensate && world.capsules.has(op(at).compensate)) {
+            at = world.capsules.get(op(at).compensate)
+            if (seen.has(at.id)) { E(L, 'compensation chain is recursive'); break }
+            seen.add(at.id)
+          }
+        }
       }
       if (o.name === 'use') {
-        const comp = world.capsules.get(o.component), kind = op(comp)?.name
+        const comp = world.capsules.get(o.component), kind = world.types.get(comp?.type.id)?.logic?.op ?? op(comp)?.name
         if (!comp) E(L, `use names unknown component ${o.component}`)
         else if (kind !== 'program' && kind !== 'script') E(L, `use names ${o.component}, which is not a program or script`)
         else if (o.revision > comp.revision) E(L, `use pins ${o.component} at revision ${o.revision}, but it is only at ${comp.revision}`)
@@ -743,6 +786,7 @@ function meaning(world) {
       }
     }
     if (c.flow && t.logic?.op !== 'script') E(L, 'only a script capsule has a flow')
+    if (c.finally && t.logic?.op !== 'script') E(L, 'only a script capsule declares a finally entry')
     if (c.verdict && t.logic?.op !== 'program') E(L, 'only a program capsule has a verdict')
     if (c.wires || c.verdict || c.flow) {
       if (!['program', 'script'].includes(t.logic?.op)) E(L, 'only a program or script capsule has wires')
@@ -790,16 +834,30 @@ function meaning(world) {
     if (t.logic?.op === 'script') {
       // The steps run in flow order from a trigger: each exit leads to one step, every step is reachable, no cycles.
       // A use of a script is a call step in the flow; a use of a program is a value, wired like a rule.
-      const calls = x => op(x)?.name === 'use' && op(world.capsules.get(op(x).component))?.name === 'script'
-      const steps = [...world.capsules.values()].filter(x => container(x.id)?.id === c.id && (x.type.id === 'step' || calls(x)))
+      const calls = x => op(x)?.name === 'use' && world.types.get(world.capsules.get(op(x).component)?.type.id)?.logic?.op === 'script'
+      const allSteps = [...world.capsules.values()].filter(x => container(x.id)?.id === c.id && (x.type.id === 'step' || calls(x)))
+      const undoIds = new Set(allSteps.flatMap(x => compensationChain(x).map(u => u.id)))
+      const steps = allSteps.filter(x => !undoIds.has(x.id))
       const isStep = new Set(steps.map(x => x.id)), next = new Map(), used = new Set()
+      const caught = new Map()
+      if (c.finally && !isStep.has(c.finally)) E(L, `finally entry ${c.finally} must be a normal step of this script`)
       for (const f of c.flow ?? []) {
         const from = world.capsules.get(f.from), to = world.capsules.get(f.to)
         if (!isStep.has(f.from)) { E(L, `flow starts at ${f.from}, which is not a step of this script`); continue }
         if (!isStep.has(f.to)) { E(L, `flow leads to ${f.to}, which is not a step of this script`); continue }
         if (!(EXITS[op(from).name] ?? []).includes(f.exit)) E(L, `${f.from} (${op(from).name}) has no ${f.exit} exit`)
-        if (used.has(`${f.from}.${f.exit}`)) E(L, `exit ${f.from}.${f.exit} leads to more than one step`)
-        used.add(`${f.from}.${f.exit}`)
+        if (f.exit === 'catch') {
+          for (const code of f.codes ?? []) if (!world.errors?.has(code)) E(L, `catch names unknown error code ${code}`)
+          const prior = caught.get(f.from) ?? []
+          const codes = f.codes ?? ['*']
+          if (prior.includes('*') || (codes.includes('*') && prior.length) || codes.some(code => prior.includes(code))) E(L, `catch exits from ${f.from} overlap`)
+          caught.set(f.from, [...prior, ...codes])
+        } else {
+          if (f.codes) E(L, 'codes are only allowed on a catch exit')
+          if (used.has(`${f.from}.${f.exit}`)) E(L, `exit ${f.from}.${f.exit} leads to more than one step`)
+          used.add(`${f.from}.${f.exit}`)
+        }
+        if (f.exit === 'finally' && (!c.finally || f.to !== c.finally)) E(L, 'a finally exit must lead to the script finally entry')
         if (op(to)?.name === 'trigger') E(L, `flow leads into trigger ${f.to}; a trigger only starts a script`)
         next.set(f.from, [...(next.get(f.from) ?? []), f.to])
       }
@@ -819,6 +877,31 @@ function meaning(world) {
       for (const tr of triggers) walk(tr.id)
       if (cyclic) E(L, 'the flow loops back on itself; repeat steps with a loop step instead')
       for (const s of steps) if (!reached.has(s.id)) E(L, `step ${s.id} can't be reached from a trigger`)
+      if (c.finally && isStep.has(c.finally)) {
+        const cleanup = new Set(), pending = [c.finally]
+        while (pending.length) {
+          const id = pending.pop()
+          if (cleanup.has(id)) continue
+          cleanup.add(id); pending.push(...(next.get(id) ?? []))
+        }
+        const finalMemo = new Map()
+        const guaranteed = (id, trail = new Set()) => {
+          if (id === c.finally) return true
+          if (trail.has(id)) return false
+          if (finalMemo.has(id)) return finalMemo.get(id)
+          const following = next.get(id) ?? []
+          const result = following.length > 0 && following.every(to => guaranteed(to, new Set([...trail, id])))
+          finalMemo.set(id, result)
+          return result
+        }
+        for (const s of steps) if (!cleanup.has(s.id)) {
+          // Every step can fail (including budgets); uncaught failures have an explicit cleanup route.
+          if (!used.has(`${s.id}.finally`)) E(L, `finally path can be skipped: ${s.id} has no finally exit`)
+          for (const exit of (EXITS[op(s)?.name] ?? []).filter(e => !['catch', 'finally'].includes(e)))
+            if (!used.has(`${s.id}.${exit}`)) E(L, `finally path can be skipped: ${s.id} has no ${exit} exit`)
+          if (!guaranteed(s.id)) E(L, `finally path can be skipped from ${s.id}`)
+        }
+      }
       // Effects per run: an effect step counts once per pass of every loop body it sits in, and a call counts the
       // called script's own max_effects. Both branch paths and both loop exits count, even when they join.
       const passes = new Map(), outgoing = new Map(), forward = order.reverse()
@@ -839,10 +922,10 @@ function meaning(world) {
       let effects = 0
       for (const [n, k] of passes) {
         const x = world.capsules.get(n)
-        if (op(x)?.name === 'effect') effects += k
-        else if (calls(x)) effects += k * (op(world.capsules.get(op(x).component)).max_effects ?? 0)
+        if (op(x)?.name === 'effect') effects += k * (1 + compensationChain(x).length)
+        else if (calls(x)) effects += k * effectBudget(world.capsules.get(op(x).component))
       }
-      const most = op(c)?.max_effects ?? 0
+      const most = effectBudget(c)
       if (effects > most) E(L, `may run up to ${effects} effects, over its max_effects of ${most}`)
     }
   }
@@ -1038,10 +1121,11 @@ function checkChangeSet(world, doc, label) {
   for (const pack of trial.packages) if (pack.doc.capsules)
     pack.doc.capsules = pack.doc.capsules.map(c => trial.capsules.get(c.id)).filter(Boolean)
   for (const [i, entry] of doc.delete.entries()) for (const c of trial.capsules.values()) {
-    const refs = [['home.capsule', c.home?.capsule], ['family.of', c.family?.of], ['verdict.capsule', c.verdict?.capsule]]
+    const refs = [['home.capsule', c.home?.capsule], ['family.of', c.family?.of], ['verdict.capsule', c.verdict?.capsule], ['finally', c.finally]]
     const o = c.logic?.op
     if (o?.name === 'use') refs.push(['logic.op.component', o.component])
     if (o?.name === 'set') refs.push(['logic.op.variable', o.variable])
+    if (o?.name === 'effect') refs.push(['logic.op.compensate', o.compensate])
     if (o?.name === 'trigger' && o.on === 'button') refs.push(['logic.op.ref', o.ref])
     for (const [n, w] of (c.wires ?? []).entries()) refs.push([`wires[${n}].from.capsule`, w.from.capsule], [`wires[${n}].to.capsule`, w.to.capsule])
     for (const [n, b] of (c.bindings ?? []).entries()) if (b.source.kind === 'variable') refs.push([`bindings[${n}].source.ref`, b.source.ref])
@@ -1134,6 +1218,15 @@ if (args.length) {
   const world = newWorld(worldRevision), errs = []
   load([...BASE, ...VALID], world, errs)
   const before = structuredClone(world)
+  const runtimeSchema = schemas.get('urn:capsuleer:value-types:1').$defs.Runtime
+  for (const code of world.errors.keys()) {
+    assert([...world.capsules.values()].some(c => c.logic?.op?.name === 'fail' && c.logic.op.code === code), `error ${code} needs an example`)
+    const errors = []; check(runtimeSchema, { state: 'error', code, reason: 'The declared operation failed.' }, 'runtime', schemas.get('urn:capsuleer:value-types:1'), errors)
+    assert.deepEqual(errors, [])
+  }
+  for (const value of [{ state: 'error', reason: 'Missing code.' }, { state: 'error', code: 'refused', reason: '' }]) {
+    const errors = []; check(runtimeSchema, value, 'runtime', schemas.get('urn:capsuleer:value-types:1'), errors); assert(errors.length)
+  }
   for (const code of ['step_budget', 'time_budget', 'memory_budget', 'value_size', 'chain_budget', 'queue_full']) {
     const missing = structuredClone(world); missing.errors.delete(code)
     assert(meaning(missing).some(e => e.includes(`missing run error code ${code}`)))
@@ -1170,6 +1263,20 @@ if (args.length) {
   // Change-set checks exercise rejected batches, revision conflicts and edits that remove deletion users.
   const rejected = read(join(ROOT, 'examples/invalid/change-set-bad-capsule.json'))
   const rejection = checkChangeSet(world, rejected, 'batch')
+  const implicitHelper = structuredClone(world.capsules.get('errorcases.helper'))
+  delete implicitHelper.label; delete implicitHelper.logic; implicitHelper.revision++
+  assert.deepEqual(structure(implicitHelper, 'implicit-helper'), [])
+  const helperSet = { ...read(join(ROOT, 'examples/valid/change-set-script.json')), put: [{ capsule: implicitHelper, replaces_revision: 1 }], text: {} }
+  assert.deepEqual(checkChangeSet(world, helperSet, 'implicit-helper'), [])
+  const helperEffect = structuredClone(world.capsules.get('errorcases.helper.end'))
+  delete helperEffect.label; helperEffect.revision++
+  helperEffect.logic.op = { name: 'effect', action: 'open_capsule', moves_money: false, needs_approval: false }
+  helperEffect.bindings = [{ port: 'capsule', source: { kind: 'context', ref: 'layout.previous' } }]
+  const withEffect = { ...helperSet, put: [...helperSet.put, { capsule: helperEffect, replaces_revision: 1 }] }
+  assert(checkChangeSet(world, withEffect, 'implicit-helper-effect').some(e => e.includes('capsule errorcases.helper (') && e.includes('over its max_effects of 0')))
+  const explicitHelper = { ...implicitHelper, logic: { op: { name: 'script', max_effects: 1 } } }
+  const explicitSet = { ...withEffect, put: [{ capsule: explicitHelper, replaces_revision: 1 }, withEffect.put[1]] }
+  assert(checkChangeSet(world, explicitSet, 'explicit-helper-effect').some(e => e.includes('capsule errorcases.uncaught (') && e.includes('over its max_effects of 0')))
   assert(rejection.some(e => e.includes('put[1].capsule')))
   assert.deepEqual(checkChangeSet(world, { ...rejected, check_only: true }, 'batch'), rejection)
   const mixed = structuredClone(rejected)
