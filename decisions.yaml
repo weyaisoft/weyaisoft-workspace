@@ -247,3 +247,27 @@ decisions:
     consequences:
       - The schema revision's remaining steps carry the full write vocabulary and renderer input contracts (IMP-0022).
       - The compiler and store architecture stay draft until spikes S3 and S4 prove them.
+  - id: gpu_use
+    date: "2026-10-27"
+    title: The GPU is for models, agent vision and 3D drawing; logic stays on the CPU
+    status: accepted
+    context: owner asked what in Capsuleer could use GPU acceleration, and approved the lead's answer (BRN-0037).
+    decision: Agents' models and their vision run on the local GPU (booked through InterChat), the app map's 3D view draws through WebGPU, and embeddings for search by meaning may use the local card if that search arrives. The compiler, schema checker and logic runtime run on the CPU; the runtime in particular, because GPU arithmetic can differ between cards and drivers and would break exact replay.
+    consequences:
+      - ARC-0013 states the runtime is CPU only.
+  - id: secrets_as_handles
+    date: "2026-10-27"
+    title: Secrets are capsules that hold a handle; logic can pass a secret on but never read it
+    status: accepted
+    context: owner asked for a cryptographic capsule for secrets and approved the lead's design (BRN-0038).
+    decision: A secret capsule holds a handle, never the value. The secret value type is opaque - every read, format, compare, convert, log, text or undeclared-effect path is refused - and records keep only the handle and revision (REQ-0051, in CAS). With connectors, values are encrypted at rest by the operating system's key store and unwrapped only inside allowed effect handlers, with each use recorded (REQ-0052, ARC-0024, draft).
+    consequences:
+      - The schema revision gains the opaque secret type and secret capsule (ARC-0018, IMP-0022).
+  - id: ordering_settings
+    date: "2026-10-27"
+    title: Named ordering settings where a real decision exists, not a generic priority
+    status: accepted
+    context: owner asked whether capsules should have a priority setting or weights and asked the lead to decide (wwud).
+    decision: No generic priority field. CAS gets a layout weight and a collapse order (REQ-0030), ties broken by capsule id. An attention level (quiet, normal, urgent) waits until something in the shell raises alerts. Loading order follows visibility and command-bar ranking follows use. Run order across scripts stays fixed (cause, then capsule id) for exact replay; no run priority unless a need appears, and then with ageing.
+    consequences:
+      - BRN-0039 records it; owner can overturn it.

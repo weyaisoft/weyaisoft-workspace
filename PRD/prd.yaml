@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 BRN-0022 REQ-0021 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 REQ-0037 BRN-0030 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0042 BRN-0031 BRN-0032 REQ-0043 BRN-0033 REQ-0044 BRN-0034 REQ-0045 REQ-0046 REQ-0047 BRN-0035 REQ-0048 REQ-0049 BRN-0036 REQ-0050 DOC-0002
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 BRN-0022 REQ-0021 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 REQ-0037 BRN-0030 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0042 BRN-0031 BRN-0032 REQ-0043 BRN-0033 REQ-0044 BRN-0034 REQ-0045 REQ-0046 REQ-0047 BRN-0035 REQ-0048 REQ-0049 BRN-0036 REQ-0050 BRN-0038 REQ-0051 REQ-0052 BRN-0039 DOC-0002
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
-revision: 23
+revision: 25
 document: product_requirements
 status: draft
 title: Product requirements
@@ -464,23 +464,24 @@ items:
     summary: Draft the agent's perception for owner to check.
   evidence: []
 - id: REQ-0022
-  revision: 8
+  revision: 9
   kind: product_requirement
   title: First release - CAS, the TradeSniper-V2 UI shell rebuilt with everything a capsule
-  description: owner opens CAS on his Windows PC (browser, local Fork) and gets the shell that became TradeSniper, rebuilt as
-    capsules with no trading content - on the capsule foundation of REQ-0007 to REQ-0012, REQ-0014 and REQ-0015,
-    with change sets and lookup (REQ-0025, REQ-0026) - the frame, forms, placement, settings, menus, appearance,
-    text and help, app map and failure handling of REQ-0028 to REQ-0036, on the scripting foundation of REQ-0037 to
-    REQ-0041, with spatial awareness (REQ-0043), self-awareness signals and tokens, histories and selective rollback
-    (REQ-0044 to REQ-0046), semantic commands with a live preview (REQ-0047, REQ-0048), and the capability matrix
-    (REQ-0050) - built by the method of REQ-0027 and compiled by the compiler of REQ-0024. CAS runs for local
-    profiles on the PC, with no sign-in - each profile owns its personal settings, state and histories, and other
-    profiles can't read them. Acceptance - every requirement linked from this one passes its acceptance test; the
-    no-cheating check of REQ-0023 passes on the running shell at desktop and phone widths; owner uses the shell and
-    accepts it. Not in this release, kept visible by their IDs - editing in the app map and its 3D view (BRN-0017),
-    connector capsules (BRN-0012), the agent harness (BRN-0021, REQ-0016 to REQ-0021), content capsules such as
-    video, voice, ambient sound, chat and the code editor, sign-in, roles and sharing between people, and any
-    trading content.
+  description: owner opens CAS on his Windows PC (browser, local Fork) and gets the shell that became
+    TradeSniper, rebuilt as capsules with no trading content - on the capsule foundation of REQ-0007 to
+    REQ-0012, REQ-0014 and REQ-0015, with change sets and lookup (REQ-0025, REQ-0026) - the frame, forms,
+    placement, settings, menus, appearance, text and help, app map and failure handling of REQ-0028 to REQ-0036,
+    on the scripting foundation of REQ-0037 to REQ-0041, with spatial awareness (REQ-0043), self-awareness
+    signals and tokens, histories and selective rollback (REQ-0044 to REQ-0046), semantic commands with a live
+    preview (REQ-0047, REQ-0048), the capability matrix (REQ-0050), and secret capsules that logic can pass on
+    but never read (REQ-0051) - built by the method of REQ-0027 and compiled by the compiler of REQ-0024. CAS
+    runs for local profiles on the PC, with no sign-in - each profile owns its personal settings, state and
+    histories, and other profiles can't read them. Acceptance - every requirement linked from this one passes
+    its acceptance test; the no-cheating check of REQ-0023 passes on the running shell at desktop and phone
+    widths; owner uses the shell and accepts it. Not in this release, kept visible by their IDs - editing in
+    the app map and its 3D view (BRN-0017), connector capsules (BRN-0012), the agent harness (BRN-0021, REQ-0016
+    to REQ-0021), content capsules such as video, voice, ambient sound, chat and the code editor, sign-in, roles
+    and sharing between people, and any trading content.
   status: accepted
   origin_ids:
   - BRN-0007
@@ -488,6 +489,7 @@ items:
   - BRN-0009
   - BRN-0010
   - BRN-0011
+  - BRN-0012
   - BRN-0013
   - BRN-0015
   - BRN-0016
@@ -507,6 +509,8 @@ items:
   - BRN-0034
   - BRN-0035
   - BRN-0036
+  - BRN-0038
+  - BRN-0039
   links:
   - id: BRN-0023
     relation: derives_from
@@ -578,8 +582,8 @@ items:
     review_note: Part of the CAS release.
   - id: REQ-0030
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Part of the CAS release.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0030 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0031
     relation: depends_on
     reviewed_revision: 3
@@ -652,6 +656,10 @@ items:
     relation: depends_on
     reviewed_revision: 2
     review_note: Reviewed REQ-0050 revision 2 in the plan audit; no further change needed here.
+  - id: REQ-0051
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Part of the CAS release.
   history:
   - revision: 1
     summary: Draft CAS's release outcome, acceptance and exclusions for owner to approve.
@@ -669,6 +677,8 @@ items:
     summary: Add the capability matrix (REQ-0050) to the release scope; owner approved it on 2026-10-27.
   - revision: 8
     summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 9
+    summary: Add secret capsules and the opaque secret type (REQ-0051) to the release scope; owner approved them on 2026-10-27.
   evidence: []
 - id: REQ-0023
   revision: 2
@@ -878,29 +888,38 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: REQ-0030
-  revision: 2
+  revision: 3
   kind: product_requirement
   title: Capsules can be placed, moved, sized and saved as whole-shell layouts
-  description: A capsule can be dropped, swapped or reordered by mouse or keyboard, only where its move rule allows
-    (nowhere, anywhere, or only the listed places), with a Place-in menu of the allowed targets. A capsule whose place
-    disappears returns home. Capsules and bars resize within their minimum and maximum, gaps are settings, and a layout
-    lock hides every drag and resize handle. Named whole-shell layouts are saved with a preview, switched by menu or
-    hotkey, and rolled back if a switch fails. Placement and layouts persist per person. Acceptance - every move rule
-    is enforced on drop and by keyboard; a failed layout switch restores the previous layout; placements survive a
-    reload.
+  description: A capsule can be dropped, swapped or reordered by mouse or keyboard, only where its move rule
+    allows (nowhere, anywhere, or only the listed places), with a Place-in menu of the allowed targets. A
+    capsule whose place disappears returns home. Capsules and bars resize within their minimum and maximum,
+    share free space by their layout weight, and give way in their collapse order when space runs short, ties
+    broken by capsule id; gaps are settings, and a layout lock hides every drag and resize handle. Named
+    whole-shell layouts are saved with a preview, switched by menu or hotkey, and rolled back if a switch fails.
+    Placement and layouts persist per person. Acceptance - every move rule is enforced on drop and by keyboard;
+    a failed layout switch restores the previous layout; placements survive a reload; free space follows the
+    weights, and at 375 px capsules collapse in their stated order.
   status: accepted
   origin_ids:
   - BRN-0023
+  - BRN-0039
   links:
   - id: BRN-0023
     relation: derives_from
     reviewed_revision: 1
     review_note: Reviewed against the placement, layout and layout-switching sections of the UI inventory.
+  - id: BRN-0039
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Layout weight and collapse order.
   history:
   - revision: 1
     summary: Draft placement, sizing and whole-shell layouts.
   - revision: 2
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  - revision: 3
+    summary: Add layout weight and collapse order (BRN-0039).
   evidence: []
 - id: REQ-0031
   revision: 3
@@ -1635,4 +1654,71 @@ items:
     summary: Define the capability matrix; owner approved it on 2026-10-27.
   - revision: 2
     summary: Say which gaps fail the build and which are only reported (Codex on PR 41).
+  evidence: []
+- id: REQ-0051
+  revision: 1
+  kind: product_requirement
+  title: A secret is a capsule logic can pass on but never read
+  description: A secret capsule declares what the secret is for, who may use it and which effects may consume
+    it, and holds a handle, never the value. A secret value type is opaque - a port of that type connects only
+    to another secret port or to an effect input declared to take that secret, and any op that would read,
+    format, compare, convert, log or put it into text is refused. Traces, logs, histories, tokens and the
+    capability matrix record the secret's handle and revision, never its value. Acceptance - a refused example
+    for each leak path (read, format, compare, convert, log, text, wiring to an undeclared effect); a valid
+    example wiring a secret capsule to an effect that declares it; a trace and a token of a run using a secret
+    show only its handle.
+  status: accepted
+  origin_ids:
+  - BRN-0011
+  - BRN-0012
+  - BRN-0013
+  - BRN-0027
+  - BRN-0030
+  - BRN-0038
+  links:
+  - id: BRN-0038
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the opaque type and handle-only records.
+  - id: REQ-0041
+    relation: derives_from
+    reviewed_revision: 3
+    review_note: Builds on values marked secret never appearing in traces or logs.
+  - id: REQ-0039
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: A new value type under the data rules.
+  history:
+  - revision: 1
+    summary: Define secret capsules and the opaque secret type; owner approved it on 2026-10-27.
+  evidence: []
+- id: REQ-0052
+  revision: 1
+  kind: product_requirement
+  title: Secrets are encrypted at rest and unwrapped only inside effect handlers
+  description: With connectors, after CAS, a secret's value is stored encrypted by the operating system's key
+    store (DPAPI on Windows), never as plaintext in the Fork database or any file the app writes. Only the
+    handler of an effect the secret capsule allows unwraps it, at the moment of use. Rotating a secret makes a
+    new revision of its capsule, and every use is recorded with who used it, which effect and when, without the
+    value.
+  status: draft
+  origin_ids:
+  - BRN-0011
+  - BRN-0012
+  - BRN-0013
+  - BRN-0027
+  - BRN-0030
+  - BRN-0038
+  links:
+  - id: BRN-0038
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against encryption at rest, handler-only unwrapping and rotation.
+  - id: REQ-0051
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Stores the values behind the handles.
+  history:
+  - revision: 1
+    summary: Record the encrypted secret store for the connectors release; owner approved it on 2026-10-27.
   evidence: []

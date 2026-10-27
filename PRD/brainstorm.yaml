@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0030 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 DOC-0001
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0030 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 DOC-0001
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0001
-revision: 24
+revision: 26
 document: brainstorm
 status: draft
 title: Brainstorm
@@ -746,4 +746,91 @@ items:
   history:
   - revision: 1
     summary: Record owner's capability matrix with the lead's design; owner approved it on 2026-10-27.
+  evidence: []
+- id: BRN-0037
+  revision: 1
+  kind: product_idea
+  title: GPU acceleration where it pays, and never in logic
+  description: owner asked what in Capsuleer could use GPU acceleration. The lead's answer - the GPU pays for
+    agents' models and their vision (reading screenshots of what they built), already run on the RX 7900 XTX;
+    for the app map's 3D view through WebGPU; and, if search by meaning arrives, for embeddings on the local
+    card. It doesn't pay for the compiler and schema checker (branchy graph work on small data), for spatial
+    relations, tokens and histories at CAS's size, or for drawing the shell, which the browser already does on
+    the GPU. The logic runtime must stay on the CPU - replays must give exactly the same result, and GPU
+    arithmetic can differ between cards and drivers.
+  status: accepted
+  origin_ids:
+  - BRN-0017
+  - BRN-0022
+  - BRN-0037
+  links:
+  - id: BRN-0017
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: Reviewed against the 3D app map, the main drawing use.
+  - id: BRN-0022
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the agent's eyes, the main model use.
+  history:
+  - revision: 1
+    summary: Record where GPU acceleration helps; owner approved it on 2026-10-27.
+  evidence: []
+- id: BRN-0038
+  revision: 1
+  kind: product_idea
+  title: Secrets as capsules that hold a handle, never the value
+  description: owner asked for a cryptographic capsule for secrets. The lead's design - a secret capsule says
+    what a secret is for, who may use it and which effects may consume it, and holds a handle, never the value.
+    A secret value type is opaque - logic can pass it along but can't read, format, compare or convert it, so it
+    can't leak into text, a log or a trace. Only an effect's handler unwraps it, at the moment of use. The value
+    is encrypted at rest by the operating system's own key store (DPAPI on Windows), never plaintext in the Fork
+    database; rotation is a new revision, and every use is recorded with who used it and for what. The opaque
+    type and its checks come in CAS; the encrypted store and handlers come with connectors.
+  status: accepted
+  origin_ids:
+  - BRN-0011
+  - BRN-0012
+  - BRN-0013
+  - BRN-0027
+  - BRN-0030
+  - BRN-0038
+  links:
+  - id: BRN-0030
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against what scripting needs, including effects and approvals.
+  - id: BRN-0012
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against connectors, the main consumers of secrets.
+  history:
+  - revision: 1
+    summary: Record secrets as handle-holding capsules; owner approved it on 2026-10-27.
+  evidence: []
+- id: BRN-0039
+  revision: 1
+  kind: product_idea
+  title: Named ordering settings where a real decision exists, not one generic priority
+  description: owner asked whether a capsule should have a priority setting and or weights. The lead's answer
+    (wwud) - not one generic priority field, which would mean different things in different places and drift
+    upward as everyone sets high. Instead, named settings where an ordering decision is real, each with one
+    meaning, a small range and ties broken by capsule id - a layout weight (a capsule's share of free space in
+    its row or column) and a collapse order (which capsules give way first when space runs short, as at 375 px),
+    both in CAS; and an attention level (quiet, normal, urgent) for alerts, once something in the shell raises
+    them. Loading order follows visibility and command-bar ranking follows use, both derived rather than set.
+    Run order across scripts stays fixed (cause, then capsule id) so replays match; a run priority would invite
+    starvation and is left out unless a need appears, then with ageing.
+  status: accepted
+  origin_ids:
+  - BRN-0023
+  - BRN-0039
+  links:
+  - id: BRN-0023
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against CAS, whose shell has to work at phone width.
+  history:
+  - revision: 1
+    summary: Record named ordering settings instead of a generic priority; owner asked whether capsules should have a priority setting or weights; decided by the lead (wwud) on 2026-10-27.
   evidence: []
