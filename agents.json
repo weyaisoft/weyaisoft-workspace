@@ -74,14 +74,22 @@
       }
     },
     "review": {
-      "platform": "claude",
-      "model": "opus",
+      "platform": "codex",
+      "model": "sol",
       "effort": [
         "high",
         "high"
       ],
       "runs": "read-only",
-      "use": "Reviews of a change against its brief before merging (cap-review)."
+      "use": "Reviews of a change against its brief before merging (cap-review).",
+      "fallback": {
+        "platform": "claude",
+        "model": "opus",
+        "effort": [
+          "high",
+          "high"
+        ]
+      }
     },
     "quick-decision": {
       "platform": "claude",

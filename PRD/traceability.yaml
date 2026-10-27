@@ -7595,7 +7595,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 1
     review_note: Reviewed for the dev-team role workflows (BRN-0002).
-  reviewed_sha256: 7387086dfda3d5bc177ad2f6d16ddf538af8e7767c5c947392546d9f020c7c29
+  reviewed_sha256: 8fe7bb5eaa9a0e3347660f62da5eddb31233a7cb33378bd062a3f3810563484d
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline
@@ -10064,7 +10064,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: f6d08f70358ddf69583384a2b1694a7a4433c18ebc6b6d5d19237f6f97f13225
+  reviewed_sha256: 3d223d32e55c1d22a92800510362cbbba5577b222dbff2eb5f2f62cbb978c443
 - path: memory.yaml
   role: support
   mode: inline
@@ -10082,7 +10082,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 3171c4e4bd16453bfb3dfdc77865114629c0f7504e20b8c22a8a8a972fda66e1
+  reviewed_sha256: a006ebb55e3779bb6efbd6e8b49eb6a849e1bce5a78535eeeee6dbb48c21c857
 - path: patterns.yaml
   role: support
   mode: inline
