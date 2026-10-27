@@ -11393,7 +11393,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 44c0da0dbb0b98ec153cd79d0d551ab096f76d7c6a4d6379b410a10897f0e87d
+  reviewed_sha256: 1dcb26c5da82078768830945285e93e2c508cf338d43f8a12e90b3946519184b
 - path: decisions.yaml
   role: support
   mode: inline
@@ -11429,7 +11429,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: a006ebb55e3779bb6efbd6e8b49eb6a849e1bce5a78535eeeee6dbb48c21c857
+  reviewed_sha256: 8f54f73c4324268b97b2295df066b51a3121dcebf42fe13c005686f7dd9a0ea8
 - path: patterns.yaml
   role: support
   mode: inline
@@ -11447,7 +11447,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 094020c74e09f96ba52d73deb8a1b571aa25c5473dd0a4a3d33ef7b2ee8ed262
+  reviewed_sha256: b603fcc8364860e83593a339c19114694da6cb5c32243108a0a4e3a01c02c6cb
 - path: scripts/README.md
   role: support
   mode: inline
@@ -11473,17 +11473,25 @@ files:
   references:
   - id: BRN-0006
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
   - id: REQ-0006
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
   - id: ARC-0006
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
   - id: IMP-0006
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: c9433ba0bd26aef41d52390ef7b8d568e56463fa408b36609d102f5eb8358d93
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
+  - id: TST-0006
+    reviewed_revision: 1
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
+  reviewed_sha256: a2f3ca1452311df2392fdad99f75f736cb7706cddf36578e74e24d2ed0c71ac3
 - path: scripts/housekeeping.py
   role: implementation
   mode: inline
@@ -11575,6 +11583,32 @@ files:
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   reviewed_sha256: 8b68930c0c202d3e93f6f627e2dcf2e28ea37bd8757b8b8cf5d7065ad28afb91
+- path: scripts/tests/git_test_support.py
+  role: test
+  mode: inline
+  reason: Shared test fixture environment isolation for Git hook regression coverage.
+  references:
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
+      stay unchanged.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
+      stay unchanged.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
+      stay unchanged.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
+      stay unchanged.
+  - id: TST-0006
+    reviewed_revision: 1
+    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
+      stay unchanged.
+  reviewed_sha256: 9e0e4bd99640bd98f7a2f8db7152b8dcc0fb98f167970b1784e2396bce4933e5
 - path: scripts/tests/test_git_hooks.py
   role: test
   mode: inline
@@ -11582,20 +11616,25 @@ files:
   references:
   - id: BRN-0006
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
   - id: REQ-0006
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
   - id: ARC-0006
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
   - id: IMP-0006
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
   - id: TST-0006
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: c377a3fd97336b66a8bc69c8136aefd1e73d9a345d0984758aa606fdee21f1e3
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
+  reviewed_sha256: a9d6749ece6773ad7c4dcd713ea5e28005baaccdb27c1b99583bb4634c835bc7
 - path: scripts/tests/test_housekeeping.py
   role: test
   mode: inline
@@ -11616,7 +11655,27 @@ files:
   - id: TST-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 8df23df636568559faa9edba79dd1d22bf8f0bce00c16ce09db94611911bb923
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
+      stay unchanged.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
+      stay unchanged.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
+      stay unchanged.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
+      stay unchanged.
+  - id: TST-0006
+    reviewed_revision: 1
+    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
+      stay unchanged.
+  reviewed_sha256: 96dce614e243b5ed290bd76d34b72c7e0e6b5c0d63192378ce40cac435e7a23a
 - path: scripts/tests/test_map_new_files.py
   role: test
   mode: inline
@@ -11680,7 +11739,27 @@ files:
   - id: TST-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 1cc02cc7b3e80483048be8ffbd43cf6c13ce27d6989148f7ac48c16d7048b367
+  - id: BRN-0006
+    reviewed_revision: 1
+    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
+      stay unchanged.
+  - id: REQ-0006
+    reviewed_revision: 1
+    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
+      stay unchanged.
+  - id: ARC-0006
+    reviewed_revision: 1
+    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
+      stay unchanged.
+  - id: IMP-0006
+    reviewed_revision: 1
+    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
+      stay unchanged.
+  - id: TST-0006
+    reviewed_revision: 1
+    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
+      stay unchanged.
+  reviewed_sha256: d718fa2eb11b6378d4e7059843b08521cc08f0e5008d3a887dbd950f866a4a11
 - path: scripts/update_trace_hashes.py
   role: implementation
   mode: inline
