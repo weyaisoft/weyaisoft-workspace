@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 BRN-0022 REQ-0021 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 REQ-0037 BRN-0030 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0042 BRN-0031 BRN-0032 REQ-0043 BRN-0033 DOC-0002
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 BRN-0022 REQ-0021 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 REQ-0037 BRN-0030 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0042 BRN-0031 BRN-0032 REQ-0043 BRN-0033 REQ-0044 BRN-0034 REQ-0045 REQ-0046 DOC-0002
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
-revision: 15
+revision: 16
 document: product_requirements
 status: draft
 title: Product requirements
@@ -447,12 +447,12 @@ items:
     summary: Draft the agent's perception for owner to check.
   evidence: []
 - id: REQ-0022
-  revision: 3
+  revision: 4
   kind: product_requirement
   title: First release - CAS, the TradeSniper-V2 UI shell rebuilt with everything a capsule
   description: owner opens CAS on his Windows PC (browser, local Fork) and gets the shell that became TradeSniper,
     rebuilt as capsules with no trading content - the frame, forms, placement, settings, menus, appearance, text and
-    help, app map and failure handling of REQ-0028 to REQ-0036, on the scripting foundation of REQ-0037 to REQ-0041, with spatial awareness (REQ-0043) -
+    help, app map and failure handling of REQ-0028 to REQ-0036, on the scripting foundation of REQ-0037 to REQ-0041, with spatial awareness (REQ-0043), self-awareness signals and tokens, histories and selective rollback (REQ-0044 to REQ-0046) -
     built by the method of REQ-0027 and compiled by the compiler of REQ-0024. Acceptance - every requirement linked from this one passes its acceptance test; the
     no-cheating check of REQ-0023 passes on the running shell at desktop and phone widths; owner uses the shell and
     accepts it. Not in this release, kept visible by their IDs - editing in the app map and its 3D view (BRN-0017),
@@ -479,6 +479,8 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Add spatial awareness (REQ-0043) to the release scope; owner approved it on 2026-10-27.
+  - revision: 4
+    summary: Add self-awareness, histories and selective rollback (REQ-0044 to REQ-0046) to the release scope; owner approved them on 2026-10-27.
   evidence: []
 - id: REQ-0023
   revision: 2
@@ -1089,4 +1091,123 @@ items:
   history:
   - revision: 1
     summary: Define spatial awareness; owner approved it on 2026-10-27.
+  evidence: []
+- id: REQ-0044
+  revision: 1
+  kind: product_requirement
+  title: A capsule knows its own state and its token, and says when they change
+  description: Each capsule can switch on, independently, signals that answer whether it has changed, moved, is visible, has
+    focus, and its status (loading, empty, stale, error). All are readable at once, and each change raises a
+    declared event delivered in the next step under the run budgets. Each capsule has a token - a fingerprint of its
+    resolved state (content and settings after every layer) - recalculated on change and on demand by a retokenise
+    action, held in the running app and never stored in the capsule record. Everything is off by default and costs
+    nothing while off. Acceptance - each signal flips exactly when its condition does, at 1440 and 375 px; equal
+    states give equal tokens and any setting change gives a new one; retokenise refreshes it; a capsule reacting to
+    its own signals stops at its run budget.
+  status: accepted
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0022
+  - BRN-0024
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0033
+  - BRN-0034
+  links:
+  - id: BRN-0034
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the signals and token owner asked for.
+  - id: REQ-0043
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Moved comes from the spatial box.
+  - id: REQ-0040
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: Signal changes are declared events.
+  history:
+  - revision: 1
+    summary: Define self-awareness signals and the capsule token; owner approved it on 2026-10-27.
+  evidence: []
+- id: REQ-0045
+  revision: 1
+  kind: product_requirement
+  title: A capsule remembers its past, can say how it looked at any time, and can diff tokens
+  description: Content history - every saved change set is kept, so any capsule's definition at any time can be looked up with
+    who changed it. Live-state history - opt-in per capsule with a retention setting (a time span, a count, or a
+    lifetime of session, device or person) - records token, box and signals at each change. A capsule answers where
+    it is now, where it was and what it looked like at a given time, redrawn by the renderer from that state, and
+    what changed between two times as a field-by-field diff of the two tokens' states. Histories follow the access
+    rules of what they record and hold no secrets. Acceptance - an as-of query returns the state that held at that
+    time; redraw from history matches a box-map capture taken then; a token diff names every changed field;
+    retention limits are kept; a person's history is not readable by another person.
+  status: accepted
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0022
+  - BRN-0024
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0033
+  - BRN-0034
+  links:
+  - id: BRN-0034
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against histories, as-of questions and token diffs.
+  - id: REQ-0044
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Histories record the token and signals.
+  - id: REQ-0025
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: Content history is the kept change sets.
+  history:
+  - revision: 1
+    summary: Define capsule histories, as-of queries, redraw from history and token diffs; owner approved it on 2026-10-27.
+  evidence: []
+- id: REQ-0046
+  revision: 1
+  kind: product_requirement
+  title: Any selection of capsules can be rolled back to any earlier time without breaking the screen
+  description: A person or agent selects one or more capsules anywhere and a time, and the shell restores their values from
+    history as one change set. It is checked whole like any change set; if it would break a reference (a home, wire,
+    binding or use) it is refused with the reasons, or offered with the dependants added. A rollback is itself a new
+    revision, so history is never rewritten, and values from an older schema revision are migrated forward through
+    the migration chain first. Acceptance - rolling back a selection restores exactly those capsules and leaves the
+    rest untouched; the screen check passes afterwards; a rollback that would break a reference is refused or
+    extended, never half applied; the rollback appears in history with its maker.
+  status: accepted
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0022
+  - BRN-0024
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0033
+  - BRN-0034
+  links:
+  - id: BRN-0034
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against selective rollback of any capsules at any time.
+  - id: REQ-0045
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Rollback restores values from history.
+  - id: REQ-0025
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: A rollback is a checked change set.
+  history:
+  - revision: 1
+    summary: Define selective rollback; owner approved it on 2026-10-27.
   evidence: []
