@@ -103,6 +103,11 @@ public trace values. It checks scalar and recursive value descriptors, exact dec
 bounds and intervals, calendar dates and time values, styles/theme tokens, keymaps
 and menus. Decimal comparison uses scaled i128 integers, preserving every supported
 digit. Descriptor defaults are normalized recursively without changing ordinary data.
+Integer reads share JavaScript Number semantics: limits and revisions accept equivalent
+JSON spellings such as `1`, `1.0` and `1e0`. Unit tests compare the mirrored schema
+keywords, key modifiers, reserved chords, stepping actions, event-wait and list-call ops, ordered
+value kinds and design-token kinds
+against `validate.mjs`, including missing and extra entries.
 
 Effective ops use the resolve phase's shared helper. The types phase derives catalogue
 signatures and component/event/action/record/return ports, binds type variables,

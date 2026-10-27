@@ -13,6 +13,10 @@ use std::{
 pub(crate) fn s(v: &Value) -> &str {
     v.as_str().unwrap_or("")
 }
+/// JSON integers follow JavaScript Number semantics, independent of their source spelling.
+pub(crate) fn integer(v: &Value) -> Option<f64> {
+    v.as_f64().filter(|n| n.is_finite() && n.fract() == 0.0)
+}
 pub(crate) fn list(v: &Value) -> &[Value] {
     v.as_array().map(Vec::as_slice).unwrap_or(&[])
 }

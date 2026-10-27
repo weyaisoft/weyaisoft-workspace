@@ -1,6 +1,6 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
 use crate::pattern;
-use crate::{entries, list, s, Diagnostic, Phase};
+use crate::{entries, integer, list, s, Diagnostic, Phase};
 use serde_json::Value;
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -294,6 +294,7 @@ impl Schemas {
         if sc["enum"].is_array() && !list(&sc["enum"]).iter().any(|x| same(x, v)) {
             add(e, "S_ENUM", format!("value is not in {}", sc["enum"]))
         }
+        // JSON Schema numeric ranges also apply to fractional numbers; these are not integer reads.
         if let Some(n) = v.as_f64() {
             for (key, fail) in [
                 ("minimum", sc["minimum"].as_f64().is_some_and(|x| n < x)),
@@ -305,10 +306,10 @@ impl Schemas {
             }
         }
         if let Some(text) = v.as_str() {
-            let n = text.chars().count() as u64;
+            let n = text.chars().count() as f64;
             for (key, fail) in [
-                ("minLength", sc["minLength"].as_u64().is_some_and(|x| n < x)),
-                ("maxLength", sc["maxLength"].as_u64().is_some_and(|x| n > x)),
+                ("minLength", integer(&sc["minLength"]).is_some_and(|x| n < x)),
+                ("maxLength", integer(&sc["maxLength"]).is_some_and(|x| n > x)),
             ] {
                 if fail {
                     add(e, "S_LENGTH", format!("violates {key}"))
@@ -326,15 +327,13 @@ impl Schemas {
             for (key, fail) in [
                 (
                     "minItems",
-                    sc["minItems"]
-                        .as_u64()
-                        .is_some_and(|n| xs.len() < (n as usize)),
+                    integer(&sc["minItems"])
+                        .is_some_and(|n| (xs.len() as f64) < n),
                 ),
                 (
                     "maxItems",
-                    sc["maxItems"]
-                        .as_u64()
-                        .is_some_and(|n| xs.len() > (n as usize)),
+                    integer(&sc["maxItems"])
+                        .is_some_and(|n| xs.len() as f64 > n),
                 ),
             ] {
                 if fail {
@@ -356,15 +355,13 @@ impl Schemas {
             for (key, fail) in [
                 (
                     "minProperties",
-                    sc["minProperties"]
-                        .as_u64()
-                        .is_some_and(|n| map.len() < (n as usize)),
+                    integer(&sc["minProperties"])
+                        .is_some_and(|n| (map.len() as f64) < n),
                 ),
                 (
                     "maxProperties",
-                    sc["maxProperties"]
-                        .as_u64()
-                        .is_some_and(|n| map.len() > (n as usize)),
+                    integer(&sc["maxProperties"])
+                        .is_some_and(|n| map.len() as f64 > n),
                 ),
             ] {
                 if fail {
@@ -454,15 +451,31 @@ fn kind(v: &Value) -> &'static str {
         Value::String(_) => "string",
         Value::Array(_) => "array",
         Value::Object(_) => "object",
-        Value::Number(n)
-            if n.as_i64().is_some()
-                || n.as_u64().is_some()
-                || n.as_f64().is_some_and(|x| x.fract() == 0.0) =>
-        {
-            "integer"
-        }
+        Value::Number(_) if integer(v).is_some() => "integer",
         _ => "number",
     }
+}
+
+#[cfg(test)]
+pub(crate) fn reference_table(name: &str) -> Value {
+    let mut command = std::process::Command::new("node");
+    command.args(["-e", r#"
+const fs = require('node:fs')
+const text = fs.readFileSync(process.argv[1], 'utf8').split('const ' + process.argv[2] + ' = ')[1]
+const literal = /^(?:new Set\()?([\[][\s\S]*?\]|\{[\s\S]*?\})/.exec(text)?.[1]
+if (!literal) throw Error('Missing reference table ' + process.argv[2])
+process.stdout.write(JSON.stringify(Function('return (' + literal + ')')()))
+"#])
+        .arg(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas/validate.mjs"))
+        .arg(name);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000);
+    }
+    let result = command.output().expect("Node is required for reference table checks");
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+    serde_json::from_slice(&result.stdout).unwrap()
 }
 
 #[cfg(test)]
@@ -470,6 +483,29 @@ mod tests {
     use super::*;
     use serde_json::json;
     use std::fs;
+
+    #[test]
+    fn mirrored_keywords_and_integer_constraint_spellings() {
+        let reference = reference_table("KEYWORDS");
+        assert_eq!(KEYWORDS.iter().copied().collect::<BTreeSet<_>>(),
+            list(&reference).iter().map(s).collect::<BTreeSet<_>>());
+        let schemas = Schemas::default();
+        for spelling in ["1", "1.0", "1e0"] {
+            let bound: Value = serde_json::from_str(spelling).unwrap();
+            for (key, good, bad) in [
+                ("minLength", json!("a"), json!("")),
+                ("maxLength", json!("a"), json!("ab")),
+                ("minItems", json!([true]), json!([])),
+                ("maxItems", json!([true]), json!([true,false])),
+                ("minProperties", json!({"a":true}), json!({})),
+                ("maxProperties", json!({"a":true}), json!({"a":true,"b":false})),
+            ] {
+                let sc = json!({key:bound});
+                assert!(schemas.check(&sc, &good, "$", &sc, "").is_empty(), "{key}={spelling}");
+                assert!(!schemas.check(&sc, &bad, "$", &sc, "").is_empty(), "{key}={spelling}");
+            }
+        }
+    }
 
     #[test]
     fn shipped_valid_documents_satisfy_the_native_schema_subset() {

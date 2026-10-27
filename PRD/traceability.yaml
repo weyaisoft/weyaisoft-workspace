@@ -58592,7 +58592,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 8b45683f67a52e7b11dd9326258b6fa46f4ca20412e91acea20b895794224d0c
+  reviewed_sha256: 77b3ff6be1f0cbd85809a870542f776087e41ba5c910bdceb54326545913cf51
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -58686,7 +58686,8 @@ files:
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
-  reason: Ticket 179 - native resolve, closed world document types and per-phase differential checks.
+  reason: Ticket 232 round 2 - shared JavaScript-compatible integer reads for schema-validated limits
+    and revisions.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -58772,7 +58773,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 32b59b3719fe32bc5d16104712bdd9526dbe7aee01eb14f742492c3a5b8b8d12
+  reviewed_sha256: 9170fad0ce545869fff3437a1876930461c1c1a64f26fd333adb2b890fc76844
 - path: crates/capsule-compiler/src/pattern.rs
   role: implementation
   mode: inline
@@ -58862,7 +58863,8 @@ files:
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
-  reason: Native resolve and unit regressions for catalogue lookups, effective ops and suggestions.
+  reason: Native resolve and unit regressions; ticket 232 round 2 routes pinned versions and revisions
+    through the shared integer helper.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -58964,11 +58966,12 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: db59cc24a8d24ea078457a35f9dfa1c86970be2d181b44b1deba738af84e0ef0
+  reviewed_sha256: 8365e9291c593af3b889f9041bafcdd856d40030dd313f4e84e5389726b7fa8e
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
-  reason: Ticket 179 - native resolve, closed world document types and per-phase differential checks.
+  reason: Ticket 232 round 2 - shared integer reads for schema counts, integral-float regressions and
+    reference keyword parity.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59070,11 +59073,12 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 2c12c44fc1f48e95b12f0cfe02bab3bcb16bbcc77b8036c10ee23f083f7027b5
+  reviewed_sha256: adf1c401dd4785d151e0dba1bc33967cd732ab724f56382b84d53e9c747cce2d
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
-  reason: Native stored values, exact decimals, units and effective op signatures, with focused type regressions.
+  reason: Ticket 232 round 2 - integer-bound spelling regressions, reserved chord fix and bidirectional
+    parity for all mirrored types tables.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59176,11 +59180,12 @@ files:
     reviewed_revision: 2
     review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
       remain refused.
-  reviewed_sha256: 8701e88aa33cd669281dafea22303325c1d53d9a17f99f066f46185a3f793aea
+  reviewed_sha256: 06e62ee8065dafae0e88fe46eb13ca0d0f3c090c8bea14b6ac5e47338a924e30
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
-  reason: Ticket 179 - native resolve, closed world document types and per-phase differential checks.
+  reason: Ticket 232 round 2 - differential integral-float limit boundaries and refusals, reserved chords
+    and sequence prefixes.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59282,7 +59287,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 4009ba569048b6fe1f2c872d07e73fbf6e59416b77a0188ea30dfd25fff42154
+  reviewed_sha256: 5e2078352b8a0f58212e6b0e21360ec0795fd3cfae77461cb34cd8411a8a7355
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline

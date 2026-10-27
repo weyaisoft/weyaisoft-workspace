@@ -465,6 +465,51 @@ try {
   // A failed trial cannot affect a later invocation of the same baseline.
   assert.deepEqual((await native([])).errors, baseline.errors)
 
+  const boundedValues = [
+    ['int-min', { kind: 'int', min: 1, max: 10 }, 1, 0],
+    ['int-max', { kind: 'int', min: 0, max: 1 }, 1, 2],
+    ['text-bytes', { kind: 'text', format: 'plain', max_bytes: 1 }, 'a', 'é'],
+    ['list-min', { kind: 'list', item: { kind: 'bool' }, min_items: 1, max_items: 10 }, [true], []],
+    ['list-max', { kind: 'list', item: { kind: 'bool' }, max_items: 1 }, [true], [true, false]],
+    ['map-max', { kind: 'map', value: { kind: 'bool' }, max_entries: 1 }, { a: true }, { a: true, b: false }],
+    ['length-min', { kind: 'length', units: ['px'], min_px: 1 }, '1px', '0px'],
+    ['length-max', { kind: 'length', units: ['px'], max_px: 1 }, '1px', '2px'],
+    ['duration-min', { kind: 'duration', min_ms: 1, max_ms: 10 }, 1, 0],
+    ['duration-max', { kind: 'duration', min_ms: 0, max_ms: 1 }, 1, 2],
+  ].flatMap(([name, type, good, bad]) => ['1.0', '1e0'].flatMap(spelling =>
+    [[name + '-' + spelling + '-boundary', type, good, true, spelling],
+      [name + '-' + spelling + '-outside', type, bad, false, spelling]]))
+  const reservedChord = { modifiers: ['shift', 'ctrl'], key: 'tab' }
+  const keymapValues = [
+    ['reserved-chord', { kind: 'chord', chord: reservedChord }],
+    ['reserved-prefix', { kind: 'sequence', steps: [reservedChord, { key: 'a' }] }],
+  ].map(([name, trigger]) => [name, { kind: 'keymap' },
+    { bindings: [{ scope: 'global', trigger, target: { kind: 'action', action: 'switch_tab' } }] }, false])
+  // Independent capsules share a trial; check every refusal so one failure cannot hide another.
+  for (const spelling of ['1.0', '1e0']) for (const valid of [true, false]) {
+    const cases = boundedValues.filter(row => row[3] === valid && row[4] === spelling)
+    const capsules = cases.map(([name, valueType, value], i) => {
+      const capsule = sample(c => op(c).name === 'const')
+      capsule.id = 'typeprobe.bound' + i; capsule.revision = 1
+      delete capsule.ports; delete capsule.bindings
+      capsule.logic.op = { name: 'const', value_type: valueType, value }
+      return capsule
+    })
+    const doc = change(capsules[0])
+    doc.put = capsules.map(capsule => ({ capsule, replaces_revision: null }))
+    const source = JSON.stringify(doc).replace(/("(?:min|max|max_bytes|min_items|max_items|max_entries|min_px|max_px|min_ms|max_ms)":)1(?=[,}])/g,
+      (match, field) => field + spelling)
+    assert.deepEqual(structure(parseJson(source), 'numeric bounds'), [])
+    const path = join(temporary, 'types-bounds-' + spelling + '-' + valid + '.json')
+    writeFileSync(path, source)
+    const pending = native([path]), expected = reference([...files, path]), actual = await pending
+    assert.equal(expected.resolve, true); assert.equal(expected.types, valid)
+    compare('types-bounds-' + spelling + '-' + valid, expected, actual)
+    if (!valid) for (const capsule of capsules) {
+      assert(expected.errors.types.some(e => e.includes('capsule ' + capsule.id + ' (')), capsule.id)
+      assert(actual.errors.some(e => e.code === 'T_VALUE' && e.capsule === capsule.id && e.path.endsWith('.logic.op.value')), capsule.id)
+    }
+  }
   for (const [name, valueType, value, valid] of [
     ['integer-alias', { kind: 'int', min: 0, max: 10 }, 1.0, true],
     ['fractional-integer', { kind: 'int', min: 0, max: 10 }, 1.5, false],
@@ -474,6 +519,7 @@ try {
     ['exact-decimal-overflow', { kind: 'decimal', unit: 'ratio', min: '9007199254740992.000000003', max: '9007199254740992.000000003' }, '9007199254740992.000000004', false],
     ['invalid-calendar-date', { kind: 'date' }, '1900-02-29', false],
     ['leap-calendar-date', { kind: 'date' }, '2000-02-29', true],
+    ...keymapValues,
   ]) {
     const capsule = sample(c => op(c).name === 'const')
     capsule.id = 'typeprobe.value'; delete capsule.ports; delete capsule.bindings
@@ -485,7 +531,7 @@ try {
     const pending = native([path]), expected = reference([...files, path]), actual = await pending
     assert.equal(expected.resolve, true, name); assert.equal(expected.types, valid, name)
     compare(`types-${name}`, expected, actual)
-    if (!valid) assert(actual.errors.some(e => e.code === 'T_VALUE' && e.capsule === capsule.id && e.path.endsWith('.logic.op.value')))
+    if (!valid) assert(actual.errors.some(e => ['T_VALUE', 'T_KEYMAP'].includes(e.code) && e.capsule === capsule.id && e.path.includes('.logic.op.value')))
   }
   console.log('PASS types: public/refused stored values, exact decimal boundaries, numeric aliases and calendar dates')
 

@@ -2,9 +2,11 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014
 // trace: TST-0007 BRN-0022 BRN-0024 BRN-0028
 //! Name lookup and private trial worlds. Value/port compatibility and execution graphs belong to later phases.
-use crate::{entries, list, s, schema::Schemas, Diagnostic, Phase};
+use crate::{entries, integer, list, s, schema::Schemas, Diagnostic, Phase};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
+const EVENT_WAITS: &[&str] = &["wait", "debounce", "throttle"];
+const LIST_CALLS: &[&str] = &["map", "filter", "reduce", "group"];
 #[path = "types.rs"]
 mod types;
 #[derive(Default)]
@@ -406,7 +408,7 @@ impl World {
                 continue;
             }
             let t = self.get("type", s(&c["type"]["id"])).unwrap();
-            if t["version"].as_f64() != c["type"]["version"].as_f64() {
+            if integer(&t["version"]) != integer(&c["type"]["version"]) {
                 issue(
                     errors,
                     "R_TYPE_VERSION",
@@ -631,7 +633,7 @@ impl World {
                             "Name an executable component of the required kind.",
                         );
                     }
-                    if o["revision"].as_f64() > comp["revision"].as_f64() {
+                    if integer(&o["revision"]) > integer(&comp["revision"]) {
                         issue(
                             errors,
                             "R_COMPONENT_REVISION",
@@ -710,7 +712,7 @@ impl World {
                     }
                 }
             }
-            if ["emit", "wait", "debounce", "throttle"].contains(&name) {
+            if name == "emit" || EVENT_WAITS.contains(&name) {
                 let found = self.need(errors, "event", s(&o["event"]), id, &format!("{p}.event"));
                 if !found && name == "emit" {
                     errors.last_mut().unwrap().nearest = nearest(
@@ -878,8 +880,8 @@ impl World {
             );
             return None;
         }
-        if reference["revision"].as_f64() > target["revision"].as_f64()
-            || (exact && reference["revision"].as_f64() != target["revision"].as_f64())
+        if integer(&reference["revision"]) > integer(&target["revision"])
+            || (exact && integer(&reference["revision"]) != integer(&target["revision"]))
         {
             issue(
                 errors,
@@ -965,7 +967,7 @@ impl World {
     // than it is refused. A trace at its revision names the loaded target revision exactly. An older trace may name any
     // revision up to the current one, since its target may have changed since (validate.mjs's rule; ticket 188).
     fn trace_refs(&self, trace: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnostic>) {
-        let world_revision = trace["world_revision"].as_f64();
+        let world_revision = integer(&trace["world_revision"]);
         if world_revision > Some(self.revision as f64) {
             issue(
                 errors,
@@ -1331,7 +1333,7 @@ pub fn check(
     for change in &w.changes {
         let d = &change.value;
         let path = &change.path;
-        if d["base_world_revision"].as_f64() != Some(revision as f64) {
+        if integer(&d["base_world_revision"]) != Some(revision as f64) {
             issue(
                 &mut errors,
                 "R_WORLD_REVISION",
@@ -1380,8 +1382,8 @@ pub fn check(
                     "Use the stored capsule revision, or null for a new capsule.",
                 );
             }
-            if let Some(n) = current.as_f64() {
-                if c["revision"].as_f64() != Some(n + 1.0) {
+            if let Some(n) = integer(&current) {
+                if integer(&c["revision"]) != Some(n + 1.0) {
                     issue(
                         &mut errors,
                         "R_CAPSULE_REVISION",
@@ -1393,7 +1395,7 @@ pub fn check(
                 }
             }
             if c["trace"].is_object()
-                && c["trace"]["world_revision"].as_f64() != Some(trial.revision as f64)
+                && integer(&c["trace"]["world_revision"]) != Some(trial.revision as f64)
             {
                 issue(
                     &mut errors,
@@ -1479,7 +1481,7 @@ pub fn check(
     }
 }
 fn revision_equal(a: &Value, b: &Value) -> bool {
-    (a.is_null() && b.is_null()) || (a.is_number() && b.is_number() && a.as_f64() == b.as_f64())
+    (a.is_null() && b.is_null()) || (a.is_number() && b.is_number() && integer(a) == integer(b))
 }
 
 #[cfg(test)]

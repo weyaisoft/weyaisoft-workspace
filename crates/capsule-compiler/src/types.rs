@@ -1,8 +1,8 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
 //! Stored values and catalogue-derived port signatures. Execution, access and wires stay in logic.
-use super::{nearest, World};
+use super::{nearest, World, EVENT_WAITS, LIST_CALLS};
 use crate::{
-    entries, list, s,
+    entries, integer, list, s,
     schema::{same, Schemas},
     Diagnostic, Phase,
 };
@@ -10,6 +10,21 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
 type ValueCache = BTreeMap<(String, String), Vec<Diagnostic>>;
+const ORDER: &[&str] = &["ctrl", "alt", "shift", "meta"];
+const ORDERED: &[&str] = &["int", "decimal", "duration", "timestamp", "date", "time_of_day"];
+const RESERVED: &[&str] = &[
+    "ctrl+w", "ctrl+t", "ctrl+n", "ctrl+shift+n", "ctrl+shift+t", "ctrl+shift+w",
+    "ctrl+tab", "ctrl+shift+tab", "alt+f4", "ctrl+alt+delete", "meta+l", "meta+d",
+    "meta+tab", "alt+tab", "ctrl+escape", "ctrl+shift+escape",
+];
+const STEPPABLE_ACTIONS: &[&str] = &[
+    "switch_layout", "switch_page", "switch_tab", "switch_theme", "zoom",
+];
+const DESIGN_TOKEN_KIND: &[(&str, &str)] = &[
+    ("background", "colour"), ("text_colour", "colour"), ("border_colour", "colour"),
+    ("border_width", "px"), ("radius", "px"), ("padding", "px"), ("shadow", "shadow"),
+    ("font_family", "font"), ("font_size", "font_size"), ("animation", "animation"),
+];
 fn value(
     w: &World,
     schemas: &Schemas,
@@ -100,9 +115,6 @@ fn matches(pattern: &'static str, value: &str) -> bool {
             .is_ok_and(|p| p.matches(value))
     })
 }
-fn integer(v: &Value) -> Option<f64> {
-    v.as_f64().filter(|n| n.is_finite() && n.fract() == 0.0)
-}
 fn decimal(v: &Value) -> Option<i128> {
     let text = v.as_str()?;
     if !matches("^-?(0|[1-9][0-9]{0,26})(\\.[0-9]{1,9})?$", text) {
@@ -191,8 +203,7 @@ fn token(w: &World, name: &str, want: &str, cap: &str, path: &str, errors: &mut 
     }
 }
 fn chord(c: &Value) -> String {
-    let mut parts: Vec<_> = ["ctrl", "alt", "shift", "meta"]
-        .into_iter()
+    let mut parts: Vec<_> = ORDER.iter().copied()
         .filter(|m| list(&c["modifiers"]).contains(&json!(m)))
         .map(String::from)
         .collect();
@@ -208,23 +219,6 @@ fn keymap(
     errors: &mut Vec<Diagnostic>,
     cache: &mut ValueCache,
 ) {
-    let reserved = [
-        "ctrl+w",
-        "ctrl+t",
-        "ctrl+n",
-        "ctrl+shift+n",
-        "ctrl+shift+t",
-        "ctrl+shift+w",
-        "ctrl+tab",
-        "alt+f4",
-        "ctrl+alt+delete",
-        "meta+l",
-        "meta+d",
-        "meta+tab",
-        "alt+tab",
-        "ctrl+escape",
-        "ctrl+shift+escape",
-    ];
     let mut seen = BTreeSet::new();
     for (i, b) in list(&v["bindings"]).iter().enumerate() {
         let tr = &b["trigger"];
@@ -239,8 +233,7 @@ fn keymap(
                 .collect::<Vec<_>>()
                 .join(" then "),
             "hold_wheel" | "hold_click" => {
-                let mods = ["ctrl", "alt", "shift", "meta"]
-                    .into_iter()
+                let mods = ORDER.iter().copied()
                     .filter(|m| list(&tr["hold"]).contains(&json!(m)))
                     .collect::<Vec<_>>()
                     .join("+");
@@ -262,7 +255,7 @@ fn keymap(
         } else {
             String::new()
         };
-        if reserved.contains(&first.as_str()) {
+        if RESERVED.contains(&first.as_str()) {
             issue(
                 errors,
                 "T_KEYMAP",
@@ -352,14 +345,7 @@ fn keymap(
         }
         if kind == "hold_wheel"
             && !((tg["kind"] == "action"
-                && [
-                    "switch_layout",
-                    "switch_page",
-                    "switch_tab",
-                    "switch_theme",
-                    "zoom",
-                ]
-                .contains(&s(&tg["action"])))
+                && STEPPABLE_ACTIONS.contains(&s(&tg["action"])))
                 || (tg["kind"] == "setting" && ["step", "cycle"].contains(&s(&tg["do"]))))
         {
             issue(
@@ -395,8 +381,8 @@ fn value_inner(
         "int" => match integer(v) {
             None => bad(errors, "expected a whole number".into()),
             Some(n) => {
-                if (n < vt["min"].as_f64().unwrap_or(f64::NEG_INFINITY)
-                    || n > vt["max"].as_f64().unwrap_or(f64::INFINITY))
+                if (n < integer(&vt["min"]).unwrap_or(f64::NEG_INFINITY)
+                    || n > integer(&vt["max"]).unwrap_or(f64::INFINITY))
                     && !list(&vt["special"]).iter().any(|s| same(&s["value"], v))
                 {
                     bad(errors, "integer outside declared bounds".into());
@@ -485,8 +471,8 @@ fn value_inner(
                 if s(&vt["of"]["kind"]) == "decimal" {
                     decimal(a).zip(decimal(b)).map(|(a, b)| a.cmp(&b))
                 } else {
-                    a.as_f64()
-                        .zip(b.as_f64())
+                    integer(a)
+                        .zip(integer(b))
                         .and_then(|(a, b)| a.partial_cmp(&b))
                 }
             };
@@ -560,7 +546,7 @@ fn value_inner(
         }
         "text" => {
             if let Some(text) = v.as_str() {
-                if text.len() as u64 > vt["max_bytes"].as_u64().unwrap_or(u64::MAX) {
+                if text.len() as f64 > integer(&vt["max_bytes"]).unwrap_or(f64::INFINITY) {
                     bad(errors, "text exceeds byte limit".into());
                 }
                 let pattern = match s(&vt["format"]) {
@@ -613,8 +599,8 @@ fn value_inner(
             }
             if unit == "px" {
                 let n = digits.parse::<f64>().unwrap_or(f64::INFINITY);
-                if vt["min_px"].as_f64().is_some_and(|m| n < m)
-                    || vt["max_px"].as_f64().is_some_and(|m| n > m)
+                if integer(&vt["min_px"]).is_some_and(|m| n < m)
+                    || integer(&vt["max_px"]).is_some_and(|m| n > m)
                 {
                     bad(errors, "length outside bounds".into());
                 }
@@ -625,8 +611,8 @@ fn value_inner(
                 if kind == "timestamp" {
                     n >= 0.0
                 } else {
-                    n >= vt["min_ms"].as_f64().unwrap_or(f64::NEG_INFINITY)
-                        && n <= vt["max_ms"].as_f64().unwrap_or(f64::INFINITY)
+                    n >= integer(&vt["min_ms"]).unwrap_or(f64::NEG_INFINITY)
+                        && n <= integer(&vt["max_ms"]).unwrap_or(f64::INFINITY)
                 }
             }) {
                 bad(errors, format!("invalid {kind}"));
@@ -651,8 +637,8 @@ fn value_inner(
                 bad(errors, "expected a list".into());
                 return;
             };
-            if items.len() as u64 > vt["max_items"].as_u64().unwrap_or(u64::MAX)
-                || (items.len() as u64) < vt["min_items"].as_u64().unwrap_or(0)
+            if items.len() as f64 > integer(&vt["max_items"]).unwrap_or(f64::INFINITY)
+                || (items.len() as f64) < integer(&vt["min_items"]).unwrap_or(0.0)
             {
                 bad(errors, "list length outside bounds".into());
             }
@@ -682,7 +668,7 @@ fn value_inner(
                 bad(errors, "expected a record".into());
                 return;
             };
-            if kind == "map" && items.len() as u64 > vt["max_entries"].as_u64().unwrap_or(u64::MAX)
+            if kind == "map" && items.len() as f64 > integer(&vt["max_entries"]).unwrap_or(f64::INFINITY)
             {
                 bad(errors, "too many map entries".into());
             }
@@ -727,15 +713,9 @@ fn value_inner(
             if kind == "style" {
                 for (state, props) in entries(v) {
                     for (prop, x) in entries(props) {
-                        let want = match prop.as_str() {
-                            "background" | "text_colour" | "border_colour" => "colour",
-                            "border_width" | "radius" | "padding" => "px",
-                            "shadow" => "shadow",
-                            "font_family" => "font",
-                            "font_size" => "font_size",
-                            "animation" => "animation",
-                            _ => "",
-                        };
+                        let want = DESIGN_TOKEN_KIND.iter()
+                            .find(|(name, _)| *name == prop.as_str())
+                            .map(|(_, kind)| *kind).unwrap_or("");
                         for r in x
                             .as_array()
                             .map(Vec::as_slice)
@@ -872,7 +852,7 @@ fn signature(w: &World, c: &Value, o: &Value, e: &Value) -> Option<Vec<Value>> {
         "record_fields" => entries(&o["value_type"]["fields"]).map(|(field,t)| json!({"name":o["field_ports"].get(field).cloned().unwrap_or(json!(field)),"direction":"in","type":t,"required":list(&o["value_type"]["required"]).contains(&json!(field))})).collect(),
         "script_outputs" => given(&container(w,c).map(|c| declared(w,c).into_iter().filter(|p| p["direction"]=="out").collect::<Vec<_>>()).unwrap_or_default(),&from["direction"]),
         "action" => given(w.get("effect",s(&o["action"])).map(|e| list(&e["ports"])).unwrap_or(&[]),&from["direction"]),
-        "event" => { let event=if ["emit","wait","debounce","throttle"].contains(&s(&o["name"])) {s(&o["event"])} else if o["on"]=="button" {"gesture.press"} else if o["on"]=="change" {"state.changed"} else {s(&o["ref"])}; given(w.get("event",event).map(|e| list(&e["payload"])).unwrap_or(&[]),&from["direction"]) },
+        "event" => { let event=if o["name"]=="emit" || EVENT_WAITS.contains(&s(&o["name"])) {s(&o["event"])} else if o["on"]=="button" {"gesture.press"} else if o["on"]=="change" {"state.changed"} else {s(&o["ref"])}; given(w.get("event",event).map(|e| list(&e["payload"])).unwrap_or(&[]),&from["direction"]) },
         _ => vec![],
     };
     own.extend(extra);
@@ -1349,7 +1329,7 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
             }
             let timeout = if name == "effect" {
                 Some("logic.effect_timeout_ms")
-            } else if ["wait", "debounce", "throttle"].contains(&name) {
+            } else if EVENT_WAITS.contains(&name) {
                 Some("logic.wait_timeout_ms")
             } else if name == "use"
                 && w.get("capsule", s(&o["component"]))
@@ -1447,15 +1427,7 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
                 );
             }
             if name == "sort"
-                && ![
-                    "int",
-                    "decimal",
-                    "duration",
-                    "timestamp",
-                    "date",
-                    "time_of_day",
-                ]
-                .contains(&s(&o["value_type"]["item"]["kind"]))
+                && !ORDERED.contains(&s(&o["value_type"]["item"]["kind"]))
             {
                 issue(
                     errors,
@@ -1465,7 +1437,7 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
                     "sort requires ordered scalar items",
                 );
             }
-            if ["map", "filter", "reduce", "group"].contains(&name) {
+            if LIST_CALLS.contains(&name) {
                 if let Some(comp) = w.get("capsule", s(&o["component"])) {
                     let iface = declared(w, comp);
                     let result = iface
@@ -1700,8 +1672,7 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
                 .map(|(id, e)| (&e.value["trace"], format!("{}.trace", e.path), id.clone())),
         )
     {
-        if trace["world_revision"]
-            .as_f64()
+        if integer(&trace["world_revision"])
             .is_some_and(|n| n < w.revision as f64)
         {
             continue;
@@ -1763,6 +1734,50 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn mirrored_reference_tables() {
+        for (name, native) in [("RESERVED", RESERVED), ("STEPPABLE_ACTIONS", STEPPABLE_ACTIONS), ("EVENT_WAITS", EVENT_WAITS), ("LIST_CALLS", LIST_CALLS), ("ordered", ORDERED)] {
+            let reference = crate::schema::reference_table(name);
+            let expected: BTreeSet<_> = list(&reference).iter().map(s).collect();
+            assert_eq!(native.iter().copied().collect::<BTreeSet<_>>(), expected, "{name}");
+            assert_eq!(native.len(), expected.len(), "{name} has duplicate entries");
+        }
+        assert_eq!(json!(ORDER), crate::schema::reference_table("ORDER"));
+        let native: BTreeMap<_, _> = DESIGN_TOKEN_KIND.iter().copied().collect();
+        assert!(same(&json!(native), &crate::schema::reference_table("DESIGN_TOKEN_KIND")));
+        assert_eq!(native.len(), DESIGN_TOKEN_KIND.len());
+    }
+    #[test]
+    fn integer_spellings_preserve_all_value_limits() {
+        let w = World::default();
+        let schemas = Schemas::default();
+        for spelling in ["1", "1.0", "1e0"] {
+            let bound: Value = serde_json::from_str(spelling).unwrap();
+            assert_eq!(integer(&bound), Some(1.0));
+            for (mut ty, field, good, bad) in [
+                (json!({"kind":"int"}), "min", json!(1), json!(0)),
+                (json!({"kind":"int"}), "max", json!(1), json!(2)),
+                (json!({"kind":"text"}), "max_bytes", json!("a"), json!("é")),
+                (json!({"kind":"list","item":{"kind":"bool"}}), "max_items", json!([true]), json!([true,false])),
+                (json!({"kind":"list","item":{"kind":"bool"}}), "min_items", json!([true]), json!([])),
+                (json!({"kind":"map","value":{"kind":"bool"}}), "max_entries", json!({"a":true}), json!({"a":true,"b":false})),
+                (json!({"kind":"length","units":["px"]}), "min_px", json!("1px"), json!("0px")),
+                (json!({"kind":"length","units":["px"]}), "max_px", json!("1px"), json!("2px")),
+                (json!({"kind":"duration"}), "min_ms", json!(1), json!(0)),
+                (json!({"kind":"duration"}), "max_ms", json!(1), json!(2)),
+            ] {
+                ty[field] = bound.clone();
+                for (v, valid) in [(good, true), (bad, false)] {
+                    let mut errors = vec![];
+                    value(&w, &schemas, &ty, &v, "probe", "$", &mut errors, &mut ValueCache::new());
+                    assert_eq!(errors.is_empty(), valid, "{field}={spelling}: {v}");
+                }
+            }
+        }
+        for invalid in [json!(1.5), json!("1"), Value::Null] {
+            assert_eq!(integer(&invalid), None);
+        }
+    }
     #[test]
     fn memoised_values_retain_the_callers_id_and_path() {
         let w = World::default();
