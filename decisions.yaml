@@ -238,3 +238,12 @@ decisions:
     consequences:
       - Browser checks of changed UI can go to the browser-testing role; the lead or QA still owns the verdict.
       - When Terra misses a fault a stronger model later finds, record it in patterns.yaml so the routing can be revisited on evidence.
+  - id: plan_audit_choices
+    date: "2026-10-27"
+    title: Design choices made to close the plan audit's gaps
+    status: accepted
+    context: An independent Sol review of the whole plan found behaviours named without enough detail to build or test. The lead decided them (wwud); owner can overturn any of them.
+    decision: Runs triggered by events another run caused share a causal-chain budget, so self-reacting capsules stop even when each run is within budget (REQ-0037). Time budgets run on each run's recorded clock so replays reproduce time-outs. Queues are first in, first out with a stated full-queue policy. A use either pins an exact revision or follows the latest, which picks up fixes at the next compile (REQ-0010). CAS has local profiles with no sign-in, each owning its personal settings, state and histories (REQ-0022). Values can be marked secret and never appear in traces, logs or histories (REQ-0041). Contrast uses the WCAG 2.2 ratios (REQ-0033). The command preview follows live updates, runs in its own sandbox, recomputes a stale commit, and turns outside effects into approval requests tied to the saved change set (REQ-0048). Change sets carry every kind of write, and only the store saves (REQ-0025).
+    consequences:
+      - The schema revision's remaining steps carry the full write vocabulary and renderer input contracts (IMP-0022).
+      - The compiler and store architecture stay draft until spikes S3 and S4 prove them.
