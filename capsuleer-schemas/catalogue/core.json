@@ -3312,7 +3312,8 @@
    "params": {
     "value_type": "The value type it holds.",
     "value": "Its starting value.",
-    "scope": "local (inside its program or script) or shared (anywhere)."
+    "audience": "local to its component, or shared with permitted components; person values stay with the active local profile.",
+    "lifetime": "run: until run end; session: until app closes/restarts; device: on this device until cleared; person: with the local profile; world: in the store."
    },
    "ports": [
     {
@@ -3379,11 +3380,13 @@
   },
   {
    "name": "trigger",
-   "purpose": "Starts a script: on a call, a catalogued event (ref), the press gesture on a capsule (button, ref) or a clock. Its outputs are the event's payload.",
+   "purpose": "Starts a script on a kind declared in trigger_kinds, with the catalogued event payload for event, button and change triggers.",
    "params": {
-    "on": "call, event, button or clock.",
-    "ref": "The event's id, or the button capsule's id.",
-    "every_ms": "A clock trigger's period."
+    "on": "One kind from trigger_kinds: call, event, button, clock or change.",
+    "ref": "Event id, button capsule id, or change source capsule id, according to on.",
+    "every_ms": "A clock trigger's period.",
+    "source": "change only: variable or state.",
+    "field": "change on state only: a declared instance field."
    },
    "ports": [],
    "ports_from": {
@@ -4292,6 +4295,224 @@
    ],
    "exits": [],
    "stateful": false
+  },
+  {
+   "name": "state_get",
+   "purpose": "Reads a declared instance field with its declared type and audience.",
+   "params": {
+    "capsule": "The state-owning instance.",
+    "field": "A field in its state_fields."
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "state_field"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "state_set",
+   "purpose": "Writes a declared instance field; lasting writes commit with the run through the store.",
+   "params": {
+    "capsule": "The state-owning instance.",
+    "field": "A declared state field."
+   },
+   "ports": [
+    {
+     "name": "error_code",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    },
+    {
+     "name": "error_reason",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 200,
+      "format": "plain"
+     }
+    },
+    {
+     "name": "value",
+     "direction": "in",
+     "type": {
+      "from": "state_field"
+     },
+     "required": true
+    }
+   ],
+   "step": true,
+   "exits": [
+    "next",
+    "catch",
+    "finally"
+   ],
+   "stateful": false
+  },
+  {
+   "name": "debounce",
+   "purpose": "Waits for an event, then returns its latest payload after duration_ms of quiet. Each new event restarts the quiet period. Timeout bounds the whole wait.",
+   "params": {
+    "event": "Catalogued event.",
+    "duration_ms": "Quiet period, at least logic.min_period_ms.",
+    "timeout_ms": "Whole-wait timeout; defaults to logic.wait_timeout_ms."
+   },
+   "ports": [
+    {
+     "name": "error_code",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    },
+    {
+     "name": "error_reason",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 200,
+      "format": "plain"
+     }
+    }
+   ],
+   "step": true,
+   "exits": [
+    "next",
+    "catch",
+    "finally"
+   ],
+   "stateful": true,
+   "ports_from": {
+    "source": "event",
+    "direction": "out"
+   }
+  },
+  {
+   "name": "throttle",
+   "purpose": "Passes at most one event payload per duration_ms across runs of this step. leading passes the first; trailing waits for the window end and passes the latest. Timeout bounds each wait.",
+   "params": {
+    "event": "Catalogued event.",
+    "duration_ms": "Window, at least logic.min_period_ms.",
+    "edge": "leading or trailing.",
+    "timeout_ms": "Whole-wait timeout; defaults to logic.wait_timeout_ms."
+   },
+   "ports": [
+    {
+     "name": "error_code",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    },
+    {
+     "name": "error_reason",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 200,
+      "format": "plain"
+     }
+    }
+   ],
+   "step": true,
+   "exits": [
+    "next",
+    "catch",
+    "finally"
+   ],
+   "stateful": true,
+   "ports_from": {
+    "source": "event",
+    "direction": "out"
+   }
+  },
+  {
+   "name": "timer_start",
+   "purpose": "Starts a timer owned by its script. Wire started to that timer start input. Successful completion takes next.",
+   "params": {
+    "timer": "A timer rule in the same script."
+   },
+   "ports": [
+    {
+     "name": "error_code",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    },
+    {
+     "name": "error_reason",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 200,
+      "format": "plain"
+     }
+    },
+    {
+     "name": "started",
+     "direction": "out",
+     "type": {
+      "kind": "signal"
+     }
+    }
+   ],
+   "step": true,
+   "exits": [
+    "next",
+    "catch",
+    "finally"
+   ],
+   "stateful": false
+  },
+  {
+   "name": "timer_cancel",
+   "purpose": "Cancels a timer started by this script. Every path must pass a successful timer_start for that timer.",
+   "params": {
+    "timer": "A timer rule started by the same script."
+   },
+   "ports": [
+    {
+     "name": "error_code",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    },
+    {
+     "name": "error_reason",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 200,
+      "format": "plain"
+     }
+    }
+   ],
+   "step": true,
+   "exits": [
+    "next",
+    "catch",
+    "finally"
+   ],
+   "stateful": false
   }
  ],
  "events": [
@@ -4400,6 +4621,30 @@
       "unit": "px"
      },
      "purpose": "Its new height."
+    }
+   ]
+  },
+  {
+   "id": "state.changed",
+   "purpose": "Engine event after a variable or instance field write commits. Variable writes use field value; change triggers filter by capsule and field.",
+   "raised_by": [
+    "engine"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     }
+    },
+    {
+     "name": "field",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
     }
    ]
   }
@@ -4605,6 +4850,28 @@
     },
     "created_ms": 1793059200000
    }
+  }
+ ],
+ "trigger_kinds": [
+  {
+   "name": "call",
+   "purpose": "A use of a script starts a run."
+  },
+  {
+   "name": "event",
+   "purpose": "A catalogued event named by ref starts a run with its payload."
+  },
+  {
+   "name": "button",
+   "purpose": "gesture.press on the capsule named by ref starts a run."
+  },
+  {
+   "name": "clock",
+   "purpose": "Starts a run every every_ms on the recorded clock, subject to the minimum period."
+  },
+  {
+   "name": "change",
+   "purpose": "state.changed for the variable or instance field named by source, ref and field; carries that event payload."
   }
  ]
 }

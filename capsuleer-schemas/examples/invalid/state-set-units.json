@@ -1,0 +1,73 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "lifetimes.set_units",
+  "made_by": {
+    "kind": "package",
+    "id": "lifetimes"
+  },
+  "intent": "Refuse an invalid state or time contract before execution.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "lifetimes.run.state_set",
+        "type": {
+          "id": "step",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "lifetimes"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.lifetimes.run.state_set.title",
+          "intent": "Declares state and time for run.state_set.",
+          "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+        },
+        "logic": {
+          "op": {
+            "name": "state_set",
+            "capsule": "lifetimes.panel",
+            "field": "reading"
+          }
+        },
+        "bindings": [
+          {
+            "port": "value",
+            "source": {
+              "kind": "context",
+              "ref": "example.input"
+            }
+          }
+        ],
+        "home": {
+          "capsule": "lifetimes.run",
+          "host": "steps"
+        },
+        "ports": [
+          {
+            "name": "value",
+            "direction": "in",
+            "value_type": {
+              "kind": "decimal",
+              "unit": "ms"
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}
