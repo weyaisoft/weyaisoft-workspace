@@ -940,6 +940,8 @@ function checkChangeSet(world, doc, label) {
     touch(c.id, path)
     if (entry.replaces_revision !== current)
       errs.push(`${path}: capsule ${c.id} replaces revision ${entry.replaces_revision}, current revision ${current}`)
+    if (current !== null && c.revision !== current + 1)
+      errs.push(`${path}.capsule.revision: capsule ${c.id} has stored revision ${current}, given revision ${c.revision}; expected ${current + 1}`)
     trial.capsules.set(c.id, { ...c, label: `${path}.capsule` })
   }
   for (const [i, entry] of doc.delete.entries()) {
@@ -1094,6 +1096,10 @@ if (args.length) {
   const updated = structuredClone(creation.put[1].capsule)
   updated.type.id = 'control'; updated.revision = 2; delete updated.home; delete updated.logic
   assert.deepEqual(checkChangeSet(seed, { ...deletion, delete: [deletion.delete[0]], put: [{ capsule: updated, replaces_revision: 1 }] }, 'edit-user'), [])
+  for (const revision of [1, 3]) {
+    const put = { capsule: { ...updated, revision }, replaces_revision: 1 }
+    assert(checkChangeSet(seed, { ...creation, put: [put] }, 'revision-step').some(e => e.includes(`stored revision 1, given revision ${revision}; expected 2`)))
+  }
   assert(checkChangeSet(seed, { ...deletion, delete: [{ ...deletion.delete[0], revision: 9 }] }, 'stale-delete').some(e => e.includes('deletes revision 9, current revision 1')))
   assert(checkChangeSet(world, { ...creation, base_world_revision: world.revision + 1 }, 'stale-world').some(e => e.includes('base_world_revision')))
   assert.deepEqual(checkChangeSet({ ...world, revision: 412 }, { ...creation, base_world_revision: 412 }, 'current-world'), [])

@@ -7776,7 +7776,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
       worlds; saving is outside this slice.
-  reviewed_sha256: f9d8cd0d2b58f0e7bd3d5d1f39e5c3e9a2755776647abc84c56fe72228367449
+  reviewed_sha256: 58815bc876ba443f69ce1344f2c09dd30d90ab59db309108686e8a8608655664
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -8269,6 +8269,132 @@ files:
     review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
       worlds; saving is outside this slice.
   reviewed_sha256: 97bdf87a8ba6710ef0e4bae4e56d2f846181d693c638320b9f665613955e9530
+- path: capsuleer-schemas/examples/invalid/change-set-revision-lower.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for replacement revision validation.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: TST-0008
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  reviewed_sha256: 04ff6f125acbfe9f70ac7f4c1225e10aab25303586bb097181ce6cc9bca8e261
+- path: capsuleer-schemas/examples/invalid/change-set-revision-same.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for replacement revision validation.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: TST-0008
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  reviewed_sha256: 227c0ea2010eb79b047cba574fb4b11adc46feac821707b6c47dee185750b91a
 - path: capsuleer-schemas/examples/invalid/change-set-stale.json
   role: test
   mode: manifest
@@ -8851,7 +8977,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
       worlds; saving is outside this slice.
-  reviewed_sha256: c265bbe6d294d7258a02cffbe998f4fdaf7537472de3e13a59ba3cd3dd9ab57f
+  reviewed_sha256: 270448652fd9d474e3fd12721809e0fde187b3c357b9ebaaa08a9dfebe0091ce
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -10497,6 +10623,69 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 9b428ac59e7bd4ab75d4c2834140ab99ce2965777bf834b08c420bbc4954a20b
+- path: capsuleer-schemas/examples/valid/change-set-revision-base.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for replacement revision validation.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the inherited origins of the change-set revision checks.
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  - id: TST-0008
+    reviewed_revision: 2
+    review_note: Ticket 36 checks that replacements advance exactly one stored capsule revision.
+  reviewed_sha256: 2a94e253704375ca927cdcc525d5b68429d346b3265f385d7f60665693ee52d5
 - path: capsuleer-schemas/examples/valid/change-set-script.json
   role: test
   mode: manifest
@@ -12269,7 +12458,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
       worlds; saving is outside this slice.
-  reviewed_sha256: 3d778ffb0a745f03d2c5768608a147c00bd382c1dc3abe5c2058cf9b751b74d2
+  reviewed_sha256: 562362fcafa7dee93b9d80ea61d67fc5bd371719c2533847cb260e25d370c269
 - path: changelog.yaml
   role: support
   mode: inline
