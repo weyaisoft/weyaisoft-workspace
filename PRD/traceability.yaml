@@ -9023,7 +9023,7 @@ files:
   - id: TST-0022
     reviewed_revision: 3
     review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
-  reviewed_sha256: 020d4f31beaad1b0169cc1f80333b11c14df2a0d7554dc74a9aff5853caa4314
+  reviewed_sha256: 3498c41947282d221e34688397211c6013d5eef9cab92ccd4827f529f608af10
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -18512,7 +18512,7 @@ files:
   - id: TST-0022
     reviewed_revision: 3
     review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
-  reviewed_sha256: 6d52602fc4df4b5015d744f881b3a39b3ec88f6dafec16586bd1d79c02c1939d
+  reviewed_sha256: 4e682aaafa83bd1fe9521cc16e5440e4ccca24c08605b34c9d8ed64c4fd0bff6
 - path: changelog.yaml
   role: support
   mode: inline

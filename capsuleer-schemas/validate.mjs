@@ -560,12 +560,17 @@ function meaning(world) {
   const portsOf = c => portsByCapsule.get(c.id) ?? []
   // System values bound per-component declarations. Omitted declarations inherit the catalogue/type default.
   const limit = (c, id) => {
-    const system = world.values.filter(({ doc: v }) => v.setting === id && v.scope === 'system' && (v.capsule === '*' || v.capsule === c.id))
-      .sort((a, b) => a.doc.revision - b.doc.revision).at(-1)?.doc.value
+    const current = new Map()
+    for (const { doc: v } of world.values) {
+      if (v.setting !== id || v.scope !== 'system' || (v.capsule !== '*' && v.capsule !== c.id)) continue
+      if (!current.has(v.capsule) || v.revision > current.get(v.capsule).revision) current.set(v.capsule, v)
+    }
+    const combine = id === 'logic.min_period_ms' ? Math.max : Math.min
+    const system = current.size ? combine(...[...current.values()].map(v => v.value)) : undefined
     const declared = c.values?.[id] ?? resolvedDefault(world, world.types.get(c.type.id), id)
     if (system === undefined) return declared
     if (!(id in (c.values ?? {}))) return system
-    return id === 'logic.min_period_ms' ? Math.max(system, declared) : Math.min(system, declared)
+    return combine(system, declared)
   }
   const supplied = new Set([...world.capsules.values()].flatMap(c => (c.bindings ?? []).map(b => `${c.id}.${b.port}`)))
   const setters = new Map()
@@ -1135,6 +1140,26 @@ if (args.length) {
   errs.push(...checkWorld(world))
   assert.deepEqual(world, before, 'validation must not change the supplied world')
   if (errs.length) { for (const e of errs) console.log('FAIL', e); process.exit(1) }
+  // Revisions order versions of one record, never app-wide versus capsule-specific limits.
+  const systemProbe = (setting, records) => {
+    const probe = structuredClone(world)
+    for (const [capsule, value, revision] of records) {
+      const doc = { schema: 'capsuleer/setting-value@1', capsule, setting, scope: 'system', value, revision,
+        changed_ms: 1793059200000, changed_by: 'builder' }
+      assert.deepEqual(structure(doc, 'system-limit'), [])
+      const errors = []; add(probe, doc, errors, 'system-limit'); assert.deepEqual(errors, [])
+    }
+    return meaning(probe)
+  }
+  for (const records of [
+    [['runrules.p', 1, 1], ['*', 100, 2]],
+    [['*', 100, 2], ['runrules.p', 1, 1]],
+    [['*', 1, 2], ['runrules.p', 100, 3]],
+  ]) assert(systemProbe('logic.max_nodes', records).some(e => e.includes('runrules.p') && e.includes('over logic.max_nodes 1')))
+  assert.deepEqual(systemProbe('logic.max_nodes', [['runrules.p', 100, 3], ['runrules.p', 1, 1], ['*', 100, 2]]), [])
+  assert(systemProbe('logic.min_period_ms', [['runrules.p', 20, 1], ['*', 10, 2]])
+    .some(e => e.includes('runrules.p.timer') && e.includes('below logic.min_period_ms 20')))
+  console.log('PASS system limits resolve revisions per record and combine applicable ceilings and floors')
   // Change-set checks exercise rejected batches, revision conflicts and edits that remove deletion users.
   const rejected = read(join(ROOT, 'examples/invalid/change-set-bad-capsule.json'))
   const rejection = checkChangeSet(world, rejected, 'batch')

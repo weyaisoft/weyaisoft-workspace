@@ -369,7 +369,9 @@ change sets are checked. The example change sets are checks, rather than part of
 
 Programs and scripts declare run limits in sparse `values` settings under `logic`. Omitted values inherit
 their type or catalogue defaults. Numeric values outside the catalogue range are refused. Stored system
-limits also bound component declarations; system minimum periods may raise the floor. These checks apply
+limits also bound component declarations. Revisions select the current version of each setting record
+separately. App-wide and capsule-specific ceilings combine by taking the smaller value; minimum periods
+combine by taking the larger floor. These checks apply
 before a run. Snapshot reads, FIFO queue handling, budget measurement and coded runtime failures belong to
 IMP-0011; this validator does not run scripts or simulate overruns.
 
