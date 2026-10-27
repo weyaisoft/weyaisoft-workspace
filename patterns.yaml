@@ -122,3 +122,9 @@ patterns:
     approach: Each layer of quoting can turn an escape into a control character - \b in a Python string becomes a backspace, \v a vertical tab - and the result still parses, so nothing fails until the logic is wrong. Put regexes and backslashes in with the Edit tool, or in raw strings, and test the pattern on real and placeholder text before relying on it.
     examples:
       - The placeholder check in capsuleer-schemas/validate.mjs came out with backspaces instead of \b, so "lorem ipsum" passed; a test of known placeholders caught it (2026-10-26). The same day a \v in a test fixture path became a vertical tab.
+  - id: owner_repo_not_owner
+    name: Once another repo's owner has a problem, don't hand it to owner as well
+    context: A blocker that belongs to another repo or service (InterChat's host or GPU board, the Fork, TradeSniper).
+    approach: Message that repo's lead and leave it with them. Tell owner only that it's with them and what happens next; never add "or you could do it yourself" or ask him to act, unless the owner has answered that the step is genuinely his.
+    examples:
+      - After a reboot InterChat's GPU board showed stale memory and refused the experiment's booking; the lead asked InterChat in the Lobby (25) and then also suggested owner restart the GPU watcher himself (2026-10-27). owner had already made asking the owning repo first a rule.
