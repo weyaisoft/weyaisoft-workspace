@@ -1,0 +1,62 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "cs.run-p-window-period",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Check the refusal for p window period.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "runrules.p.window",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "runrules"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.runrules.p.window.title",
+          "intent": "Exercises the declared run limits for p.window.",
+          "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+        },
+        "logic": {
+          "op": {
+            "name": "count_in_window",
+            "window_ms": 9
+          }
+        },
+        "bindings": [
+          {
+            "port": "in",
+            "source": {
+              "kind": "context",
+              "ref": "run.signal"
+            }
+          }
+        ],
+        "home": {
+          "capsule": "runrules.p",
+          "host": "nodes"
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

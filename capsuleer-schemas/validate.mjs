@@ -197,6 +197,11 @@ function add(world, doc, errs, label) {
   else if (s === 'capsuleer/text@1') addText(world, doc.locale, doc.entries, errs, label)
   else if (s === 'capsuleer/setting-ledger@1') world.ledger = { ids: doc.settings, label }
   else if (s === 'capsuleer/core@1') {
+    world.errors ??= new Map()
+    for (const e of doc.errors) {
+      if (world.errors.has(e.id)) errs.push(`${label}: error code ${e.id} is declared twice`)
+      else world.errors.set(e.id, e)
+    }
     for (const r of doc.renderers) world.renderers.set(r.id, r)
     for (const u of doc.units) addUnit(world, u, errs, label)
     for (const t of doc.types) addType(world, t, errs, label)
@@ -414,12 +419,15 @@ function resolvedDefault(world, type, settingId) {
 }
 
 // ---------- meaning ----------
+// trace: TST-0022
 // A value that only holds a place: TODO, TBD, test, lorem ipsum, n/a, dashes or dots.
 const placeholder = v => /^\s*(todo|tbd|tba|test|testing|placeholder|n\/a|none|x+|-+|\.+|\?+)\s*\.?\s*$/i.test(v) ||
   /\b(TODO|TBD|FIXME)\b/.test(v) || /\b(lorem ipsum|fill (this|me) in)\b/i.test(v)
 function meaning(world) {
   const errs = []
   const E = (label, msg) => errs.push(`${label}: ${msg}`)
+  for (const code of ['step_budget', 'time_budget', 'memory_budget', 'value_size', 'chain_budget', 'queue_full'])
+    if (!world.errors?.has(code)) E('errors catalogue', `missing run error code ${code}`)
   const base = world.text.get(BASE_LOCALE) ?? new Map()
   // Units: every unit a value type, port or op names is declared by the core catalogue or a package.
   const unitsOf = vt => !vt ? [] : [...(vt.unit ? [vt.unit] : []), ...unitsOf(vt.item), ...unitsOf(vt.value), ...Object.values(vt.fields ?? {}).flatMap(unitsOf)]
@@ -550,6 +558,20 @@ function meaning(world) {
   const portsByCapsule = new Map()
   for (const [id, c] of world.capsules) portsByCapsule.set(id, matchPorts(c, `capsule ${id} (${c.label})`))
   const portsOf = c => portsByCapsule.get(c.id) ?? []
+  // System values bound per-component declarations. Omitted declarations inherit the catalogue/type default.
+  const limit = (c, id) => {
+    const current = new Map()
+    for (const { doc: v } of world.values) {
+      if (v.setting !== id || v.scope !== 'system' || (v.capsule !== '*' && v.capsule !== c.id)) continue
+      if (!current.has(v.capsule) || v.revision > current.get(v.capsule).revision) current.set(v.capsule, v)
+    }
+    const combine = id === 'logic.min_period_ms' ? Math.max : Math.min
+    const system = current.size ? combine(...[...current.values()].map(v => v.value)) : undefined
+    const declared = c.values?.[id] ?? resolvedDefault(world, world.types.get(c.type.id), id)
+    if (system === undefined) return declared
+    if (!(id in (c.values ?? {}))) return system
+    return combine(system, declared)
+  }
   const supplied = new Set([...world.capsules.values()].flatMap(c => (c.bindings ?? []).map(b => `${c.id}.${b.port}`)))
   const setters = new Map()
   for (const [id, c] of world.capsules) {
@@ -615,6 +637,11 @@ function meaning(world) {
     }
     if (c.logic) {
       const o = c.logic.op
+      const period = o.name === 'timer' ? o.duration_ms : o.name === 'count_in_window' ? o.window_ms : o.name === 'trigger' && o.on === 'clock' ? o.every_ms : null
+      if (period !== null) {
+        const floor = limit(container(id) ?? c, 'logic.min_period_ms')
+        if (period < floor) E(L, `period ${period} ms is below logic.min_period_ms ${floor}`)
+      }
       if (policyOf(t, 'logic.bypassed') === 'off') E(L, `type ${t.id} has logic switched off`)
       if (t.logic && t.logic.op !== o.name) E(L, `type ${t.id} runs ${t.logic.op}, not ${o.name}`)
       checkUnits(o.value_type, `${L} ${o.name}`)
@@ -843,6 +870,55 @@ function meaning(world) {
     mark.set(n, 2); return false
   }
   for (const n of parts.keys()) if (looped(n)) { E(`component ${n}`, 'uses itself, directly or through other components'); break }
+  // Static bounds: physical descendants count once, including those inside groups and nested components.
+  // Use depth counts calls (not containment); containment still exposes uses inside nested components.
+  const children = new Map()
+  for (const c of world.capsules.values()) if (c.home) children.set(c.home.capsule, [...(children.get(c.home.capsule) ?? []), c])
+  const descendants = root => {
+    const found = new Map(), pending = [...(children.get(root) ?? [])]
+    while (pending.length) {
+      const c = pending.pop()
+      if (c.id === root || found.has(c.id)) continue
+      found.set(c.id, c); pending.push(...(children.get(c.id) ?? []))
+    }
+    return [...found.values()]
+  }
+  const depthMemo = new Map()
+  const useDepth = (id, trail = new Set()) => {
+    if (trail.has(id)) return Infinity
+    if (depthMemo.has(id)) return depthMemo.get(id)
+    const next = new Set([...trail, id])
+    let depth = 0
+    for (const c of children.get(id) ?? []) {
+      const kind = op(c)?.name
+      if (kind === 'use') depth = Math.max(depth, 1 + useDepth(op(c).component, next))
+      else if (children.has(c.id)) depth = Math.max(depth, useDepth(c.id, next))
+    }
+    depthMemo.set(id, depth)
+    return depth
+  }
+  for (const c of world.capsules.values()) if (['program', 'script'].includes(op(c)?.name)) {
+    const L = `capsule ${c.id} (${c.label})`, nodes = descendants(c.id)
+    const count = nodes.filter(x => op(x) || portsOf(x).length || world.types.get(x.type.id)?.logic).length
+    if (count > limit(c, 'logic.max_nodes')) E(L, `has ${count} nodes, over logic.max_nodes ${limit(c, 'logic.max_nodes')}`)
+    const depth = useDepth(c.id)
+    if (depth > limit(c, 'logic.max_depth')) E(L, `use depth ${depth} is over logic.max_depth ${limit(c, 'logic.max_depth')}`)
+    const incoming = new Map(), outgoing = new Map()
+    const edge = (a, b) => {
+      outgoing.set(a, (outgoing.get(a) ?? 0) + 1)
+      incoming.set(b, (incoming.get(b) ?? 0) + 1)
+    }
+    for (const cap of [c, ...nodes]) {
+      for (const w of cap.wires ?? []) edge(w.from.capsule, w.to.capsule)
+      for (const f of cap.flow ?? []) edge(f.from, f.to)
+      for (const b of cap.bindings ?? []) {
+        if (b.source.kind === 'variable') edge(b.source.ref, cap.id)
+        else incoming.set(cap.id, (incoming.get(cap.id) ?? 0) + 1)
+      }
+    }
+    for (const [id, n] of incoming) if (n > limit(c, 'logic.max_fan_in')) E(L, `${id} fan in ${n} is over logic.max_fan_in ${limit(c, 'logic.max_fan_in')}`)
+    for (const [id, n] of outgoing) if (n > limit(c, 'logic.max_fan_out')) E(L, `${id} fan out ${n} is over logic.max_fan_out ${limit(c, 'logic.max_fan_out')}`)
+  }
   const globals = new Map()
   for (const kmId of usedKeymaps) {
     const km = world.capsules.get(kmId)
@@ -1057,9 +1133,33 @@ if (args.length) {
   const world = newWorld(worldRevision), errs = []
   load([...BASE, ...VALID], world, errs)
   const before = structuredClone(world)
+  for (const code of ['step_budget', 'time_budget', 'memory_budget', 'value_size', 'chain_budget', 'queue_full']) {
+    const missing = structuredClone(world); missing.errors.delete(code)
+    assert(meaning(missing).some(e => e.includes(`missing run error code ${code}`)))
+  }
   errs.push(...checkWorld(world))
   assert.deepEqual(world, before, 'validation must not change the supplied world')
   if (errs.length) { for (const e of errs) console.log('FAIL', e); process.exit(1) }
+  // Revisions order versions of one record, never app-wide versus capsule-specific limits.
+  const systemProbe = (setting, records) => {
+    const probe = structuredClone(world)
+    for (const [capsule, value, revision] of records) {
+      const doc = { schema: 'capsuleer/setting-value@1', capsule, setting, scope: 'system', value, revision,
+        changed_ms: 1793059200000, changed_by: 'builder' }
+      assert.deepEqual(structure(doc, 'system-limit'), [])
+      const errors = []; add(probe, doc, errors, 'system-limit'); assert.deepEqual(errors, [])
+    }
+    return meaning(probe)
+  }
+  for (const records of [
+    [['runrules.p', 1, 1], ['*', 100, 2]],
+    [['*', 100, 2], ['runrules.p', 1, 1]],
+    [['*', 1, 2], ['runrules.p', 100, 3]],
+  ]) assert(systemProbe('logic.max_nodes', records).some(e => e.includes('runrules.p') && e.includes('over logic.max_nodes 1')))
+  assert.deepEqual(systemProbe('logic.max_nodes', [['runrules.p', 100, 3], ['runrules.p', 1, 1], ['*', 100, 2]]), [])
+  assert(systemProbe('logic.min_period_ms', [['runrules.p', 20, 1], ['*', 10, 2]])
+    .some(e => e.includes('runrules.p.timer') && e.includes('below logic.min_period_ms 20')))
+  console.log('PASS system limits resolve revisions per record and combine applicable ceilings and floors')
   // Change-set checks exercise rejected batches, revision conflicts and edits that remove deletion users.
   const rejected = read(join(ROOT, 'examples/invalid/change-set-bad-capsule.json'))
   const rejection = checkChangeSet(world, rejected, 'batch')
