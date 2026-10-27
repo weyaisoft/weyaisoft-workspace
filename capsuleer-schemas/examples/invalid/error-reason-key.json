@@ -1,0 +1,50 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "cs.error-reason-key",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Check the refusal for reason key.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "errorcases.failure.refused",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "errorcases"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.errorcases.failure.refused.title",
+          "intent": "Declares the error-handling contract for failure.refused.",
+          "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+        },
+        "logic": {
+          "op": {
+            "name": "fail",
+            "code": "refused",
+            "reason_key": "errorcases.reason.absent"
+          }
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

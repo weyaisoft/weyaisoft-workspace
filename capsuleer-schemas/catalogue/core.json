@@ -3,6 +3,42 @@
  "version": 1,
  "errors": [
   {
+   "id": "unknown_input",
+   "description": "A required value was unknown when the run needed it."
+  },
+  {
+   "id": "div_by_zero",
+   "description": "Arithmetic attempted division by zero."
+  },
+  {
+   "id": "overflow",
+   "description": "An exact arithmetic result exceeded the supported range."
+  },
+  {
+   "id": "timeout",
+   "description": "A wait, effect or script call exceeded its declared timeout."
+  },
+  {
+   "id": "refused",
+   "description": "The requested operation was refused."
+  },
+  {
+   "id": "cancelled",
+   "description": "The run was cancelled."
+  },
+  {
+   "id": "not_approved",
+   "description": "An effect requiring approval was not approved."
+  },
+  {
+   "id": "parse_failed",
+   "description": "Text could not be parsed as the declared value."
+  },
+  {
+   "id": "approval_expired",
+   "description": "An unanswered approval request expired and failed closed."
+  },
+  {
    "id": "step_budget",
    "description": "The run exhausted its executed-step budget."
   },
@@ -2479,6 +2515,79 @@
  ],
  "ops": [
   {
+   "name": "fail",
+   "purpose": "Fails a run with a catalogued code and a text-key reason. Runs on a rule or a script step; errors leave through catch or finally, otherwise end the run.",
+   "params": {
+    "code": "Catalogued error code.",
+    "reason_key": "Text key explaining the failure."
+   },
+   "ports": [
+    {
+     "name": "error_code",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    },
+    {
+     "name": "error_reason",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 200,
+      "format": "plain"
+     }
+    }
+   ],
+   "step": true,
+   "exits": [
+    "catch",
+    "finally"
+   ],
+   "stateful": false
+  },
+  {
+   "name": "wait",
+   "purpose": "Waits for one catalogued event and gives its payload; expiry fails with timeout.",
+   "params": {
+    "event": "The event to wait for.",
+    "timeout_ms": "Maximum wait in ms; defaults to logic.wait_timeout_ms."
+   },
+   "ports": [
+    {
+     "name": "error_code",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    },
+    {
+     "name": "error_reason",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 200,
+      "format": "plain"
+     }
+    }
+   ],
+   "ports_from": {
+    "source": "event",
+    "direction": "out"
+   },
+   "step": true,
+   "exits": [
+    "next",
+    "catch",
+    "finally"
+   ],
+   "stateful": false
+  },
+  {
    "name": "program",
    "purpose": "A wired set of logic and data capsules with a true/false verdict. Its ports are its own interface, declared on it.",
    "params": {},
@@ -3221,14 +3330,36 @@
    "purpose": "Runs a program or script by reference, with exactly that component's interface ports. A use of a script is a call step in its script's flow.",
    "params": {
     "component": "The program or script it runs.",
-    "revision": "The revision it is pinned to."
+    "revision": "The revision it is pinned to.",
+    "timeout_ms": "Script calls only: maximum wait in ms; defaults to logic.call_timeout_ms."
    },
-   "ports": [],
+   "ports": [
+    {
+     "name": "error_code",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    },
+    {
+     "name": "error_reason",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 200,
+      "format": "plain"
+     }
+    }
+   ],
    "ports_from": {
     "source": "component"
    },
    "exits": [
-    "next"
+    "next",
+    "catch",
+    "finally"
    ],
    "stateful": false
   },
@@ -3259,7 +3390,9 @@
    },
    "step": true,
    "exits": [
-    "next"
+    "next",
+    "catch",
+    "finally"
    ],
    "stateful": false
   },
@@ -3280,7 +3413,9 @@
    "step": true,
    "exits": [
     "then",
-    "else"
+    "else",
+    "catch",
+    "finally"
    ],
    "stateful": false
   },
@@ -3329,7 +3464,9 @@
    "step": true,
    "exits": [
     "body",
-    "done"
+    "done",
+    "catch",
+    "finally"
    ],
    "stateful": false
   },
@@ -3351,7 +3488,9 @@
    ],
    "step": true,
    "exits": [
-    "next"
+    "next",
+    "catch",
+    "finally"
    ],
    "stateful": false
   },
@@ -3365,7 +3504,10 @@
     "direction": "in"
    },
    "step": true,
-   "exits": [],
+   "exits": [
+    "catch",
+    "finally"
+   ],
    "stateful": false
   },
   {
@@ -3374,16 +3516,39 @@
    "params": {
     "action": "The effect action's id.",
     "moves_money": "Whether it can move money; not lower than the action's.",
-    "needs_approval": "Whether it waits for approval; not lower than the action's."
+    "needs_approval": "Whether it waits for approval; not lower than the action's.",
+    "timeout_ms": "Maximum wait in ms; defaults to logic.effect_timeout_ms. Expiry gives timeout.",
+    "compensate": "An effect step in the same script to undo a completed effect on failure or cancellation."
    },
-   "ports": [],
+   "ports": [
+    {
+     "name": "error_code",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    },
+    {
+     "name": "error_reason",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 200,
+      "format": "plain"
+     }
+    }
+   ],
    "ports_from": {
     "source": "action",
     "direction": "in"
    },
    "step": true,
    "exits": [
-    "next"
+    "next",
+    "catch",
+    "finally"
    ],
    "stateful": false
   }

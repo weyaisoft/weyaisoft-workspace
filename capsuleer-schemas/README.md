@@ -406,6 +406,54 @@ count-in-window windows must meet the containing component's `logic.min_period_m
 example covers queue policies, budget boundaries, graph limits, nested uses and minimum periods; refused
 examples cover declarations outside their ranges and graphs or periods outside their configured limits.
 
+### Coded errors, catch, finally and compensation
+
+<!-- trace: TST-0023 -->
+
+The `errors` catalogue adds `unknown_input`, `div_by_zero`, `overflow`, `timeout`, `refused`, `cancelled`,
+`not_approved`, `parse_failed` and `approval_expired` alongside the run-budget codes above. Every code has a
+description. `fail` runs on a rule or step capsule and declares `code` and `reason_key`; the code must exist
+and the reason must resolve to non-empty base-language text. Error-state runtime values carry `code` and
+`reason`. The valid error-handling example declares a failure for every catalogued code.
+
+A script catches failures with flow entries such as
+`{"from":"example.step","exit":"catch","codes":["timeout"],"to":"example.recover"}`.
+Omitting `codes` catches all errors. Unknown codes, overlapping catches from one step and `codes` on another
+kind of exit are refused. A failure exposes `error_code` and `error_reason` outputs on fail, wait, effect
+and use capsules. An uncaught failure ends the run with its code and reason.
+
+To declare cleanup, a script names its `finally` entry step. Every step before that entry has an explicit
+`finally` exit to it: on an ordinary step this is the route for an uncaught failure; on a terminal return
+it is the route for successful completion. Normal exits and catch paths must also reach the entry. The
+validator refuses missing routes, branches that end early, wrong cleanup targets and cycles. The finally
+entry cannot be a compensation-only step. Cleanup itself can fail, ending the run with that failure's code.
+Scripts without cleanup do not declare `finally` or finally exits.
+
+An effect can name a `compensate` effect-step id in its op. That step belongs to the same script, stays out
+of normal flow and uses the same catalogue action signatures, required inputs, timeouts and approval rules
+as every other effect. A failed or cancelled run undoes completed effects in reverse order. Compensation
+chains must not recurse, and their effects count towards the script's `max_effects`. A money-moving
+compensation still needs owner's approval; an unanswered approval expires with `approval_expired` and
+fails closed. Lasting writes belong to the store's atomic change set; compensation covers outside effects.
+
+`wait` names a catalogued event, gives its payload on output and has `next`, `catch` and `finally` exits.
+Every wait, effect and script call has a timeout measured on the recorded clock. The optional op field
+`timeout_ms` overrides its default; declarations outside the catalogue range or above an applicable system
+ceiling are refused. A use of a
+program does not wait and cannot declare a call timeout.
+
+| Default setting | Default | Allowed timeout | Failure code |
+|---|---:|---|---|
+| logic.wait_timeout_ms | 10000 ms | 1–300000 ms | timeout |
+| logic.effect_timeout_ms | 30000 ms | 1–300000 ms | timeout |
+| logic.call_timeout_ms | 30000 ms | 1–300000 ms | timeout |
+
+`examples/valid/error-handling.json` declares a layout-switch failure, recovery, cleanup and restoration
+effect. Refused examples cover unknown codes and events, missing reasons, invalid compensation signatures
+and inputs, approval and compensation bounds, skipped cleanup and timeouts outside their ranges. These
+are static checks. Taking catch exits, timing out, running cleanup and restoring a failed switch belong
+to IMP-0011's runtime tests.
+
 ### Schema and example checks
 
 ```bash
@@ -420,6 +468,7 @@ The valid examples must pass together. Each invalid example must be refused for 
 |---|---|
 | Packages | a script field, an unshipped renderer |
 | Run rules | queue policy and numeric budget ranges, node count, fan in and out on programs and scripts, use depth, timer and clock periods, counting windows |
+| Errors | unknown failure and catch codes, missing reasons, overlapping catches, invalid compensation, skipped finally paths and invalid wait/effect/call timeouts |
 | Change sets | a bad capsule among good ones, a stale replaced revision, unchanged or lowered replacement revisions, a deletion still used by other capsules |
 | Ops, events and effects | a port the op lacks, a compare of two different types, a trigger on an unknown event, an emit of an uncatalogued event, an effect step on an unknown action, an effect step lowering `moves_money`, a script over its `max_effects` |
 | Approval and supplied inputs | a request action without approval, a select without its then input, an effect without its amount parameter |

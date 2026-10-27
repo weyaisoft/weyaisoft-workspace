@@ -3,6 +3,60 @@
  "version": 1,
  "settings": [
   {
+   "id": "logic.wait_timeout_ms",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 300000,
+    "unit": "ms"
+   },
+   "default": 10000,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.wait_timeout_ms.label",
+   "since": 1,
+   "help_key": "setting.logic.wait_timeout_ms.help"
+  },
+  {
+   "id": "logic.effect_timeout_ms",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 300000,
+    "unit": "ms"
+   },
+   "default": 30000,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.effect_timeout_ms.label",
+   "since": 1,
+   "help_key": "setting.logic.effect_timeout_ms.help"
+  },
+  {
+   "id": "logic.call_timeout_ms",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 300000,
+    "unit": "ms"
+   },
+   "default": 30000,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.call_timeout_ms.label",
+   "since": 1,
+   "help_key": "setting.logic.call_timeout_ms.help"
+  },
+  {
    "id": "logic.queue_length",
    "group": "logic",
    "value_type": {

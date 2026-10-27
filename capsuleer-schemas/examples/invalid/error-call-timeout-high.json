@@ -1,0 +1,55 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "cs.error-call-timeout-high",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Check the refusal for call timeout high.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "errorcases.s.call",
+        "type": {
+          "id": "use",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "errorcases"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.errorcases.s.call.title",
+          "intent": "Declares the error-handling contract for s.call.",
+          "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+        },
+        "logic": {
+          "op": {
+            "name": "use",
+            "component": "errorcases.helper",
+            "revision": 1,
+            "timeout_ms": 300001
+          }
+        },
+        "home": {
+          "capsule": "errorcases.s",
+          "host": "steps"
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}
