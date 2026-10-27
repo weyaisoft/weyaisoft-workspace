@@ -11,7 +11,15 @@ fn argument(args: &mut impl Iterator<Item = String>, flag: &str) -> String {
 fn main() {
     let mut options = Options::default();
     let mut args = std::env::args().skip(1);
-    if args.next().as_deref() != Some("check") {
+    let command = args.next();
+    if command.as_deref() == Some("document-types") && args.next().is_none() {
+        println!(
+            "{}",
+            serde_json::to_string(capsule_compiler::DOCUMENT_TYPES).unwrap()
+        );
+        return;
+    }
+    if command.as_deref() != Some("check") {
         eprintln!("Usage: capc check [--schemas DIR] [--world-revision N] [--corpus-entry FILE] [FILE ...]");
         std::process::exit(2)
     }

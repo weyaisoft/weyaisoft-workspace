@@ -12,6 +12,20 @@ pub struct Schemas {
     pub docs: BTreeMap<String, Value>,
     pub files: BTreeMap<String, String>,
 }
+pub const DOCUMENT_TYPES: &[&str] = &[
+    "capsuleer/setting-catalogue@1",
+    "capsuleer/setting-value@1",
+    "capsuleer/capsule-type@1",
+    "capsuleer/capsule@1",
+    "capsuleer/theme@1",
+    "capsuleer/package@1",
+    "capsuleer/migration@1",
+    "capsuleer/core@1",
+    "capsuleer/text@1",
+    "capsuleer/setting-ledger@1",
+    "capsuleer/change-set@1",
+    "capsuleer/trace@1",
+];
 const KEYWORDS: &[&str] = &[
     "$schema",
     "$id",
@@ -173,9 +187,12 @@ impl Schemas {
             return self.index(doc, path);
         }
         let schema = s(&doc["schema"]);
-        // Reusable definitions are not world documents. Select only an explicitly declared document tag.
+        // This is validate.mjs's BY_SCHEMA contract, not every installed document schema.
+        let world_document = DOCUMENT_TYPES.contains(&schema);
         if let Some(d) = self.docs.values().find(|d| {
-            d["properties"]["schema"]["const"].as_str() == Some(schema) && !schema.is_empty()
+            world_document
+                && d["properties"]["schema"]["const"].as_str() == Some(schema)
+                && !schema.is_empty()
         }) {
             self.check(d, doc, path, d, s(&doc["id"]))
         } else {
