@@ -84,6 +84,7 @@ patterns:
     context: Shell one-liners that validate, then commit and push with &&.
     approach: A pipeline's exit status is its last command's, so `validator | tr ... && git commit` commits even when the validator fails. Run the gate on its own (or with `set -o pipefail`) and chain on that.
     examples:
+      - After gh pr merge was refused (branch not up to date), a command chained with ; still deleted the PR's remote branch, which closed the PR (2026-10-27). Check the merge's state before deleting its branch.
       - An invalid memory.yaml (an unquoted value with a colon followed by a space) was committed and pushed to PR 6 because the validator's output went through tr (2026-10-26); fixed in the next commit.
       - Again on docs/first-app - the validator piped through tail failed on ARC-0008's origins and the commit ran anyway (2026-10-26); caught on reading the output, fixed in the next commit before any push.
   - id: unchecked_derived_fact

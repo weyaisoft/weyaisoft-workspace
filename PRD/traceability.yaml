@@ -10046,7 +10046,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 44c0da0dbb0b98ec153cd79d0d551ab096f76d7c6a4d6379b410a10897f0e87d
+  reviewed_sha256: 1dcb26c5da82078768830945285e93e2c508cf338d43f8a12e90b3946519184b
 - path: decisions.yaml
   role: support
   mode: inline
@@ -10082,7 +10082,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: a006ebb55e3779bb6efbd6e8b49eb6a849e1bce5a78535eeeee6dbb48c21c857
+  reviewed_sha256: 8f54f73c4324268b97b2295df066b51a3121dcebf42fe13c005686f7dd9a0ea8
 - path: patterns.yaml
   role: support
   mode: inline
@@ -10100,7 +10100,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 094020c74e09f96ba52d73deb8a1b571aa25c5473dd0a4a3d33ef7b2ee8ed262
+  reviewed_sha256: b603fcc8364860e83593a339c19114694da6cb5c32243108a0a4e3a01c02c6cb
 - path: scripts/README.md
   role: support
   mode: inline
@@ -10126,19 +10126,24 @@ files:
   references:
   - id: BRN-0006
     reviewed_revision: 1
-    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
   - id: REQ-0006
     reviewed_revision: 1
-    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
   - id: ARC-0006
     reviewed_revision: 1
-    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
   - id: IMP-0006
     reviewed_revision: 1
-    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
   - id: TST-0006
     reviewed_revision: 1
-    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
   reviewed_sha256: a2f3ca1452311df2392fdad99f75f736cb7706cddf36578e74e24d2ed0c71ac3
 - path: scripts/housekeeping.py
   role: implementation
@@ -10264,19 +10269,24 @@ files:
   references:
   - id: BRN-0006
     reviewed_revision: 1
-    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
   - id: REQ-0006
     reviewed_revision: 1
-    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
   - id: ARC-0006
     reviewed_revision: 1
-    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
   - id: IMP-0006
     reviewed_revision: 1
-    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
   - id: TST-0006
     reviewed_revision: 1
-    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
+      test fixtures.
   reviewed_sha256: a9d6749ece6773ad7c4dcd713ea5e28005baaccdb27c1b99583bb4634c835bc7
 - path: scripts/tests/test_housekeeping.py
   role: test
