@@ -9529,7 +9529,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 123 - the Renderer input contracts section binds one contract to each catalogue
       renderer id.
-  reviewed_sha256: 68b04b1d4ac315761e6895d695044c4c624b38733cd753e718dd28025ee3f42c
+  reviewed_sha256: 9e3b5c40194cdcbbd7e2534ee0dcd00bd2420c5d70bc7afe9185dabab3a9ebc9
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -38104,6 +38104,39 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: de090956384ccf2a8c5df6bb9cb325570d1045d22f9bee5971cc7e207e85d18a
+- path: capsuleer-schemas/examples/renderer-props/invalid-contracts/default-wrong-type.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused renderer contract - a default that does not fit its value type.
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 123 - each contract is bound to one catalogue renderer id.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 123 - builders look up what each renderer reads from content.props.
+  reviewed_sha256: 0bca6e3a302c2fdb6eff601702285c2e3b3c9c813ed9e078949ea1b50fe97b43
 - path: capsuleer-schemas/examples/renderer-props/invalid-contracts/no-props-unstated.json
   role: support
   mode: manifest
@@ -38136,7 +38169,7 @@ files:
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 123 - builders look up what each renderer reads from content.props.
-  reviewed_sha256: 5b158994f5d1995573dbcbabff9ff31c45f1b6effee570edd8e60ed78384c09d
+  reviewed_sha256: bea2017f1a59e9ea8e107efd9d001e1c8260851898fad05403a4828b61b49506
 - path: capsuleer-schemas/examples/renderer-props/invalid-contracts/optional-without-default.json
   role: support
   mode: manifest
@@ -38169,7 +38202,7 @@ files:
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 123 - builders look up what each renderer reads from content.props.
-  reviewed_sha256: d4bf30b70f5131bf8810198271595f33c1d510a24b4fdfde07a79b6c3f3f489b
+  reviewed_sha256: 182619f9d5b4ebe670a90b9ee182bad29bfafa3e61c26a0b592eaca50e894b8d
 - path: capsuleer-schemas/examples/renderer-props/invalid-contracts/required-with-default.json
   role: support
   mode: manifest
@@ -38202,7 +38235,7 @@ files:
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 123 - builders look up what each renderer reads from content.props.
-  reviewed_sha256: 06563cd61239e29319dad5b2bf3d49a086abbb23c55e50fa0d5b1fe0636e76a4
+  reviewed_sha256: 53147cd81479ac285850447118fa41e86224f19f2ef9fe9865d590111fff1049
 - path: capsuleer-schemas/examples/renderer-props/invalid-contracts/unknown-value-type.json
   role: support
   mode: manifest
@@ -38235,7 +38268,7 @@ files:
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 123 - builders look up what each renderer reads from content.props.
-  reviewed_sha256: ae76d97a62553f93c53376c6d766d03b214e48062c378a5662970cceb4f7fffd
+  reviewed_sha256: a5b6464b952795763eeed226ea24ab4d713fc9af173b5fe56552e7aaaf26261b
 - path: capsuleer-schemas/examples/renderer-props/invalid/chart-series-prop.json
   role: support
   mode: manifest
@@ -38269,6 +38302,39 @@ files:
     reviewed_revision: 2
     review_note: Ticket 123 - builders look up what each renderer reads from content.props.
   reviewed_sha256: 0d473705e18862029c01bb98f5fe74e6e0367c171b36107b61f61c1b5e475ce6
+- path: capsuleer-schemas/examples/renderer-props/invalid/missing-required-prop.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. Refused props - a required input missing.
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 123 - each contract is bound to one catalogue renderer id.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 123 - builders look up what each renderer reads from content.props.
+  reviewed_sha256: f0c4ca2ffd99c6adda2fec7fc3b957dcf8725795142f737b8b6d2e45fd30b30d
 - path: capsuleer-schemas/examples/renderer-props/invalid/setting-field-setting-prop.json
   role: support
   mode: manifest
@@ -38336,6 +38402,172 @@ files:
     reviewed_revision: 2
     review_note: Ticket 123 - builders look up what each renderer reads from content.props.
   reviewed_sha256: 0ad99ceea1b4488fe7d1bbb8cc3fedcd7d049367dc2d85391d5af8fac84a32cf
+- path: capsuleer-schemas/examples/renderer-props/invalid/value-out-of-range.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. Refused props - a choice outside its values.
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 123 - each contract is bound to one catalogue renderer id.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 123 - builders look up what each renderer reads from content.props.
+  reviewed_sha256: 0824e71195c72362d2c71c7897b79e4e5c2d7f6276da98f2027664344aa9cabe
+- path: capsuleer-schemas/examples/renderer-props/invalid/wrong-value-type.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. Refused props - a value of the wrong type.
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 123 - each contract is bound to one catalogue renderer id.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 123 - builders look up what each renderer reads from content.props.
+  reviewed_sha256: 3281ae18d1a45e2331d31bb7e360d56b6acdf914c8f4631eb1bc2ed9fa1f4e8e
+- path: capsuleer-schemas/examples/renderer-props/synthetic-contracts.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A synthetic contract with inputs (required, optional with defaults) for
+    no catalogue renderer, so the props checks can be shown.
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 123 - each contract is bound to one catalogue renderer id.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 123 - builders look up what each renderer reads from content.props.
+  reviewed_sha256: 0b39ec6aa4a17bb85ab29a898b9e1eeb331674182a78e860ebd3012042fbc798
+- path: capsuleer-schemas/examples/renderer-props/valid/sample-label-all.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. Valid props - every input given, each fitting its value type.
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 123 - each contract is bound to one catalogue renderer id.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 123 - builders look up what each renderer reads from content.props.
+  reviewed_sha256: ff3e442fcdda9abefd5408da8520ec3dd953e9de1919104e60bd90fa580a142c
+- path: capsuleer-schemas/examples/renderer-props/valid/sample-label-defaults.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. Valid props - only the required input, the optional ones take their defaults.
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 123 - each contract is bound to one catalogue renderer id.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 123 - builders look up what each renderer reads from content.props.
+  reviewed_sha256: 17d43f92b0d75211b5bc1b0b641f27ad31622129ef0b117afe4e6706f5f3bb4c
 - path: capsuleer-schemas/examples/valid/bar-left.json
   role: support
   mode: manifest
@@ -41756,6 +41988,7 @@ files:
   - capsuleer-schemas/schemas/menu.schema.json
   - capsuleer-schemas/schemas/migration.schema.json
   - capsuleer-schemas/schemas/package.schema.json
+  - capsuleer-schemas/schemas/renderer-contracts.json
   - capsuleer-schemas/schemas/renderer-props.schema.json
   - capsuleer-schemas/schemas/setting-catalogue.schema.json
   - capsuleer-schemas/schemas/setting-definition.schema.json
@@ -41862,7 +42095,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 0c2f7bfb95ee8c28ba0edb52df0373b2d0b6023d6767fc5ffe3434b8dd088847
+  reviewed_sha256: 6b21c4c86e799f34f28cc7e9149f2eeac438f47027228722453718b5c1d52f86
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -42128,7 +42361,7 @@ files:
   - id: TST-0009
     reviewed_revision: 4
     review_note: Ticket 123 - every renderer's inputs can be looked up; part of revision 4's lookups.
-  reviewed_sha256: 7a333549b0c6cdbe1f031aef6ea8bd432db43c37ada5b9bf54f988997b0a2f2d
+  reviewed_sha256: 8ee2b4fd49c1c8f49250df283cb22e581de6173fe046f65f09e4a42cea4af0ad
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -42825,7 +43058,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 123 - lists the renderer contract format, one contract per catalogue renderer
       id.
-  reviewed_sha256: a625affd4034e058f580e15815bd6f3c270dc72b1b24fb03f3d96b1e6d31fe83
+  reviewed_sha256: 5cda9a41572483d25b884e75e3aed2bc4f461b2f39f1ccdd3e4b6719a788991c
 - path: capsuleer-schemas/schemas/keymap.schema.json
   role: support
   mode: manifest
@@ -42978,6 +43211,101 @@ files:
     review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of IMP-0022; reviewed
       against revision 1.
   reviewed_sha256: 2266e7db63b825736db91dff2f97f90d2afbf81e8c3080bbdf82c19ebf23b9be
+- path: capsuleer-schemas/schemas/renderer-contracts.json
+  role: implementation
+  mode: manifest
+  reason: JSON has no comments. The renderer contract table, keyed by renderer id - a schema whose const
+    is the table (ticket 123 round 2).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of IMP-0022; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of IMP-0022; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of IMP-0022; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of IMP-0022; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 123 - an origin of IMP-0022; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of IMP-0022; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of IMP-0022; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of IMP-0022; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 123 - an origin of IMP-0022; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of IMP-0022; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of IMP-0022; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of IMP-0022; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of IMP-0022; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 123 - an origin of IMP-0022; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 123 - an origin of IMP-0022; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 123 - each contract names one catalogue renderer id at its catalogue version.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 123 - implemented by IMP-0022; this file still fits revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 123 - builders look up what each renderer reads from content.props.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 123 - implemented by IMP-0022; this file still fits revision 3.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 123 - implemented by IMP-0022; this file still fits revision 2.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 123 - implemented by IMP-0022; this file still fits revision 2.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 123 - implemented by IMP-0022; this file still fits revision 3.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 123 - implemented by IMP-0022; this file still fits revision 3.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 123 - implemented by IMP-0022; this file still fits revision 1.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 123 - the renderer engine bound to the catalogue reads only what each contract
+      names.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 123 - revision 4's eighth item, the renderer input contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 123 - adds the renderer input contracts to the schema set.
+  reviewed_sha256: 91d8e3d6d98b8f903b7e5c3a84b30ba4c54854f66d8d2060cc355f2176819d1b
 - path: capsuleer-schemas/schemas/renderer-props.schema.json
   role: implementation
   mode: manifest
@@ -43072,569 +43400,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 123 - adds the renderer input contracts to the schema set.
-  reviewed_sha256: ba0aeadb9b23c9d43f531221a7fffbbcac2560e72b14b1b68e184d879deb26b6
-- path: capsuleer-schemas/schemas/renderers/app.json
-  role: support
-  mode: manifest
-  reason: JSON has no comments. The app renderer's input contract (no props).
-  references:
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 123 - the contract is bound to one catalogue renderer id.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 123 - builders look up what this renderer reads from content.props.
-  reviewed_sha256: 64aef0238fef47ace426560127ceceb9f1069d3bc09d90183531a795b50c68d9
-- path: capsuleer-schemas/schemas/renderers/bar.json
-  role: support
-  mode: manifest
-  reason: JSON has no comments. The bar renderer's input contract (no props).
-  references:
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 123 - the contract is bound to one catalogue renderer id.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 123 - builders look up what this renderer reads from content.props.
-  reviewed_sha256: d2cf364a9e9f344a4e771e9a22742e7e7159c8823b0c5603ab8e6c3d8655f95f
-- path: capsuleer-schemas/schemas/renderers/cell.json
-  role: support
-  mode: manifest
-  reason: JSON has no comments. The cell renderer's input contract (no props).
-  references:
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 123 - the contract is bound to one catalogue renderer id.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 123 - builders look up what this renderer reads from content.props.
-  reviewed_sha256: 03b7afef5f86fabd4fc2b67c8d604ae7c4afccc63f0ee987ab9cc3d2b789062a
-- path: capsuleer-schemas/schemas/renderers/chart.json
-  role: support
-  mode: manifest
-  reason: JSON has no comments. The chart renderer's input contract (no props; series source open).
-  references:
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 123 - the contract is bound to one catalogue renderer id.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 123 - builders look up what this renderer reads from content.props.
-  reviewed_sha256: 08208fbaae57306c198c258674066a4dee7e5c6f50a9e70966eff9b019a225d2
-- path: capsuleer-schemas/schemas/renderers/control.json
-  role: support
-  mode: manifest
-  reason: JSON has no comments. The control renderer's input contract (no props; kind and target open).
-  references:
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 123 - the contract is bound to one catalogue renderer id.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 123 - builders look up what this renderer reads from content.props.
-  reviewed_sha256: e7cc267df796f419fee33415b72a5dbf8caa6e1d26dcc775f28ccd312662382c
-- path: capsuleer-schemas/schemas/renderers/dock.json
-  role: support
-  mode: manifest
-  reason: JSON has no comments. The dock renderer's input contract (no props).
-  references:
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 123 - the contract is bound to one catalogue renderer id.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 123 - builders look up what this renderer reads from content.props.
-  reviewed_sha256: 57641f6d0312b8743c938713cc4f59b4c1d52b41cec3db329df75c853d394b76
-- path: capsuleer-schemas/schemas/renderers/frame.json
-  role: support
-  mode: manifest
-  reason: JSON has no comments. The frame renderer's input contract (no props).
-  references:
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 123 - the contract is bound to one catalogue renderer id.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 123 - builders look up what this renderer reads from content.props.
-  reviewed_sha256: de1996dc982510c70cbe2884b1717440be5a76662831377ebcdd0d02b337f360
-- path: capsuleer-schemas/schemas/renderers/group.json
-  role: support
-  mode: manifest
-  reason: JSON has no comments. The group renderer's input contract (no props).
-  references:
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 123 - the contract is bound to one catalogue renderer id.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 123 - builders look up what this renderer reads from content.props.
-  reviewed_sha256: c8cbb248e3529a44aa161c47ddf09765842efa9637f7aa7a3f97e98d23abdf6b
-- path: capsuleer-schemas/schemas/renderers/keymap.json
-  role: support
-  mode: manifest
-  reason: JSON has no comments. The keymap renderer's input contract (no props).
-  references:
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 123 - the contract is bound to one catalogue renderer id.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 123 - builders look up what this renderer reads from content.props.
-  reviewed_sha256: ddb0342b2f656353feae36f9dd9e364a829ae4086d98129c527ac1791ed93f50
-- path: capsuleer-schemas/schemas/renderers/logic_graph.json
-  role: support
-  mode: manifest
-  reason: JSON has no comments. The logic_graph renderer's input contract (no props).
-  references:
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 123 - the contract is bound to one catalogue renderer id.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 123 - builders look up what this renderer reads from content.props.
-  reviewed_sha256: 4caa11759fb5300729fedfb19e854539f95500fda2916667e0390be2b38b3c55
-- path: capsuleer-schemas/schemas/renderers/logic_node.json
-  role: support
-  mode: manifest
-  reason: JSON has no comments. The logic_node renderer's input contract (no props).
-  references:
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 123 - the contract is bound to one catalogue renderer id.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 123 - builders look up what this renderer reads from content.props.
-  reviewed_sha256: 821b6ac74cfdb900cfaa73c141e7cd4ade543cb73027820eab3d9809ec5c3670
-- path: capsuleer-schemas/schemas/renderers/menu.json
-  role: support
-  mode: manifest
-  reason: JSON has no comments. The menu renderer's input contract (no props).
-  references:
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 123 - the contract is bound to one catalogue renderer id.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 123 - builders look up what this renderer reads from content.props.
-  reviewed_sha256: ca633ed961835c74de75709ef25cd8a4640deb57ed02a61aea52b3193d4ed60a
-- path: capsuleer-schemas/schemas/renderers/page.json
-  role: support
-  mode: manifest
-  reason: JSON has no comments. The page renderer's input contract (no props).
-  references:
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 123 - the contract is bound to one catalogue renderer id.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 123 - builders look up what this renderer reads from content.props.
-  reviewed_sha256: b154c4b94cf38261635f17ba3932b5f53494e01e43e5e55b0da3080f3797b6ca
-- path: capsuleer-schemas/schemas/renderers/setting_field.json
-  role: support
-  mode: manifest
-  reason: JSON has no comments. The setting_field renderer's input contract (no props).
-  references:
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 123 - the contract is bound to one catalogue renderer id.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 123 - builders look up what this renderer reads from content.props.
-  reviewed_sha256: e38ca1a14c8345da0d1f58ea7303c0c67af2528488bf3557f5dcf082d8f19783
-- path: capsuleer-schemas/schemas/renderers/tab.json
-  role: support
-  mode: manifest
-  reason: JSON has no comments. The tab renderer's input contract (no props).
-  references:
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 123 - the contract is bound to one catalogue renderer id.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 123 - builders look up what this renderer reads from content.props.
-  reviewed_sha256: ce704806c47478ef6a09a61b3c20b69a8fd7d054bd855a271c31102123e0b2d0
-- path: capsuleer-schemas/schemas/renderers/table.json
-  role: support
-  mode: manifest
-  reason: JSON has no comments. The table renderer's input contract (no props; row source open).
-  references:
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 123 - the contract is bound to one catalogue renderer id.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 123 - builders look up what this renderer reads from content.props.
-  reviewed_sha256: cb03709f405c48979ed7990fed048d79b0f1993a898635e7e57e8bf0e07135f4
-- path: capsuleer-schemas/schemas/renderers/text.json
-  role: support
-  mode: manifest
-  reason: JSON has no comments. The text renderer's input contract (no props; body key and placeholders
-    open).
-  references:
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of REQ-0026 or REQ-0023; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 123 - renderer inputs are looked up from a contract, not guessed.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 123 - the contract is bound to one catalogue renderer id.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 123 - builders look up what this renderer reads from content.props.
-  reviewed_sha256: cd16329dd50cbf46e834ccbfe13ad30d7cb7b2d0389d5b3daa89bad3452c51e2
+  reviewed_sha256: 39c47afcfd4b9d20f5de1ac5eadaa8b741b55ccec1267c042690d911912380e1
 - path: capsuleer-schemas/schemas/setting-catalogue.schema.json
   role: support
   mode: manifest

@@ -1,7 +1,0 @@
-{
-  "schema": "capsuleer/renderer-props@1",
-  "renderer": "tab",
-  "version": 1,
-  "props": {},
-  "no_props": "Takes no props. The record it selects is its family binding (kind record), its label is text.title_key, and its look is settings."
-}

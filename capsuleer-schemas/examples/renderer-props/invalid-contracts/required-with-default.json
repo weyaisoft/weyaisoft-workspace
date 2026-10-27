@@ -1,8 +1,6 @@
 {
   "about": "A required input can't also have a default.",
   "contract": {
-    "schema": "capsuleer/renderer-props@1",
-    "renderer": "text",
     "version": 1,
     "props": { "key": { "purpose": "The text key the body shows.", "value_type": { "kind": "text", "max_bytes": 96, "format": "text_key" }, "required": true, "default": "capsule.text.body" } }
   },

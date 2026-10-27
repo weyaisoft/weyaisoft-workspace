@@ -1,8 +1,6 @@
 {
   "about": "An input's value type must be a value type from value-types.schema.json.",
   "contract": {
-    "schema": "capsuleer/renderer-props@1",
-    "renderer": "text",
     "version": 1,
     "props": { "key": { "purpose": "The text key the body shows.", "value_type": { "kind": "string" }, "required": true } }
   },

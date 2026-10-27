@@ -1,17 +1,18 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0023 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 ARC-0012 ARC-0018 IMP-0022 TST-0009
-// Checks the renderer input contracts in schemas/renderers/: one per catalogue renderer and no other, each valid
-// against renderer-props.schema.json; every valid example capsule's content.props passes its renderer's contract;
-// each refused props example and refused contract fails for its stated reason.
+// Checks the renderer contract table (schemas/renderer-contracts.json): one contract per catalogue renderer and no
+// other, valid against renderer-props.schema.json; every valid example capsule's content.props passes its renderer's
+// contract; props are checked against a contract's inputs (unknown, missing required, value type, defaults), shown with
+// a synthetic contract that has inputs; each refused props example and refused contract fails for its stated reason.
 //   node capsuleer-schemas/renderer-props.test.mjs
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-// Importing validate.mjs also audits every top-level schema, renderer-props.schema.json included, against its subset.
-import { BASE, VALID, ROOT, canonical, newWorld, load, meaning } from './validate.mjs'
+// Importing validate.mjs also audits every top-level schema, the two renderer contract files included, against its subset.
+import { BASE, VALID, ROOT, canonical, newWorld, load, add, meaning } from './validate.mjs'
 
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
 const jsonIn = dir => readdirSync(dir).filter(f => f.endsWith('.json')).sort()
-const EXAMPLES = join(ROOT, 'examples/renderer-props'), CONTRACTS = join(ROOT, 'schemas/renderers')
+const EXAMPLES = join(ROOT, 'examples/renderer-props')
 
 // validate.mjs's JSON Schema subset, the same keywords with the same meaning; it doesn't export its checker.
 const schemas = new Map(jsonIn(join(ROOT, 'schemas')).filter(f => f !== 'index.json').map(f => read(join(ROOT, 'schemas', f))).map(s => [s.$id, s]))
@@ -75,51 +76,93 @@ function check(s, v, path, base, errs) {
   if (s.not) { const e = []; check(s.not, v, path, base, e); if (!e.length) errs.push(`${path}: must not match`) }
 }
 const format = schemas.get('urn:capsuleer:renderer-props:1')
-const checkContract = (contract, label) => { const errs = []; check(format, contract, label, format, errs); return errs }
 
-// A capsule's content.props against its renderer's contract. No contract takes props yet, so the only refusal there
-// can be is a prop the contract doesn't name. The first contract that takes props also needs the missing-required and
-// value-type checks (with validate.mjs's value checker), and this refuses to pass until they're added.
-function checkProps(contract, props) {
-  assert.equal(Object.keys(contract.props).length, 0, `${contract.renderer} takes props; add the required and value-type checks`)
-  return Object.keys(props).map(name => `${contract.renderer}: unknown prop ${name}`)
+// A value against a value type, by validate.mjs's own value checker. It runs that checker on a capsule's setting
+// values, so a probe world gets one setting with the value type and one capsule holding the value, and only that
+// capsule's errors for that setting are kept. validate.mjs doesn't export the checker, and this ticket doesn't change it.
+const baseWorld = newWorld(), baseErrors = []
+load(BASE, baseWorld, baseErrors)
+assert.deepEqual(baseErrors, [], 'the catalogue loads')
+const PROBE_SETTING = 'content.renderer_props_probe', PROBE = 'renderer_props.probe'
+const template = baseWorld.settings.values().next().value
+function valueErrors(valueType, value, path) {
+  const world = structuredClone(baseWorld), errs = []
+  world.settings.set(PROBE_SETTING, { ...structuredClone(template), id: PROBE_SETTING, group: 'content', value_type: valueType })
+  add(world, { schema: 'capsuleer/capsule@1', id: PROBE, type: { id: 'panel', version: world.types.get('panel').version }, revision: 1,
+    owner: { kind: 'system', id: 'capsuleer' }, origin: { made_by: { kind: 'system', id: 'capsuleer' }, created_ms: 1793059200000 },
+    text: { title_key: 'capsule.menus.default.title', intent: 'Holds one renderer prop value for the value checker.', description: 'A probe capsule whose one setting value is the renderer prop value being checked.' },
+    values: { [PROBE_SETTING]: value } }, errs, 'probe')
+  assert.deepEqual(errs, [], 'the probe capsule loads')
+  const prefix = `capsule ${PROBE} (probe) ${PROBE_SETTING}`
+  return meaning(world).filter(e => e.startsWith(prefix)).map(e => path + e.slice(prefix.length))
+}
+
+// A contract (or a whole table) against the format, then every optional input's default against its value type.
+function checkContracts(node, ref, label) {
+  const errs = []
+  check({ $ref: ref }, node, label, format, errs)
+  if (errs.length) return errs
+  const contracts = ref === '#/$defs/Contract' ? { [label]: node } : Object.fromEntries(Object.entries(node.renderers).map(([id, c]) => [`${label}.renderers.${id}`, c]))
+  for (const [where, contract] of Object.entries(contracts)) for (const [name, input] of Object.entries(contract.props))
+    if (!input.required) errs.push(...valueErrors(input.value_type, input.default, `${where}.props.${name}.default`))
+  return errs
+}
+
+// A capsule's content.props against its renderer's contract: no prop the contract doesn't name, every required input
+// given, every value fitting its input's value type. Optional inputs left out take their defaults.
+function checkProps(renderer, contract, props) {
+  const errs = [], resolved = {}
+  for (const name of Object.keys(props)) if (!Object.hasOwn(contract.props, name)) errs.push(`${renderer}: unknown prop ${name}`)
+  for (const [name, input] of Object.entries(contract.props)) {
+    if (Object.hasOwn(props, name)) { errs.push(...valueErrors(input.value_type, props[name], `${renderer}.${name}`)); resolved[name] = props[name] }
+    else if (input.required) errs.push(`${renderer}: missing required prop ${name}`)
+    else resolved[name] = input.default
+  }
+  return { errs, resolved }
 }
 
 const world = newWorld(), loadErrors = []
 load([...BASE, ...VALID], world, loadErrors)
 assert.deepEqual([...loadErrors, ...meaning(world)], [], 'the valid examples load as one world')
 
-// One contract per catalogue renderer, named after it, for its catalogue version, and no other.
-const contracts = new Map()
-for (const file of jsonIn(CONTRACTS)) {
-  const contract = read(join(CONTRACTS, file))
-  assert.deepEqual(checkContract(contract, file), [], `${file} is a valid contract`)
-  assert.equal(file, `${contract.renderer}.json`, `${file} is named after its renderer`)
-  const renderer = world.renderers.get(contract.renderer)
-  assert(renderer, `${file} is for a catalogue renderer`)
-  assert.equal(contract.version, renderer.version, `${file} is for the catalogue version of ${contract.renderer}`)
-  contracts.set(contract.renderer, contract)
-}
-assert.deepEqual([...contracts.keys()].sort(), [...world.renderers.keys()].sort(), 'every catalogue renderer has a contract')
+// The catalogue table: one contract per catalogue renderer, keyed by its id, for its catalogue version, and no other.
+const catalogue = read(join(ROOT, 'schemas/renderer-contracts.json'))
+assert.deepEqual(Object.keys(catalogue).sort(), ['$id', '$schema', 'const', 'description', 'title'], 'renderer-contracts.json is the table as a const')
+const tables = { catalogue: catalogue.const, 'synthetic-contracts.json': read(join(EXAMPLES, 'synthetic-contracts.json')) }
+for (const [name, table] of Object.entries(tables)) assert.deepEqual(checkContracts(table, '#', name), [], `${name} is a valid contract table`)
+const contracts = tables.catalogue.renderers
+assert.deepEqual(Object.keys(contracts).sort(), [...world.renderers.keys()].sort(), 'every catalogue renderer has a contract, and only those')
+for (const [id, contract] of Object.entries(contracts)) assert.equal(contract.version, world.renderers.get(id).version, `${id} contract is for its catalogue version`)
+const synthetic = Object.keys(tables['synthetic-contracts.json'].renderers)
+assert(synthetic.every(id => !world.renderers.has(id)) && synthetic.some(id => Object.keys(tables['synthetic-contracts.json'].renderers[id].props).length),
+  'the synthetic contracts have inputs and are for no catalogue renderer')
 
 // Every valid example capsule's props pass its renderer's contract (no example sets content.props yet).
 const used = new Map()
 for (const c of world.capsules.values()) {
   const renderer = world.types.get(c.type.id).renderer
-  assert.deepEqual(checkProps(contracts.get(renderer), c.content?.props ?? {}), [], `${c.id} props pass the ${renderer} contract`)
+  assert.deepEqual(checkProps(renderer, contracts[renderer], c.content?.props ?? {}).errs, [], `${c.id} props pass the ${renderer} contract`)
   used.set(renderer, (used.get(renderer) ?? 0) + 1)
 }
 
-// Refused props and refused contracts each fail for their stated reason.
+// Props examples against the catalogue table or the synthetic one: valid ones resolve with their defaults, refused
+// ones fail for their stated reason.
+const contractFor = spec => tables[spec.table ?? 'catalogue'].renderers[spec.renderer]
+const validProps = jsonIn(join(EXAMPLES, 'valid'))
+for (const name of validProps) {
+  const spec = read(join(EXAMPLES, 'valid', name)), result = checkProps(spec.renderer, contractFor(spec), spec.props)
+  assert.deepEqual(result.errs, [], `${name} passes`)
+  assert.deepEqual(result.resolved, spec.resolved, `${name} resolves to its inputs and defaults`)
+}
 const refusedProps = jsonIn(join(EXAMPLES, 'invalid'))
 for (const name of refusedProps) {
-  const spec = read(join(EXAMPLES, 'invalid', name)), errs = checkProps(contracts.get(spec.renderer), spec.props)
+  const spec = read(join(EXAMPLES, 'invalid', name)), { errs } = checkProps(spec.renderer, contractFor(spec), spec.props)
   assert(errs.some(e => e.includes(spec.expect)), `${name} is refused with "${spec.expect}"; got ${JSON.stringify(errs)}`)
 }
 // A refused contract's fix (JSON Pointer changes) makes it valid, so it fails only for its stated flaw.
 const refusedContracts = jsonIn(join(EXAMPLES, 'invalid-contracts'))
 for (const name of refusedContracts) {
-  const spec = read(join(EXAMPLES, 'invalid-contracts', name)), errs = checkContract(spec.contract, name)
+  const spec = read(join(EXAMPLES, 'invalid-contracts', name)), errs = checkContracts(spec.contract, '#/$defs/Contract', name)
   assert(errs.some(e => e.includes(spec.expect)), `${name} is refused with "${spec.expect}"; got ${JSON.stringify(errs)}`)
   const fixed = structuredClone(spec.contract)
   for (const change of spec.fix) {
@@ -127,7 +170,7 @@ for (const name of refusedContracts) {
     const last = keys.pop(), parent = keys.reduce((node, key) => node[key], fixed)
     if (change.remove) delete parent[last]; else parent[last] = change.value
   }
-  assert.deepEqual(checkContract(fixed, name), [], `${name} passes once fixed`)
+  assert.deepEqual(checkContracts(fixed, '#/$defs/Contract', name), [], `${name} passes once fixed`)
 }
-const unused = [...contracts.keys()].filter(r => !used.has(r)).sort()
-console.log(`PASS renderer contracts: ${contracts.size} renderers, ${world.capsules.size} example capsules (no example uses ${unused.join(', ')}), ${refusedProps.length} refused props and ${refusedContracts.length} refused contracts`)
+const unused = Object.keys(contracts).filter(r => !used.has(r)).sort()
+console.log(`PASS renderer contracts: ${Object.keys(contracts).length} renderers, ${world.capsules.size} example capsules (no example uses ${unused.join(', ')}), ${validProps.length} valid and ${refusedProps.length} refused props, ${refusedContracts.length} refused contracts`)

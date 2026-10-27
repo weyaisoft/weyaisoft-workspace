@@ -1,0 +1,7 @@
+{
+  "about": "tone must be one of its choices.",
+  "table": "synthetic-contracts.json",
+  "renderer": "sample_label",
+  "props": { "key": "capsule.cells.title", "tone": "loud" },
+  "expect": "sample_label.tone: \"loud\" is not one of plain, strong"
+}

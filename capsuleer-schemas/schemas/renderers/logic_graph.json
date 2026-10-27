@@ -1,7 +1,0 @@
-{
-  "schema": "capsuleer/renderer-props@1",
-  "renderer": "logic_graph",
-  "version": 1,
-  "props": {},
-  "no_props": "Takes no props. It draws the capsules in its nodes or steps host with a program's wires and verdict or a script's flow, and its own interface ports."
-}

@@ -1,8 +1,6 @@
 {
   "about": "A renderer that takes no props must say so, and where it reads its inputs instead.",
   "contract": {
-    "schema": "capsuleer/renderer-props@1",
-    "renderer": "text",
     "version": 1,
     "props": {}
   },
