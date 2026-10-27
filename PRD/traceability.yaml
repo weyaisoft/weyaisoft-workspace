@@ -9026,7 +9026,7 @@ files:
   - id: TST-0023
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
-  reviewed_sha256: 288c6b58ba36dc04a2d4539a3d09e82a54c4dd3d8931e28f284492e0a7cb0d81
+  reviewed_sha256: a0c9f829d6e815fb3a3b0554111401f5e39b42c0e7790c6d533d1e07903d481d
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -21635,7 +21635,7 @@ files:
   - id: TST-0023
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
-  reviewed_sha256: 912c8c2d7b2bc2f231f8fdbccc4816c4a184c509af6879b866f55feed6fc15dc
+  reviewed_sha256: a0bf2ac7189f417155e6db1c5fff2754a65e4b02b4cf4beebd05c43b3b0a5844
 - path: changelog.yaml
   role: support
   mode: inline

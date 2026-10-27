@@ -475,6 +475,7 @@ function meaning(world) {
   }
   const usedKeymaps = new Set()
   const op = c => c?.logic?.op
+  const effectBudget = c => op(c)?.max_effects ?? 0
   // The ops catalogue: one signature for every op the capsule schema allows, each type variable it names declared.
   for (const name of schemas.get('urn:capsuleer:capsule:1').$defs.OpName.enum) if (!world.ops.has(name)) E('ops catalogue', `op ${name} has no signature`)
   for (const [name, e] of world.ops) for (const p of e.ports) {
@@ -730,7 +731,7 @@ function meaning(world) {
         }
       }
       if (o.name === 'use') {
-        const comp = world.capsules.get(o.component), kind = op(comp)?.name
+        const comp = world.capsules.get(o.component), kind = world.types.get(comp?.type.id)?.logic?.op ?? op(comp)?.name
         if (!comp) E(L, `use names unknown component ${o.component}`)
         else if (kind !== 'program' && kind !== 'script') E(L, `use names ${o.component}, which is not a program or script`)
         else if (o.revision > comp.revision) E(L, `use pins ${o.component} at revision ${o.revision}, but it is only at ${comp.revision}`)
@@ -922,9 +923,9 @@ function meaning(world) {
       for (const [n, k] of passes) {
         const x = world.capsules.get(n)
         if (op(x)?.name === 'effect') effects += k * (1 + compensationChain(x).length)
-        else if (calls(x)) effects += k * (op(world.capsules.get(op(x).component)).max_effects ?? 0)
+        else if (calls(x)) effects += k * effectBudget(world.capsules.get(op(x).component))
       }
-      const most = op(c)?.max_effects ?? 0
+      const most = effectBudget(c)
       if (effects > most) E(L, `may run up to ${effects} effects, over its max_effects of ${most}`)
     }
   }
@@ -1262,6 +1263,20 @@ if (args.length) {
   // Change-set checks exercise rejected batches, revision conflicts and edits that remove deletion users.
   const rejected = read(join(ROOT, 'examples/invalid/change-set-bad-capsule.json'))
   const rejection = checkChangeSet(world, rejected, 'batch')
+  const implicitHelper = structuredClone(world.capsules.get('errorcases.helper'))
+  delete implicitHelper.label; delete implicitHelper.logic; implicitHelper.revision++
+  assert.deepEqual(structure(implicitHelper, 'implicit-helper'), [])
+  const helperSet = { ...read(join(ROOT, 'examples/valid/change-set-script.json')), put: [{ capsule: implicitHelper, replaces_revision: 1 }], text: {} }
+  assert.deepEqual(checkChangeSet(world, helperSet, 'implicit-helper'), [])
+  const helperEffect = structuredClone(world.capsules.get('errorcases.helper.end'))
+  delete helperEffect.label; helperEffect.revision++
+  helperEffect.logic.op = { name: 'effect', action: 'open_capsule', moves_money: false, needs_approval: false }
+  helperEffect.bindings = [{ port: 'capsule', source: { kind: 'context', ref: 'layout.previous' } }]
+  const withEffect = { ...helperSet, put: [...helperSet.put, { capsule: helperEffect, replaces_revision: 1 }] }
+  assert(checkChangeSet(world, withEffect, 'implicit-helper-effect').some(e => e.includes('capsule errorcases.helper (') && e.includes('over its max_effects of 0')))
+  const explicitHelper = { ...implicitHelper, logic: { op: { name: 'script', max_effects: 1 } } }
+  const explicitSet = { ...withEffect, put: [{ capsule: explicitHelper, replaces_revision: 1 }, withEffect.put[1]] }
+  assert(checkChangeSet(world, explicitSet, 'explicit-helper-effect').some(e => e.includes('capsule errorcases.uncaught (') && e.includes('over its max_effects of 0')))
   assert(rejection.some(e => e.includes('put[1].capsule')))
   assert.deepEqual(checkChangeSet(world, { ...rejected, check_only: true }, 'batch'), rejection)
   const mixed = structuredClone(rejected)

@@ -269,6 +269,8 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   pass of every loop it sits in, a call counts the called script's own maximum, and both ways out of a branch
   count. Executions through a loop's body and done exits add when they reach the same step: a three-pass loop
   reaching one notify step through both exits needs `max_effects` of at least four.
+  A script recognised through its type with no instance `logic` field has an effect budget of zero. Calls
+  use that same budget; a script containing effects must declare a sufficient `max_effects`.
   Rules, cells, variables and uses of programs are its values, wired and checked as in a program. A text
   view of a script is an editor feature over the same capsules, so it needs nothing here.
 - **Op signatures.** `core.json` has an `ops` section with one entry per op the capsule schema allows: its
