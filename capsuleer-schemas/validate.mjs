@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0015 BRN-0016 REQ-0012 BRN-0019 REQ-0014 BRN-0020 REQ-0015
 // Capsuleer schema validator. No dependencies (Node 18+).
+// trace: ARC-0023 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 IMP-0028 REQ-0050 TST-0035
 //
 //   node validate.mjs                 check the schemas, the catalogue, core types, every example in examples/valid
 //                                     (which must pass together, as one world) and every file in examples/invalid
@@ -15,7 +16,7 @@
 // signature, events, effect actions, wires, packages and migrations. Reads files only; writes nothing.
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, dirname, basename } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
 
 // trace: BRN-0027 BRN-0030 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0018 IMP-0022 TST-0009 TST-0024
@@ -173,14 +174,17 @@ function structure(doc, label) {
 
 // ---------- the world: catalogue, core, themes, documents ----------
 const GROUPS = ['identity', 'text', 'content', 'structure', 'placement', 'layout', 'behaviour', 'lifecycle', 'appearance', 'design', 'interaction', 'attention', 'data', 'logic', 'settings', 'access', 'state']
-function newWorld(revision = 0) { return { revision, changeSets: [], settings: new Map(), units: new Map(), renderers: new Map(), types: new Map(), capsules: new Map(), themes: new Map(), ops: new Map(), events: new Map(), effects: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null } }
+function newWorld(revision = 0) { return { revision, changeSets: [], settings: new Map(), units: new Map(), renderers: new Map(), types: new Map(), capsules: new Map(), themes: new Map(), ops: new Map(), triggerKinds: new Map(), events: new Map(), effects: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null } }
 const BASE_LOCALE = 'en-GB'
-// Every text key a document names (any field ending _key), with where it was named, to check against the text table.
+// Document text references, with where they were named, to check against the text table.
 function collectKeys(world, node, label, capsule = null) {
   if (Array.isArray(node)) return node.forEach(n => collectKeys(world, n, label, capsule))
   if (!node || typeof node !== 'object') return
   if (node.schema === 'capsuleer/capsule@1') capsule = node.id
   for (const [k, v] of Object.entries(node)) {
+    // State declarations contain typed data, whose record field names have no document-key meaning.
+    // Their defaults are checked against value_type by checkValue instead.
+    if (node.schema === 'capsuleer/capsule@1' && k === 'state_fields') continue
     if (k.endsWith('_key') && typeof v === 'string') world.keys.push({ key: v, label, capsule })
     else collectKeys(world, v, label, capsule)
   }
@@ -212,6 +216,7 @@ function add(world, doc, errs, label) {
     for (const u of doc.units) addUnit(world, u, errs, label)
     for (const t of doc.types) addType(world, t, errs, label)
     for (const o of doc.ops) world.ops.has(o.name) ? errs.push(`${label}: op ${o.name} has two signatures`) : world.ops.set(o.name, o)
+    for (const k of doc.trigger_kinds) world.triggerKinds.has(k.name) ? errs.push(`${label}: trigger kind ${k.name} is declared twice`) : world.triggerKinds.set(k.name, k)
     for (const e of doc.events) addEvent(world, e, errs, label)
     for (const a of doc.effects) addEffect(world, a, errs, label)
     for (const c of doc.capsules ?? []) addCapsule(world, c, errs, label)
@@ -477,7 +482,14 @@ function resolvedDefault(world, type, settingId) {
 // A value that only holds a place: TODO, TBD, test, lorem ipsum, n/a, dashes or dots.
 const placeholder = v => /^\s*(todo|tbd|tba|test|testing|placeholder|n\/a|none|x+|-+|\.+|\?+)\s*\.?\s*$/i.test(v) ||
   /\b(TODO|TBD|FIXME)\b/.test(v) || /\b(lorem ipsum|fill (this|me) in)\b/i.test(v)
-function meaning(world) {
+function effectiveOp(world, c) {
+  const name = world.types.get(c?.type?.id)?.logic?.op
+  return c?.logic?.op ?? (name ? { name } : undefined)
+}
+function hostAccepts(host, typeId) {
+  return typeId !== 'app' && (typeId === 'group' || host.accepts.includes('*') || host.accepts.includes(typeId))
+}
+function meaning(world, resolvedPorts) {
   const errs = []
   const E = (label, msg) => errs.push(`${label}: ${msg}`)
   for (const code of ['step_budget', 'time_budget', 'memory_budget', 'value_size', 'chain_budget', 'queue_full',
@@ -525,10 +537,10 @@ function meaning(world) {
     for (const [k, v] of Object.entries(t.defaults ?? {})) if (k === 'design.parts') for (const p of Object.keys(v)) if (!partNames.includes(p)) E(L, `default style for unknown part ${p}`)
   }
   const usedKeymaps = new Set()
-  const op = c => {
-    const name = world.types.get(c?.type?.id)?.logic?.op
-    return c?.logic?.op ?? (name ? { name } : undefined)
-  }
+  const op = c => effectiveOp(world, c)
+  const EVENT_WAITS = new Set(['wait', 'debounce', 'throttle'])
+  for (const name of schemas.get('urn:capsuleer:core:1').$defs.TriggerKindName.enum)
+    if (!world.triggerKinds.has(name)) E('trigger catalogue', `missing trigger kind ${name}`)
   const effectBudget = c => op(c)?.max_effects ?? 0
   const LIST_CALLS = new Set(['map', 'filter', 'reduce', 'group'])
   const ordered = ['int', 'decimal', 'duration', 'timestamp', 'date', 'time_of_day']
@@ -563,6 +575,18 @@ function meaning(world) {
   // script's outputs). null when the capsule declares its own (a program's or script's interface).
   const given = (list, direction) => (list ?? []).map(p => ({ name: p.name, direction: direction ?? p.direction, type: p.value_type, required: p.required ?? direction === 'in', many: p.many }))
   const declaredPorts = c => [...(world.types.get(c?.type?.id)?.ports ?? []), ...(c?.ports ?? [])]
+  const fieldOf = o => {
+    const fields = world.capsules.get(o.capsule)?.state_fields ?? {}
+    return Object.hasOwn(fields, o.field) ? fields[o.field] : undefined
+  }
+  const within = (c, target) => {
+    const seen = new Set()
+    while (c && !seen.has(c.id)) {
+      if (c.id === target) return true
+      seen.add(c.id); c = world.capsules.get(c.home?.capsule)
+    }
+    return false
+  }
   const optional = of => of && ({ kind: 'optional', of })
   const list = (item, max_items) => item && ({ kind: 'list', item, max_items })
   const recordPort = (o, field) => Object.hasOwn(o.field_ports ?? {}, field) ? o.field_ports[field] : field
@@ -573,6 +597,7 @@ function meaning(world) {
     switch (from) {
       case 'value_type': return vt
       case 'variable': return op(world.capsules.get(o.variable))?.value_type
+      case 'state_field': return fieldOf(o)?.value_type
       case 'inner': return vt?.of
       case 'field': return Object.hasOwn(vt?.fields ?? {}, o.field) ? (vt.required?.includes(o.field) ? field : optional(field)) : undefined
       case 'case_value': return payload
@@ -601,7 +626,7 @@ function meaning(world) {
     if (from.source === 'record_fields') return [...own, ...Object.entries(o.value_type?.fields ?? {}).map(([field, type]) => ({ name: recordPort(o, field), direction: 'in', type, required: o.value_type.required?.includes(field) ?? false }))]
     if (from.source === 'script_outputs') return [...own, ...given(declaredPorts(container(c.id)).filter(p => p.direction === 'out'), from.direction)]
     if (from.source === 'action') return [...own, ...given(world.effects.get(o.action)?.ports, from.direction)]
-    const ev = ['emit', 'wait'].includes(o.name) ? o.event : o.on === 'event' ? o.ref : o.on === 'button' ? PRESS : null
+    const ev = o.name === 'emit' || EVENT_WAITS.has(o.name) ? o.event : o.on === 'event' ? o.ref : o.on === 'button' ? PRESS : o.on === 'change' ? 'state.changed' : null
     return [...own, ...given(world.events.get(ev)?.payload, from.direction)]
   }
   // A logic capsule's ports are exactly its op's: each declared port must be one of them, in its direction and type,
@@ -609,6 +634,10 @@ function meaning(world) {
   const matchPorts = (c, L) => {
     const declarations = declaredPorts(c)
     const o = op(c), e = o && world.ops.get(o.name)
+    if (o && !c.logic && ['variable', 'timer', 'trigger', 'state_get', 'state_set', 'debounce', 'throttle', 'timer_start', 'timer_cancel'].includes(o.name)) {
+      const schema = schemas.get('urn:capsuleer:capsule:1')
+      check(schema.$defs.Op, o, `${L} effective op`, schema, errs)
+    }
     const sig = e && signature(c, e)
     if (!sig) return declarations
     const vars = e.type_vars ?? {}, bound = new Map()
@@ -648,6 +677,7 @@ function meaning(world) {
   }
   const portsByCapsule = new Map()
   for (const [id, c] of world.capsules) portsByCapsule.set(id, matchPorts(c, `capsule ${id} (${c.label})`))
+  resolvedPorts?.(portsByCapsule)
   const portsOf = c => portsByCapsule.get(c.id) ?? []
   // System values bound per-component declarations. Omitted declarations inherit the catalogue/type default.
   const limit = (c, id, parents = []) => {
@@ -715,7 +745,7 @@ function meaning(world) {
           holder = up
           if (!h) break
         }
-        if (h && !h.accepts.includes('*') && !h.accepts.includes(t.id)) E(L, `host ${at} does not accept type ${t.id}`)
+        if (h && !hostAccepts(h, t.id)) E(L, `host ${at} does not accept type ${t.id}`)
       }
       const seen = new Set([id])
       for (let p = parent; p?.home; p = world.capsules.get(p.home.capsule)) {
@@ -724,6 +754,10 @@ function meaning(world) {
       }
     }
     const ports = portsOf(c)
+    for (const [field, declaration] of Object.entries(c.state_fields ?? {})) {
+      checkUnits(declaration.value_type, `${L} state_fields.${field}`)
+      checkValue(world, declaration.value_type, declaration.default, `${L} state_fields.${field} default`, errs)
+    }
     if (new Set(ports.map(p => p.name)).size !== ports.length) E(L, 'port names repeat')
     for (const p of c.ports ?? []) checkUnits(p.value_type, `${L} port ${p.name}`)
     // A binding feeds an input, or is the value of a data capsule's output (a cell); one binding per port.
@@ -734,13 +768,13 @@ function meaning(world) {
       if (b.source.kind === 'variable') {
         const v = op(world.capsules.get(b.source.ref)), p = ports.find(x => x.name === b.port)
         if (v?.name !== 'variable') E(L, `binding reads ${b.source.ref}, which is not a variable`)
-        else if (v.scope !== 'shared') E(L, `binding reads ${b.source.ref}, a local variable; wire it inside its program or script instead`)
+        else if (v.audience !== 'shared') E(L, `binding reads ${b.source.ref}, a local variable; wire it inside its program or script instead`)
         else if (p && !sameType(p.value_type, v.value_type)) E(L, `port ${b.port} is ${JSON.stringify(p.value_type)} but variable ${b.source.ref} is ${JSON.stringify(v.value_type)}`)
       }
     }
     if (c.logic) {
       const o = op(c)
-      const period = o.name === 'timer' ? o.duration_ms : o.name === 'count_in_window' ? o.window_ms : o.name === 'trigger' && o.on === 'clock' ? o.every_ms : null
+      const period = ['timer', 'debounce', 'throttle'].includes(o.name) ? o.duration_ms : o.name === 'count_in_window' ? o.window_ms : o.name === 'trigger' && o.on === 'clock' ? o.every_ms : null
       if (period !== null) {
         const floor = limit(container(id) ?? c, 'logic.min_period_ms')
         if (period < floor) E(L, `period ${period} ms is below logic.min_period_ms ${floor}`)
@@ -791,7 +825,19 @@ function meaning(world) {
       if (o.name === 'variable') {
         checkValue(world, o.value_type, o.value, `${L} variable`, errs)
         const box = op(container(id))?.name
-        if (o.scope === 'local' && box !== 'program' && box !== 'script') E(L, 'a local variable lives inside a program or script')
+        if (o.audience === 'local' && box !== 'program' && box !== 'script') E(L, 'a local variable lives inside a program or script')
+      }
+      if (['state_get', 'state_set'].includes(o.name)) {
+        const field = fieldOf(o)
+        if (!field) E(L, `${o.name} names undeclared state field ${o.capsule}.${o.field}`)
+        else if (field.audience === 'local' && !within(c, o.capsule)) E(L, `${o.name} cannot access local state field ${o.capsule}.${o.field}`)
+      }
+      if (['timer_start', 'timer_cancel'].includes(o.name)) {
+        const timer = world.capsules.get(o.timer), owner = container(id)
+        if (op(timer)?.name !== 'timer' || op(owner)?.name !== 'script' || container(timer?.id)?.id !== owner?.id)
+          E(L, `${o.name} requires a timer owned by the same script`)
+        else if (o.name === 'timer_start' && !(owner.wires ?? []).some(w => w.from.capsule === id && w.from.port === 'started' && w.to.capsule === timer.id && w.to.port === 'start'))
+          E(L, 'timer_start must wire started to its timer start input')
       }
       if (o.name === 'fail') {
         if (!['rule', 'step'].includes(t.id)) E(L, 'fail runs on a rule or step capsule')
@@ -799,9 +845,9 @@ function meaning(world) {
         if (base.has(o.reason_key) && !base.get(o.reason_key).trim()) E(L, 'fail needs a non-empty reason')
       } else if (STEP_OPS.has(o.name) !== (t.id === 'step')) E(L, STEP_OPS.has(o.name) ? `${o.name} is a script step; only a step capsule runs it` : `a step capsule runs a script step, not ${o.name}`)
       if (STEP_OPS.has(o.name) && t.id === 'step' && op(container(id))?.name !== 'script') E(L, `a ${o.name} step lives inside a script`)
-      if (o.name === 'wait' && !world.events.has(o.event)) E(L, `wait names unknown event ${o.event}`)
+      if (EVENT_WAITS.has(o.name) && !world.events.has(o.event)) E(L, `${o.name} names unknown event ${o.event}`)
       const call = o.name === 'use' && op(world.capsules.get(o.component))?.name === 'script'
-      const timeoutSetting = o.name === 'effect' ? 'logic.effect_timeout_ms' : o.name === 'wait' ? 'logic.wait_timeout_ms' : call ? 'logic.call_timeout_ms' : null
+      const timeoutSetting = o.name === 'effect' ? 'logic.effect_timeout_ms' : EVENT_WAITS.has(o.name) ? 'logic.wait_timeout_ms' : call ? 'logic.call_timeout_ms' : null
       if (timeoutSetting) {
         const d = world.settings.get(timeoutSetting)
         if (!d) E(L, `missing timeout setting ${timeoutSetting}`)
@@ -815,10 +861,26 @@ function meaning(world) {
       // Ports, their types and select's, fallback's and cache's shared value type are checked against the op's
       // signature (matchPorts); what follows is what a signature can't say.
       if (o.name === 'trigger') {
+        if (!world.triggerKinds.has(o.on)) E(L, `unknown trigger kind ${o.on}`)
         if ((o.on === 'event' || o.on === 'button') && !o.ref) E(L, `a ${o.on} trigger names what it listens to (ref)`)
         if (o.on === 'event' && o.ref && !world.events.has(o.ref)) E(L, `trigger names unknown event ${o.ref}${nearest(o.ref, [...world.events.keys()])}`)
         if (o.on === 'button' && o.ref && !world.capsules.has(o.ref)) E(L, `trigger button ${o.ref} does not exist`)
         if (o.on === 'clock' && !o.every_ms) E(L, 'a clock trigger needs every_ms')
+        if (o.on === 'change') {
+          if (!world.events.has('state.changed')) E(L, 'change trigger requires catalogued event state.changed')
+          if (o.source === 'variable') {
+            const variable = op(world.capsules.get(o.ref))
+            if (variable?.name !== 'variable') E(L, `change trigger names unknown variable ${o.ref}`)
+            else if (variable.audience === 'local' && container(o.ref)?.id !== container(id)?.id) E(L, 'change trigger cannot observe a local variable in another component')
+            if (o.field !== undefined) E(L, 'variable change triggers cannot declare field')
+          } else if (o.source === 'state') {
+            const field = fieldOf({ capsule: o.ref, field: o.field })
+            if (!field) E(L, `change trigger names undeclared state field ${o.ref}.${o.field}`)
+            else if (field.audience === 'local' && !within(c, o.ref)) E(L, 'change trigger cannot observe local state in another instance')
+          } else E(L, 'a change trigger needs source variable or state')
+        } else if (o.source !== undefined || o.field !== undefined) E(L, 'source and field are only for change triggers')
+        if (o.on !== 'clock' && o.every_ms !== undefined) E(L, 'every_ms is only for clock triggers')
+        if (['call', 'clock'].includes(o.on) && o.ref !== undefined) E(L, 'ref is only for event, button or change triggers')
       }
       // emit raises only a catalogued in-app event that logic may raise; anything outside goes through an effect step.
       if (o.name === 'emit') {
@@ -984,14 +1046,25 @@ function meaning(world) {
         next.set(f.from, [...(next.get(f.from) ?? []), f.to])
       }
       const triggers = steps.filter(x => op(x).name === 'trigger')
+      const ownOps = [...world.capsules.values()].filter(x => x.id !== id && within(x, id)).map(op).filter(Boolean)
+      for (const trigger of triggers) {
+        const tr = op(trigger), event = tr.on === 'event' ? tr.ref : tr.on === 'change' ? 'state.changed' : null
+        const retriggers = ownOps.some(write => {
+          if (write.name === 'emit') return write.event === event
+          if (!['set', 'state_set'].includes(write.name)) return false
+          if (tr.on === 'event') return tr.ref === 'state.changed'
+          return tr.on === 'change' && (tr.source === 'variable' ? write.name === 'set' && write.variable === tr.ref : write.name === 'state_set' && write.capsule === tr.ref && write.field === tr.field)
+        })
+        if (retriggers) E(L, `script directly re-triggers itself through ${trigger.id}`)
+      }
       // Every path to an index consumer must enter through this loop's body exit.
-      const reachableFrom = (start, skipBodyOf) => {
+      const reachableFrom = (start, skipExit) => {
         const found = new Set(), pending = start ? [start] : []
         while (pending.length) {
           const id = pending.pop()
           if (found.has(id)) continue
           found.add(id)
-          const following = id === skipBodyOf ? (c.flow ?? []).filter(f => f.from === id && f.exit !== 'body').map(f => f.to) : next.get(id) ?? []
+          const following = skipExit ? (c.flow ?? []).filter(f => f.from === id && !skipExit(f)).map(f => f.to) : next.get(id) ?? []
           pending.push(...following)
         }
         return found
@@ -999,7 +1072,7 @@ function meaning(world) {
       for (const s of steps.filter(s => op(s)?.name === 'loop')) {
         const body = reachableFrom(c.flow?.find(f => f.from === s.id && f.exit === 'body')?.to)
         const done = reachableFrom(c.flow?.find(f => f.from === s.id && f.exit === 'done')?.to)
-        const bypass = new Set(triggers.flatMap(t => [...reachableFrom(t.id, s.id)]))
+        const bypass = new Set(triggers.flatMap(t => [...reachableFrom(t.id, f => f.from === s.id && f.exit === 'body')]))
         for (const w of c.wires ?? []) if (w.from.capsule === s.id && w.from.port === 'index') {
           const consumers = new Set(), pending = [w.to.capsule], seen = new Set()
           while (pending.length) {
@@ -1015,6 +1088,11 @@ function meaning(world) {
       for (const s of steps) if (op(s)?.name === 'branch' && op(s).kind)
         for (const exit of exitsOf(s).filter(e => !['catch', 'finally'].includes(e)))
           if (!used.has(`${s.id}.${exit}`)) E(L, `multi-way branch ${s.id} needs its ${exit} exit`)
+      for (const cancel of steps.filter(s => op(s)?.name === 'timer_cancel')) {
+        const starters = new Set(steps.filter(s => op(s)?.name === 'timer_start' && op(s).timer === op(cancel).timer).map(s => s.id))
+        const bypass = new Set(triggers.flatMap(t => [...reachableFrom(t.id, f => starters.has(f.from) && f.exit === 'next')]))
+        if (!starters.size || bypass.has(cancel.id)) E(L, `timer_cancel ${cancel.id} must follow a successful start of its timer by this script on every path`)
+      }
       if (!triggers.length) E(L, 'a script needs a trigger')
       const reached = new Set(), state = new Map(), order = []
       let cyclic = false
@@ -1213,7 +1291,7 @@ function meaning(world) {
     for (const u of p.units ?? []) if (!u.id.startsWith(p.name + '-')) E(L, `unit ${u.id} must start with "${p.name}-"`)
     for (const ev of p.events ?? []) {
       if (!ev.id.startsWith(p.name + '.')) E(L, `event ${ev.id} must start with "${p.name}."`)
-      if (ev.raised_by.includes('renderer')) E(L, `event ${ev.id} can't be raised by the renderer; only the core lists renderer gestures`)
+      if (ev.raised_by.some(kind => kind !== 'logic')) E(L, `event ${ev.id} can't be raised by the renderer or engine; only the core lists those events`)
     }
     for (const a of p.effects ?? []) if (!a.id.startsWith(p.name + '.')) E(L, `effect action ${a.id} must start with "${p.name}."`)
     for (const t of p.types ?? []) {
@@ -1274,11 +1352,13 @@ function checkChangeSet(world, doc, label) {
     pack.doc.capsules = pack.doc.capsules.map(c => trial.capsules.get(c.id)).filter(Boolean)
   for (const [i, entry] of doc.delete.entries()) for (const c of trial.capsules.values()) {
     const refs = [['home.capsule', c.home?.capsule], ['family.of', c.family?.of], ['verdict.capsule', c.verdict?.capsule], ['finally', c.finally]]
-    const o = c.logic?.op
+    const o = effectiveOp(trial, c)
     if (['use', 'map', 'filter', 'reduce', 'group'].includes(o?.name)) refs.push(['logic.op.component', o.component])
     if (o?.name === 'set') refs.push(['logic.op.variable', o.variable])
     if (o?.name === 'effect') refs.push(['logic.op.compensate', o.compensate])
-    if (o?.name === 'trigger' && o.on === 'button') refs.push(['logic.op.ref', o.ref])
+    if (o?.name === 'trigger' && ['button', 'change'].includes(o.on)) refs.push(['logic.op.ref', o.ref])
+    if (['state_get', 'state_set'].includes(o?.name)) refs.push(['logic.op.capsule', o.capsule])
+    if (['timer_start', 'timer_cancel'].includes(o?.name)) refs.push(['logic.op.timer', o.timer])
     for (const [n, w] of (c.wires ?? []).entries()) refs.push([`wires[${n}].from.capsule`, w.from.capsule], [`wires[${n}].to.capsule`, w.to.capsule])
     for (const [n, b] of (c.bindings ?? []).entries()) if (b.source.kind === 'variable') refs.push([`bindings[${n}].source.ref`, b.source.ref])
     for (const [n, f] of (c.flow ?? []).entries()) refs.push([`flow[${n}].from`, f.from], [`flow[${n}].to`, f.to])
@@ -1306,6 +1386,13 @@ function load(files, world, errs) {
 }
 const BASE = [join(ROOT, 'catalogue/settings.json'), join(ROOT, 'catalogue/setting-ledger.json'), join(ROOT, 'catalogue/text.en-GB.json'), join(ROOT, 'catalogue/core.json'), ...jsonFiles(join(ROOT, 'themes'))]
 const VALID = jsonFiles(join(ROOT, 'examples/valid'))
+export { BASE, VALID, ROOT, canonical, normaliseType, sameType, policyOf, resolvedDefault, hostAccepts, structure, newWorld, add, load, meaning, checkWorld, checkChangeSet, effectiveOp }
+export function inspectPorts(world) {
+  let ports
+  const errors = meaning(world, resolved => { ports = resolved })
+  return { ports, errors }
+}
+function run() {
 const args = process.argv.slice(2)
 let worldRevision = 0
 const revisionArg = args.indexOf('--world-revision')
@@ -1391,6 +1478,40 @@ if (args.length) {
   errs.push(...checkWorld(world))
   assert.deepEqual(world, before, 'validation must not change the supplied world')
   if (errs.length) { for (const e of errs) console.log('FAIL', e); process.exit(1) }
+  const recordState = structuredClone(world.capsules.get('lifetimes.panel'))
+  delete recordState.label; recordState.revision++
+  assert.deepEqual(structure(recordState, 'record-state'), [])
+  const stateUpdate = { ...read(join(ROOT, 'examples/valid/change-set-script.json')), text: {},
+    put: [{ capsule: recordState, replaces_revision: recordState.revision - 1 }] }
+  assert.deepEqual(checkChangeSet(world, stateUpdate, 'record-state'), [])
+  recordState.state_fields.cache.default.lookup_key = 12
+  assert(checkChangeSet(world, stateUpdate, 'record-state').some(e => e.includes('state_fields.cache default.lookup_key: expected text')))
+  recordState.state_fields.cache.default.lookup_key = 'cache.entry'
+  recordState.text.title_key = 'capsule.lifetimes.missing.title'
+  assert(checkChangeSet(world, stateUpdate, 'record-state').some(e => e.includes('text key capsule.lifetimes.missing.title has no en-GB text')))
+  console.log('PASS record state defaults are typed data; document text references still resolve')
+  for (const name of ['call', 'event', 'button', 'clock', 'change']) {
+    const missing = structuredClone(world); missing.triggerKinds.delete(name)
+    assert(meaning(missing).some(e => e.includes(`missing trigger kind ${name}`)))
+  }
+  const implicitVariable = structuredClone(world)
+  delete implicitVariable.capsules.get('lifetimes.person').logic
+  assert(meaning(implicitVariable).some(e => e.includes('effective op')))
+  for (const name of ['event', 'variable', 'field', 'all-writes']) {
+    const probe = structuredClone(world)
+    for (const c of probe.capsules.values()) if (effectiveOp(probe, c)?.name === 'script') delete c.logic
+    const fixture = read(join(ROOT, `examples/invalid/state-${name}-self-trigger.json`))
+    for (const p of fixture.put) if (p.capsule.type.id === 'script') delete p.capsule.logic
+    assert(checkChangeSet(probe, fixture, 'implicit-state-script').some(e => e.includes('script directly re-triggers itself')))
+  }
+  for (const name of ['timer-cancel-foreign', 'timer-cancel-unstarted', 'timer-cancel-bypass']) {
+    const probe = structuredClone(world)
+    delete probe.capsules.get('lifetimes.run').logic
+    const fixture = read(join(ROOT, `examples/invalid/state-${name}.json`))
+    for (const p of fixture.put) if (p.capsule.id === 'lifetimes.run') delete p.capsule.logic
+    assert(checkChangeSet(probe, fixture, 'implicit-timer-script').some(e => e.includes('same script') || e.includes('must follow a successful start')))
+  }
+  console.log('PASS lifetime declarations, closed trigger kinds and implicit-script state/timer checks')
   // A reachable body consumer can still run without a loop pass through another flow path.
   for (const route of ['trigger', 'branch', 'catch']) {
     const probe = structuredClone(world), script = probe.capsules.get('typeops.indices')
@@ -1569,3 +1690,5 @@ if (args.length) {
   for (const k of Object.keys(expect)) if (!invalid.some(f => basename(f) === k)) { console.log(`FAIL expect.json names missing file ${k}`); failed = true }
 }
 process.exit(failed ? 1 : 0)
+}
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) run()

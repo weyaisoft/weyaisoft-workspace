@@ -99,7 +99,7 @@ def schema_check(root, schema_name, data, label):
         raise TraceError(f"{label}:{location}: {error.message}")
 
 
-def safe_path(root, value):
+def safe_path(root, value, directory=False):
     path = PurePosixPath(value)
     require(value and "\\" not in value and not path.is_absolute() and ".." not in path.parts and ":" not in value,
             f"Unsafe repository path: {value}")
@@ -107,7 +107,10 @@ def safe_path(root, value):
     actual = root / value
     require(actual.resolve().is_relative_to(root.resolve()), f"Path escapes repository: {value}")
     require(not actual.is_symlink(), f"Symlink is not an inspectable artifact: {value}")
-    require(actual.is_file(), f"Missing artifact: {value}")
+    if directory:
+        require(actual.is_dir(), f"Missing vendored directory: {value}")
+    else:
+        require(actual.is_file(), f"Missing artifact: {value}")
     return actual
 
 
@@ -122,6 +125,30 @@ def artifact_hash(path):
     except UnicodeDecodeError:
         pass
     return hashlib.sha256(data).hexdigest()
+
+
+def repository_files(root):
+    # Include new, nonignored files before staging; Git internals and temp stay out.
+    inventory = set(git(root, "ls-files", "--cached", "--others", "--exclude-standard", "-z").split("\0")) - {""}
+    return {path for path in inventory if (root / path).exists() or (root / path).is_symlink()}
+
+
+def vendored_files(root, entry, inventory):
+    """The tracked files under a vendored entry's directory, in path order."""
+    safe_path(root, entry["path"], directory=True)
+    members = sorted(path for path in inventory if path.startswith(entry["path"] + "/"))
+    require(members, f"{entry['path']}: vendored directory has no tracked files")
+    return members
+
+
+def entry_hash(root, entry, inventory):
+    if entry["mode"] != "vendored":
+        return artifact_hash(safe_path(root, entry["path"]))
+    # One digest over every file's path and content, so an edit, addition, removal or rename anywhere changes it.
+    digest = hashlib.sha256()
+    for path in vendored_files(root, entry, inventory):
+        digest.update(f"{path}\0{artifact_hash(safe_path(root, path))}\0".encode("utf-8"))
+    return digest.hexdigest()
 
 
 def read_records(root):
@@ -237,17 +264,33 @@ def validate_files(root, manifest, records, items, graph, strict):
     files = manifest["files"]
     paths = [entry["path"] for entry in files]
     require(len(paths) == len(set(paths)), "Duplicate artifact path")
-    # Include new, nonignored files before staging; Git internals and temp stay out.
-    inventory = set(git(root, "ls-files", "--cached", "--others", "--exclude-standard", "-z").split("\0")) - {""}
-    inventory = {path for path in inventory if (root / path).exists() or (root / path).is_symlink()}
-    require(set(paths) == inventory, f"Artifact coverage mismatch; unmapped: {sorted(inventory - set(paths))}; obsolete: {sorted(set(paths) - inventory)}")
+    inventory = repository_files(root)
+    # A vendored entry covers every tracked file under its directory; nothing inside it is mapped separately.
+    vendored = sorted(entry["path"] for entry in files if entry["mode"] == "vendored")
+    for path in paths:
+        for directory in vendored:
+            if path.startswith(directory + "/"):
+                require(path not in vendored, f"{path}: vendored directory is nested inside vendored directory {directory}")
+                raise TraceError(f"{path}: covered by vendored directory {directory}; remove its own mapping")
+    covered = {path for path in inventory if any(path.startswith(directory + "/") for directory in vendored)}
+    expected = inventory - covered
+    mapped = set(paths) - set(vendored)
+    require(mapped == expected, f"Artifact coverage mismatch; unmapped: {sorted(expected - mapped)}; obsolete: {sorted(mapped - expected)}")
     for entry in files:
         path = entry["path"]
-        actual = safe_path(root, path)
+        if entry["mode"] == "vendored":
+            vendored_files(root, entry, inventory)
+            for label, source in (("licence file", entry["licence"]), ("lock file", entry["provenance"].get("lock_file"))):
+                if source is not None:
+                    require(source in inventory, f"{path}: {label} {source} is not a tracked file")
+                    safe_path(root, source)
+        else:
+            require("provenance" not in entry and "licence" not in entry, f"{path}: only vendored entries take provenance and licence")
+            actual = safe_path(root, path)
         if path == "PRD/traceability.yaml":
             require(entry["reviewed_sha256"] is None, "The artifact map must not hash itself")
         elif strict:
-            require(entry["reviewed_sha256"] == artifact_hash(actual), f"{path}: content changed since its recorded review; review its trace links and refresh its hash")
+            require(entry["reviewed_sha256"] == entry_hash(root, entry, inventory), f"{path}: content changed since its recorded review; review its trace links and refresh its hash")
         refs = entry["references"]
         ids = [ref["id"] for ref in refs]
         require(len(ids) == len(set(ids)), f"{path}: duplicate reference")
@@ -374,7 +417,8 @@ def validate(root, base=None, impact=None):
         require(impact in items, f"Unknown impact ID: {impact}")
         affected_ids = affected(impact, graph)
         affected_files = sorted(entry["path"] for entry in files if {ref["id"] for ref in entry["references"]} & set(affected_ids))
-        unreviewed = sorted(entry["path"] for entry in files if entry["path"] != "PRD/traceability.yaml" and entry["reviewed_sha256"] != artifact_hash(root / entry["path"]))
+        inventory = repository_files(root)
+        unreviewed = sorted(entry["path"] for entry in files if entry["path"] != "PRD/traceability.yaml" and entry["reviewed_sha256"] != entry_hash(root, entry, inventory))
         return {"mode": "impact_only", "items": affected_ids, "files": affected_files, "unreviewed_files": unreviewed}
     validate_completion(items, files)
     if base:
