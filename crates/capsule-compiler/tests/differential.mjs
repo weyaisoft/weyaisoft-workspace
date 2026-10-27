@@ -304,6 +304,30 @@ try {
   compare('parse-batch', reference([...files, malformed, trailing]), parseBatch)
   assert.equal(parseBatch.errors.length, 2, 'all malformed entries are reported before leaving parse')
 
+  // A broken schema index is reported whole: as a document, and installed as schemas/index.json at start-up.
+  for (const path of invalid.filter(path => document(path).tag === 'capsuleer/schema-index@1')) {
+    const result = await native([path])
+    compare(`index/${basename(path)}`, reference([...files, path]), result)
+    assert.equal(result.errors.length, document(path).schema.length, `${basename(path)}: capc and validate.mjs report as many index problems`)
+  }
+  const brokenIndex = join(root, 'examples/invalid/schema-index-every-problem.json')
+  const indexProblems = document(brokenIndex).schema.map(e => e.replace(basename(brokenIndex), 'schemas/index.json'))
+  assert.equal(indexProblems.length, 10, 'the broken index example has ten problems')
+  const installed = join(temporary, 'broken-index')
+  for (const part of ['validate.mjs', 'schemas', 'catalogue', 'themes', 'examples/valid']) cpSync(join(root, part), join(installed, part), { recursive: true })
+  cpSync(brokenIndex, join(installed, 'schemas/index.json'))
+  const startup = spawnSync(process.execPath, [join(installed, 'validate.mjs')], { encoding: 'utf8', windowsHide: true })
+  assert.equal(startup.status, 1, 'validate.mjs refuses a broken installed index')
+  assert.equal(startup.stdout, '', 'and stops before checking any example')
+  assert.deepEqual(startup.stderr.trim().split('\n'), indexProblems, 'listing every problem')
+  const nativeStartup = spawnSync(binary, ['check', '--schemas', installed], { cwd: installed, encoding: 'utf8', windowsHide: true })
+  assert.ifError(nativeStartup.error)
+  assert.equal(nativeStartup.status, 1, nativeStartup.stderr)
+  const startupErrors = nativeStartup.stdout.trim().split('\n').map(line => JSON.parse(line))
+  assert(startupErrors.every(e => e.phase === 'schema' && e.path.startsWith('schemas/index.json')), 'capc stops at the index too')
+  assert.equal(startupErrors.length, indexProblems.length, 'capc lists every installed index problem')
+  console.log(`PASS broken schema indexes: every problem reported by both checkers, as documents and at start-up (${indexProblems.length} in one index)`)
+
   const seed = files.map(path => JSON.parse(readFileSync(path, 'utf8'))).flatMap(d => d.schema === 'capsuleer/capsule@1' ? [d] : d.capsules ?? [])[0]
   assert(seed, 'a capsule fixture is required for entry diagnostics')
   const members = ['first', 'second', 'sound'].map(name => ({ ...structuredClone(seed), id: `phaseprobe.${name}` }))

@@ -26,6 +26,8 @@ pub const DOCUMENT_TYPES: &[&str] = &[
     "capsuleer/change-set@1",
     "capsuleer/trace@1",
 ];
+/// The schema of schemas/index.json, listed in the index like every other schema.
+pub const INDEX_SCHEMA: &str = "urn:capsuleer:schema-index:1";
 const KEYWORDS: &[&str] = &[
     "$schema",
     "$id",
@@ -143,36 +145,38 @@ impl Schemas {
             }
         }
     }
+    /// The index's shape is its own schema's; only what needs the installed files or several entries is checked here.
+    /// Every problem is reported, as validate.mjs's checkIndex does.
     pub fn index(&self, doc: &Value, path: &str) -> Vec<Diagnostic> {
-        let mut e = vec![];
+        let mut e = match self.docs.get(INDEX_SCHEMA) {
+            Some(schema) => self.check(schema, doc, path, schema, ""),
+            None => vec![Diagnostic::new(
+                Phase::Schema,
+                "S_INDEX",
+                "",
+                path,
+                format!("no installed schema has $id {INDEX_SCHEMA}"),
+            )],
+        };
+        if !doc["schemas"].is_array() {
+            return e;
+        }
         let mut seen = BTreeSet::new();
         let mut bad =
             |message: String| e.push(Diagnostic::new(Phase::Schema, "S_INDEX", "", path, message));
-        if s(&doc["schema"]) != "capsuleer/schema-index@1" || !doc["schemas"].is_array() {
-            bad("expected a schema index".into());
-            return e;
-        }
-        for k in entries(doc).map(|(k, _)| k) {
-            if !["schema", "schemas"].contains(&k.as_str()) {
-                bad(format!("unknown field {k}"));
-            }
-        }
         for x in list(&doc["schemas"]) {
-            let name = s(&x["file"]);
-            for (k, _) in entries(x) {
-                if !["file", "$id", "purpose"].contains(&k.as_str()) {
-                    bad(format!("unknown entry field {k}"));
-                }
-            }
+            let Some(name) = x["file"].as_str() else {
+                continue;
+            };
             if !seen.insert(name) {
-                bad(format!("duplicate schema {name}"));
+                bad(format!("duplicate file {name}"));
             }
-            if self.files.get(name).map(String::as_str) != Some(s(&x["$id"])) {
-                bad(format!("unknown file or schema id {name}"));
-            }
-            let purpose = s(&x["purpose"]);
-            if purpose.trim().is_empty() || purpose.contains(['\n', '\r']) {
-                bad(format!("{name} needs a one-line purpose"));
+            match self.files.get(name) {
+                None => bad(format!("lists nonexistent schema {name}")),
+                Some(id) if x["$id"].as_str() != Some(id.as_str()) => {
+                    bad(format!("wrong $id for {name}"))
+                }
+                Some(_) => {}
             }
         }
         for name in self.files.keys() {
@@ -516,6 +520,27 @@ mod tests {
         let index: Value =
             serde_json::from_slice(&fs::read(root.join("schemas/index.json")).unwrap()).unwrap();
         assert!(schemas.index(&index, "index").is_empty());
+        assert!(list(&index["schemas"]).iter().any(|x| s(&x["$id"]) == INDEX_SCHEMA));
+        let broken: Value = serde_json::from_slice(
+            &fs::read(root.join("examples/invalid/schema-index-every-problem.json")).unwrap(),
+        )
+        .unwrap();
+        let errors = schemas.index(&broken, "index");
+        let files: Vec<&str> = errors
+            .iter()
+            .filter(|e| e.code == "S_INDEX")
+            .map(|e| e.message.as_str())
+            .collect();
+        assert_eq!(
+            files,
+            [
+                "wrong $id for test.schema.json",
+                "duplicate file core.schema.json",
+                "lists nonexistent schema missing.schema.json",
+                "missing schema value-types.schema.json"
+            ]
+        );
+        assert_eq!(errors.len(), 10, "every structural problem too: {errors:?}");
         for directory in ["catalogue", "themes", "examples/valid"] {
             for path in crate::json_files(&root.join(directory)) {
                 let doc: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();

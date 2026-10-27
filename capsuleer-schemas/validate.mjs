@@ -82,24 +82,23 @@ for (const file of schemaFiles) {
   schemas.set(s.$id, s)
   schemaIds.set(basename(file), s.$id)
 }
+// The index's shape is its own schema's; only what needs the installed files or several entries is checked here.
+const INDEX_SCHEMA = 'urn:capsuleer:schema-index:1'
 function checkIndex(index, label) {
   const errs = [], seen = new Set()
-  if (index?.schema !== 'capsuleer/schema-index@1' || !Array.isArray(index.schemas)) return [`${label}: expected a schema index`]
-  for (const key of Object.keys(index)) if (!['schema', 'schemas'].includes(key)) errs.push(`${label}: unknown field "${key}"`)
+  if (!schemas.has(INDEX_SCHEMA)) errs.push(`${label}: no installed schema has $id ${INDEX_SCHEMA}`)
+  else check(schemas.get(INDEX_SCHEMA), index, label, schemas.get(INDEX_SCHEMA), errs)
+  if (!Array.isArray(index?.schemas)) return errs
   for (const entry of index.schemas) {
-    if (!entry || typeof entry !== 'object' || typeof entry.file !== 'string') { errs.push(`${label}: invalid schema entry`); continue }
-    for (const key of Object.keys(entry)) if (!['file', '$id', 'purpose'].includes(key)) errs.push(`${label}: ${entry.file}: unknown field "${key}"`)
+    if (typeof entry?.file !== 'string') continue
     if (seen.has(entry.file)) errs.push(`${label}: duplicate file ${entry.file}`)
     seen.add(entry.file)
     if (!schemaIds.has(entry.file)) errs.push(`${label}: lists nonexistent schema ${entry.file}`)
     else if (entry.$id !== schemaIds.get(entry.file)) errs.push(`${label}: wrong $id for ${entry.file}`)
-    if (typeof entry.purpose !== 'string' || !entry.purpose.trim() || entry.purpose.includes('\n') || entry.purpose.includes('\r')) errs.push(`${label}: ${entry.file} needs a one-line purpose`)
   }
   for (const file of schemaIds.keys()) if (!seen.has(file)) errs.push(`${label}: missing schema ${file}`)
   return errs
 }
-const indexErrors = checkIndex(read(join(ROOT, 'schemas/index.json')), 'schemas/index.json')
-if (indexErrors.length) { console.error(indexErrors[0]); process.exit(1) }
 function resolve(ref, base) {
   const [uri, frag] = ref.split('#')
   const doc = uri ? schemas.get(uri) : base
@@ -186,6 +185,9 @@ function check(s, v, path, base, errs) {
   }
   if (s.not) { const e = []; check(s.not, v, path, base, e); if (!e.length) errs.push(`${path}: must not match`) }
 }
+// A broken index stops the run before any example is checked, with every problem it has.
+const indexErrors = checkIndex(read(join(ROOT, 'schemas/index.json')), 'schemas/index.json')
+if (indexErrors.length) { for (const e of indexErrors) console.error(e); process.exit(1) }
 const BY_SCHEMA = {
   'capsuleer/setting-catalogue@1': 'urn:capsuleer:setting-catalogue:1', 'capsuleer/setting-value@1': 'urn:capsuleer:setting-value:1',
   'capsuleer/capsule-type@1': 'urn:capsuleer:capsule-type:1', 'capsuleer/capsule@1': 'urn:capsuleer:capsule:1',
@@ -1907,11 +1909,17 @@ if (args.length) {
   const values = []; checkValue(newWorld(), { ...a, unique: true }, records, 'list', values)
   assert.deepEqual(values, ['list: items repeat'])
   const index = read(join(ROOT, 'schemas/index.json'))
-  assert(checkIndex({ ...index, note: 'unexpected' }, 'index').some(e => e.includes('unknown field "note"')))
-  assert(checkIndex({ ...index, schemas: index.schemas.map((entry, i) => i ? entry : { ...entry, deprecated: false }) }, 'index').some(e => e.includes('unknown field "deprecated"')))
-  assert(checkIndex({ ...index, schemas: [...index.schemas, { file: 'missing.schema.json', $id: 'missing', purpose: 'Missing file.' }] }, 'index').some(e => e.includes('lists nonexistent schema')))
-  assert(checkIndex({ ...index, schemas: [...index.schemas, index.schemas[0]] }, 'index').some(e => e.includes('duplicate file')))
-  assert(checkIndex({ ...index, schemas: index.schemas.map((entry, i) => i ? entry : { ...entry, $id: 'wrong' }) }, 'index').some(e => e.includes('wrong $id')))
+  assert.deepEqual(checkIndex(index, 'index'), [])
+  assert(index.schemas.some(entry => entry.$id === INDEX_SCHEMA), 'the index lists its own schema')
+  for (const broken of [null, [], { schema: 'capsuleer/schema-index@1' }, { ...index, schemas: {} }]) assert(checkIndex(broken, 'index').length)
+  // One run reports every problem, the schema's and the file system's alike, in one list.
+  const brokenIndex = [], every = 'schema-index-every-problem.json', pattern = schemas.get(INDEX_SCHEMA).$defs.Entry.properties.purpose.pattern
+  load([join(ROOT, 'examples/invalid', every)], newWorld(), brokenIndex)
+  assert.deepEqual(brokenIndex, [`${every}: unknown field "note"`, `${every}.schemas[0]: unknown field "deprecated"`,
+    `${every}.schemas[2].purpose: " 　 " does not match ${pattern}`, `${every}.schemas[3]: missing "purpose"`,
+    `${every}.schemas[8].purpose: "Named design parts and their styles\\nin each interaction state." does not match ${pattern}`,
+    `${every}.schemas[23]: expected object, got string`, `${every}: wrong $id for test.schema.json`, `${every}: duplicate file core.schema.json`,
+    `${every}: lists nonexistent schema missing.schema.json`, `${every}: missing schema value-types.schema.json`])
   console.log('PASS canonical comparisons, const, enum, uniqueItems, list unique and schema index regressions')
   const world = newWorld(worldRevision), errs = []
   load([...BASE, ...VALID], world, errs)
