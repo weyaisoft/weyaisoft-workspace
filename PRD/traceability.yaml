@@ -6478,11 +6478,13 @@ files:
   - id: BRN-0031
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0003
-    reviewed_revision: 10
-    review_note: 'Reviewed this revision: adds the scripting survey (BRN-0030) and the see-and-run rerun
-      (BRN-0031), with their requirements, architecture and plan (REQ-0037 to REQ-0042, ARC-0018, ARC-0019,
-      IMP-0022, IMP-0023, TST-0022 to TST-0027), and puts the schema revision first.'
+    reviewed_revision: 11
+    review_note: 'Reviewed this revision: adds owner''s scoped views (BRN-0032) and carries them into
+      the app map''s requirement and design.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6559,7 +6561,7 @@ files:
   - id: ARC-0010
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 73cb0239697f9f8dcc81e9cbcf58d9e35fe3731b488f7cd80118d520ae63fe40
+  reviewed_sha256: e18f9d6e6cbe36ffa9fcb867516749cd5eaedeae1897b20c6f56045b158c35a1
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -6628,11 +6630,13 @@ files:
   - id: BRN-0031
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0001
-    reviewed_revision: 13
-    review_note: 'Reviewed this revision: adds the scripting survey (BRN-0030) and the see-and-run rerun
-      (BRN-0031), with their requirements, architecture and plan (REQ-0037 to REQ-0042, ARC-0018, ARC-0019,
-      IMP-0022, IMP-0023, TST-0022 to TST-0027), and puts the schema revision first.'
+    reviewed_revision: 14
+    review_note: 'Reviewed this revision: adds owner''s scoped views (BRN-0032) and carries them into
+      the app map''s requirement and design.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6745,7 +6749,7 @@ files:
   - id: BRN-0022
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: a9c0c4a4195ba07fd2d7287e109a300b72122d7ef796c874e0be9ae13ba00827
+  reviewed_sha256: 06a368de1be8cbcab13e083451b371e8d3aa6b625d9ec22dcc90384896952b2e
 - path: PRD/experiments/one-capsule.md
   role: support
   mode: inline
@@ -7143,6 +7147,9 @@ files:
   - id: TST-0027
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
     reviewed_revision: 10
     review_note: 'Reviewed this revision: adds the scripting survey (BRN-0030) and the see-and-run rerun
@@ -7194,7 +7201,7 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Reviewed against the Git hook acceptance test.
-  reviewed_sha256: faa5272cbd0c431bf9e40a25e804c669d2ca7eb3bb56654ccdb36e95b63ffcb0
+  reviewed_sha256: c536469617063d8b99018c87231b9c04812de5db9d20e492cb0e0ae5cc99be30
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -7323,11 +7330,13 @@ files:
   - id: BRN-0031
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0002
-    reviewed_revision: 12
-    review_note: 'Reviewed this revision: adds the scripting survey (BRN-0030) and the see-and-run rerun
-      (BRN-0031), with their requirements, architecture and plan (REQ-0037 to REQ-0042, ARC-0018, ARC-0019,
-      IMP-0022, IMP-0023, TST-0022 to TST-0027), and puts the schema revision first.'
+    reviewed_revision: 13
+    review_note: 'Reviewed this revision: adds owner''s scoped views (BRN-0032) and carries them into
+      the app map''s requirement and design.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -7458,7 +7467,7 @@ files:
   - id: REQ-0021
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 7b88ec43b0090d4781487cf05a1b9ec1a125bbc2edcd84f692d49fdddf97e8b7
+  reviewed_sha256: ba88b53eb92ab71078138e97720596ea5f732ededa8eee32752af78218978666
 - path: PRD/research/scripting-needs.md
   role: support
   mode: inline
