@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0015 BRN-0016 REQ-0012 BRN-0019 REQ-0014 BRN-0020 REQ-0015
 // Capsuleer schema validator. No dependencies (Node 18+).
+// trace: ARC-0023 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 IMP-0028 REQ-0050 TST-0035
 //
 //   node validate.mjs                 check the schemas, the catalogue, core types, every example in examples/valid
 //                                     (which must pass together, as one world) and every file in examples/invalid
@@ -15,7 +16,7 @@
 // signature, events, effect actions, wires, packages and migrations. Reads files only; writes nothing.
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, dirname, basename } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
 
 // trace: BRN-0027 BRN-0030 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0018 IMP-0022 TST-0009 TST-0024
@@ -477,7 +478,14 @@ function resolvedDefault(world, type, settingId) {
 // A value that only holds a place: TODO, TBD, test, lorem ipsum, n/a, dashes or dots.
 const placeholder = v => /^\s*(todo|tbd|tba|test|testing|placeholder|n\/a|none|x+|-+|\.+|\?+)\s*\.?\s*$/i.test(v) ||
   /\b(TODO|TBD|FIXME)\b/.test(v) || /\b(lorem ipsum|fill (this|me) in)\b/i.test(v)
-function meaning(world) {
+function effectiveOp(world, c) {
+  const name = world.types.get(c?.type?.id)?.logic?.op
+  return c?.logic?.op ?? (name ? { name } : undefined)
+}
+function hostAccepts(host, typeId) {
+  return typeId !== 'app' && (typeId === 'group' || host.accepts.includes('*') || host.accepts.includes(typeId))
+}
+function meaning(world, resolvedPorts) {
   const errs = []
   const E = (label, msg) => errs.push(`${label}: ${msg}`)
   for (const code of ['step_budget', 'time_budget', 'memory_budget', 'value_size', 'chain_budget', 'queue_full',
@@ -525,10 +533,7 @@ function meaning(world) {
     for (const [k, v] of Object.entries(t.defaults ?? {})) if (k === 'design.parts') for (const p of Object.keys(v)) if (!partNames.includes(p)) E(L, `default style for unknown part ${p}`)
   }
   const usedKeymaps = new Set()
-  const op = c => {
-    const name = world.types.get(c?.type?.id)?.logic?.op
-    return c?.logic?.op ?? (name ? { name } : undefined)
-  }
+  const op = c => effectiveOp(world, c)
   const effectBudget = c => op(c)?.max_effects ?? 0
   const LIST_CALLS = new Set(['map', 'filter', 'reduce', 'group'])
   const ordered = ['int', 'decimal', 'duration', 'timestamp', 'date', 'time_of_day']
@@ -648,6 +653,7 @@ function meaning(world) {
   }
   const portsByCapsule = new Map()
   for (const [id, c] of world.capsules) portsByCapsule.set(id, matchPorts(c, `capsule ${id} (${c.label})`))
+  resolvedPorts?.(portsByCapsule)
   const portsOf = c => portsByCapsule.get(c.id) ?? []
   // System values bound per-component declarations. Omitted declarations inherit the catalogue/type default.
   const limit = (c, id, parents = []) => {
@@ -715,7 +721,7 @@ function meaning(world) {
           holder = up
           if (!h) break
         }
-        if (h && !h.accepts.includes('*') && !h.accepts.includes(t.id)) E(L, `host ${at} does not accept type ${t.id}`)
+        if (h && !hostAccepts(h, t.id)) E(L, `host ${at} does not accept type ${t.id}`)
       }
       const seen = new Set([id])
       for (let p = parent; p?.home; p = world.capsules.get(p.home.capsule)) {
@@ -1306,6 +1312,13 @@ function load(files, world, errs) {
 }
 const BASE = [join(ROOT, 'catalogue/settings.json'), join(ROOT, 'catalogue/setting-ledger.json'), join(ROOT, 'catalogue/text.en-GB.json'), join(ROOT, 'catalogue/core.json'), ...jsonFiles(join(ROOT, 'themes'))]
 const VALID = jsonFiles(join(ROOT, 'examples/valid'))
+export { BASE, VALID, ROOT, canonical, normaliseType, sameType, policyOf, resolvedDefault, hostAccepts, structure, newWorld, add, load, meaning, checkWorld, checkChangeSet, effectiveOp }
+export function inspectPorts(world) {
+  let ports
+  const errors = meaning(world, resolved => { ports = resolved })
+  return { ports, errors }
+}
+function run() {
 const args = process.argv.slice(2)
 let worldRevision = 0
 const revisionArg = args.indexOf('--world-revision')
@@ -1569,3 +1582,5 @@ if (args.length) {
   for (const k of Object.keys(expect)) if (!invalid.some(f => basename(f) === k)) { console.log(`FAIL expect.json names missing file ${k}`); failed = true }
 }
 process.exit(failed ? 1 : 0)
+}
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) run()

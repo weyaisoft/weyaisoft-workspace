@@ -1,0 +1,829 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "matrixports",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "events": [
+    {
+      "id": "matrixports.ready",
+      "purpose": "A declared event for the emitter port witness.",
+      "raised_by": [
+        "logic"
+      ],
+      "payload": []
+    }
+  ],
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "matrixports.program",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "matrixports"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "matrixports"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.matrixports.program.title",
+        "intent": "Supplies a checked program port witness for schema discovery.",
+        "description": "A concrete signature instance checked by the schema validator, used to illustrate compatible ports without treating type parameters as concrete types."
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "matrixports.input",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "matrixports"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "matrixports"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.matrixports.input.title",
+        "intent": "Supplies a checked input port witness for schema discovery.",
+        "description": "A concrete signature instance checked by the schema validator, used to illustrate compatible ports without treating type parameters as concrete types."
+      },
+      "home": {
+        "capsule": "matrixports.program",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "input",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "matrixports.disabled",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "matrixports"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "matrixports"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.matrixports.disabled.title",
+        "intent": "Supplies a checked disabled port witness for schema discovery.",
+        "description": "A concrete signature instance checked by the schema validator, used to illustrate compatible ports without treating type parameters as concrete types."
+      },
+      "home": {
+        "capsule": "matrixports.program",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "disabled"
+        }
+      },
+      "ports": [
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "matrixports.clock",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "matrixports"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "matrixports"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.matrixports.clock.title",
+        "intent": "Supplies a checked clock port witness for schema discovery.",
+        "description": "A concrete signature instance checked by the schema validator, used to illustrate compatible ports without treating type parameters as concrete types."
+      },
+      "home": {
+        "capsule": "matrixports.program",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "clock"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "matrixports.range",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "matrixports"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "matrixports"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.matrixports.range.title",
+        "intent": "Supplies a checked range port witness for schema discovery.",
+        "description": "A concrete signature instance checked by the schema validator, used to illustrate compatible ports without treating type parameters as concrete types."
+      },
+      "home": {
+        "capsule": "matrixports.program",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "range",
+          "lo_inclusive": true,
+          "hi_inclusive": true
+        }
+      },
+      "ports": [
+        {
+          "name": "value",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "lo",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "hi",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "matrix.input"
+          }
+        },
+        {
+          "port": "lo",
+          "source": {
+            "kind": "context",
+            "ref": "matrix.input"
+          }
+        },
+        {
+          "port": "hi",
+          "source": {
+            "kind": "context",
+            "ref": "matrix.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "matrixports.member",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "matrixports"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "matrixports"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.matrixports.member.title",
+        "intent": "Supplies a checked member port witness for schema discovery.",
+        "description": "A concrete signature instance checked by the schema validator, used to illustrate compatible ports without treating type parameters as concrete types."
+      },
+      "home": {
+        "capsule": "matrixports.program",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "member",
+          "values": [
+            "ready"
+          ]
+        }
+      },
+      "ports": [
+        {
+          "name": "value",
+          "direction": "in",
+          "value_type": {
+            "kind": "text",
+            "max_bytes": 64,
+            "format": "token"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "matrix.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "matrixports.clamp",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "matrixports"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "matrixports"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.matrixports.clamp.title",
+        "intent": "Supplies a checked clamp port witness for schema discovery.",
+        "description": "A concrete signature instance checked by the schema validator, used to illustrate compatible ports without treating type parameters as concrete types."
+      },
+      "home": {
+        "capsule": "matrixports.program",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "clamp"
+        }
+      },
+      "ports": [
+        {
+          "name": "value",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "lo",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "hi",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "matrix.input"
+          }
+        },
+        {
+          "port": "lo",
+          "source": {
+            "kind": "context",
+            "ref": "matrix.input"
+          }
+        },
+        {
+          "port": "hi",
+          "source": {
+            "kind": "context",
+            "ref": "matrix.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "matrixports.round",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "matrixports"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "matrixports"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.matrixports.round.title",
+        "intent": "Supplies a checked round port witness for schema discovery.",
+        "description": "A concrete signature instance checked by the schema validator, used to illustrate compatible ports without treating type parameters as concrete types."
+      },
+      "home": {
+        "capsule": "matrixports.program",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "round",
+          "quantum": "1",
+          "mode": "half_even"
+        }
+      },
+      "ports": [
+        {
+          "name": "value",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "matrix.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "matrixports.any",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "matrixports"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "matrixports"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.matrixports.any.title",
+        "intent": "Supplies a checked any port witness for schema discovery.",
+        "description": "A concrete signature instance checked by the schema validator, used to illustrate compatible ports without treating type parameters as concrete types."
+      },
+      "home": {
+        "capsule": "matrixports.program",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "any"
+        }
+      },
+      "bindings": [
+        {
+          "port": "in",
+          "source": {
+            "kind": "context",
+            "ref": "matrix.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "matrixports.not",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "matrixports"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "matrixports"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.matrixports.not.title",
+        "intent": "Supplies a checked not port witness for schema discovery.",
+        "description": "A concrete signature instance checked by the schema validator, used to illustrate compatible ports without treating type parameters as concrete types."
+      },
+      "home": {
+        "capsule": "matrixports.program",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "not"
+        }
+      },
+      "bindings": [
+        {
+          "port": "in",
+          "source": {
+            "kind": "context",
+            "ref": "matrix.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "matrixports.cycle",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "matrixports"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "matrixports"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.matrixports.cycle.title",
+        "intent": "Supplies a checked cycle port witness for schema discovery.",
+        "description": "A concrete signature instance checked by the schema validator, used to illustrate compatible ports without treating type parameters as concrete types."
+      },
+      "home": {
+        "capsule": "matrixports.program",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "cycle",
+          "unit": "percent",
+          "initial": "0",
+          "step": {
+            "kind": "add",
+            "by": "1"
+          },
+          "min": "0",
+          "max": "100",
+          "end": "reset",
+          "duration_ms": 10,
+          "rounding": "half_even"
+        }
+      },
+      "ports": [
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "matrixports.latch",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "matrixports"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "matrixports"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.matrixports.latch.title",
+        "intent": "Supplies a checked latch port witness for schema discovery.",
+        "description": "A concrete signature instance checked by the schema validator, used to illustrate compatible ports without treating type parameters as concrete types."
+      },
+      "home": {
+        "capsule": "matrixports.program",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "latch"
+        }
+      },
+      "bindings": [
+        {
+          "port": "set",
+          "source": {
+            "kind": "context",
+            "ref": "matrix.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "matrixports.sample",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "matrixports"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "matrixports"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.matrixports.sample.title",
+        "intent": "Supplies a checked sample port witness for schema discovery.",
+        "description": "A concrete signature instance checked by the schema validator, used to illustrate compatible ports without treating type parameters as concrete types."
+      },
+      "home": {
+        "capsule": "matrixports.program",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "sample"
+        }
+      },
+      "ports": [
+        {
+          "name": "value",
+          "direction": "in",
+          "value_type": {
+            "kind": "bool"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "matrix.input"
+          }
+        },
+        {
+          "port": "take",
+          "source": {
+            "kind": "context",
+            "ref": "matrix.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "matrixports.peak",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "matrixports"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "matrixports"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.matrixports.peak.title",
+        "intent": "Supplies a checked peak port witness for schema discovery.",
+        "description": "A concrete signature instance checked by the schema validator, used to illustrate compatible ports without treating type parameters as concrete types."
+      },
+      "home": {
+        "capsule": "matrixports.program",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "peak"
+        }
+      },
+      "ports": [
+        {
+          "name": "value",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "matrix.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "matrixports.emit",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "matrixports"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "matrixports"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.matrixports.emit.title",
+        "intent": "Supplies a checked emit port witness for schema discovery.",
+        "description": "A concrete signature instance checked by the schema validator, used to illustrate compatible ports without treating type parameters as concrete types."
+      },
+      "home": {
+        "capsule": "matrixports.program",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "emit",
+          "event": "matrixports.ready"
+        }
+      },
+      "bindings": [
+        {
+          "port": "when",
+          "source": {
+            "kind": "context",
+            "ref": "matrix.input"
+          }
+        }
+      ]
+    }
+  ],
+  "text": {
+    "capsule.matrixports.program.title": "program ports",
+    "capsule.matrixports.input.title": "input ports",
+    "capsule.matrixports.disabled.title": "disabled ports",
+    "capsule.matrixports.clock.title": "clock ports",
+    "capsule.matrixports.range.title": "range ports",
+    "capsule.matrixports.member.title": "member ports",
+    "capsule.matrixports.clamp.title": "clamp ports",
+    "capsule.matrixports.round.title": "round ports",
+    "capsule.matrixports.any.title": "any ports",
+    "capsule.matrixports.not.title": "not ports",
+    "capsule.matrixports.cycle.title": "cycle ports",
+    "capsule.matrixports.latch.title": "latch ports",
+    "capsule.matrixports.sample.title": "sample ports",
+    "capsule.matrixports.peak.title": "peak ports",
+    "capsule.matrixports.emit.title": "emit ports"
+  }
+}
