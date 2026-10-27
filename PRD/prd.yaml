@@ -780,12 +780,13 @@ items:
   description: The app map shows every bar, page, capsule and setting, with layers for structure, logic and wires,
     data bindings and settings, plus search and a minimap. Logic draws in Blueprint style - thin wires carry values,
     thick wires carry a script's order. Selecting an item shows where it is in the shell, and a hidden or removed
-    capsule can be restored from the map. Clicking a capsule scopes the view to it, everything inside it and the
-    wires between them; a wire leaving the scope ends in a stub naming its other end, which moves the scope there when
-    clicked, and a breadcrumb of parents steps back out (BRN-0032). The map is itself made of capsules. Editing in the
+    capsule can be restored from the map. Zooming into a capsule shows its direct children as closed nodes with the
+    ports they expose and the wires between them, one nesting level at a time; a wire leaving the zoomed capsule ends
+    in a stub naming its other end, which zooms there when clicked, and a breadcrumb of parents steps back out
+    (BRN-0032). The map is itself made of capsules. Editing in the
     map is not in this release (BRN-0017). Acceptance - every compiled capsule and wire appears in the map; search finds any capsule by name or id;
-    restoring from the map brings a hidden capsule back to its place; a scoped view shows exactly the selected
-    capsule's tree, its internal wires and a stub for every wire leaving it.
+    restoring from the map brings a hidden capsule back to its place; zooming into a capsule shows exactly its direct
+    children, the wires between them and a stub for every wire leaving it.
   status: draft
   origin_ids:
   - BRN-0017
@@ -803,7 +804,7 @@ items:
   - id: BRN-0032
     relation: derives_from
     reviewed_revision: 1
-    review_note: Reviewed against scoped views with stubs and a breadcrumb.
+    review_note: Reviewed against zooming one level at a time, with stubs and a breadcrumb.
   history:
   - revision: 1
     summary: Draft the first release's app map.

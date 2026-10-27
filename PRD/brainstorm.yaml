@@ -594,11 +594,13 @@ items:
 - id: BRN-0032
   revision: 1
   kind: product_idea
-  title: Scoped views in the visual editor - click an element to see only its tree
-  description: owner - clicking an element only shows the nodes and connectors for that element and its tree. Read
-    back by the lead - the view keeps the selected capsule, everything inside it, and the wires between them; a wire
-    that leaves the scope ends in a stub at the edge naming what it connects to, and clicking the stub moves the scope
-    there; the selected capsule's parents show as a breadcrumb to step back out. It applies wherever the map draws
+  title: Scoped views in the visual editor - zoom into a capsule to see what it contains
+  description: owner - clicking an element only shows the nodes and connectors for that element and its tree; because
+    capsules are nested, zooming into a capsule and showing the capsules it contains makes sense. Read back by the
+    lead - zooming into a capsule shows its direct children as nodes, each closed and showing only the ports it
+    exposes, with the wires between them; zooming into a child goes one level deeper; a wire that leaves the zoomed
+    capsule ends in a stub at the edge naming what it connects to, and clicking the stub zooms there; the parents show
+    as a breadcrumb to step back out. It applies wherever the map draws
     capsules and wires - the read-only map in CAS and the editor after it.
   status: accepted
   origin_ids:
@@ -611,5 +613,5 @@ items:
     review_note: Reviewed against the app map and Blueprint-style editor it scopes.
   history:
   - revision: 1
-    summary: Record owner's scoped views with the lead's read-back.
+    summary: Record owner's scoped views - zooming one nesting level at a time - with the lead's read-back.
   evidence: []

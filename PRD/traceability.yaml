@@ -6561,7 +6561,7 @@ files:
   - id: ARC-0010
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: e18f9d6e6cbe36ffa9fcb867516749cd5eaedeae1897b20c6f56045b158c35a1
+  reviewed_sha256: 9535b1d1484f5f2bdccb1d95b6352b59a187e6ce78932728fe2d5c98cca561fa
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -6749,7 +6749,7 @@ files:
   - id: BRN-0022
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 06a368de1be8cbcab13e083451b371e8d3aa6b625d9ec22dcc90384896952b2e
+  reviewed_sha256: 2af24bd397a157cda3bfe519487ec11fa19a5c580fe880edaa10272631b5dcff
 - path: PRD/experiments/one-capsule.md
   role: support
   mode: inline
@@ -7467,7 +7467,7 @@ files:
   - id: REQ-0021
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: ba88b53eb92ab71078138e97720596ea5f732ededa8eee32752af78218978666
+  reviewed_sha256: f588c6ad4b95ef2dbcb91681011cd1a6cf9554533d0b8c087f45948aa644f24b
 - path: PRD/research/scripting-needs.md
   role: support
   mode: inline

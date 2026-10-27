@@ -509,8 +509,9 @@ items:
   description: The map is a CAS page of capsules. Its structure view draws the capsule tree with each capsule's slots;
     its logic view uses the logic_graph and logic_node renderers to draw programs and scripts in Blueprint style; its
     bindings and settings layers come from the image. Search and the minimap read the image, selecting an item uses
-    the box map to show it in the shell, and restore writes a change set. A scope is a capsule id - the view draws its
-    subtree from the image, its internal wires, and one stub per wire crossing the boundary, found from the source map.
+    the box map to show it in the shell, and restore writes a change set. A zoom level is a capsule id - the view draws
+    its direct children from the image as closed nodes with their exposed ports, the wires between them, and one stub
+    per wire crossing its boundary, found from the source map.
     The map reads; editing and the 3D world view wait for BRN-0017.
   status: draft
   origin_ids:
