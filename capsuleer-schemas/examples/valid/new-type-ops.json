@@ -1,0 +1,2856 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "typeops",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.title",
+        "intent": "Checks the p operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "wires": [
+        {
+          "from": {
+            "capsule": "typeops.p.record_make",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "typeops.p.record_get",
+            "port": "record"
+          }
+        },
+        {
+          "from": {
+            "capsule": "typeops.p.optional_make",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "typeops.p.optional_read",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "typeops.p.union_make",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "typeops.p.union_read",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "typeops.p.interval_make",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "typeops.p.interval_read",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "typeops.p.interval_make",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "typeops.p.interval_contains",
+            "port": "interval"
+          }
+        },
+        {
+          "from": {
+            "capsule": "typeops.p.interval_make",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "typeops.p.interval_math",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "capsule": "typeops.p.interval_make",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "typeops.p.interval_math",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "capsule": "typeops.p.map",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "typeops.p.sort",
+            "port": "items"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.mapper",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.mapper.title",
+        "intent": "Checks the mapper operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "ports": [
+        {
+          "name": "item",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.predicate",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.predicate.title",
+        "intent": "Checks the predicate operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "ports": [
+        {
+          "name": "item",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.keyer",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.keyer.title",
+        "intent": "Checks the keyer operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "ports": [
+        {
+          "name": "item",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "text",
+            "max_bytes": 64,
+            "format": "token"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.reducer",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.reducer.title",
+        "intent": "Checks the reducer operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "ports": [
+        {
+          "name": "item",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "accumulator",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.record_get",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.record_get.title",
+        "intent": "Checks the p.record_get operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "record_get",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "reading": {
+                "kind": "decimal",
+                "min": "-100",
+                "max": "100",
+                "unit": "percent"
+              },
+              "note": {
+                "kind": "date"
+              }
+            },
+            "required": [
+              "reading"
+            ]
+          },
+          "field": "reading"
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": []
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.record_make",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.record_make.title",
+        "intent": "Checks the p.record_make operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "record_make",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "reading": {
+                "kind": "decimal",
+                "min": "-100",
+                "max": "100",
+                "unit": "percent"
+              },
+              "note": {
+                "kind": "date"
+              }
+            },
+            "required": [
+              "reading"
+            ]
+          }
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "reading",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.map",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.map.title",
+        "intent": "Checks the p.map operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "map",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_items": 4
+          },
+          "component": "typeops.mapper",
+          "revision": 1
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.filter",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.filter.title",
+        "intent": "Checks the p.filter operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "filter",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_items": 4
+          },
+          "component": "typeops.predicate",
+          "revision": 1
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.reduce",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.reduce.title",
+        "intent": "Checks the p.reduce operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "reduce",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_items": 4
+          },
+          "component": "typeops.reducer",
+          "revision": 1,
+          "result_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "initial",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.sort",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.sort.title",
+        "intent": "Checks the p.sort operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "sort",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_items": 4
+          },
+          "order": "asc"
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": []
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.group",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.group.title",
+        "intent": "Checks the p.group operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "group",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_items": 4
+          },
+          "component": "typeops.keyer",
+          "revision": 1
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.optional_make",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.optional_make.title",
+        "intent": "Checks the p.optional_make operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "optional_make",
+          "value_type": {
+            "kind": "optional",
+            "of": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            }
+          }
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.optional_read",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.optional_read.title",
+        "intent": "Checks the p.optional_read operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "optional_read",
+          "value_type": {
+            "kind": "optional",
+            "of": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            }
+          }
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "fallback",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.union_make",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.union_make.title",
+        "intent": "Checks the p.union_make operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "union_make",
+          "value_type": {
+            "kind": "union",
+            "cases": {
+              "reading": {
+                "kind": "decimal",
+                "min": "-100",
+                "max": "100",
+                "unit": "percent"
+              },
+              "ready": {
+                "kind": "bool"
+              }
+            }
+          },
+          "case": "reading"
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.union_read",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.union_read.title",
+        "intent": "Checks the p.union_read operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "union_read",
+          "value_type": {
+            "kind": "union",
+            "cases": {
+              "reading": {
+                "kind": "decimal",
+                "min": "-100",
+                "max": "100",
+                "unit": "percent"
+              },
+              "ready": {
+                "kind": "bool"
+              }
+            }
+          },
+          "case": "reading"
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": []
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.interval_make",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.interval_make.title",
+        "intent": "Checks the p.interval_make operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "interval_make",
+          "value_type": {
+            "kind": "interval",
+            "of": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "with_best": true
+          }
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "lo",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "hi",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "best",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.interval_read",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.interval_read.title",
+        "intent": "Checks the p.interval_read operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "interval_read",
+          "value_type": {
+            "kind": "interval",
+            "of": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "with_best": true
+          }
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": []
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.interval_math",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.interval_math.title",
+        "intent": "Checks the p.interval_math operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "interval_math",
+          "value_type": {
+            "kind": "interval",
+            "of": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "with_best": true
+          },
+          "fn": "add"
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": []
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.interval_contains",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.interval_contains.title",
+        "intent": "Checks the p.interval_contains operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "interval_contains",
+          "value_type": {
+            "kind": "interval",
+            "of": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "with_best": true
+          }
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.date_add",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.date_add.title",
+        "intent": "Checks the p.date_add operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "date_add"
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "date",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "days",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "zone",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ],
+      "ports": [
+        {
+          "name": "days",
+          "direction": "in",
+          "value_type": {
+            "kind": "int",
+            "min": -100000,
+            "max": 100000,
+            "unit": "count"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.time_add",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.time_add.title",
+        "intent": "Checks the p.time_add operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "time_add",
+          "fn": "add"
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "at",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "duration",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "zone",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ],
+      "ports": [
+        {
+          "name": "duration",
+          "direction": "in",
+          "value_type": {
+            "kind": "duration",
+            "min_ms": 0,
+            "max_ms": 86400000
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.time_at",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.time_at.title",
+        "intent": "Checks the p.time_at operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "time_at"
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "date",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "time",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "zone",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.time_parts",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.time_parts.title",
+        "intent": "Checks the p.time_parts operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "time_parts"
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "at",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "zone",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.format",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.format.title",
+        "intent": "Checks the p.format operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "format",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "reading": {
+                "kind": "decimal",
+                "min": "-100",
+                "max": "100",
+                "unit": "percent"
+              },
+              "note": {
+                "kind": "date"
+              }
+            },
+            "required": [
+              "reading"
+            ]
+          },
+          "text_key": "typeops.reading"
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "args",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.each",
+      "type": {
+        "id": "use",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.each.title",
+        "intent": "Checks the p.each operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "use",
+          "component": "typeops.mapper",
+          "revision": 1,
+          "each": true,
+          "max_items": 4
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "item",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.open_interval",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.open_interval.title",
+        "intent": "Checks the p.open_interval operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "interval_make",
+          "value_type": {
+            "kind": "interval",
+            "of": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            }
+          }
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.optional_field",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.optional_field.title",
+        "intent": "Checks the p.optional_field operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "record_get",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "reading": {
+                "kind": "decimal",
+                "min": "-100",
+                "max": "100",
+                "unit": "percent"
+              },
+              "note": {
+                "kind": "date"
+              }
+            },
+            "required": [
+              "reading"
+            ]
+          },
+          "field": "note"
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "record",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.union",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.union.title",
+        "intent": "Checks the union operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "flow": [
+        {
+          "from": "typeops.union.start",
+          "exit": "next",
+          "to": "typeops.union.branch"
+        },
+        {
+          "from": "typeops.union.branch",
+          "exit": "reading",
+          "to": "typeops.union.reading"
+        },
+        {
+          "from": "typeops.union.branch",
+          "exit": "ready",
+          "to": "typeops.union.ready"
+        },
+        {
+          "from": "typeops.union.branch",
+          "exit": "default",
+          "to": "typeops.union.default"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.union.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.union.start.title",
+        "intent": "Checks the union.start operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "typeops.union",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.union.branch",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.union.branch.title",
+        "intent": "Checks the union.branch operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "branch",
+          "kind": "union",
+          "value_type": {
+            "kind": "union",
+            "cases": {
+              "reading": {
+                "kind": "decimal",
+                "min": "-100",
+                "max": "100",
+                "unit": "percent"
+              },
+              "ready": {
+                "kind": "bool"
+              }
+            }
+          },
+          "cases": [
+            {
+              "case": "reading",
+              "exit": "reading"
+            },
+            {
+              "case": "ready",
+              "exit": "ready"
+            }
+          ]
+        }
+      },
+      "home": {
+        "capsule": "typeops.union",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.union.reading",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.union.reading.title",
+        "intent": "Checks the union.reading operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "typeops.union",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.union.ready",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.union.ready.title",
+        "intent": "Checks the union.ready operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "typeops.union",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.union.default",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.union.default.title",
+        "intent": "Checks the union.default operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "typeops.union",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.ranges",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.ranges.title",
+        "intent": "Checks the ranges operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "flow": [
+        {
+          "from": "typeops.ranges.start",
+          "exit": "next",
+          "to": "typeops.ranges.branch"
+        },
+        {
+          "from": "typeops.ranges.branch",
+          "exit": "negative",
+          "to": "typeops.ranges.negative"
+        },
+        {
+          "from": "typeops.ranges.branch",
+          "exit": "positive",
+          "to": "typeops.ranges.positive"
+        },
+        {
+          "from": "typeops.ranges.branch",
+          "exit": "default",
+          "to": "typeops.ranges.default"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.ranges.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.ranges.start.title",
+        "intent": "Checks the ranges.start operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "typeops.ranges",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.ranges.branch",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.ranges.branch.title",
+        "intent": "Checks the ranges.branch operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "branch",
+          "kind": "ranges",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          },
+          "ranges": [
+            {
+              "exit": "negative",
+              "interval": {
+                "hi": "0",
+                "hi_inclusive": false
+              }
+            },
+            {
+              "exit": "positive",
+              "interval": {
+                "lo": "0"
+              }
+            }
+          ]
+        }
+      },
+      "home": {
+        "capsule": "typeops.ranges",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.ranges.negative",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.ranges.negative.title",
+        "intent": "Checks the ranges.negative operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "typeops.ranges",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.ranges.positive",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.ranges.positive.title",
+        "intent": "Checks the ranges.positive operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "typeops.ranges",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.ranges.default",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.ranges.default.title",
+        "intent": "Checks the ranges.default operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "typeops.ranges",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.indices",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.indices.title",
+        "intent": "Checks the indices operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "flow": [
+        {
+          "from": "typeops.indices.start",
+          "exit": "next",
+          "to": "typeops.indices.loop"
+        },
+        {
+          "from": "typeops.indices.loop",
+          "exit": "body",
+          "to": "typeops.indices.save"
+        },
+        {
+          "from": "typeops.indices.loop",
+          "exit": "done",
+          "to": "typeops.indices.end"
+        }
+      ],
+      "wires": [
+        {
+          "from": {
+            "capsule": "typeops.indices.loop",
+            "port": "index"
+          },
+          "to": {
+            "capsule": "typeops.indices.save",
+            "port": "value"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.indices.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.indices.start.title",
+        "intent": "Checks the indices.start operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "typeops.indices",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.indices.loop",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.indices.loop.title",
+        "intent": "Checks the indices.loop operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "loop",
+          "kind": "repeat_until",
+          "max_iterations": 4
+        }
+      },
+      "home": {
+        "capsule": "typeops.indices",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "until",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.indices.counter",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.indices.counter.title",
+        "intent": "Checks the indices.counter operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "int",
+            "min": 0,
+            "max": 99999,
+            "unit": "count"
+          },
+          "value": 0,
+          "scope": "local"
+        }
+      },
+      "home": {
+        "capsule": "typeops.indices",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.indices.save",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.indices.save.title",
+        "intent": "Checks the indices.save operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "typeops.indices.counter"
+        }
+      },
+      "home": {
+        "capsule": "typeops.indices",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.indices.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.indices.end.title",
+        "intent": "Checks the indices.end operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "typeops.indices",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.callee",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.callee.title",
+        "intent": "Checks the callee operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 1
+        }
+      },
+      "ports": [
+        {
+          "name": "item",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        }
+      ],
+      "flow": [
+        {
+          "from": "typeops.callee.start",
+          "exit": "next",
+          "to": "typeops.callee.notice"
+        },
+        {
+          "from": "typeops.callee.notice",
+          "exit": "next",
+          "to": "typeops.callee.end"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.callee.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.callee.start.title",
+        "intent": "Checks the callee.start operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "typeops.callee",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.callee.notice",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.callee.notice.title",
+        "intent": "Checks the callee.notice operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": false,
+          "needs_approval": false
+        }
+      },
+      "home": {
+        "capsule": "typeops.callee",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.callee.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.callee.end.title",
+        "intent": "Checks the callee.end operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "typeops.callee",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.caller",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.caller.title",
+        "intent": "Checks the caller operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 4
+        }
+      },
+      "flow": [
+        {
+          "from": "typeops.caller.start",
+          "exit": "next",
+          "to": "typeops.caller.each"
+        },
+        {
+          "from": "typeops.caller.each",
+          "exit": "next",
+          "to": "typeops.caller.end"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.caller.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.caller.start.title",
+        "intent": "Checks the caller.start operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "typeops.caller",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.caller.each",
+      "type": {
+        "id": "use",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.caller.each.title",
+        "intent": "Checks the caller.each operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "use",
+          "component": "typeops.callee",
+          "revision": 1,
+          "each": true,
+          "max_items": 4
+        }
+      },
+      "home": {
+        "capsule": "typeops.caller",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "item",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.caller.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.caller.end.title",
+        "intent": "Checks the caller.end operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "typeops.caller",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.record_alias",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.record_alias.title",
+        "intent": "Builds a record whose field is named out.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "record_make",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "out": {
+                "kind": "bool"
+              }
+            },
+            "required": [
+              "out"
+            ]
+          },
+          "field_ports": {
+            "out": "value"
+          }
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "typeops.p.record_constructor",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "typeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.typeops.p.record_constructor.title",
+        "intent": "Builds a declared constructor field without reading inherited aliases.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "record_make",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "constructor": {
+                "kind": "bool"
+              }
+            },
+            "required": [
+              "constructor"
+            ]
+          },
+          "field_ports": {}
+        }
+      },
+      "home": {
+        "capsule": "typeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "constructor",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    }
+  ],
+  "text": {
+    "capsule.typeops.p.title": "p",
+    "capsule.typeops.mapper.title": "mapper",
+    "capsule.typeops.predicate.title": "predicate",
+    "capsule.typeops.keyer.title": "keyer",
+    "capsule.typeops.reducer.title": "reducer",
+    "typeops.reading": "Reading: {reading}",
+    "capsule.typeops.p.record_get.title": "p.record get",
+    "capsule.typeops.p.record_make.title": "p.record make",
+    "capsule.typeops.p.map.title": "p.map",
+    "capsule.typeops.p.filter.title": "p.filter",
+    "capsule.typeops.p.reduce.title": "p.reduce",
+    "capsule.typeops.p.sort.title": "p.sort",
+    "capsule.typeops.p.group.title": "p.group",
+    "capsule.typeops.p.optional_make.title": "p.optional make",
+    "capsule.typeops.p.optional_read.title": "p.optional read",
+    "capsule.typeops.p.union_make.title": "p.union make",
+    "capsule.typeops.p.union_read.title": "p.union read",
+    "capsule.typeops.p.interval_make.title": "p.interval make",
+    "capsule.typeops.p.interval_read.title": "p.interval read",
+    "capsule.typeops.p.interval_math.title": "p.interval math",
+    "capsule.typeops.p.interval_contains.title": "p.interval contains",
+    "capsule.typeops.p.date_add.title": "p.date add",
+    "capsule.typeops.p.time_add.title": "p.time add",
+    "capsule.typeops.p.time_at.title": "p.time at",
+    "capsule.typeops.p.time_parts.title": "p.time parts",
+    "capsule.typeops.p.format.title": "p.format",
+    "capsule.typeops.p.each.title": "p.each",
+    "capsule.typeops.p.open_interval.title": "p.open interval",
+    "capsule.typeops.p.optional_field.title": "p.optional field",
+    "capsule.typeops.union.title": "union",
+    "capsule.typeops.union.start.title": "union.start",
+    "capsule.typeops.union.branch.title": "union.branch",
+    "capsule.typeops.union.reading.title": "union.reading",
+    "capsule.typeops.union.ready.title": "union.ready",
+    "capsule.typeops.union.default.title": "union.default",
+    "capsule.typeops.ranges.title": "ranges",
+    "capsule.typeops.ranges.start.title": "ranges.start",
+    "capsule.typeops.ranges.branch.title": "ranges.branch",
+    "capsule.typeops.ranges.negative.title": "ranges.negative",
+    "capsule.typeops.ranges.positive.title": "ranges.positive",
+    "capsule.typeops.ranges.default.title": "ranges.default",
+    "capsule.typeops.indices.title": "indices",
+    "capsule.typeops.indices.start.title": "indices.start",
+    "capsule.typeops.indices.loop.title": "indices.loop",
+    "capsule.typeops.indices.counter.title": "indices.counter",
+    "capsule.typeops.indices.save.title": "indices.save",
+    "capsule.typeops.indices.end.title": "indices.end",
+    "capsule.typeops.callee.title": "callee",
+    "capsule.typeops.callee.start.title": "callee.start",
+    "capsule.typeops.callee.notice.title": "callee.notice",
+    "capsule.typeops.callee.end.title": "callee.end",
+    "capsule.typeops.caller.title": "caller",
+    "capsule.typeops.caller.start.title": "caller.start",
+    "capsule.typeops.caller.each.title": "caller.each",
+    "capsule.typeops.caller.end.title": "caller.end",
+    "capsule.typeops.p.record_alias.title": "Record with out field",
+    "capsule.typeops.p.record_constructor.title": "Declared constructor field"
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "typeops.format_key",
+  "made_by": {
+    "kind": "package",
+    "id": "typeops"
+  },
+  "intent": "Refuse a mismatched operation contract before execution.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "typeops.p.format",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "typeops"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.typeops.p.format.title",
+          "intent": "Checks the p.format operation contract.",
+          "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+        },
+        "logic": {
+          "op": {
+            "name": "format",
+            "value_type": {
+              "kind": "object",
+              "fields": {
+                "reading": {
+                  "kind": "decimal",
+                  "min": "-100",
+                  "max": "100",
+                  "unit": "percent"
+                },
+                "note": {
+                  "kind": "date"
+                }
+              },
+              "required": [
+                "reading"
+              ]
+            },
+            "text_key": "A literal template {reading}"
+          }
+        },
+        "home": {
+          "capsule": "typeops.p",
+          "host": "nodes"
+        },
+        "bindings": [
+          {
+            "port": "args",
+            "source": {
+              "kind": "context",
+              "ref": "example.input"
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}
