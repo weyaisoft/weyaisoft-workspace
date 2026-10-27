@@ -97,7 +97,16 @@ active_tasks:
       - Run as InterChat tickets (pattern product_work_goes_to_the_team). Step 1A, canonical comparison and the schema index - ticket 1, merged as PR 17 (eb85d8d, 2026-10-27); the lead ran node validate.mjs (29 valid, 60 refused), the traceability check and the 94 unit tests on 57cc085.
       - Step 1B, op, event and effect signatures - ticket 3, merged as PR 22 (27050c2); its Codex follow-up (package type ports, loop effect counts) - ticket 25, PR 23 (17e3d4b).
       - Step 2, change sets (change-set@1) - ticket 30, merged as PR 25 (834892e); its Codex follow-up (a replaced capsule must take exactly the next revision) - ticket 36, PR 27 (efc4a27). Review and QA reported node validate.mjs at 34 valid and 77 refused; the lead reran it, the unit tests and the traceability check on 9d60d43, all passing.
-      - Next in ARC-0018's order - run rules and budgets, then errors, data types, variable lifetimes, state machines, and trace, log and test capsules, one ticket each.
+      - Step 3, run rules and budgets - ticket 44, merged as PR 31 (e7e3613); its Codex follow-up (programs without a logic field still get the limits) - ticket 51, PR 33 (da3de4e).
+      - Step 4, errors, catch, finally, compensation and timeouts - ticket 56, PR 36; QA passed on 3940a5c (36 valid examples, all expected refusals, 98 tests).
+      - Next in ARC-0018's order - data types, variable lifetimes, state machines, and trace, log and test capsules, one ticket each.
+    blockers: []
+  - id: use_type_declared_program
+    outcome: A use capsule accepts a program or script whose op comes only from its type, as the rest of validate.mjs now does (pattern one_place_for_a_capsules_op).
+    status: open
+    acceptance_check: A use pointing at a program without its own logic field passes, with a valid example; existing refusals still hold.
+    evidence:
+      - Found by cap-qa on ticket 51 (message 127); the same behaviour on the base commit, so not caused by that ticket. Opened as a ticket once ticket 56 merges, since both change validate.mjs.
     blockers: []
   - id: schema_index_followups
     outcome: Two small follow-ups from ticket 1 - the validator prints every schema-index problem at start-up, not only the first; and the index gets a JSON Schema of its own instead of a check in code.
