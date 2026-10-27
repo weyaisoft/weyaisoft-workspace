@@ -63,8 +63,14 @@
       ]
     },
     "ValueType": {
-      "description": "A value type descriptor. kind selects the shape. Value types compare in canonical form: object keys are sorted at every level, arrays keep their order, and fields equal to their documented default are treated as absent, including in nested descriptors. For a list descriptor, omitted unique equals unique: false. Ordinary data values use plain canonical form for const, enum, uniqueItems and list unique checks: every field remains significant, even when a record resembles a descriptor.",
+      "description": "A value type descriptor. kind selects the shape. Value types compare in canonical form: object keys are sorted at every level, arrays keep their order, and fields equal to their documented default are treated as absent, including in nested descriptors. Omitted list unique equals unique: false; omitted interval with_best equals with_best: false. Ordinary data values use plain canonical form for const, enum, uniqueItems and list unique checks: every field remains significant, even when a record resembles a descriptor.",
       "oneOf": [
+        { "$ref": "#/$defs/OptionalType" },
+        { "$ref": "#/$defs/UnionType" },
+        { "$ref": "#/$defs/IntervalType" },
+        { "$ref": "#/$defs/DateType" },
+        { "$ref": "#/$defs/TimeOfDayType" },
+        { "$ref": "#/$defs/ZoneType" },
         {
           "$ref": "#/$defs/BoolType"
         },
@@ -117,6 +123,43 @@
           "$ref": "#/$defs/KeymapType"
         }
       ]
+    },
+    "OptionalType": {
+      "description": "A null value means absent; any present value must match of.",
+      "type": "object", "additionalProperties": false, "required": ["kind", "of"],
+      "properties": { "kind": { "const": "optional" }, "of": { "$ref": "#/$defs/ValueType" } }
+    },
+    "UnionType": {
+      "description": "A tagged value {case, value}. case names one of cases and value matches that case's descriptor.",
+      "type": "object", "additionalProperties": false, "required": ["kind", "cases"],
+      "properties": {
+        "kind": { "const": "union" },
+        "cases": { "type": "object", "minProperties": 1, "propertyNames": { "$ref": "#/$defs/Token" }, "additionalProperties": { "$ref": "#/$defs/ValueType" } }
+      }
+    },
+    "IntervalType": {
+      "description": "Bounds over one numeric type, with its units and range. Value: {lo?, hi?, lo_inclusive?, hi_inclusive?, best?}. Omitted bounds are open ends. Inclusivity defaults to true; with_best defaults to false and allows an optional best value inside the bounds. Empty intervals are allowed but cannot have a best value.",
+      "type": "object", "additionalProperties": false, "required": ["kind", "of"],
+      "properties": {
+        "kind": { "const": "interval" },
+        "of": { "oneOf": [{ "$ref": "#/$defs/IntType" }, { "$ref": "#/$defs/DecimalType" }, { "$ref": "#/$defs/DurationType" }, { "$ref": "#/$defs/TimestampType" }] },
+        "with_best": { "description": "Whether values may carry best; omitted means false.", "type": "boolean" }
+      }
+    },
+    "DateType": {
+      "description": "A calendar date: YYYY-MM-DD, with a valid Gregorian month and day; no clock or zone.",
+      "type": "object", "additionalProperties": false, "required": ["kind"],
+      "properties": { "kind": { "const": "date" } }
+    },
+    "TimeOfDayType": {
+      "description": "An integer from 0 through 86399999: milliseconds after midnight, without a date or zone.",
+      "type": "object", "additionalProperties": false, "required": ["kind"],
+      "properties": { "kind": { "const": "time_of_day" } }
+    },
+    "ZoneType": {
+      "description": "An IANA-shaped zone identifier, such as Europe/London, Etc/GMT+5 or UTC. Only name shape is checked here; existence and pinned zone rules belong to the app image.",
+      "type": "object", "additionalProperties": false, "required": ["kind"],
+      "properties": { "kind": { "const": "zone" } }
     },
     "BoolType": {
       "type": "object",
@@ -350,7 +393,7 @@
       }
     },
     "ListType": {
-      "description": "An ordered list. Value: a JSON array.",
+      "description": "An ordered list. Value: a JSON array, usable as port data as well as a setting.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -381,7 +424,7 @@
       }
     },
     "MapType": {
-      "description": "Keyed entries. Value: a JSON object whose keys are Tokens.",
+      "description": "Keyed entries. Value: a JSON object whose keys are Tokens, usable as port data as well as a setting.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -408,7 +451,7 @@
       }
     },
     "ObjectType": {
-      "description": "A fixed record. Value: a JSON object with only these fields.",
+      "description": "A fixed record. Value: a JSON object with only these fields, usable as port data as well as a setting. required names fields that must be present; other fields may be omitted.",
       "type": "object",
       "additionalProperties": false,
       "required": [

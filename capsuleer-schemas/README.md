@@ -307,11 +307,48 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
 - **Groups.** For hosts and for belonging to a program or script, a group's members count as its parent's: a host
   that takes a type takes it inside a group too.
 
+## Data value types
+
+These descriptors work on ports and in stored values. Records, lists and maps reuse `ObjectType`, `ListType`
+and `MapType`; their shapes are checked on const and variable values and preserved across wires. Existing
+const and cache capsules carry the examples in `examples/valid/data-value-types.json`. Computing ops for
+these types are a later step.
+
+| Type | Descriptor example | Value example |
+|---|---|---|
+| Optional | `{"kind":"optional","of":{"kind":"date"}}` | `null` (absent), or `"2024-02-29"` |
+| Tagged union | `{"kind":"union","cases":{"date":{"kind":"date"},"ready":{"kind":"bool"}}}` | `{"case":"ready","value":true}` |
+| Record | `{"kind":"object","fields":{"ready":{"kind":"bool"}},"required":["ready"]}` | `{"ready":true}` |
+| List | `{"kind":"list","item":{"kind":"date"},"max_items":4}` | `["2024-02-29"]` |
+| Map | `{"kind":"map","value":{"kind":"zone"},"max_entries":4}` | `{"local":"Europe/London"}` |
+| Interval | `{"kind":"interval","of":{"kind":"decimal","unit":"percent","min":"0","max":"100"},"with_best":true}` | `{"lo":"18.5","hi":"21","best":"20"}` |
+| Date | `{"kind":"date"}` | `"2024-02-29"` |
+| Time of day | `{"kind":"time_of_day"}` | `32400000` ms after midnight |
+| Zone | `{"kind":"zone"}` | `"Europe/London"`, `"Etc/GMT+5"` or `"UTC"` |
+
+An optional wraps any value type: null is absence; a present value must fit `of`. A union value contains
+exactly `case` and `value`; unknown cases and extra fields are refused. Records refuse unknown fields and
+require every field named in `required`. Lists check each item, size and uniqueness; maps check each value,
+size and Token-shaped keys. These types can nest inside one another.
+
+Intervals wrap int, decimal, duration or timestamp descriptors. Every supplied `lo`, `hi` and `best` must
+fit `of`, including its range and units. Either bound may be omitted for an open end; `lo_inclusive` and
+`hi_inclusive` default to true. Supplied lower bounds cannot exceed upper bounds. `with_best` defaults to
+false; when true, a value may include `best`, which must lie inside the bounds, respecting exclusivity.
+Empty intervals are allowed without a best value. Decimal comparisons use scaled integers, preserving
+all nine decimal places even when the integer part is large; no floating-point conversion is used.
+
+Dates use four-digit years and valid Gregorian months and days, including leap-year checks. Times of day
+are integers from 0 through 86399999 ms. Zone checks cover identifier shape: letters, digits, underscore,
+plus or minus, optionally separated by slashes, with each component beginning with a letter. They do not
+consult the host's zone database or prove that a name exists. Zone rule data will be pinned in the app image.
+
 ## Value type equality
 
 Value types compare in canonical form: object keys are sorted at every level, arrays keep their order, and
 fields equal to their documented default are treated as absent. A list descriptor with `unique: false`
-equals one without `unique`, including in nested descriptors. For ordinary data, `const`, `enum`, `uniqueItems`
+equals one without `unique`; interval `with_best: false` likewise equals omission. Normalisation also
+reaches descriptors inside optionals, unions and intervals. For ordinary data, `const`, `enum`, `uniqueItems`
 and list `unique` checks use plain canonical form: every field remains significant, even in a record that
 resembles a descriptor.
 
