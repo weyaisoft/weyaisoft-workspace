@@ -14,9 +14,11 @@
     "ops",
     "events",
     "effects",
-    "errors"
+    "errors",
+    "log_levels"
   ],
   "properties": {
+    "log_levels": { "description": "Closed catalogue of trace log levels.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } },
     "errors": {
       "description": "Stable codes for declared failures, timeouts, approval expiry and run overruns. Raising and handling them during execution belongs to the runtime.",
       "type": "array", "minItems": 1,
@@ -442,6 +444,7 @@
         "payload"
       ],
       "properties": {
+        "needs_approval": { "description": "Minimum approval requirement for an emit. Approval uses access.edit_shared and the normal effect approval path.", "type": "boolean" },
         "id": {
           "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
         },

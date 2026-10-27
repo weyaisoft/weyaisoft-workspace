@@ -7,6 +7,7 @@
   "additionalProperties": false,
   "required": ["schema", "capsule", "setting", "scope", "value", "revision", "changed_ms", "changed_by"],
   "properties": {
+    "secret": { "description": "This stored value and computations derived from it are redacted in records.", "type": "boolean" },
     "schema": { "const": "capsuleer/setting-value@1" },
     "capsule": { "description": "The capsule id, or * for an app-wide value of a system setting.", "type": "string", "maxLength": 160 },
     "setting": { "type": "string", "maxLength": 96 },

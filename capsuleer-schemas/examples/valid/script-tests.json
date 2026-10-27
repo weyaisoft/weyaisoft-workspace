@@ -1,0 +1,1004 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "scriptchecks",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.case_0",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.case_0.title",
+        "intent": "Pins a test snapshot for errorcases.uncaught.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "errorcases.uncaught",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [],
+        "triggers": [
+          {
+            "capsule": "errorcases.uncaught.go",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "errorcases.helper.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": []
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.case_1",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.case_1.title",
+        "intent": "Pins a test snapshot for errorcases.helper.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "errorcases.helper",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [],
+        "triggers": [
+          {
+            "capsule": "errorcases.helper.go",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "errorcases.helper.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": []
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.case_2",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.case_2.title",
+        "intent": "Pins a test snapshot for errorcases.s.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "errorcases.s",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [
+          {
+            "capsule": "errorcases.s.branch",
+            "port": "when",
+            "value": false
+          },
+          {
+            "capsule": "errorcases.s.undo",
+            "port": "capsule",
+            "value": "rooms.main"
+          },
+          {
+            "capsule": "errorcases.s.work",
+            "port": "capsule",
+            "value": "rooms.main"
+          }
+        ],
+        "triggers": [
+          {
+            "capsule": "errorcases.s.go",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "errorcases.s.cleanup",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": [
+            {
+              "capsule": "errorcases.s.undo",
+              "outputs": {},
+              "exit": "next",
+              "error_code": null
+            },
+            {
+              "capsule": "errorcases.s.work",
+              "outputs": {},
+              "exit": "next",
+              "error_code": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.case_3",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.case_3.title",
+        "intent": "Pins a test snapshot for alerts.log.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "alerts.log",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [],
+        "triggers": [
+          {
+            "capsule": "alerts.log.start",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "alerts.log.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": []
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.case_4",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.case_4.title",
+        "intent": "Pins a test snapshot for alerts.on_alert.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "alerts.on_alert",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [
+          {
+            "capsule": "alerts.on_alert.tell",
+            "port": "message",
+            "value": "type.trace"
+          },
+          {
+            "capsule": "alerts.on_alert.add",
+            "port": "a",
+            "value": "0"
+          }
+        ],
+        "triggers": [
+          {
+            "capsule": "alerts.on_alert.start",
+            "payload": {
+              "who": []
+            }
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "alerts.on_alert.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": [
+            {
+              "capsule": "alerts.on_alert.tell",
+              "outputs": {},
+              "exit": "next",
+              "error_code": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.case_5",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.case_5.title",
+        "intent": "Pins a test snapshot for loopboth.script.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "loopboth.script",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [
+          {
+            "capsule": "loopboth.script.tell",
+            "port": "to",
+            "value": "x"
+          },
+          {
+            "capsule": "loopboth.script.tell",
+            "port": "message",
+            "value": "type.trace"
+          },
+          {
+            "capsule": "loopboth.script.each",
+            "port": "until",
+            "value": false
+          }
+        ],
+        "triggers": [
+          {
+            "capsule": "loopboth.script.go",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "loopboth.script.go",
+              "exit": "next"
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": [
+            {
+              "capsule": "loopboth.script.tell",
+              "outputs": {},
+              "exit": "next",
+              "error_code": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.case_6",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.case_6.title",
+        "intent": "Pins a test snapshot for typeops.union.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "typeops.union",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [
+          {
+            "capsule": "typeops.union.branch",
+            "port": "value",
+            "value": {
+              "case": "reading",
+              "value": "-100"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "capsule": "typeops.union.start",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "typeops.union.default",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": []
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.case_7",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.case_7.title",
+        "intent": "Pins a test snapshot for typeops.ranges.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "typeops.ranges",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [
+          {
+            "capsule": "typeops.ranges.branch",
+            "port": "value",
+            "value": "-100"
+          }
+        ],
+        "triggers": [
+          {
+            "capsule": "typeops.ranges.start",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "typeops.ranges.default",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": []
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.case_8",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.case_8.title",
+        "intent": "Pins a test snapshot for typeops.indices.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "typeops.indices",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [
+          {
+            "capsule": "typeops.indices.loop",
+            "port": "until",
+            "value": false
+          }
+        ],
+        "triggers": [
+          {
+            "capsule": "typeops.indices.start",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "typeops.indices.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": []
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.case_9",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.case_9.title",
+        "intent": "Pins a test snapshot for typeops.callee.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "typeops.callee",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {
+          "item": "-100"
+        },
+        "bindings": [
+          {
+            "capsule": "typeops.callee.notice",
+            "port": "to",
+            "value": "x"
+          },
+          {
+            "capsule": "typeops.callee.notice",
+            "port": "message",
+            "value": "type.trace"
+          }
+        ],
+        "triggers": [
+          {
+            "capsule": "typeops.callee.start",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "typeops.callee.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": [
+            {
+              "capsule": "typeops.callee.notice",
+              "outputs": {},
+              "exit": "next",
+              "error_code": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.case_10",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.case_10.title",
+        "intent": "Pins a test snapshot for typeops.caller.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "typeops.caller",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [
+          {
+            "capsule": "typeops.caller.each",
+            "port": "item",
+            "value": []
+          },
+          {
+            "capsule": "typeops.callee.notice",
+            "port": "to",
+            "value": "x"
+          },
+          {
+            "capsule": "typeops.callee.notice",
+            "port": "message",
+            "value": "type.trace"
+          }
+        ],
+        "triggers": [
+          {
+            "capsule": "typeops.caller.start",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "typeops.caller.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": [
+            {
+              "capsule": "typeops.callee.notice",
+              "outputs": {},
+              "exit": "next",
+              "error_code": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.case_11",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.case_11.title",
+        "intent": "Pins a test snapshot for runrules.s0.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "runrules.s0",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [
+          {
+            "capsule": "runrules.s0.branch",
+            "port": "when",
+            "value": false
+          }
+        ],
+        "triggers": [
+          {
+            "capsule": "runrules.s0.go",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "runrules.s0.no",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": []
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.case_12",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.case_12.title",
+        "intent": "Pins a test snapshot for runrules.s1.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "runrules.s1",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [],
+        "triggers": [
+          {
+            "capsule": "runrules.s1.go",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "runrules.s1.go",
+              "exit": "next"
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": []
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.case_13",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.case_13.title",
+        "intent": "Pins a test snapshot for runrules.s2.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "runrules.s2",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [],
+        "triggers": [
+          {
+            "capsule": "runrules.s2.go",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "runrules.s2.go",
+              "exit": "next"
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": []
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.case_14",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.case_14.title",
+        "intent": "Pins a test snapshot for typeduse.leaf_script.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "typeduse.leaf_script",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [],
+        "triggers": [
+          {
+            "capsule": "typeduse.leaf_script.go",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "typeduse.leaf_script.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": []
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "scriptchecks.case_15",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "scriptchecks"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.scriptchecks.case_15.title",
+        "intent": "Pins a test snapshot for typeduse.caller_script.",
+        "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "typeduse.caller_script",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [],
+        "triggers": [
+          {
+            "capsule": "typeduse.caller_script.go",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "typeduse.caller_script.end",
+              "exit": null
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": []
+        }
+      }
+    }
+  ],
+  "text": {
+    "capsule.scriptchecks.case_0.title": "Test errorcases.uncaught",
+    "capsule.scriptchecks.case_1.title": "Test errorcases.helper",
+    "capsule.scriptchecks.case_2.title": "Test errorcases.s",
+    "capsule.scriptchecks.case_3.title": "Test alerts.log",
+    "capsule.scriptchecks.case_4.title": "Test alerts.on_alert",
+    "capsule.scriptchecks.case_5.title": "Test loopboth.script",
+    "capsule.scriptchecks.case_6.title": "Test typeops.union",
+    "capsule.scriptchecks.case_7.title": "Test typeops.ranges",
+    "capsule.scriptchecks.case_8.title": "Test typeops.indices",
+    "capsule.scriptchecks.case_9.title": "Test typeops.callee",
+    "capsule.scriptchecks.case_10.title": "Test typeops.caller",
+    "capsule.scriptchecks.case_11.title": "Test runrules.s0",
+    "capsule.scriptchecks.case_12.title": "Test runrules.s1",
+    "capsule.scriptchecks.case_13.title": "Test runrules.s2",
+    "capsule.scriptchecks.case_14.title": "Test typeduse.leaf_script",
+    "capsule.scriptchecks.case_15.title": "Test typeduse.caller_script"
+  }
+}
