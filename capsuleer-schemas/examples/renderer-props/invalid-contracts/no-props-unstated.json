@@ -1,0 +1,9 @@
+{
+  "about": "A renderer that takes no props must say so, and where it reads its inputs instead.",
+  "contract": {
+    "version": 1,
+    "props": {}
+  },
+  "expect": "missing \"no_props\"",
+  "fix": [{ "path": "/no_props", "value": "Takes no props. It reads its label from text.title_key." }]
+}

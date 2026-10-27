@@ -1,0 +1,7 @@
+{
+  "about": "size is a whole number, not text.",
+  "table": "synthetic-contracts.json",
+  "renderer": "sample_label",
+  "props": { "key": "capsule.cells.title", "size": "large" },
+  "expect": "sample_label.size: expected a whole number"
+}

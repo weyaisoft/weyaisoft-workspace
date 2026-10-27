@@ -1,0 +1,101 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "casmachines.bad_cycle",
+  "made_by": {
+    "kind": "package",
+    "id": "casmachines"
+  },
+  "intent": "Refuse an invalid state-machine contract before execution.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "delete": [],
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "casmachines.drag",
+        "type": {
+          "id": "state_machine",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "casmachines"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.casmachines.drag.title",
+          "intent": "Declares drag states for CAS interaction.",
+          "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+        },
+        "machine": {
+          "states": [
+            {
+              "name": "ready",
+              "entry": [
+                "casmachines.drag.reset"
+              ],
+              "exit": []
+            },
+            {
+              "name": "placed",
+              "entry": [
+                "casmachines.drag.apply"
+              ],
+              "exit": [
+                "casmachines.drag.reset"
+              ]
+            }
+          ],
+          "initial": "ready",
+          "transitions": [
+            {
+              "from": "ready",
+              "to": "placed",
+              "event": "gesture.drag",
+              "priority": 10
+            },
+            {
+              "from": "placed",
+              "to": "ready",
+              "event": "gesture.press",
+              "priority": 20
+            }
+          ],
+          "max_steps_per_event": 2
+        },
+        "wires": [
+          {
+            "from": {
+              "capsule": "casmachines.drag.zero",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "casmachines.drag.reset",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "casmachines.drag.next",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "casmachines.drag.apply",
+              "port": "value"
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "text": {}
+}

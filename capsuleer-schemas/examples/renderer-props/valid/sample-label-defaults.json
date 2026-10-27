@@ -1,0 +1,7 @@
+{
+  "about": "Only the required input given: the optional ones take their defaults.",
+  "table": "synthetic-contracts.json",
+  "renderer": "sample_label",
+  "props": { "key": "capsule.cells.title" },
+  "resolved": { "key": "capsule.cells.title", "size": 14, "tone": "plain" }
+}

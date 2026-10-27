@@ -1,0 +1,13 @@
+{
+  "schema": "capsuleer/renderer-contracts@1",
+  "renderers": {
+    "sample_label": {
+      "version": 1,
+      "props": {
+        "key": { "purpose": "The text key the label shows.", "value_type": { "kind": "text", "max_bytes": 96, "format": "text_key" }, "required": true },
+        "size": { "purpose": "The label's size in pixels.", "value_type": { "kind": "int", "min": 8, "max": 72 }, "required": false, "default": 14 },
+        "tone": { "purpose": "How strongly the label stands out.", "value_type": { "kind": "choice", "values": ["plain", "strong"] }, "required": false, "default": "plain" }
+      }
+    }
+  }
+}

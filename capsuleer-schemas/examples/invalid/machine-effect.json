@@ -1,0 +1,64 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "casmachines.bad_effect",
+  "made_by": {
+    "kind": "package",
+    "id": "casmachines"
+  },
+  "intent": "Refuse an uncatalogued entry action effect.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "delete": [],
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "casmachines.popout.open",
+        "type": {
+          "id": "step",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "casmachines"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.casmachines.popout.open.title",
+          "intent": "Declares popout open for CAS interaction.",
+          "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+        },
+        "home": {
+          "capsule": "casmachines.popout",
+          "host": "nodes"
+        },
+        "logic": {
+          "op": {
+            "name": "effect",
+            "action": "casmachines.absent",
+            "moves_money": false,
+            "needs_approval": false
+          }
+        },
+        "bindings": [
+          {
+            "port": "capsule",
+            "source": {
+              "kind": "context",
+              "ref": "event.capsule"
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "text": {}
+}

@@ -1,0 +1,7 @@
+{
+  "about": "Every input given, each fitting its value type.",
+  "table": "synthetic-contracts.json",
+  "renderer": "sample_label",
+  "props": { "key": "capsule.cells.title", "size": 20, "tone": "strong" },
+  "resolved": { "key": "capsule.cells.title", "size": 20, "tone": "strong" }
+}

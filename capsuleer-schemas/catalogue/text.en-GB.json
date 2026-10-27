@@ -6,6 +6,8 @@
   "type.trace.locked_reason": "Recorded provenance and redacted values follow the run snapshot.",
   "type.test": "Component test",
   "type.test.locked_reason": "Tests run from fixed inputs with declared stub effects.",
+  "type.state_machine": "State machine",
+  "type.state_machine.locked_reason": "State-machine logic and owned actions use their declared contracts.",
   "setting.logic.wait_timeout_ms.label": "wait timeout ms",
   "setting.logic.wait_timeout_ms.help": "Default timeout 10000 ms; allowed 1 to 300000 ms on the recorded clock. Expiry fails with timeout.",
   "setting.logic.effect_timeout_ms.label": "effect timeout ms",
