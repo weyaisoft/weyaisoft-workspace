@@ -7716,9 +7716,30 @@ files:
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
-  reviewed_sha256: afc01718fc62fc71ab40ffd63cc0207cd277c075ead37bfc302be06e0d9fa81c
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012, whose gestures the README lists as events (schema revision 1B, ticket 3).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012, whose gestures the README lists as events (schema revision 1B, ticket 3).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012, whose gestures the README lists as events (schema revision 1B, ticket 3).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of ARC-0012, whose gestures the README lists as events (schema revision 1B, ticket 3).
+  - id: ARC-0012
+    reviewed_revision: 2
+    review_note: Schema revision 1B lists the renderer's closed gesture list as events.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Schema revision 1B lists the refused trigger example in the Checking table.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Schema revision 1B lists the refused emit, effect and effect-count examples in the Checking table.
+  reviewed_sha256: null
 - path: capsuleer-schemas/catalogue/core.json
-  role: support
+  role: implementation
   mode: manifest
   reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
   references:
@@ -7767,7 +7788,58 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Reviewed against the mandatory identity and catalogue history requirement.
-  reviewed_sha256: a5fd9d256d30194166b08344b89a7edead16a789653dcb798150b64ad72f9e59
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of IMP-0022 and its requirements (schema revision 1B, ticket 3).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012, whose four gestures are catalogued here.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012, whose four gestures are catalogued here.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012, whose four gestures are catalogued here.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The experiment's guessed port names; every op's ports are listed here.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of ARC-0012, whose four gestures are catalogued here.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The scripting survey's section 3B (the compare signature) and rows J1, J2, J5, T1, T2 and T7 (timer ports).
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Cited because IMP-0022 implements it; schema revision 1B doesn't touch change sets.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: One signature per op in OpName, with parameters, type variables, ports, exits and state.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Cited because IMP-0022 implements it; schema revision 1B doesn't touch run rules.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Cited because IMP-0022 implements it; schema revision 1B doesn't touch errors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Cited because IMP-0022 implements it; schema revision 1B adds no value types.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: The renderer's gestures as events with payloads.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: The seed effect actions notify and open_capsule, domain-free, with no money and no approval.
+  - id: ARC-0012
+    reviewed_revision: 2
+    review_note: Press, drag, long press and resize, raised by the renderer.
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: First step of ARC-0018 - the ops, events and effects catalogues.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Schema revision 1B (ticket 3) - the catalogue data.
+  reviewed_sha256: null
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -7993,6 +8065,63 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 24736b4430832a911ea6894ac818f39844c324558df137683a6e0846b3443332
+- path: capsuleer-schemas/examples/invalid/compare-type-mismatch.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; a refused example in the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The experiment's validator let a compare of a percent against a duration through.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The scripting survey's section 3B - a type variable is bound once per capsule.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: A compare's two inputs must share a type; this one compares a percent with a duration.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Cited with TST-0025 for schema revision 1B; this example's rule needs no event.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Cited with TST-0026 for schema revision 1B; this example's rule takes no effect.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Refused example - a compare of two different types.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Part of the schema revision 1B refused set; it checks ports, not events.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Part of the schema revision 1B refused set; it checks ports, not effects.
+  reviewed_sha256: null
 - path: capsuleer-schemas/examples/invalid/convert-across-dimensions.json
   role: support
   mode: manifest
@@ -8017,8 +8146,65 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 86e8eb295f0f7612fcdf696d6952a2662ab2400a7912024c71c2686efbfae854
+- path: capsuleer-schemas/examples/invalid/effect-lowers-money.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; a refused example in the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The experiment's unchecked effect actions, now declared with their money flag.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The scripting survey's row J1 - an effect step can't lower its action's moves_money.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: The package declares its action's signature, which the step's ports follow.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Cited with TST-0025 for schema revision 1B; this script starts on a call.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: A step taking a money-moving action can't say it doesn't move money.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Part of the schema revision 1B refused set; its ports come from the action.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Part of the schema revision 1B refused set; its trigger is a call.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Refused example - an effect step lowering moves_money.
+  reviewed_sha256: null
 - path: capsuleer-schemas/examples/invalid/effect-money-unapproved.json
-  role: support
+  role: test
   mode: manifest
   reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
   references:
@@ -8034,7 +8220,166 @@ files:
   - id: REQ-0011
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 9e2db992b5da8b8ebd91e54a30558b0a4f5875818fa1c002a73901b3e5540fc0
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The experiment's guessed port and action names, which the catalogue now answers.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The scripting survey's section 3B and rows J1, J2, J5, T1 and T2.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Schema revision 1B - ports are looked up in the op catalogue, never guessed.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Schema revision 1B - triggers name catalogued events with declared payloads.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the script now states max_effects; the step still moves money unapproved.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the example's steps match their op's catalogued ports.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the example's trigger is a catalogued kind.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the script states its effect volume.
+  reviewed_sha256: null
+- path: capsuleer-schemas/examples/invalid/effect-unknown-action.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; a refused example in the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The experiment's guessed names; an effect action is now looked up, not guessed.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The scripting survey's row J1 - effect steps are checked against the catalogue.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: An unknown action is refused with the nearest catalogued names.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Cited with TST-0025 for schema revision 1B; this script starts on a call.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: An effect not in the catalogue is refused.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Part of the schema revision 1B refused set; the refusal suggests the nearest names.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Part of the schema revision 1B refused set; its trigger is a call.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Refused example - an effect step on an unknown action.
+  reviewed_sha256: null
+- path: capsuleer-schemas/examples/invalid/emit-uncatalogued.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; a refused example in the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The experiment's unchecked emit, which could name any outside action.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The scripting survey's row J2 - emit raises only a declared in-app event.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: An unknown event is refused with the nearest names logic may raise.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Every event has a declared name and payload; this one has neither.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: An emit not in the catalogue is refused.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Part of the schema revision 1B refused set; the refusal suggests the nearest names.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Part of the schema revision 1B refused set; events must be declared to be raised.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Refused example - an emit of a non-catalogued event.
+  reviewed_sha256: null
 - path: capsuleer-schemas/examples/invalid/expect.json
   role: support
   mode: manifest
@@ -8117,7 +8462,25 @@ files:
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
-  reviewed_sha256: fff575602293b55a36fbe7ceaec6aa97222d4b11a84199e124f7b2432e2d140c
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Schema revision 1B - expected reason for a trigger on an unknown event.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Schema revision 1B - expected reasons for uncatalogued emits and actions, lowered money and effect counts.
+  reviewed_sha256: null
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -8131,7 +8494,7 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: e2ee68f946f5fd34f63679aa29ae359c9d3495361989149c162e089423979d01
 - path: capsuleer-schemas/examples/invalid/flow-cycle.json
-  role: support
+  role: test
   mode: manifest
   reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
   references:
@@ -8147,7 +8510,52 @@ files:
   - id: REQ-0011
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: b060f3aa0268275554f378ea50157f15319edb325940d8a56e17c08dc6af1845
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The experiment's guessed port and action names, which the catalogue now answers.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The scripting survey's section 3B and rows J1, J2, J5, T1 and T2.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Schema revision 1B - ports are looked up in the op catalogue, never guessed.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Schema revision 1B - triggers name catalogued events with declared payloads.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Schema revision 1B - its effect steps now take the catalogued notify action and the script states max_effects.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the example's steps match their op's catalogued ports.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the example's trigger is a catalogued kind.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the example stays refused only for its flow cycle, within its effect count.
+  reviewed_sha256: null
 - path: capsuleer-schemas/examples/invalid/group-host-refuses.json
   role: support
   mode: manifest
@@ -8266,7 +8674,7 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 7ebb70cb8c919a4169819220838d5058f4394ce052b465f1c2c917e42a29a08c
 - path: capsuleer-schemas/examples/invalid/loop-no-limit.json
-  role: support
+  role: test
   mode: manifest
   reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
   references:
@@ -8282,7 +8690,52 @@ files:
   - id: REQ-0011
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 14b09ffb200a94c5f19afc1c4b63a82a4aeff338f8ff7dfbf0882dde1d92db75
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The experiment's guessed port and action names, which the catalogue now answers.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The scripting survey's section 3B and rows J1, J2, J5, T1 and T2.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Schema revision 1B - ports are looked up in the op catalogue, never guessed.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Schema revision 1B - triggers name catalogued events with declared payloads.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the script now states max_effects, so it stays refused only for its loop.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the example's steps match their op's catalogued ports.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the example's trigger is a catalogued kind.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the script states its effect volume.
+  reviewed_sha256: null
 - path: capsuleer-schemas/examples/invalid/menu-link-loop.json
   role: support
   mode: manifest
@@ -8397,6 +8850,63 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: b175d9a5f5b84f7d53904a223ed5b4a6434af4f22c5a224b33d947b92f56ac93
+- path: capsuleer-schemas/examples/invalid/op-port-unknown.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; a refused example in the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Both models in the experiment guessed port names, as this rule does with result.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The scripting survey's section 3B - a port name not listed is refused with the nearest names.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: A port the op lacks is refused, suggesting out.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Cited with TST-0025 for schema revision 1B; this example's rule needs no event.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Cited with TST-0026 for schema revision 1B; this example's rule takes no effect.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Refused example - a port the op lacks, with the nearest names suggested.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Part of the schema revision 1B refused set; it checks ports, not events.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Part of the schema revision 1B refused set; it checks ports, not effects.
+  reviewed_sha256: null
 - path: capsuleer-schemas/examples/invalid/package-needs-renderer.json
   role: support
   mode: manifest
@@ -8639,6 +9149,63 @@ files:
     reviewed_revision: 1
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
   reviewed_sha256: 01eda87c0ab5a973c31959ac2bc5398e41d37822144dbc685117998fb1875350
+- path: capsuleer-schemas/examples/invalid/script-over-effects.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; a refused example in the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The experiment's scripts had no bound on how many effects a run takes.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The scripting survey's row J5 - an effect inside a loop multiplies by its passes.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: The loop's until port and the notify step's ports come from their signatures.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Cited with TST-0025 for schema revision 1B; this script starts on a call.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Each script states its effect volume; this one runs three effects against a stated two.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Part of the schema revision 1B refused set; its steps' ports follow their signatures.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Part of the schema revision 1B refused set; its trigger is a call.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Refused example - a script over its effect count.
+  reviewed_sha256: null
 - path: capsuleer-schemas/examples/invalid/select-type-mismatch.json
   role: support
   mode: manifest
@@ -8730,7 +9297,7 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: cb12e78a824c104fa46541b136e02caf3c2df70e6a3c74ab10129667bb2af53b
 - path: capsuleer-schemas/examples/invalid/step-unreachable.json
-  role: support
+  role: test
   mode: manifest
   reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
   references:
@@ -8746,7 +9313,52 @@ files:
   - id: REQ-0011
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: f441dc417ee8f4ab8d42e325268d7c516660518a059fb3fbfba439674b08f628
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The experiment's guessed port and action names, which the catalogue now answers.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The scripting survey's section 3B and rows J1, J2, J5, T1 and T2.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Schema revision 1B - ports are looked up in the op catalogue, never guessed.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Schema revision 1B - triggers name catalogued events with declared payloads.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the script now states max_effects, so it stays refused only for its unreachable step.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the example's steps match their op's catalogued ports.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the example's trigger is a catalogued kind.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the script states its effect volume.
+  reviewed_sha256: null
 - path: capsuleer-schemas/examples/invalid/text-key-missing.json
   role: support
   mode: manifest
@@ -8777,6 +9389,63 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 87de35b0a1502ce29d99633e1257e85cc3ff94786c183dd8eadf904f4f9648cc
+- path: capsuleer-schemas/examples/invalid/trigger-unknown-event.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; a refused example in the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The experiment's guessed names; a tap gesture the renderer doesn't report.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The scripting survey's rows T1 and T2 - triggers name a declared event.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: An unknown event is refused with the nearest catalogued names.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: A trigger must name a catalogued event; gesture.tap is not one.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Cited with TST-0026 for schema revision 1B; the script states max_effects 0.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Part of the schema revision 1B refused set; the refusal suggests the nearest names.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Refused example - a trigger on an unknown event.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Part of the schema revision 1B refused set; the script states its effect volume.
+  reviewed_sha256: null
 - path: capsuleer-schemas/examples/invalid/type-unknown-setting.json
   role: support
   mode: manifest
@@ -8938,7 +9607,7 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: f0a31b4f9d76fffa3c82fb4258edffe736cd7601e3461fb419c42e8216945d5e
 - path: capsuleer-schemas/examples/invalid/variable-two-writers.json
-  role: support
+  role: test
   mode: manifest
   reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
   references:
@@ -8954,7 +9623,55 @@ files:
   - id: REQ-0008
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: b4c1c1230d0e635406d0d2a4a596680c725556a70048649dcb42418305ec2958
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The experiment's guessed port and action names, which the catalogue now answers.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The scripting survey's section 3B and rows J1, J2, J5, T1 and T2.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the set step's value port now comes from its variable through the op catalogue.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Schema revision 1B - triggers name catalogued events with declared payloads.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the script now states max_effects, so it stays refused only for its two writers.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the example's steps match their op's catalogued ports.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the example's trigger is a catalogued kind.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the script states its effect volume.
+  reviewed_sha256: null
 - path: capsuleer-schemas/examples/invalid/verdict-not-bool.json
   role: support
   mode: manifest
@@ -9088,7 +9805,7 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 42ce2a28b5f62efcb55cf18e7c8718c75462a75b175931a345436efa4234ff17
 - path: capsuleer-schemas/examples/valid/logic-script.json
-  role: support
+  role: test
   mode: manifest
   reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
   references:
@@ -9116,7 +9833,52 @@ files:
   - id: REQ-0011
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 89c01c24c4cd1ba3f0ee58d72121d8bde458a042f3044270850acbbbb2646617
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the requirements and tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The experiment's guessed port and action names, which the catalogue now answers.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The scripting survey's section 3B and rows J1, J2, J5, T1 and T2.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Schema revision 1B - every rule and step in the example matches its op's catalogued ports.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the package declares alerts.alert with its payload and its trigger names it.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the tell step takes the catalogued notify action; the scripts state max_effects 0 and 16.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Schema revision 1B - a valid world whose ports match their ops, including a for_each loop's type variable.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Schema revision 1B - a valid trigger on a declared package event, its payload matched.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Schema revision 1B - a valid effect inside a loop of 16 passes within max_effects 16.
+  reviewed_sha256: null
 - path: capsuleer-schemas/examples/valid/logic-use-component.json
   role: support
   mode: manifest
@@ -9553,7 +10315,7 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 141f0b66917d641d721aed7d9bddd0797d0741f9dc05add0e0f0a8913093f085
 - path: capsuleer-schemas/schemas/capsule.schema.json
-  role: support
+  role: implementation
   mode: manifest
   reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
   references:
@@ -9599,9 +10361,60 @@ files:
   - id: REQ-0015
     reviewed_revision: 1
     review_note: Reviewed against the cache op requirement.
-  reviewed_sha256: bc3f6cc41d16bf31b18c61750bfe06afcada0b5e6fd19dc65a07703abd184a20
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of IMP-0022 and its requirements (schema revision 1B, ticket 3).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012, whose gestures a button trigger now names.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012, whose gestures a button trigger now names.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012, whose gestures a button trigger now names.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The experiment's guessed port names; ports now point at the op catalogue.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of ARC-0012, whose gestures a button trigger now names.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The scripting survey's rows J1, J2, J5, T1 and T2 - emit names an event, effects a catalogued action.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Cited because IMP-0022 implements it; schema revision 1B doesn't touch change sets.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: A logic capsule's ports are exactly its op's signature in the catalogue.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Cited because IMP-0022 implements it; schema revision 1B doesn't touch run rules.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Cited because IMP-0022 implements it; schema revision 1B doesn't touch errors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Cited because IMP-0022 implements it; schema revision 1B adds no value types.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: A trigger names a catalogued event; a button trigger is the press gesture.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: emit names a catalogued event, an effect a catalogued action, and a script states max_effects.
+  - id: ARC-0012
+    reviewed_revision: 2
+    review_note: A button trigger is the renderer's press gesture on its capsule.
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: First step of ARC-0018 - ops, events and effects as catalogues the capsule schema points at.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Schema revision 1B (ticket 3) - emit takes an event, effect actions are dotted ids, scripts state max_effects.
+  reviewed_sha256: null
 - path: capsuleer-schemas/schemas/core.schema.json
-  role: support
+  role: implementation
   mode: manifest
   reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
   references:
@@ -9611,7 +10424,61 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: e2e3f1ae60fc9a46014a1894fac353ff28cfcf0816651e22cd3333b65becb12b
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of IMP-0022 and its requirements (schema revision 1B, ticket 3).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of IMP-0022 and its requirements (schema revision 1B, ticket 3).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012, whose closed gesture list the schema's events hold.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012, whose closed gesture list the schema's events hold.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012, whose closed gesture list the schema's events hold.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The experiment's guessed port names; the schema now defines op signatures to look them up.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of ARC-0012, whose closed gesture list the schema's events hold.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The scripting survey's section 3B and rows J1, J2, J5, T1 and T2 - the shapes of ops, events and effect actions.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Cited because IMP-0022 implements it; schema revision 1B doesn't touch change sets.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Defines op signatures - parameters, type variables, ports, exits and state.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Cited because IMP-0022 implements it; schema revision 1B doesn't touch run rules.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Cited because IMP-0022 implements it; schema revision 1B doesn't touch errors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Cited because IMP-0022 implements it; schema revision 1B adds no value types.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Defines events with a payload and who may raise them.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Defines effect actions with a fixed handler, parameters, money, approval and request lifetime.
+  - id: ARC-0012
+    reviewed_revision: 2
+    review_note: Renderer-raised events hold the closed gesture list.
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: First step of ARC-0018 - the ops, events and effects sections of core.json.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Schema revision 1B (ticket 3) - the catalogue sections' schema.
+  reviewed_sha256: null
 - path: capsuleer-schemas/schemas/design.schema.json
   role: support
   mode: manifest
@@ -9693,7 +10560,28 @@ files:
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
-  reviewed_sha256: 57a40433498574df34dcb35566e01ff3b006fbaa0a543866f37552501c0da32e
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012 and the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012 and the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012 and the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of ARC-0012 and the acceptance tests cited for schema revision 1B (ticket 3).
+  - id: ARC-0012
+    reviewed_revision: 2
+    review_note: Schema revision 1B - core.schema.json's purpose now names its events, gestures among them.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the core and package purposes name the events triggers look up.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Schema revision 1B - the core and package purposes name the effect actions effect steps look up.
+  reviewed_sha256: null
 - path: capsuleer-schemas/schemas/keymap.schema.json
   role: support
   mode: manifest
@@ -9731,7 +10619,7 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 3633a0ba400602fb6955154de4c642cf3b72e3d62980aa95e1f92492ec9d7e61
 - path: capsuleer-schemas/schemas/package.schema.json
-  role: support
+  role: implementation
   mode: manifest
   reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
   references:
@@ -9747,7 +10635,61 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Reviewed against the mandatory identity and catalogue history requirement.
-  reviewed_sha256: 4a7e185c130872346c197864d0454a2266dc3a5193fed61e308117ef106d4a17
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of IMP-0022 and its requirements (schema revision 1B, ticket 3).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of IMP-0022 and its requirements (schema revision 1B, ticket 3).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012; a package can't add renderer events since it supplies no renderer.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012; a package can't add renderer events since it supplies no renderer.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012; a package can't add renderer events since it supplies no renderer.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The experiment's guessed names; a package's own events and actions are declared, not guessed.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of ARC-0012; a package can't add renderer events since it supplies no renderer.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The scripting survey's rows J1 and T2 - events and effect actions declared in the catalogue.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Cited because IMP-0022 implements it; schema revision 1B doesn't touch change sets.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: A package's events and actions have signatures like the core's.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Cited because IMP-0022 implements it; schema revision 1B doesn't touch run rules.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Cited because IMP-0022 implements it; schema revision 1B doesn't touch errors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Cited because IMP-0022 implements it; schema revision 1B adds no value types.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: A package declares its own events with payloads, namespaced by its name.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: A package declares its own effect actions on the engine's fixed handlers.
+  - id: ARC-0012
+    reviewed_revision: 2
+    review_note: Only the core lists the renderer's gestures.
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: First step of ARC-0018 - package events and effect actions beside the core catalogues.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Schema revision 1B (ticket 3) - packages carry events and effects.
+  reviewed_sha256: null
 - path: capsuleer-schemas/schemas/setting-catalogue.schema.json
   role: support
   mode: manifest
@@ -10028,7 +10970,28 @@ files:
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
-  reviewed_sha256: 4961a26edc679103c623dad8b8097448c11eb339cc4325f1008ed6e1c710a052
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012, whose closed gesture list the validator checks as renderer events (ticket 3).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012, whose closed gesture list the validator checks as renderer events (ticket 3).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of ARC-0012, whose closed gesture list the validator checks as renderer events (ticket 3).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of ARC-0012, whose closed gesture list the validator checks as renderer events (ticket 3).
+  - id: ARC-0012
+    reviewed_revision: 2
+    review_note: Schema revision 1B - a button trigger is the press gesture; packages can't add renderer events.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Schema revision 1B - triggers must name a catalogued event and match its payload.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Schema revision 1B - effect steps and emits are checked against the catalogue, and effect counts against max_effects.
+  reviewed_sha256: null
 - path: changelog.yaml
   role: support
   mode: inline

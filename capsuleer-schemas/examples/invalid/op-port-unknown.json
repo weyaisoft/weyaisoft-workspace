@@ -1,0 +1,71 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "pu",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "pu.check",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "pu"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "pu"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.pu.check.title",
+    "intent": "Test fixture for one refused port example in capsuleer-schemas.",
+    "description": "Part of a refused example: a compare rule that names its output result, a port compare doesn't have; its output is out."
+   },
+   "logic": {
+    "op": {
+     "name": "compare",
+     "cmp": "ge"
+    }
+   },
+   "ports": [
+    {
+     "name": "a",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "percent"
+     }
+    },
+    {
+     "name": "b",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "percent"
+     }
+    },
+    {
+     "name": "result",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ]
+  }
+ ],
+ "text": {
+  "capsule.pu.check.title": "Guessed port name"
+ }
+}

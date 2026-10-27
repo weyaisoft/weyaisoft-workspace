@@ -27,7 +27,8 @@
    },
    "logic": {
     "op": {
-     "name": "script"
+     "name": "script",
+     "max_effects": 0
     }
    },
    "flow": [

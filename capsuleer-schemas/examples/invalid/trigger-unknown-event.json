@@ -1,0 +1,125 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "te",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "te.s",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "te"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "te"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.te.s.title",
+    "intent": "Test fixture for one refused trigger example in capsuleer-schemas.",
+    "description": "Part of a refused example: a script that starts on a tap gesture, which the renderer doesn't report."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 0
+    }
+   },
+   "flow": [
+    {
+     "from": "te.s.go",
+     "exit": "next",
+     "to": "te.s.end"
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "te.s.go",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "te"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "te"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.te.s.go.title",
+    "intent": "Test fixture: the trigger that names an event nobody declares.",
+    "description": "Part of a refused example: it starts the script on gesture.tap, an event missing from the catalogue."
+   },
+   "home": {
+    "capsule": "te.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "event",
+     "ref": "gesture.tap"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "te.s.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "te"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "te"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.te.s.end.title",
+    "intent": "Test fixture: the step that ends the refused script.",
+    "description": "Part of a refused example: it ends the script, which has no outputs."
+   },
+   "home": {
+    "capsule": "te.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   }
+  }
+ ],
+ "text": {
+  "capsule.te.s.title": "On tap",
+  "capsule.te.s.go.title": "Tap",
+  "capsule.te.s.end.title": "End"
+ }
+}

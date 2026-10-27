@@ -1,0 +1,209 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "so",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "so.s",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "so"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "so"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.so.s.title",
+    "intent": "Test fixture for one refused effect-count example in capsuleer-schemas.",
+    "description": "Part of a refused example: a script that allows two effects per run but sends a notice on each of up to three loop passes."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 2
+    }
+   },
+   "flow": [
+    {
+     "from": "so.s.go",
+     "exit": "next",
+     "to": "so.s.each"
+    },
+    {
+     "from": "so.s.each",
+     "exit": "body",
+     "to": "so.s.tell"
+    },
+    {
+     "from": "so.s.each",
+     "exit": "done",
+     "to": "so.s.end"
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "so.s.go",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "so"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "so"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.so.s.go.title",
+    "intent": "Test fixture: the trigger that starts the refused script.",
+    "description": "Part of a refused example: it starts the script when another script calls it."
+   },
+   "home": {
+    "capsule": "so.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "so.s.each",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "so"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "so"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.so.s.each.title",
+    "intent": "Test fixture: the loop that repeats the notice up to three times.",
+    "description": "Part of a refused example: it runs its body until its until input is a known true, at most three passes."
+   },
+   "home": {
+    "capsule": "so.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "loop",
+     "kind": "repeat_until",
+     "max_iterations": 3
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "so.s.tell",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "so"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "so"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.so.s.tell.title",
+    "intent": "Test fixture: the notice sent on every loop pass.",
+    "description": "Part of a refused example: it takes the notify action once per pass, so one run can send three notices."
+   },
+   "home": {
+    "capsule": "so.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "notify",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "so.s.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "so"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "so"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.so.s.end.title",
+    "intent": "Test fixture: the step that ends the refused script.",
+    "description": "Part of a refused example: it ends the script, which has no outputs."
+   },
+   "home": {
+    "capsule": "so.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   }
+  }
+ ],
+ "text": {
+  "capsule.so.s.title": "Nag",
+  "capsule.so.s.go.title": "Start",
+  "capsule.so.s.each.title": "Each pass",
+  "capsule.so.s.tell.title": "Tell",
+  "capsule.so.s.end.title": "End"
+ }
+}

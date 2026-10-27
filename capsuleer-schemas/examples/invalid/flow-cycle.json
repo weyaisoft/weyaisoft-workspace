@@ -27,7 +27,8 @@
    },
    "logic": {
     "op": {
-     "name": "script"
+     "name": "script",
+     "max_effects": 2
     }
    },
    "flow": [
@@ -105,7 +106,7 @@
    "text": {
     "title_key": "capsule.fc.s.a.title",
     "intent": "Test fixture: a step capsule set up for one refused-example case.",
-    "description": "Part of a refused example in capsuleer-schemas. It performs the ping action."
+    "description": "Part of a refused example in capsuleer-schemas. It performs the notify action."
    },
    "home": {
     "capsule": "fc.s",
@@ -114,7 +115,7 @@
    "logic": {
     "op": {
      "name": "effect",
-     "action": "ping",
+     "action": "notify",
      "moves_money": false,
      "needs_approval": false
     }
@@ -142,7 +143,7 @@
    "text": {
     "title_key": "capsule.fc.s.b.title",
     "intent": "Test fixture: a step capsule set up for one refused-example case.",
-    "description": "Part of a refused example in capsuleer-schemas. It performs the pong action."
+    "description": "Part of a refused example in capsuleer-schemas. It performs the notify action again."
    },
    "home": {
     "capsule": "fc.s",
@@ -151,7 +152,7 @@
    "logic": {
     "op": {
      "name": "effect",
-     "action": "pong",
+     "action": "notify",
      "moves_money": false,
      "needs_approval": false
     }

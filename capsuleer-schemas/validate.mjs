@@ -10,8 +10,8 @@
 //
 // Two passes per document. Structure: the JSON Schema for its "schema" value (2020-12, the keyword subset below; a
 // schema using any other keyword is refused, so nothing is silently unchecked). Meaning: cross-references, values
-// against their setting's value type, declared units, type policies, parts, hosts, families, ports, wires, packages
-// and migrations. Reads files only; writes nothing.
+// against their setting's value type, declared units, type policies, parts, hosts, families, ports against their op's
+// signature, events, effect actions, wires, packages and migrations. Reads files only; writes nothing.
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, dirname, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -19,6 +19,7 @@ import assert from 'node:assert/strict'
 
 // trace: BRN-0027 BRN-0030 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0018 IMP-0022 TST-0009 TST-0024
 // trace: BRN-0013 BRN-0021 BRN-0025
+// trace: BRN-0022 BRN-0023 BRN-0024 BRN-0028 ARC-0012 TST-0025 TST-0026
 
 const ROOT = dirname(fileURLToPath(import.meta.url))
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -165,8 +166,7 @@ function structure(doc, label) {
 
 // ---------- the world: catalogue, core, themes, documents ----------
 const GROUPS = ['identity', 'text', 'content', 'structure', 'placement', 'layout', 'behaviour', 'lifecycle', 'appearance', 'design', 'interaction', 'attention', 'data', 'logic', 'settings', 'access', 'state']
-const STATEFUL = new Set(['latch', 'sample', 'peak', 'timer', 'cycle', 'count_in_window', 'cache'])
-function newWorld() { return { settings: new Map(), units: new Map(), renderers: new Map(), types: new Map(), capsules: new Map(), themes: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null } }
+function newWorld() { return { settings: new Map(), units: new Map(), renderers: new Map(), types: new Map(), capsules: new Map(), themes: new Map(), ops: new Map(), events: new Map(), effects: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null } }
 const BASE_LOCALE = 'en-GB'
 // Every text key a document names (any field ending _key), with where it was named, to check against the text table.
 function collectKeys(world, node, label) {
@@ -191,7 +191,15 @@ function add(world, doc, errs, label) {
   }
   else if (s === 'capsuleer/text@1') addText(world, doc.locale, doc.entries, errs, label)
   else if (s === 'capsuleer/setting-ledger@1') world.ledger = { ids: doc.settings, label }
-  else if (s === 'capsuleer/core@1') { for (const r of doc.renderers) world.renderers.set(r.id, r); for (const u of doc.units) addUnit(world, u, errs, label); for (const t of doc.types) addType(world, t, errs, label); for (const c of doc.capsules ?? []) addCapsule(world, c, errs, label) }
+  else if (s === 'capsuleer/core@1') {
+    for (const r of doc.renderers) world.renderers.set(r.id, r)
+    for (const u of doc.units) addUnit(world, u, errs, label)
+    for (const t of doc.types) addType(world, t, errs, label)
+    for (const o of doc.ops) world.ops.has(o.name) ? errs.push(`${label}: op ${o.name} has two signatures`) : world.ops.set(o.name, o)
+    for (const e of doc.events) addEvent(world, e, errs, label)
+    for (const a of doc.effects) addEffect(world, a, errs, label)
+    for (const c of doc.capsules ?? []) addCapsule(world, c, errs, label)
+  }
   else if (s === 'capsuleer/capsule-type@1') addType(world, doc, errs, label)
   else if (s === 'capsuleer/capsule@1') addCapsule(world, doc, errs, label)
   else if (s === 'capsuleer/theme@1') world.themes.set(doc.id, doc)
@@ -202,6 +210,8 @@ function add(world, doc, errs, label) {
     for (const d of doc.settings ?? []) addSetting(world, d, errs, label)
     for (const u of doc.units ?? []) addUnit(world, u, errs, label)
     for (const t of doc.types ?? []) addType(world, t, errs, label)
+    for (const e of doc.events ?? []) addEvent(world, e, errs, label)
+    for (const a of doc.effects ?? []) addEffect(world, a, errs, label)
     for (const c of doc.capsules ?? []) addCapsule(world, c, errs, label)
     for (const t of doc.themes ?? []) world.themes.set(t.id, t)
     if (doc.text) addText(world, BASE_LOCALE, doc.text, errs, label)
@@ -211,6 +221,24 @@ const addSetting = (w, d, errs, label) => w.settings.has(d.id) ? errs.push(`${la
 const addUnit = (w, u, errs, label) => w.units.has(u.id) ? errs.push(`${label}: unit ${u.id} is declared twice`) : w.units.set(u.id, { ...u, label })
 const addType = (w, t, errs, label) => w.types.has(t.id) ? errs.push(`${label}: type ${t.id} defined twice`) : w.types.set(t.id, { ...t, label })
 const addCapsule = (w, c, errs, label) => w.capsules.has(c.id) ? errs.push(`${label}: capsule ${c.id} defined twice`) : w.capsules.set(c.id, { ...c, label })
+const addEvent = (w, e, errs, label) => w.events.has(e.id) ? errs.push(`${label}: event ${e.id} is declared twice`) : w.events.set(e.id, { ...e, label })
+const addEffect = (w, a, errs, label) => w.effects.has(a.id) ? errs.push(`${label}: effect action ${a.id} is declared twice`) : w.effects.set(a.id, { ...a, label })
+
+// The valid names closest to a wrong one, so a refusal says what was probably meant instead of leaving a guess.
+function nearest(name, names) {
+  const distance = (a, b) => {
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j)
+    for (let i = 1; i <= a.length; i++) {
+      const row = [i]
+      for (let j = 1; j <= b.length; j++) row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+      prev = row
+    }
+    return prev[b.length]
+  }
+  const ranked = [...new Set(names)].map(n => [n, distance(name, n)]).sort((x, y) => x[1] - y[1] || (x[0] < y[0] ? -1 : 1))
+  return ranked.length ? ` (nearest: ${ranked.slice(0, 3).map(([n]) => n).join(', ')})` : ' (there are none)'
+}
+const listed = names => names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names.join('')
 
 // ---------- values against value types ----------
 const utf8 = s => Buffer.byteLength(s, 'utf8')
@@ -430,21 +458,23 @@ function meaning(world) {
   }
   const usedKeymaps = new Set()
   const op = c => c?.logic?.op
-  // Ports a capsule gets from its op: a variable's value, a use's component interface, a set's value, a branch's
-  // condition and a repeat_until loop's stop condition. The rest are declared on the capsule or its type.
-  const opPorts = c => {
-    const o = op(c)
-    if (!o) return []
-    if (o.name === 'variable') return [{ name: 'value', direction: 'out', value_type: o.value_type }]
-    if (o.name === 'use') return world.capsules.get(o.component)?.ports ?? []
-    if (o.name === 'set') { const v = op(world.capsules.get(o.variable)); return v?.name === 'variable' ? [{ name: 'value', direction: 'in', value_type: v.value_type }] : [] }
-    if (o.name === 'branch') return [{ name: 'when', direction: 'in', value_type: { kind: 'bool' } }]
-    if (o.name === 'loop' && o.kind === 'repeat_until') return [{ name: 'until', direction: 'in', value_type: { kind: 'bool' } }]
-    return []
+  // The ops catalogue: one signature for every op the capsule schema allows, each type variable it names declared.
+  for (const name of schemas.get('urn:capsuleer:capsule:1').$defs.OpName.enum) if (!world.ops.has(name)) E('ops catalogue', `op ${name} has no signature`)
+  for (const [name, e] of world.ops) for (const p of e.ports) {
+    const v = typeof p.type === 'string' ? p.type : p.type.list_of
+    if (v && !(v in (e.type_vars ?? {}))) E(`op ${name}`, `port ${p.name} uses undeclared type variable ${v}`)
+    if (!v && !p.type.from) checkUnits(p.type, `op ${name} port ${p.name}`)
   }
-  const portsOf = c => {
-    const t = world.types.get(c.type.id)
-    return [...(t?.ports ?? []), ...opPorts(c), ...(c.ports ?? [])]
+  const STATEFUL = new Set([...world.ops.values()].filter(e => e.stateful).map(e => e.name))
+  const STEP_OPS = new Set([...world.ops.values()].filter(e => e.step).map(e => e.name))
+  const EXITS = Object.fromEntries([...world.ops.values()].map(e => [e.name, e.exits ?? []]))
+  // A button trigger is the press gesture on its capsule.
+  const PRESS = 'gesture.press'
+  if (world.ops.size && !world.events.has(PRESS)) E('events catalogue', `${PRESS} is missing; button triggers listen to it`)
+  for (const [id, ev] of world.events) for (const p of ev.payload) checkUnits(p.value_type, `event ${id} (${ev.label}) ${p.name}`)
+  for (const [id, a] of world.effects) {
+    for (const p of a.ports) checkUnits(p.value_type, `effect action ${id} (${a.label}) ${p.name}`)
+    if (a.moves_money && !a.needs_approval) E(`effect action ${id} (${a.label})`, 'moves money, so it must need approval')
   }
   // A group only organises: for hosts and for belonging to a program or script, its members count as its parent's.
   const container = id => {
@@ -453,8 +483,67 @@ function meaning(world) {
     while (p?.type.id === 'group' && p.home && !seen.has(p.id)) { seen.add(p.id); p = world.capsules.get(p.home.capsule) }
     return p
   }
-  const STEP_OPS = new Set(['trigger', 'branch', 'loop', 'set', 'return', 'effect'])
-  const EXITS = { trigger: ['next'], branch: ['then', 'else'], loop: ['body', 'done'], set: ['next'], effect: ['next'], use: ['next'], return: [] }
+  // An op's ports for one capsule, from its signature: fixed types, type variables, ports typed by its value_type or
+  // its set's variable, and those that come from elsewhere (the component it uses, its event, its action or its
+  // script's outputs). null when the capsule declares its own (a program's or script's interface).
+  const given = (list, direction) => (list ?? []).map(p => ({ name: p.name, direction: direction ?? p.direction, type: p.value_type, required: p.required, many: p.many }))
+  const signature = (c, e) => {
+    const o = op(c), from = e.ports_from
+    const own = e.ports.filter(p => Object.entries(p.only_when ?? {}).every(([k, v]) => o[k] === v)).map(p => ({
+      ...p, type: p.type.from === 'value_type' ? o.value_type : p.type.from === 'variable' ? op(world.capsules.get(o.variable))?.value_type : p.type,
+    }))
+    if (!from) return own
+    if (from.source === 'interface') return null
+    if (from.source === 'component') return [...own, ...given(world.capsules.get(o.component)?.ports, from.direction)]
+    if (from.source === 'script_outputs') return [...own, ...given((container(c.id)?.ports ?? []).filter(p => p.direction === 'out'), from.direction)]
+    if (from.source === 'action') return [...own, ...given(world.effects.get(o.action)?.ports, from.direction)]
+    const ev = o.name === 'emit' ? o.event : o.on === 'event' ? o.ref : o.on === 'button' ? PRESS : null
+    return [...own, ...given(world.events.get(ev)?.payload, from.direction)]
+  }
+  // A logic capsule's ports are exactly its op's: each declared port must be one of them, in its direction and type,
+  // and each type variable is bound to one value type per capsule. Ports left out are filled in from the signature.
+  const matchPorts = (c, L) => {
+    const typePorts = world.types.get(c.type.id)?.ports ?? [], own = c.ports ?? []
+    const o = op(c), e = o && world.ops.get(o.name)
+    const sig = e && signature(c, e)
+    if (!sig) return [...typePorts, ...own]
+    const vars = e.type_vars ?? {}, bound = new Map()
+    const sharing = v => sig.filter(s => s.type === v || s.type?.list_of === v).map(s => s.name)
+    const bind = (v, vt, name) => {
+      const b = bound.get(v)
+      if (b) { if (!sameType(b.vt, vt)) E(L, `${o.name}'s ${listed(sharing(v))} must share one value type: ${name} is ${JSON.stringify(vt)} but ${b.name} is ${JSON.stringify(b.vt)}`); return }
+      bound.set(v, { vt, name })
+      const rule = vars[v] ?? {}, when = rule.kinds_when
+      const kinds = when && when.values.includes(o[when.param]) ? when.kinds : rule.kinds
+      if (kinds && !kinds.includes(vt.kind)) E(L, `${o.name}'s ${name} can't be ${vt.kind}; it must be ${kinds.join(', ')}`)
+      if (rule.unit_param && vt.unit !== o[rule.unit_param]) E(L, `${o.name}'s ${name} must be in ${o[rule.unit_param]}, its ${rule.unit_param}`)
+    }
+    const declared = new Map()
+    for (const d of own) {
+      if (declared.has(d.name)) { E(L, 'port names repeat'); continue }
+      declared.set(d.name, d)
+      const s = sig.find(x => x.name === d.name)
+      if (!s) { E(L, `${o.name} has no port "${d.name}"${nearest(d.name, sig.map(x => x.name))}`); continue }
+      if (d.direction !== s.direction) E(L, `${o.name}'s ${d.name} is an ${s.direction} port, not ${d.direction}`)
+      if ('required' in d && d.required !== Boolean(s.required)) E(L, `${o.name}'s ${d.name} is ${s.required ? '' : 'not '}a required input`)
+      if ('many' in d && d.many !== Boolean(s.many)) E(L, `${o.name}'s ${d.name} ${s.many ? 'takes' : 'does not take'} several wires`)
+      if (typeof s.type === 'string') bind(s.type, d.value_type, d.name)
+      else if (s.type?.list_of) { if (d.value_type.kind === 'list') bind(s.type.list_of, d.value_type.item, d.name); else E(L, `${o.name}'s ${d.name} must be a list`) }
+      else if (s.type && !sameType(s.type, d.value_type)) E(L, `${o.name}'s ${d.name} must be ${JSON.stringify(s.type)}, not ${JSON.stringify(d.value_type)}`)
+    }
+    const ports = []
+    for (const s of sig) {
+      const d = declared.get(s.name)
+      const v = typeof s.type === 'string' ? s.type : s.type?.list_of
+      const vt = d ? d.value_type : v ? (typeof s.type === 'string' ? bound.get(v)?.vt : undefined) : s.type
+      if (!vt) { if (v) E(L, `${o.name} needs its ${s.name} port declared, to say what ${s.type.list_of ? 'its list holds' : v} is`); continue }
+      ports.push({ name: s.name, direction: s.direction, value_type: vt, required: s.required, many: s.many })
+    }
+    return [...typePorts, ...ports]
+  }
+  const portsByCapsule = new Map()
+  for (const [id, c] of world.capsules) portsByCapsule.set(id, matchPorts(c, `capsule ${id} (${c.label})`))
+  const portsOf = c => portsByCapsule.get(c.id) ?? []
   const setters = new Map()
   for (const [id, c] of world.capsules) {
     const L = `capsule ${id} (${c.label})`
@@ -508,7 +597,7 @@ function meaning(world) {
     // A binding feeds an input, or is the value of a data capsule's output (a cell); one binding per port.
     if (new Set((c.bindings ?? []).map(b => b.port)).size !== (c.bindings ?? []).length) E(L, 'a port is bound twice')
     for (const b of c.bindings ?? []) {
-      if (!ports.some(x => x.name === b.port)) E(L, `binding for unknown port ${b.port}`)
+      if (!ports.some(x => x.name === b.port)) E(L, `binding for unknown port ${b.port}${nearest(b.port, ports.map(x => x.name))}`)
       if (b.source.kind === 'setting' && !world.settings.has(b.source.ref)) E(L, `binding reads unknown setting ${b.source.ref}`)
       if (b.source.kind === 'variable') {
         const v = op(world.capsules.get(b.source.ref)), p = ports.find(x => x.name === b.port)
@@ -537,43 +626,38 @@ function meaning(world) {
       }
       if (STEP_OPS.has(o.name) !== (t.id === 'step')) E(L, STEP_OPS.has(o.name) ? `${o.name} is a script step; only a step capsule runs it` : `a step capsule runs a script step, not ${o.name}`)
       if (STEP_OPS.has(o.name) && container(id)?.logic?.op?.name !== 'script') E(L, `a ${o.name} step lives inside a script`)
-      // select and fallback: the named inputs and output, all of one value type (select's when is true/false).
-      const shape = { select: [['when', 'in'], ['then', 'in'], ['else', 'in'], ['out', 'out']], fallback: [['value', 'in'], ['otherwise', 'in'], ['out', 'out']], cache: [['value', 'in'], ['out', 'out']] }[o.name]
-      if (shape) {
-        const got = shape.map(([n, d]) => ports.find(p => p.name === n && p.direction === d))
-        shape.forEach(([n, d], i) => { if (!got[i]) E(L, `${o.name} needs ${d === 'in' ? 'an input' : 'an output'} named ${n}`) })
-        const values = got.filter((p, i) => p && shape[i][0] !== 'when')
-        if (values.some(p => !sameType(p.value_type, values[0].value_type))) E(L, `${o.name}'s inputs and output must share one value type`)
-        if (o.name === 'select' && got[0] && got[0].value_type.kind !== 'bool') E(L, 'select\'s when input must be true/false')
-      }
-      if (o.name === 'loop' && o.kind === 'for_each') {
-        const items = ports.find(p => p.name === 'items' && p.direction === 'in'), item = ports.find(p => p.name === 'item' && p.direction === 'out')
-        if (!items || items.value_type.kind !== 'list') E(L, 'a for_each loop needs a list input named items')
-        else if (!item || !sameType(item.value_type, items.value_type.item)) E(L, 'a for_each loop needs an output named item of its list\'s item type')
-      }
+      // Ports, their types and select's, fallback's and cache's shared value type are checked against the op's
+      // signature (matchPorts); what follows is what a signature can't say.
       if (o.name === 'trigger') {
         if ((o.on === 'event' || o.on === 'button') && !o.ref) E(L, `a ${o.on} trigger names what it listens to (ref)`)
+        if (o.on === 'event' && o.ref && !world.events.has(o.ref)) E(L, `trigger names unknown event ${o.ref}${nearest(o.ref, [...world.events.keys()])}`)
         if (o.on === 'button' && o.ref && !world.capsules.has(o.ref)) E(L, `trigger button ${o.ref} does not exist`)
         if (o.on === 'clock' && !o.every_ms) E(L, 'a clock trigger needs every_ms')
+      }
+      // emit raises only a catalogued in-app event that logic may raise; anything outside goes through an effect step.
+      if (o.name === 'emit') {
+        const ev = world.events.get(o.event), mine = [...world.events.values()].filter(x => x.raised_by.includes('logic')).map(x => x.id)
+        if (!ev) E(L, `emit names unknown event ${o.event}; it raises only a catalogued event that logic may raise${nearest(o.event, mine)}`)
+        else if (!ev.raised_by.includes('logic')) E(L, `emit names ${o.event}, which only the ${listed(ev.raised_by)} raises`)
       }
       if (o.name === 'set') {
         if (op(world.capsules.get(o.variable))?.name !== 'variable') E(L, `set names ${o.variable}, which is not a variable`)
         else { const s = container(id)?.id; setters.set(o.variable, new Set([...(setters.get(o.variable) ?? []), s])) }
       }
-      if (o.name === 'effect' && o.moves_money && !o.needs_approval) E(L, `effect ${o.action} can move money, so it must need approval`)
+      if (o.name === 'effect') {
+        const a = world.effects.get(o.action)
+        if (!a) E(L, `effect names unknown action ${o.action}${nearest(o.action, [...world.effects.keys()])}`)
+        else {
+          if (a.moves_money && !o.moves_money) E(L, `effect ${o.action} moves money in the catalogue, so this step can't say it doesn't`)
+          if (a.needs_approval && !o.needs_approval) E(L, `effect ${o.action} needs approval in the catalogue, so this step can't drop it`)
+        }
+        if (o.moves_money && !o.needs_approval) E(L, `effect ${o.action} can move money, so it must need approval`)
+      }
       if (o.name === 'use') {
         const comp = world.capsules.get(o.component), kind = op(comp)?.name
         if (!comp) E(L, `use names unknown component ${o.component}`)
         else if (kind !== 'program' && kind !== 'script') E(L, `use names ${o.component}, which is not a program or script`)
         else if (o.revision > comp.revision) E(L, `use pins ${o.component} at revision ${o.revision}, but it is only at ${comp.revision}`)
-      }
-      if (o.name === 'return') {
-        const script = container(id), outs = (script?.ports ?? []).filter(p => p.direction === 'out')
-        for (const p of ports.filter(x => x.direction === 'in')) {
-          const want = outs.find(x => x.name === p.name)
-          if (!want) E(L, `return input ${p.name} is not one of the script's outputs`)
-          else if (!sameType(want.value_type, p.value_type)) E(L, `return input ${p.name} doesn't match the script's output type`)
-        }
       }
     }
     for (const [k, v] of Object.entries(c.values ?? {})) {
@@ -636,7 +720,7 @@ function meaning(world) {
         if (!owner) { E(L, `wire names unknown capsule ${ref.capsule}`); return null }
         if (!members(ref.capsule)) E(L, `wire capsule ${ref.capsule} is not inside this ${t.logic?.op ?? 'capsule'}`)
         const p = portsOf(owner).find(x => x.name === ref.port)
-        if (!p) { E(L, `${ref.capsule} has no port ${ref.port}`); return null }
+        if (!p) { E(L, `${ref.capsule} has no port ${ref.port}${nearest(ref.port, portsOf(owner).map(x => x.name))}`); return null }
         const want = ref.capsule === c.id && dir ? (dir === 'out' ? 'in' : 'out') : dir
         if (want && p.direction !== want) E(L, `${ref.capsule}.${ref.port} is an ${p.direction} port, wired as ${dir}`)
         return p
@@ -699,6 +783,24 @@ function meaning(world) {
       for (const tr of triggers) walk(tr.id)
       if (cyclic) E(L, 'the flow loops back on itself; repeat steps with a loop step instead')
       for (const s of steps) if (!reached.has(s.id)) E(L, `step ${s.id} can't be reached from a trigger`)
+      // Effects per run: an effect step counts once per pass of every loop body it sits in, and a call counts the
+      // called script's own max_effects. Both ways out of a branch count, so this is the most one run can take.
+      const passes = new Map()
+      const count = (n, k, trail) => {
+        if (trail.has(n) || (passes.get(n) ?? 0) >= k) return
+        passes.set(n, k)
+        const times = op(world.capsules.get(n))?.max_iterations ?? 1
+        for (const f of c.flow ?? []) if (f.from === n && isStep.has(f.to)) count(f.to, f.exit === 'body' ? k * times : k, new Set([...trail, n]))
+      }
+      for (const tr of triggers) count(tr.id, 1, new Set())
+      let effects = 0
+      for (const [n, k] of passes) {
+        const x = world.capsules.get(n)
+        if (op(x)?.name === 'effect') effects += k
+        else if (calls(x)) effects += k * (op(world.capsules.get(op(x).component)).max_effects ?? 0)
+      }
+      const most = op(c)?.max_effects ?? 0
+      if (effects > most) E(L, `may run up to ${effects} effects, over its max_effects of ${most}`)
     }
   }
   for (const [v, scripts] of setters) if (scripts.size > 1) E(`variable ${v}`, `set by more than one script (${[...scripts].join(', ')}); one script writes a variable`)
@@ -775,6 +877,11 @@ function meaning(world) {
     for (const r of p.requires.renderers) if (!world.renderers.has(r)) E(L, `needs renderer "${r}", which this app does not ship`)
     for (const d of p.settings ?? []) if (d.id.split('.')[1] !== p.name) E(L, `setting ${d.id} must be namespaced as <group>.${p.name}.<name>`)
     for (const u of p.units ?? []) if (!u.id.startsWith(p.name + '-')) E(L, `unit ${u.id} must start with "${p.name}-"`)
+    for (const ev of p.events ?? []) {
+      if (!ev.id.startsWith(p.name + '.')) E(L, `event ${ev.id} must start with "${p.name}."`)
+      if (ev.raised_by.includes('renderer')) E(L, `event ${ev.id} can't be raised by the renderer; only the core lists renderer gestures`)
+    }
+    for (const a of p.effects ?? []) if (!a.id.startsWith(p.name + '.')) E(L, `effect action ${a.id} must start with "${p.name}."`)
     for (const t of p.types ?? []) {
       if (!t.id.startsWith(p.name + '.')) E(L, `type ${t.id} must start with "${p.name}."`)
       if (!p.requires.renderers.includes(t.renderer)) E(L, `type ${t.id} uses renderer ${t.renderer} without declaring it`)
@@ -853,7 +960,7 @@ if (args.length) {
   load([...BASE, ...VALID], world, errs)
   errs.push(...meaning(world))
   if (errs.length) { for (const e of errs) console.log('FAIL', e); process.exit(1) }
-  console.log(`PASS schemas (${schemas.size}), catalogue (${world.settings.size} settings), core (${world.renderers.size} renderers, ${world.types.size} types), units (${world.units.size}), ${VALID.length} valid examples together`)
+  console.log(`PASS schemas (${schemas.size}), catalogue (${world.settings.size} settings), core (${world.renderers.size} renderers, ${world.types.size} types, ${world.ops.size} ops, ${world.events.size} events, ${world.effects.size} effect actions), units (${world.units.size}), ${VALID.length} valid examples together`)
   const expect = read(join(ROOT, 'examples/invalid/expect.json'))
   const invalid = jsonFiles(join(ROOT, 'examples/invalid')).filter(f => basename(f) !== 'expect.json')
   for (const f of invalid) {

@@ -3,6 +3,7 @@
 
 <!-- trace: BRN-0027 BRN-0030 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0018 IMP-0022 TST-0009 TST-0024 -->
 <!-- trace: BRN-0013 BRN-0021 BRN-0025 -->
+<!-- trace: BRN-0022 BRN-0023 BRN-0024 BRN-0028 ARC-0012 TST-0025 TST-0026 -->
 
 The foundation for Capsuleer: what a capsule is, every setting it can have, how capsule types work, how capsules are
 styled, wired and shipped. Written 26 October 2026; the history behind it is recorded in `PRD/`.
@@ -47,8 +48,8 @@ The index is a manifest, so it does not list itself as a schema.
 | `schemas/theme.schema.json` | A theme: kinded tokens (colour, px, font, font size, shadow, animation) |
 | `schemas/keymap.schema.json` | Hotkeys: triggers (chord, sequence, hold + wheel, hold + click, long press), targets (action, setting, menu, capsule), scope (global, focused, hovered) |
 | `schemas/menu.schema.json` | A right-click menu's items: action, setting (toggle, picker or field), part style, submenu, separator |
-| `schemas/core.schema.json` | What the app ships: approved renderers, core units, core types and built-in capsules such as the default menu (`catalogue/core.json`) |
-| `schemas/package.schema.json` | How another project ships capsules: data only, namespaced, with any units of its own |
+| `schemas/core.schema.json` | What the app ships: approved renderers, core units, core types, every op's signature, the events logic listens to, the effect actions scripts take, and built-in capsules such as the default menu (`catalogue/core.json`) |
+| `schemas/package.schema.json` | How another project ships capsules: data only, namespaced, with any units, events and effect actions of its own |
 | `schemas/migration.schema.json` | Moving stored data between versions: declarative steps, one version at a time |
 
 ## The First Capsule's seventeen groups
@@ -258,12 +259,39 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   component's interface ports. Inside a component, its own input ports feed its children and its outputs are fed
   by them. A component can't use itself, directly or through others.
 - **Scripts.** A script is a capsule whose body is capsules: steps run in `flow` order when a `trigger` fires
-  (a call, an event, a button or a clock). `branch` exits then or else; `loop` repeats its body for each item or
-  until a condition, never more than `max_iterations`; `set` writes a variable; a `use` of a script is a call;
-  `return` gives the script's outputs; `effect` is the only way out, and one that can move money must need
-  approval. Each exit leads to one step, every step is reachable from a trigger, and the flow has no cycles. Rules,
-  cells, variables and uses of programs are its values, wired and checked as in a program. A text view of a
-  script is an editor feature over the same capsules, so it needs nothing here.
+  (a call, a catalogued event, a button's press gesture or a clock). `branch` exits then or else; `loop` repeats
+  its body for each item or until a condition, never more than `max_iterations`; `set` writes a variable; a `use`
+  of a script is a call; `return` gives the script's outputs; `effect` is the only way out, and one that can move
+  money must need approval. Each exit leads to one step, every step is reachable from a trigger, and the flow has
+  no cycles. A script states `max_effects`, the most effects one run may take: each effect step counts once per
+  pass of every loop it sits in, a call counts the called script's own maximum, and both ways out of a branch
+  count. Rules, cells, variables and uses of programs are its values, wired and checked as in a program. A text
+  view of a script is an editor feature over the same capsules, so it needs nothing here.
+- **Op signatures.** `core.json` has an `ops` section with one entry per op the capsule schema allows: its
+  parameters, type variables and what they may be, its ports (name, direction, type or type variable, required,
+  many), the exits of a script step and whether it keeps state. A logic capsule's ports are exactly its op's: a
+  declared port the op lacks is refused with the nearest names suggested, and each type variable is bound to one
+  value type per capsule, so a compare's `a` and `b` must share a type. Ports the op fixes may be left out and are
+  filled in. Ports that come from elsewhere say so: a variable's, an input's and a const's from their
+  `value_type`, a set's from its variable, a use's from its component, a trigger's from its event, an emit's from
+  its event, an effect's from its action and a return's from its script's outputs.
+- **Events.** The `events` section gives each event an id, a payload and who may raise it. The renderer raises a
+  closed list of gestures, reported once each: `gesture.press`, `gesture.drag`, `gesture.long_press` and
+  `gesture.resize`; every decision about them stays in capsule logic (decision `scripting_choices`). A trigger on
+  an event names a catalogued event and its outputs are the payload; a button trigger is the press gesture on its
+  capsule. `emit` raises only a catalogued event that logic may raise; anything outside the app goes through an
+  effect step. A package declares its own events, starting with its name and raised by logic.
+- **Effect actions.** The `effects` section gives each action a handler from the engine's fixed list (`notice`,
+  `navigate`, `request`), its parameters, `moves_money`, `needs_approval` and how long an approval request lasts
+  (`request_lifetime_ms`, one hour when absent). A request nobody answers in time fails closed. An action that
+  moves money needs approval, and only owner approves it; other approvals follow `access.edit_shared`. An effect
+  step names a catalogued action, its ports are the action's, and it can't lower `moves_money` or
+  `needs_approval`. A package declares its own actions, starting with its name, on the same handlers. The core
+  seeds only what the shell plainly needs:
+  - `notify` (notice): shows a person a notice, so a script can say what it did or why it stopped, such as a
+    finished layout switch or a refused change;
+  - `open_capsule` (navigate): opens, shows and focuses a capsule, so a script can take a person to a page or
+    pop-out it is about.
 - **Groups.** For hosts and for belonging to a program or script, a group's members count as its parent's: a host
   that takes a type takes it inside a group too.
 
@@ -310,12 +338,13 @@ node validate.mjs
 ```
 
 It checks every schema and refuses any schema keyword it doesn't support, so nothing goes silently unchecked. It
-checks the schema index, catalogue and core types, and runs comparison regressions. The 29 valid examples must
-pass together. Each of the 60 invalid examples must be refused for its stated reason:
+checks the schema index, catalogue, core types and that every op has a signature, and runs comparison regressions.
+The 29 valid examples must pass together. Each of the 67 invalid examples must be refused for its stated reason:
 
 | Area | Refused examples |
 |---|---|
 | Packages | a script field, an unshipped renderer |
+| Ops, events and effects | a port the op lacks, a compare of two different types, a trigger on an unknown event, an emit of an uncatalogued event, an effect step on an unknown action, an effect step lowering `moves_money`, a script over its `max_effects` |
 | Canonical types and schema index | value types differing in uniqueness, an index missing a schema, unknown index fields at the top level or in an entry |
 | Variables, reuse, cache | a cache with input and output of different types, a cache with no maximum age, two scripts setting one variable, a binding to a local variable, a use of itself, a use pinned past the component's revision |
 | Scripts | a loop with no maximum, an unreachable step, a flow that loops, an unapproved effect that moves money, a step outside a script, select inputs of different types |

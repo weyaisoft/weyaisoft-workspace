@@ -1,7 +1,7 @@
 {
  "schema-index-unknown-field.json": "unknown field \"note\"",
  "schema-index-entry-unknown-field.json": "unknown field \"deprecated\"",
- "value-types-different.json": "cache's inputs and output must share one value type",
+ "value-types-different.json": "cache's value and out must share one value type",
  "schema-index-missing.json": "missing schema value-types.schema.json",
  "package-with-script.json": "unknown field \"script\"",
  "package-needs-renderer.json": "which this app does not ship",
@@ -33,7 +33,7 @@
  "keymap-setting-off.json": "changes content.table.page_size, which is off for type control",
  "variable-two-writers.json": "set by more than one script",
  "variable-local-binding.json": "a local variable; wire it inside",
- "select-type-mismatch.json": "inputs and output must share one value type",
+ "select-type-mismatch.json": "select's then, else and out must share one value type",
  "use-cycle.json": "uses itself",
  "use-future-revision.json": "but it is only at 1",
  "loop-no-limit.json": "max_iterations",
@@ -54,9 +54,16 @@
  "setting-removed.json": "is in the ledger but gone from the catalogue",
  "migration-gap.json": "the chain has a gap: no migration from version 2",
  "catalogue-version-no-migration.json": "is at version 3 but has no migration from 2 to 3",
- "cache-type-mismatch.json": "cache's inputs and output must share one value type",
+ "cache-type-mismatch.json": "cache's value and out must share one value type",
  "cache-no-age.json": "missing \"max_age_ms\"",
  "unit-undeclared.json": "unit \"kelvin\" is not declared",
  "unit-declared-twice.json": "unit ut-lux is declared twice",
- "convert-across-dimensions.json": "convert to ms (time) can't take port value in percent (ratio)"
+ "convert-across-dimensions.json": "convert to ms (time) can't take port value in percent (ratio)",
+ "op-port-unknown.json": "compare has no port \"result\" (nearest: out",
+ "compare-type-mismatch.json": "compare's a and b must share one value type",
+ "trigger-unknown-event.json": "trigger names unknown event gesture.tap",
+ "emit-uncatalogued.json": "emit names unknown event eu.saved",
+ "effect-unknown-action.json": "effect names unknown action send_email",
+ "effect-lowers-money.json": "effect ml.pay moves money in the catalogue, so this step can't say it doesn't",
+ "script-over-effects.json": "may run up to 3 effects, over its max_effects of 2"
 }

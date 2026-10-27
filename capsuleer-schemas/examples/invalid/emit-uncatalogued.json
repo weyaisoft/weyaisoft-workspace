@@ -1,0 +1,81 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "eu",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "eu.p",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "eu"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "eu"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.eu.p.title",
+    "intent": "Test fixture for one refused emit example in capsuleer-schemas.",
+    "description": "Part of a refused example: a program holding an emit of an event that isn't in any catalogue."
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "eu.p.raise",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "eu"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "eu"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.eu.p.raise.title",
+    "intent": "Test fixture: an emit that names an event nobody declares.",
+    "description": "Part of a refused example: it raises eu.saved, which neither the core nor the package declares, so nothing checks its payload or who may raise it."
+   },
+   "home": {
+    "capsule": "eu.p",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "emit",
+     "event": "eu.saved"
+    }
+   }
+  }
+ ],
+ "text": {
+  "capsule.eu.p.title": "Raise saved",
+  "capsule.eu.p.raise.title": "Saved"
+ }
+}
