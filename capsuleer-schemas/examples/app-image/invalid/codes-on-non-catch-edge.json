@@ -1,0 +1,7 @@
+{
+  "base": "alerts-and-errors.json",
+  "about": "Error codes on a next exit: only a catch exit filters by code.",
+  "changes": [{ "path": "/scripts/errorcases.s/edges/5/codes", "value": ["timeout"] }],
+  "expect": "edges[5]: matches none of anyOf",
+  "fix": [{ "path": "/scripts/errorcases.s/edges/5/codes", "remove": true }]
+}

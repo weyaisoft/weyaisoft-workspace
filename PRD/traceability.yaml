@@ -9528,7 +9528,16 @@ files:
   - id: REQ-0023
     reviewed_revision: 2
     review_note: Added when ticket 123 merged with main (renderer contracts section of the README).
-  reviewed_sha256: 5a26ff7043f5d54b442b6b630c1fd7c6e49dc9d763d4d692a3c1632c2ee8c78a
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Added when ticket 135 merged with main (App image section of the README).
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Added when ticket 135 merged with main (App image section of the README).
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Added when ticket 135 merged with main (App image section of the README).
+  reviewed_sha256: 521ac0b6f4e0d4b15451cde2fd27c09b9a47b4e40530acf217bcaaaef5011c58
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -44918,7 +44927,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: d9f9a4c9f7d49d8c0f85c88637908fbbe439c9aca0c276c7b7ddc03235c3afef
+  reviewed_sha256: 0bb07a79bee4512eaa9a6f43c7102c874b3db8471040a2326058490bcb5ddb4c
 - path: capsuleer-schemas/matrix.test.mjs
   role: test
   mode: inline
@@ -45021,7 +45030,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: adf1dac9a3aec7f00bc9b9ae18bb17a3ebc9b74bea80a27599fb46ff863c6ee1
+  reviewed_sha256: b9de5ff0c4eaec37f0062a43e7ecd7855dd335da64fdc02dd17bc78f8073a824
 - path: capsuleer-schemas/matrix/.gitattributes
   role: support
   mode: inline
@@ -45461,7 +45470,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: aabbefaeaa65742ebad39963b6b1c633f9d517c62d81bb4dd0454da85f3ae409
+  reviewed_sha256: fb7c5404570a783335c2a507f280c9a12dd23b4826ccbc8ad9478e147d00d375
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -45630,7 +45639,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 4d2a5a2096d7b89a3d7c62bba20414b162670d1ffe58bf4be67619a69461f6d4
+  reviewed_sha256: 21fa5949dec27fe955b2a2afd85fe287ff908a6cf9dee21e764171656d28b00b
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -46492,7 +46501,7 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 1.
-  reviewed_sha256: 5cda9a41572483d25b884e75e3aed2bc4f461b2f39f1ccdd3e4b6719a788991c
+  reviewed_sha256: 7a730ab7a413d8de401e32c4fdb78e89d77939c12538d7e0065ece92fe8db4e4
 - path: capsuleer-schemas/schemas/keymap.schema.json
   role: support
   mode: manifest
@@ -48692,3 +48701,1220 @@ files:
     reviewed_revision: 4
     review_note: Ticket 123 - adds the renderer input contracts to the schema set.
   reviewed_sha256: 39c47afcfd4b9d20f5de1ac5eadaa8b741b55ccec1267c042690d911912380e1
+- path: capsuleer-schemas/app-image.test.mjs
+  role: test
+  mode: inline
+  reason: Checks the app image schema on its examples - the valid image passes, is canonical, matches
+    its world and every source resolves; each refused image fails for its reason (ticket 117).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; the test checks the image holds exactly its world's
+      capsules.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 117 - verified by TST-0007; the test checks the image schema with the checker's
+      keyword subset.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - verified by TST-0007; the example image holds a script's flow graph.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - verified by TST-0007; the example image holds a program's evaluation order
+      and wires.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 117 - verified by TST-0007; refusals name the field path and reason.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - checks each capsule's renderer id against its type and refuses a malformed
+      one.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - checks the image a passing world builds - pinned references, layers, programs,
+      scripts, text and source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - checks revision 3's guarantees - no part without a source, pinned references,
+      canonical bytes.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - tests the image's own schema; emitting images stays with the compiler.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image-format part of TST-0007; the compiler's identical-bytes check
+      comes with the emitter.
+  reviewed_sha256: 845edf297ddc420e160ac8ace39dd6fb8892f2582615a2bd895a03e06276df91
+- path: capsuleer-schemas/examples/app-image/.gitattributes
+  role: support
+  mode: inline
+  reason: Keeps the canonical example images' line feeds identical in every checkout (ticket 117 round
+    2).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - canonical JSON gives the same bytes in every checkout, as revision 3 requires.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 3ea81ec1aeb72bb930d762666cc12e7996129152c5d9890fde5c50fda635afa4
+- path: capsuleer-schemas/examples/app-image/invalid/codes-on-non-catch-edge.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - error codes on a next exit.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - each script as a flow graph of steps, its catch filters included (revision
+      3).
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 1dc33c8b12ae8cf0933e842a2ec66812401cdbcd7c7fc83df03f273df7538119
+- path: capsuleer-schemas/examples/app-image/invalid/locked-own-value.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a locked setting with an own value; its fix must
+    pass.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - setting layers with type locks (revision 3); a lock closes every overriding
+      layer.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: d5402981f73392c35df9d991bb4c84d7b99add2da394998948efde6db6829aa1
+- path: capsuleer-schemas/examples/app-image/invalid/machine-transition-without-source.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a machine transition with no source.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 1ee4efc5cb5fd4bcce91110933ecbf12014ffd06e318a9b861ed07d58bb32e3e
+- path: capsuleer-schemas/examples/app-image/invalid/part-without-source.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a wire with no source.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 95f14338be69e078835f5f659b3485a2c0a69c70d9e002c016eb75fdbb89fcb4
+- path: capsuleer-schemas/examples/app-image/invalid/positional-catalogue-source.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a catalogue source naming an op's port by position
+    (ticket 135); its fix with the named path must pass.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 59870d9c9e86353adcaa9f6854bd33e44151417ed6c5a12fbce690915324cc8a
+- path: capsuleer-schemas/examples/app-image/invalid/renderer-id-shape.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a renderer id that is not a token.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: a66c55b8d7f0f76af2773429dd06b005aeb21e510788b837adc75d3a6d360ac0
+- path: capsuleer-schemas/examples/app-image/invalid/script-wire-without-source.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a script data wire with no source.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - a source map from every compiled part, script wires included (revision 3).
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 5f8cefc60ae5638d4b17dfec7dc4bbed888c6f9e77160191b8021c9d4af3f5e1
+- path: capsuleer-schemas/examples/app-image/invalid/setting-missing-layer.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a setting missing one of its six layers.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: dc151d27774d78f8ef90b8400c26d61ed656428f50831b381876c17f0ef5e12d
+- path: capsuleer-schemas/examples/app-image/invalid/unpinned-flow-step.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a flow edge naming a bare step id.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 45bf922a17434e6cf8f69225dd1dcce0fb000d13a3a085ba017114318f9599a9
+- path: capsuleer-schemas/examples/app-image/invalid/unpinned-home.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a home without its revision.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 2a06310ef14c01fbce2832c44141064a7714d48db46477074941e22e4ec72a93
+- path: capsuleer-schemas/examples/app-image/invalid/unpinned-machine-action.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a machine entry action without its revision.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 8f0bbf2fea02de9d4399a6c770bf14a46e4677ddff10bb22064d56d750bc203f
+- path: capsuleer-schemas/examples/app-image/valid/alerts-and-errors.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. The second valid example image, built by hand from the catalogue and core
+    with the valid examples logic-script, error-handling and text.en-GB - script data wires, catch codes
+    and a finally entry.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - each script as a flow graph of steps with its data wires, catch filters
+      and finally entry.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 4962a4b2b00dc7744de2dff2a7795ac03d24ded7a667ef2ed10f098227e8b61d
+- path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. The valid example image, built by hand from the catalogue and core with
+    the valid examples program-damp, rule-gate, rule-minimum, cell-family, cell-humidity, loop-exits-effects
+    and text.en-GB.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 68897c7e41b1c5279c67a770db95f0e60dc4e000a1a56288aadbdf74c90d4361
+- path: capsuleer-schemas/examples/app-image/valid/machines.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. The third valid example image, built by hand from the catalogue and core
+    with the valid example state-machines - four machines with ordered actions, guarded transitions and
+    wires.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 84c70e2f0a4c0368289b604e9deeaef9dad39dfed7c1e459cfcab8e8d26520cf
+- path: capsuleer-schemas/schemas/app-image.schema.json
+  role: implementation
+  mode: manifest
+  reason: JSON has no comments. The app image format the compiler writes and the renderer and runtime
+    read (IMP-0009).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: d1127c5cbdba74bbb53bc6ac6ff790a566c10b2beaa23846476f883e545e241d
