@@ -1,4 +1,8 @@
 {
+ "schema-index-unknown-field.json": "unknown field \"note\"",
+ "schema-index-entry-unknown-field.json": "unknown field \"deprecated\"",
+ "value-types-different.json": "cache's inputs and output must share one value type",
+ "schema-index-missing.json": "missing schema value-types.schema.json",
  "package-with-script.json": "unknown field \"script\"",
  "package-needs-renderer.json": "which this app does not ship",
  "wire-unit-mismatch.json": "\"unit\":\"ms\"} to {\"kind\":\"decimal\",\"unit\":\"percent\"}",
