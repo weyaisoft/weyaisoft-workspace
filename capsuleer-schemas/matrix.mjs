@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// trace: ARC-0018 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 IMP-0022 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 TST-0026
 // trace: ARC-0023 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 IMP-0028 REQ-0050 TST-0035
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -45,7 +46,7 @@ export function validateProbe(world, capsules) {
 }
 
 function emits(world, type, event) {
-  const capsule = probeCapsule(world, type.id, 'matrix_probe.emitter', { name: 'emit', event: event.id })
+  const capsule = probeCapsule(world, type.id, 'matrix_probe.emitter', { name: 'emit', event: event.id, needs_approval: event.needs_approval ?? false })
   capsule.bindings = ['when', ...event.payload.map(p => p.name)].map(port => ({ port, source: { kind: 'context', ref: 'matrix.payload' } }))
   return validateProbe(world, [capsule]).length === 0
 }

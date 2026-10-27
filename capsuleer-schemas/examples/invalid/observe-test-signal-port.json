@@ -1,0 +1,83 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "scriptchecks.observe_test_signal_port",
+  "made_by": {
+    "kind": "package",
+    "id": "scriptchecks"
+  },
+  "intent": "Refuse an incorrect fixed signal occurrence in an isolated test.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "delete": [],
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "scriptchecks.review_0",
+        "type": {
+          "id": "test",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "scriptchecks"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.scriptchecks.review_0.title",
+          "intent": "Pins the isolated script inputs for reviewchecks.script.",
+          "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+        },
+        "test": {
+          "target": {
+            "capsule": "reviewchecks.script",
+            "revision": 1
+          },
+          "mode": "isolated",
+          "inputs": {},
+          "bindings": [
+            {
+              "capsule": "reviewchecks.emitter.raise",
+              "port": "when",
+              "signal": true
+            }
+          ],
+          "triggers": [
+            {
+              "capsule": "reviewchecks.script.start",
+              "payload": {}
+            }
+          ],
+          "expect": {
+            "exits": [
+              {
+                "capsule": "reviewchecks.script.end",
+                "exit": null
+              }
+            ]
+          },
+          "effects": {
+            "mode": "stub",
+            "responses": [
+              {
+                "capsule": "reviewchecks.emitter.raise",
+                "outputs": {},
+                "exit": null,
+                "error_code": null
+              }
+            ]
+          }
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "text": {}
+}

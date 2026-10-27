@@ -718,6 +718,71 @@ The valid examples must pass together. Each invalid example must be refused for 
 It also accepts a `capsuleer/schema-index@1` manifest to check against the installed schema files.
 The example run stops at the first failed check.
 
+## Traces, logs and isolated tests
+
+`capsuleer/trace@1` records a run's target revision, world revision, source access
+list and ordered steps. A step names its capsule and op, input/output values, exit
+and error code. Check it against the run's loaded capsule snapshot. A `trace`
+capsule holds the same document in its `trace` field. Its access list includes
+the target, recorded steps and value-source capsules; readers must satisfy all
+those capsules' access rules.
+
+Every recorded value carries provenance and an explicit `secret` marker.
+`secret: true` permits only the source reference, with no payload. Settings,
+stored setting values, capsules and ports can declare `secret: true`; bindings,
+wires and stored values propagate confidentiality through one dataflow helper.
+It connects variable `set`/read and instance `state_set`/`state_get` channels,
+record and list operations, component interfaces, calls and returns. No operation
+declassifies its inputs. Event payloads and change notifications retain the same
+markers. State fields are identified by both owning capsule and field name.
+Component outputs conservatively retain confidentiality from internal values;
+caller context references to declared input names retain it from interface inputs.
+An `event.<field>` context read retains confidentiality from each possible receiver
+of that declared event payload. Missing payload fields and unresolved context,
+table-field or future binding sources are confidential by default: traces must
+redact them or be refused. External table fields have no confidentiality contract
+in this schema set; matching a capsule or state-field name does not establish one.
+No unresolved read is assumed public.
+The validator's channel table checks public, leaking and redacted forms, including
+reversed processing order, and confirms unrelated state fields stay independent.
+A public-looking provenance reference cannot override a secret input or derived
+result. Ordinary record fields
+such as `lookup_key` or `title_key` are data when carried as typed values.
+These markers describe confidentiality; the opaque secret type is a later step.
+
+The `log(level, message_key)` step has no value ports and writes only to the run
+trace, exiting through `next`, `catch` or `finally`. Levels come from core.json's
+closed `log_levels` catalogue: debug, info, warning and error. The message must
+resolve in the text table. A trace's log record must agree with its log op.
+
+A `test` capsule holds a `test` declaration naming a program or script and a
+minimum compatible target revision; checks use the currently loaded target.
+`inputs` fixes its interface inputs, `triggers` fixes script trigger payloads,
+and `bindings` fixes every bound read in its call graph. Those snapshots replace
+live settings, variables, tables and context.
+Signal bindings use `signal: true` instead of `value` to fix an occurrence without
+storing a payload; the marker is refused on value ports. Expectations name typed outputs,
+program verdicts, step exits or catalogued error codes. `mode: isolated` and
+`effects.mode: stub` are required. Every reachable effect and emit, including
+ones in called components, needs a typed stub response. Test declarations never
+dispatch an effect.
+
+[observability.json](examples/valid/observability.json) demonstrates logging,
+redaction, fixed inputs and stub effects.
+[script-tests.json](examples/valid/script-tests.json) supplies test declarations
+for the existing script examples; [test-new-script.json](examples/valid/test-new-script.json)
+creates a script and its test in one checked change set. These examples pass
+static validation. Producing traces and executing tests belong to IMP-0011.
+
+Scripts declare `max_effects` on their op or inherit an explicit volume from
+their type. Existing branch, loop, call and compensation counting still applies.
+Their volume includes emissions from called and nested programs; list calls and
+`use each` multiply the called program's bound by their declared item limit.
+Programs default to zero emissions; ones that emit declare `max_effects`,
+including emissions through components. Every emit declares `needs_approval`,
+which cannot lower the event catalogue's requirement. Approved emits follow the
+same access.edit_shared approval path as effects.
+
 ## Capability matrix
 
 Run `node capsuleer-schemas/matrix.mjs` from the repository root to regenerate the
@@ -916,17 +981,23 @@ For each image, the test checks that:
 - it is canonical;
 - each capsule's declaration is the capsule exactly as written;
 - every capsule reference left in a declaration has a pin with the capsule's revision, and every pin is such a reference;
-  `ResidualReferences` covers every op reference validate.mjs counts, a description equal to a capsule id needs no
+  `ResidualReferences` covers the op and binding references observed when deleting example capsules, a description equal to a capsule id needs no
   pin, and a setting value typed as a ref to a capsule does, as does a keymap target setting `interaction.menu` to a
   capsule (setting a text setting to the same string doesn't) and a capsule ref inside a record inside a list;
 - `built_against.schema_index` matches the schemas it was built with, including those chosen by the kinds of the
-  values it carries (read from `validate.mjs`'s `checkValue`); the test also shows that an unused new schema leaves it
+  values it carries (observed while `validate.mjs` checks keymap, menu and style samples, including helper lookups);
+  the test also shows that an unused new schema leaves it
   unchanged, a new major version of a used one changes it, and a new keymap or menu schema changes the digest of an
   image carrying a keymap or menu value but not of the same image less those capsules;
 - it holds exactly its world's capsules, programs, scripts and state machines, with their revisions, types and renderers;
 - every wire, flow edge, catch filter and finally entry survives;
 - every machine state, entry and exit action (in order), transition, guard, initial state and step limit survives;
 - every source names a field that exists; a named step must match exactly one entry.
+
+Dependency discovery observes schema lookups during validation and restores the lookup wrapper even if validation
+throws. It does not inspect validator source text. To refresh the example digests after a schema change, run
+`node capsuleer-schemas/app-image.test.mjs --write-digests`; this writes only changed `schema_index` digests in the
+canonical valid images, using the test's expected values. The normal test command writes no files.
 
 Each file in `invalid/` applies changes to a valid image and must be refused for its stated reason:
 

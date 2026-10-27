@@ -98,6 +98,7 @@ active_tasks:
       - Step 3, run rules and budgets - ticket 44, merged as PR 31 (e7e3613); its Codex follow-up (programs without a logic field still get the limits) - ticket 51, PR 33 (da3de4e).
       - Step 4, errors, catch, finally, compensation and timeouts - ticket 56, PR 36; QA passed on 3940a5c (36 valid examples, all expected refusals, 98 tests).
       - Next in ARC-0018's order - data types, variable lifetimes, state machines, and trace, log and test capsules, one ticket each.
+      - Step 8, trace, log and test capsules - ticket 103, merged as PR 62 (90c472c) after six rounds; on the merge the lead ran validate.mjs, the matrix, app-image, renderer-props and cargo differential checks (zero disagreements). Codex found four gaps no current use can hit (traces checked against the edited world, error-exit and signal-input tests, secret branch outcomes recorded unredacted), now ticket 188, which must land before runtime work (IMP-0011). Then the opaque secret type (REQ-0051).
     blockers: []
   - id: use_type_declared_program
     outcome: A use capsule accepts a program or script whose op comes only from its type, as the rest of validate.mjs now does (pattern one_place_for_a_capsules_op).
@@ -120,6 +121,14 @@ active_tasks:
     evidence:
       - 2026-10-27 - the lead built a minimal workspace with vendored serde_json (8.4 MB, `cargo vendor` plus `.cargo/config.toml` source replacement) offline in the Codex sandbox the seats use (cargo 1.96.0). validate.mjs uses no libraries, so serde_json is the only expected dependency.
       - Hosted seats need InterChat ticket 1057 (toolchain env, for `CARGO_HOME={checkout}/.cargo-home`) and, to keep Rust tickets off the hosted seat until then, ticket 1059 (`ticket add --seats`); both accepted, not shipped (Lobby 43). InterChat can switch cap-dev-2 off meanwhile, with owner's go-ahead.
+      - 2026-10-27 - local cap-dev built and tested the compiler offline in its seat turns (tickets 114 and 161). PR 60 (d2bd550) added cargo build and cargo test to the Traceability check, and its CI run passed both. InterChat 1057 and 1059 shipped, and the cargo toolchain is declared for capsuleer. A hosted seat turn has not yet built it - ticket 181 (type generation, cap-dev-2) is the proof.
+    blockers: []
+  - id: number_overflow_parity
+    outcome: Both checkers treat JSON numbers outside the finite f64 range the same way - refused with one shared code, like the depth and surrogate limits (decision parse_limits).
+    status: open
+    acceptance_check: 1e400 and -1e400 in a schema-valid document are refused by validate.mjs and capc with the same code, with refused examples, and the differential agrees.
+    evidence:
+      - Codex on PR 60 - capc refuses 1e400 as P_JSON while validate.mjs accepts it. Ticketed once ticket 179 (compiler, crates/) and ticket 188 (validate.mjs) land, since it changes both.
     blockers: []
   - id: interchat_github_flow
     outcome: Capsuleer opts into InterChat's GitHub pull-request flow (InterChat ticket 809), so the host opens and updates pull requests and `ticket merge` merges them.

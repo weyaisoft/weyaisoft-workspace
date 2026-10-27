@@ -69,6 +69,7 @@
    "logic": {
     "op": {
      "name": "emit",
+     "needs_approval": false,
      "event": "eu.saved"
     }
    }

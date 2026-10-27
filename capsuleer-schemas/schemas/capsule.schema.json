@@ -7,6 +7,9 @@
   "additionalProperties": false,
   "required": ["schema", "id", "type", "revision", "owner", "origin", "text"],
   "properties": {
+    "secret": { "description": "All values of this capsule are confidential. Traces record use, never payloads.", "type": "boolean" },
+    "trace": { "$ref": "urn:capsuleer:trace:1" },
+    "test": { "$ref": "urn:capsuleer:test:1" },
     "schema": { "const": "capsuleer/capsule@1" },
     "id": {
       "description": "Identity. One canonical id for every kind of capsule: dotted, lower case. A family member is <family id>.<key>. Package capsules start with the package name.",
@@ -162,6 +165,7 @@
     "Port": {
       "type": "object", "additionalProperties": false, "required": ["name", "direction", "value_type"],
       "properties": {
+        "secret": { "description": "Confidential port data is redacted in records and propagates through computation.", "type": "boolean" },
         "name": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
         "direction": { "enum": ["in", "out"] },
         "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" },
@@ -174,7 +178,7 @@
       "properties": { "capsule": { "type": "string", "maxLength": 160 }, "port": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } }
     },
     "OpName": {
-      "enum": ["state_machine", "program", "input", "const", "disabled", "clock", "compare", "range", "member", "math", "clamp", "round", "convert", "all", "any", "not", "count_in_window", "timer", "cycle", "latch", "sample", "peak", "emit",
+      "enum": ["log", "state_machine", "program", "input", "const", "disabled", "clock", "compare", "range", "member", "math", "clamp", "round", "convert", "all", "any", "not", "count_in_window", "timer", "cycle", "latch", "sample", "peak", "emit",
         "select", "fallback", "cache", "variable", "use", "script", "trigger", "branch", "loop", "set", "return", "effect", "fail", "wait",
         "record_get", "record_make", "map", "filter", "reduce", "sort", "group", "optional_make", "optional_read", "union_make", "union_read", "interval_make", "interval_read", "interval_math", "interval_contains", "date_add", "time_add", "time_at", "time_parts", "format", "state_get", "state_set", "debounce", "throttle", "timer_start", "timer_cancel"]
     },
@@ -208,7 +212,9 @@
         { "description": "Wait for a catalogued event; its payload is the output. timeout_ms defaults to logic.wait_timeout_ms and fails with timeout when exceeded.",
           "type": "object", "additionalProperties": false, "required": ["name", "event"],
           "properties": { "name": { "const": "wait" }, "event": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" }, "timeout_ms": { "type": "integer", "minimum": 1 } } },
-        { "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "enum": ["program", "disabled", "clock", "clamp", "all", "any", "not", "latch", "sample", "peak"] } } },
+        { "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "enum": ["disabled", "clock", "clamp", "all", "any", "not", "latch", "sample", "peak"] } } },
+        { "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "const": "program" }, "max_effects": { "description": "Maximum emits per evaluation, including component calls; omitted means zero.", "type": "integer", "minimum": 0 } } },
+        { "type": "object", "additionalProperties": false, "required": ["name", "level", "message_key"], "properties": { "name": { "const": "log" }, "level": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" }, "message_key": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" } } },
         { "description": "select: inputs when (true/false), then and else, output out; gives then when when is a known true, else otherwise. fallback: inputs value and otherwise, output out; gives value when it is known, otherwise when it is unknown or an error. Inputs and output share one value type. branch: exits then or else on its when input; return: ends the script, its inputs giving the script's outputs.",
           "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "enum": ["select", "fallback", "return"] } } },
         { "description": "A capsule of steps. max_effects: the most effects one run may take, counting each effect step once per pass of every loop it sits in and a call as the called script's own maximum.",
@@ -259,7 +265,7 @@
           "max_levels": { "type": "integer", "minimum": 1 }
         } },
         { "description": "Raises a catalogued in-app event that logic may raise, its payload as input ports. Anything outside the app goes through an effect step.",
-          "type": "object", "additionalProperties": false, "required": ["name", "event"], "properties": { "name": { "const": "emit" }, "event": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" } } }
+          "type": "object", "additionalProperties": false, "required": ["name", "event", "needs_approval"], "properties": { "name": { "const": "emit" }, "event": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" }, "needs_approval": { "description": "Uses the usual approval flow and cannot lower the event's approval requirement.", "type": "boolean" } } }
       ]
     },
     "Rounding": { "enum": ["floor", "ceil", "toward_zero", "half_even"] }

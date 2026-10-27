@@ -1,13 +1,14 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0007 REQ-0011 REQ-0012 REQ-0014 REQ-0023 REQ-0024 ARC-0011 IMP-0009 TST-0007
+// trace: ARC-0018 BRN-0008 BRN-0009 BRN-0017 BRN-0020 BRN-0023 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0039 IMP-0022 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 TST-0026
 // Checks the app image schema on its examples: each valid image passes, is canonical, matches the world it was built
 // from and every source it names exists there; each refused image fails for its stated reason.
 //   node capsuleer-schemas/app-image.test.mjs
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 // Importing validate.mjs also audits every schema, the image schema included, against its keyword subset.
-import { BASE, ROOT, canonical, newWorld, load, meaning, effectiveOp } from './validate.mjs'
+import { BASE, ROOT, canonical, newWorld, load, meaning, effectiveOp, checkChangeSet } from './validate.mjs'
 
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
 const jsonIn = dir => readdirSync(dir).filter(f => f.endsWith('.json')).sort()
@@ -110,17 +111,17 @@ assert.deepEqual(unlisted(schemas.get(CAPSULE)), [], 'every capsule schema field
 assert.deepEqual(Object.keys(imageSchema.$defs.DeclarationFields.properties).filter(f => !Object.hasOwn(schemas.get(CAPSULE).properties, f)), [], 'DeclarationFields names only capsule schema fields')
 assert.deepEqual(imageSchema.$defs.Capsule.properties.declaration.$ref, CAPSULE, 'the declaration is checked by the capsule schema itself')
 {
-  // A field a schema step adds (a trace, say) is carried by the declaration with no change to the image schema, and
+  // A future schema field is carried by the declaration with no change to the image schema, and
   // flagged until DeclarationFields names it.
   const original = schemas.get(CAPSULE), grown = structuredClone(original)
-  grown.properties.trace = { type: 'object', properties: { level: { enum: ['info', 'debug'] } } }
+  grown.properties.future_field = { type: 'object', properties: { level: { enum: ['info', 'debug'] } } }
   const image = read(join(IMAGES, 'valid', 'damp-and-loop.json'))
-  image.capsules['monitor.damp'].declaration.trace = { level: 'debug' }
-  assert(checkImage(image, 'grown').length, 'today\'s capsule schema refuses the unknown trace field')
+  image.capsules['monitor.damp'].declaration.future_field = { level: 'debug' }
+  assert(checkImage(image, 'grown').length, 'today\'s capsule schema refuses the unknown future field')
   schemas.set(CAPSULE, grown)
   try {
     assert.deepEqual(checkImage(image, 'grown'), [], 'once the capsule schema has the field, the image carries it unchanged')
-    assert.deepEqual(unlisted(grown), ['trace'], 'and the new field is flagged until DeclarationFields names it')
+    assert.deepEqual(unlisted(grown), ['future_field'], 'and the new field is flagged until DeclarationFields names it')
   } finally { schemas.set(CAPSULE, original) }
 }
 
@@ -130,32 +131,50 @@ assert.deepEqual(imageSchema.$defs.Capsule.properties.declaration.$ref, CAPSULE,
 // $ref. A schema the image doesn't use (the renderer contracts, or the keymap schema for an image with no keymap
 // value) can be added or bumped without touching the image; a new major version of one it uses can't.
 const ESC = k => k.replaceAll('~', '~0').replaceAll('/', '~1')
-// KIND_SCHEMAS is read from validate.mjs's checkValue: for each kind's case, the schemas it loads itself or through
-// the check functions it calls (checkValue itself aside: a nested value is counted by its own kind).
-const KIND_SCHEMAS = (() => {
-  const source = readFileSync(join(ROOT, 'validate.mjs'), 'utf8')
-  const body = name => {
-    const start = source.indexOf(`\nfunction ${name}(`)
-    assert(start >= 0, `validate.mjs defines ${name}`)
-    return source.slice(start, source.indexOf('\n}\n', start))
-  }
-  const loads = (text, seen) => {
-    const ids = [...text.matchAll(/schemas\.get\('([^']+)'\)/g)].map(m => m[1])
-    for (const [, fn] of text.matchAll(/\b(check\w+)\(/g))
-      if (fn !== 'checkValue' && !seen.has(fn) && source.includes(`\nfunction ${fn}(`)) { seen.add(fn); ids.push(...loads(body(fn), seen)) }
-    return ids
-  }
-  const table = {}
-  for (const branch of body('checkValue').split(/\n {4}(?=case |default)/).slice(1)) {
-    const head = /^(?:case '\w+':\s*)+/.exec(branch)?.[0]
-    if (!head) continue
-    const ids = [...new Set(loads(branch.slice(head.length), new Set()))].sort()
-    if (ids.length) for (const [, kind] of head.matchAll(/case '(\w+)'/g)) table[kind] = ids
+// Observe the reference checker's private schema map through its synchronous Map lookups.
+// World lookups have ordinary IDs; schema lookups return documents carrying a schema $id.
+function schemaLookups(run) {
+  const get = Map.prototype.get, ids = new Set()
+  try {
+    Map.prototype.get = function (key) {
+      const value = get.call(this, key)
+      if (typeof key === 'string' && key.startsWith('urn:capsuleer:') && typeof value?.$id === 'string') ids.add(value.$id)
+      return value
+    }
+    return { ids, result: run() }
+  } finally { Map.prototype.get = get }
+}
+function kindSchemas(samples) {
+  const probe = (kind, value) => schemaLookups(() => {
+    const world = newWorld()
+    world.settings.set('content.probe', { id: 'content.probe', group: 'content', value_type: { kind }, default: value })
+    return meaning(world)
+  })
+  // meaning also loads schemas for the surrounding world. A scalar control removes those shared lookups.
+  const control = probe('bool', false), table = {}
+  for (const [kind, value] of Object.entries(samples)) {
+    const observed = probe(kind, value)
+    assert.deepEqual(observed.result, control.result, `${kind}: sample adds no validation errors`)
+    table[kind] = [...observed.ids].filter(id => !control.ids.has(id)).sort()
   }
   return table
-})()
+}
+const KIND_SAMPLES = {
+  keymap: { bindings: [{ scope: 'focused', trigger: { kind: 'chord', chord: { key: 'h' } }, target: { kind: 'action', action: 'help' } }] },
+  menu: { items: [{ kind: 'action', action: 'help' }] },
+  style: { base: { text_colour: '#123456' } },
+}
+const KIND_SCHEMAS = kindSchemas(KIND_SAMPLES)
 assert.deepEqual(KIND_SCHEMAS.keymap, ['urn:capsuleer:keymap:1'], 'validate.mjs checks keymap values against the keymap schema')
 assert.deepEqual(KIND_SCHEMAS.menu, ['urn:capsuleer:menu:1'], 'validate.mjs checks menu values against the menu schema')
+assert.deepEqual(KIND_SCHEMAS.style, ['urn:capsuleer:design:1'], 'style checks load the design schema through their helper')
+// JSON inputs with either line ending produce the same observed dependencies. No source text is inspected.
+for (const eol of ['\n', '\r\n']) assert.deepEqual(kindSchemas(JSON.parse(JSON.stringify(KIND_SAMPLES, null, 2).replaceAll('\n', eol))), KIND_SCHEMAS)
+{
+  const get = Map.prototype.get, failure = new Error('probe failure')
+  assert.throws(() => schemaLookups(() => { throw failure }), error => error === failure)
+  assert.equal(Map.prototype.get, get, 'lookup observation restores Map.get even when a check throws')
+}
 // kinds: the value-type kinds among the image's values (imageKinds); kindSchemas lets a regression bump one.
 function schemaIndexDigest(set, kinds, kindSchemas = KIND_SCHEMAS) {
   const reached = new Set(), pending = ['urn:capsuleer:app-image:1', ...[...kinds].flatMap(k => kindSchemas[k] ?? [])]
@@ -200,20 +219,6 @@ function imageKinds(image, settings) {
 // capsule's revision. No pin may point anywhere else. A string that merely equals a capsule id (prose, say) is no
 // reference.
 const REFS = imageSchema.$defs.ResidualReferences.const
-{
-  // The op parameters and binding kinds are the ones validate.mjs counts when it refuses deleting a capsule in use.
-  const source = readFileSync(join(ROOT, 'validate.mjs'), 'utf8'), checker = []
-  for (const line of source.split('\n')) {
-    const param = /refs\.push\(\['logic\.op\.(\w+)'/.exec(line)?.[1]
-    if (!param) continue
-    const ops = [...(/\[([^\]]*)\]\.includes\(o\?\.name\)/.exec(line)?.[1] ?? '').matchAll(/'(\w+)'/g)].map(m => m[1])
-    const single = /o\?\.name === '(\w+)'/.exec(line)?.[1]
-    checker.push({ ops: single ? [single] : ops, param })
-  }
-  assert(checker.length, 'validate.mjs lists the op references it counts')
-  for (const { ops, param } of checker) assert(REFS.op_params.some(r => r.param === param && ops.every(o => r.ops.includes(o))), `ResidualReferences covers ${ops.join('/')}.${param}, which validate.mjs counts`)
-  for (const kind of [...source.matchAll(/b\.source\.kind === '(\w+)'\) refs\.push/g)].map(m => m[1])) assert(REFS.binding_kinds.includes(kind), `ResidualReferences covers bindings of kind ${kind}`)
-}
 // Visits a value of a value type and every value inside it, by declared type, with its pointer: through optional, list,
 // map, record, union and interval types, and into the value a keymap target sets, read by that setting's own value
 // type (settings: the world's settings).
@@ -286,7 +291,13 @@ for (const [validName, files] of Object.entries(WORLDS)) {
   load([...BASE, ...files.map(name => join(ROOT, 'examples/valid', `${name}.json`))], world, loadErrors)
   assert.deepEqual([...loadErrors, ...meaning(world)], [], `${validName}: its world is valid on its own`)
   worlds.set(validName, world)
-  assert.deepEqual(image.built_against, { setting_catalogue: settingsDoc.version, core: core.version, schema_index: schemaIndexDigest(INDEXED, imageKinds(image, world.settings)) },
+  const builtAgainst = { setting_catalogue: settingsDoc.version, core: core.version, schema_index: schemaIndexDigest(INDEXED, imageKinds(image, world.settings)) }
+  if (process.argv.includes('--write-digests') && image.built_against.schema_index !== builtAgainst.schema_index) {
+    image.built_against.schema_index = builtAgainst.schema_index
+    writeFileSync(join(IMAGES, 'valid', validName), canonical(image) + '\n')
+    console.log(`Updated schema digest: ${validName}`)
+  }
+  assert.deepEqual(image.built_against, builtAgainst,
     `${validName} records the catalogue, core and schema index it was built against`)
   assert.deepEqual(pinErrors(image, world), [], `${validName} pins every residual capsule reference`)
   const pins = Object.values(image.capsules).reduce((n, entry) => n + Object.keys(entry.pins ?? {}).length, 0)
@@ -369,6 +380,35 @@ for (const [validName, files] of Object.entries(WORLDS)) {
   summary.push(`${validName} (${Object.keys(image.capsules).length} capsules, ${Object.keys(image.scripts).length} scripts, ${Object.keys(image.machines).length} machines, ${pins} pins, ${sources} sources)`)
 }
 
+// Observe which op parameters and binding sources deletion actually treats as references.
+// Strings equal to capsule IDs only select mutation candidates; the checker decides whether they are references.
+let observedReferences = 0
+for (const world of worlds.values()) {
+  const candidates = new Map()
+  for (const c of world.capsules.values()) {
+    const o = effectiveOp(world, c)
+    const add = (target, path, covers) => {
+      if (!world.capsules.has(target)) return
+      if (!candidates.has(target)) candidates.set(target, [])
+      candidates.get(target).push({ capsule: c.id, path, covers })
+    }
+    for (const [param, target] of Object.entries(o ?? {})) if (typeof target === 'string')
+      add(target, `logic.op.${param}`, () => REFS.op_params.some(r => r.param === param && r.ops.includes(o.name)))
+    for (const [i, b] of (c.bindings ?? []).entries())
+      add(b.source.ref, `bindings[${i}].source.ref`, () => REFS.binding_kinds.includes(b.source.kind))
+  }
+  for (const [target, uses] of candidates) {
+    const errors = checkChangeSet(world, { schema: 'capsuleer/change-set@1', id: 'image.reference_probe',
+      made_by: { kind: 'person', id: 'probe' }, intent: 'Check residual reference coverage through deletion.',
+      base_world_revision: world.revision, check_only: true, put: [], delete: [{ id: target, revision: world.capsules.get(target).revision }], text: {} }, 'reference-probe')
+    for (const use of uses) if (errors.some(e => e.endsWith(`capsule ${target} is still used by ${use.capsule} at ${use.path}`))) {
+      assert(use.covers(), `ResidualReferences covers ${use.capsule}.${use.path}, which deletion counts`)
+      observedReferences++
+    }
+  }
+}
+assert(observedReferences, 'deletion probes observe actual residual references')
+
 // schema_index follows the schemas an image uses. Adding an unused schema leaves it; a new major version of the capsule
 // schema (reached through $ref) changes it; so does one of the keymap or menu schema (chosen by value-type kind) for
 // an image with a value of that kind, while the same image less those capsules keeps its digest. The example images
@@ -392,8 +432,21 @@ for (const [validName, files] of Object.entries(WORLDS)) {
     for (const [id, entry] of Object.entries(without.capsules)) if (imageKinds({ capsules: { [id]: entry } }, settings).has(kind)) delete without.capsules[id]
     const withoutKinds = imageKinds(without, settings)
     assert(Object.keys(without.capsules).length && !withoutKinds.has(kind), `damp-and-loop.json less its ${kind} capsules carries no ${kind} value`)
-    const next = `urn:capsuleer:${kind}:2`, table = { ...KIND_SCHEMAS, [kind]: [next] }
-    const set = new Map(INDEXED).set(next, { ...structuredClone(INDEXED.get(`urn:capsuleer:${kind}:1`)), $id: next })
+    const previous = `urn:capsuleer:${kind}:1`, next = `urn:capsuleer:${kind}:2`
+    const replacement = { ...structuredClone(INDEXED.get(previous)), $id: next }
+    // Let the reference checker consume the new document version at its existing lookup.
+    // Dependency discovery must observe that version itself, without editing the kind table.
+    const get = Map.prototype.get
+    let table
+    try {
+      Map.prototype.get = function (key) {
+        const value = get.call(this, key)
+        return key === previous && value?.$id === previous ? replacement : value
+      }
+      table = kindSchemas(KIND_SAMPLES)
+    } finally { Map.prototype.get = get }
+    assert.deepEqual(table[kind], [next], `dependency observation sees the ${kind} schema version actually checked`)
+    const set = new Map(INDEXED).set(next, replacement)
     assert.notEqual(schemaIndexDigest(set, kinds, table), digest, `a new major version of the ${kind} schema changes the digest of an image with a ${kind} value`)
     assert.equal(schemaIndexDigest(set, withoutKinds, table), schemaIndexDigest(INDEXED, withoutKinds), `and leaves an image without one unchanged`)
   }
