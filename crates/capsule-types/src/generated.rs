@@ -14,7 +14,7 @@ pub mod trace {
         #[serde(rename = "run_id")]
         pub run_id: super::value_types::DottedId,
         #[serde(rename = "world_revision")]
-        pub world_revision: i64,
+        pub world_revision: crate::Integer,
         #[serde(rename = "target")]
         pub target: TraceTarget,
         #[serde(rename = "access")]
@@ -33,7 +33,7 @@ pub mod trace {
         #[serde(rename = "capsule")]
         pub capsule: super::value_types::DottedId,
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -332,7 +332,7 @@ pub mod test {
         #[serde(rename = "capsule")]
         pub capsule: super::value_types::DottedId,
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
     }
 
     json_const!(
@@ -444,11 +444,11 @@ pub mod app_image {
     pub struct AppImageBuiltAgainst {
         /// The setting catalogue's version.
         #[serde(rename = "setting_catalogue")]
-        pub setting_catalogue: i64,
+        pub setting_catalogue: crate::Integer,
         /// The core catalogue's version (renderers, types, ops, events, effect actions).
         #[serde(rename = "core")]
-        pub core: i64,
-        /// The schema index entries the image is checked against: the sha256, in lower-case hex, of the canonical JSON array of the sorted $ids of this schema and every schema it reaches through $ref, each listed in schemas/index.json. A reader refuses an image whose digest differs from its own. Adding a schema the image doesn't use leaves it unchanged; a new major version of one it uses changes it.
+        pub core: crate::Integer,
+        /// The schema index entries the image is checked against: the sha256, in lower-case hex, of the canonical JSON array of the sorted $ids of this schema, of each schema a value the image carries is checked against by its value type's kind (the keymap schema for a keymap, the menu schema for a menu, the design schema for a style) - the values being the declared typed fields (setting values in declarations and layers by the setting's type, state-field defaults and op values by their value_type), each walked by its declared type, never by its shape - and of every schema those reach through $ref, each listed in schemas/index.json. A reader refuses an image whose digest differs from its own. Adding a schema the image doesn't use leaves it unchanged, as does a new version of the keymap schema for an image that carries no keymap; a new major version of one it uses changes it.
         #[serde(rename = "schema_index")]
         pub schema_index: String,
     }
@@ -493,7 +493,7 @@ pub mod app_image {
         #[serde(rename = "capsule")]
         pub capsule: CapsuleId,
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
         #[serde(rename = "host")]
         pub host: super::value_types::Token,
     }
@@ -520,7 +520,7 @@ pub mod app_image {
         #[serde(rename = "capsule")]
         pub capsule: CapsuleId,
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
     }
 
     /// A JSON Pointer (RFC 6901) to a field of the source document as written; empty for the whole document.
@@ -848,7 +848,7 @@ pub mod app_image {
     #[serde(deny_unknown_fields)]
     pub struct Program {
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
         /// The program's nodes in evaluation order: every node after the nodes that feed it, ties broken by capsule id.
         #[serde(rename = "order")]
         pub order: Vec<ProgramOrderItem>,
@@ -867,7 +867,7 @@ pub mod app_image {
         #[serde(rename = "capsule")]
         pub capsule: CapsuleId,
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
         #[serde(rename = "source")]
         pub source: Source,
     }
@@ -889,7 +889,7 @@ pub mod app_image {
         #[serde(rename = "capsule")]
         pub capsule: CapsuleId,
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
         #[serde(rename = "port")]
         pub port: super::value_types::Token,
     }
@@ -900,7 +900,7 @@ pub mod app_image {
         #[serde(rename = "capsule")]
         pub capsule: CapsuleId,
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
         #[serde(rename = "port")]
         pub port: super::value_types::Token,
         #[serde(rename = "source")]
@@ -911,7 +911,7 @@ pub mod app_image {
     #[serde(deny_unknown_fields)]
     pub struct Script {
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
         /// Every step, sorted by capsule id. A step's op and bindings are in its capsule entry.
         #[serde(rename = "steps")]
         pub steps: Vec<ScriptStepsItem>,
@@ -934,7 +934,7 @@ pub mod app_image {
         #[serde(rename = "capsule")]
         pub capsule: CapsuleId,
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
         #[serde(rename = "source")]
         pub source: Source,
     }
@@ -962,7 +962,7 @@ pub mod app_image {
         #[serde(rename = "capsule")]
         pub capsule: CapsuleId,
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
         #[serde(rename = "source")]
         pub source: Source,
     }
@@ -972,11 +972,11 @@ pub mod app_image {
     #[serde(deny_unknown_fields)]
     pub struct Machine {
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
         #[serde(rename = "initial")]
         pub initial: super::value_types::Token,
         #[serde(rename = "max_steps_per_event")]
-        pub max_steps_per_event: i64,
+        pub max_steps_per_event: crate::Integer,
         /// Keyed by state name.
         #[serde(rename = "states")]
         pub states: std::collections::BTreeMap<String, MachineStatesValue>,
@@ -1013,7 +1013,7 @@ pub mod app_image {
         #[serde(rename = "capsule")]
         pub capsule: CapsuleId,
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
         #[serde(rename = "source")]
         pub source: Source,
     }
@@ -1029,7 +1029,7 @@ pub mod app_image {
         #[serde(rename = "event")]
         pub event: super::value_types::DottedId,
         #[serde(rename = "priority")]
-        pub priority: i64,
+        pub priority: crate::Integer,
         /// The owned boolean output port that must read true.
         #[serde(rename = "guard", default, deserialize_with = "crate::present")]
         pub guard: Option<PortPin>,
@@ -1043,7 +1043,7 @@ pub mod app_image {
         #[serde(rename = "capsule")]
         pub capsule: CapsuleId,
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
         #[serde(rename = "source")]
         pub source: Source,
     }
@@ -1153,7 +1153,7 @@ pub mod change_set {
         #[serde(rename = "intent")]
         pub intent: String,
         #[serde(rename = "base_world_revision")]
-        pub base_world_revision: i64,
+        pub base_world_revision: crate::Integer,
         /// True asks the store for a dry run with the same refusals and no writes. The validator writes nothing even when false.
         #[serde(rename = "check_only")]
         pub check_only: bool,
@@ -1177,7 +1177,7 @@ pub mod change_set {
         pub capsule: super::capsule::Capsule,
         /// Null for a new capsule; otherwise the current stored revision this put replaces.
         #[serde(rename = "replaces_revision", deserialize_with = "crate::nullable")]
-        pub replaces_revision: Option<i64>,
+        pub replaces_revision: Option<crate::Integer>,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -1186,7 +1186,7 @@ pub mod change_set {
         #[serde(rename = "id")]
         pub id: String,
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
     }
 }
 
@@ -1203,7 +1203,7 @@ pub mod capsule_type {
         #[serde(rename = "id")]
         pub id: String,
         #[serde(rename = "version")]
-        pub version: i64,
+        pub version: crate::Integer,
         #[serde(rename = "label_key")]
         pub label_key: super::value_types::DottedId,
         #[serde(rename = "purpose")]
@@ -1286,7 +1286,7 @@ pub mod capsule_type {
         #[serde(rename = "accepts")]
         pub accepts: Vec<String>,
         #[serde(rename = "max_children")]
-        pub max_children: i64,
+        pub max_children: crate::Integer,
         #[serde(rename = "arrangement", default, deserialize_with = "crate::present")]
         pub arrangement: Option<CapsuleTypeHostsItemArrangement>,
     }
@@ -1315,7 +1315,7 @@ pub mod capsule_type {
         #[serde(rename = "binds_to")]
         pub binds_to: CapsuleTypeFamilyBindsTo,
         #[serde(rename = "max_members", default, deserialize_with = "crate::present")]
-        pub max_members: Option<i64>,
+        pub max_members: Option<crate::Integer>,
     }
 
     /// What each member stands for.
@@ -1347,7 +1347,7 @@ pub mod capsule_type {
         pub op: super::capsule::OpName,
         /// Inherited effect volume for a script or program instance without its own op parameters.
         #[serde(rename = "max_effects", default, deserialize_with = "crate::present")]
-        pub max_effects: Option<i64>,
+        pub max_effects: Option<crate::Integer>,
     }
 }
 
@@ -1506,7 +1506,7 @@ pub mod capsule {
         pub type_: CapsuleType,
         /// Identity. Every change makes a new revision; a running program pins the revisions it started on, so editing never changes a running program.
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
         #[serde(rename = "owner")]
         pub owner: CapsuleOwner,
         /// Identity. Who made this capsule and when: a person, an agent, a package or the system. Required on every capsule, so anything an agent builds can be traced to it.
@@ -1566,7 +1566,7 @@ pub mod capsule {
         #[serde(rename = "id")]
         pub id: String,
         #[serde(rename = "version")]
-        pub version: i64,
+        pub version: crate::Integer,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -1600,7 +1600,7 @@ pub mod capsule {
         #[serde(rename = "package", default, deserialize_with = "crate::present")]
         pub package: Option<String>,
         #[serde(rename = "created_ms")]
-        pub created_ms: i64,
+        pub created_ms: crate::Integer,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -1899,9 +1899,9 @@ pub mod capsule {
         #[serde(rename = "event")]
         pub event: super::value_types::DottedId,
         #[serde(rename = "duration_ms")]
-        pub duration_ms: i64,
+        pub duration_ms: crate::Integer,
         #[serde(rename = "timeout_ms", default, deserialize_with = "crate::present")]
-        pub timeout_ms: Option<i64>,
+        pub timeout_ms: Option<crate::Integer>,
     }
 
     json_const!(
@@ -1916,11 +1916,11 @@ pub mod capsule {
         #[serde(rename = "event")]
         pub event: super::value_types::DottedId,
         #[serde(rename = "duration_ms")]
-        pub duration_ms: i64,
+        pub duration_ms: crate::Integer,
         #[serde(rename = "edge")]
         pub edge: OpThrottleEdge,
         #[serde(rename = "timeout_ms", default, deserialize_with = "crate::present")]
-        pub timeout_ms: Option<i64>,
+        pub timeout_ms: Option<crate::Integer>,
     }
 
     json_const!(
@@ -1990,7 +1990,7 @@ pub mod capsule {
         #[serde(rename = "component")]
         pub component: String,
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
@@ -2013,7 +2013,7 @@ pub mod capsule {
         #[serde(rename = "component")]
         pub component: String,
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
         #[serde(rename = "result_type")]
         pub result_type: super::value_types::ValueType,
     }
@@ -2305,7 +2305,7 @@ pub mod capsule {
         #[serde(rename = "event")]
         pub event: super::value_types::DottedId,
         #[serde(rename = "timeout_ms", default, deserialize_with = "crate::present")]
-        pub timeout_ms: Option<i64>,
+        pub timeout_ms: Option<crate::Integer>,
     }
 
     json_const!(
@@ -2348,7 +2348,7 @@ pub mod capsule {
         pub name: OpProgramName,
         /// Maximum emits per evaluation, including component calls; omitted means zero.
         #[serde(rename = "max_effects", default, deserialize_with = "crate::present")]
-        pub max_effects: Option<i64>,
+        pub max_effects: Option<crate::Integer>,
     }
 
     json_const!(
@@ -2395,7 +2395,7 @@ pub mod capsule {
         #[serde(rename = "name")]
         pub name: OpScriptName,
         #[serde(rename = "max_effects")]
-        pub max_effects: i64,
+        pub max_effects: crate::Integer,
     }
 
     json_const!(
@@ -2409,7 +2409,7 @@ pub mod capsule {
         #[serde(rename = "name")]
         pub name: OpCacheName,
         #[serde(rename = "max_age_ms")]
-        pub max_age_ms: i64,
+        pub max_age_ms: crate::Integer,
     }
 
     json_const!(
@@ -2445,15 +2445,15 @@ pub mod capsule {
         #[serde(rename = "component")]
         pub component: String,
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
         /// Script calls only; defaults to logic.call_timeout_ms.
         #[serde(rename = "timeout_ms", default, deserialize_with = "crate::present")]
-        pub timeout_ms: Option<i64>,
+        pub timeout_ms: Option<crate::Integer>,
         /// Lift every interface port to a list and apply the component once per position. Input lengths must agree at runtime.
         #[serde(rename = "each", default, deserialize_with = "crate::present")]
         pub each: Option<OpUseEach>,
         #[serde(rename = "max_items", default, deserialize_with = "crate::present")]
-        pub max_items: Option<i64>,
+        pub max_items: Option<crate::Integer>,
     }
 
     json_const!(
@@ -2476,7 +2476,7 @@ pub mod capsule {
         #[serde(rename = "ref", default, deserialize_with = "crate::present")]
         pub ref_: Option<String>,
         #[serde(rename = "every_ms", default, deserialize_with = "crate::present")]
-        pub every_ms: Option<i64>,
+        pub every_ms: Option<crate::Integer>,
         #[serde(rename = "source", default, deserialize_with = "crate::present")]
         pub source: Option<OpTriggerSource>,
         #[serde(rename = "field", default, deserialize_with = "crate::present")]
@@ -2504,7 +2504,7 @@ pub mod capsule {
         #[serde(rename = "kind")]
         pub kind: OpLoopKind,
         #[serde(rename = "max_iterations")]
-        pub max_iterations: i64,
+        pub max_iterations: crate::Integer,
     }
 
     json_const!(
@@ -2547,7 +2547,7 @@ pub mod capsule {
         pub needs_approval: bool,
         /// Defaults to logic.effect_timeout_ms; overrun fails with timeout.
         #[serde(rename = "timeout_ms", default, deserialize_with = "crate::present")]
-        pub timeout_ms: Option<i64>,
+        pub timeout_ms: Option<crate::Integer>,
         /// Effect step in this script, checked against its action signature, to undo this effect on failure or cancellation. Completed effects are undone in reverse order.
         #[serde(rename = "compensate", default, deserialize_with = "crate::present")]
         pub compensate: Option<String>,
@@ -2715,7 +2715,7 @@ pub mod capsule {
         #[serde(rename = "name")]
         pub name: OpCountInWindowName,
         #[serde(rename = "window_ms")]
-        pub window_ms: i64,
+        pub window_ms: crate::Integer,
     }
 
     json_const!(
@@ -2728,7 +2728,7 @@ pub mod capsule {
         #[serde(rename = "name")]
         pub name: OpTimerName,
         #[serde(rename = "duration_ms")]
-        pub duration_ms: i64,
+        pub duration_ms: crate::Integer,
         #[serde(rename = "repeat")]
         pub repeat: bool,
     }
@@ -2756,13 +2756,13 @@ pub mod capsule {
         #[serde(rename = "end")]
         pub end: OpCycleEnd,
         #[serde(rename = "duration_ms")]
-        pub duration_ms: i64,
+        pub duration_ms: crate::Integer,
         #[serde(rename = "quantum", default, deserialize_with = "crate::present")]
         pub quantum: Option<super::value_types::Decimal>,
         #[serde(rename = "rounding")]
         pub rounding: Rounding,
         #[serde(rename = "max_levels", default, deserialize_with = "crate::present")]
-        pub max_levels: Option<i64>,
+        pub max_levels: Option<crate::Integer>,
     }
 
     json_const!(
@@ -2821,7 +2821,7 @@ pub mod capsule {
         #[serde(rename = "initial")]
         pub initial: super::value_types::Token,
         #[serde(rename = "max_steps_per_event")]
-        pub max_steps_per_event: i64,
+        pub max_steps_per_event: crate::Integer,
         #[serde(rename = "transitions")]
         pub transitions: Vec<CapsuleMachineTransitionsItem>,
     }
@@ -2847,7 +2847,7 @@ pub mod capsule {
         #[serde(rename = "event")]
         pub event: super::value_types::DottedId,
         #[serde(rename = "priority")]
-        pub priority: i64,
+        pub priority: crate::Integer,
         #[serde(rename = "guard", default, deserialize_with = "crate::present")]
         pub guard: Option<PortRef>,
     }
@@ -2918,7 +2918,7 @@ pub mod core_schema {
         #[serde(rename = "schema")]
         pub schema: CoreSchema,
         #[serde(rename = "version")]
-        pub version: i64,
+        pub version: crate::Integer,
         #[serde(rename = "renderers")]
         pub renderers: Vec<CoreRenderersItem>,
         /// The units every app knows. Packages declare more in their own units.
@@ -2968,7 +2968,7 @@ pub mod core_schema {
         #[serde(rename = "id")]
         pub id: super::value_types::Token,
         #[serde(rename = "version")]
-        pub version: i64,
+        pub version: crate::Integer,
         #[serde(rename = "forms")]
         pub forms: Vec<CoreRenderersItemFormsItem>,
         #[serde(rename = "purpose")]
@@ -3305,7 +3305,7 @@ pub mod core_schema {
         pub needs_approval: bool,
         /// How long an approval request stays open; 3600000 (one hour) when absent.
         #[serde(rename = "request_lifetime_ms", default, deserialize_with = "crate::present")]
-        pub request_lifetime_ms: Option<i64>,
+        pub request_lifetime_ms: Option<crate::Integer>,
     }
 
     /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money.
@@ -3366,7 +3366,7 @@ pub mod design {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(untagged)]
     pub enum Px {
-        Integer(i64),
+        Integer(crate::Integer),
         TokenRef(TokenRef),
     }
 
@@ -3402,20 +3402,20 @@ pub mod design {
         #[serde(rename = "font_weight", default, deserialize_with = "crate::present")]
         pub font_weight: Option<PropertiesFontWeight>,
         #[serde(rename = "letter_spacing", default, deserialize_with = "crate::present")]
-        pub letter_spacing: Option<i64>,
+        pub letter_spacing: Option<crate::Integer>,
         #[serde(rename = "text_transform", default, deserialize_with = "crate::present")]
         pub text_transform: Option<PropertiesTextTransform>,
         #[serde(rename = "padding", default, deserialize_with = "crate::present")]
         pub padding: Option<Box>,
         #[serde(rename = "opacity", default, deserialize_with = "crate::present")]
-        pub opacity: Option<i64>,
+        pub opacity: Option<crate::Integer>,
         #[serde(rename = "blur", default, deserialize_with = "crate::present")]
-        pub blur: Option<i64>,
+        pub blur: Option<crate::Integer>,
         /// A named effect from the animation library; never custom keyframes.
         #[serde(rename = "animation", default, deserialize_with = "crate::present")]
         pub animation: Option<PropertiesAnimation>,
         #[serde(rename = "animation_ms", default, deserialize_with = "crate::present")]
-        pub animation_ms: Option<i64>,
+        pub animation_ms: Option<crate::Integer>,
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
@@ -3473,7 +3473,7 @@ pub mod design {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(untagged)]
     pub enum PropertiesFontSize {
-        Integer(i64),
+        Integer(crate::Integer),
         TokenRef(TokenRef),
     }
 
@@ -3647,7 +3647,7 @@ pub mod keymap {
         #[serde(rename = "kind")]
         pub kind: TriggerLongPressKind,
         #[serde(rename = "ms")]
-        pub ms: i64,
+        pub ms: crate::Integer,
     }
 
     json_const!(
@@ -3781,7 +3781,7 @@ pub mod keymap {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(untagged)]
     pub enum TargetSettingStep {
-        Integer(i64),
+        Integer(crate::Integer),
         Decimal(super::value_types::Decimal),
     }
 
@@ -4060,9 +4060,9 @@ pub mod migration {
         #[serde(rename = "subject", default, deserialize_with = "crate::present")]
         pub subject: Option<String>,
         #[serde(rename = "from_version")]
-        pub from_version: i64,
+        pub from_version: crate::Integer,
         #[serde(rename = "to_version")]
-        pub to_version: i64,
+        pub to_version: crate::Integer,
         #[serde(rename = "steps")]
         pub steps: Vec<MigrationStepsItem>,
     }
@@ -4233,7 +4233,7 @@ pub mod package {
     pub struct PackageRequires {
         /// Minimum schema version per layer it was written against.
         #[serde(rename = "schema_versions")]
-        pub schema_versions: std::collections::BTreeMap<String, i64>,
+        pub schema_versions: std::collections::BTreeMap<String, crate::Integer>,
         #[serde(rename = "renderers")]
         pub renderers: Vec<super::value_types::Token>,
     }
@@ -4271,7 +4271,7 @@ pub mod renderer_props {
     pub struct Contract {
         /// The catalogue renderer version this contract is for.
         #[serde(rename = "version")]
-        pub version: i64,
+        pub version: crate::Integer,
         /// The inputs it reads from content.props, keyed by name. Empty when it takes none.
         #[serde(rename = "props")]
         pub props: std::collections::BTreeMap<String, Prop>,
@@ -4331,7 +4331,7 @@ pub mod setting_catalogue {
         #[serde(rename = "schema")]
         pub schema: SettingCatalogueSchema,
         #[serde(rename = "version")]
-        pub version: i64,
+        pub version: crate::Integer,
         #[serde(rename = "settings")]
         pub settings: Vec<super::setting_definition::SettingDefinition>,
     }
@@ -4377,7 +4377,7 @@ pub mod setting_definition {
         pub summonable: Option<bool>,
         /// Catalogue version that added it.
         #[serde(rename = "since")]
-        pub since: i64,
+        pub since: crate::Integer,
         #[serde(rename = "deprecated", default, deserialize_with = "crate::present")]
         pub deprecated: Option<SettingDefinitionDeprecated>,
     }
@@ -4456,7 +4456,7 @@ pub mod setting_definition {
     #[serde(deny_unknown_fields)]
     pub struct SettingDefinitionDeprecated {
         #[serde(rename = "since")]
-        pub since: i64,
+        pub since: crate::Integer,
         #[serde(rename = "replaced_by", default, deserialize_with = "crate::present")]
         pub replaced_by: Option<String>,
     }
@@ -4513,9 +4513,9 @@ pub mod setting_value {
         pub enabled: Option<bool>,
         /// Compare-and-swap: a write names the revision it replaces.
         #[serde(rename = "revision")]
-        pub revision: i64,
+        pub revision: crate::Integer,
         #[serde(rename = "changed_ms")]
-        pub changed_ms: i64,
+        pub changed_ms: crate::Integer,
         #[serde(rename = "changed_by")]
         pub changed_by: String,
     }
@@ -4574,7 +4574,7 @@ pub mod theme {
         #[serde(rename = "id")]
         pub id: super::value_types::Token,
         #[serde(rename = "version")]
-        pub version: i64,
+        pub version: crate::Integer,
         #[serde(rename = "label_key")]
         pub label_key: super::value_types::DottedId,
         #[serde(rename = "colour_scheme", default, deserialize_with = "crate::present")]
@@ -4625,7 +4625,7 @@ pub mod theme {
         #[serde(rename = "kind")]
         pub kind: ThemeTokensValuePxKind,
         #[serde(rename = "value")]
-        pub value: i64,
+        pub value: crate::Integer,
     }
 
     json_const!(
@@ -4688,7 +4688,7 @@ pub mod theme {
         #[serde(rename = "kind")]
         pub kind: ThemeTokensValueFontSizeKind,
         #[serde(rename = "value")]
-        pub value: i64,
+        pub value: crate::Integer,
     }
 
     json_const!(
@@ -4824,9 +4824,9 @@ pub mod value_types {
         #[serde(rename = "kind")]
         pub kind: IntTypeKind,
         #[serde(rename = "min")]
-        pub min: i64,
+        pub min: crate::Integer,
         #[serde(rename = "max")]
-        pub max: i64,
+        pub max: crate::Integer,
         #[serde(rename = "unit", default, deserialize_with = "crate::present")]
         pub unit: Option<Token>,
         /// Values outside min..max that carry a meaning, e.g. -1 = use the place's gap.
@@ -4842,7 +4842,7 @@ pub mod value_types {
     #[serde(deny_unknown_fields)]
     pub struct IntTypeSpecialItem {
         #[serde(rename = "value")]
-        pub value: i64,
+        pub value: crate::Integer,
         #[serde(rename = "means")]
         pub means: Token,
     }
@@ -4875,9 +4875,9 @@ pub mod value_types {
         #[serde(rename = "kind")]
         pub kind: DurationTypeKind,
         #[serde(rename = "min_ms")]
-        pub min_ms: i64,
+        pub min_ms: crate::Integer,
         #[serde(rename = "max_ms")]
-        pub max_ms: i64,
+        pub max_ms: crate::Integer,
     }
 
     json_const!(
@@ -4950,7 +4950,7 @@ pub mod value_types {
         #[serde(rename = "kind")]
         pub kind: TextTypeKind,
         #[serde(rename = "max_bytes")]
-        pub max_bytes: i64,
+        pub max_bytes: crate::Integer,
         #[serde(rename = "format")]
         pub format: TextTypeFormat,
     }
@@ -5006,9 +5006,9 @@ pub mod value_types {
         #[serde(rename = "units")]
         pub units: Vec<LengthTypeUnitsItem>,
         #[serde(rename = "min_px", default, deserialize_with = "crate::present")]
-        pub min_px: Option<i64>,
+        pub min_px: Option<crate::Integer>,
         #[serde(rename = "max_px", default, deserialize_with = "crate::present")]
-        pub max_px: Option<i64>,
+        pub max_px: Option<crate::Integer>,
     }
 
     json_const!(
@@ -5073,9 +5073,9 @@ pub mod value_types {
         #[serde(rename = "item")]
         pub item: Box<ValueType>,
         #[serde(rename = "min_items", default, deserialize_with = "crate::present")]
-        pub min_items: Option<i64>,
+        pub min_items: Option<crate::Integer>,
         #[serde(rename = "max_items")]
-        pub max_items: i64,
+        pub max_items: crate::Integer,
         /// Whether items must be distinct. Omitted means false.
         #[serde(rename = "unique", default, deserialize_with = "crate::present")]
         pub unique: Option<bool>,
@@ -5097,7 +5097,7 @@ pub mod value_types {
         #[serde(rename = "value")]
         pub value: Box<ValueType>,
         #[serde(rename = "max_entries")]
-        pub max_entries: i64,
+        pub max_entries: crate::Integer,
     }
 
     json_const!(

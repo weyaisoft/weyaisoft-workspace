@@ -6,6 +6,41 @@
 //! the schema's root and each of its `$defs`. [`Document`] reads any document that names its schema. The types carry
 //! structure only: patterns, lengths, ranges and every meaning rule stay with the validator.
 
+/// A schema integer, stored as i64. Integral decimal and exponent spellings are accepted too.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+pub struct Integer(pub i64);
+
+impl<'de> serde::Deserialize<'de> for Integer {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let number = <serde_json::Number as serde::Deserialize>::deserialize(deserializer)?;
+        if let Some(value) = number.as_i64() {
+            return Ok(Self(value));
+        }
+        let value = number.as_f64().ok_or_else(||
+            <D::Error as serde::de::Error>::custom("expected a finite integer"))?;
+        // i64::MAX rounds to 2^63 as f64, so the upper bound must be exclusive.
+        if value.is_finite() && value.fract() == 0.0
+            && value >= i64::MIN as f64 && value < -(i64::MIN as f64)
+        {
+            Ok(Self(value as i64))
+        } else {
+            Err(<D::Error as serde::de::Error>::custom("expected an integer in the i64 range"))
+        }
+    }
+}
+
+// Match JavaScript's numeric equality for schema const and enum values, including nested numbers.
+fn same(a: &serde_json::Value, b: &serde_json::Value) -> bool {
+    use serde_json::Value;
+    match (a, b) {
+        (Value::Number(a), Value::Number(b)) => a.as_f64() == b.as_f64(),
+        (Value::Array(a), Value::Array(b)) => a.len() == b.len() && a.iter().zip(b).all(|(a, b)| same(a, b)),
+        (Value::Object(a), Value::Object(b)) => a.len() == b.len()
+            && a.iter().all(|(key, a)| b.get(key).is_some_and(|b| same(a, b))),
+        _ => a == b,
+    }
+}
+
 /// A type that holds exactly one JSON value: a schema `const`.
 macro_rules! json_const {
     ($(#[$meta:meta])* $name:ident = $json:literal) => {
@@ -51,7 +86,7 @@ fn one_of<'de, D: serde::Deserializer<'de>>(deserializer: D, allowed: &[&str]) -
     let value: serde_json::Value = serde::Deserialize::deserialize(deserializer)?;
     for json in allowed {
         let expected: serde_json::Value = serde_json::from_str(json).map_err(<D::Error as serde::de::Error>::custom)?;
-        if value == expected {
+        if same(&value, &expected) {
             return Ok(value);
         }
     }

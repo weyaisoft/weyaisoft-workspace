@@ -282,7 +282,7 @@ export namespace app_image {
      */
     core: number;
     /**
-     * The schema index entries the image is checked against: the sha256, in lower-case hex, of the canonical JSON array of the sorted $ids of this schema and every schema it reaches through $ref, each listed in schemas/index.json. A reader refuses an image whose digest differs from its own. Adding a schema the image doesn't use leaves it unchanged; a new major version of one it uses changes it.
+     * The schema index entries the image is checked against: the sha256, in lower-case hex, of the canonical JSON array of the sorted $ids of this schema, of each schema a value the image carries is checked against by its value type's kind (the keymap schema for a keymap, the menu schema for a menu, the design schema for a style) - the values being the declared typed fields (setting values in declarations and layers by the setting's type, state-field defaults and op values by their value_type), each walked by its declared type, never by its shape - and of every schema those reach through $ref, each listed in schemas/index.json. A reader refuses an image whose digest differs from its own. Adding a schema the image doesn't use leaves it unchanged, as does a new version of the keymap schema for an image that carries no keymap; a new major version of one it uses changes it.
      */
     schema_index: string;
   }

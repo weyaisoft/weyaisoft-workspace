@@ -58384,16 +58384,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 3.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 3.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 4.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
@@ -58445,7 +58449,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
-  reviewed_sha256: 2f49b74765a08d4ad82865d7a245864398041a1b14c3e93ebad48a1764615b86
+  reviewed_sha256: fb8669363fb8d0f5098fd4abee5036920f33424acb84e033f5b4b48982e739c8
 - path: crates/capsule-types/generate.mjs
   role: implementation
   mode: inline
@@ -58454,20 +58458,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
-      1.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
-      3.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
-      3.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
-      4.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
@@ -58536,7 +58540,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 181 - the generator and drift check IMP-0007 calls for; reviewed against revision
       1.
-  reviewed_sha256: ffecf47aa758c06839da3a6df9f5be5a5d301384a68ef3e102102b00bc165f55
+  reviewed_sha256: 36530358b50d327295d663221de0233833dd7c3fabf785880ea69b235f594a26
 - path: crates/capsule-types/src/generated.rs
   role: implementation
   mode: generated
@@ -58568,16 +58572,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 181 - generated Rust types; reviewed against revision 3.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 181 - generated Rust types; reviewed against revision 3.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 181 - generated Rust types; reviewed against revision 4.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
@@ -58629,7 +58637,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
-  reviewed_sha256: 06b3399a1bf039575b72467313a4b1fd0ff58cce07fd09e02221370a65756c59
+  reviewed_sha256: ad621fd9e0a2f5f93425ab28efdfb5b60e976ab9d670e73111cb8c20748d60cc
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -58637,16 +58645,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 1.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 3.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 3.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 181 - crate root for the generated types; reviewed against revision 4.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 181 - crate root for the generated types; reviewed against revision 1.
@@ -58698,7 +58710,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - crate root for the generated types; reviewed against revision 1.
-  reviewed_sha256: 84987718c7c6183f2e93d27ef975b8c8d9df506ad315b84b06ed3ca9db18cff3
+  reviewed_sha256: c866ffe19c6fd5042768928e7cd70424db80931b6281a9a5b3da9c4cb17d0e90
 - path: crates/capsule-types/tests/examples.rs
   role: test
   mode: inline
@@ -58707,20 +58719,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
-      reviewed against revision 1.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
-      reviewed against revision 3.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
-      reviewed against revision 3.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
-      reviewed against revision 4.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
@@ -58791,8 +58803,8 @@ files:
       reviewed against revision 1.
   - id: TST-0007
     reviewed_revision: 4
-    review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
-      reviewed against revision 4.
+    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
+      and i64 overflow are refused.
   - id: BRN-0022
     reviewed_revision: 1
     review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
@@ -58805,7 +58817,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
       reviewed against revision 2.
-  reviewed_sha256: 2a3487001e7dc245e4678adc326de895aa868cacaef5bf11907f638344fc3d91
+  reviewed_sha256: f1f2ee6780e478bd44d1c3b871e1159025eeb81cbf0f85e54d2ce2203768c2bc
 - path: crates/capsule-types/ts/capsuleer-types.ts
   role: implementation
   mode: generated
@@ -58898,7 +58910,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
-  reviewed_sha256: 63250df4865068591ef8bd4a987266e7031a1433fbdeb04a7d5ef9fad9fbc99f
+  reviewed_sha256: 46d2060e7a6d5d9050160cf57d1336a68fb1601b3510ee9bc03ff6fd76f5bd0b
 - path: decisions.yaml
   role: support
   mode: inline

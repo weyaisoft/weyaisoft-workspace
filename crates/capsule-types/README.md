@@ -20,6 +20,10 @@ field is `name?: T`, with `| null` only where null is allowed. Patterns,
 lengths, ranges and every meaning rule stay with `validate.mjs` and the compiler. A schema shape the generator
 doesn't know (an `allOf`, say) stops it with the file and pointer, rather than being guessed at.
 
+Rust integer fields use `Integer(pub i64)`. They accept integral JSON spellings such as `1.0`, `1e0`, `10e-1`
+and `-0`, as well as integer literals. Fractional values and integers outside the i64 storage range are refused.
+TypeScript uses `number`. Number range parity between the checkers remains separate work.
+
 ## Regenerate
 
 After any schema change, run from the repository root and commit both files:

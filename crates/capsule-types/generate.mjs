@@ -254,7 +254,7 @@ function rust(m) {
   const typeName = (t, module) => {
     switch (t.k) {
       case 'string': return std('String', module)
-      case 'integer': return 'i64'
+      case 'integer': return 'crate::Integer'
       case 'number': return 'f64'
       case 'boolean': return 'bool'
       case 'null': return '()'

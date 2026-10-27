@@ -83,6 +83,37 @@ fn an_explicit_null_is_kept_apart_from_an_absent_field() {
 }
 
 #[test]
+fn integer_fields_accept_equivalent_json_spellings() {
+    use capsule_types::{app_image::AppImageFormatVersion, Integer};
+    let mut document: serde_json::Value = serde_json::from_str(
+        &fs::read_to_string(schemas_dir("examples/valid/rule-gate.json")).unwrap(),
+    ).unwrap();
+    // created_ms permits zero, so this generated field also exercises -0.
+    document["origin"]["created_ms"] = serde_json::Value::Null;
+    let template = serde_json::to_string(&document).unwrap();
+    for (spelling, expected) in [("1", 1), ("1.0", 1), ("1e0", 1), ("10e-1", 1), ("-0", 0)] {
+        let text = template.replace("\"created_ms\":null", &format!("\"created_ms\":{spelling}"));
+        let Document::Capsule(value) = Document::parse(&text).unwrap_or_else(|e| panic!("{spelling}: {e}")) else {
+            panic!("expected a capsule");
+        };
+        assert_eq!(value.origin.created_ms, Integer(expected));
+        if expected == 1 {
+            assert!(serde_json::from_str::<AppImageFormatVersion>(spelling).is_ok(), "constant {spelling}");
+        }
+    }
+    for spelling in ["1.5", "1e20", "-1e20", "9223372036854775808"] {
+        let text = template.replace("\"created_ms\":null", &format!("\"created_ms\":{spelling}"));
+        assert!(Document::parse(&text).is_err(), "invalid integer {spelling} was accepted");
+    }
+    assert!(serde_json::from_str::<AppImageFormatVersion>("1.5").is_err());
+    assert_eq!(serde_json::from_str::<Vec<Option<Integer>>>("[1.0,null,10e-1,-0]").unwrap(),
+        vec![Some(Integer(1)), None, Some(Integer(1)), Some(Integer(0))]);
+    for value in [i64::MIN, i64::MAX] {
+        assert_eq!(serde_json::from_str::<Integer>(&value.to_string()).unwrap(), Integer(value));
+    }
+}
+
+#[test]
 fn a_document_must_name_a_known_schema() {
     assert!(Document::parse(r#"{"id": "x"}"#).unwrap_err().contains("no schema field"));
     assert!(Document::parse(r#"{"schema": "capsuleer/nothing@1"}"#).unwrap_err().contains("unknown document schema"));
