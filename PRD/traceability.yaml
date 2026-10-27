@@ -47468,7 +47468,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: d43f9657a9bb47ca6d8fecc83119bda7f2abc9efc63a5f2449b34c9efa3c416d
+  reviewed_sha256: 2ce8f4494370027d18137ea0005665629279c2110cc9505514d2242af1d791bf
 - path: scripts/README.md
   role: support
   mode: inline
@@ -47562,7 +47562,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Ticket 96 - the mapper follows the validator's vendored coverage rule (revision 1).
-  reviewed_sha256: 89670601d75b0207513d5f7e676e5cf78626c0ce8a817f59c433bb9f833e42c9
+  reviewed_sha256: c5444826948cbb15ba421882abe8bf9cf7e86745606a0d4155cd08e31e06b885
 - path: scripts/requirements.lock
   role: support
   mode: inline
@@ -47758,7 +47758,7 @@ files:
   - id: TST-0001
     reviewed_revision: 1
     review_note: Ticket 96 - regression test for the vendored mode against revision 1.
-  reviewed_sha256: 4d93e5bf72da4d2c4c7db051e0721a8cdafd893fa4fb49a3dbc0ae5dcbbd8648
+  reviewed_sha256: 759a3a81d98f12318ea3e6e05be3ca0383291ea1aefaf9c423fef089b0c7dec7
 - path: scripts/tests/test_session_brief.py
   role: test
   mode: inline
