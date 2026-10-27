@@ -3,16 +3,19 @@
 from __future__ import annotations
 
 import io
+import os
 from contextlib import redirect_stdout
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import git_hooks as gh
+from git_test_support import isolate_git_environment
 
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 # Fake secrets, assembled so this file holds none of them whole.
@@ -62,8 +65,69 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(gh.pushes_to_check(lines, "1111"), [("refs/heads/a", "1111", True)])
 
 
+class HookEnvironmentTests(unittest.TestCase):
+    @unittest.skipIf(os.environ.get("CAPSULEER_HOOK_ENV_TEST_CHILD"), "outer run owns the hook-environment regression")
+    def test_full_suite_leaves_linked_worktree_config_and_indexes_unchanged(self):
+        (ROOT / "temp").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT / "temp") as folder:
+            outer = Path(folder) / "outer"
+            outer.mkdir()
+            clean = gh.git_environment()
+
+            def git(*args):
+                result = subprocess.run(["git", "-C", str(outer), *args], capture_output=True, text=True,
+                                        env=clean, creationflags=HIDDEN)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                return result.stdout.strip()
+
+            git("init", "-q", "-b", "main")
+            git("config", "user.name", "Outer fixture")
+            git("config", "user.email", "outer@example.invalid")
+            git("config", "core.hooksPath", str(Path(folder) / "no-hooks"))
+            (outer / "canary.txt").write_text("committed\n", encoding="utf-8")
+            git("add", "canary.txt")
+            git("commit", "-qm", "Outer baseline")
+            linked = Path(folder) / "linked"
+            git("worktree", "add", "-q", "-b", "linked", str(linked))
+            git_dir = Path(git("-C", str(linked), "rev-parse", "--absolute-git-dir"))
+            (linked / "canary.txt").write_text("staged\n", encoding="utf-8")
+            git("-C", str(linked), "add", "canary.txt")
+            watched = [outer / ".git/config", outer / ".git/index", git_dir / "index"]
+            before = {path: path.read_bytes() for path in watched}
+            polluted = dict(clean, GIT_DIR=str(git_dir), GIT_COMMON_DIR=str(outer / ".git"),
+                            GIT_WORK_TREE=str(linked), GIT_INDEX_FILE=str(git_dir / "index"),
+                            GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="user.name", GIT_CONFIG_VALUE_0="Hook override",
+                            CAPSULEER_HOOK_ENV_TEST_CHILD="1")
+            result = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "scripts/tests", "-f"],
+                                    cwd=ROOT, env=polluted, capture_output=True, text=True, creationflags=HIDDEN)
+            self.assertEqual({path: path.read_bytes() for path in watched}, before,
+                             "the suite changed the outer repository's config or index")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_hook_runner_and_fixture_git_ignore_inherited_git_overrides(self):
+        fixture = RepoTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        self.addCleanup(fixture.tearDown)
+        polluted = dict(os.environ, GIT_DIR=str(fixture.root / "missing.git"),
+                        GIT_INDEX_FILE=str(fixture.root / "missing-index"), GIT_FUTURE_OVERRIDE="unexpected",
+                        CAPSULEER_KEEP_ENV="preserved")
+        with patch.dict(os.environ, polluted, clear=True):
+            self.assertEqual(fixture.git("rev-parse", "--show-toplevel").stdout.strip(), fixture.root.as_posix())
+            result = gh.run([sys.executable, "-B", "-c",
+                             "import os; assert not any(k.upper().startswith('GIT_') for k in os.environ); "
+                             "assert os.environ['CAPSULEER_KEEP_ENV'] == 'preserved'"], cwd=fixture.root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(self.quiet_pre_commit(fixture.root), 0)
+
+    def quiet_pre_commit(self, root):
+        with redirect_stdout(io.StringIO()):
+            return gh.pre_commit(root)
+
+
 class RepoTests(unittest.TestCase):
     def setUp(self):
+        isolate_git_environment(self)
         (ROOT / "temp").mkdir(exist_ok=True)
         self._tmp = tempfile.TemporaryDirectory(dir=ROOT / "temp")
         self.root = Path(self._tmp.name)
@@ -76,7 +140,7 @@ class RepoTests(unittest.TestCase):
 
     def git(self, *args, check=True, input=None):
         result = subprocess.run(["git", "-C", str(self.root), *args], capture_output=True, text=True, input=input,
-                                creationflags=HIDDEN)
+                                env=gh.git_environment(), creationflags=HIDDEN)
         if check:
             self.assertEqual(result.returncode, 0, result.stderr)
         return result

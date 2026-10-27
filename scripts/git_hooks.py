@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# trace: BRN-0006 REQ-0006 ARC-0006 IMP-0006
+# trace: BRN-0006 REQ-0006 ARC-0006 IMP-0006 TST-0006
 """Checks that Git runs before a commit or a push leaves this checkout. The shims in .githooks call it.
 
 Usage:
@@ -16,6 +16,9 @@ covers it.
 
 Turn the hooks on once per clone: git config core.hooksPath .githooks. Standard library only; every child process
 starts hidden.
+
+Child commands select their repository from cwd, never inherited GIT_* hook variables. This also keeps the
+pre-push regression suite from redirecting its temporary repositories into the repository being pushed.
 """
 import os
 from pathlib import Path
@@ -40,9 +43,14 @@ SECRET_FILES = re.compile(r"(?i)(?:^|/)(?:\.env(?:\.[^/]+)?|id_(?:rsa|dsa|ecdsa|
 SAFE_FILES = re.compile(r"(?i)(?:^|/)\.env\.(?:example|sample|template)$")
 
 
+def git_environment():
+    """Keep the process environment except Git's inherited repository and config overrides."""
+    return {key: value for key, value in os.environ.items() if not key.upper().startswith("GIT_")}
+
+
 def run(args, cwd=None, stdin=None):
     return subprocess.run(args, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                          stdin=stdin, creationflags=HIDDEN)
+                          stdin=stdin, env=git_environment(), creationflags=HIDDEN)
 
 
 def mask(value):

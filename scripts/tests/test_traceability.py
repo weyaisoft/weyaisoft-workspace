@@ -1,4 +1,5 @@
 # trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 TST-0001
+# trace: BRN-0006 REQ-0006 ARC-0006 IMP-0006 TST-0006
 """Behavioral regression tests using isolated Git repositories under temp/."""
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import validate_traceability as trace
 import update_trace_hashes
+from git_test_support import isolate_git_environment
 
 
 def link(identity, relation):
@@ -31,6 +33,7 @@ def item(identity, links=(), status="accepted"):
 
 class TraceabilityTests(unittest.TestCase):
     def setUp(self):
+        isolate_git_environment(self)
         (ROOT / "temp").mkdir(exist_ok=True)
         self.work = tempfile.TemporaryDirectory(prefix="trace-tests-", dir=ROOT / "temp")
         self.addCleanup(self.work.cleanup)

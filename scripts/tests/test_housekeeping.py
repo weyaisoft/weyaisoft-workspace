@@ -1,4 +1,5 @@
 # trace: BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005
+# trace: BRN-0006 REQ-0006 ARC-0006 IMP-0006 TST-0006
 """Behaviour of scripts/housekeeping.py on throwaway folders and Git repositories under temp/."""
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import housekeeping as hk
+from git_test_support import isolate_git_environment
 
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 DAY = 86400
@@ -29,6 +31,7 @@ def age(path, days):
 
 class HousekeepingTests(unittest.TestCase):
     def setUp(self):
+        isolate_git_environment(self)
         (ROOT / "temp").mkdir(exist_ok=True)
         self._tmp = tempfile.TemporaryDirectory(dir=ROOT / "temp")
         self.root = Path(self._tmp.name) / "repo"
