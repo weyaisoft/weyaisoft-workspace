@@ -9691,7 +9691,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
       and regenerated digests preserve main's trace and test schema dependencies.
-  reviewed_sha256: 6303c0502c0e3ea87f7f5d24347446fe59f34cf12b9fa770860fcb02fd66f270
+  reviewed_sha256: 6917521c585efaa039220b466d53a495da9dad3ba9710acc774d94941cebef29
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -27074,7 +27074,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed the unified confidentiality dataflow and instance-state write/read refusal (ticket
       103 round 4).
-  reviewed_sha256: 445d2975d6fcdfcea600c3f0f813f77b430dac6151cba8fab5fff835552b58fb
+  reviewed_sha256: 0c6d4914fd644155daac16fe82711737e47dcd82f742963d17031fc830ed16af
 - path: capsuleer-schemas/examples/invalid/observe-test-binding.json
   role: test
   mode: manifest
@@ -31964,7 +31964,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 55ce0b37680322452449d7ec4ed1ac0cf17ca29c34e3cf8c7278058bd83f32ba
+  reviewed_sha256: 67252167de4497560761550de667885a97ea137a712441d0afdd2daf8ab6b835
 - path: capsuleer-schemas/examples/invalid/observe-variable-write-secret.json
   role: test
   mode: manifest
@@ -32127,7 +32127,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed secret propagation through set destinations and subsequent variable reads (ticket
       103 round 3).
-  reviewed_sha256: 9331f9499047e5ba56df13c23c2bbb047774df3c7921ac77011fd16313c208bb
+  reviewed_sha256: 63f4834cf64e0bf2f6eb8bbb9ef77cbad98cf1fc42babb4671d61df403419b72
 - path: capsuleer-schemas/examples/invalid/op-port-unknown.json
   role: test
   mode: manifest
@@ -53010,7 +53010,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: f65ca0337dc4b0b32a0bb69311796424ba954e7ab245fc6eb164729a6b07e2a4
+  reviewed_sha256: 7ce9308a85d4cda57abfdccb8cf03bdd995cbcc459d8f17aa0e3d533ef79bd2f
 - path: capsuleer-schemas/examples/valid/package-acme.json
   role: support
   mode: manifest
@@ -58398,7 +58398,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
       regressions (ticket 114 round 2).
-  reviewed_sha256: 533c2967fa9c225fb1d44b7335273f0f118bd99198d982325c0c30237e457f95
+  reviewed_sha256: 47d93cef30640a6918eb2ac1f12924a5f4763f0d7c47cc874c3a003cb0d278d2
 - path: changelog.yaml
   role: support
   mode: inline

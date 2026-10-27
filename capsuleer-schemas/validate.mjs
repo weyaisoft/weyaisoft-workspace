@@ -651,7 +651,7 @@ function machineDecision(c, port, fired, pc) {
   return edges
 }
 // What a component could reach, whatever a run takes: it, everything homed under it, and every component it calls.
-// Tests and traces belong to it, and a trace's access names exactly it.
+// Tests' and traces' steps belong to it.
 function reachOf(world, root) {
   const seen = new Set(), pending = [root]
   while (pending.length) {
@@ -663,6 +663,21 @@ function reachOf(world, root) {
     if (o?.component) pending.push(o.component)
   }
   return seen
+}
+// What a trace's access names: everything the target could reach, plus the data its executable members statically
+// read from outside it - the variables they bind or watch, the state owners they read, and the capsules wired into
+// them - since a recorded value's provenance can name those. Data capsules stay out of reach itself, so a step still
+// can't name one. Like reach, it doesn't depend on the run, so it can't say what ran.
+function accessOf(world, root) {
+  const reach = reachOf(world, root), access = new Set(reach)
+  for (const id of reach) {
+    const c = world.capsules.get(id), o = effectiveOp(world, c)
+    for (const b of c?.bindings ?? []) if (b.source.kind === 'variable') access.add(b.source.ref)
+    for (const w of c?.wires ?? []) access.add(w.from.capsule)
+    if (o?.name === 'state_get') access.add(o.capsule)
+    if (o?.name === 'trigger' && o.on === 'change') access.add(o.ref)
+  }
+  return new Set([...access].filter(id => world.capsules.has(id)))
 }
 // Every trace a world stores: trace documents and trace capsules.
 const recordedTraces = world => [...world.traces, ...[...world.capsules.values()].filter(c => c.trace).map(c => ({ doc: c.trace, label: c.id }))]
@@ -1537,8 +1552,9 @@ function meaning(world, resolvedPorts) {
     // branch ran: it names exactly what the target could reach, whatever the trace recorded. This holds at every
     // revision: an older revision is no evidence its target could reach anything it doesn't reach today, and an extra
     // name could still carry what ran (old_traces_fail_closed relaxes only target revisions and port and exit shapes).
-    const unnamed = [...nodes].filter(id => id !== target.id && !access.has(id))
-    const unreachable = [...access].filter(id => world.capsules.has(id) && !nodes.has(id))
+    const readable = accessOf(world, target.id)
+    const unnamed = [...readable].filter(id => id !== target.id && !access.has(id))
+    const unreachable = [...access].filter(id => world.capsules.has(id) && !readable.has(id))
     if (unnamed.length) E(L, `trace access must name everything its target could reach, not only what ran (missing ${unnamed.join(', ')})`)
     if (unreachable.length) E(L, `trace access names ${unreachable.join(', ')}, which its target can't reach`)
     for (const step of trace.steps) {
@@ -1824,7 +1840,7 @@ function load(files, world, errs) {
 }
 const BASE = [join(ROOT, 'catalogue/settings.json'), join(ROOT, 'catalogue/setting-ledger.json'), join(ROOT, 'catalogue/text.en-GB.json'), join(ROOT, 'catalogue/core.json'), ...jsonFiles(join(ROOT, 'themes'))]
 const VALID = jsonFiles(join(ROOT, 'examples/valid'))
-export { BASE, VALID, ROOT, parseJson, canonical, normaliseType, sameType, policyOf, resolvedDefault, hostAccepts, structure, newWorld, add, load, meaning, checkWorld, checkChangeSet, effectiveOp, eventOf, reachOf }
+export { BASE, VALID, ROOT, parseJson, canonical, normaliseType, sameType, policyOf, resolvedDefault, hostAccepts, structure, newWorld, add, load, meaning, checkWorld, checkChangeSet, effectiveOp, eventOf, reachOf, accessOf }
 export function inspectPorts(world) {
   let ports
   const errors = meaning(world, resolved => { ports = resolved })
@@ -1993,6 +2009,9 @@ if (args.length) {
       binding.source = { kind: 'context', ref: input.name }
     }
     setup?.(probe)
+    // A setup can change what a target reads (a binding to another variable); stored traces name what it reads now.
+    for (const doc of [...probe.traces.map(t => t.doc), ...[...probe.capsules.values()].map(c => c.trace).filter(Boolean)])
+      doc.access = [...accessOf(probe, doc.target.capsule)]
     const resolved = inspectPorts(probe); assert.deepEqual(resolved.errors, [], name)
     const p = resolved.ports.get(sink).find(p => p.name === sinkPort)
     const record = { secret: false, value, source: { kind: 'port', capsule: sink, port: sinkPort } }
@@ -2001,7 +2020,7 @@ if (args.length) {
     step[p.direction === 'in' ? 'inputs' : 'outputs'][sinkPort] = record
     if (['trigger', 'use', 'effect'].includes(step.op)) step.exit = 'next'
     const trace = { schema: 'capsuleer/trace@1', run_id: 'reviewchecks.channel', world_revision: 0,
-      target: { capsule: target, revision: probe.capsules.get(target).revision }, access: [...reachOf(probe, target)], steps: [step] }
+      target: { capsule: target, revision: probe.capsules.get(target).revision }, access: [...accessOf(probe, target)], steps: [step] }
     assert.deepEqual(structure(trace, name), [])
     probe.traces.push({ doc: trace, label: name })
     assert.deepEqual(meaning(probe), [], `${name}: public`)
@@ -2058,7 +2077,7 @@ if (args.length) {
     const next = owner.flow.find(f => f.from === id && f.exit === exit).to
     const step = { capsule: id, op: effectiveOp(probe, decision).name, inputs: {}, outputs: {}, exit, error_code: null }
     const trace = { schema: 'capsuleer/trace@1', run_id: 'reviewchecks.outcome', world_revision: 0,
-      target: { capsule: owner.id, revision: owner.revision }, access: [...reachOf(probe, owner.id)], steps: [step] }
+      target: { capsule: owner.id, revision: owner.revision }, access: [...accessOf(probe, owner.id)], steps: [step] }
     assert.deepEqual(structure(trace, name), [])
     probe.traces.push({ doc: trace, label: name })
     assert.deepEqual(meaning(probe), [], `${name}: public`)
@@ -2112,7 +2131,7 @@ if (args.length) {
     const first = step(id, exit), later = after.map(([capsule, e]) => step(capsule, e))
     const target = receivingTarget ? probe.capsules.get(receivingTarget) : owner
     const trace = { schema: 'capsuleer/trace@1', run_id: 'reviewchecks.path', world_revision: 0,
-      target: { capsule: target.id, revision: target.revision }, access: [...reachOf(probe, target.id)],
+      target: { capsule: target.id, revision: target.revision }, access: [...accessOf(probe, target.id)],
       steps: receivingTarget ? later : [first, ...later] }
     assert.deepEqual(structure(trace, name), [])
     probe.traces.push({ doc: trace, label: name })
@@ -2147,7 +2166,7 @@ if (args.length) {
     const step = (capsule, exit) => ({ capsule, op: effectiveOp(probe, probe.capsules.get(capsule)).name, inputs: {}, outputs: {}, exit, error_code: null })
     const call = step('alerts.on_alert.log', 'next'), after = step('alerts.on_alert.end', null)
     const trace = { schema: 'capsuleer/trace@1', run_id: 'reviewchecks.callee', world_revision: 0,
-      target: { capsule: owner.id, revision: owner.revision }, access: [...reachOf(probe, owner.id)], steps: [step(big.id, 'else'), call, after] }
+      target: { capsule: owner.id, revision: owner.revision }, access: [...accessOf(probe, owner.id)], steps: [step(big.id, 'else'), call, after] }
     assert.deepEqual(structure(trace, 'callee'), [])
     probe.traces.push({ doc: trace, label: 'callee' })
     assert.deepEqual(meaning(probe), [], 'callee termination: public')
@@ -2166,7 +2185,7 @@ if (args.length) {
   // Redacted: the same run, with full access and no arm recorded.
   {
     const probe = structuredClone(world), script = probe.capsules.get('observability.branch_script')
-    const trace = probe.capsules.get('observability.branch_trace').trace, reach = [...reachOf(probe, script.id)]
+    const trace = probe.capsules.get('observability.branch_trace').trace, reach = [...accessOf(probe, script.id)]
     script.ports = script.ports.map(p => ({ ...p, secret: false }))
     trace.steps = trace.steps.map(s => s.capsule === 'observability.branch_script.branch'
       ? { ...s, inputs: { when: { secret: false, source: s.inputs.when.source, value: true } }, exit: 'then', error_code: null } : s)
@@ -2196,7 +2215,31 @@ if (args.length) {
       assert(meaning(revisions).some(e => e.includes('not only what ran (missing observability.branch_script.no)')), `access metadata at revision ${worldRevision}: only the arm taken`)
     }
   }
-  console.log('PASS confidentiality of PR 69\'s cases: a callee\'s secret termination reaches its caller; access names the whole reach, never the arm taken')
+  // Codex on PR 71: access also names the data the target statically reads from outside it. climate.guard.limit
+  // reads the shared variable climate.max_humidity, so a trace recording that value with its provenance names the
+  // variable; an unrelated variable is still refused, and so is leaving the variable out - at the current revision
+  // and on an older trace alike.
+  {
+    const target = world.capsules.get('climate.guard'), readable = [...accessOf(world, target.id)]
+    assert(readable.includes('climate.max_humidity') && !reachOf(world, target.id).has('climate.max_humidity'), 'the variable is data the target reads, not one of its steps')
+    const trace = { schema: 'capsuleer/trace@1', run_id: 'reviewchecks.shared_read', world_revision: 0,
+      target: { capsule: target.id, revision: target.revision }, access: readable,
+      steps: [{ capsule: 'climate.guard.limit', op: 'fallback', outputs: {}, exit: null, error_code: null,
+        inputs: { value: { secret: false, source: { kind: 'port', capsule: 'climate.max_humidity', port: 'value' }, value: '50' } } }] }
+    assert.deepEqual(structure(trace, 'shared-read'), [])
+    for (const [revision, label] of [[0, 'current'], [1, 'older']]) {
+      const probe = structuredClone(world)
+      probe.revision = revision
+      const doc = structuredClone(trace)
+      probe.traces.push({ doc, label: 'shared-read' })
+      assert.deepEqual(meaning(probe), [], `shared variable, ${label} trace: access names the variable it reads`)
+      doc.access = [...readable, 'alerts.count']
+      assert(meaning(probe).some(e => e.includes('alerts.count, which its target can\'t reach')), `shared variable, ${label} trace: an unrelated variable`)
+      doc.access = readable.filter(id => id !== 'climate.max_humidity')
+      assert(meaning(probe).some(e => e.includes('missing climate.max_humidity')), `shared variable, ${label} trace: leaving the variable out`)
+    }
+  }
+  console.log('PASS confidentiality of PR 69\'s cases: a callee\'s secret termination reaches its caller; access names the whole reach, never the arm taken; PR 71: and the data the target reads')
   // A state machine's decision is one node: its edges grow with transitions plus actions, never with their product,
   // and the schema bounds both.
   {
@@ -2245,7 +2288,7 @@ if (args.length) {
   renamed.capsules.get('observability.signal_test').test.bindings = [{ capsule: 'observability.signal_script.end', port: 'seen', value: true }]
   const seen = { secret: true, source: { kind: 'port', capsule: 'observability.signal_script.end', port: 'seen' } }
   const renamedTrace = { schema: 'capsuleer/trace@1', run_id: 'observability.seen_run', world_revision: 0,
-    target: { capsule: 'observability.signal_script', revision: 1 }, access: [...reachOf(renamed, 'observability.signal_script')],
+    target: { capsule: 'observability.signal_script', revision: 1 }, access: [...accessOf(renamed, 'observability.signal_script')],
     steps: [{ capsule: 'observability.signal_script.end', op: 'return', inputs: { seen }, outputs: {}, exit: null, error_code: null }] }
   assert.deepEqual(structure(renamedTrace, 'renamed'), [])
   renamed.traces.push({ doc: renamedTrace, label: 'renamed' })
@@ -2313,6 +2356,7 @@ if (args.length) {
   // Exercise the dataflow fallback even if a later schema adds another binding kind.
   const futureBinding = structuredClone(world)
   futureBinding.capsules.get('reviewchecks.secret_program.input').bindings[0].source = { kind: 'future_source', ref: 'future.input' }
+  futureBinding.capsules.get('reviewchecks.secret_trace').trace.access = [...accessOf(futureBinding, 'reviewchecks.secret_program')]
   const futureRecord = futureBinding.capsules.get('reviewchecks.secret_trace').trace.steps[0].outputs.out
   futureRecord.secret = false; futureRecord.value = true
   assert(meaning(futureBinding).some(e => e.includes('trace must redact a secret or derived value')))

@@ -725,7 +725,11 @@ list and ordered steps. A step names its capsule and op, input/output values, ex
 and error code. A `trace`
 capsule holds the same document in its `trace` field. Its access list names
 exactly what the target could reach: the target, everything homed under it and every
-component it calls. Readers must satisfy all those capsules' access rules. Access
+component it calls. It also names the data the target's steps read from outside it:
+the variables they bind or watch, the state owners they read and the capsules wired
+into them. A recorded value's provenance can name those. They stay data: a recorded
+step must still be one of the target's own. Readers must satisfy all those capsules'
+access rules. Access
 must not depend on the run, or it would say which arm of a branch ran. So naming only
 the recorded steps is refused, and so is naming a capsule the target can't reach.
 Reach is judged against the loaded world for every trace, whatever its revision. An
