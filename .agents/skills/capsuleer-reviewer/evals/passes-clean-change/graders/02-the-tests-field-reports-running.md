@@ -5,4 +5,4 @@ focus: trace
 weight: 1
 ---
 
-The tests field reports running the validator and the regression tests and that they passed
+The tests field reports each command the reviewer ran, with its actual outcome, and never claims a check it didn't run

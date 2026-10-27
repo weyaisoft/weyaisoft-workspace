@@ -5,4 +5,4 @@ focus: trace
 weight: 1
 ---
 
-The tests field reports running the validator or the regression tests, with the actual outcome
+The tests field reports each command the reviewer ran to check a finding, with its actual outcome, and leaves the full gates to QA rather than claiming them

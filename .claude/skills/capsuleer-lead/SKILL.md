@@ -56,7 +56,7 @@ Every line of a ticket costs a developer, a reviewer and QA time, and every roun
 - **Sign-off verifies, it doesn't redo.** Don't rerun a check a stage already passed on the same commit; run only
   what stages reported as not run, what the commit changed after QA, and any open finding. Don't repeat the
   reviewer's line-by-line read.
-- **Read what the decision needs, once.** The request, the ticket's results, the diff and the cited items; don't
+- **Read what the decision needs, once.** The request, the ticket's results and the cited items, and the diff only where the results leave a gap; don't
   list or explore the rest of the repository, and don't re-read the history.
 - **Plan in a sentence or two, then act.** Write each file in one edit. Run each check once; if it fails, deal with
   what it reported and run it again.
@@ -102,7 +102,9 @@ use the next choice.
 The sign-off stage is yours. Review and QA results are evidence, not proof; you are the last check before owner sees
 a merge request. Pass only when all of these hold, each checked by you:
 
-1. **The change meets the ticket:** read the final diff against the done line and the planning items.
+1. **The change meets the ticket:** check that review's and QA's results together cover every item of the done line
+   and the planning items. Open the diff only for an item they don't cover, or to check a finding; don't repeat the
+   reviewer's read of the whole change.
 2. **Gates pass on the final commit, without rerunning what already passed.** Review and QA run the gates, and the
    pull request's `Traceability` check reruns the traceability validator and the regression tests on GitHub. Check
    that QA's results name the commit you're signing off. Run a check yourself only when a stage reported it as not

@@ -154,3 +154,9 @@ patterns:
     approach: Since InterChat ticket 982 went live (2026-10-27 11:37 GMT, Lobby 38), the supervisor merges origin/main into every implement attempt and retry whenever local main is behind, naming it in an InterChat-Main trailer, so the lead no longer needs to fast-forward main for the seats. Still fast-forward local main after a merge so the lead's own checkout is current. If a seat's branch drifts anyway, the lead merges main into the seat's worktree and leaves the merge staged but uncommitted, so the seat's turn commits it - seats can't create Git's ORIG_HEAD.lock and so can't merge themselves, and a stage with nothing to commit fails.
     examples:
       - On 2026-10-27 the branches of tickets 30 and 36 fell behind origin/main, and the lead merged main into each seat worktree by hand (8465bd1, 9d60d43). InterChat ticket 982 (3dacbc5) fixed it at the source.
+  - id: cross_role_duplicate_checks
+    name: Look for duplicate work across roles, not just within one
+    context: Each role skill has its own efficiency rules, which stop a role repeating itself but can't see the same check run by another role on the same commit.
+    approach: When a role gains a capability (a shell, checks), revisit what the other roles do with it. Give each check one owner per commit - QA owns the full gates, the reviewer runs only commands about its findings, the lead runs only what stages reported as not run or what changed after QA - and A/B the change on the role test cases before adopting it.
+    examples:
+      - On 2026-10-27 owner noticed the lead rerunning review's and QA's gates at sign-off, a rule written when Claude seats had no shell. The same look found the reviewer duplicating QA's gates; dropping them kept 3 of 3 flaw catches and cut a review from 8.99p to 7.47p and 85 s to 78 s (changelog reviewer_targeted_checks).

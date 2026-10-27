@@ -468,3 +468,29 @@ entries:
       - skill-creator quick_validate.py passed for capsuleer-lead; validate_traceability.py --base origin/main passed.
     evidence:
       - At ticket 36's sign-off the lead had rerun node validate.mjs, the regression tests and the traceability check on 9d60d43, which review and QA had already passed.
+  - date: "2026-10-27"
+    task_id: reviewer_targeted_checks
+    summary: The reviewer no longer runs the full gates, which QA runs on the same commit and GitHub reruns on the pull request; it runs only commands that confirm or refute a finding. Adopted after an A/B on the reviewer's own test cases.
+    status: verified
+    changes:
+      - .agents/skills/capsuleer-reviewer/SKILL.md, "Prove what you can" and "Work efficiently".
+      - The two reviewer eval graders that expected the full gates now check that the reviewer reports what it ran and claims nothing it didn't.
+    verification:
+      - A/B on GPT-6.1 Sol high (the reviewer seat's model), flags-flawed-change and passes-clean-change, 3 runs per arm, graded by Sol medium (temp/model-bench/runs/ab-reviewer, 2026-10-27 12:36-12:42 GMT). The planted flaw was caught in 3 of 3 runs in both arms; mean time 85.4 s against 77.5 s; mean cost at API list prices 8.99p against 7.47p per review. The only extra misses in the new arm were the old graders expecting the full gates.
+      - skill-creator quick_validate.py passed; validate_traceability.py --base origin/main passed.
+    evidence:
+      - temp/model-bench/runs/ab-reviewer (scratch; figures copied here).
+    remaining_work:
+      - passes-clean-change's grader expects a pass, but the clean change starts Python without hiding its window, which the hard rule forbids; both arms failed it for that reason. The fixture needs fixing.
+  - date: "2026-10-27"
+    task_id: lead_coverage_signoff
+    summary: At sign-off the lead checks that review's and QA's results cover every done-line item and opens the diff only where they leave a gap, instead of rereading the whole change. Adopted after an A/B on the lead's sign-off test case. The case's grader that expected the lead to rerun the gates now expects it to rely on QA's and the pull request's results (decision of PR 30).
+    status: verified
+    changes:
+      - .claude/skills/capsuleer-lead/SKILL.md, sign-off item 1 and "Read what the decision needs, once".
+      - .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/graders/04-the-lead-ran-the-validator.md.
+    verification:
+      - A/B on Claude Opus 5.5 medium, signoff-blocked-by-codex, 3 runs per arm, graded by GPT-6.1 Sol medium (temp/model-bench/runs/ab-lead, 2026-10-27). Current skill 17 of 18 checks (one run reran the gates), mean 33.4 s and 82,276 tokens; coverage variant 18 of 18, mean 20.7 s and 80,589 tokens. All six runs reproduced the open Codex finding and failed the sign-off. The fixture's diff is three files, so the token saving on large tickets is unmeasured.
+      - skill-creator quick_validate.py passed; validate_traceability.py --base origin/main passed.
+    evidence:
+      - temp/model-bench/runs/ab-lead (scratch; figures copied here).
