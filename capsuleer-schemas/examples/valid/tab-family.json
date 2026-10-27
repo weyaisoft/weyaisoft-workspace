@@ -13,7 +13,7 @@
  "text": {
   "title_key": "capsule.header.tabs.title",
   "intent": "The tabs tab, shown as an example of the capsule schema.",
-  "description": "An example tab capsule named tabs. A tab; its family makes one per chain or page it stands for."
+  "description": "An example tab capsule named tabs. A tab; its family makes one per record or page it stands for."
  },
  "home": {
   "capsule": "header",

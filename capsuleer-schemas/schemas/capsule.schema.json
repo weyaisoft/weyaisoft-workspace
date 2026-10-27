@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:capsuleer:capsule:1",
   "title": "The First Capsule",
-  "description": "The one schema every capsule is an instance of: screen capsules, bars, pages, controls, table cells, setting fields, and strategy data and logic capsules alike. A capsule has every setting in the catalogue; this record holds only what is not a setting (its identity, home, ports, bindings, logic and wires) plus sparse instance values. Groups: identity, text, content, structure, placement, layout, behaviour, lifecycle, appearance, design, interaction, attention, data, logic, settings, access, state. Settings carry the configurable part of every group; see the setting catalogue.",
+  "description": "The one schema every capsule is an instance of: screen capsules, bars, pages, controls, table cells, setting fields, and data and logic capsules alike. A capsule has every setting in the catalogue; this record holds only what is not a setting (its identity, home, ports, bindings, logic and wires) plus sparse instance values. Groups: identity, text, content, structure, placement, layout, behaviour, lifecycle, appearance, design, interaction, attention, data, logic, settings, access, state. Settings carry the configurable part of every group; see the setting catalogue.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "id", "type", "revision", "owner", "origin", "text"],
@@ -16,7 +16,7 @@
       "type": "object", "additionalProperties": false, "required": ["id", "version"],
       "properties": { "id": { "type": "string", "maxLength": 64 }, "version": { "type": "integer", "minimum": 1 } }
     },
-    "revision": { "description": "Identity. Every change makes a new revision; a running strategy pins the revisions it started on, so editing never changes a running bot.", "type": "integer", "minimum": 1 },
+    "revision": { "description": "Identity. Every change makes a new revision; a running program pins the revisions it started on, so editing never changes a running program.", "type": "integer", "minimum": 1 },
     "owner": {
       "type": "object", "additionalProperties": false, "required": ["kind", "id"],
       "properties": { "kind": { "enum": ["system", "person", "agent", "package"] }, "id": { "type": "string", "maxLength": 128 } }
@@ -34,13 +34,13 @@
       }
     },
     "family": {
-      "description": "Structure. Set on a family member: the family capsule it belongs to and the object it stands for. Detaching it keeps the binding (a moved tab still switches its chain).",
+      "description": "Structure. Set on a family member: the family capsule it belongs to and the object it stands for. Detaching it keeps the binding (a moved tab still switches its record).",
       "type": "object", "additionalProperties": false, "required": ["of", "binding"],
       "properties": {
         "of": { "type": "string", "maxLength": 160 },
         "binding": {
           "type": "object", "additionalProperties": false, "required": ["kind", "key"],
-          "properties": { "kind": { "enum": ["chain", "page", "setting", "setting_group", "row", "cell", "record", "event", "person"] }, "key": { "type": "string", "maxLength": 256 } }
+          "properties": { "kind": { "enum": ["page", "setting", "setting_group", "row", "cell", "record", "event", "person"] }, "key": { "type": "string", "maxLength": 256 } }
         }
       }
     },
@@ -79,7 +79,7 @@
           "source": {
             "type": "object", "additionalProperties": false, "required": ["kind", "ref"],
             "properties": {
-              "kind": { "description": "table_field: a live data table's field (pool_state.liquidity_usd_cents); setting: a setting's resolved value; context: supplied by the caller (a position's cost); variable: a shared variable capsule's value (ref is its id).", "enum": ["table_field", "setting", "context", "variable"] },
+              "kind": { "description": "table_field: a live data table's field (readings.value); setting: a setting's resolved value; context: supplied by the caller; variable: a shared variable capsule's value (ref is its id).", "enum": ["table_field", "setting", "context", "variable"] },
               "ref": { "type": "string", "maxLength": 128 }
             }
           }
@@ -138,7 +138,7 @@
         "select", "fallback", "cache", "variable", "use", "script", "trigger", "branch", "loop", "set", "return", "effect"]
     },
     "Op": {
-      "description": "The strategy engine's vocabulary (22 ops, carried over unchanged in meaning), plus: select and fallback (value choices); variable (a named value); use (a program or script by reference); script (a capsule of steps); and the script steps trigger, branch, loop, set, return and effect.",
+      "description": "The logic engine's vocabulary (22 ops), plus: select and fallback (value choices); variable (a named value); use (a program or script by reference); script (a capsule of steps); and the script steps trigger, branch, loop, set, return and effect.",
       "oneOf": [
         { "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "enum": ["program", "disabled", "clock", "clamp", "all", "any", "not", "latch", "sample", "peak"] } } },
         { "description": "select: inputs when (true/false), then and else, output out; gives then when when is a known true, else otherwise. fallback: inputs value and otherwise, output out; gives value when it is known, otherwise when it is unknown or an error. Inputs and output share one value type. script: a capsule of steps; branch: exits then or else on its when input; return: ends the script, its inputs giving the script's outputs.",

@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "fields.pools-main-layout-width",
+ "id": "fields.rooms-main-layout-width",
  "type": {
   "id": "setting_field",
   "version": 1
@@ -11,17 +11,17 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.fields.pools-main-layout-width.title"
+  "title_key": "capsule.fields.rooms-main-layout-width.title"
  },
  "family": {
   "of": "fields",
   "binding": {
    "kind": "setting",
-   "key": "pools.main/layout.width"
+   "key": "rooms.main/layout.width"
   }
  },
  "home": {
-  "capsule": "pools",
+  "capsule": "rooms",
   "host": "main"
  },
  "origin": {

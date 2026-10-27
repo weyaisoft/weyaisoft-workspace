@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "pools.lost",
+ "id": "rooms.lost",
  "type": {
   "id": "panel",
   "version": 1
@@ -11,7 +11,7 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.pools.lost.title",
+  "title_key": "capsule.rooms.lost.title",
   "intent": "Test fixture: a panel capsule set up for one refused-example case.",
   "description": "Part of a refused example in capsuleer-schemas: a panel capsule named lost."
  },

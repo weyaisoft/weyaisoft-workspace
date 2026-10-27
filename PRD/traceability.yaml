@@ -6846,6 +6846,30 @@ files:
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
   reviewed_sha256: null
+- path: PRD/tradesniper-inventory/module-and-records.md
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 REQ-0007).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 94210476fcb9a0a99942fd900631d881088f217673debde11e969962aa34c5bc
+- path: PRD/tradesniper-inventory/ui.md
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 REQ-0007).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 7472b66efc2e6e01b892872bf8b1f6a08f95a3f5d0ec1aa67214dbbebb172799
 - path: PRD/tradesniper-lessons.md
   role: support
   mode: inline
@@ -6976,7 +7000,7 @@ files:
   - id: REQ-0015
     reviewed_revision: 1
     review_note: Reviewed against the cache op requirement.
-  reviewed_sha256: 4de0f8d14bca5154377817bdd47a9b6b877c15979d41589f6a23ad4c98daa735
+  reviewed_sha256: 7aeb0598be7eba4750db2bd4007cd34f26ea7e747e39f0261247717b5c42c146
 - path: capsuleer-schemas/catalogue/core.json
   role: support
   mode: manifest
@@ -7027,7 +7051,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Reviewed against the mandatory identity and catalogue history requirement.
-  reviewed_sha256: 7fd48fd5fe9a713c3e2b746d272166a94624ef560e363f085e3fc0d24512f4e6
+  reviewed_sha256: a5fd9d256d30194166b08344b89a7edead16a789653dcb798150b64ad72f9e59
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -7096,7 +7120,7 @@ files:
   - id: REQ-0012
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 4795a48dfe18298cc5782c8c345ec2759d4339751cd33b952532eca8f1e5b605
+  reviewed_sha256: f7c8e9ff16dc07655cc2aba5d8676bbeacb3e8ee19ff8d4076b7fd5b54e12a35
 - path: capsuleer-schemas/examples/invalid/cache-no-age.json
   role: support
   mode: manifest
@@ -7120,7 +7144,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: c962815abd4518a01a334ede37fd0af689aa580dd7ebbc211dd782db173a7123
+  reviewed_sha256: d57abf7497a23ff671b03b4e5007098bf02d43b98076a7bac75c38db9c4b177d
 - path: capsuleer-schemas/examples/invalid/cache-type-mismatch.json
   role: support
   mode: manifest
@@ -7144,7 +7168,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 32e04d309acc7413fa8ccc9943f2c7a6b1441b5b7cf9ec8a58ce77f9f126f535
+  reviewed_sha256: 8caf0e1de167ab9a652b9ab82a594d885b31314a74b5fbb228f08d2df4fcf1b4
 - path: capsuleer-schemas/examples/invalid/capsule-intent-repeats-label.json
   role: support
   mode: manifest
@@ -7162,7 +7186,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 3c96d9dc17fa6a87c983d943055194f073675d6e164b4d8ad546e49c4c162923
+  reviewed_sha256: 7325b676c67b2bd4b4df93c27a9ad94d3a367851ad94dc2794d314d4a7407532
 - path: capsuleer-schemas/examples/invalid/capsule-no-description.json
   role: support
   mode: manifest
@@ -7180,7 +7204,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: c692f68b090598d851ecaccfd198ea35426b63de1715064151d0343a6a1b803e
+  reviewed_sha256: 42db2c9504a9b70e712f4046c31535a83bcaf3cbd5d3fb4cf19d188946e8dc1c
 - path: capsuleer-schemas/examples/invalid/capsule-no-intent.json
   role: support
   mode: manifest
@@ -7198,7 +7222,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 9c7fd84b94837a9e0c92b4fab8530579e9c08326851df94144921cbfd7ef53d0
+  reviewed_sha256: 5ddd5fd2d9587a0ef35ee4bafb86e7500cd18f946cacc4418b93f4e7dac83470
 - path: capsuleer-schemas/examples/invalid/capsule-no-maker.json
   role: support
   mode: manifest
@@ -7216,7 +7240,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 3752cb4372d11236747438ab468bd164390f4e78398203e52a19e74bfb2d38d7
+  reviewed_sha256: 0bb13878cbbfcefb42f9b341ebd242507d5f81f9f82f680bc4ccb621297d0d63
 - path: capsuleer-schemas/examples/invalid/capsule-placeholder-text.json
   role: support
   mode: manifest
@@ -7234,7 +7258,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 0e0979ab51754aef7eac7b9898a0e1290f96e3cd3850c4820e2c02f20a4b05d5
+  reviewed_sha256: 3a9e2c1fcf2753575a3189b3c20177e0e022aafc7df4de801b3d800df2ee1307
 - path: capsuleer-schemas/examples/invalid/catalogue-version-no-migration.json
   role: support
   mode: manifest
@@ -7253,6 +7277,18 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 24736b4430832a911ea6894ac818f39844c324558df137683a6e0846b3443332
+- path: capsuleer-schemas/examples/invalid/convert-across-dimensions.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 027fbe22edd3894bd5b9aaa139877275847f8f785a5b18db32b95152e7fdf541
 - path: capsuleer-schemas/examples/invalid/design-unknown-part.json
   role: support
   mode: manifest
@@ -7264,7 +7300,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 3dd25009006a934806582394e2076ec15cf2949290a44756d71c287f46649d07
+  reviewed_sha256: 86e8eb295f0f7612fcdf696d6952a2662ab2400a7912024c71c2686efbfae854
 - path: capsuleer-schemas/examples/invalid/effect-money-unapproved.json
   role: support
   mode: manifest
@@ -7282,7 +7318,7 @@ files:
   - id: REQ-0011
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: e8937e18a0538547845a9b3f552a1a2a519e2e25d49a00a2217cd2b54be8a4ad
+  reviewed_sha256: 9e2db992b5da8b8ebd91e54a30558b0a4f5875818fa1c002a73901b3e5540fc0
 - path: capsuleer-schemas/examples/invalid/expect.json
   role: support
   mode: manifest
@@ -7306,7 +7342,7 @@ files:
   - id: REQ-0015
     reviewed_revision: 1
     review_note: Reviewed against the cache op requirement.
-  reviewed_sha256: 2cc2f1f7a410aa9616b7aa0dc81d825bb377d5097f4703869eeb6429b53d2fb1
+  reviewed_sha256: 773f14bc594f8d24d2fd62ea865bdd3abc7d80cc4d35bdc91f0e190f9a0a7856
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -7318,7 +7354,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 3dfbefe867add9155153390681479c3b601f67212e179aad53cd23b39182960f
+  reviewed_sha256: e2ee68f946f5fd34f63679aa29ae359c9d3495361989149c162e089423979d01
 - path: capsuleer-schemas/examples/invalid/flow-cycle.json
   role: support
   mode: manifest
@@ -7453,7 +7489,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 03c97f0ac5a5301fcd5cde0adea9b97b0222ef261ecef9d33e43060d986e35ec
+  reviewed_sha256: 7ebb70cb8c919a4169819220838d5058f4394ce052b465f1c2c917e42a29a08c
 - path: capsuleer-schemas/examples/invalid/loop-no-limit.json
   role: support
   mode: manifest
@@ -7495,7 +7531,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 1c5c7fa9f501d43f365e65a17364fae1261759dac18c2b3b5f55892537af0d59
+  reviewed_sha256: 23713064d7164b942f7da7c566b77da614f52f5792e9609d26e1e6a3bf366c25
 - path: capsuleer-schemas/examples/invalid/menu-missing.json
   role: support
   mode: manifest
@@ -7507,7 +7543,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 107c1b3456b3d8b7481a8472e303cf772b02d34d1593078e0d5834fef7cb24a0
+  reviewed_sha256: bfefa0d9d78778f3b5c790674d356cccadf3cbc80aea80231ef30b87fa62d177
 - path: capsuleer-schemas/examples/invalid/menu-setting-off.json
   role: support
   mode: manifest
@@ -7519,7 +7555,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 52ccaed36dce240817b0abab5140b0f0fbb371c7319a0dfe72c831391dbf2117
+  reviewed_sha256: 8eb7758ffa880c6a71a4114c506226eb49e5a642ff1937048cb646d84f904722
 - path: capsuleer-schemas/examples/invalid/menu-toggle-not-bool.json
   role: support
   mode: manifest
@@ -7585,7 +7621,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 521b922e787a0fad1e063b47794f3be9b2314f870fe9eb5755b3448b39f55561
+  reviewed_sha256: b175d9a5f5b84f7d53904a223ed5b4a6434af4f22c5a224b33d947b92f56ac93
 - path: capsuleer-schemas/examples/invalid/package-needs-renderer.json
   role: support
   mode: manifest
@@ -7621,7 +7657,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 5a640ebd92e602268cce4acf70fe7087b6b0494964b656a84965394d17f3cb2d
+  reviewed_sha256: 66d255e9b65b9cf7765b5c67f5145abfa22f888d3c01b4bd3d2c4f066591b3ab
 - path: capsuleer-schemas/examples/invalid/select-type-mismatch.json
   role: support
   mode: manifest
@@ -7639,7 +7675,7 @@ files:
   - id: REQ-0009
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 3b828344b603a51f206028109fd61d6808659b1b33151e08a26079a77d365e88
+  reviewed_sha256: 03e327b1a07bb964624613510ba4d7a3fd288dc9531b6a63da30f08ce8b668d4
 - path: capsuleer-schemas/examples/invalid/setting-not-in-ledger.json
   role: support
   mode: manifest
@@ -7747,7 +7783,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 468aa7aade960445d5732796314cfefb8d14796381dd151795af5d951ff1020f
+  reviewed_sha256: bba32d9bfdc07dbf4a2d695652a15b2c0f3325ae097013de0a194bd81f6d53ff
 - path: capsuleer-schemas/examples/invalid/token-wrong-kind.json
   role: support
   mode: manifest
@@ -7759,7 +7795,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 62c168d34a9d6c5f4861d532157945e781a7abe5acb542d838a5f0bdf0d467bf
+  reviewed_sha256: 87de35b0a1502ce29d99633e1257e85cc3ff94786c183dd8eadf904f4f9648cc
 - path: capsuleer-schemas/examples/invalid/type-unknown-setting.json
   role: support
   mode: manifest
@@ -7772,6 +7808,30 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 0d31f18bbfca13d242858029053628d496a2688db2937cf08eec1d7e1149f5c3
+- path: capsuleer-schemas/examples/invalid/unit-declared-twice.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 9267dbe0019f8dfcb6b314251d6d46d1572cd59023a74ecc499a0f76c6aee840
+- path: capsuleer-schemas/examples/invalid/unit-undeclared.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: f6e528004da37395fea3fc2aa50d9add9ef17a6fb8c5ae00fdcbc25c76b5d2ae
 - path: capsuleer-schemas/examples/invalid/use-cycle.json
   role: support
   mode: manifest
@@ -7807,7 +7867,7 @@ files:
   - id: REQ-0010
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 0153309344b91f95f3a177546c9390dff0d335fb0d225d7886ae9d570b3da5f6
+  reviewed_sha256: d054cdc7f6f2a26e0daf20627f45e4eb5429c3cd224e6047459a7177cbafc34e
 - path: capsuleer-schemas/examples/invalid/variable-local-binding.json
   role: support
   mode: manifest
@@ -7825,7 +7885,7 @@ files:
   - id: REQ-0008
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 2e7ed3d3a2a14141b91f458592276e7203342b976f621c6dfd0e5719a9111dce
+  reviewed_sha256: f0a31b4f9d76fffa3c82fb4258edffe736cd7601e3461fb419c42e8216945d5e
 - path: capsuleer-schemas/examples/invalid/variable-two-writers.json
   role: support
   mode: manifest
@@ -7855,7 +7915,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: f9f2b59f51dbce857d67ca06d881055deaa5f96d5510e26488f0446625f388b3
+  reviewed_sha256: 0a1ed30e936df2415c64186b48f1d8af5d8691ef2d43d0a47f967c746dfcbd0e
 - path: capsuleer-schemas/examples/invalid/width-out-of-range.json
   role: support
   mode: manifest
@@ -7867,7 +7927,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 9834c0210192b7f542502e28ec1b6868f4b4fcbe6af9198f593c5eef055ea1ad
+  reviewed_sha256: 2190da90c4b509b9c1f61b5eca6764517ef7998864faa33b6bb79fc10ac7843b
 - path: capsuleer-schemas/examples/invalid/wire-loop.json
   role: support
   mode: manifest
@@ -7891,7 +7951,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 85b51acdb51823ed2efd5cbf320414eca1488a6496b9bbb6ced3f50152a30c6c
+  reviewed_sha256: 049c95356418832cfbc57577964ae0cf2117eda2328c371e1e1829f4959e4738
 - path: capsuleer-schemas/examples/invalid/wire-unit-mismatch.json
   role: support
   mode: manifest
@@ -7903,7 +7963,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: b8f83f1a22a5786e2ccfb27f731cfde8d553690dbd133f2b2b938d032967465a
+  reviewed_sha256: de090956384ccf2a8c5df6bb9cb325570d1045d22f9bee5971cc7e207e85d18a
 - path: capsuleer-schemas/examples/valid/bar-left.json
   role: support
   mode: manifest
@@ -7928,7 +7988,7 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: d7baef45fce47025db0a31f26bf5ddf808ebb63ce015964895d87fb99c590c3a
-- path: capsuleer-schemas/examples/valid/cell-liquidity.json
+- path: capsuleer-schemas/examples/valid/cell-humidity.json
   role: support
   mode: manifest
   reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
@@ -7939,7 +7999,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 6369b429914ef2df4926d38825a75e7697f3bde5344678bf862d2890246032b1
+  reviewed_sha256: 9b428ac59e7bd4ab75d4c2834140ab99ce2965777bf834b08c420bbc4954a20b
 - path: capsuleer-schemas/examples/valid/keymap-tables.json
   role: support
   mode: manifest
@@ -7951,7 +8011,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 4a0059e8a0aadef979d430b7d18d4708d46fdbf24816ee91665419503a7230f1
+  reviewed_sha256: 52c55c776caedb4a55ae787ebd39ca70f2347b10024e8d9b5cb716a9ff630a6d
 - path: capsuleer-schemas/examples/valid/logic-cache.json
   role: support
   mode: manifest
@@ -7975,7 +8035,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: b8a9418040422b525ba560325887fdb41e5dfe7d8f90147ef9aaa6bcc6697e2e
+  reviewed_sha256: 42ce2a28b5f62efcb55cf18e7c8718c75462a75b175931a345436efa4234ff17
 - path: capsuleer-schemas/examples/valid/logic-script.json
   role: support
   mode: manifest
@@ -8005,7 +8065,7 @@ files:
   - id: REQ-0011
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: b716cf442ee0f40c11c19e2bcdcb0a7134201570d86f5b6425007879c79f8adc
+  reviewed_sha256: 89c01c24c4cd1ba3f0ee58d72121d8bde458a042f3044270850acbbbb2646617
 - path: capsuleer-schemas/examples/valid/logic-use-component.json
   role: support
   mode: manifest
@@ -8023,7 +8083,7 @@ files:
   - id: REQ-0010
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: be09a737221bd4631596b65d90ed233a9a42858892fce99970ed15f9a51af296
+  reviewed_sha256: 70d3d350e7701e46a11aa870153600349f7cbc1b11b2b8b113c6edaa371401fd
 - path: capsuleer-schemas/examples/valid/logic-variables-select.json
   role: support
   mode: manifest
@@ -8056,7 +8116,7 @@ files:
   - id: BRN-0016
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: c74838e7224910f89e37ee74d07cb3bf6733d22b8ddee90d1af77629ae865e9d
+  reviewed_sha256: fa37f61aa1b8d2f04a4784babe4bb10f3cde9baab56c01d1eae820555fdd6f25
 - path: capsuleer-schemas/examples/valid/menu-layout.json
   role: support
   mode: manifest
@@ -8116,8 +8176,8 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: b5dc87b32e09b105a0005a3a1faa6c0d66433325839565686c1734609548e41d
-- path: capsuleer-schemas/examples/valid/page-pools.json
+  reviewed_sha256: 27d03f86074862bec24581abd3222d6015be60007fe336a7554c4b40b36204b1
+- path: capsuleer-schemas/examples/valid/page-rooms.json
   role: support
   mode: manifest
   reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
@@ -8128,7 +8188,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 8b9e62f18e7a84bcdf1e63a320ea8bdc71ef8af275fceed68034c3d0f7c51418
+  reviewed_sha256: f1364103327ab0dc1af6309d4474ed668dc1df8b53c0ce210428c8cd2acd72cd
 - path: capsuleer-schemas/examples/valid/panel-header.json
   role: support
   mode: manifest
@@ -8140,8 +8200,8 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 635a61a1256b2f6e4e4157f16088eaccbc73742bdf4789727d1903f9244a820b
-- path: capsuleer-schemas/examples/valid/program-s5.json
+  reviewed_sha256: 85898e23a39bd7ba43dcfa2a6b75c6c4951d219fc806b46750444d1a61a72fe2
+- path: capsuleer-schemas/examples/valid/program-damp.json
   role: support
   mode: manifest
   reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
@@ -8152,7 +8212,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: c5e3229801f3a9d97bbb486e01c7daf244e0074691a1893311ede40e35f10a28
+  reviewed_sha256: 34c7101307fd7b3fe9e73c6c2309bb25e2d3f520e683fc486082fbda16589fab
 - path: capsuleer-schemas/examples/valid/rule-gate.json
   role: support
   mode: manifest
@@ -8164,7 +8224,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 9eb49f38113755df5c5e667f45ae566765eb6e0d7680e4f6afba81b58ba7206e
+  reviewed_sha256: f497a2ed0a1d183afba929526042ce5b84064267dd79b0f6ef53ac1b9183e241
 - path: capsuleer-schemas/examples/valid/rule-minimum.json
   role: support
   mode: manifest
@@ -8176,7 +8236,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 9011005a946771627ebee22938784f7f422ce204b516f68bf1e012520275c519
+  reviewed_sha256: e3ad38112d4191db0b2c01027ddc4e860dd8d410ac7e0eb901ed727f0f66aa6c
 - path: capsuleer-schemas/examples/valid/setting-field-family.json
   role: support
   mode: manifest
@@ -8200,19 +8260,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: b1522583aaa58ec3dc66d1b10e731067a225cd7e5fe231bfe756899e11b1e348
-- path: capsuleer-schemas/examples/valid/tab-base.json
-  role: support
-  mode: manifest
-  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: REQ-0007
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: a81b7fd86e699465cb8883c949df2ebe9dd2f084845da83ffaea0ad0c0041bf0
+  reviewed_sha256: f8150607efe6172d6a3f3cd316625e2b3ac2a937118cab3d43e70fe9b0544358
 - path: capsuleer-schemas/examples/valid/tab-family.json
   role: support
   mode: manifest
@@ -8224,8 +8272,8 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: f7acaf804a1e75d8ff10396912284691b2fdd9f8901534bf634ad69b1025f501
-- path: capsuleer-schemas/examples/valid/table-pools.json
+  reviewed_sha256: 713605124cb653f56e6a0da47ad24810dec24d284577142f5dafa428e466ef3b
+- path: capsuleer-schemas/examples/valid/tab-lounge.json
   role: support
   mode: manifest
   reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
@@ -8236,7 +8284,19 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 447c0717cc7263397e7458abb25c235efdc487abd108f0fa2731d72dc729e19d
+  reviewed_sha256: e5c1f9dd92392e23677ae6df916596426bcfa1d43f3c8f780ad2535c20b5bc1b
+- path: capsuleer-schemas/examples/valid/table-rooms.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: d77b71f9490ac49e5789b39cde0e6f954c1df084cfe37458b627d82590e3ea0b
 - path: capsuleer-schemas/examples/valid/text.en-GB.json
   role: support
   mode: manifest
@@ -8254,7 +8314,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 0fadfdfabb6462cc9310b15bc29a5d10c4dc41640a40b6e4ba4bae4eb30126d7
+  reviewed_sha256: d6ff7d327b753baa3f155311041621b2a49a367a5721e3aafa025a9b81398210
 - path: capsuleer-schemas/examples/valid/value-override-opacity.json
   role: support
   mode: manifest
@@ -8278,7 +8338,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 4940c3409bca0cfa4e1e5b8ae7488daecda043a08c764d7b88a0baaf64ae9627
+  reviewed_sha256: 4168b96d96a84bdab1f01005cdb4754060fbddbd158b3f0ee053919bc15f1998
 - path: capsuleer-schemas/examples/valid/value-system-limit.json
   role: support
   mode: manifest
@@ -8291,30 +8351,6 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 0369d85eb9bb9438323a833e545da63a9923da18e837eaf01ba4c0e9d89cf85f
-- path: capsuleer-schemas/inventory/module-and-records.md
-  role: support
-  mode: inline
-  reason: Mapped from its trace comment (BRN-0007 REQ-0007).
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: REQ-0007
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 94210476fcb9a0a99942fd900631d881088f217673debde11e969962aa34c5bc
-- path: capsuleer-schemas/inventory/ui.md
-  role: support
-  mode: inline
-  reason: Mapped from its trace comment (BRN-0007 REQ-0007).
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: REQ-0007
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 7472b66efc2e6e01b892872bf8b1f6a08f95a3f5d0ec1aa67214dbbebb172799
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -8326,7 +8362,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: ec1f9372be55585ca2ea99dcf374a9191b0320db470189d9618ac49fff73b4ce
+  reviewed_sha256: 141f0b66917d641d721aed7d9bddd0797d0741f9dc05add0e0f0a8913093f085
 - path: capsuleer-schemas/schemas/capsule.schema.json
   role: support
   mode: manifest
@@ -8374,7 +8410,7 @@ files:
   - id: REQ-0015
     reviewed_revision: 1
     review_note: Reviewed against the cache op requirement.
-  reviewed_sha256: 052666e54fc49ac9547adf5ca760bd0680a84066d60451b196dea4a6b4fd813f
+  reviewed_sha256: 5ad7b990915c9b6717f6f6e446b62b985f0e7e3fdf53d513e56a6838eee33fc0
 - path: capsuleer-schemas/schemas/core.schema.json
   role: support
   mode: manifest
@@ -8386,7 +8422,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: c63730f064d2cbcf66c62fbb009122269fd43e9148b08c3a8e7c12d120366db7
+  reviewed_sha256: e2e3f1ae60fc9a46014a1894fac353ff28cfcf0816651e22cd3333b65becb12b
 - path: capsuleer-schemas/schemas/design.schema.json
   role: support
   mode: manifest
@@ -8452,7 +8488,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Reviewed against the mandatory identity and catalogue history requirement.
-  reviewed_sha256: 9a774130ee3de5825d6482ec41c266ed66acf335b1c474909e683c6191b7be84
+  reviewed_sha256: 9572fe554d7aeee3546f741037bcaa9617965e48ab2a6f9e3f28b5fa7d6f0669
 - path: capsuleer-schemas/schemas/setting-catalogue.schema.json
   role: support
   mode: manifest
@@ -8476,7 +8512,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 3bad4d21fa7d1273148a96dd2adbe25105a055a902d5862a55e7c0df7d6db8c7
+  reviewed_sha256: 32848721d745d0eaf88393adc879f2605a93d5ed7cc629506b9e110d4a48b028
 - path: capsuleer-schemas/schemas/setting-ledger.schema.json
   role: support
   mode: manifest
@@ -8506,7 +8542,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 6878c3629e901da596e5b47eb7a4196108850640e6ac2447db750c43eb288ec2
+  reviewed_sha256: cb3f785ab7fbd7d08d60af7aa4bbafd53a47d8f46ac4e9e9dd102524542d68eb
 - path: capsuleer-schemas/schemas/text.schema.json
   role: support
   mode: manifest
@@ -8548,7 +8584,7 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 0eb8a6b156ff0776348e74ae8ba2f9a8babacd2925e9684270a052036d4639b2
+  reviewed_sha256: bfb0dfa5ee391bcfc650aeb9eb79b934e5862869478d06ca62eea7d488aa6cee
 - path: capsuleer-schemas/themes/dark.json
   role: support
   mode: manifest
@@ -8618,7 +8654,7 @@ files:
   - id: REQ-0015
     reviewed_revision: 1
     review_note: Reviewed against the cache op requirement.
-  reviewed_sha256: 783542ae85d3e92a6cdaa39e522f87a1e4a28483e02c4a07ddf9d620f72e92b5
+  reviewed_sha256: 91ffa3cf7cc846c9d2b252ec66cb78711f80994b40a512f1a740a2fd0cc58547
 - path: changelog.yaml
   role: support
   mode: inline

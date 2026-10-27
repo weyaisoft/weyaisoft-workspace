@@ -132,7 +132,7 @@
      "direction": "in",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      }
     },
     {
@@ -140,7 +140,7 @@
      "direction": "in",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      }
     },
     {

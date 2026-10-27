@@ -173,6 +173,38 @@
    "purpose": "An organising container: draws its members, with an optional label and fold, and adds no behaviour."
   }
  ],
+ "units": [
+  {
+   "id": "none",
+   "dimension": "none",
+   "scale": "1"
+  },
+  {
+   "id": "count",
+   "dimension": "count",
+   "scale": "1"
+  },
+  {
+   "id": "ratio",
+   "dimension": "ratio",
+   "scale": "1"
+  },
+  {
+   "id": "percent",
+   "dimension": "ratio",
+   "scale": "0.01"
+  },
+  {
+   "id": "ms",
+   "dimension": "time",
+   "scale": "1"
+  },
+  {
+   "id": "px",
+   "dimension": "length",
+   "scale": "1"
+  }
+ ],
  "types": [
   {
    "schema": "capsuleer/capsule-type@1",
@@ -936,7 +968,7 @@
    "id": "tab",
    "version": 1,
    "label_key": "type.tab",
-   "purpose": "A tab; its family makes one per chain or page it stands for.",
+   "purpose": "A tab; its family makes one per record or page it stands for.",
    "renderer": "tab",
    "forms": [
     "control",
@@ -1004,7 +1036,7 @@
    ],
    "locked_reason_key": "type.tab.locked_reason",
    "family": {
-    "binds_to": "chain",
+    "binds_to": "record",
     "max_members": 64
    }
   },
@@ -1647,7 +1679,7 @@
    "id": "rule",
    "version": 1,
    "label_key": "type.rule",
-   "purpose": "A logic capsule: runs one op from the strategy engine on its ports.",
+   "purpose": "A logic capsule: runs one op from the logic engine on its ports.",
    "renderer": "logic_node",
    "forms": [
     "control",
@@ -1715,7 +1747,7 @@
    "id": "program",
    "version": 1,
    "label_key": "type.program",
-   "purpose": "A program: a wired set of logic and data capsules with a boolean verdict (a strategy).",
+   "purpose": "A program: a wired set of logic and data capsules with a boolean verdict.",
    "renderer": "logic_graph",
    "forms": [
     "full",

@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "pools.third",
+ "id": "rooms.third",
  "type": {
   "id": "table",
   "version": 1
@@ -11,7 +11,7 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.pools.third.title",
+  "title_key": "capsule.rooms.third.title",
   "intent": "Test fixture: a table capsule set up for one refused-example case.",
   "description": "Part of a refused example in capsuleer-schemas: a table capsule named third."
  },

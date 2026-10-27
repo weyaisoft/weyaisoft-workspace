@@ -26,7 +26,7 @@
     "description": "Part of a refused example in capsuleer-schemas: a app capsule named app."
    },
    "home": {
-    "capsule": "risk.app",
+    "capsule": "climate.app",
     "host": "contents"
    },
    "origin": {

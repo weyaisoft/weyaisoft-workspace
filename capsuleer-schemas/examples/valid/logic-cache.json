@@ -29,8 +29,8 @@
    },
    "text": {
     "title_key": "capsule.feed.watch.title",
-    "intent": "Flags a pool whose price has stayed above a floor, riding out short feed gaps.",
-    "description": "A program that caches the pool's live price for up to five seconds, so a brief gap in the price feed keeps the last known price instead of stopping the check, then compares it with a fixed floor."
+    "intent": "Flags a room whose humidity has stayed at or above a limit, riding out short sensor gaps.",
+    "description": "A program that caches the room's live humidity reading for up to five seconds, so a brief gap in the sensor feed keeps the last known reading instead of stopping the check, then compares it with a fixed limit."
    },
    "logic": {
     "op": {
@@ -44,7 +44,7 @@
    "wires": [
     {
      "from": {
-      "capsule": "feed.watch.price",
+      "capsule": "feed.watch.humidity",
       "port": "out"
      },
      "to": {
@@ -54,7 +54,7 @@
     },
     {
      "from": {
-      "capsule": "feed.watch.floor",
+      "capsule": "feed.watch.limit",
       "port": "out"
      },
      "to": {
@@ -66,7 +66,7 @@
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "feed.watch.price",
+   "id": "feed.watch.humidity",
    "type": {
     "id": "rule",
     "version": 1
@@ -84,9 +84,9 @@
     "created_ms": 1793059200000
    },
    "text": {
-    "title_key": "capsule.feed.watch.price.title",
-    "intent": "Keeps the pool price usable through feed gaps of up to five seconds.",
-    "description": "Passes the live price through and remembers it; while the feed is missing it gives the last known price until that is five seconds old, then gives unknown."
+    "title_key": "capsule.feed.watch.humidity.title",
+    "intent": "Keeps the humidity reading usable through feed gaps of up to five seconds.",
+    "description": "Passes the live reading through and remembers it; while the feed is missing it gives the last known reading until that is five seconds old, then gives unknown."
    },
    "home": {
     "capsule": "feed.watch",
@@ -104,7 +104,7 @@
      "direction": "in",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      }
     },
     {
@@ -112,7 +112,7 @@
      "direction": "out",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      }
     }
    ],
@@ -121,14 +121,14 @@
      "port": "value",
      "source": {
       "kind": "table_field",
-      "ref": "pool_state.price_usd_cents"
+      "ref": "readings.humidity"
      }
     }
    ]
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "feed.watch.floor",
+   "id": "feed.watch.limit",
    "type": {
     "id": "rule",
     "version": 1
@@ -146,9 +146,9 @@
     "created_ms": 1793059200000
    },
    "text": {
-    "title_key": "capsule.feed.watch.floor.title",
-    "intent": "The price floor the watched pool must stay above.",
-    "description": "Holds the fixed floor of 100 US cents that the cached price is compared with."
+    "title_key": "capsule.feed.watch.limit.title",
+    "intent": "The humidity limit the watched room is checked against.",
+    "description": "Holds the fixed limit of 60 percent that the cached reading is compared with."
    },
    "home": {
     "capsule": "feed.watch",
@@ -159,9 +159,9 @@
      "name": "const",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      },
-     "value": "100"
+     "value": "60"
     }
    },
    "ports": [
@@ -170,7 +170,7 @@
      "direction": "out",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      }
     }
    ]
@@ -196,8 +196,8 @@
    },
    "text": {
     "title_key": "capsule.feed.watch.above.title",
-    "intent": "Decides whether the cached price is at or above the floor.",
-    "description": "Compares the cached price with the floor and gives true when it is at least the floor."
+    "intent": "Decides whether the cached reading is at or above the limit.",
+    "description": "Compares the cached reading with the limit and gives true when it is at least the limit."
    },
    "home": {
     "capsule": "feed.watch",
@@ -215,7 +215,7 @@
      "direction": "in",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      }
     },
     {
@@ -223,7 +223,7 @@
      "direction": "in",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      }
     },
     {
@@ -237,9 +237,9 @@
   }
  ],
  "text": {
-  "capsule.feed.watch.title": "Price watch",
-  "capsule.feed.watch.price.title": "Cached price",
-  "capsule.feed.watch.floor.title": "Price floor",
-  "capsule.feed.watch.above.title": "Above floor"
+  "capsule.feed.watch.title": "Humidity watch",
+  "capsule.feed.watch.humidity.title": "Cached humidity",
+  "capsule.feed.watch.limit.title": "Humidity limit",
+  "capsule.feed.watch.above.title": "At or above limit"
  }
 }

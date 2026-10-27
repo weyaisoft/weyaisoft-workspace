@@ -22,7 +22,7 @@
    },
    "text": {
     "title_key": "capsule.nd.box.title",
-    "intent": "Groups the pool controls so an agent can find them in one place."
+    "intent": "Groups the room controls so an agent can find them in one place."
    },
    "origin": {
     "made_by": {
@@ -34,6 +34,6 @@
   }
  ],
  "text": {
-  "capsule.nd.box.title": "Pool controls"
+  "capsule.nd.box.title": "Room controls"
  }
 }

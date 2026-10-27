@@ -54,10 +54,10 @@
       "items": { "$ref": "urn:capsuleer:capsule:1#/$defs/Port" }
     },
     "family": {
-      "description": "Capsules of this type are made at runtime, one per object (a tab per chain, a cell per field, a field capsule per setting). The family capsule declares the pattern; each member is <family id>.<key> and binds to its object.",
+      "description": "Capsules of this type are made at runtime, one per object (a tab per record, a cell per field, a field capsule per setting). The family capsule declares the pattern; each member is <family id>.<key> and binds to its object.",
       "type": "object", "additionalProperties": false, "required": ["binds_to"],
       "properties": {
-        "binds_to": { "description": "What each member stands for.", "enum": ["chain", "page", "setting", "setting_group", "row", "cell", "record", "event", "person"] },
+        "binds_to": { "description": "What each member stands for.", "enum": ["page", "setting", "setting_group", "row", "cell", "record", "event", "person"] },
         "max_members": { "type": "integer", "minimum": 1, "maximum": 100000 }
       }
     },

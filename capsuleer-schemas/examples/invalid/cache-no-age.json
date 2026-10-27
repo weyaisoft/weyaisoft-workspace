@@ -43,7 +43,7 @@
      "direction": "in",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      }
     },
     {
@@ -51,7 +51,7 @@
      "direction": "out",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      }
     }
    ]

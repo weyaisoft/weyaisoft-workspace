@@ -16,19 +16,31 @@
       "maxLength": 128
     },
     "Unit": {
-      "description": "Measurement units. usd_cents, gbp, ms, bp (basis points), token (raw token amount), ratio and count come from the strategy engine; px and percent are layout units; none is a unitless number.",
-      "enum": [
-        "none",
-        "usd_cents",
-        "gbp",
-        "ms",
-        "bp",
-        "token",
-        "ratio",
-        "count",
-        "px",
-        "percent"
-      ]
+      "description": "A unit of measure, named by its id. It must be declared: in the core catalogue's units or in a package's units. Units never combine silently: a port of one unit only wires to a port of the same unit.",
+      "$ref": "#/$defs/Token"
+    },
+    "UnitDefinition": {
+      "description": "Declares a unit. dimension names what it measures (time, length, ratio); scale is the exact factor to that dimension's base unit, so percent is ratio at scale 0.01. A convert op only converts between units of one dimension.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "dimension",
+        "scale"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Token"
+        },
+        "dimension": {
+          "$ref": "#/$defs/Token"
+        },
+        "scale": {
+          "description": "An exact decimal above zero, at most nine decimal places.",
+          "type": "string",
+          "pattern": "^(?:[1-9][0-9]{0,26}(?:\\.[0-9]{1,9})?|0\\.(?=[0-9]*[1-9])[0-9]{1,9})$"
+        }
+      }
     },
     "Decimal": {
       "description": "An exact decimal written as a string, at most nine decimal places (the engine's 9-decimal fixed point).",

@@ -10,7 +10,7 @@
  "capsules": [
   {
    "schema": "capsuleer/capsule@1",
-   "id": "lib.min_liq",
+   "id": "lib.min_level",
    "type": {
     "id": "program",
     "version": 1
@@ -21,9 +21,9 @@
     "id": "lib"
    },
    "text": {
-    "title_key": "capsule.lib.min_liq.title",
-    "intent": "The min liq program, shown as an example of the capsule schema.",
-    "description": "An example program capsule: it wires its rules and cells together into a program. A program: a wired set of logic and data capsules with a boolean verdict (a strategy)."
+    "title_key": "capsule.lib.min_level.title",
+    "intent": "The min level program, shown as an example of the capsule schema.",
+    "description": "An example program capsule: it wires its rules and cells together into a program. A program: a wired set of logic and data capsules with a boolean verdict."
    },
    "logic": {
     "op": {
@@ -32,11 +32,11 @@
    },
    "ports": [
     {
-     "name": "liquidity",
+     "name": "level",
      "direction": "in",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      }
     },
     {
@@ -50,31 +50,31 @@
    "wires": [
     {
      "from": {
-      "capsule": "lib.min_liq",
-      "port": "liquidity"
+      "capsule": "lib.min_level",
+      "port": "level"
      },
      "to": {
-      "capsule": "lib.min_liq.cmp",
+      "capsule": "lib.min_level.cmp",
       "port": "a"
      }
     },
     {
      "from": {
-      "capsule": "lib.min_liq.floor",
+      "capsule": "lib.min_level.floor",
       "port": "out"
      },
      "to": {
-      "capsule": "lib.min_liq.cmp",
+      "capsule": "lib.min_level.cmp",
       "port": "b"
      }
     },
     {
      "from": {
-      "capsule": "lib.min_liq.cmp",
+      "capsule": "lib.min_level.cmp",
       "port": "out"
      },
      "to": {
-      "capsule": "lib.min_liq",
+      "capsule": "lib.min_level",
       "port": "ok"
      }
     }
@@ -89,7 +89,7 @@
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "lib.min_liq.floor",
+   "id": "lib.min_level.floor",
    "type": {
     "id": "rule",
     "version": 1
@@ -100,12 +100,12 @@
     "id": "lib"
    },
    "text": {
-    "title_key": "capsule.lib.min_liq.floor.title",
+    "title_key": "capsule.lib.min_level.floor.title",
     "intent": "The floor rule, shown as an example of the capsule schema.",
-    "description": "An example rule capsule: it holds the fixed value \"500000\". A logic capsule: runs one op from the strategy engine on its ports."
+    "description": "An example rule capsule: it holds the fixed value \"40\". A logic capsule: runs one op from the logic engine on its ports."
    },
    "home": {
-    "capsule": "lib.min_liq",
+    "capsule": "lib.min_level",
     "host": "nodes"
    },
    "logic": {
@@ -113,9 +113,9 @@
      "name": "const",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      },
-     "value": "500000"
+     "value": "40"
     }
    },
    "ports": [
@@ -124,7 +124,7 @@
      "direction": "out",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      }
     }
    ],
@@ -138,7 +138,7 @@
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "lib.min_liq.cmp",
+   "id": "lib.min_level.cmp",
    "type": {
     "id": "rule",
     "version": 1
@@ -149,12 +149,12 @@
     "id": "lib"
    },
    "text": {
-    "title_key": "capsule.lib.min_liq.cmp.title",
+    "title_key": "capsule.lib.min_level.cmp.title",
     "intent": "The cmp rule, shown as an example of the capsule schema.",
-    "description": "An example rule capsule: it compares its inputs (ge) and gives true or false. A logic capsule: runs one op from the strategy engine on its ports."
+    "description": "An example rule capsule: it compares its inputs (ge) and gives true or false. A logic capsule: runs one op from the logic engine on its ports."
    },
    "home": {
-    "capsule": "lib.min_liq",
+    "capsule": "lib.min_level",
     "host": "nodes"
    },
    "logic": {
@@ -169,7 +169,7 @@
      "direction": "in",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      }
     },
     {
@@ -177,7 +177,7 @@
      "direction": "in",
      "value_type": {
       "kind": "decimal",
-      "unit": "usd_cents"
+      "unit": "percent"
      }
     },
     {
@@ -198,7 +198,7 @@
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "lib.s9",
+   "id": "lib.check",
    "type": {
     "id": "program",
     "version": 1
@@ -209,9 +209,9 @@
     "id": "lib"
    },
    "text": {
-    "title_key": "capsule.lib.s9.title",
-    "intent": "The s9 program, shown as an example of the capsule schema.",
-    "description": "An example program capsule: it wires its rules and cells together into a program. A program: a wired set of logic and data capsules with a boolean verdict (a strategy)."
+    "title_key": "capsule.lib.check.title",
+    "intent": "The check program, shown as an example of the capsule schema.",
+    "description": "An example program capsule: it wires its rules and cells together into a program. A program: a wired set of logic and data capsules with a boolean verdict."
    },
    "logic": {
     "op": {
@@ -219,7 +219,7 @@
     }
    },
    "verdict": {
-    "capsule": "lib.s9.minliq",
+    "capsule": "lib.check.minlevel",
     "port": "ok"
    },
    "origin": {
@@ -232,7 +232,7 @@
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "lib.s9.minliq",
+   "id": "lib.check.minlevel",
    "type": {
     "id": "use",
     "version": 1
@@ -243,27 +243,27 @@
     "id": "lib"
    },
    "text": {
-    "title_key": "capsule.lib.s9.minliq.title",
-    "intent": "The minliq use, shown as an example of the capsule schema.",
-    "description": "An example use capsule: it runs lib.min_liq at revision 1 by reference. A program or script used by reference, pinned to a revision, with exactly its interface ports."
+    "title_key": "capsule.lib.check.minlevel.title",
+    "intent": "The minlevel use, shown as an example of the capsule schema.",
+    "description": "An example use capsule: it runs lib.min_level at revision 1 by reference. A program or script used by reference, pinned to a revision, with exactly its interface ports."
    },
    "home": {
-    "capsule": "lib.s9",
+    "capsule": "lib.check",
     "host": "nodes"
    },
    "logic": {
     "op": {
      "name": "use",
-     "component": "lib.min_liq",
+     "component": "lib.min_level",
      "revision": 1
     }
    },
    "bindings": [
     {
-     "port": "liquidity",
+     "port": "level",
      "source": {
       "kind": "table_field",
-      "ref": "pool_state.liquidity_usd_cents"
+      "ref": "readings.humidity"
      }
     }
    ],

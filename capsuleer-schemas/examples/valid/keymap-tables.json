@@ -78,17 +78,17 @@
         "key": "g"
        },
        {
-        "key": "p"
+        "key": "r"
        }
       ]
      },
      "target": {
       "kind": "capsule",
-      "capsule": "pools.main",
+      "capsule": "rooms.main",
       "do": "focus"
      },
      "scope": "global",
-     "label_key": "keys.go_pools"
+     "label_key": "keys.go_rooms"
     },
     {
      "trigger": {

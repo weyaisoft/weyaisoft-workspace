@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "pools.main",
+ "id": "rooms.main",
  "type": {
   "id": "table",
   "version": 1
@@ -11,25 +11,25 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.pools.main.title",
+  "title_key": "capsule.rooms.main.title",
   "intent": "The main table, shown as an example of the capsule schema.",
   "description": "An example table capsule named main. A data table capsule."
  },
  "home": {
-  "capsule": "pools",
+  "capsule": "rooms",
   "host": "main"
  },
  "values": {
   "content.table.page_size": 50,
   "content.table.columns": [
-   "token",
-   "age",
-   "liquidity",
-   "change_24h"
+   "room",
+   "temperature",
+   "humidity",
+   "updated"
   ],
   "content.table.sort": [
    {
-    "column": "age",
+    "column": "temperature",
     "desc": false
    }
   ],
@@ -70,7 +70,7 @@
    }
   },
   "text.keywords": [
-   "pools",
+   "rooms",
    "table"
   ],
   "interaction.menu": "menus.tables",

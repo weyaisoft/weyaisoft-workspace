@@ -64,7 +64,7 @@
      "name": "variable",
      "value_type": {
       "kind": "decimal",
-      "unit": "bp"
+      "unit": "ratio"
      },
      "value": "1",
      "scope": "local"
@@ -106,7 +106,7 @@
      "direction": "in",
      "value_type": {
       "kind": "decimal",
-      "unit": "bp"
+      "unit": "ratio"
      }
     }
    ],
