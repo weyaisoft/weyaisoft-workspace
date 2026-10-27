@@ -7372,9 +7372,9 @@ files:
     reviewed_revision: 2
     review_note: Reviewed ARC-0014 revision 2; this document carries it.
   - id: ARC-0015
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0015 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here. needed here.
   - id: ARC-0016
     reviewed_revision: 3
     review_note: Reviewed ARC-0016 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
@@ -7384,8 +7384,9 @@ files:
     review_note: Reviewed ARC-0017 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: REQ-0022
-    reviewed_revision: 7
-    review_note: Reviewed REQ-0022 revision 7; this document carries it.
+    reviewed_revision: 8
+    review_note: Reviewed REQ-0022 revision 8 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: REQ-0023
     reviewed_revision: 2
     review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
@@ -7515,11 +7516,11 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: ARC-0023
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0023 revision 2; this document carries it.
   - id: DOC-0003
-    reviewed_revision: 19
-    review_note: Reviewed the capability matrix items.
+    reviewed_revision: 21
+    review_note: Reviewed the PR 41 fixes.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -7596,7 +7597,7 @@ files:
   - id: ARC-0010
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 9a3f3443bfc913c29226a72efeb0585c80054fed174775832814b363671e858c
+  reviewed_sha256: 91c3e362c4511b2ac998132a1b23f361979bdf3264fa8bf32a7f6ef3a3edb977
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -7685,8 +7686,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0001
-    reviewed_revision: 22
-    review_note: Reviewed the capability matrix items.
+    reviewed_revision: 24
+    review_note: Reviewed the PR 41 fixes.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -7799,7 +7800,7 @@ files:
   - id: BRN-0022
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 617b06995a227b504cde8dfa580645c5625e2d9230b41430db3ae4f0989eb4e0
+  reviewed_sha256: 85309d26eb88cebf5e81942625fb5937619d8483fa9d9318c28f4ae45f427bd8
 - path: PRD/experiments/one-capsule.md
   role: support
   mode: inline
@@ -8119,8 +8120,9 @@ files:
     reviewed_revision: 3
     review_note: Reviewed TST-0020 revision 3; this document carries it.
   - id: TST-0021
-    reviewed_revision: 7
-    review_note: Reviewed TST-0021 revision 7; this document carries it.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0021 revision 8 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
@@ -8198,8 +8200,9 @@ files:
     reviewed_revision: 2
     review_note: Reviewed REQ-0035 revision 2 - its acceptance changes only its status.
   - id: REQ-0022
-    reviewed_revision: 7
-    review_note: Reviewed REQ-0022 revision 7; this document carries it.
+    reviewed_revision: 8
+    review_note: Reviewed REQ-0022 revision 8 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: TST-0001
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
@@ -8306,9 +8309,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: IMP-0026
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0026 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0026 revision 4; this document carries it.
   - id: REQ-0047
     reviewed_revision: 2
     review_note: Reviewed REQ-0047 revision 2; this document carries it.
@@ -8316,13 +8318,13 @@ files:
     reviewed_revision: 2
     review_note: Reviewed REQ-0048 revision 2; this document carries it.
   - id: TST-0032
-    reviewed_revision: 3
-    review_note: Reviewed TST-0032 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0032 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here.
   - id: TST-0033
-    reviewed_revision: 3
-    review_note: Reviewed TST-0033 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0033 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
@@ -8372,24 +8374,24 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: IMP-0027
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0027 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0027 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: IMP-0028
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0028 revision 2; this document carries it.
   - id: REQ-0050
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0050 revision 2; this document carries it.
   - id: TST-0035
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed TST-0035 revision 2; this document carries it.
   - id: DOC-0004
-    reviewed_revision: 18
-    review_note: Reviewed the capability matrix items.
+    reviewed_revision: 20
+    review_note: Reviewed the PR 41 fixes.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -8436,7 +8438,7 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Reviewed against the Git hook acceptance test.
-  reviewed_sha256: f1a608376aab97cd162ff45b5e069e94c11d1f16cb279419e78564ab7d3491a0
+  reviewed_sha256: 5223fbfb2d84d52cd72ca48054ca717df3c5a67b7987721330cbc79ed524032a
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -8483,8 +8485,9 @@ files:
     review_note: Reviewed IMP-0003 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: REQ-0022
-    reviewed_revision: 7
-    review_note: Reviewed REQ-0022 revision 7; this document carries it.
+    reviewed_revision: 8
+    review_note: Reviewed REQ-0022 revision 8 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
   - id: REQ-0023
     reviewed_revision: 2
     review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
@@ -8609,11 +8612,11 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: REQ-0050
-    reviewed_revision: 1
-    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0050 revision 2; this document carries it.
   - id: DOC-0002
-    reviewed_revision: 21
-    review_note: Reviewed the capability matrix items.
+    reviewed_revision: 23
+    review_note: Reviewed the PR 41 fixes.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -8744,7 +8747,7 @@ files:
   - id: REQ-0021
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 367f0699651c3f3ac84b75359eadec8f8e7b7efde14909d5a8bf95df9c7eb51f
+  reviewed_sha256: 3faf4e0039569e88c4da356c5b2bb63d8d3cfc3f75f85a5700ed55d714ed06b8
 - path: PRD/research/scripting-needs.md
   role: support
   mode: inline

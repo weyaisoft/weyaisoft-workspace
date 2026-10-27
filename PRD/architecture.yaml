@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 19
+revision: 21
 document: architecture
 status: draft
 title: Architecture
@@ -599,7 +599,7 @@ items:
     summary: Store schemas, types and catalogues, with type propagation and image pinning, and define S4's fixture (plan audit).
   evidence: []
 - id: ARC-0015
-  revision: 4
+  revision: 5
   kind: product_component
   title: CAS is a package of capsules under one app capsule
   description: The shell is a package of capsule files under one app capsule, built from catalogue types - app, bar,
@@ -638,8 +638,8 @@ items:
   links:
   - id: REQ-0022
     relation: implements
-    reviewed_revision: 7
-    review_note: Reviewed REQ-0022 revision 7 - the capability matrix joins the release; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed REQ-0022 revision 8 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: REQ-0028
     relation: implements
     reviewed_revision: 2
@@ -688,6 +688,8 @@ items:
   - revision: 3
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: ARC-0016
@@ -1084,15 +1086,16 @@ items:
     summary: Rebase the overlay on live updates, sandbox preview runs, recompute stale commits and keep approval requests in the store (plan audit).
   evidence: []
 - id: ARC-0023
-  revision: 1
+  revision: 2
   kind: product_component
   title: The capability matrix as a generated catalogue product, shown in the app map
-  description: The schema checker, then the compiler (ARC-0009), derives the matrix from the catalogue and type schemas -
-    forms, hosts and parts, settings groups, event producers and payloads, op and effect signatures, and the
-    capability lists of ARC-0022 - and writes it as canonical JSON beside the catalogue, with a dead-end report that
-    fails the build for listed kinds of gap. Pairings come from the same rules the checker enforces, so the matrix
-    can't claim a combination the checker refuses. The app map (ARC-0016) renders it as a view; agents read the
-    JSON.
+  description: The schema checker, then the compiler (ARC-0009), derives the matrix from the catalogue and type
+    schemas - forms, hosts and parts, settings groups, event producers and payloads, op and effect signatures,
+    and the capability lists of ARC-0022 - and writes it as canonical JSON beside the catalogue, with a report
+    that fails the build only for contract errors (a catalogued event no type can raise, an action with no help)
+    and lists discovery gaps (events nothing receives, actions nothing triggers) without failing it. Pairings
+    come from the same rules the checker enforces, so the matrix can't claim a combination the checker refuses.
+    The app map (ARC-0016) renders it as a view; agents read the JSON.
   status: accepted
   origin_ids:
   - BRN-0007
@@ -1119,8 +1122,8 @@ items:
   links:
   - id: REQ-0050
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the views, dead ends and acceptance.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0050 revision 2 in the plan audit; no further change needed here.
   - id: ARC-0009
     relation: depends_on
     reviewed_revision: 3
@@ -1132,4 +1135,6 @@ items:
   history:
   - revision: 1
     summary: Design the capability matrix; owner approved it on 2026-10-27.
+  - revision: 2
+    summary: Blocking only for contract errors, reporting for discovery gaps (Codex on PR 41).
   evidence: []

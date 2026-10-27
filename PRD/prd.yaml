@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
-revision: 21
+revision: 23
 document: product_requirements
 status: draft
 title: Product requirements
@@ -464,7 +464,7 @@ items:
     summary: Draft the agent's perception for owner to check.
   evidence: []
 - id: REQ-0022
-  revision: 7
+  revision: 8
   kind: product_requirement
   title: First release - CAS, the TradeSniper-V2 UI shell rebuilt with everything a capsule
   description: owner opens CAS on his Windows PC (browser, local Fork) and gets the shell that became TradeSniper, rebuilt as
@@ -650,8 +650,8 @@ items:
     review_note: Part of the CAS release.
   - id: REQ-0050
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Part of the CAS release.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0050 revision 2 in the plan audit; no further change needed here.
   history:
   - revision: 1
     summary: Draft CAS's release outcome, acceptance and exclusions for owner to approve.
@@ -667,6 +667,8 @@ items:
     summary: Name every requirement in the release as a link, add change sets, lookup and the foundations, and give CAS local profiles (plan audit).
   - revision: 7
     summary: Add the capability matrix (REQ-0050) to the release scope; owner approved it on 2026-10-27.
+  - revision: 8
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: REQ-0023
   revision: 2
@@ -1591,18 +1593,19 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: REQ-0050
-  revision: 1
+  revision: 2
   kind: product_requirement
   title: A capability matrix shows what every capsule type can do, contain and drive, generated from the schemas
-  description: A capability matrix is generated from the schema set and catalogue, never written by hand, in three views - per
-    capsule type, its forms, setting groups, events raised, actions accepted and switchable abilities; which types
-    can contain which; and which events and outputs can feed which inputs and actions. Agents read it as data,
-    people see it as a view in the app map, and the command bar's suggestions use the same source. The build reports
-    dead ends - an event no type raises or nothing can receive, an action nothing can trigger, a type with an action
-    but no help. Acceptance - the matrix regenerates identically from the same schemas and changes when they do;
-    every catalogued type, event, op and effect appears in it; each pairing it lists is one the checker accepts and
-    each it leaves out is one the checker refuses, on sampled pairs; the dead-end report names each planted dead
-    end.
+  description: A capability matrix is generated from the schema set and catalogue, never written by hand, in
+    three views - per capsule type, its forms, setting groups, events raised, actions accepted and switchable
+    abilities; which types can contain which; and which events and outputs can feed which inputs and actions.
+    Agents read it as data, people see it as a view in the app map, and the command bar's suggestions use the
+    same source. Contract errors fail the build - a catalogued event no type can raise, and an action with no
+    help. Discovery gaps are reported without failing it - an event nothing receives, an action nothing
+    triggers. Acceptance - the matrix regenerates identically from the same schemas and changes when they do;
+    every catalogued type, event, op and effect appears in it; each pairing it lists is one the checker accepts
+    and each it leaves out is one the checker refuses, on sampled pairs; each planted contract error fails the
+    build and each planted discovery gap is reported without failing it.
   status: accepted
   origin_ids:
   - BRN-0013
@@ -1630,4 +1633,6 @@ items:
   history:
   - revision: 1
     summary: Define the capability matrix; owner approved it on 2026-10-27.
+  - revision: 2
+    summary: Say which gaps fail the build and which are only reported (Codex on PR 41).
   evidence: []

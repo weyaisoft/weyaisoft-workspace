@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 18
+revision: 20
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -728,8 +728,8 @@ items:
     review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0015 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0013
     relation: depends_on
     reviewed_revision: 3
@@ -784,8 +784,8 @@ items:
     review_note: Reviewed REQ-0029 revision 2 - its acceptance changes only its status.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0015 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0014
     relation: depends_on
     reviewed_revision: 4
@@ -840,8 +840,8 @@ items:
     review_note: Reviewed REQ-0031 revision 3 in the plan audit; no further change needed here.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0015 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0015
     relation: depends_on
     reviewed_revision: 4
@@ -896,8 +896,8 @@ items:
     review_note: Reviewed REQ-0030 revision 2 - its acceptance changes only its status.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0015 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0016
     relation: depends_on
     reviewed_revision: 4
@@ -952,8 +952,8 @@ items:
     review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0015 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0017
     relation: depends_on
     reviewed_revision: 4
@@ -1008,8 +1008,8 @@ items:
     review_note: Reviewed REQ-0033 revision 3 in the plan audit; no further change needed here.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0015 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0018
     relation: depends_on
     reviewed_revision: 4
@@ -1064,8 +1064,8 @@ items:
     review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0015 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0019
     relation: depends_on
     reviewed_revision: 4
@@ -1862,7 +1862,7 @@ items:
     summary: Test data states and subscription updates, and pin the performance workload and measurement (plan audit).
   evidence: []
 - id: TST-0021
-  revision: 7
+  revision: 8
   kind: acceptance_test
   title: CAS release acceptance
   description: Every acceptance test linked here passes on the release build; the screen check passes at 1440 and 375
@@ -1897,8 +1897,8 @@ items:
   links:
   - id: REQ-0022
     relation: verifies
-    reviewed_revision: 7
-    review_note: Reviewed REQ-0022 revision 7 - the capability matrix joins the release; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed REQ-0022 revision 8 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0007
     relation: depends_on
     reviewed_revision: 3
@@ -1993,24 +1993,24 @@ items:
     review_note: Reviewed TST-0031 revision 2 in the plan audit; no further change needed here.
   - id: TST-0032
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed TST-0032 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0032 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0033
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed TST-0033 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0033 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0034
     relation: depends_on
     reviewed_revision: 1
     review_note: Needs it to run.
   - id: IMP-0027
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0027 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0027 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0035
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0035 revision 2 in the plan audit; no further change needed here.
   history:
   - revision: 1
     summary: Plan the release acceptance test.
@@ -2026,6 +2026,8 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 7
     summary: Add the capability matrix test (TST-0035) to the release gate.
+  - revision: 8
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0022
   revision: 3
@@ -2728,13 +2730,13 @@ items:
     summary: The person accepts any dependants a rollback would add before it applies (plan audit).
   evidence: []
 - id: IMP-0026
-  revision: 3
+  revision: 4
   kind: product_delivery
   title: Build capability lists, the command language, the command bar and the worldline preview
   description: Start with the command grammar and its example set, reviewed before the parser is built. Add
     capability lists to the schema set and app image, the command parser, the command bar with suggestions and
     focus, the worldline preview with pending markers for outside effects, and commit on Enter through the
-    store.
+    store; fill the capability matrix's action columns from the capability lists (REQ-0050).
   status: accepted
   origin_ids:
   - BRN-0007
@@ -2783,6 +2785,18 @@ items:
     relation: depends_on
     reviewed_revision: 4
     review_note: Reviewed IMP-0018 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+  - id: REQ-0050
+    relation: implements
+    reviewed_revision: 2
+    review_note: Fills the matrix's action columns.
+  - id: IMP-0028
+    relation: depends_on
+    reviewed_revision: 2
+    review_note: Extends the generated matrix.
+  - id: ARC-0023
+    relation: implements
+    reviewed_revision: 2
+    review_note: Fills the matrix's action columns.
   history:
   - revision: 1
     summary: Plan semantic commands; owner approved it on 2026-10-27.
@@ -2790,9 +2804,11 @@ items:
     summary: Start with the grammar and its example set (plan audit).
   - revision: 3
     summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 4
+    summary: Fill the capability matrix's action columns (Codex on PR 41).
   evidence: []
 - id: TST-0032
-  revision: 3
+  revision: 4
   kind: acceptance_test
   title: Capability lists and commands are complete and strict
   description: Every CAS capsule type publishes its capability list; the grammar's example set, complete and
@@ -2833,8 +2849,8 @@ items:
     review_note: Reviewed REQ-0047 revision 2 in the plan audit; no further change needed here.
   - id: IMP-0026
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0026 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0026 revision 4 in the plan audit; no further change needed here.
   history:
   - revision: 1
     summary: Plan the test; owner approved it on 2026-10-27.
@@ -2842,9 +2858,11 @@ items:
     summary: Test the grammar's example set (plan audit).
   - revision: 3
     summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 4
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0033
-  revision: 3
+  revision: 4
   kind: acceptance_test
   title: The preview follows the text and saves nothing until Enter
   description: Suggestions list only the focused capsule's valid actions and values, and typing a name focuses
@@ -2888,14 +2906,16 @@ items:
     review_note: Reviewed REQ-0048 revision 2 in the plan audit; no further change needed here.
   - id: IMP-0026
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0026 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0026 revision 4 in the plan audit; no further change needed here.
   history:
   - revision: 1
     summary: Plan the test; owner approved it on 2026-10-27.
   - revision: 2
     summary: Test suggestions and focus, live updates while typing, the commit path, stale commits and effects after commit (plan audit).
   - revision: 3
+    summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 4
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0034
@@ -2962,7 +2982,7 @@ items:
     summary: Add run-time acceptance for the capsule foundation (plan audit).
   evidence: []
 - id: IMP-0027
-  revision: 2
+  revision: 3
   kind: product_delivery
   title: Assemble CAS and run it on owner's PC
   description: Build the standard CAS fixture world and install it into a fresh local capsule store; start the
@@ -2999,34 +3019,36 @@ items:
   links:
   - id: REQ-0022
     relation: implements
-    reviewed_revision: 7
-    review_note: Reviewed REQ-0022 revision 7 - the capability matrix joins the release; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed REQ-0022 revision 8 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: ARC-0015
     relation: implements
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0015 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0021
     relation: depends_on
     reviewed_revision: 4
     review_note: Reviewed IMP-0021 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0026
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0026 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0026 revision 4 in the plan audit; no further change needed here.
   history:
   - revision: 1
     summary: Give the release its own delivery item (plan audit).
   - revision: 2
     summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 3
+    summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0028
-  revision: 1
+  revision: 2
   kind: product_delivery
   title: Generate the capability matrix and its dead-end report
-  description: Generate the three views and the dead-end report from capsuleer-schemas with the schema checker, add a check
-    that the committed matrix matches what the schemas produce, and fill the action columns when capability lists
-    arrive (IMP-0026). The compiler takes over generation with the rest of the checker (IMP-0008), and the app map
-    shows it (IMP-0021).
+  description: Generate the three views and the dead-end report from capsuleer-schemas with the schema checker,
+    add a check that the committed matrix matches what the schemas produce, leaving the action columns to
+    IMP-0026, which fills them from the capability lists. The compiler takes over generation with the rest of
+    the checker (IMP-0008), and the app map shows it (IMP-0021).
   status: accepted
   origin_ids:
   - BRN-0007
@@ -3053,12 +3075,12 @@ items:
   links:
   - id: REQ-0050
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the matrix requirement.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0050 revision 2 in the plan audit; no further change needed here.
   - id: ARC-0023
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the design.
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0023 revision 2 in the plan audit; no further change needed here.
   - id: IMP-0022
     relation: depends_on
     reviewed_revision: 3
@@ -3066,17 +3088,22 @@ items:
   history:
   - revision: 1
     summary: Plan the capability matrix; owner approved it on 2026-10-27.
+  - revision: 2
+    summary: The action columns are filled by the semantic commands delivery, which depends on this (Codex on PR 41).
   evidence: []
 - id: TST-0035
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: The capability matrix is complete, current and agrees with the checker
-  description: The matrix regenerates byte for byte from the same schemas and changes when they do; every catalogued type,
-    event, op and effect appears; sampled pairings it lists pass the checker and sampled ones it leaves out are
-    refused; each planted dead end is named in the report.
+  description: The matrix regenerates byte for byte from the same schemas and changes when they do; every
+    catalogued type, event, op and effect appears; sampled pairings it lists pass the checker and sampled ones
+    it leaves out are refused; each planted contract error fails the build, and each planted discovery gap is
+    reported without failing it; the action columns are filled once capability lists exist.
   status: accepted
   origin_ids:
   - BRN-0007
+  - BRN-0008
+  - BRN-0009
   - BRN-0010
   - BRN-0011
   - BRN-0013
@@ -3084,11 +3111,13 @@ items:
   - BRN-0016
   - BRN-0017
   - BRN-0019
+  - BRN-0020
   - BRN-0021
   - BRN-0022
   - BRN-0023
   - BRN-0024
   - BRN-0025
+  - BRN-0026
   - BRN-0027
   - BRN-0028
   - BRN-0030
@@ -3100,13 +3129,19 @@ items:
   links:
   - id: REQ-0050
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against REQ-0050's acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0050 revision 2 in the plan audit; no further change needed here.
   - id: IMP-0028
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Tests the matrix.
+    reviewed_revision: 2
+    review_note: Reviewed IMP-0028 revision 2 in the plan audit; no further change needed here.
+  - id: IMP-0026
+    relation: depends_on
+    reviewed_revision: 4
+    review_note: The complete matrix needs capability lists.
   history:
   - revision: 1
     summary: Plan the test; owner approved it on 2026-10-27.
+  - revision: 2
+    summary: Test blocking contract errors separately from reported gaps, on the complete matrix (Codex on PR 41).
   evidence: []
