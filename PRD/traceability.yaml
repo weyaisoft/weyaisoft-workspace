@@ -3098,6 +3098,92 @@ files:
     review_note: Reviewed IMP-0003 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   reviewed_sha256: 89c3c26c688d4e0a4458b58d3efbc1ad6563d1e53113b8d61c2e112cdb22f3af
+- path: .cargo/config.toml
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0025 REQ-0024 ARC-0009 IMP-0007).
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of BRN-0025;
+      reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 2.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  reviewed_sha256: f412474c76f573f8ef4438f06f9565f9ef1b502c1047a236f4b19f91125447cf
 - path: .claude/settings.json
   role: implementation
   mode: manifest
@@ -7113,7 +7199,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: 514996910a1f9a8272a0e763965ecf19f435e4b9dcccaec70386ac5508f314b2
+  reviewed_sha256: 0047f78757345fd5697ed7d945bf14f9598921460d49062c916794532bd6a6f6
 - path: .githooks/pre-commit
   role: implementation
   mode: inline
@@ -7203,7 +7289,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: fa4e8eeb9ebd0dd9bfc299b9817ecc5340db2f808a68b16a0da833cc40cc8e7d
+  reviewed_sha256: 4f4ef4e740aab99e2b225cefca8f29195b40ce78c5267c5650ea9456487d5a55
 - path: AGENTS.md
   role: support
   mode: inline
@@ -7284,6 +7370,169 @@ files:
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   reviewed_sha256: a056f53fe7c910dd0af6e0ab6766e7faca0d3b4ba4e3fd00c48f8c95e58a6c7f
+- path: Cargo.lock
+  role: support
+  mode: generated
+  reason: Cargo's lock file, generated from the workspace manifests; it pins the vendored crates.
+  generated_from:
+  - Cargo.toml
+  - crates/capsule-compiler/Cargo.toml
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Pins the compiler workspace dependencies (IMP-0007 setup).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Pins the compiler workspace dependencies (IMP-0007 setup).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Pins the compiler workspace dependencies (IMP-0007 setup).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Pins the compiler workspace dependencies (IMP-0007 setup).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Pins the compiler workspace dependencies (IMP-0007 setup).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Pins the compiler workspace dependencies (IMP-0007 setup).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Pins the compiler workspace dependencies (IMP-0007 setup).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Pins the compiler workspace dependencies (IMP-0007 setup).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Pins the compiler workspace dependencies (IMP-0007 setup).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Pins the compiler workspace dependencies (IMP-0007 setup).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Pins the compiler workspace dependencies (IMP-0007 setup).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Pins the compiler workspace dependencies (IMP-0007 setup).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Pins the compiler workspace dependencies (IMP-0007 setup).
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Pins the compiler workspace dependencies (IMP-0007 setup).
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Pins the compiler workspace dependencies (IMP-0007 setup).
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Pins the compiler workspace dependencies (IMP-0007 setup).
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 2.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  reviewed_sha256: aab62d2c0836edc476b6779bf6a6be688e8437e589635071ec7a861832c4c1aa
+- path: Cargo.toml
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0025 REQ-0024 ARC-0009 IMP-0007).
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of BRN-0025;
+      reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 2.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  reviewed_sha256: b9306aeabc2e70da305ad16afc0e91d9a82792ac50532d23be4a6f860898ae3a
 - path: PRD/README.md
   role: support
   mode: inline
@@ -14977,208 +15226,6 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
   reviewed_sha256: 89964189b8cf96dee0aea7b68ed7eba0996b2bbad3245aede526519adddde0a4
-- path: capsuleer-schemas/examples/invalid/expect.json
-  role: support
-  mode: manifest
-  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0007
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0014
-    reviewed_revision: 1
-    review_note: Reviewed against the mandatory identity and catalogue history requirement.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0015
-    reviewed_revision: 1
-    review_note: Reviewed against the cache op requirement.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0039
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: ARC-0018
-    reviewed_revision: 4
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
-  - id: IMP-0022
-    reviewed_revision: 4
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
-  - id: TST-0009
-    reviewed_revision: 4
-    review_note: Reviewed TST-0009 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
-  - id: TST-0024
-    reviewed_revision: 4
-    review_note: Reviewed current planning revisions and merged origins; ticket 73 covers static op contracts
-      and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
-      delivery.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: TST-0025
-    reviewed_revision: 5
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
-  - id: TST-0026
-    reviewed_revision: 5
-    review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
-  - id: ARC-0012
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0012 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: TST-0008
-    reviewed_revision: 4
-    review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. the record in line with this file; no change needed here. worlds; saving is outside
-      this slice.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 2.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: TST-0022
-    reviewed_revision: 4
-    review_note: Reviewed TST-0022 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0023
-    reviewed_revision: 5
-    review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
-      revision 1.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of ARC-0018; reviewed
-      against revision 1.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of ARC-0018; reviewed
-      against revision 1.
-  - id: REQ-0051
-    reviewed_revision: 1
-    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of IMP-0022; reviewed
-      against revision 1.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
-      against revision 1.
-  reviewed_sha256: 5f7b1647f5ad28b4a0c78694b0deb5d0a4fff861f14a50ff716142feb8c7a589
 - path: capsuleer-schemas/examples/invalid/error-call-capsule-timeout.json
   role: test
   mode: manifest
@@ -19130,6 +19177,208 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0023; reviewed
       against revision 1.
   reviewed_sha256: 7ff9f9f825ea4c196b443d5e7725aeb81d4c6d41fcfa51e24724732aedd8c7cb
+- path: capsuleer-schemas/examples/invalid/expect.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
+      the record in line with this file; no change needed here.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Reviewed against the mandatory identity and catalogue history requirement.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Reviewed against the cache op requirement.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
+      retention and execution remain IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
+      retention and execution remain IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
+      retention and execution remain IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
+      retention and execution remain IMP-0011.
+  - id: TST-0009
+    reviewed_revision: 4
+    review_note: Reviewed TST-0009 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Reviewed current planning revisions and merged origins; ticket 73 covers static op contracts
+      and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
+      delivery.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
+      retention and execution remain IMP-0011.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here. the record in line with this file; no change needed here.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Reviewed ARC-0012 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
+      the record in line with this file; no change needed here.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. the record in line with this file; no change needed here. worlds; saving is outside
+      this slice.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+      stays in IMP-0011.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
+      against revision 2.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
+      against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
+      against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
+      against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
+      against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
+      against revision 1.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Reviewed TST-0022 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here.
+  - id: TST-0023
+    reviewed_revision: 5
+    review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
+      needed here. needed here.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
+      revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of ARC-0018; reviewed
+      against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of ARC-0018; reviewed
+      against revision 1.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of IMP-0022; reviewed
+      against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
+      against revision 1.
+  reviewed_sha256: 5f7b1647f5ad28b4a0c78694b0deb5d0a4fff861f14a50ff716142feb8c7a589
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -42778,6 +43027,178 @@ files:
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
   reviewed_sha256: f90fe5e6100132c9ce5503996d6d08be43321ae37b656b9bc421b4eb40af408e
+- path: crates/capsule-compiler/Cargo.toml
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0025 REQ-0024 ARC-0009 IMP-0007).
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of BRN-0025;
+      reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 2.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  reviewed_sha256: 969058e6ea7c46df7cde3a78e40e17ee7f5d87bdac1963be2a43f544c0687b46
+- path: crates/capsule-compiler/src/lib.rs
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0025 REQ-0024 ARC-0009 IMP-0007).
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of BRN-0025;
+      reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of ARC-0009;
+      reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 2.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  reviewed_sha256: 2fb9baf11d23e6dc4d4130e4ca3d95a6782512281f8ce30173beed0bc8d7bf75
 - path: decisions.yaml
   role: support
   mode: inline
@@ -43317,3 +43738,81 @@ files:
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
   reviewed_sha256: 615f84f82de87ad022f885c76f1c6cea9583b8786b3ebe41f7f460098b495c2a
+- path: vendor/crates
+  role: support
+  mode: vendored
+  reason: Crates vendored for offline builds of the capsule compiler; editing them breaks their checksums.
+  provenance:
+    source: https://crates.io
+    lock_file: Cargo.lock
+  licence: vendor/crates/LICENSES.md
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: serde_json and its dependencies for the compiler workspace (IMP-0007 setup).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: serde_json and its dependencies for the compiler workspace (IMP-0007 setup).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: serde_json and its dependencies for the compiler workspace (IMP-0007 setup).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: serde_json and its dependencies for the compiler workspace (IMP-0007 setup).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: serde_json and its dependencies for the compiler workspace (IMP-0007 setup).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: serde_json and its dependencies for the compiler workspace (IMP-0007 setup).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: serde_json and its dependencies for the compiler workspace (IMP-0007 setup).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: serde_json and its dependencies for the compiler workspace (IMP-0007 setup).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: serde_json and its dependencies for the compiler workspace (IMP-0007 setup).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: serde_json and its dependencies for the compiler workspace (IMP-0007 setup).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: serde_json and its dependencies for the compiler workspace (IMP-0007 setup).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: serde_json and its dependencies for the compiler workspace (IMP-0007 setup).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: serde_json and its dependencies for the compiler workspace (IMP-0007 setup).
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: serde_json and its dependencies for the compiler workspace (IMP-0007 setup).
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: serde_json and its dependencies for the compiler workspace (IMP-0007 setup).
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: serde_json and its dependencies for the compiler workspace (IMP-0007 setup).
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 2.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
+      reviewed against revision 1.
+  reviewed_sha256: 18f72825a3f4571e604fe99d2506bd2450983d2a78ab891be1c43d0cc6262fb8
