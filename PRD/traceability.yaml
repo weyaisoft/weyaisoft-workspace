@@ -3224,7 +3224,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 06cd9c1dd54366b57d914b770168cb738b1d70d2ac5911ab3542842d38b87869
+  reviewed_sha256: a24bae6f299721ef749d9d8d1d0065d6cff1dff566b59849d5ff2608e3f1931e
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -47339,7 +47339,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: a50273d1be06e76eb87288577429a653495e9160be295ee7d449b5cb1a544817
+  reviewed_sha256: 13fd8e783fc961d2c055ffe686002c029e33430f1bb9c209689e65f60b93c6c5
 - path: patterns.yaml
   role: support
   mode: inline
@@ -47357,7 +47357,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: d13ba2928e378d72da9e7487c7ebd0e5f4f1a4227423086ddfe14315ccf2a44b
+  reviewed_sha256: 282af7866b0ceeb14d16d83ba97464c738e525593709146a3528637a6139f0d4
 - path: scripts/README.md
   role: support
   mode: inline
@@ -47488,6 +47488,24 @@ files:
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
   reviewed_sha256: 304fa416ee4176a89319129557e4b9b36f16fb17ad5e3f03b58ef74536259d23
+- path: scripts/seat_watch.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 1129b00b98d0328317bfa1285799402d6a20d055da19c3a01657d966b52b936b
 - path: scripts/session_brief.py
   role: implementation
   mode: inline
