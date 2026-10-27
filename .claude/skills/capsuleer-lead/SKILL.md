@@ -95,6 +95,14 @@ use the next choice.
 
 - **Stalled or failed for a reason outside the work** (a crashed turn, a sign-in failure, a seat on a fallback that
   couldn't run its checks): `ticket_retry` the stage.
+- **A stage stuck with no free seat:** you may claim an implement, review or QA stage on your board yourself
+  (InterChat #1087), never review or QA of work you implemented; a ticket you implement is signed off by owner.
+- **Route by what a seat can reach** (`ticket add --seats`). Seats hosted on linux-host get only main, so a later
+  round or an integration needing another seat's branch goes to a local seat until InterChat #1110 ships; Rust work
+  goes to a seat with cargo.
+- **Land each signed-off ticket before the next one in the same files.** Parallel tickets that touch the trace map,
+  generated matrix files or the same README collide when they land; merge one, then bring the next up to date. Merge
+  `PRD/traceability.yaml` entry by entry, never line by line.
 - **A seat's account hit its limit:** seats fall back to their peer model at the same effort (ticket #807; pairs in
   `agents.json`). A fallback without a shell can't run tests, so treat its "not run" checks as yours to run at
   sign-off.
@@ -110,10 +118,10 @@ a merge request. Pass only when all of these hold, each checked by you:
    and the planning items. Open the diff only for an item they don't cover, or to check a finding; don't repeat the
    reviewer's read of the whole change.
 2. **Gates pass on the final commit, without rerunning what already passed.** Review and QA run the gates, and the
-   pull request's `Traceability` check reruns the traceability validator and the regression tests on GitHub. Check
-   that QA's results name the commit you're signing off. Run a check yourself only when a stage reported it as not
-   run, when the commit changed after QA (a merge of main, a fix), or to reproduce an open finding. `node
-   validate.mjs` isn't in the pull request check, so it's yours when the schemas changed after QA.
+   pull request's `Traceability` check reruns the traceability validator, the regression tests, `validate.mjs` and
+   the capability matrix checks on GitHub. Check that QA's results name the commit you're signing off. Run a check
+   yourself only when a stage reported it as not run, when the commit changed after QA (a merge of main, a fix), or
+   to reproduce an open finding.
 3. **Review and QA passed**, and every earlier finding is addressed or answered.
 4. **On GitHub** (below): the pull request's `Traceability` check is green and Codex's review has no unresolved
    findings.

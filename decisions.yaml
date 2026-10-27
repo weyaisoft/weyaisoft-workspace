@@ -271,3 +271,11 @@ decisions:
     decision: No generic priority field. CAS gets a layout weight and a collapse order (REQ-0030), ties broken by capsule id. An attention level (quiet, normal, urgent) waits until something in the shell raises alerts. Loading order follows visibility and command-bar ranking follows use. Run order across scripts stays fixed (cause, then capsule id) for exact replay; no run priority unless a need appears, and then with ageing.
     consequences:
       - BRN-0039 records it; owner can overturn it.
+  - id: parse_limits
+    date: "2026-10-27"
+    title: Both checkers refuse lone surrogates and documents nested deeper than 64 levels
+    status: accepted
+    context: Ticket 114's review found the Rust compiler's parser refused a lone UTF-16 surrogate escape and deep nesting that validate.mjs accepted. The lead decided (wwud) how the contract handles them; owner can overturn it.
+    decision: Malformed or pathological input is refused, not accommodated. A string with a lone surrogate escape and a document nested deeper than 64 levels (objects and arrays together) are refused at parse, with the same stable codes, by validate.mjs and by capc.
+    consequences:
+      - Ticket 114 round 2 adds both refusals to validate.mjs and capc, with refused examples and differential cases.
