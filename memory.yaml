@@ -100,12 +100,12 @@ active_tasks:
       - Next in ARC-0018's order - data types, variable lifetimes, state machines, and trace, log and test capsules, one ticket each.
       - Step 8, trace, log and test capsules - ticket 103, merged as PR 62 (90c472c) after six rounds; on the merge the lead ran validate.mjs, the matrix, app-image, renderer-props and cargo differential checks (zero disagreements). Codex found four gaps no current use can hit (traces checked against the edited world, error-exit and signal-input tests, secret branch outcomes recorded unredacted), now ticket 188, which must land before runtime work (IMP-0011). Then the opaque secret type (REQ-0051).
     blockers: []
-  - id: use_type_declared_program
-    outcome: A use capsule accepts a program or script whose op comes only from its type, as the rest of validate.mjs now does (pattern one_place_for_a_capsules_op).
-    status: open
-    acceptance_check: A use pointing at a program without its own logic field passes, with a valid example; existing refusals still hold.
+  - id: context_scout_experiment
+    outcome: Find out whether a context scout (agents.json role context-scout, GPT-6.1 Terra on medium, owner's choice) cuts implement rounds by adding checked "Start here" hints to each ticket before a seat sees it.
+    status: in_progress
+    acceptance_check: Over the next batch of scouted tickets, the first-round review pass rate and the developer's tokens and time compare against the baseline. Baseline - of tickets 103, 158, 161, 179, 181, 184 and 188, only 161 passed review in round one. Adopt it into the lead skill only if it beats the baseline; otherwise drop it.
     evidence:
-      - Found by cap-qa on ticket 51 (message 127); the same behaviour on the base commit, so not caused by that ticket. Opened as a ticket once ticket 56 merges, since both change validate.mjs.
+      - 2026-10-27 - the scout (temp/ticket-scout/scout.py, an experiment, not yet durable) ran on a draft ticket for use_type_declared_program in 28.3 s and 115,982 tokens, and found ticket 63 had already done it (6734d2e, examples/valid/use-type-op.json), so no ticket was opened.
     blockers: []
   - id: schema_index_followups
     outcome: Two small follow-ups from ticket 1 - the validator prints every schema-index problem at start-up, not only the first; and the index gets a JSON Schema of its own instead of a check in code.

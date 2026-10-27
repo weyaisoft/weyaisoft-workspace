@@ -561,3 +561,13 @@ entries:
       - capsuleer-schemas/validate.mjs
     remaining_work:
       - Codex review and security review on PR 62 - four gaps, ticket 188, to land before runtime work (IMP-0011).
+  - date: "2026-10-27"
+    task_id: use_type_declared_program
+    summary: A use of a program or script whose op comes from its type was already accepted - closed as done by ticket 63
+    status: verified
+    changes:
+      - None in this change. Ticket 63 (6734d2e) made the use check work out the component's op through the shared effective-op helper and added examples/valid/use-type-op.json.
+    verification:
+      - The context scout found it; the lead confirmed 6734d2e and that node validate.mjs passes use-type-op.json on main (e4665ff).
+    evidence:
+      - capsuleer-schemas/examples/valid/use-type-op.json
