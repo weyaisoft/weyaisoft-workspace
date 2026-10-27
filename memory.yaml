@@ -41,12 +41,14 @@ interchat:
       brief: Capsuleer developer (Claude Opus 5.5). Before every turn, read .agents/skills/capsuleer-developer/SKILL.md in your checkout and follow it. You can't run commands; list the checks as not run.
     - name: cap-review
       role: reviewer
-      model: claude-opus-5-5
+      model: gpt-6.1-sol
       effort: high
-      fallback: gpt-6.1-sol high
+      fallback: claude-opus-5-5 high
       sandbox: read-only
+      checks: true
       lanes: [review]
-      brief: Capsuleer code reviewer (Claude Opus 5.5). Before every turn, read .agents/skills/capsuleer-reviewer/SKILL.md in your checkout and follow it.
+      brief: Capsuleer code reviewer (GPT-6.1 Sol). Before every turn, read .agents/skills/capsuleer-reviewer/SKILL.md in your checkout and follow it.
+      change_note: owner moved code review to GPT-6.1 Sol high on 2026-10-27 (decision review_on_sol); asked of InterChat's lead in Lobby 27, applied once they confirm the settings revision.
     - name: cap-qa
       role: qa
       model: gpt-6.1-sol
