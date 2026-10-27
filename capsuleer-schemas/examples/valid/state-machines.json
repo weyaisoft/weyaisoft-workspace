@@ -1,0 +1,1536 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "casmachines",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.drag",
+      "type": {
+        "id": "state_machine",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+  "text": {
+        "title_key": "capsule.casmachines.drag.title",
+        "intent": "Declares drag states for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "machine": {
+        "states": [
+          {
+            "name": "ready",
+            "entry": [
+              "casmachines.drag.reset"
+            ],
+            "exit": []
+          },
+          {
+            "name": "placed",
+            "entry": [
+              "casmachines.drag.apply"
+            ],
+            "exit": [
+              "casmachines.drag.reset"
+            ]
+          }
+        ],
+        "initial": "ready",
+        "transitions": [
+          {
+            "from": "ready",
+            "to": "placed",
+            "event": "gesture.drag",
+            "priority": 10
+          },
+          {
+            "from": "placed",
+            "to": "ready",
+            "event": "gesture.press",
+            "priority": 20,
+            "guard": {
+              "capsule": "casmachines.drag.allowed",
+              "port": "out"
+            }
+          }
+        ],
+        "max_steps_per_event": 2
+      },
+      "wires": [
+        {
+          "from": {
+            "capsule": "casmachines.drag.zero",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "casmachines.drag.reset",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "casmachines.drag.next",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "casmachines.drag.apply",
+            "port": "value"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.drag.value",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.drag.value.title",
+        "intent": "Declares drag value for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.drag",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "x": {
+                "kind": "int",
+                "min": -100000,
+                "max": 100000,
+                "unit": "px"
+              },
+              "y": {
+                "kind": "int",
+                "min": -100000,
+                "max": 100000,
+                "unit": "px"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ]
+          },
+          "value": {
+            "x": 0,
+            "y": 0
+          },
+          "lifetime": "session",
+          "audience": "local"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.drag.allowed",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.drag.allowed.title",
+        "intent": "Declares drag allowed for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.drag",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "input",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      },
+      "bindings": [
+        {
+          "port": "out",
+          "source": {
+            "kind": "context",
+            "ref": "event.target_matches"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.drag.zero",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.drag.zero.title",
+        "intent": "Declares drag zero for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.drag",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "x": {
+                "kind": "int",
+                "min": -100000,
+                "max": 100000,
+                "unit": "px"
+              },
+              "y": {
+                "kind": "int",
+                "min": -100000,
+                "max": 100000,
+                "unit": "px"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ]
+          },
+          "value": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.drag.next",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.drag.next.title",
+        "intent": "Declares drag next for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.drag",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "record_make",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "x": {
+                "kind": "int",
+                "min": -100000,
+                "max": 100000,
+                "unit": "px"
+              },
+              "y": {
+                "kind": "int",
+                "min": -100000,
+                "max": 100000,
+                "unit": "px"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ]
+          }
+        }
+      },
+      "bindings": [
+        {
+          "port": "x",
+          "source": {
+            "kind": "context",
+            "ref": "event.dx"
+          }
+        },
+        {
+          "port": "y",
+          "source": {
+            "kind": "context",
+            "ref": "event.dy"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.drag.reset",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.drag.reset.title",
+        "intent": "Declares drag reset for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.drag",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "casmachines.drag.value"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.drag.apply",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.drag.apply.title",
+        "intent": "Declares drag apply for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.drag",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "casmachines.drag.value"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.bar",
+      "type": {
+        "id": "state_machine",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.bar.title",
+        "intent": "Declares bar states for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "logic": {
+        "op": {
+          "name": "state_machine"
+        }
+      },
+      "machine": {
+        "states": [
+          {
+            "name": "hidden",
+            "entry": [
+              "casmachines.bar.reset"
+            ],
+            "exit": []
+          },
+          {
+            "name": "visible",
+            "entry": [
+              "casmachines.bar.apply"
+            ],
+            "exit": [
+              "casmachines.bar.reset"
+            ]
+          }
+        ],
+        "initial": "hidden",
+        "transitions": [
+          {
+            "from": "hidden",
+            "to": "visible",
+            "event": "gesture.press",
+            "priority": 10
+          },
+          {
+            "from": "visible",
+            "to": "hidden",
+            "event": "gesture.press",
+            "priority": 20,
+            "guard": {
+              "capsule": "casmachines.bar.allowed",
+              "port": "out"
+            }
+          }
+        ],
+        "max_steps_per_event": 2
+      },
+      "wires": [
+        {
+          "from": {
+            "capsule": "casmachines.bar.zero",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "casmachines.bar.reset",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "casmachines.bar.next",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "casmachines.bar.apply",
+            "port": "value"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.bar.value",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.bar.value.title",
+        "intent": "Declares bar value for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.bar",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "choice",
+            "values": [
+              "hidden",
+              "visible"
+            ]
+          },
+          "value": "hidden",
+          "lifetime": "session",
+          "audience": "local"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.bar.allowed",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.bar.allowed.title",
+        "intent": "Declares bar allowed for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.bar",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "input",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      },
+      "bindings": [
+        {
+          "port": "out",
+          "source": {
+            "kind": "context",
+            "ref": "event.target_matches"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.bar.zero",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.bar.zero.title",
+        "intent": "Declares bar zero for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.bar",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "choice",
+            "values": [
+              "hidden",
+              "visible"
+            ]
+          },
+          "value": "hidden"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.bar.next",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.bar.next.title",
+        "intent": "Declares bar next for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.bar",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "choice",
+            "values": [
+              "hidden",
+              "visible"
+            ]
+          },
+          "value": "visible"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.bar.reset",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.bar.reset.title",
+        "intent": "Declares bar reset for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.bar",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "casmachines.bar.value"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.bar.apply",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.bar.apply.title",
+        "intent": "Declares bar apply for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.bar",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "casmachines.bar.value"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.popout",
+      "type": {
+        "id": "state_machine",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.popout.title",
+        "intent": "Declares popout states for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "machine": {
+        "states": [
+          {
+            "name": "docked",
+            "entry": [
+              "casmachines.popout.reset"
+            ],
+            "exit": []
+          },
+          {
+            "name": "floating",
+            "entry": [
+              "casmachines.popout.apply",
+              "casmachines.popout.open"
+            ],
+            "exit": [
+              "casmachines.popout.reset"
+            ]
+          }
+        ],
+        "initial": "docked",
+        "transitions": [
+          {
+            "from": "docked",
+            "to": "floating",
+            "event": "gesture.long_press",
+            "priority": 10
+          },
+          {
+            "from": "floating",
+            "to": "docked",
+            "event": "gesture.press",
+            "priority": 20,
+            "guard": {
+              "capsule": "casmachines.popout.allowed",
+              "port": "out"
+            }
+          }
+        ],
+        "max_steps_per_event": 2
+      },
+      "wires": [
+        {
+          "from": {
+            "capsule": "casmachines.popout.zero",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "casmachines.popout.reset",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "casmachines.popout.next",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "casmachines.popout.apply",
+            "port": "value"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.popout.value",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.popout.value.title",
+        "intent": "Declares popout value for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.popout",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "choice",
+            "values": [
+              "docked",
+              "floating"
+            ]
+          },
+          "value": "docked",
+          "lifetime": "session",
+          "audience": "local"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.popout.allowed",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.popout.allowed.title",
+        "intent": "Declares popout allowed for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.popout",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "input",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      },
+      "bindings": [
+        {
+          "port": "out",
+          "source": {
+            "kind": "context",
+            "ref": "event.target_matches"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.popout.zero",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.popout.zero.title",
+        "intent": "Declares popout zero for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.popout",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "choice",
+            "values": [
+              "docked",
+              "floating"
+            ]
+          },
+          "value": "docked"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.popout.next",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.popout.next.title",
+        "intent": "Declares popout next for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.popout",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "choice",
+            "values": [
+              "docked",
+              "floating"
+            ]
+          },
+          "value": "floating"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.popout.reset",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.popout.reset.title",
+        "intent": "Declares popout reset for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.popout",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "casmachines.popout.value"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.popout.apply",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.popout.apply.title",
+        "intent": "Declares popout apply for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.popout",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "casmachines.popout.value"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.popout.open",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.popout.open.title",
+        "intent": "Declares popout open for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.popout",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "open_capsule",
+          "moves_money": false,
+          "needs_approval": false
+        }
+      },
+      "bindings": [
+        {
+          "port": "capsule",
+          "source": {
+            "kind": "context",
+            "ref": "event.capsule"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.layout",
+      "type": {
+        "id": "state_machine",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.layout.title",
+        "intent": "Declares layout states for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "machine": {
+        "states": [
+          {
+            "name": "compact",
+            "entry": [
+              "casmachines.layout.reset"
+            ],
+            "exit": []
+          },
+          {
+            "name": "full",
+            "entry": [
+              "casmachines.layout.apply"
+            ],
+            "exit": [
+              "casmachines.layout.reset"
+            ]
+          }
+        ],
+        "initial": "compact",
+        "transitions": [
+          {
+            "from": "compact",
+            "to": "full",
+            "event": "gesture.press",
+            "priority": 10
+          },
+          {
+            "from": "full",
+            "to": "compact",
+            "event": "gesture.press",
+            "priority": 20,
+            "guard": {
+              "capsule": "casmachines.layout.allowed",
+              "port": "out"
+            }
+          }
+        ],
+        "max_steps_per_event": 2
+      },
+      "wires": [
+        {
+          "from": {
+            "capsule": "casmachines.layout.zero",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "casmachines.layout.reset",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "casmachines.layout.next",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "casmachines.layout.apply",
+            "port": "value"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.layout.value",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.layout.value.title",
+        "intent": "Declares layout value for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.layout",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "choice",
+            "values": [
+              "compact",
+              "full"
+            ]
+          },
+          "value": "compact",
+          "lifetime": "session",
+          "audience": "local"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.layout.allowed",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.layout.allowed.title",
+        "intent": "Declares layout allowed for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.layout",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "input",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      },
+      "bindings": [
+        {
+          "port": "out",
+          "source": {
+            "kind": "context",
+            "ref": "event.target_matches"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.layout.zero",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.layout.zero.title",
+        "intent": "Declares layout zero for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.layout",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "choice",
+            "values": [
+              "compact",
+              "full"
+            ]
+          },
+          "value": "compact"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.layout.next",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.layout.next.title",
+        "intent": "Declares layout next for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.layout",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "choice",
+            "values": [
+              "compact",
+              "full"
+            ]
+          },
+          "value": "full"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.layout.reset",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.layout.reset.title",
+        "intent": "Declares layout reset for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.layout",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "casmachines.layout.value"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.layout.apply",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.layout.apply.title",
+        "intent": "Declares layout apply for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "home": {
+        "capsule": "casmachines.layout",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "casmachines.layout.value"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.record_data",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.record_data.title",
+        "intent": "Declares ordinary record data for CAS interaction.",
+        "description": "Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract."
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "lookup_key": {
+                "kind": "text",
+                "format": "plain",
+                "max_bytes": 64
+              },
+              "title_key": {
+                "kind": "text",
+                "format": "plain",
+                "max_bytes": 64
+              }
+            },
+            "required": [
+              "lookup_key",
+              "title_key"
+            ]
+          },
+          "value": {
+            "lookup_key": "cache.entry",
+            "title_key": "ordinary.data"
+          }
+        }
+      }
+    }
+  ],
+  "text": {
+    "capsule.casmachines.drag.title": "drag",
+    "capsule.casmachines.drag.value.title": "drag value",
+    "capsule.casmachines.drag.allowed.title": "drag allowed",
+    "capsule.casmachines.drag.zero.title": "drag zero",
+    "capsule.casmachines.drag.next.title": "drag next",
+    "capsule.casmachines.drag.reset.title": "drag reset",
+    "capsule.casmachines.drag.apply.title": "drag apply",
+    "capsule.casmachines.bar.title": "bar",
+    "capsule.casmachines.bar.value.title": "bar value",
+    "capsule.casmachines.bar.allowed.title": "bar allowed",
+    "capsule.casmachines.bar.zero.title": "bar zero",
+    "capsule.casmachines.bar.next.title": "bar next",
+    "capsule.casmachines.bar.reset.title": "bar reset",
+    "capsule.casmachines.bar.apply.title": "bar apply",
+    "capsule.casmachines.popout.title": "popout",
+    "capsule.casmachines.popout.value.title": "popout value",
+    "capsule.casmachines.popout.allowed.title": "popout allowed",
+    "capsule.casmachines.popout.zero.title": "popout zero",
+    "capsule.casmachines.popout.next.title": "popout next",
+    "capsule.casmachines.popout.reset.title": "popout reset",
+    "capsule.casmachines.popout.apply.title": "popout apply",
+    "capsule.casmachines.popout.open.title": "popout open",
+    "capsule.casmachines.layout.title": "layout",
+    "capsule.casmachines.layout.value.title": "layout value",
+    "capsule.casmachines.layout.allowed.title": "layout allowed",
+    "capsule.casmachines.layout.zero.title": "layout zero",
+    "capsule.casmachines.layout.next.title": "layout next",
+    "capsule.casmachines.layout.reset.title": "layout reset",
+    "capsule.casmachines.layout.apply.title": "layout apply",
+    "capsule.casmachines.record_data.title": "record_data"
+  }
+}
