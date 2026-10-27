@@ -73,7 +73,8 @@ export function generateMatrix(world) {
       || event.raised_by.includes('logic') && emits(world, t, event)).map(t => t.id)
     producers.set(event.id, ids)
     targets.set(event.id, scriptTypes.filter(t => receives(world, t, event)).map(t => t.id))
-    if (!ids.length) contract_errors.push(`event ${event.id} has no type that can raise it`)
+    // The engine raises its own events (state.changed after a write commits), so they need no producing type.
+    if (!ids.length && !event.raised_by.includes('engine')) contract_errors.push(`event ${event.id} has no type that can raise it`)
   }
   for (const effect of effects) if (!effect.purpose?.trim()) contract_errors.push(`action ${effect.id} has no help (purpose)`)
 
