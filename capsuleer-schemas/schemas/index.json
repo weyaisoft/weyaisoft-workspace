@@ -11,6 +11,8 @@
     { "file": "menu.schema.json", "$id": "urn:capsuleer:menu:1", "purpose": "Menu actions, settings, design controls and nested groups." },
     { "file": "migration.schema.json", "$id": "urn:capsuleer:migration:1", "purpose": "Declarative steps between stored data versions." },
     { "file": "package.schema.json", "$id": "urn:capsuleer:package:1", "purpose": "Namespaced data-only packages, their required renderers, events and effect actions." },
+    { "file": "renderer-contracts.json", "$id": "urn:capsuleer:renderer-contracts:1", "purpose": "Each catalogue renderer's input contract for content.props, looked up by renderer id." },
+    { "file": "renderer-props.schema.json", "$id": "urn:capsuleer:renderer-props:1", "purpose": "The format of the renderer contract table: each input's name, value type, required and default." },
     { "file": "setting-catalogue.schema.json", "$id": "urn:capsuleer:setting-catalogue:1", "purpose": "The versioned catalogue of setting definitions." },
     { "file": "setting-definition.schema.json", "$id": "urn:capsuleer:setting-definition:1", "purpose": "A setting's value type, default, scopes, labels and dependencies." },
     { "file": "setting-ledger.schema.json", "$id": "urn:capsuleer:setting-ledger:1", "purpose": "The permanent ledger of shipped setting identifiers." },

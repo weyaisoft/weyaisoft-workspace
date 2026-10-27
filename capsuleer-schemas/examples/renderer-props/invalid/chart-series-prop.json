@@ -1,0 +1,6 @@
+{
+  "about": "Where a chart's series come from is undecided, so no series prop is accepted yet.",
+  "renderer": "chart",
+  "props": { "series": [{ "field": "readings.humidity" }] },
+  "expect": "chart: unknown prop series"
+}

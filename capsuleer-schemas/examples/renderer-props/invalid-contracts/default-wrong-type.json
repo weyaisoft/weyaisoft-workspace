@@ -1,0 +1,9 @@
+{
+  "about": "An optional input's default must fit its value type.",
+  "contract": {
+    "version": 1,
+    "props": { "size": { "purpose": "The label's size in pixels.", "value_type": { "kind": "int", "min": 8, "max": 72 }, "required": false, "default": "large" } }
+  },
+  "expect": "props.size.default: expected a whole number",
+  "fix": [{ "path": "/props/size/default", "value": 14 }]
+}
