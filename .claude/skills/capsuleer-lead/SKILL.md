@@ -53,8 +53,9 @@ Every line of a ticket costs a developer, a reviewer and QA time, and every roun
   unless a choice is already decided in the architecture. A ticket that fits on one screen gets built right the first
   time more often than one that specifies every flag.
 - **One reviewable change per ticket.** Split work that would take a reviewer more than one sitting.
-- **Sign-off verifies, it doesn't redo.** Run the gates once on the final commit, check what stages reported as not
-  run, and reproduce any open finding. Don't repeat the reviewer's line-by-line read.
+- **Sign-off verifies, it doesn't redo.** Don't rerun a check a stage already passed on the same commit; run only
+  what stages reported as not run, what the commit changed after QA, and any open finding. Don't repeat the
+  reviewer's line-by-line read.
 - **Read what the decision needs, once.** The request, the ticket's results, the diff and the cited items; don't
   list or explore the rest of the repository, and don't re-read the history.
 - **Plan in a sentence or two, then act.** Write each file in one edit. Run each check once; if it fails, deal with
@@ -102,10 +103,11 @@ The sign-off stage is yours. Review and QA results are evidence, not proof; you 
 a merge request. Pass only when all of these hold, each checked by you:
 
 1. **The change meets the ticket:** read the final diff against the done line and the planning items.
-2. **Gates pass on the final commit, run by you** in the main checkout with the validation venv:
-   `temp/traceability-venv/Scripts/python.exe scripts/validate_traceability.py --base origin/main` (after
-   `git fetch`) and `temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests -f`. Every check
-   a stage reported as not run is yours to run now.
+2. **Gates pass on the final commit, without rerunning what already passed.** Review and QA run the gates, and the
+   pull request's `Traceability` check reruns the traceability validator and the regression tests on GitHub. Check
+   that QA's results name the commit you're signing off. Run a check yourself only when a stage reported it as not
+   run, when the commit changed after QA (a merge of main, a fix), or to reproduce an open finding. `node
+   validate.mjs` isn't in the pull request check, so it's yours when the schemas changed after QA.
 3. **Review and QA passed**, and every earlier finding is addressed or answered.
 4. **On GitHub** (below): the pull request's `Traceability` check is green and Codex's review has no unresolved
    findings.

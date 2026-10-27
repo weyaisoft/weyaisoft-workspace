@@ -458,3 +458,13 @@ entries:
       - validate_traceability.py --base origin/main passed (498 files).
     evidence:
       - decisions.yaml terra_browser_testing
+  - date: "2026-10-27"
+    task_id: lead_signoff_no_rerun
+    summary: The lead's sign-off no longer reruns checks review and QA already passed on the same commit; it runs only what was reported as not run, what changed after QA, and open findings. owner pointed out the duplication.
+    status: verified
+    changes:
+      - .claude/skills/capsuleer-lead/SKILL.md, the efficiency rule and sign-off step 2.
+    verification:
+      - skill-creator quick_validate.py passed for capsuleer-lead; validate_traceability.py --base origin/main passed.
+    evidence:
+      - At ticket 36's sign-off the lead had rerun node validate.mjs, the regression tests and the traceability check on 9d60d43, which review and QA had already passed.
