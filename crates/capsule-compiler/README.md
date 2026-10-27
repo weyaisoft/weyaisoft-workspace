@@ -86,6 +86,10 @@ The native regex subset covers the installed schema patterns; unsupported
 keywords or regex syntax are refused explicitly. This is not a general
 ECMAScript regex engine. Parser and schema parity are established for the
 recorded corpus and supplemental probes.
+Character-class escapes use JavaScript Unicode-mode semantics, including its
+whitespace set. Pattern compilation failures carry `C_PATTERN_INTERNAL`;
+they never become ordinary value mismatches. Cargo tests collect schema,
+catalogue and reference value-format patterns to catch unsupported additions.
 
 Each refusal is one JSON line with `phase`, a stable `code`, `capsule`, `path`,
 `message`, `fix` and `nearest`. Document-level errors can have an empty capsule

@@ -45,7 +45,9 @@ fn value(
         return;
     }
     let mut found = vec![];
-    value_inner(w, schemas, vt, v, cap, path, &mut found, cache);
+    if let Err(message) = value_inner(w, schemas, vt, v, cap, path, &mut found, cache) {
+        found.push(crate::pattern::error(Phase::Types, cap, path, message));
+    }
     let relative = found
         .iter()
         .cloned()
@@ -103,7 +105,7 @@ fn issue(
     d.fix = "Use a value and port declaration matching the declared value type and catalogue signature.".into();
     errors.push(d);
 }
-fn matches(pattern: &'static str, value: &str) -> bool {
+fn matches(pattern: &'static str, value: &str) -> Result<bool, String> {
     // This cache has only the fixed value-format patterns; schema patterns use the same engine.
     thread_local! { static FORMATS: std::cell::RefCell<BTreeMap<&'static str, Result<crate::pattern::Pattern, String>>> = std::cell::RefCell::new(BTreeMap::new()); }
     FORMATS.with(|formats| {
@@ -112,20 +114,25 @@ fn matches(pattern: &'static str, value: &str) -> bool {
             .entry(pattern)
             .or_insert_with(|| crate::pattern::Pattern::new(pattern))
             .as_ref()
-            .is_ok_and(|p| p.matches(value))
+            .map(|p| p.matches(value))
+            .map_err(|e| format!("{pattern:?}: {e}"))
     })
 }
-fn decimal(v: &Value) -> Option<i128> {
-    let text = v.as_str()?;
-    if !matches("^-?(0|[1-9][0-9]{0,26})(\\.[0-9]{1,9})?$", text) {
-        return None;
+fn decimal(v: &Value) -> Result<Option<i128>, String> {
+    let Some(text) = v.as_str() else {
+        return Ok(None);
+    };
+    if !matches("^-?(0|[1-9][0-9]{0,26})(\\.[0-9]{1,9})?$", text)? {
+        return Ok(None);
     }
-    let negative = text.starts_with('-');
-    let mut parts = text.trim_start_matches('-').split('.');
-    let whole = parts.next()?.parse::<i128>().ok()?;
-    let fraction = parts.next().unwrap_or("");
-    let fraction = format!("{fraction:0<9}").parse::<i128>().ok()?;
-    Some((whole * 1_000_000_000 + fraction) * if negative { -1 } else { 1 })
+    Ok((|| {
+        let negative = text.starts_with('-');
+        let mut parts = text.trim_start_matches('-').split('.');
+        let whole = parts.next()?.parse::<i128>().ok()?;
+        let fraction = parts.next().unwrap_or("");
+        let fraction = format!("{fraction:0<9}").parse::<i128>().ok()?;
+        Some((whole * 1_000_000_000 + fraction) * if negative { -1 } else { 1 })
+    })())
 }
 fn normalise(vt: &Value) -> Value {
     let mut v = vt.clone();
@@ -367,7 +374,7 @@ fn value_inner(
     path: &str,
     errors: &mut Vec<Diagnostic>,
     cache: &mut ValueCache,
-) {
+) -> Result<(), String> {
     let bad = |errors: &mut Vec<Diagnostic>, message: String| {
         issue(errors, "T_VALUE", cap, path, message)
     };
@@ -389,11 +396,11 @@ fn value_inner(
                 }
             }
         },
-        "decimal" => match decimal(v) {
+        "decimal" => match decimal(v)? {
             None => bad(errors, "expected an exact decimal string".into()),
             Some(n) => {
-                if decimal(&vt["min"]).is_some_and(|m| n < m)
-                    || decimal(&vt["max"]).is_some_and(|m| n > m)
+                if decimal(&vt["min"])?.is_some_and(|m| n < m)
+                    || decimal(&vt["max"])?.is_some_and(|m| n > m)
                 {
                     bad(errors, "decimal outside declared bounds".into());
                 }
@@ -407,7 +414,7 @@ fn value_inner(
         "union" => {
             if !v.is_object() {
                 bad(errors, "expected a tagged union record".into());
-                return;
+                return Ok(());
             }
             if entries(v).any(|(k, _)| !["case", "value"].contains(&k.as_str())) {
                 bad(errors, "unknown union field".into());
@@ -434,7 +441,7 @@ fn value_inner(
         "interval" => {
             if !v.is_object() {
                 bad(errors, "expected an interval record".into());
-                return;
+                return Ok(());
             }
             let before = errors.len();
             for (k, _) in entries(v) {
@@ -465,20 +472,20 @@ fn value_inner(
                 }
             }
             if errors.len() != before {
-                return;
+                return Ok(());
             }
-            let cmp = |a: &Value, b: &Value| {
-                if s(&vt["of"]["kind"]) == "decimal" {
-                    decimal(a).zip(decimal(b)).map(|(a, b)| a.cmp(&b))
+            let cmp = |a: &Value, b: &Value| -> Result<Option<std::cmp::Ordering>, String> {
+                Ok(if s(&vt["of"]["kind"]) == "decimal" {
+                    decimal(a)?.zip(decimal(b)?).map(|(a, b)| a.cmp(&b))
                 } else {
                     integer(a)
                         .zip(integer(b))
                         .and_then(|(a, b)| a.partial_cmp(&b))
-                }
+                })
             };
             if v.get("lo").is_some()
                 && v.get("hi").is_some()
-                && cmp(&v["lo"], &v["hi"]) == Some(std::cmp::Ordering::Greater)
+                && cmp(&v["lo"], &v["hi"])? == Some(std::cmp::Ordering::Greater)
             {
                 bad(errors, "interval lo is above hi".into());
             }
@@ -488,7 +495,7 @@ fn value_inner(
                     ("hi", "hi_inclusive", std::cmp::Ordering::Greater),
                 ] {
                     if v.get(k).is_some()
-                        && cmp(&v["best"], &v[k])
+                        && cmp(&v["best"], &v[k])?
                             .is_some_and(|c| c == wrong || (c.is_eq() && v[inclusive] == false))
                     {
                         bad(errors, format!("interval best is outside {k} bound"));
@@ -498,10 +505,10 @@ fn value_inner(
         }
         "date" => {
             let text = s(v);
-            let valid = matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", text);
+            let valid = matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", text)?;
             if !valid {
                 bad(errors, "expected date YYYY-MM-DD".into());
-                return;
+                return Ok(());
             }
             let y: u32 = text[..4].parse().unwrap();
             let m: usize = text[5..7].parse().unwrap();
@@ -537,9 +544,7 @@ fn value_inner(
             }
         }
         "zone" => {
-            if !v
-                .as_str()
-                .is_some_and(|x| matches("^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z][A-Za-z0-9_+-]*)*$", x))
+            if !v.is_string() || !matches("^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z][A-Za-z0-9_+-]*)*$", s(v))?
             {
                 bad(errors, "expected an IANA-shaped zone name".into());
             }
@@ -555,8 +560,10 @@ fn value_inner(
                     "uri" => Some("^https://[^\\s]+$"),
                     _ => None,
                 };
-                if pattern.is_some_and(|p| !matches(p, text)) {
-                    bad(errors, "text has invalid format".into());
+                if let Some(p) = pattern {
+                    if !matches(p, text)? {
+                        bad(errors, "text has invalid format".into());
+                    }
                 }
             } else {
                 bad(errors, "expected text".into());
@@ -569,7 +576,7 @@ fn value_inner(
         }
         "colour" => {
             if let Some(text) = v.as_str() {
-                if !matches("^#[0-9a-f]{6}([0-9a-f]{2})?$", text) {
+                if !matches("^#[0-9a-f]{6}([0-9a-f]{2})?$", text)? {
                     bad(errors, "invalid colour".into());
                 }
             } else if v.as_object().is_some_and(|m| m.len() == 1) && v["token"].is_string() {
@@ -588,7 +595,7 @@ fn value_inner(
                 (n, "percent")
             } else {
                 bad(errors, "invalid length".into());
-                return;
+                return Ok(());
             };
             if unit != "auto" && (digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()))
             {
@@ -619,23 +626,23 @@ fn value_inner(
             }
         }
         "ref" => {
-            if !v.as_str().is_some_and(|text| {
-                matches(
+            if !v.is_string()
+                || !matches(
                     if ["token", "part"].contains(&s(&vt["to"])) {
                         "^[a-z][a-z0-9_-]{0,63}$"
                     } else {
                         "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$"
                     },
-                    text,
-                )
-            }) {
+                    s(v),
+                )?
+            {
                 bad(errors, "invalid reference id".into());
             }
         }
         "list" => {
             let Some(items) = v.as_array() else {
                 bad(errors, "expected a list".into());
-                return;
+                return Ok(());
             };
             if items.len() as f64 > integer(&vt["max_items"]).unwrap_or(f64::INFINITY)
                 || (items.len() as f64) < integer(&vt["min_items"]).unwrap_or(0.0)
@@ -666,7 +673,7 @@ fn value_inner(
         "map" | "object" => {
             let Some(items) = v.as_object() else {
                 bad(errors, "expected a record".into());
-                return;
+                return Ok(());
             };
             if kind == "map" && items.len() as f64 > integer(&vt["max_entries"]).unwrap_or(f64::INFINITY)
             {
@@ -681,7 +688,7 @@ fn value_inner(
             }
             for (k, x) in items {
                 let t = if kind == "map" {
-                    if !matches("^[a-z][a-z0-9_-]{0,63}$", k) {
+                    if !matches("^[a-z][a-z0-9_-]{0,63}$", k)? {
                         bad(errors, format!("invalid map key {k}"));
                     }
                     Some(&vt["value"])
@@ -705,10 +712,15 @@ fn value_inner(
             let sc = &schemas.docs[&format!("urn:capsuleer:{schema}:1")];
             let failures = schemas.check(&sc["$defs"][def], v, path, sc, cap);
             if !failures.is_empty() {
-                for e in failures {
-                    issue(errors, "T_VALUE", cap, &e.path, e.message);
+                for mut e in failures {
+                    if e.code == "C_PATTERN_INTERNAL" {
+                        e.phase = Phase::Types;
+                        errors.push(e);
+                    } else {
+                        issue(errors, "T_VALUE", cap, &e.path, e.message);
+                    }
                 }
-                return;
+                return Ok(());
             }
             if kind == "style" {
                 for (state, props) in entries(v) {
@@ -734,6 +746,7 @@ fn value_inner(
         }
         _ => bad(errors, format!("unknown value type {kind}")),
     }
+    Ok(())
 }
 
 fn declared(w: &World, c: &Value) -> Vec<Value> {
@@ -883,8 +896,13 @@ fn ports(
         .contains(&s(&o["name"]))
     {
         let sc = &schemas.docs["urn:capsuleer:capsule:1"];
-        for e in schemas.check(&sc["$defs"]["Op"], &o, &format!("{path}.logic.op"), sc, id) {
-            issue(errors, "T_EFFECTIVE_OP", id, &e.path, e.message);
+        for mut e in schemas.check(&sc["$defs"]["Op"], &o, &format!("{path}.logic.op"), sc, id) {
+            if e.code == "C_PATTERN_INTERNAL" {
+                e.phase = Phase::Types;
+                errors.push(e);
+            } else {
+                issue(errors, "T_EFFECTIVE_OP", id, &e.path, e.message);
+            }
         }
     }
     let Some(e) = w.get("op", s(&o["name"])) else {
@@ -1734,6 +1752,23 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn cached_format_compile_errors_are_preserved() {
+        for _ in 0..2 {
+            assert!(matches(r"\p{Letter}", "x").is_err());
+        }
+        let mut schemas = Schemas::default();
+        schemas.docs.insert("urn:capsuleer:keymap:1".into(),
+            json!({"$defs":{"Keymap":{"patternProperties":{r"\p{Letter}":{}}}}}));
+        let mut errors = vec![];
+        value(&World::default(), &schemas, &json!({"kind":"keymap"}), &json!({"bindings":[]}),
+            "probe", "$.value", &mut errors, &mut ValueCache::new());
+        assert_eq!(errors.len(), 1);
+        assert_eq!(errors[0].code, "C_PATTERN_INTERNAL");
+        assert_eq!(errors[0].phase, Phase::Types);
+        assert_eq!(errors[0].capsule, "probe");
+        assert_eq!(errors[0].path, "$.value");
+    }
     #[test]
     fn mirrored_reference_tables() {
         for (name, native) in [("RESERVED", RESERVED), ("STEPPABLE_ACTIONS", STEPPABLE_ACTIONS), ("EVENT_WAITS", EVENT_WAITS), ("LIST_CALLS", LIST_CALLS), ("ordered", ORDERED)] {
