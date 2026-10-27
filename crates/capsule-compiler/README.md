@@ -1,11 +1,11 @@
 <!-- trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 -->
-# Capsule compiler: S3 stage two
+# Capsule compiler: S3 stage three
 
-This stage ports parse, schema checking and reference resolution. Types, logic and
+This stage ports parse, schema checking, reference resolution and types. Logic and
 text remain for later tickets. Full S3 parity and acceptance of ARC-0009 still depend on those
 stages; `validate.mjs` remains the complete checker.
 
-The schema baseline is `120820c22026afbe4cf90da1cda18f038f530411`, including
+The schema baseline is `ce3189f87c9cb3f029cb53a91f7aa4bba234b917`, including
 ticket 103's trace documents, logging and test capsules.
 The differential harness also prints a SHA-256 of the reference source, schemas,
 catalogue and corpus bytes, so local schema edits are visible in its evidence.
@@ -97,23 +97,42 @@ order, matching JavaScript. Emit suggestions include only logic-raised events.
 Refusals exit with status 1;
 argument errors use 2. The command writes no files and starts no child processes.
 
-**A world cannot pass yet.** After all three ported phases pass, the command emits
-`C_PHASE_UNIMPLEMENTED` at types and exits 1. It reports skipped later phases
+Types validates stored setting defaults, dependencies, type defaults, capsule values,
+state defaults, consts and variables, explicit timeouts, fixed test data and current
+public trace values. It checks scalar and recursive value descriptors, exact decimal
+bounds and intervals, calendar dates and time values, styles/theme tokens, keymaps
+and menus. Decimal comparison uses scaled i128 integers, preserving every supported
+digit. Descriptor defaults are normalized recursively without changing ordinary data.
+Integer reads share JavaScript Number semantics: limits and revisions accept equivalent
+JSON spellings such as `1`, `1.0` and `1e0`. Unit tests compare the mirrored schema
+keywords, key modifiers, reserved chords, stepping actions, event-wait and list-call ops, ordered
+value kinds and design-token kinds
+against `validate.mjs`, including missing and extra entries.
+
+Effective ops use the resolve phase's shared helper. The types phase derives catalogue
+signatures and component/event/action/record/return ports, binds type variables,
+checks directions and required/many flags, enforces shared compare input types and
+units, checks unit dimensions for conversions and validates list component interfaces.
+Unknown declared and bound ports include nearest-name suggestions. Wire compatibility,
+execution graphs, ownership, access and trace confidentiality remain logic checks.
+
+**A world cannot pass yet.** After all four ported phases pass, the command emits
+`C_PHASE_UNIMPLEMENTED` at logic and exits 1. It reports skipped later phases
 on stderr. This limitation is distinct from a schema refusal.
 
 ## Differential results and regressions
 
 `cargo test --offline` runs native unit tests and the differential
 integration test. Node executes the reference checker only in the test harness.
-It compares parse, schema and resolve verdicts separately; it does not treat a semantic
+It compares parse, schema, resolve and types verdicts separately; it does not treat a semantic
 refusal as a schema refusal or require an unported world to pass.
 
 The current corpus agreement counts are printed by the differential below each
 run's source fingerprint. Parse failures skip schema checking, and schema failures
 skip resolve. A refused example can pass the ported phases when its problem belongs
 to a later phase.
-At the recorded baseline the complete run has **376 parse, 374 schema and 344
-resolve agreements, zero disagreements**, covering 48 valid and 328 refused examples.
+At the recorded baseline the complete run has **382 parse, 380 schema, 350 resolve
+and 307 types agreements, zero disagreements**, covering 49 valid and 333 refused examples.
 The focused dispatch check can be run with `--document-types-only` in place of
 `--probes-only` in the command below.
 The test prints supplemental agreement counts for each phase. Probes verify the 64/65-level boundary for
@@ -128,24 +147,27 @@ dependencies. The harness keeps one `capc check-batch --schemas DIR` process for
 corpus and supplemental trials. Each stdin line is JSON `[inputs, world_revision]`,
 where inputs is an array of paths; each stdout line is a report with `refusals`,
 `skipped` and `documents`. Exit 0 means the stream was processed; each report still
-refuses at the first failing phase, or at the unported types phase. Malformed requests
+refuses at the first failing phase, or at the unported logic phase. Malformed requests
 exit 2. Schemas and the parsed, schema-checked baseline are an immutable session
 snapshot. Each trial gets independent documents and resolve worlds; failed edits
 cannot affect later requests. Restart the session to pick up baseline or schema edits.
-The reference likewise clones a loaded baseline and reuses its unchanged diagnostics
+The native types phase reuses unchanged baseline diagnostics and memoizes identical
+descriptor/value checks within one world, rebasing refusal paths for each caller.
+Trials receive separate caches. The reference likewise clones a loaded baseline and reuses its unchanged diagnostics
 when only change sets are queued; every trial still runs through `checkChangeSet`.
-Each resolve verdict is compared before requesting the next trial. All valid examples
+The native/reference pair for one trial can run concurrently; its verdict is compared
+before requesting the next trial. All valid examples
 share the checked baseline.
 
-A local Windows run of `cargo test --offline` took 52.822 seconds, including a
-51.73-second differential: 376 parse, 374 schema and 344 resolve corpus agreements,
+A local Windows run of `cargo test --offline` took 57.003 seconds, including a
+52.24-second differential: 382 parse, 380 schema, 350 resolve and 307 types corpus agreements,
 with zero disagreements. The missing state-change-trigger `ref` probe also passes;
 both state and variable triggers require a capsule identity before field checks.
 
 The JavaScript reference still has one semantic pass, so the harness
-projects its actual diagnostics onto the resolve rules listed above. Compound flow
-and guard errors count here only when their capsule identity is missing; port types,
-ownership/access, state graph execution and text remain deferred. This classification
+projects its actual diagnostics onto the resolve and types rules listed above. Compound flow
+and guard errors count as resolve only when their capsule identity is missing;
+ownership/access, wire compatibility, state graph execution and text remain deferred. This classification
 uses messages and the trial world, never fixture names, `expect.json` or Rust verdicts.
 The harness stops on its first disagreement. For the supplemental checks alone,
 run `node crates/capsule-compiler/tests/differential.mjs target/debug/capc.exe capsuleer-schemas --probes-only`
@@ -179,7 +201,7 @@ Findings fixed in Rust:
 The Traceability workflow builds and tests this crate offline after setting up
 Node. It uses the Rust toolchain supplied by the Ubuntu runner and the vendored
 Cargo sources. A pattern added to an installed schema is audited by the native
-tests, and a parse/schema/resolve verdict disagreement fails the differential test.
+tests, and a parse/schema/resolve/types verdict disagreement fails the differential test.
 
 Review found two additional parse disagreements: serde_json refused deep input
 and lone surrogate escapes that JSON.parse accepted. The lead resolved the
@@ -190,10 +212,8 @@ definition changed. Semantic questions remain for their own stages.
 
 ## Remaining work
 
-Types needs stored-value compatibility, units, effective op signatures, port names
-and nearest-port suggestions. Logic needs wire compatibility, flow, ownership/access,
-state-machine graph rules, cycles, run budgets and catalogue evolution rules. Family
-binding/type compatibility and renderer forms still await their type checks.
+Logic needs wire compatibility, flow, ownership/access, state-machine graph rules,
+cycles, run budgets, family binding rules and catalogue evolution rules.
 Text needs reference collection, duplicates and resolution.
 Those phases must reach corpus parity before the complete compiler can accept a
 world or replace JavaScript. Runtime execution, saving changes, images and type

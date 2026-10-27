@@ -57,7 +57,7 @@ fn main() {
             eprintln!("check-batch takes trial input lists on stdin, not positional inputs");
             std::process::exit(2);
         }
-        let session = capsule_compiler::Session::new(&options);
+        let mut session = capsule_compiler::Session::new(&options);
         for line in std::io::stdin().lock().lines() {
             let (inputs, world_revision): (Vec<std::path::PathBuf>, u64) = line
                 .map_err(|e| e.to_string())

@@ -1,0 +1,1957 @@
+// trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
+//! Stored values and catalogue-derived port signatures. Execution, access and wires stay in logic.
+use super::{nearest, World, EVENT_WAITS, LIST_CALLS};
+use crate::{
+    entries, integer, list, s,
+    schema::{same, Schemas},
+    Diagnostic, Phase,
+};
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
+
+type ValueCache = BTreeMap<(String, String), Vec<Diagnostic>>;
+const ORDER: &[&str] = &["ctrl", "alt", "shift", "meta"];
+const ORDERED: &[&str] = &["int", "decimal", "duration", "timestamp", "date", "time_of_day"];
+const RESERVED: &[&str] = &[
+    "ctrl+w", "ctrl+t", "ctrl+n", "ctrl+shift+n", "ctrl+shift+t", "ctrl+shift+w",
+    "ctrl+tab", "ctrl+shift+tab", "alt+f4", "ctrl+alt+delete", "meta+l", "meta+d",
+    "meta+tab", "alt+tab", "ctrl+escape", "ctrl+shift+escape",
+];
+const STEPPABLE_ACTIONS: &[&str] = &[
+    "switch_layout", "switch_page", "switch_tab", "switch_theme", "zoom",
+];
+const DESIGN_TOKEN_KIND: &[(&str, &str)] = &[
+    ("background", "colour"), ("text_colour", "colour"), ("border_colour", "colour"),
+    ("border_width", "px"), ("radius", "px"), ("padding", "px"), ("shadow", "shadow"),
+    ("font_family", "font"), ("font_size", "font_size"), ("animation", "animation"),
+];
+fn value(
+    w: &World,
+    schemas: &Schemas,
+    vt: &Value,
+    v: &Value,
+    cap: &str,
+    path: &str,
+    errors: &mut Vec<Diagnostic>,
+    cache: &mut ValueCache,
+) {
+    let key = (vt.to_string(), v.to_string());
+    if let Some(previous) = cache.get(&key) {
+        errors.extend(previous.iter().cloned().map(|mut e| {
+            e.capsule = cap.into();
+            e.path = format!("{path}{}", e.path);
+            e
+        }));
+        return;
+    }
+    let mut found = vec![];
+    value_inner(w, schemas, vt, v, cap, path, &mut found, cache);
+    let relative = found
+        .iter()
+        .cloned()
+        .map(|mut e| {
+            e.path = e
+                .path
+                .strip_prefix(path)
+                .expect("value diagnostics stay below their input path")
+                .to_string();
+            e
+        })
+        .collect();
+    cache.insert(key, relative);
+    errors.extend(found);
+}
+
+// One entry: only unchanged base worlds are reused; each proposed trial is checked afresh.
+#[derive(Default)]
+pub(crate) struct Cache {
+    previous: Option<(u64, Vec<Diagnostic>)>,
+}
+pub(super) fn base(
+    w: &World,
+    schemas: &Schemas,
+    errors: &mut Vec<Diagnostic>,
+    cache: &mut Cache,
+    unchanged: bool,
+) {
+    if !unchanged {
+        check(w, schemas, errors);
+        return;
+    }
+    // Session inputs are immutable. Queuing change sets does not alter any base declaration.
+    let key = w.revision;
+    if let Some((old, diagnostics)) = &cache.previous {
+        if *old == key {
+            errors.extend(diagnostics.iter().cloned());
+            return;
+        }
+    }
+    let mut diagnostics = vec![];
+    check(w, schemas, &mut diagnostics);
+    errors.extend(diagnostics.iter().cloned());
+    cache.previous = Some((key, diagnostics));
+}
+
+fn issue(
+    errors: &mut Vec<Diagnostic>,
+    code: &'static str,
+    cap: &str,
+    path: &str,
+    message: impl Into<String>,
+) {
+    let mut d = Diagnostic::new(Phase::Types, code, cap, path, message);
+    d.fix = "Use a value and port declaration matching the declared value type and catalogue signature.".into();
+    errors.push(d);
+}
+fn matches(pattern: &'static str, value: &str) -> bool {
+    // This cache has only the fixed value-format patterns; schema patterns use the same engine.
+    thread_local! { static FORMATS: std::cell::RefCell<BTreeMap<&'static str, Result<crate::pattern::Pattern, String>>> = std::cell::RefCell::new(BTreeMap::new()); }
+    FORMATS.with(|formats| {
+        formats
+            .borrow_mut()
+            .entry(pattern)
+            .or_insert_with(|| crate::pattern::Pattern::new(pattern))
+            .as_ref()
+            .is_ok_and(|p| p.matches(value))
+    })
+}
+fn decimal(v: &Value) -> Option<i128> {
+    let text = v.as_str()?;
+    if !matches("^-?(0|[1-9][0-9]{0,26})(\\.[0-9]{1,9})?$", text) {
+        return None;
+    }
+    let negative = text.starts_with('-');
+    let mut parts = text.trim_start_matches('-').split('.');
+    let whole = parts.next()?.parse::<i128>().ok()?;
+    let fraction = parts.next().unwrap_or("");
+    let fraction = format!("{fraction:0<9}").parse::<i128>().ok()?;
+    Some((whole * 1_000_000_000 + fraction) * if negative { -1 } else { 1 })
+}
+fn normalise(vt: &Value) -> Value {
+    let mut v = vt.clone();
+    match s(&vt["kind"]) {
+        "list" => {
+            if vt["unique"] == false {
+                v.as_object_mut().unwrap().remove("unique");
+            }
+            v["item"] = normalise(&vt["item"]);
+        }
+        "map" => v["value"] = normalise(&vt["value"]),
+        "optional" | "interval" => {
+            v["of"] = normalise(&vt["of"]);
+            if vt["with_best"] == false {
+                v.as_object_mut().unwrap().remove("with_best");
+            }
+        }
+        "object" | "union" => {
+            let field = if s(&vt["kind"]) == "object" {
+                "fields"
+            } else {
+                "cases"
+            };
+            for (k, t) in entries(&vt[field]) {
+                v[field][k] = normalise(t);
+            }
+        }
+        _ => (),
+    }
+    v
+}
+fn same_type(a: &Value, b: &Value) -> bool {
+    same(&normalise(a), &normalise(b))
+}
+fn units(w: &World, vt: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnostic>) {
+    if let Some(unit) = vt["unit"].as_str() {
+        if w.get("unit", unit).is_none() {
+            issue(
+                errors,
+                "T_UNIT",
+                cap,
+                path,
+                format!("unit {unit} is not declared"),
+            );
+        }
+    }
+    for field in ["item", "value", "of"] {
+        if vt[field].is_object() {
+            units(w, &vt[field], cap, path, errors);
+        }
+    }
+    for field in ["fields", "cases"] {
+        for (_, t) in entries(&vt[field]) {
+            units(w, t, cap, path, errors);
+        }
+    }
+}
+fn token(w: &World, name: &str, want: &str, cap: &str, path: &str, errors: &mut Vec<Diagnostic>) {
+    if w.themes.is_empty() {
+        return;
+    }
+    let kinds: Vec<_> = w
+        .themes
+        .values()
+        .filter_map(|t| t["tokens"][name]["kind"].as_str())
+        .collect();
+    if kinds.is_empty() || kinds.iter().any(|k| *k != want) {
+        issue(
+            errors,
+            "T_TOKEN",
+            cap,
+            path,
+            format!("theme token {name} must have kind {want}"),
+        );
+    }
+}
+fn chord(c: &Value) -> String {
+    let mut parts: Vec<_> = ORDER.iter().copied()
+        .filter(|m| list(&c["modifiers"]).contains(&json!(m)))
+        .map(String::from)
+        .collect();
+    parts.push(s(&c["key"]).into());
+    parts.join("+")
+}
+fn keymap(
+    w: &World,
+    schemas: &Schemas,
+    v: &Value,
+    cap: &str,
+    path: &str,
+    errors: &mut Vec<Diagnostic>,
+    cache: &mut ValueCache,
+) {
+    let mut seen = BTreeSet::new();
+    for (i, b) in list(&v["bindings"]).iter().enumerate() {
+        let tr = &b["trigger"];
+        let tg = &b["target"];
+        let kind = s(&tr["kind"]);
+        let at = format!("{path}.bindings[{i}]");
+        let name = match kind {
+            "chord" => chord(&tr["chord"]),
+            "sequence" => list(&tr["steps"])
+                .iter()
+                .map(chord)
+                .collect::<Vec<_>>()
+                .join(" then "),
+            "hold_wheel" | "hold_click" => {
+                let mods = ORDER.iter().copied()
+                    .filter(|m| list(&tr["hold"]).contains(&json!(m)))
+                    .collect::<Vec<_>>()
+                    .join("+");
+                format!(
+                    "{mods}+{}",
+                    if kind == "hold_wheel" {
+                        "wheel".into()
+                    } else {
+                        format!("{}_click", s(&tr["button"]))
+                    }
+                )
+            }
+            _ => "long_press".into(),
+        };
+        let first = if kind == "chord" {
+            name.clone()
+        } else if kind == "sequence" {
+            list(&tr["steps"]).first().map(chord).unwrap_or_default()
+        } else {
+            String::new()
+        };
+        if RESERVED.contains(&first.as_str()) {
+            issue(
+                errors,
+                "T_KEYMAP",
+                cap,
+                &at,
+                "key chord is reserved by the browser or operating system",
+            );
+        }
+        if b["enabled"] != false && !seen.insert(format!("{} {name}", s(&b["scope"]))) {
+            issue(
+                errors,
+                "T_KEYMAP",
+                cap,
+                &at,
+                "key trigger repeats in the same scope",
+            );
+        }
+        if tg["kind"] == "setting" {
+            if let Some(d) = w.get("setting", s(&tg["setting"])) {
+                let k = s(&d["value_type"]["kind"]);
+                let action = s(&tg["do"]);
+                if (action == "toggle" && k != "bool")
+                    || (action == "cycle" && k != "choice")
+                    || (action == "step" && !["int", "decimal"].contains(&k))
+                {
+                    issue(
+                        errors,
+                        "T_KEYMAP",
+                        cap,
+                        &at,
+                        "setting action has incompatible value type",
+                    );
+                }
+                if action == "step" && tg.get("step").is_none() {
+                    issue(
+                        errors,
+                        "T_KEYMAP",
+                        cap,
+                        &at,
+                        "a step binding needs its step",
+                    );
+                }
+                if action == "set" {
+                    if let Some(x) = tg.get("value") {
+                        value(
+                            w,
+                            schemas,
+                            &d["value_type"],
+                            x,
+                            cap,
+                            &format!("{at}.value"),
+                            errors,
+                            cache,
+                        );
+                    } else {
+                        issue(
+                            errors,
+                            "T_KEYMAP",
+                            cap,
+                            &at,
+                            "a set binding needs its value",
+                        );
+                    }
+                }
+                if tg["scope"].is_string() && !list(&d["scopes"]).contains(&tg["scope"]) {
+                    issue(
+                        errors,
+                        "T_KEYMAP",
+                        cap,
+                        &at,
+                        "setting does not allow this scope",
+                    );
+                }
+            }
+        }
+        if tg["kind"] == "menu"
+            && w.get("capsule", s(&tg["menu"]))
+                .is_some_and(|m| m["type"]["id"] != "menu")
+        {
+            issue(
+                errors,
+                "T_KEYMAP",
+                cap,
+                &at,
+                "menu target has a different capsule type",
+            );
+        }
+        if kind == "hold_wheel"
+            && !((tg["kind"] == "action"
+                && STEPPABLE_ACTIONS.contains(&s(&tg["action"])))
+                || (tg["kind"] == "setting" && ["step", "cycle"].contains(&s(&tg["do"]))))
+        {
+            issue(
+                errors,
+                "T_KEYMAP",
+                cap,
+                &at,
+                "wheel requires a stepping action",
+            );
+        }
+    }
+}
+fn value_inner(
+    w: &World,
+    schemas: &Schemas,
+    vt: &Value,
+    v: &Value,
+    cap: &str,
+    path: &str,
+    errors: &mut Vec<Diagnostic>,
+    cache: &mut ValueCache,
+) {
+    let bad = |errors: &mut Vec<Diagnostic>, message: String| {
+        issue(errors, "T_VALUE", cap, path, message)
+    };
+    let kind = s(&vt["kind"]);
+    match kind {
+        "bool" => {
+            if !v.is_boolean() {
+                bad(errors, "expected true/false".into());
+            }
+        }
+        "int" => match integer(v) {
+            None => bad(errors, "expected a whole number".into()),
+            Some(n) => {
+                if (n < integer(&vt["min"]).unwrap_or(f64::NEG_INFINITY)
+                    || n > integer(&vt["max"]).unwrap_or(f64::INFINITY))
+                    && !list(&vt["special"]).iter().any(|s| same(&s["value"], v))
+                {
+                    bad(errors, "integer outside declared bounds".into());
+                }
+            }
+        },
+        "decimal" => match decimal(v) {
+            None => bad(errors, "expected an exact decimal string".into()),
+            Some(n) => {
+                if decimal(&vt["min"]).is_some_and(|m| n < m)
+                    || decimal(&vt["max"]).is_some_and(|m| n > m)
+                {
+                    bad(errors, "decimal outside declared bounds".into());
+                }
+            }
+        },
+        "optional" => {
+            if !v.is_null() {
+                value(w, schemas, &vt["of"], v, cap, path, errors, cache);
+            }
+        }
+        "union" => {
+            if !v.is_object() {
+                bad(errors, "expected a tagged union record".into());
+                return;
+            }
+            if entries(v).any(|(k, _)| !["case", "value"].contains(&k.as_str())) {
+                bad(errors, "unknown union field".into());
+            }
+            if let Some(t) = v["case"].as_str().and_then(|k| vt["cases"].get(k)) {
+                if let Some(x) = v.get("value") {
+                    value(
+                        w,
+                        schemas,
+                        t,
+                        x,
+                        cap,
+                        &format!("{path}.value"),
+                        errors,
+                        cache,
+                    );
+                } else {
+                    bad(errors, "union is missing value".into());
+                }
+            } else {
+                bad(errors, "unknown union case".into());
+            }
+        }
+        "interval" => {
+            if !v.is_object() {
+                bad(errors, "expected an interval record".into());
+                return;
+            }
+            let before = errors.len();
+            for (k, _) in entries(v) {
+                if !["lo", "hi", "best", "lo_inclusive", "hi_inclusive"].contains(&k.as_str()) {
+                    bad(errors, format!("unknown interval field {k}"));
+                }
+            }
+            for k in ["lo_inclusive", "hi_inclusive"] {
+                if v.get(k).is_some_and(|x| !x.is_boolean()) {
+                    bad(errors, format!("{k} must be true/false"));
+                }
+            }
+            if v.get("best").is_some() && vt["with_best"] != true {
+                bad(errors, "best requires with_best: true".into());
+            }
+            for k in ["lo", "hi", "best"] {
+                if let Some(x) = v.get(k) {
+                    value(
+                        w,
+                        schemas,
+                        &vt["of"],
+                        x,
+                        cap,
+                        &format!("{path}.{k}"),
+                        errors,
+                        cache,
+                    );
+                }
+            }
+            if errors.len() != before {
+                return;
+            }
+            let cmp = |a: &Value, b: &Value| {
+                if s(&vt["of"]["kind"]) == "decimal" {
+                    decimal(a).zip(decimal(b)).map(|(a, b)| a.cmp(&b))
+                } else {
+                    integer(a)
+                        .zip(integer(b))
+                        .and_then(|(a, b)| a.partial_cmp(&b))
+                }
+            };
+            if v.get("lo").is_some()
+                && v.get("hi").is_some()
+                && cmp(&v["lo"], &v["hi"]) == Some(std::cmp::Ordering::Greater)
+            {
+                bad(errors, "interval lo is above hi".into());
+            }
+            if v.get("best").is_some() {
+                for (k, inclusive, wrong) in [
+                    ("lo", "lo_inclusive", std::cmp::Ordering::Less),
+                    ("hi", "hi_inclusive", std::cmp::Ordering::Greater),
+                ] {
+                    if v.get(k).is_some()
+                        && cmp(&v["best"], &v[k])
+                            .is_some_and(|c| c == wrong || (c.is_eq() && v[inclusive] == false))
+                    {
+                        bad(errors, format!("interval best is outside {k} bound"));
+                    }
+                }
+            }
+        }
+        "date" => {
+            let text = s(v);
+            let valid = matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", text);
+            if !valid {
+                bad(errors, "expected date YYYY-MM-DD".into());
+                return;
+            }
+            let y: u32 = text[..4].parse().unwrap();
+            let m: usize = text[5..7].parse().unwrap();
+            let d: u32 = text[8..].parse().unwrap();
+            let days = [
+                31,
+                if y % 4 == 0 && (y % 100 != 0 || y % 400 == 0) {
+                    29
+                } else {
+                    28
+                },
+                31,
+                30,
+                31,
+                30,
+                31,
+                31,
+                30,
+                31,
+                30,
+                31,
+            ];
+            if !(1..=12).contains(&m) || d == 0 || d > days[m - 1] {
+                bad(errors, "invalid calendar date".into());
+            }
+        }
+        "time_of_day" => {
+            if !integer(v).is_some_and(|n| (0.0..=86_399_999.0).contains(&n)) {
+                bad(
+                    errors,
+                    "expected time_of_day 0..86399999 ms after midnight".into(),
+                );
+            }
+        }
+        "zone" => {
+            if !v
+                .as_str()
+                .is_some_and(|x| matches("^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z][A-Za-z0-9_+-]*)*$", x))
+            {
+                bad(errors, "expected an IANA-shaped zone name".into());
+            }
+        }
+        "text" => {
+            if let Some(text) = v.as_str() {
+                if text.len() as f64 > integer(&vt["max_bytes"]).unwrap_or(f64::INFINITY) {
+                    bad(errors, "text exceeds byte limit".into());
+                }
+                let pattern = match s(&vt["format"]) {
+                    "token" => Some("^[a-z][a-z0-9_-]{0,63}$"),
+                    "text_key" => Some("^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$"),
+                    "uri" => Some("^https://[^\\s]+$"),
+                    _ => None,
+                };
+                if pattern.is_some_and(|p| !matches(p, text)) {
+                    bad(errors, "text has invalid format".into());
+                }
+            } else {
+                bad(errors, "expected text".into());
+            }
+        }
+        "choice" => {
+            if !list(&vt["values"]).iter().any(|x| same(x, v)) {
+                bad(errors, "value is not a declared choice".into());
+            }
+        }
+        "colour" => {
+            if let Some(text) = v.as_str() {
+                if !matches("^#[0-9a-f]{6}([0-9a-f]{2})?$", text) {
+                    bad(errors, "invalid colour".into());
+                }
+            } else if v.as_object().is_some_and(|m| m.len() == 1) && v["token"].is_string() {
+                token(w, s(&v["token"]), "colour", cap, path, errors);
+            } else {
+                bad(errors, "expected colour or token reference".into());
+            }
+        }
+        "length" => {
+            let text = s(v);
+            let (digits, unit) = if text == "auto" {
+                ("", "auto")
+            } else if let Some(n) = text.strip_suffix("px") {
+                (n, "px")
+            } else if let Some(n) = text.strip_suffix('%') {
+                (n, "percent")
+            } else {
+                bad(errors, "invalid length".into());
+                return;
+            };
+            if unit != "auto" && (digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()))
+            {
+                bad(errors, "invalid length".into());
+            }
+            if !list(&vt["units"]).iter().any(|x| s(x) == unit) {
+                bad(errors, "length unit is not allowed".into());
+            }
+            if unit == "px" {
+                let n = digits.parse::<f64>().unwrap_or(f64::INFINITY);
+                if integer(&vt["min_px"]).is_some_and(|m| n < m)
+                    || integer(&vt["max_px"]).is_some_and(|m| n > m)
+                {
+                    bad(errors, "length outside bounds".into());
+                }
+            }
+        }
+        "duration" | "timestamp" => {
+            if !integer(v).is_some_and(|n| {
+                if kind == "timestamp" {
+                    n >= 0.0
+                } else {
+                    n >= integer(&vt["min_ms"]).unwrap_or(f64::NEG_INFINITY)
+                        && n <= integer(&vt["max_ms"]).unwrap_or(f64::INFINITY)
+                }
+            }) {
+                bad(errors, format!("invalid {kind}"));
+            }
+        }
+        "ref" => {
+            if !v.as_str().is_some_and(|text| {
+                matches(
+                    if ["token", "part"].contains(&s(&vt["to"])) {
+                        "^[a-z][a-z0-9_-]{0,63}$"
+                    } else {
+                        "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$"
+                    },
+                    text,
+                )
+            }) {
+                bad(errors, "invalid reference id".into());
+            }
+        }
+        "list" => {
+            let Some(items) = v.as_array() else {
+                bad(errors, "expected a list".into());
+                return;
+            };
+            if items.len() as f64 > integer(&vt["max_items"]).unwrap_or(f64::INFINITY)
+                || (items.len() as f64) < integer(&vt["min_items"]).unwrap_or(0.0)
+            {
+                bad(errors, "list length outside bounds".into());
+            }
+            if vt["unique"] == true
+                && items
+                    .iter()
+                    .enumerate()
+                    .any(|(i, x)| items[..i].iter().any(|y| same(x, y)))
+            {
+                bad(errors, "items repeat".into());
+            }
+            for (i, x) in items.iter().enumerate() {
+                value(
+                    w,
+                    schemas,
+                    &vt["item"],
+                    x,
+                    cap,
+                    &format!("{path}[{i}]"),
+                    errors,
+                    cache,
+                );
+            }
+        }
+        "map" | "object" => {
+            let Some(items) = v.as_object() else {
+                bad(errors, "expected a record".into());
+                return;
+            };
+            if kind == "map" && items.len() as f64 > integer(&vt["max_entries"]).unwrap_or(f64::INFINITY)
+            {
+                bad(errors, "too many map entries".into());
+            }
+            if kind == "object" {
+                for r in list(&vt["required"]) {
+                    if !items.contains_key(s(r)) {
+                        bad(errors, format!("missing {r}"));
+                    }
+                }
+            }
+            for (k, x) in items {
+                let t = if kind == "map" {
+                    if !matches("^[a-z][a-z0-9_-]{0,63}$", k) {
+                        bad(errors, format!("invalid map key {k}"));
+                    }
+                    Some(&vt["value"])
+                } else {
+                    vt["fields"].get(k)
+                };
+                if let Some(t) = t {
+                    value(w, schemas, t, x, cap, &format!("{path}.{k}"), errors, cache);
+                } else {
+                    bad(errors, format!("unknown field {k}"));
+                }
+            }
+        }
+        "signal" => bad(errors, "a signal has no stored value".into()),
+        "style" | "menu" | "keymap" => {
+            let (schema, def) = match kind {
+                "style" => ("design", "PartStyle"),
+                "menu" => ("menu", "Menu"),
+                _ => ("keymap", "Keymap"),
+            };
+            let sc = &schemas.docs[&format!("urn:capsuleer:{schema}:1")];
+            let failures = schemas.check(&sc["$defs"][def], v, path, sc, cap);
+            if !failures.is_empty() {
+                for e in failures {
+                    issue(errors, "T_VALUE", cap, &e.path, e.message);
+                }
+                return;
+            }
+            if kind == "style" {
+                for (state, props) in entries(v) {
+                    for (prop, x) in entries(props) {
+                        let want = DESIGN_TOKEN_KIND.iter()
+                            .find(|(name, _)| *name == prop.as_str())
+                            .map(|(_, kind)| *kind).unwrap_or("");
+                        for r in x
+                            .as_array()
+                            .map(Vec::as_slice)
+                            .unwrap_or(std::slice::from_ref(x))
+                        {
+                            if let Some(t) = r["token"].as_str() {
+                                token(w, t, want, cap, &format!("{path}.{state}.{prop}"), errors);
+                            }
+                        }
+                    }
+                }
+            }
+            if kind == "keymap" {
+                keymap(w, schemas, v, cap, path, errors, cache);
+            }
+        }
+        _ => bad(errors, format!("unknown value type {kind}")),
+    }
+}
+
+fn declared(w: &World, c: &Value) -> Vec<Value> {
+    w.get("type", s(&c["type"]["id"]))
+        .into_iter()
+        .flat_map(|t| list(&t["ports"]).iter())
+        .chain(list(&c["ports"]).iter())
+        .cloned()
+        .collect()
+}
+fn container<'a>(w: &'a World, c: &Value) -> Option<&'a Value> {
+    let mut p = w.get("capsule", s(&c["home"]["capsule"]));
+    let mut seen = BTreeSet::new();
+    while let Some(v) = p {
+        if s(&v["type"]["id"]) != "group" || !seen.insert(s(&v["id"]).to_string()) {
+            break;
+        }
+        p = w.get("capsule", s(&v["home"]["capsule"]));
+    }
+    p
+}
+fn given(ports: &[Value], direction: &Value) -> Vec<Value> {
+    ports.iter().map(|p| { let dir=direction.as_str().unwrap_or(s(&p["direction"])); json!({"name":p["name"],"direction":dir,"type":p["value_type"],"required":p["required"].as_bool().unwrap_or(direction=="in"),"many":p["many"].as_bool().unwrap_or(false)}) }).collect()
+}
+fn derived(w: &World, o: &Value, from: &str) -> Value {
+    let vt = &o["value_type"];
+    let optional = |t: &Value| {
+        if t.is_null() {
+            Value::Null
+        } else {
+            json!({"kind":"optional","of":t})
+        }
+    };
+    match from {
+        "value_type" => vt.clone(),
+        "variable" => w
+            .get("capsule", s(&o["variable"]))
+            .map(|c| w.op(c)["value_type"].clone())
+            .unwrap_or(Value::Null),
+        "state_field" => w
+            .get("capsule", s(&o["capsule"]))
+            .map(|c| c["state_fields"][s(&o["field"])]["value_type"].clone())
+            .unwrap_or(Value::Null),
+        "inner" => vt["of"].clone(),
+        "field" => {
+            let t = &vt["fields"][s(&o["field"])];
+            if list(&vt["required"]).contains(&o["field"]) {
+                t.clone()
+            } else {
+                optional(t)
+            }
+        }
+        "case_value" => vt["cases"][s(&o["case"])].clone(),
+        "optional_case" => optional(&vt["cases"][s(&o["case"])]),
+        "optional_inner" => optional(&vt["of"]),
+        "result_type" => o["result_type"].clone(),
+        "list_result" => w
+            .get("capsule", s(&o["component"]))
+            .and_then(|c| {
+                declared(w, c)
+                    .into_iter()
+                    .find(|p| p["name"] == "out" && p["direction"] == "out")
+            })
+            .map(|p| json!({"kind":"list","item":p["value_type"],"max_items":vt["max_items"]}))
+            .unwrap_or(Value::Null),
+        "filtered_list" => {
+            let mut v = vt.clone();
+            if v.is_object() {
+                v["min_items"] = json!(0);
+            }
+            v
+        }
+        "groups" => {
+            json!({"kind":"map","value":{"kind":"list","item":vt["item"],"max_items":vt["max_items"]},"max_entries":vt["max_items"]})
+        }
+        _ => Value::Null,
+    }
+}
+fn signature(w: &World, c: &Value, o: &Value, e: &Value) -> Option<Vec<Value>> {
+    let from = &e["ports_from"];
+    if from["source"] == "interface" {
+        return None;
+    }
+    let mut own: Vec<Value> = list(&e["ports"])
+        .iter()
+        .filter(|p| {
+            entries(&p["only_when"]).all(|(k, v)| {
+                let mut at = o;
+                for key in k.split('.') {
+                    at = &at[key];
+                }
+                if at.is_null() && o["name"] == "branch" && k == "kind" {
+                    return v == "boolean";
+                }
+                let text = if let Some(s) = at.as_str() {
+                    s.to_string()
+                } else {
+                    at.to_string()
+                };
+                s(v) == text
+            })
+        })
+        .map(|p| {
+            let mut p = p.clone();
+            if let Some(from) = p["type"]["from"].as_str() {
+                p["type"] = derived(w, o, from);
+            }
+            p
+        })
+        .collect();
+    let extra=match s(&from["source"]) {
+        "component" => {
+            let mut ps=given(&w.get("capsule",s(&o["component"])).map(|c| declared(w,c)).unwrap_or_default(),&from["direction"]);
+            if o["each"]==true { for p in &mut ps { p["type"]=json!({"kind":"list","item":p["type"],"max_items":o["max_items"]}); } } ps
+        },
+        "record_fields" => entries(&o["value_type"]["fields"]).map(|(field,t)| json!({"name":o["field_ports"].get(field).cloned().unwrap_or(json!(field)),"direction":"in","type":t,"required":list(&o["value_type"]["required"]).contains(&json!(field))})).collect(),
+        "script_outputs" => given(&container(w,c).map(|c| declared(w,c).into_iter().filter(|p| p["direction"]=="out").collect::<Vec<_>>()).unwrap_or_default(),&from["direction"]),
+        "action" => given(w.get("effect",s(&o["action"])).map(|e| list(&e["ports"])).unwrap_or(&[]),&from["direction"]),
+        "event" => { let event=if o["name"]=="emit" || EVENT_WAITS.contains(&s(&o["name"])) {s(&o["event"])} else if o["on"]=="button" {"gesture.press"} else if o["on"]=="change" {"state.changed"} else {s(&o["ref"])}; given(w.get("event",event).map(|e| list(&e["payload"])).unwrap_or(&[]),&from["direction"]) },
+        _ => vec![],
+    };
+    own.extend(extra);
+    Some(own)
+}
+fn ports(
+    w: &World,
+    schemas: &Schemas,
+    c: &Value,
+    path: &str,
+    errors: &mut Vec<Diagnostic>,
+) -> Vec<Value> {
+    let id = s(&c["id"]);
+    let declarations = declared(w, c);
+    let o = w.op(c);
+    if !c["logic"].is_object()
+        && [
+            "variable",
+            "timer",
+            "trigger",
+            "state_get",
+            "state_set",
+            "debounce",
+            "throttle",
+            "timer_start",
+            "timer_cancel",
+        ]
+        .contains(&s(&o["name"]))
+    {
+        let sc = &schemas.docs["urn:capsuleer:capsule:1"];
+        for e in schemas.check(&sc["$defs"]["Op"], &o, &format!("{path}.logic.op"), sc, id) {
+            issue(errors, "T_EFFECTIVE_OP", id, &e.path, e.message);
+        }
+    }
+    let Some(e) = w.get("op", s(&o["name"])) else {
+        return declarations;
+    };
+    let Some(sig) = signature(w, c, &o, e) else {
+        return declarations;
+    };
+    let mut bound: BTreeMap<String, Value> = BTreeMap::new();
+    let mut seen = BTreeSet::new();
+    for (i, d) in declarations.iter().enumerate() {
+        let name = s(&d["name"]);
+        let p = format!("{path}.ports[{i}]");
+        if !seen.insert(name) {
+            issue(errors, "T_PORT_DUPLICATE", id, &p, "port names repeat");
+            continue;
+        }
+        let Some(port) = sig.iter().find(|p| p["name"] == d["name"]) else {
+            issue(
+                errors,
+                "T_UNKNOWN_PORT",
+                id,
+                &format!("{p}.name"),
+                format!("{} has no port {name}", o["name"]),
+            );
+            errors.last_mut().unwrap().nearest = nearest(name, sig.iter().map(|p| s(&p["name"])));
+            continue;
+        };
+        if d["direction"] != port["direction"] {
+            issue(
+                errors,
+                "T_PORT_DIRECTION",
+                id,
+                &format!("{p}.direction"),
+                "port direction differs from signature",
+            );
+        }
+        for flag in ["required", "many"] {
+            if d.get(flag).is_some()
+                && d[flag].as_bool() != Some(port[flag].as_bool().unwrap_or(false))
+            {
+                issue(
+                    errors,
+                    "T_PORT_FLAG",
+                    id,
+                    &format!("{p}.{flag}"),
+                    format!("port {flag} differs from signature"),
+                );
+            }
+        }
+        let t = &port["type"];
+        let variable = t.as_str().or(t["list_of"].as_str());
+        if let Some(v) = variable {
+            let vt = if t.is_string() {
+                &d["value_type"]
+            } else if d["value_type"]["kind"] == "list" {
+                &d["value_type"]["item"]
+            } else {
+                issue(errors, "T_PORT_TYPE", id, &p, "port must be a list");
+                continue;
+            };
+            if let Some(previous) = bound.get(v) {
+                if !same_type(previous, vt) {
+                    issue(
+                        errors,
+                        "T_SHARED_TYPE",
+                        id,
+                        &format!("{p}.value_type"),
+                        format!(
+                            "{} ports sharing {v} must have the same value type",
+                            s(&o["name"])
+                        ),
+                    );
+                }
+            } else {
+                bound.insert(v.into(), vt.clone());
+                let rule = &e["type_vars"][v];
+                let when = &rule["kinds_when"];
+                let kinds = if list(&when["values"]).contains(&o[s(&when["param"])]) {
+                    &when["kinds"]
+                } else {
+                    &rule["kinds"]
+                };
+                if kinds.is_array() && !list(kinds).contains(&vt["kind"]) {
+                    issue(
+                        errors,
+                        "T_OP_KIND",
+                        id,
+                        &format!("{p}.value_type"),
+                        "value kind is not allowed by the op signature",
+                    );
+                }
+                if (rule["unit"].is_string() && rule["unit"] != vt["unit"])
+                    || (rule["unit_param"].is_string() && o[s(&rule["unit_param"])] != vt["unit"])
+                {
+                    issue(
+                        errors,
+                        "T_OP_UNIT",
+                        id,
+                        &format!("{p}.value_type.unit"),
+                        "port unit differs from the op signature",
+                    );
+                }
+            }
+        } else if !t.is_null() && !same_type(t, &d["value_type"]) {
+            issue(
+                errors,
+                "T_PORT_TYPE",
+                id,
+                &format!("{p}.value_type"),
+                format!("expected {t}, got {}", d["value_type"]),
+            );
+        }
+    }
+    let mut result = vec![];
+    for p in sig {
+        let d = declarations.iter().find(|d| d["name"] == p["name"]);
+        let t = &p["type"];
+        let vt = if let Some(d) = d {
+            d["value_type"].clone()
+        } else if let Some(v) = t.as_str() {
+            bound.get(v).cloned().unwrap_or(Value::Null)
+        } else if t["list_of"].is_string() {
+            Value::Null
+        } else {
+            t.clone()
+        };
+        if vt.is_null() {
+            issue(
+                errors,
+                "T_UNBOUND_TYPE",
+                id,
+                path,
+                format!("{} cannot resolve type of port {}", o["name"], p["name"]),
+            );
+            continue;
+        }
+        result.push(json!({"name":p["name"],"direction":p["direction"],"value_type":vt,"required":p["required"],"many":p["many"]}));
+    }
+    result
+}
+
+fn values_of(
+    w: &World,
+    schemas: &Schemas,
+    values: &Value,
+    ps: &[Value],
+    direction: &str,
+    required: bool,
+    cap: &str,
+    path: &str,
+    errors: &mut Vec<Diagnostic>,
+    cache: &mut ValueCache,
+) {
+    for (name, v) in entries(values) {
+        let Some(p) = ps
+            .iter()
+            .find(|p| s(&p["name"]) == name && s(&p["direction"]) == direction)
+        else {
+            issue(
+                errors,
+                "T_UNKNOWN_PORT",
+                cap,
+                &format!("{path}.{name}"),
+                format!("undeclared {direction} port {name}"),
+            );
+            errors.last_mut().unwrap().nearest = nearest(
+                name,
+                ps.iter()
+                    .filter(|p| s(&p["direction"]) == direction)
+                    .map(|p| s(&p["name"])),
+            );
+            continue;
+        };
+        if p["value_type"]["kind"] == "signal" {
+            if !same(v, &json!({"signal":true})) {
+                issue(
+                    errors,
+                    "T_SIGNAL",
+                    cap,
+                    &format!("{path}.{name}"),
+                    "signal requires an occurrence, not a stored value",
+                );
+            }
+        } else {
+            value(
+                w,
+                schemas,
+                &p["value_type"],
+                v,
+                cap,
+                &format!("{path}.{name}"),
+                errors,
+                cache,
+            );
+        }
+    }
+    if required {
+        for p in ps {
+            if s(&p["direction"]) == direction
+                && p["required"] == true
+                && values.get(s(&p["name"])).is_none()
+            {
+                issue(
+                    errors,
+                    "T_MISSING_INPUT",
+                    cap,
+                    path,
+                    format!("missing fixed input {}", p["name"]),
+                );
+            }
+        }
+    }
+}
+
+pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) {
+    let mut values = ValueCache::new();
+    for (id, e) in w.table("setting") {
+        let d = &e.value;
+        units(
+            w,
+            &d["value_type"],
+            "",
+            &format!("{}.value_type", e.path),
+            errors,
+        );
+        value(
+            w,
+            schemas,
+            &d["value_type"],
+            &d["default"],
+            "",
+            &format!("{}.default", e.path),
+            errors,
+            &mut values,
+        );
+        if d["value_type"]["kind"] == "signal" {
+            issue(
+                errors,
+                "T_VALUE",
+                "",
+                &e.path,
+                "a setting cannot be a signal",
+            );
+        }
+        for (i, dep) in list(&d["depends_on"]).iter().enumerate() {
+            if let Some(other) = w.get("setting", s(&dep["setting"])) {
+                value(
+                    w,
+                    schemas,
+                    &other["value_type"],
+                    &dep["equals"],
+                    "",
+                    &format!("{}.depends_on[{i}].equals", e.path),
+                    errors,
+                    &mut values,
+                );
+            }
+        }
+        let _ = id;
+    }
+    for kind in ["type", "event", "effect"] {
+        for e in w.table(kind).values() {
+            let d = &e.value;
+            for (i, p) in list(&d[if kind == "event" { "payload" } else { "ports" }])
+                .iter()
+                .enumerate()
+            {
+                units(
+                    w,
+                    &p["value_type"],
+                    "",
+                    &format!("{}.ports[{i}]", e.path),
+                    errors,
+                );
+            }
+            if kind == "type" {
+                for (k, v) in entries(&d["defaults"]) {
+                    if let Some(setting) = w.get("setting", k) {
+                        value(
+                            w,
+                            schemas,
+                            &setting["value_type"],
+                            v,
+                            "",
+                            &format!("{}.defaults.{k}", e.path),
+                            errors,
+                            &mut values,
+                        );
+                    }
+                }
+            }
+            if kind == "type" {
+                if let Some(r) = w.get("renderer", s(&d["renderer"])) {
+                    for f in list(&d["forms"]) {
+                        if !list(&r["forms"]).contains(f) {
+                            issue(
+                                errors,
+                                "T_RENDERER_FORM",
+                                "",
+                                &format!("{}.forms", e.path),
+                                "renderer cannot draw this form",
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for e in w.table("op").values() {
+        for p in list(&e.value["ports"]) {
+            let t = &p["type"];
+            if let Some(v) = t.as_str().or(t["list_of"].as_str()) {
+                if e.value["type_vars"].get(v).is_none() {
+                    issue(
+                        errors,
+                        "T_TYPE_VARIABLE",
+                        "",
+                        &e.path,
+                        format!("undeclared type variable {v}"),
+                    );
+                }
+            } else if !t["from"].is_string() {
+                units(w, t, "", &e.path, errors);
+            }
+        }
+        for (_, r) in entries(&e.value["type_vars"]) {
+            units(w, r, "", &e.path, errors);
+        }
+    }
+    let mut all = BTreeMap::new();
+    for (id, e) in w.table("capsule") {
+        all.insert(id.clone(), ports(w, schemas, &e.value, &e.path, errors));
+    }
+    for (id, e) in w.table("capsule") {
+        let c = &e.value;
+        let path = &e.path;
+        let o = w.op(c);
+        let name = s(&o["name"]);
+        let ps = &all[id];
+        let mut names = BTreeSet::new();
+        for p in ps {
+            if !names.insert(s(&p["name"])) {
+                issue(errors, "T_PORT_DUPLICATE", id, path, "port names repeat");
+            }
+        }
+        for (i, p) in list(&c["ports"]).iter().enumerate() {
+            units(
+                w,
+                &p["value_type"],
+                id,
+                &format!("{path}.ports[{i}]"),
+                errors,
+            );
+        }
+        for (field, d) in entries(&c["state_fields"]) {
+            units(
+                w,
+                &d["value_type"],
+                id,
+                &format!("{path}.state_fields.{field}"),
+                errors,
+            );
+            value(
+                w,
+                schemas,
+                &d["value_type"],
+                &d["default"],
+                id,
+                &format!("{path}.state_fields.{field}.default"),
+                errors,
+                &mut values,
+            );
+        }
+        for (k, v) in entries(&c["values"]) {
+            if let Some(d) = w.get("setting", k) {
+                value(
+                    w,
+                    schemas,
+                    &d["value_type"],
+                    v,
+                    id,
+                    &format!("{path}.values.{k}"),
+                    errors,
+                    &mut values,
+                );
+            }
+        }
+        for (i, b) in list(&c["bindings"]).iter().enumerate() {
+            let p = ps.iter().find(|p| p["name"] == b["port"]);
+            if p.is_none() {
+                issue(
+                    errors,
+                    "T_UNKNOWN_PORT",
+                    id,
+                    &format!("{path}.bindings[{i}].port"),
+                    "binding for unknown port",
+                );
+                errors.last_mut().unwrap().nearest =
+                    nearest(s(&b["port"]), ps.iter().map(|p| s(&p["name"])));
+            }
+            if b["source"]["kind"] == "variable" {
+                if let (Some(p), Some(v)) = (p, w.get("capsule", s(&b["source"]["ref"]))) {
+                    if !same_type(&p["value_type"], &w.op(v)["value_type"]) {
+                        issue(
+                            errors,
+                            "T_BINDING_TYPE",
+                            id,
+                            &format!("{path}.bindings[{i}]"),
+                            "variable binding type differs from port",
+                        );
+                    }
+                }
+            }
+        }
+        if !o.is_null() {
+            let op_path = format!("{path}.logic.op");
+            units(w, &o["value_type"], id, &op_path, errors);
+            units(w, &o["result_type"], id, &op_path, errors);
+            if let Some(t) = w.get("type", s(&c["type"]["id"])) {
+                if t["logic"]["op"].is_string() && t["logic"]["op"] != o["name"] {
+                    issue(
+                        errors,
+                        "T_OP_TYPE",
+                        id,
+                        &op_path,
+                        "op differs from the capsule type's op",
+                    );
+                }
+            }
+            if ["const", "variable"].contains(&name) {
+                value(
+                    w,
+                    schemas,
+                    &o["value_type"],
+                    &o["value"],
+                    id,
+                    &format!("{op_path}.value"),
+                    errors,
+                    &mut values,
+                );
+            }
+            let timeout = if name == "effect" {
+                Some("logic.effect_timeout_ms")
+            } else if EVENT_WAITS.contains(&name) {
+                Some("logic.wait_timeout_ms")
+            } else if name == "use"
+                && w.get("capsule", s(&o["component"]))
+                    .is_some_and(|c| w.op(c)["name"] == "script")
+            {
+                Some("logic.call_timeout_ms")
+            } else {
+                None
+            };
+            if let (Some(setting), Some(n)) = (timeout, o.get("timeout_ms")) {
+                if let Some(d) = w.get("setting", setting) {
+                    value(
+                        w,
+                        schemas,
+                        &d["value_type"],
+                        n,
+                        id,
+                        &format!("{op_path}.timeout_ms"),
+                        errors,
+                        &mut values,
+                    );
+                }
+            }
+            if o["unit"].is_string() {
+                units(w, &json!({"unit":o["unit"]}), id, &op_path, errors);
+            }
+            if name == "convert" {
+                if let Some(to) = w.get("unit", s(&o["unit"])) {
+                    for p in ps
+                        .iter()
+                        .filter(|p| p["direction"] == "in" && p["value_type"]["unit"].is_string())
+                    {
+                        if let Some(from) = w.get("unit", s(&p["value_type"]["unit"])) {
+                            if from["dimension"] != to["dimension"] {
+                                issue(
+                                    errors,
+                                    "T_UNIT_DIMENSION",
+                                    id,
+                                    &op_path,
+                                    "units convert only within one dimension",
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+            if name == "record_get" && o["value_type"]["fields"].get(s(&o["field"])).is_none() {
+                issue(
+                    errors,
+                    "T_RECORD_FIELD",
+                    id,
+                    &format!("{op_path}.field"),
+                    "record_get names unknown field",
+                );
+                errors.last_mut().unwrap().nearest = nearest(
+                    s(&o["field"]),
+                    entries(&o["value_type"]["fields"]).map(|(k, _)| k.as_str()),
+                );
+            }
+            if name == "record_make" {
+                let fields = &o["value_type"]["fields"];
+                let names: Vec<_> = entries(fields)
+                    .map(|(k, _)| o["field_ports"].get(k).cloned().unwrap_or(json!(k)))
+                    .collect();
+                if names.contains(&json!("out"))
+                    || names
+                        .iter()
+                        .enumerate()
+                        .any(|(i, n)| names[..i].contains(n))
+                    || entries(&o["field_ports"]).any(|(k, _)| fields.get(k).is_none())
+                {
+                    issue(errors,"T_RECORD_FIELD",id,&op_path,"record_make field ports must name declared fields, be unique and avoid output out");
+                }
+            }
+            if ["union_make", "union_read"].contains(&name)
+                && o["value_type"]["cases"].get(s(&o["case"])).is_none()
+            {
+                issue(
+                    errors,
+                    "T_UNION_CASE",
+                    id,
+                    &format!("{op_path}.case"),
+                    "unknown union case",
+                );
+            }
+            if name == "interval_math"
+                && !["int", "decimal", "duration"].contains(&s(&o["value_type"]["of"]["kind"]))
+            {
+                issue(
+                    errors,
+                    "T_OP_KIND",
+                    id,
+                    &op_path,
+                    "interval_math requires numeric intervals",
+                );
+            }
+            if name == "sort"
+                && !ORDERED.contains(&s(&o["value_type"]["item"]["kind"]))
+            {
+                issue(
+                    errors,
+                    "T_OP_KIND",
+                    id,
+                    &op_path,
+                    "sort requires ordered scalar items",
+                );
+            }
+            if LIST_CALLS.contains(&name) {
+                if let Some(comp) = w.get("capsule", s(&o["component"])) {
+                    let iface = declared(w, comp);
+                    let result = iface
+                        .iter()
+                        .find(|p| p["name"] == "out" && p["direction"] == "out")
+                        .map(|p| p["value_type"].clone())
+                        .unwrap_or(Value::Null);
+                    let out = match name {
+                        "filter" => json!({"kind":"bool"}),
+                        "group" => json!({"kind":"text","max_bytes":64,"format":"token"}),
+                        "reduce" => o["result_type"].clone(),
+                        _ => result.clone(),
+                    };
+                    let mut expected = vec![
+                        ("item", "in", o["value_type"]["item"].clone()),
+                        ("out", "out", out),
+                    ];
+                    if name == "reduce" {
+                        expected.push(("accumulator", "in", o["result_type"].clone()));
+                    }
+                    if result.is_null()
+                        || iface.len() != expected.len()
+                        || expected.iter().any(|(n, d, t)| {
+                            !iface.iter().any(|p| {
+                                s(&p["name"]) == *n
+                                    && s(&p["direction"]) == *d
+                                    && same_type(&p["value_type"], t)
+                                    && p["many"] != true
+                            })
+                        })
+                    {
+                        issue(
+                            errors,
+                            "T_COMPONENT_INTERFACE",
+                            id,
+                            &op_path,
+                            "list component interface has mismatched types or units",
+                        );
+                    }
+                }
+            }
+            if name == "branch" && o["kind"].is_string() {
+                if o["kind"] == "ranges" {
+                    if !["int", "decimal", "duration", "timestamp"]
+                        .contains(&s(&o["value_type"]["kind"]))
+                    {
+                        issue(
+                            errors,
+                            "T_OP_KIND",
+                            id,
+                            &op_path,
+                            "branch ranges require interval-compatible scalar types",
+                        );
+                    }
+                    for (i, a) in list(&o["ranges"]).iter().enumerate() {
+                        value(
+                            w,
+                            schemas,
+                            &json!({"kind":"interval","of":o["value_type"]}),
+                            &a["interval"],
+                            id,
+                            &format!("{op_path}.ranges[{i}].interval"),
+                            errors,
+                            &mut values,
+                        );
+                    }
+                }
+            }
+        }
+    }
+    for e in &w.values {
+        if let Some(d) = w.get("setting", s(&e.value["setting"])) {
+            value(
+                w,
+                schemas,
+                &d["value_type"],
+                &e.value["value"],
+                s(&e.value["capsule"]),
+                &format!("{}.value", e.path),
+                errors,
+                &mut values,
+            );
+        }
+    }
+    for (id, e) in w.table("capsule") {
+        let t = &e.value["test"];
+        if !t.is_object() {
+            continue;
+        }
+        let nodes = w.component_nodes(s(&t["target"]["capsule"]));
+        let ps = all
+            .get(s(&t["target"]["capsule"]))
+            .map(Vec::as_slice)
+            .unwrap_or(&[]);
+        let path = format!("{}.test", e.path);
+        values_of(
+            w,
+            schemas,
+            &t["inputs"],
+            ps,
+            "in",
+            true,
+            id,
+            &format!("{path}.inputs"),
+            errors,
+            &mut values,
+        );
+        values_of(
+            w,
+            schemas,
+            &t["expect"]["outputs"],
+            ps,
+            "out",
+            false,
+            id,
+            &format!("{path}.expect.outputs"),
+            errors,
+            &mut values,
+        );
+        for (i, b) in list(&t["bindings"]).iter().enumerate() {
+            if !nodes.contains(s(&b["capsule"]))
+                || !w.get("capsule", s(&b["capsule"])).is_some_and(|c| {
+                    list(&c["bindings"])
+                        .iter()
+                        .any(|binding| binding["port"] == b["port"])
+                })
+            {
+                continue;
+            }
+            if let Some(p) = all
+                .get(s(&b["capsule"]))
+                .and_then(|ps| ps.iter().find(|p| p["name"] == b["port"]))
+            {
+                if p["value_type"]["kind"] == "signal" {
+                    if b["signal"] != true {
+                        issue(
+                            errors,
+                            "T_SIGNAL",
+                            id,
+                            &format!("{path}.bindings[{i}]"),
+                            "fixed signal binding requires signal: true",
+                        );
+                    }
+                } else if b.get("signal").is_some() {
+                    issue(
+                        errors,
+                        "T_SIGNAL",
+                        id,
+                        &format!("{path}.bindings[{i}]"),
+                        "signal marker requires a signal port",
+                    );
+                } else {
+                    value(
+                        w,
+                        schemas,
+                        &p["value_type"],
+                        &b["value"],
+                        id,
+                        &format!("{path}.bindings[{i}].value"),
+                        errors,
+                        &mut values,
+                    );
+                }
+            }
+        }
+        for (i, input) in list(&t["triggers"]).iter().enumerate() {
+            if !nodes.contains(s(&input["capsule"]))
+                || !w.get("capsule", s(&input["capsule"])).is_some_and(|c| {
+                    w.op(c)["name"] == "trigger"
+                        && container(w, c)
+                            .is_some_and(|owner| owner["id"] == t["target"]["capsule"])
+                })
+            {
+                continue;
+            }
+            if let Some(ps) = all.get(s(&input["capsule"])) {
+                let ps: Vec<_> = ps
+                    .iter()
+                    .map(|p| {
+                        let mut p = p.clone();
+                        p["direction"] = json!("in");
+                        p["required"] = json!(true);
+                        p
+                    })
+                    .collect();
+                values_of(
+                    w,
+                    schemas,
+                    &input["payload"],
+                    &ps,
+                    "in",
+                    true,
+                    id,
+                    &format!("{path}.triggers[{i}].payload"),
+                    errors,
+                    &mut values,
+                );
+            }
+        }
+        for (i, stub) in list(&t["effects"]["responses"]).iter().enumerate() {
+            if !nodes.contains(s(&stub["capsule"]))
+                || !w
+                    .get("capsule", s(&stub["capsule"]))
+                    .is_some_and(|c| ["effect", "emit"].contains(&s(&w.op(c)["name"])))
+            {
+                continue;
+            }
+            if let Some(ps) = all.get(s(&stub["capsule"])) {
+                values_of(
+                    w,
+                    schemas,
+                    &stub["outputs"],
+                    ps,
+                    "out",
+                    false,
+                    id,
+                    &format!("{path}.effects.responses[{i}].outputs"),
+                    errors,
+                    &mut values,
+                );
+            }
+        }
+    }
+    for (trace, path, cap) in w
+        .traces
+        .iter()
+        .map(|e| (&e.value, e.path.clone(), String::new()))
+        .chain(
+            w.table("capsule")
+                .iter()
+                .filter(|(_, e)| e.value["trace"].is_object())
+                .map(|(id, e)| (&e.value["trace"], format!("{}.trace", e.path), id.clone())),
+        )
+    {
+        if integer(&trace["world_revision"])
+            .is_some_and(|n| n < w.revision as f64)
+        {
+            continue;
+        }
+        for (i, step) in list(&trace["steps"]).iter().enumerate() {
+            let Some(ps) = all.get(s(&step["capsule"])) else {
+                continue;
+            };
+            for (group, dir) in [("inputs", "in"), ("outputs", "out")] {
+                for (name, record) in entries(&step[group]) {
+                    let source = &record["source"];
+                    let Some(origin) = w.get("capsule", s(&source["capsule"])) else {
+                        continue;
+                    };
+                    if !list(&trace["access"]).contains(&source["capsule"]) {
+                        continue;
+                    }
+                    let p = ps
+                        .iter()
+                        .find(|p| s(&p["name"]) == name && s(&p["direction"]) == dir);
+                    let source_type = if source["kind"] == "setting" {
+                        w.get("setting", s(&source["setting"]))
+                            .map(|d| d["value_type"].clone())
+                    } else {
+                        all.get(s(&source["capsule"]))
+                            .and_then(|ps| ps.iter().find(|p| p["name"] == source["port"]))
+                            .map(|p| p["value_type"].clone())
+                    };
+                    let at = format!("{path}.steps[{i}].{group}.{name}");
+                    if p.is_none()
+                        || source_type.is_none()
+                        || !same_type(&p.unwrap()["value_type"], &source_type.unwrap())
+                    {
+                        issue(
+                            errors,
+                            "T_TRACE_SHAPE",
+                            &cap,
+                            &at,
+                            "trace port and source types must match",
+                        );
+                    } else if record["secret"] != true && origin["secret"] != true {
+                        value(
+                            w,
+                            schemas,
+                            &p.unwrap()["value_type"],
+                            &record["value"],
+                            &cap,
+                            &format!("{at}.value"),
+                            errors,
+                            &mut values,
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn mirrored_reference_tables() {
+        for (name, native) in [("RESERVED", RESERVED), ("STEPPABLE_ACTIONS", STEPPABLE_ACTIONS), ("EVENT_WAITS", EVENT_WAITS), ("LIST_CALLS", LIST_CALLS), ("ordered", ORDERED)] {
+            let reference = crate::schema::reference_table(name);
+            let expected: BTreeSet<_> = list(&reference).iter().map(s).collect();
+            assert_eq!(native.iter().copied().collect::<BTreeSet<_>>(), expected, "{name}");
+            assert_eq!(native.len(), expected.len(), "{name} has duplicate entries");
+        }
+        assert_eq!(json!(ORDER), crate::schema::reference_table("ORDER"));
+        let native: BTreeMap<_, _> = DESIGN_TOKEN_KIND.iter().copied().collect();
+        assert!(same(&json!(native), &crate::schema::reference_table("DESIGN_TOKEN_KIND")));
+        assert_eq!(native.len(), DESIGN_TOKEN_KIND.len());
+    }
+    #[test]
+    fn integer_spellings_preserve_all_value_limits() {
+        let w = World::default();
+        let schemas = Schemas::default();
+        for spelling in ["1", "1.0", "1e0"] {
+            let bound: Value = serde_json::from_str(spelling).unwrap();
+            assert_eq!(integer(&bound), Some(1.0));
+            for (mut ty, field, good, bad) in [
+                (json!({"kind":"int"}), "min", json!(1), json!(0)),
+                (json!({"kind":"int"}), "max", json!(1), json!(2)),
+                (json!({"kind":"text"}), "max_bytes", json!("a"), json!("é")),
+                (json!({"kind":"list","item":{"kind":"bool"}}), "max_items", json!([true]), json!([true,false])),
+                (json!({"kind":"list","item":{"kind":"bool"}}), "min_items", json!([true]), json!([])),
+                (json!({"kind":"map","value":{"kind":"bool"}}), "max_entries", json!({"a":true}), json!({"a":true,"b":false})),
+                (json!({"kind":"length","units":["px"]}), "min_px", json!("1px"), json!("0px")),
+                (json!({"kind":"length","units":["px"]}), "max_px", json!("1px"), json!("2px")),
+                (json!({"kind":"duration"}), "min_ms", json!(1), json!(0)),
+                (json!({"kind":"duration"}), "max_ms", json!(1), json!(2)),
+            ] {
+                ty[field] = bound.clone();
+                for (v, valid) in [(good, true), (bad, false)] {
+                    let mut errors = vec![];
+                    value(&w, &schemas, &ty, &v, "probe", "$", &mut errors, &mut ValueCache::new());
+                    assert_eq!(errors.is_empty(), valid, "{field}={spelling}: {v}");
+                }
+            }
+        }
+        for invalid in [json!(1.5), json!("1"), Value::Null] {
+            assert_eq!(integer(&invalid), None);
+        }
+    }
+    #[test]
+    fn memoised_values_retain_the_callers_id_and_path() {
+        let w = World::default();
+        let schemas = Schemas::default();
+        let mut cache = ValueCache::new();
+        let ty = json!({"kind":"int","min":0,"max":1});
+        let mut errors = vec![];
+        value(
+            &w,
+            &schemas,
+            &ty,
+            &json!(2),
+            "first",
+            "$.first",
+            &mut errors,
+            &mut cache,
+        );
+        value(
+            &w,
+            &schemas,
+            &ty,
+            &json!(2),
+            "second",
+            "$.second",
+            &mut errors,
+            &mut cache,
+        );
+        assert_eq!(errors.len(), 2);
+        assert_eq!(errors[1].capsule, "second");
+        assert_eq!(errors[1].path, "$.second");
+        errors.clear();
+        value(
+            &w,
+            &schemas,
+            &json!({"kind":"int","min":0,"max":3}),
+            &json!(2),
+            "third",
+            "$.third",
+            &mut errors,
+            &mut cache,
+        );
+        assert!(
+            errors.is_empty(),
+            "the declared type is part of the cache key"
+        );
+    }
+    #[test]
+    fn stored_value_boundaries_and_exact_decimals() {
+        let w = World::default();
+        let schemas = Schemas::default();
+        let int = json!({"kind":"int","min":0,"max":10});
+        let precise = json!({"kind":"decimal","min":"9007199254740992.000000003","max":"9007199254740992.000000003"});
+        for (ty, v, valid) in [
+            (int.clone(), json!(1.0), true),
+            (int.clone(), json!(1.5), false),
+            (precise.clone(), json!("9007199254740992.000000003"), true),
+            (precise.clone(), json!("9007199254740992.000000002"), false),
+            (precise.clone(), json!("9007199254740992.000000004"), false),
+            (precise.clone(), json!(9007199254740992_u64), false),
+            (json!({"kind":"optional","of":int}), Value::Null, true),
+            (
+                json!({"kind":"union","cases":{"number":int}}),
+                json!({"case":"number","value":3}),
+                true,
+            ),
+            (
+                json!({"kind":"union","cases":{"number":int}}),
+                json!({"case":"absent","value":3}),
+                false,
+            ),
+            (
+                json!({"kind":"object","fields":{"a":int},"required":["a"]}),
+                json!({}),
+                false,
+            ),
+            (
+                json!({"kind":"list","item":int,"max_items":3,"unique":true}),
+                json!([1, 1.0]),
+                false,
+            ),
+            (
+                json!({"kind":"interval","of":precise,"with_best":true}),
+                json!({"lo":"9007199254740992.000000003","best":"9007199254740992.000000003","lo_inclusive":false}),
+                false,
+            ),
+            (json!({"kind":"interval","of":int}), json!({}), true),
+            (json!({"kind":"date"}), json!("1900-02-29"), false),
+            (json!({"kind":"date"}), json!("2000-02-29"), true),
+            (json!({"kind":"time_of_day"}), json!(86399999), true),
+            (json!({"kind":"time_of_day"}), json!(86400000), false),
+            (json!({"kind":"signal"}), Value::Null, false),
+        ] {
+            let mut errors = vec![];
+            value(
+                &w,
+                &schemas,
+                &ty,
+                &v,
+                "probe",
+                "$.value",
+                &mut errors,
+                &mut ValueCache::new(),
+            );
+            assert_eq!(errors.is_empty(), valid, "{ty} / {v}: {errors:?}");
+            for e in errors {
+                assert_eq!(e.phase, Phase::Types);
+                assert_eq!(e.capsule, "probe");
+                assert!(e.path.starts_with("$.value"));
+                assert!(!e.fix.is_empty());
+            }
+        }
+    }
+    #[test]
+    fn descriptor_defaulting_does_not_normalise_data() {
+        let a = json!({"kind":"list","item":{"kind":"interval","of":{"kind":"int","min":0,"max":1},"with_best":false},"max_items":2,"unique":false});
+        let b = json!({"kind":"list","item":{"kind":"interval","of":{"kind":"int","min":0,"max":1}},"max_items":2});
+        assert!(same_type(&a, &b));
+        assert!(!same(
+            &json!({"kind":"list","unique":false}),
+            &json!({"kind":"list"})
+        ));
+    }
+    #[test]
+    fn inherited_signature_unifies_compare_inputs_and_suggests_ports() {
+        let mut w = World::default();
+        for kind in ["type", "op", "unit"] {
+            w.tables.insert(kind, BTreeMap::new());
+        }
+        let ty = json!({"id":"inherited_compare","logic":{"op":"compare"}});
+        w.tables.get_mut("type").unwrap().insert(
+            "inherited_compare".into(),
+            super::super::Entry {
+                value: ty,
+                path: "type".into(),
+            },
+        );
+        let signature = json!({"name":"compare","type_vars":{"T":{"kinds":["int"]}},"ports":[
+            {"name":"a","direction":"in","type":"T"}, {"name":"b","direction":"in","type":"T"},
+            {"name":"out","direction":"out","type":{"kind":"bool"}}]});
+        w.tables.get_mut("op").unwrap().insert(
+            "compare".into(),
+            super::super::Entry {
+                value: signature,
+                path: "op".into(),
+            },
+        );
+        let mut c = json!({"id":"probe.compare","type":{"id":"inherited_compare"},"ports":[
+            {"name":"a","direction":"in","value_type":{"kind":"int","min":0,"max":10}},
+            {"name":"b","direction":"in","value_type":{"kind":"int","min":0,"max":10}}]});
+        let mut errors = vec![];
+        assert_eq!(
+            ports(&w, &Schemas::default(), &c, "$", &mut errors).len(),
+            3
+        );
+        assert!(errors.is_empty());
+        c["ports"][1]["value_type"]["min"] = json!(1);
+        ports(&w, &Schemas::default(), &c, "$", &mut errors);
+        assert!(errors
+            .iter()
+            .any(|e| e.code == "T_SHARED_TYPE" && e.capsule == "probe.compare"));
+        c["ports"][0]["name"] = json!("absent");
+        errors.clear();
+        ports(&w, &Schemas::default(), &c, "$", &mut errors);
+        assert!(errors
+            .iter()
+            .any(|e| e.code == "T_UNKNOWN_PORT" && !e.nearest.is_empty()));
+        errors.clear();
+        units(
+            &w,
+            &json!({"kind":"int","unit":"absent"}),
+            "probe.compare",
+            "$.unit",
+            &mut errors,
+        );
+        assert_eq!(errors[0].code, "T_UNIT");
+    }
+}
