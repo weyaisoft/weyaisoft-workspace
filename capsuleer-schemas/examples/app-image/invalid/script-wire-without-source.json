@@ -1,0 +1,7 @@
+{
+  "base": "alerts-and-errors.json",
+  "about": "A script's data wire whose source map entry is gone.",
+  "changes": [{ "path": "/scripts/alerts.log/wires/0/source", "remove": true }],
+  "expect": "alerts.log.wires[0]: missing \"source\"",
+  "fix": [{ "path": "/scripts/alerts.log/wires/0/source", "value": { "capsule": "alerts.log", "path": "/wires/0" } }]
+}

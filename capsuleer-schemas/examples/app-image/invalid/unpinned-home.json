@@ -1,0 +1,6 @@
+{
+  "base": "damp-and-loop.json",
+  "about": "A home reference without the revision it was resolved at.",
+  "changes": [{ "path": "/capsules/monitor.damp.gate/home/revision", "remove": true }],
+  "expect": "home: missing \"revision\""
+}
