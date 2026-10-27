@@ -372,7 +372,7 @@
       }
     },
     "NamedValue": {
-      "description": "A named value an event carries or an effect action takes.",
+      "description": "A named value an event carries or an effect action takes. When used as an input (an emit payload or effect parameter), it is required and needs a wire or binding.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -431,7 +431,7 @@
       }
     },
     "EffectAction": {
-      "description": "An action an effect step can take: the engine's fixed handler that runs it, its parameters (the step's inputs), and whether it moves money or needs approval. A step can't lower either flag. An action that moves money needs approval, and only the app's owner approves it; other approvals follow access.edit_shared. An approval request lasts request_lifetime_ms (one hour when absent); a request nobody answers in time fails closed and the effect doesn't run.",
+      "description": "An action an effect step can take: the engine's fixed handler that runs it, its required parameters (the step's inputs), and whether it moves money or needs approval. A step can't lower either flag. Every request handler action needs approval, including package-declared actions regardless of their flags. An action that moves money needs approval, and only the app's owner approves it; other approvals follow access.edit_shared. An approval request lasts request_lifetime_ms (one hour when absent); a request nobody answers in time fails closed and the effect doesn't run.",
       "type": "object",
       "additionalProperties": false,
       "required": [

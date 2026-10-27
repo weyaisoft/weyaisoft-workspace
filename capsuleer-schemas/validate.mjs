@@ -475,6 +475,7 @@ function meaning(world) {
   for (const [id, a] of world.effects) {
     for (const p of a.ports) checkUnits(p.value_type, `effect action ${id} (${a.label}) ${p.name}`)
     if (a.moves_money && !a.needs_approval) E(`effect action ${id} (${a.label})`, 'moves money, so it must need approval')
+    if (a.handler === 'request' && !a.needs_approval) E(`effect action ${id} (${a.label})`, 'request handler always needs approval')
   }
   // A group only organises: for hosts and for belonging to a program or script, its members count as its parent's.
   const container = id => {
@@ -486,7 +487,7 @@ function meaning(world) {
   // An op's ports for one capsule, from its signature: fixed types, type variables, ports typed by its value_type or
   // its set's variable, and those that come from elsewhere (the component it uses, its event, its action or its
   // script's outputs). null when the capsule declares its own (a program's or script's interface).
-  const given = (list, direction) => (list ?? []).map(p => ({ name: p.name, direction: direction ?? p.direction, type: p.value_type, required: p.required, many: p.many }))
+  const given = (list, direction) => (list ?? []).map(p => ({ name: p.name, direction: direction ?? p.direction, type: p.value_type, required: p.required ?? direction === 'in', many: p.many }))
   const signature = (c, e) => {
     const o = op(c), from = e.ports_from
     const own = e.ports.filter(p => Object.entries(p.only_when ?? {}).every(([k, v]) => o[k] === v)).map(p => ({
@@ -544,6 +545,7 @@ function meaning(world) {
   const portsByCapsule = new Map()
   for (const [id, c] of world.capsules) portsByCapsule.set(id, matchPorts(c, `capsule ${id} (${c.label})`))
   const portsOf = c => portsByCapsule.get(c.id) ?? []
+  const supplied = new Set([...world.capsules.values()].flatMap(c => (c.bindings ?? []).map(b => `${c.id}.${b.port}`)))
   const setters = new Map()
   for (const [id, c] of world.capsules) {
     const L = `capsule ${id} (${c.label})`
@@ -649,7 +651,7 @@ function meaning(world) {
         if (!a) E(L, `effect names unknown action ${o.action}${nearest(o.action, [...world.effects.keys()])}`)
         else {
           if (a.moves_money && !o.moves_money) E(L, `effect ${o.action} moves money in the catalogue, so this step can't say it doesn't`)
-          if (a.needs_approval && !o.needs_approval) E(L, `effect ${o.action} needs approval in the catalogue, so this step can't drop it`)
+          if ((a.needs_approval || a.handler === 'request') && !o.needs_approval) E(L, `effect ${o.action} needs approval in the catalogue, so this step can't drop it`)
         }
         if (o.moves_money && !o.needs_approval) E(L, `effect ${o.action} can move money, so it must need approval`)
       }
@@ -729,6 +731,7 @@ function meaning(world) {
       for (const [cid, cap] of world.capsules) if (members(cid)) for (const b of cap.bindings ?? []) writers.set(`${cid}.${b.port}`, 1)
       for (const w of c.wires ?? []) {
         const a = port(w.from, 'out'), b = port(w.to, 'in')
+        if (a && b) supplied.add(`${w.to.capsule}.${w.to.port}`)
         if (a && b && !sameType(a.value_type, b.value_type)) E(L, `wire ${w.from.capsule}.${w.from.port} -> ${w.to.capsule}.${w.to.port} joins ${JSON.stringify(a.value_type)} to ${JSON.stringify(b.value_type)}`)
         const key = `${w.to.capsule}.${w.to.port}`
         writers.set(key, (writers.get(key) ?? 0) + 1)
@@ -802,6 +805,12 @@ function meaning(world) {
       const most = op(c)?.max_effects ?? 0
       if (effects > most) E(L, `may run up to ${effects} effects, over its max_effects of ${most}`)
     }
+  }
+  // Component interface inputs are supplied by each use; required inputs of executable nodes need a source.
+  for (const [id, c] of world.capsules) {
+    if (!op(c) || ['program', 'script'].includes(op(c).name)) continue
+    for (const p of portsOf(c)) if (p.direction === 'in' && p.required && !supplied.has(`${id}.${p.name}`))
+      E(`capsule ${id} (${c.label})`, `required input ${p.name} needs a wire or binding`)
   }
   for (const [v, scripts] of setters) if (scripts.size > 1) E(`variable ${v}`, `set by more than one script (${[...scripts].join(', ')}); one script writes a variable`)
   // A component can't use itself, directly, through other components, or through the programs nested inside it.

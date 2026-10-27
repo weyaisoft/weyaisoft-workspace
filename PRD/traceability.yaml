@@ -7674,7 +7674,7 @@ files:
       remain out of scope.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Round 2 closes index fields and reuses schema identifiers loaded at startup.
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
   - id: REQ-0037
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -7692,8 +7692,7 @@ files:
       remain out of scope.
   - id: REQ-0041
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
   - id: ARC-0018
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -7703,7 +7702,7 @@ files:
     review_note: Implements ticket 1A only; remaining schema revision work is outside this slice.
   - id: TST-0009
     reviewed_revision: 2
-    review_note: Includes refused unknown fields at both index levels.
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
   - id: TST-0024
     reviewed_revision: 2
     review_note: Covers the QA record case and nested descriptor defaults separately.
@@ -7718,16 +7717,20 @@ files:
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Origin of ARC-0012, whose gestures the README lists as events (schema revision 1B, ticket 3).
+    review_note: Origin of ARC-0012, whose gestures the README lists as events (schema revision 1B, ticket
+      3).
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Origin of ARC-0012, whose gestures the README lists as events (schema revision 1B, ticket 3).
+    review_note: Origin of ARC-0012, whose gestures the README lists as events (schema revision 1B, ticket
+      3).
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Origin of ARC-0012, whose gestures the README lists as events (schema revision 1B, ticket 3).
+    review_note: Origin of ARC-0012, whose gestures the README lists as events (schema revision 1B, ticket
+      3).
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Origin of ARC-0012, whose gestures the README lists as events (schema revision 1B, ticket 3).
+    review_note: Origin of ARC-0012, whose gestures the README lists as events (schema revision 1B, ticket
+      3).
   - id: ARC-0012
     reviewed_revision: 2
     review_note: Schema revision 1B lists the renderer's closed gesture list as events.
@@ -7736,8 +7739,8 @@ files:
     review_note: Schema revision 1B lists the refused trigger example in the Checking table.
   - id: TST-0026
     reviewed_revision: 2
-    review_note: Schema revision 1B lists the refused emit, effect and effect-count examples in the Checking table.
-  reviewed_sha256: null
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  reviewed_sha256: 84695c02f8ff1b68bed1cef3f59eb9731e46a49fb7b4239c22813639978b564f
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -7808,7 +7811,8 @@ files:
     review_note: Origin of ARC-0012, whose four gestures are catalogued here.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: The scripting survey's section 3B (the compare signature) and rows J1, J2, J5, T1, T2 and T7 (timer ports).
+    review_note: The scripting survey's section 3B (the compare signature) and rows J1, J2, J5, T1, T2
+      and T7 (timer ports).
   - id: REQ-0025
     reviewed_revision: 2
     review_note: Cited because IMP-0022 implements it; schema revision 1B doesn't touch change sets.
@@ -7839,7 +7843,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 2
     review_note: Schema revision 1B (ticket 3) - the catalogue data.
-  reviewed_sha256: null
+  reviewed_sha256: 05bfb2e3fca4d85c6760295126bd1acd58454ecb4951c6c97a43e271c5262349
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -8121,7 +8125,7 @@ files:
   - id: TST-0026
     reviewed_revision: 2
     review_note: Part of the schema revision 1B refused set; it checks ports, not effects.
-  reviewed_sha256: null
+  reviewed_sha256: ff7b5a82fefdf3105039ecbed6b15942d1ac5004add8a9ffbda3980bc976d969
 - path: capsuleer-schemas/examples/invalid/convert-across-dimensions.json
   role: support
   mode: manifest
@@ -8202,7 +8206,85 @@ files:
   - id: TST-0026
     reviewed_revision: 2
     review_note: Refused example - an effect step lowering moves_money.
-  reviewed_sha256: null
+  reviewed_sha256: 12fcb9cf3f9bf3d206003192af7bbf3a1d7edff46001302d1f6afe63910f3171
+- path: capsuleer-schemas/examples/invalid/effect-missing-input.json
+  role: test
+  mode: manifest
+  reason: JSON refused example for request approval or required-input satisfaction.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: ARC-0012
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  reviewed_sha256: 9928ca30328f9dc02b53224b206ea55fb83b8bea57d1678dd93b80235b596c57
 - path: capsuleer-schemas/examples/invalid/effect-money-unapproved.json
   role: test
   mode: manifest
@@ -8265,7 +8347,7 @@ files:
   - id: TST-0026
     reviewed_revision: 2
     review_note: Schema revision 1B - the script states its effect volume.
-  reviewed_sha256: null
+  reviewed_sha256: 098ced030d1b9f8e205daf3ceea60516966a60777109786a51d24044efdc33eb
 - path: capsuleer-schemas/examples/invalid/effect-unknown-action.json
   role: test
   mode: manifest
@@ -8322,7 +8404,7 @@ files:
   - id: TST-0026
     reviewed_revision: 2
     review_note: Refused example - an effect step on an unknown action.
-  reviewed_sha256: null
+  reviewed_sha256: 864b23a02f0240f51c3105a993e2687f2582af3148da3e4ade922d5ac8a6d531
 - path: capsuleer-schemas/examples/invalid/emit-uncatalogued.json
   role: test
   mode: manifest
@@ -8379,7 +8461,7 @@ files:
   - id: TST-0026
     reviewed_revision: 2
     review_note: Refused example - an emit of a non-catalogued event.
-  reviewed_sha256: null
+  reviewed_sha256: 89964189b8cf96dee0aea7b68ed7eba0996b2bbad3245aede526519adddde0a4
 - path: capsuleer-schemas/examples/invalid/expect.json
   role: support
   mode: manifest
@@ -8417,7 +8499,7 @@ files:
       remain out of scope.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Round 2 closes index fields and reuses schema identifiers loaded at startup.
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
   - id: REQ-0037
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -8435,8 +8517,7 @@ files:
       remain out of scope.
   - id: REQ-0041
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
   - id: ARC-0018
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -8446,7 +8527,7 @@ files:
     review_note: Implements ticket 1A only; remaining schema revision work is outside this slice.
   - id: TST-0009
     reviewed_revision: 2
-    review_note: Includes refused unknown fields at both index levels.
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
   - id: TST-0024
     reviewed_revision: 2
     review_note: Covers the QA record case and nested descriptor defaults separately.
@@ -8479,8 +8560,11 @@ files:
     review_note: Schema revision 1B - expected reason for a trigger on an unknown event.
   - id: TST-0026
     reviewed_revision: 2
-    review_note: Schema revision 1B - expected reasons for uncatalogued emits and actions, lowered money and effect counts.
-  reviewed_sha256: null
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: ARC-0012
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  reviewed_sha256: c7e332ed4d35e5074792636c5586f7762756ae882bc4b6e16ab4297835f34db5
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -8545,7 +8629,8 @@ files:
     review_note: Schema revision 1B - triggers name catalogued events with declared payloads.
   - id: REQ-0041
     reviewed_revision: 2
-    review_note: Schema revision 1B - its effect steps now take the catalogued notify action and the script states max_effects.
+    review_note: Schema revision 1B - its effect steps now take the catalogued notify action and the script
+      states max_effects.
   - id: TST-0009
     reviewed_revision: 2
     review_note: Schema revision 1B - the example's steps match their op's catalogued ports.
@@ -8554,8 +8639,9 @@ files:
     review_note: Schema revision 1B - the example's trigger is a catalogued kind.
   - id: TST-0026
     reviewed_revision: 2
-    review_note: Schema revision 1B - the example stays refused only for its flow cycle, within its effect count.
-  reviewed_sha256: null
+    review_note: Schema revision 1B - the example stays refused only for its flow cycle, within its effect
+      count.
+  reviewed_sha256: 8c15fb7180028d3cfb0d2522e5a4cc4506e6e24de5c6589eba784ba5b7704ad8
 - path: capsuleer-schemas/examples/invalid/group-host-refuses.json
   role: support
   mode: manifest
@@ -8725,7 +8811,8 @@ files:
     review_note: Schema revision 1B - triggers name catalogued events with declared payloads.
   - id: REQ-0041
     reviewed_revision: 2
-    review_note: Schema revision 1B - the script now states max_effects, so it stays refused only for its loop.
+    review_note: Schema revision 1B - the script now states max_effects, so it stays refused only for
+      its loop.
   - id: TST-0009
     reviewed_revision: 2
     review_note: Schema revision 1B - the example's steps match their op's catalogued ports.
@@ -8735,7 +8822,7 @@ files:
   - id: TST-0026
     reviewed_revision: 2
     review_note: Schema revision 1B - the script states its effect volume.
-  reviewed_sha256: null
+  reviewed_sha256: 7a7dc023bf211745fc2f4c411e418939e1098c99812f4719c4f2a740f046d68a
 - path: capsuleer-schemas/examples/invalid/menu-link-loop.json
   role: support
   mode: manifest
@@ -8887,7 +8974,8 @@ files:
     review_note: Origin of the acceptance tests cited for schema revision 1B (ticket 3).
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: The scripting survey's section 3B - a port name not listed is refused with the nearest names.
+    review_note: The scripting survey's section 3B - a port name not listed is refused with the nearest
+      names.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: A port the op lacks is refused, suggesting out.
@@ -8906,7 +8994,7 @@ files:
   - id: TST-0026
     reviewed_revision: 2
     review_note: Part of the schema revision 1B refused set; it checks ports, not effects.
-  reviewed_sha256: null
+  reviewed_sha256: 99c1ac9bd0c534bb2df6679ccff61fdd480b6f1f7b70e2bc096491570df6c825
 - path: capsuleer-schemas/examples/invalid/package-needs-renderer.json
   role: support
   mode: manifest
@@ -8943,6 +9031,84 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 66d255e9b65b9cf7765b5c67f5145abfa22f888d3c01b4bd3d2c4f066591b3ab
+- path: capsuleer-schemas/examples/invalid/request-action-no-approval.json
+  role: test
+  mode: manifest
+  reason: JSON refused example for request approval or required-input satisfaction.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: ARC-0012
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  reviewed_sha256: e1d602b4dcac31afd2c3fa50b34fe59e00255999ff4f55d773bc0a0d7c4eff91
 - path: capsuleer-schemas/examples/invalid/schema-index-entry-unknown-field.json
   role: test
   mode: manifest
@@ -9205,7 +9371,85 @@ files:
   - id: TST-0026
     reviewed_revision: 2
     review_note: Refused example - a script over its effect count.
-  reviewed_sha256: null
+  reviewed_sha256: d6c3799263ff37acb83f2cd693b72e4891ca8f675e7455ec537e57ba8992f968
+- path: capsuleer-schemas/examples/invalid/select-missing-input.json
+  role: test
+  mode: manifest
+  reason: JSON refused example for request approval or required-input satisfaction.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: ARC-0012
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  reviewed_sha256: d8720c85e5e5f0da97ee5398019689b19face38937db2a8270d574ada044133a
 - path: capsuleer-schemas/examples/invalid/select-type-mismatch.json
   role: support
   mode: manifest
@@ -9348,7 +9592,8 @@ files:
     review_note: Schema revision 1B - triggers name catalogued events with declared payloads.
   - id: REQ-0041
     reviewed_revision: 2
-    review_note: Schema revision 1B - the script now states max_effects, so it stays refused only for its unreachable step.
+    review_note: Schema revision 1B - the script now states max_effects, so it stays refused only for
+      its unreachable step.
   - id: TST-0009
     reviewed_revision: 2
     review_note: Schema revision 1B - the example's steps match their op's catalogued ports.
@@ -9358,7 +9603,7 @@ files:
   - id: TST-0026
     reviewed_revision: 2
     review_note: Schema revision 1B - the script states its effect volume.
-  reviewed_sha256: null
+  reviewed_sha256: 76e7edf6573e3dac9744440d49f6c664056d8200f5e3dc4edcc3657bbd8b3b6a
 - path: capsuleer-schemas/examples/invalid/text-key-missing.json
   role: support
   mode: manifest
@@ -9445,7 +9690,7 @@ files:
   - id: TST-0026
     reviewed_revision: 2
     review_note: Part of the schema revision 1B refused set; the script states its effect volume.
-  reviewed_sha256: null
+  reviewed_sha256: e04355ac2380b6722f71328ef7681e4c8abcc0c788026f4cb1d96a0d11ea5b4e
 - path: capsuleer-schemas/examples/invalid/type-unknown-setting.json
   role: support
   mode: manifest
@@ -9655,13 +9900,15 @@ files:
     review_note: The scripting survey's section 3B and rows J1, J2, J5, T1 and T2.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Schema revision 1B - the set step's value port now comes from its variable through the op catalogue.
+    review_note: Schema revision 1B - the set step's value port now comes from its variable through the
+      op catalogue.
   - id: REQ-0040
     reviewed_revision: 2
     review_note: Schema revision 1B - triggers name catalogued events with declared payloads.
   - id: REQ-0041
     reviewed_revision: 2
-    review_note: Schema revision 1B - the script now states max_effects, so it stays refused only for its two writers.
+    review_note: Schema revision 1B - the script now states max_effects, so it stays refused only for
+      its two writers.
   - id: TST-0009
     reviewed_revision: 2
     review_note: Schema revision 1B - the example's steps match their op's catalogued ports.
@@ -9671,7 +9918,7 @@ files:
   - id: TST-0026
     reviewed_revision: 2
     review_note: Schema revision 1B - the script states its effect volume.
-  reviewed_sha256: null
+  reviewed_sha256: 22c02c5c22925e6e16010dc2080780209ee0dcf95623591c6165d14e465e9586
 - path: capsuleer-schemas/examples/invalid/verdict-not-bool.json
   role: support
   mode: manifest
@@ -9862,23 +10109,45 @@ files:
     review_note: The scripting survey's section 3B and rows J1, J2, J5, T1 and T2.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Schema revision 1B - every rule and step in the example matches its op's catalogued ports.
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
   - id: REQ-0040
     reviewed_revision: 2
-    review_note: Schema revision 1B - the package declares alerts.alert with its payload and its trigger names it.
+    review_note: Schema revision 1B - the package declares alerts.alert with its payload and its trigger
+      names it.
   - id: REQ-0041
     reviewed_revision: 2
-    review_note: Schema revision 1B - the tell step takes the catalogued notify action; the scripts state max_effects 0 and 16.
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
   - id: TST-0009
     reviewed_revision: 2
-    review_note: Schema revision 1B - a valid world whose ports match their ops, including a for_each loop's type variable.
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
   - id: TST-0025
     reviewed_revision: 2
     review_note: Schema revision 1B - a valid trigger on a declared package event, its payload matched.
   - id: TST-0026
     reviewed_revision: 2
-    review_note: Schema revision 1B - a valid effect inside a loop of 16 passes within max_effects 16.
-  reviewed_sha256: null
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: ARC-0012
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  reviewed_sha256: b439ef4222808af5d4419db736437b28cd662e5c9940898f1599677f70a0df2d
 - path: capsuleer-schemas/examples/valid/logic-use-component.json
   role: support
   mode: manifest
@@ -9989,7 +10258,76 @@ files:
   - id: REQ-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 27d03f86074862bec24581abd3222d6015be60007fe336a7554c4b40b36204b1
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: ARC-0012
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  reviewed_sha256: 7fe9adf3b6abff95794360b37fecdb579efcea1b71a7b02e0d261d625da087de
 - path: capsuleer-schemas/examples/valid/page-rooms.json
   role: support
   mode: manifest
@@ -10251,8 +10589,7 @@ files:
       remain out of scope.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
   - id: REQ-0037
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -10271,8 +10608,7 @@ files:
       remain out of scope.
   - id: REQ-0041
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
   - id: ARC-0018
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -10282,7 +10618,7 @@ files:
     review_note: Implements ticket 1A only; remaining schema revision work is outside this slice.
   - id: TST-0009
     reviewed_revision: 2
-    review_note: Checks index coverage, missing files, duplicate entries and identifiers.
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
   - id: TST-0024
     reviewed_revision: 2
     review_note: Checks nested key order, unique defaults and real type differences.
@@ -10301,7 +10637,28 @@ files:
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
-  reviewed_sha256: d844a9f3477777414c68f3884689b906ee8b3c641b61159fe1681a827b11e380
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: ARC-0012
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  reviewed_sha256: 1dd27185b696d21ea050151053faa495d444282a5eec1a7d1d68506735055b1f
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -10381,7 +10738,8 @@ files:
     review_note: Origin of ARC-0012, whose gestures a button trigger now names.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: The scripting survey's rows J1, J2, J5, T1 and T2 - emit names an event, effects a catalogued action.
+    review_note: The scripting survey's rows J1, J2, J5, T1 and T2 - emit names an event, effects a catalogued
+      action.
   - id: REQ-0025
     reviewed_revision: 2
     review_note: Cited because IMP-0022 implements it; schema revision 1B doesn't touch change sets.
@@ -10408,11 +10766,13 @@ files:
     review_note: A button trigger is the renderer's press gesture on its capsule.
   - id: ARC-0018
     reviewed_revision: 2
-    review_note: First step of ARC-0018 - ops, events and effects as catalogues the capsule schema points at.
+    review_note: First step of ARC-0018 - ops, events and effects as catalogues the capsule schema points
+      at.
   - id: IMP-0022
     reviewed_revision: 2
-    review_note: Schema revision 1B (ticket 3) - emit takes an event, effect actions are dotted ids, scripts state max_effects.
-  reviewed_sha256: null
+    review_note: Schema revision 1B (ticket 3) - emit takes an event, effect actions are dotted ids, scripts
+      state max_effects.
+  reviewed_sha256: 93ffaf5cab095b76f3e1f1b63a958c787021b6a2c2e3f0750771322904b2f48d
 - path: capsuleer-schemas/schemas/core.schema.json
   role: implementation
   mode: manifest
@@ -10441,19 +10801,21 @@ files:
     review_note: Origin of ARC-0012, whose closed gesture list the schema's events hold.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: The experiment's guessed port names; the schema now defines op signatures to look them up.
+    review_note: The experiment's guessed port names; the schema now defines op signatures to look them
+      up.
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Origin of ARC-0012, whose closed gesture list the schema's events hold.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: The scripting survey's section 3B and rows J1, J2, J5, T1 and T2 - the shapes of ops, events and effect actions.
+    review_note: The scripting survey's section 3B and rows J1, J2, J5, T1 and T2 - the shapes of ops,
+      events and effect actions.
   - id: REQ-0025
     reviewed_revision: 2
     review_note: Cited because IMP-0022 implements it; schema revision 1B doesn't touch change sets.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Defines op signatures - parameters, type variables, ports, exits and state.
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
   - id: REQ-0037
     reviewed_revision: 2
     review_note: Cited because IMP-0022 implements it; schema revision 1B doesn't touch run rules.
@@ -10468,7 +10830,7 @@ files:
     review_note: Defines events with a payload and who may raise them.
   - id: REQ-0041
     reviewed_revision: 2
-    review_note: Defines effect actions with a fixed handler, parameters, money, approval and request lifetime.
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
   - id: ARC-0012
     reviewed_revision: 2
     review_note: Renderer-raised events hold the closed gesture list.
@@ -10478,7 +10840,22 @@ files:
   - id: IMP-0022
     reviewed_revision: 2
     review_note: Schema revision 1B (ticket 3) - the catalogue sections' schema.
-  reviewed_sha256: null
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  reviewed_sha256: 3c1c35b6d7c6d2d95714f4ecefeec86dd045c52932ea396375f757adcb8cbbd4
 - path: capsuleer-schemas/schemas/design.schema.json
   role: support
   mode: manifest
@@ -10574,14 +10951,16 @@ files:
     review_note: Origin of ARC-0012 and the acceptance tests cited for schema revision 1B (ticket 3).
   - id: ARC-0012
     reviewed_revision: 2
-    review_note: Schema revision 1B - core.schema.json's purpose now names its events, gestures among them.
+    review_note: Schema revision 1B - core.schema.json's purpose now names its events, gestures among
+      them.
   - id: TST-0025
     reviewed_revision: 2
     review_note: Schema revision 1B - the core and package purposes name the events triggers look up.
   - id: TST-0026
     reviewed_revision: 2
-    review_note: Schema revision 1B - the core and package purposes name the effect actions effect steps look up.
-  reviewed_sha256: null
+    review_note: Schema revision 1B - the core and package purposes name the effect actions effect steps
+      look up.
+  reviewed_sha256: 463146e11db649e38fb00fe86d5f08210cf0fab74642c1b82501bf0a0bd3fb02
 - path: capsuleer-schemas/schemas/keymap.schema.json
   role: support
   mode: manifest
@@ -10652,7 +11031,8 @@ files:
     review_note: Origin of ARC-0012; a package can't add renderer events since it supplies no renderer.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: The experiment's guessed names; a package's own events and actions are declared, not guessed.
+    review_note: The experiment's guessed names; a package's own events and actions are declared, not
+      guessed.
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Origin of ARC-0012; a package can't add renderer events since it supplies no renderer.
@@ -10689,7 +11069,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 2
     review_note: Schema revision 1B (ticket 3) - packages carry events and effects.
-  reviewed_sha256: null
+  reviewed_sha256: 2266e7db63b825736db91dff2f97f90d2afbf81e8c3080bbdf82c19ebf23b9be
 - path: capsuleer-schemas/schemas/setting-catalogue.schema.json
   role: support
   mode: manifest
@@ -10928,7 +11308,7 @@ files:
       remain out of scope.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Round 2 closes index fields and reuses schema identifiers loaded at startup.
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
   - id: REQ-0037
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -10946,8 +11326,7 @@ files:
       remain out of scope.
   - id: REQ-0041
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
   - id: ARC-0018
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -10957,7 +11336,7 @@ files:
     review_note: Implements ticket 1A only; remaining schema revision work is outside this slice.
   - id: TST-0009
     reviewed_revision: 2
-    review_note: Includes refused unknown fields at both index levels.
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
   - id: TST-0024
     reviewed_revision: 2
     review_note: Covers the QA record case and nested descriptor defaults separately.
@@ -10972,26 +11351,31 @@ files:
     review_note: Origin of the ticket's planning items; reviewed for the equality and index slice.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Origin of ARC-0012, whose closed gesture list the validator checks as renderer events (ticket 3).
+    review_note: Origin of ARC-0012, whose closed gesture list the validator checks as renderer events
+      (ticket 3).
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Origin of ARC-0012, whose closed gesture list the validator checks as renderer events (ticket 3).
+    review_note: Origin of ARC-0012, whose closed gesture list the validator checks as renderer events
+      (ticket 3).
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Origin of ARC-0012, whose closed gesture list the validator checks as renderer events (ticket 3).
+    review_note: Origin of ARC-0012, whose closed gesture list the validator checks as renderer events
+      (ticket 3).
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Origin of ARC-0012, whose closed gesture list the validator checks as renderer events (ticket 3).
+    review_note: Origin of ARC-0012, whose closed gesture list the validator checks as renderer events
+      (ticket 3).
   - id: ARC-0012
     reviewed_revision: 2
-    review_note: Schema revision 1B - a button trigger is the press gesture; packages can't add renderer events.
+    review_note: Schema revision 1B - a button trigger is the press gesture; packages can't add renderer
+      events.
   - id: TST-0025
     reviewed_revision: 2
     review_note: Schema revision 1B - triggers must name a catalogued event and match its payload.
   - id: TST-0026
     reviewed_revision: 2
-    review_note: Schema revision 1B - effect steps and emits are checked against the catalogue, and effect counts against max_effects.
-  reviewed_sha256: null
+    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+  reviewed_sha256: 9593d0f77d7c31b029f997e8f91fdc3419da7658dafadf5fff04ea807f3f6957
 - path: changelog.yaml
   role: support
   mode: inline

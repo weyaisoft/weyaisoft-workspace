@@ -275,6 +275,8 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   filled in. Ports that come from elsewhere say so: a variable's, an input's and a const's from their
   `value_type`, a set's from its variable, a use's from its component, a trigger's from its event, an emit's from
   its event, an effect's from its action and a return's from its script's outputs.
+  Each required input needs a wire or binding, including inferred ports. A fixed value comes from a wired const
+  capsule. Component interface inputs are supplied at each use; declaring a port alone supplies no value.
 - **Events.** The `events` section gives each event an id, a payload and who may raise it. The renderer raises a
   closed list of gestures, reported once each: `gesture.press`, `gesture.drag`, `gesture.long_press` and
   `gesture.resize`; every decision about them stays in capsule logic (decision `scripting_choices`). A trigger on
@@ -283,8 +285,9 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   effect step. A package declares its own events, starting with its name and raised by logic.
 - **Effect actions.** The `effects` section gives each action a handler from the engine's fixed list (`notice`,
   `navigate`, `request`), its parameters, `moves_money`, `needs_approval` and how long an approval request lasts
-  (`request_lifetime_ms`, one hour when absent). A request nobody answers in time fails closed. An action that
-  moves money needs approval, and only owner approves it; other approvals follow `access.edit_shared`. An effect
+  (`request_lifetime_ms`, one hour when absent). A request nobody answers in time fails closed. The `request`
+  handler always needs approval, including for package-declared actions regardless of their flags. An action
+  that moves money needs approval from owner; other approvals follow `access.edit_shared`. An effect
   step names a catalogued action, its ports are the action's, and it can't lower `moves_money` or
   `needs_approval`. A package declares its own actions, starting with its name, on the same handlers. The core
   seeds only what the shell plainly needs:
@@ -339,12 +342,13 @@ node validate.mjs
 
 It checks every schema and refuses any schema keyword it doesn't support, so nothing goes silently unchecked. It
 checks the schema index, catalogue, core types and that every op has a signature, and runs comparison regressions.
-The 29 valid examples must pass together. Each of the 67 invalid examples must be refused for its stated reason:
+The 29 valid examples must pass together. Each of the 70 invalid examples must be refused for its stated reason:
 
 | Area | Refused examples |
 |---|---|
 | Packages | a script field, an unshipped renderer |
 | Ops, events and effects | a port the op lacks, a compare of two different types, a trigger on an unknown event, an emit of an uncatalogued event, an effect step on an unknown action, an effect step lowering `moves_money`, a script over its `max_effects` |
+| Approval and supplied inputs | a request action without approval, a select without its then input, an effect without its amount parameter |
 | Canonical types and schema index | value types differing in uniqueness, an index missing a schema, unknown index fields at the top level or in an entry |
 | Variables, reuse, cache | a cache with input and output of different types, a cache with no maximum age, two scripts setting one variable, a binding to a local variable, a use of itself, a use pinned past the component's revision |
 | Scripts | a loop with no maximum, an unreachable step, a flow that loops, an unapproved effect that moves money, a step outside a script, select inputs of different types |

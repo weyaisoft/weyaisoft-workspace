@@ -1,4 +1,7 @@
 {
+ "request-action-no-approval.json": "request handler always needs approval",
+ "select-missing-input.json": "required input then needs a wire or binding",
+ "effect-missing-input.json": "required input amount needs a wire or binding",
  "schema-index-unknown-field.json": "unknown field \"note\"",
  "schema-index-entry-unknown-field.json": "unknown field \"deprecated\"",
  "value-types-different.json": "cache's value and out must share one value type",
