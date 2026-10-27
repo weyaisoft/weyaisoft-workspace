@@ -1,0 +1,1729 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "lifetimes",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "events": [
+    {
+      "id": "lifetimes.input",
+      "purpose": "Declared input event.",
+      "raised_by": [
+        "logic"
+      ],
+      "payload": [
+        {
+          "name": "value",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lifetimes.finished",
+      "purpose": "Declared finished event.",
+      "raised_by": [
+        "logic"
+      ],
+      "payload": [
+        {
+          "name": "value",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ]
+    }
+  ],
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.panel",
+      "type": {
+        "id": "panel",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.panel.title",
+        "intent": "Declares state and time for panel.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "state_fields": {
+        "run": {
+          "value_type": {
+            "kind": "bool"
+          },
+          "default": false,
+          "lifetime": "run",
+          "audience": "shared"
+        },
+        "session": {
+          "value_type": {
+            "kind": "bool"
+          },
+          "default": false,
+          "lifetime": "session",
+          "audience": "shared"
+        },
+        "device": {
+          "value_type": {
+            "kind": "bool"
+          },
+          "default": false,
+          "lifetime": "device",
+          "audience": "shared"
+        },
+        "person": {
+          "value_type": {
+            "kind": "bool"
+          },
+          "default": false,
+          "lifetime": "person",
+          "audience": "shared"
+        },
+        "world": {
+          "value_type": {
+            "kind": "bool"
+          },
+          "default": false,
+          "lifetime": "world",
+          "audience": "shared"
+        },
+        "reading": {
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          },
+          "default": "1",
+          "lifetime": "session",
+          "audience": "shared"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.title",
+        "intent": "Declares state and time for run.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "state_fields": {
+        "private_flag": {
+          "value_type": {
+            "kind": "bool"
+          },
+          "default": true,
+          "lifetime": "person",
+          "audience": "local"
+        }
+      },
+      "flow": [
+        {
+          "from": "lifetimes.run.start",
+          "exit": "next",
+          "to": "lifetimes.run.timer_start"
+        },
+        {
+          "from": "lifetimes.run.timer_start",
+          "exit": "next",
+          "to": "lifetimes.run.wait"
+        },
+        {
+          "from": "lifetimes.run.wait",
+          "exit": "next",
+          "to": "lifetimes.run.debounce"
+        },
+        {
+          "from": "lifetimes.run.debounce",
+          "exit": "next",
+          "to": "lifetimes.run.throttle"
+        },
+        {
+          "from": "lifetimes.run.throttle",
+          "exit": "next",
+          "to": "lifetimes.run.trailing"
+        },
+        {
+          "from": "lifetimes.run.trailing",
+          "exit": "next",
+          "to": "lifetimes.run.state_set"
+        },
+        {
+          "from": "lifetimes.run.state_set",
+          "exit": "next",
+          "to": "lifetimes.run.set"
+        },
+        {
+          "from": "lifetimes.run.set",
+          "exit": "next",
+          "to": "lifetimes.run.cancel"
+        },
+        {
+          "from": "lifetimes.run.cancel",
+          "exit": "next",
+          "to": "lifetimes.run.end"
+        }
+      ],
+      "wires": [
+        {
+          "from": {
+            "capsule": "lifetimes.run.timer_start",
+            "port": "started"
+          },
+          "to": {
+            "capsule": "lifetimes.run.timer",
+            "port": "start"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run.run",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.run.title",
+        "intent": "Declares state and time for run.run.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "bool"
+          },
+          "value": false,
+          "lifetime": "run",
+          "audience": "local"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.run",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run.session",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.session.title",
+        "intent": "Declares state and time for run.session.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "bool"
+          },
+          "value": false,
+          "lifetime": "session",
+          "audience": "local"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.run",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run.device",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.device.title",
+        "intent": "Declares state and time for run.device.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "bool"
+          },
+          "value": false,
+          "lifetime": "device",
+          "audience": "local"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.run",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run.person",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.person.title",
+        "intent": "Declares state and time for run.person.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "bool"
+          },
+          "value": false,
+          "lifetime": "person",
+          "audience": "local"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.run",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run.world",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.world.title",
+        "intent": "Declares state and time for run.world.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "bool"
+          },
+          "value": false,
+          "lifetime": "world",
+          "audience": "local"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.run",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.person",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.person.title",
+        "intent": "Declares state and time for person.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "bool"
+          },
+          "value": false,
+          "lifetime": "person",
+          "audience": "shared"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.start.title",
+        "intent": "Declares state and time for run.start.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.run",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run.timer",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.timer.title",
+        "intent": "Declares state and time for run.timer.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "timer",
+          "duration_ms": 20,
+          "repeat": false
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.run",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run.timer_start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.timer_start.title",
+        "intent": "Declares state and time for run.timer_start.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "timer_start",
+          "timer": "lifetimes.run.timer"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.run",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run.wait",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.wait.title",
+        "intent": "Declares state and time for run.wait.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "wait",
+          "event": "lifetimes.input",
+          "timeout_ms": 1000
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.run",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run.debounce",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.debounce.title",
+        "intent": "Declares state and time for run.debounce.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "debounce",
+          "event": "lifetimes.input",
+          "duration_ms": 10,
+          "timeout_ms": 1000
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.run",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run.throttle",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.throttle.title",
+        "intent": "Declares state and time for run.throttle.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "throttle",
+          "event": "lifetimes.input",
+          "duration_ms": 10,
+          "edge": "leading"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.run",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run.trailing",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.trailing.title",
+        "intent": "Declares state and time for run.trailing.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "throttle",
+          "event": "lifetimes.input",
+          "duration_ms": 10,
+          "edge": "trailing",
+          "timeout_ms": 1000
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.run",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run.state_set",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.state_set.title",
+        "intent": "Declares state and time for run.state_set.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "state_set",
+          "capsule": "lifetimes.panel",
+          "field": "person"
+        }
+      },
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ],
+      "home": {
+        "capsule": "lifetimes.run",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run.set",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.set.title",
+        "intent": "Declares state and time for run.set.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "lifetimes.run.session"
+        }
+      },
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ],
+      "home": {
+        "capsule": "lifetimes.run",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run.cancel",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.cancel.title",
+        "intent": "Declares state and time for run.cancel.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "timer_cancel",
+          "timer": "lifetimes.run.timer"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.run",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.end.title",
+        "intent": "Declares state and time for run.end.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.run",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run.state_get",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.state_get.title",
+        "intent": "Declares state and time for run.state_get.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "state_get",
+          "capsule": "lifetimes.panel",
+          "field": "person"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.run",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run.private_get",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.private_get.title",
+        "intent": "Declares state and time for run.private_get.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "state_get",
+          "capsule": "lifetimes.run",
+          "field": "private_flag"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.run",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.run.emit",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.run.emit.title",
+        "intent": "Declares state and time for run.emit.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "emit",
+          "event": "lifetimes.finished"
+        }
+      },
+      "bindings": [
+        {
+          "port": "when",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ],
+      "home": {
+        "capsule": "lifetimes.run",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.watch_variable",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.watch_variable.title",
+        "intent": "Declares state and time for watch_variable.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "flow": [
+        {
+          "from": "lifetimes.watch_variable.start",
+          "exit": "next",
+          "to": "lifetimes.watch_variable.end"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.watch_variable.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.watch_variable.start.title",
+        "intent": "Declares state and time for watch_variable.start.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "change",
+          "source": "variable",
+          "ref": "lifetimes.person"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.watch_variable",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.watch_variable.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.watch_variable.end.title",
+        "intent": "Declares state and time for watch_variable.end.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.watch_variable",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.watch_state",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.watch_state.title",
+        "intent": "Declares state and time for watch_state.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "flow": [
+        {
+          "from": "lifetimes.watch_state.start",
+          "exit": "next",
+          "to": "lifetimes.watch_state.end"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.watch_state.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.watch_state.start.title",
+        "intent": "Declares state and time for watch_state.start.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "change",
+          "source": "state",
+          "ref": "lifetimes.panel",
+          "field": "person"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.watch_state",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.watch_state.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.watch_state.end.title",
+        "intent": "Declares state and time for watch_state.end.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.watch_state",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.watch_event",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.watch_event.title",
+        "intent": "Declares state and time for watch_event.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "flow": [
+        {
+          "from": "lifetimes.watch_event.start",
+          "exit": "next",
+          "to": "lifetimes.watch_event.end"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.watch_event.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.watch_event.start.title",
+        "intent": "Declares state and time for watch_event.start.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "event",
+          "ref": "lifetimes.input"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.watch_event",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.watch_event.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.watch_event.end.title",
+        "intent": "Declares state and time for watch_event.end.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.watch_event",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.watch_clock",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.watch_clock.title",
+        "intent": "Declares state and time for watch_clock.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "flow": [
+        {
+          "from": "lifetimes.watch_clock.start",
+          "exit": "next",
+          "to": "lifetimes.watch_clock.end"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.watch_clock.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.watch_clock.start.title",
+        "intent": "Declares state and time for watch_clock.start.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "clock",
+          "every_ms": 10
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.watch_clock",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.watch_clock.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.watch_clock.end.title",
+        "intent": "Declares state and time for watch_clock.end.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.watch_clock",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.watch_button",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.watch_button.title",
+        "intent": "Declares state and time for watch_button.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "flow": [
+        {
+          "from": "lifetimes.watch_button.start",
+          "exit": "next",
+          "to": "lifetimes.watch_button.end"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.watch_button.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.watch_button.start.title",
+        "intent": "Declares state and time for watch_button.start.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "button",
+          "ref": "lifetimes.panel"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.watch_button",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.watch_button.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.watch_button.end.title",
+        "intent": "Declares state and time for watch_button.end.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.watch_button",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.other",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.other.title",
+        "intent": "Declares state and time for other.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "flow": [
+        {
+          "from": "lifetimes.other.start",
+          "exit": "next",
+          "to": "lifetimes.other.end"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.other.timer",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.other.timer.title",
+        "intent": "Declares state and time for other.timer.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "timer",
+          "duration_ms": 10,
+          "repeat": false
+        }
+      },
+      "bindings": [
+        {
+          "port": "start",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ],
+      "home": {
+        "capsule": "lifetimes.other",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.other.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.other.start.title",
+        "intent": "Declares state and time for other.start.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.other",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "lifetimes.other.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "lifetimes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.lifetimes.other.end.title",
+        "intent": "Declares state and time for other.end.",
+        "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "lifetimes.other",
+        "host": "steps"
+      }
+    }
+  ],
+  "text": {
+    "capsule.lifetimes.panel.title": "panel",
+    "capsule.lifetimes.run.title": "run",
+    "capsule.lifetimes.run.run.title": "run.run",
+    "capsule.lifetimes.run.session.title": "run.session",
+    "capsule.lifetimes.run.device.title": "run.device",
+    "capsule.lifetimes.run.person.title": "run.person",
+    "capsule.lifetimes.run.world.title": "run.world",
+    "capsule.lifetimes.person.title": "person",
+    "capsule.lifetimes.run.start.title": "run.start",
+    "capsule.lifetimes.run.timer.title": "run.timer",
+    "capsule.lifetimes.run.timer_start.title": "run.timer start",
+    "capsule.lifetimes.run.wait.title": "run.wait",
+    "capsule.lifetimes.run.debounce.title": "run.debounce",
+    "capsule.lifetimes.run.throttle.title": "run.throttle",
+    "capsule.lifetimes.run.trailing.title": "run.trailing",
+    "capsule.lifetimes.run.state_set.title": "run.state set",
+    "capsule.lifetimes.run.set.title": "run.set",
+    "capsule.lifetimes.run.cancel.title": "run.cancel",
+    "capsule.lifetimes.run.end.title": "run.end",
+    "capsule.lifetimes.run.state_get.title": "run.state get",
+    "capsule.lifetimes.run.private_get.title": "run.private get",
+    "capsule.lifetimes.run.emit.title": "run.emit",
+    "capsule.lifetimes.watch_variable.title": "watch variable",
+    "capsule.lifetimes.watch_variable.start.title": "watch variable.start",
+    "capsule.lifetimes.watch_variable.end.title": "watch variable.end",
+    "capsule.lifetimes.watch_state.title": "watch state",
+    "capsule.lifetimes.watch_state.start.title": "watch state.start",
+    "capsule.lifetimes.watch_state.end.title": "watch state.end",
+    "capsule.lifetimes.watch_event.title": "watch event",
+    "capsule.lifetimes.watch_event.start.title": "watch event.start",
+    "capsule.lifetimes.watch_event.end.title": "watch event.end",
+    "capsule.lifetimes.watch_clock.title": "watch clock",
+    "capsule.lifetimes.watch_clock.start.title": "watch clock.start",
+    "capsule.lifetimes.watch_clock.end.title": "watch clock.end",
+    "capsule.lifetimes.watch_button.title": "watch button",
+    "capsule.lifetimes.watch_button.start.title": "watch button.start",
+    "capsule.lifetimes.watch_button.end.title": "watch button.end",
+    "capsule.lifetimes.other.title": "other",
+    "capsule.lifetimes.other.timer.title": "other.timer",
+    "capsule.lifetimes.other.start.title": "other.start",
+    "capsule.lifetimes.other.end.title": "other.end"
+  }
+}
