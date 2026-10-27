@@ -296,3 +296,12 @@ decisions:
     consequences:
       - A value declared secret later must be redacted in old traces too.
       - Ticket 188 rounds 2 and 3 implement it.
+  - id: trace_confidentiality_pc_label
+    date: "2026-10-27"
+    title: Trace confidentiality follows one program-counter label, not a list of channels
+    status: accepted
+    context: Tickets 103 and 188 closed control-flow leaks one channel at a time (values, outcomes, calls, loop counts, emit conditions), and each review found the next. Codex on PR 69 found a callee's confidential termination reaching its caller and access metadata naming the branch taken. The lead set the rule (wwud) from standard information-flow control; owner can overturn it.
+    decision: Every point of execution carries a label. After any decision (branch, choose, exit, catch, loop, emit condition, state-machine guard) the label is at least as secret as the decision, and after a call the caller's label includes whatever decided how the callee ended. A step recorded while the label is secret has its presence, order, count and outcome redacted. Unknown dependence counts as secret. Trace metadata such as the access list names only what the target could reach, never what it reached.
+    consequences:
+      - Ticket 234 replaces the per-channel rules with the label and bounds state-machine propagation.
+      - Runtime work (IMP-0011) produces no traces until ticket 234 lands.
