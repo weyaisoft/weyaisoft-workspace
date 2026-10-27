@@ -16,8 +16,14 @@ STALL_MIN = 5
 
 
 def run(*args):
-    return subprocess.run(CHAT + list(args), capture_output=True, text=True, encoding="utf-8", errors="replace",
-                          creationflags=HIDDEN).stdout
+    p = subprocess.run(CHAT + list(args), capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       creationflags=HIDDEN)
+    if p.returncode or not p.stdout.strip():
+        # An InterChat failure must wake the lead, not read as an empty, unchanging ticket.
+        print("WATCH FAILED at", time.strftime("%H:%M"), "chat.py", *args, "exit", p.returncode,
+              (p.stderr or p.stdout).strip()[-300:], sep=" ")
+        sys.exit(1)
+    return p.stdout
 
 
 def stages(tickets):
