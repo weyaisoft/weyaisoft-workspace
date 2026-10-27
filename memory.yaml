@@ -108,6 +108,7 @@ active_tasks:
     evidence:
       - 2026-10-27 - the scout (temp/ticket-scout/scout.py, an experiment, not yet durable) ran on a draft ticket for use_type_declared_program in 28.3 s and 115,982 tokens, and found ticket 63 had already done it (6734d2e, examples/valid/use-type-op.json), so no ticket was opened.
       - 2026-10-27 - three more runs, every named function and file checked by the lead and present. Ticket 232 (compiler types phase) took 37.2 s and 194,038 tokens. The schema-index follow-ups took 27.3 s and 119,311 tokens, and a caution showed a done line asking to remove checks a JSON Schema can't express (corrected before opening). Ticket 234 took 28.4 s and 113,078 tokens and flagged a cited decision not yet recorded. Tickets 232 and 234 are the first scouted tickets out; their first review rounds are the measure.
+      - 2026-10-27 - first review rounds of scouted tickets - 234 failed (an older-trace exemption left in) and 232 failed (integral-float limits, a copied table missing an entry); in both the developer started in the right place and the misses were rule details the hints couldn't carry. Ticket 252's hints were written by the lead, not the scout, so its first-round pass doesn't count. A run on the logic-phase ticket (258) took 33.0 s and 171,105 tokens; its 18 named functions and 8 files exist, but one caution wrongly said ticket 252 was already on main - the scout's first false statement, dropped before the ticket went out.
     blockers: []
   - id: schema_index_followups
     outcome: Two small follow-ups from ticket 1 - the validator prints every schema-index problem at start-up, not only the first; and the index gets a JSON Schema of its own instead of a check in code.
@@ -122,11 +123,4 @@ active_tasks:
     acceptance_check: 1e400 and -1e400 in a schema-valid document are refused by validate.mjs and capc with the same code, with refused examples, and the differential agrees.
     evidence:
       - Codex on PR 60 - capc refuses 1e400 as P_JSON while validate.mjs accepts it. Tickets 179 and 188 have landed (PRs 66 and 69). It's ticketed once ticket 232 (crates/capsule-compiler) and ticket 234 (validate.mjs) land, since it changes both.
-    blockers: []
-  - id: interchat_github_flow
-    outcome: Capsuleer opts into InterChat's GitHub pull-request flow (InterChat ticket 809), so the host opens and updates pull requests and `ticket merge` merges them.
-    status: open
-    acceptance_check: A live pilot on a scratch repository with owner works end to end; the lead skill's GitHub section is switched to the flow.
-    evidence:
-      - Ticket 809 is merged in InterChat; until the pilot, the lead opens pull requests by hand at sign-off.
     blockers: []

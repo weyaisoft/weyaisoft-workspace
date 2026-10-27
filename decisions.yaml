@@ -305,3 +305,12 @@ decisions:
     consequences:
       - Ticket 234 replaces the per-channel rules with the label and bounds state-machine propagation.
       - Runtime work (IMP-0011) produces no traces until ticket 234 lands.
+  - id: interchat_github_pr
+    date: "2026-10-27"
+    title: Tickets merge through InterChat's GitHub flow, without per-PR approval from owner
+    status: accepted
+    context: InterChat's board offered Merge on tickets already merged by hand on GitHub, and on a ticket whose commit wasn't in local main the button would have merged locally. InterChat offered its github_pr merge mode (ticket 809). owner asked the lead to decide (wwud). The mode applies the same gates as decision push_and_merge_without_asking - a green required check and no unresolved Codex findings.
+    decision: Capsuleer's rules are merge_mode github_pr with merge_needs_person false, applied by the InterChat team on 2026-10-27 (project rules revision 244). The host publishes each ticket's PR, the lead signs off while it is open (with an Override line for a finding that can't affect real use), and ticket merge merges it on GitHub and records it. Conflicts go back to the developer.
+    consequences:
+      - The board and GitHub stay in step without manual recording; the lead skill's GitHub section describes the flow.
+      - owner can switch Capsuleer back to local merges, or turn on his per-PR approval, with one rules change.
