@@ -1,6 +1,6 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014
-//! Native parse, schema and resolve checks. Later phases remain explicitly unavailable.
+//! Native parse, schema, resolve and types checks. Logic and text remain explicitly unavailable.
 mod pattern;
 mod resolve;
 mod schema;
@@ -206,6 +206,7 @@ pub struct Session {
     schemas: schema::Schemas,
     documents: Vec<(String, Value)>,
     errors: Vec<Diagnostic>,
+    checks_cache: resolve::CheckCache,
 }
 impl Session {
     pub fn new(options: &Options) -> Self {
@@ -260,9 +261,10 @@ impl Session {
             schemas,
             documents,
             errors,
+            checks_cache: resolve::CheckCache::default(),
         }
     }
-    pub fn check(&self, inputs: &[PathBuf], revision: u64) -> Report {
+    pub fn check(&mut self, inputs: &[PathBuf], revision: u64) -> Report {
         let mut errors = self.errors.clone();
         let mut documents = self.documents.clone();
         let baseline_count = documents.len();
@@ -289,18 +291,19 @@ impl Session {
             !inputs.is_empty(),
             revision,
             &self.schemas,
+            &mut self.checks_cache,
         ));
         if !errors.is_empty() {
             return stop(errors, count);
         }
         // A resolved world is not a checked world. Never accept while later phases are missing.
         let mut refusal = Diagnostic::new(
-        Phase::Types,
-        "C_PHASE_UNIMPLEMENTED",
-        "",
-        "$",
-        "Rust types, logic and text checks have not been ported; this spike cannot accept a world.",
-    );
+            Phase::Logic,
+            "C_PHASE_UNIMPLEMENTED",
+            "",
+            "$",
+            "Rust logic and text checks have not been ported; this spike cannot accept a world.",
+        );
         refusal.fix="Complete the semantic port and pass the differential corpus before using capc as a build gate.".into();
         stop(vec![refusal], count)
     }

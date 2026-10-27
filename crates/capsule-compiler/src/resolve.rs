@@ -5,8 +5,15 @@
 use crate::{entries, list, s, schema::Schemas, Diagnostic, Phase};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
+#[path = "types.rs"]
+mod types;
+#[derive(Default)]
+pub(crate) struct CheckCache {
+    resolved: Option<(u64, Vec<Diagnostic>)>,
+    typed: types::Cache,
+}
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 struct Entry {
     value: Value,
     path: String,
@@ -19,6 +26,7 @@ struct World {
     migrations: Vec<Entry>,
     changes: Vec<Entry>,
     traces: Vec<Entry>,
+    themes: BTreeMap<String, Value>,
     revision: u64,
 }
 impl World {
@@ -116,6 +124,9 @@ impl World {
             }
         }
         match tag {
+            "capsuleer/theme@1" => {
+                self.themes.insert(s(&doc["id"]).into(), doc.clone());
+            }
             "capsuleer/capsule@1" => self.insert("capsule", doc, path.into(), errors),
             "capsuleer/capsule-type@1" => self.insert("type", doc, path.into(), errors),
             "capsuleer/setting-value@1" => self.values.push(Entry {
@@ -1255,8 +1266,10 @@ pub fn check(
     custom: bool,
     revision: u64,
     schemas: &Schemas,
+    cache: &mut CheckCache,
 ) -> Vec<Diagnostic> {
     let mut errors = vec![];
+    let mut type_errors = vec![];
     let mut w = World {
         revision,
         ..World::default()
@@ -1295,7 +1308,26 @@ pub fn check(
             }
         }
     }
-    w.resolve(schemas, &mut errors);
+    let unchanged = documents[baseline_count..]
+        .iter()
+        .all(|(_, d)| s(&d["schema"]) == "capsuleer/change-set@1");
+    if let Some((_, refusals)) = cache
+        .resolved
+        .as_ref()
+        .filter(|(r, _)| unchanged && *r == revision)
+    {
+        errors.extend(refusals.iter().cloned());
+    } else {
+        let mut refusals = vec![];
+        w.resolve(schemas, &mut refusals);
+        if unchanged {
+            cache.resolved = Some((revision, refusals.clone()));
+        }
+        errors.extend(refusals);
+    }
+    if errors.is_empty() {
+        types::base(&w, schemas, &mut type_errors, &mut cache.typed, unchanged);
+    }
     for change in &w.changes {
         let d = &change.value;
         let path = &change.path;
@@ -1360,7 +1392,9 @@ pub fn check(
                     );
                 }
             }
-            if c["trace"].is_object() && c["trace"]["world_revision"].as_f64() != Some(trial.revision as f64) {
+            if c["trace"].is_object()
+                && c["trace"]["world_revision"].as_f64() != Some(trial.revision as f64)
+            {
                 issue(
                     &mut errors,
                     "R_TRACE_STORED_REVISION",
@@ -1434,8 +1468,15 @@ pub fn check(
             }
         }
         trial.resolve(schemas, &mut errors);
+        if errors.is_empty() {
+            types::check(&trial, schemas, &mut type_errors);
+        }
     }
-    errors
+    if errors.is_empty() {
+        type_errors
+    } else {
+        errors
+    }
 }
 fn revision_equal(a: &Value, b: &Value) -> bool {
     (a.is_null() && b.is_null()) || (a.is_number() && b.is_number() && a.as_f64() == b.as_f64())
@@ -1462,7 +1503,15 @@ mod tests {
             .iter()
             .map(|p| (p.display().to_string(), crate::read_json(p).unwrap()))
             .collect();
-        assert!(check(&docs, docs.len(), false, 0, &schemas).is_empty());
+        assert!(check(
+            &docs,
+            docs.len(),
+            false,
+            0,
+            &schemas,
+            &mut CheckCache::default()
+        )
+        .is_empty());
         // Missing catalogue entries and independent reference failures must all survive the same phase.
         let core = docs
             .iter_mut()
@@ -1485,7 +1534,14 @@ mod tests {
             .find(|(_, d)| s(&d["schema"]) == "capsuleer/setting-catalogue@1")
             .unwrap();
         setting.1["settings"][0]["depends_on"] = json!([{"setting":"layout.absent","equals":true}]);
-        let failures = check(&docs, docs.len(), false, 0, &schemas);
+        let failures = check(
+            &docs,
+            docs.len(),
+            false,
+            0,
+            &schemas,
+            &mut CheckCache::default(),
+        );
         for missing in [
             "unknown op compare",
             "unknown trigger clock",
@@ -1500,10 +1556,17 @@ mod tests {
         let first: Vec<_> = failures.iter().map(Diagnostic::json).collect();
         assert_eq!(
             first,
-            check(&docs, docs.len(), false, 0, &schemas)
-                .iter()
-                .map(Diagnostic::json)
-                .collect::<Vec<_>>()
+            check(
+                &docs,
+                docs.len(),
+                false,
+                0,
+                &schemas,
+                &mut CheckCache::default()
+            )
+            .iter()
+            .map(Diagnostic::json)
+            .collect::<Vec<_>>()
         );
     }
     #[test]
@@ -1526,13 +1589,31 @@ mod tests {
             .filter(|(_, d)| s(&d["schema"]) != "capsuleer/change-set@1")
             .collect();
         let codes = |docs: &[(String, Value)], revision: u64| -> Vec<&'static str> {
-            check(docs, docs.len(), false, revision, &schemas).iter().map(|d| d.code).collect()
+            check(
+                docs,
+                docs.len(),
+                false,
+                revision,
+                &schemas,
+                &mut CheckCache::default(),
+            )
+            .iter()
+            .map(|d| d.code)
+            .collect()
         };
         let package = |docs: &mut Vec<(String, Value)>| -> usize {
-            docs.iter().position(|(_, d)| s(&d["name"]) == "observability").unwrap()
+            docs.iter()
+                .position(|(_, d)| s(&d["name"]) == "observability")
+                .unwrap()
         };
         let capsule = |doc: &mut Value, id: &str| -> Value {
-            doc["capsules"].as_array().unwrap().iter().find(|c| s(&c["id"]) == id).unwrap().clone()
+            doc["capsules"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|c| s(&c["id"]) == id)
+                .unwrap()
+                .clone()
         };
         // observability.trace and trace-record.json recorded revision 0, targeting observability.program at revision 1.
         // After the program moves to revision 2, they are exact at revision 0 (refused) and older at 1 (accepted).
@@ -1543,8 +1624,14 @@ mod tests {
                 c["revision"] = json!(2);
             }
         }
-        assert_eq!(codes(&edited, 0), ["R_TARGET_REVISION", "R_TARGET_REVISION"]);
-        assert!(codes(&edited, 1).is_empty(), "an older trace may name an earlier target revision");
+        assert_eq!(
+            codes(&edited, 0),
+            ["R_TARGET_REVISION", "R_TARGET_REVISION"]
+        );
+        assert!(
+            codes(&edited, 1).is_empty(),
+            "an older trace may name an earlier target revision"
+        );
         // A trace newer than the loaded world, or naming a revision no snapshot had, is refused.
         let mut ahead = world.clone();
         let at = package(&mut ahead);
@@ -1574,7 +1661,10 @@ mod tests {
         assert_eq!(codes(&stored, 0), ["R_TRACE_STORED_REVISION"]);
         trace["trace"]["world_revision"] = json!(1);
         stored.last_mut().unwrap().1 = change(&trace);
-        assert!(codes(&stored, 0).is_empty(), "a trace at the revision the change set produces");
+        assert!(
+            codes(&stored, 0).is_empty(),
+            "a trace at the revision the change set produces"
+        );
     }
     #[test]
     fn inherited_ops_and_nearest_names() {

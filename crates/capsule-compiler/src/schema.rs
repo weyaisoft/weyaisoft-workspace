@@ -433,7 +433,7 @@ impl Schemas {
 }
 // JSON.parse uses IEEE-754 numbers: 1, 1.0 and 1e0 have the same canonical value.
 // Preserve every ordinary object field; value-type defaulting belongs to a later phase.
-fn same(a: &Value, b: &Value) -> bool {
+pub(crate) fn same(a: &Value, b: &Value) -> bool {
     match (a, b) {
         (Value::Number(a), Value::Number(b)) => a.as_f64() == b.as_f64(),
         (Value::Array(a), Value::Array(b)) => {

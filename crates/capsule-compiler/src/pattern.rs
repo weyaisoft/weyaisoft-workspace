@@ -228,17 +228,26 @@ impl Expr {
         }
     }
 }
-pub fn matches(pattern: &str, text: &str) -> Result<bool, String> {
-    let mut p = Parser {
-        chars: pattern.chars().collect(),
-        at: 0,
-    };
-    let e = p.expression()?;
-    if p.peek().is_some() {
-        return Err("unmatched closing group".into());
+pub(crate) struct Pattern(Expr);
+impl Pattern {
+    pub(crate) fn new(pattern: &str) -> Result<Self, String> {
+        let mut p = Parser {
+            chars: pattern.chars().collect(),
+            at: 0,
+        };
+        let e = p.expression()?;
+        if p.peek().is_some() {
+            return Err("unmatched closing group".into());
+        }
+        Ok(Self(e))
     }
-    let chars: Vec<_> = text.chars().collect();
-    Ok((0..=chars.len()).any(|at| !e.ends(&chars, at).is_empty()))
+    pub(crate) fn matches(&self, text: &str) -> bool {
+        let chars: Vec<_> = text.chars().collect();
+        (0..=chars.len()).any(|at| !self.0.ends(&chars, at).is_empty())
+    }
+}
+pub fn matches(pattern: &str, text: &str) -> Result<bool, String> {
+    Ok(Pattern::new(pattern)?.matches(text))
 }
 
 #[cfg(test)]

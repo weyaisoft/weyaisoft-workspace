@@ -58510,20 +58510,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -58592,7 +58592,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: b48c499169f5c8c4bf9722c1af493a71cafa2e8631f94a48a6fdf741c2a4e33b
+  reviewed_sha256: 8b45683f67a52e7b11dd9326258b6fa46f4ca20412e91acea20b895794224d0c
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -58600,20 +58600,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
@@ -58682,7 +58682,7 @@ files:
     reviewed_revision: 1
     review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
       semantic phases exist.
-  reviewed_sha256: d2802c693ddc99fcf7d1c8af1e60f670aca7046458978e9040473314f7ed0940
+  reviewed_sha256: 6f9f5679c2304ca5b4353c5b9372dae2ece8cf07ae6ff1a51d25c2b8e42a0b98
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
@@ -58690,20 +58690,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -58772,7 +58772,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 00fb4adef79da2c09731453429a9bdf45d0e0006226a4672bf2bb34b2e136aa3
+  reviewed_sha256: 32b59b3719fe32bc5d16104712bdd9526dbe7aee01eb14f742492c3a5b8b8d12
 - path: crates/capsule-compiler/src/pattern.rs
   role: implementation
   mode: inline
@@ -58780,16 +58780,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Retained compiler origin; this partial spike does not claim product acceptance.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Compiler contract retained; native structural checks do not establish semantic acceptance.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Only parse and schema phases run; later phases refuse explicitly as unimplemented.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Partial S3 foundation only; semantic rules and zero-disagreement acceptance are not implemented.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Retained compiler origin; this partial spike does not claim product acceptance.
@@ -58843,7 +58847,8 @@ files:
     review_note: Compiler contract retained; native structural checks do not establish semantic acceptance.
   - id: TST-0007
     reviewed_revision: 4
-    review_note: Differential coverage is wired but fails at the first valid world; parity remains unproved.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: BRN-0022
     reviewed_revision: 1
     review_note: Retained compiler origin; this partial spike does not claim product acceptance.
@@ -58853,7 +58858,7 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Retained compiler origin; this partial spike does not claim product acceptance.
-  reviewed_sha256: f64305f4460c45206e477d909be60dd8d6402808b471b8239c4939f496a83449
+  reviewed_sha256: ae650e591e06c85afa32ff831fe57f1bc5e4dbad0eb2217c3b6a69c33af56a32
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
@@ -58861,20 +58866,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -58945,8 +58950,8 @@ files:
       parity.
   - id: TST-0007
     reviewed_revision: 4
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: BRN-0022
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -58959,7 +58964,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 0c2ebc9611057daa165c491a35e35c6a09046b1b3d1b7388baf18bf5e5e731f4
+  reviewed_sha256: db59cc24a8d24ea078457a35f9dfa1c86970be2d181b44b1deba738af84e0ef0
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -58967,20 +58972,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -59051,8 +59056,8 @@ files:
       parity.
   - id: TST-0007
     reviewed_revision: 4
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: BRN-0022
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -59065,7 +59070,113 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: e53fddcbd4060971319030d6fbd85140e6994287d76040256f5bb2bfb0acb92d
+  reviewed_sha256: 2c12c44fc1f48e95b12f0cfe02bab3bcb16bbcc77b8036c10ee23f083f7027b5
+- path: crates/capsule-compiler/src/types.rs
+  role: implementation
+  mode: inline
+  reason: Native stored values, exact decimals, units and effective op signatures, with focused type regressions.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
+      remain refused.
+  reviewed_sha256: 8701e88aa33cd669281dafea22303325c1d53d9a17f99f066f46185a3f793aea
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
@@ -59073,20 +59184,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -59157,8 +59268,8 @@ files:
       parity.
   - id: TST-0007
     reviewed_revision: 4
-    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
-      require ref; corpus counts and diagnostics stay unchanged.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: BRN-0022
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -59171,7 +59282,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 4282418d3664c1fb61c85c28cd6f8f1d6fea0253a306d29c7ef4ad173dc81529
+  reviewed_sha256: 4009ba569048b6fe1f2c872d07e73fbf6e59416b77a0188ea30dfd25fff42154
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -59179,20 +59290,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -59263,8 +59374,8 @@ files:
       parity.
   - id: TST-0007
     reviewed_revision: 4
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: BRN-0022
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -59277,7 +59388,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 29bc935a258184fe53e8928bd4eb532bd7f19d7fc5ea690f30102e4226a46f10
+  reviewed_sha256: a3cfccc9256b4f22564edceb3e1349554594320f2dc5862f2480c19dff352a92
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
