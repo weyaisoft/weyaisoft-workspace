@@ -3,6 +3,7 @@
 // from and every source it names exists there; each refused image fails for its stated reason.
 //   node capsuleer-schemas/app-image.test.mjs
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 // Importing validate.mjs also audits every schema, the image schema included, against its keyword subset.
@@ -123,9 +124,69 @@ assert.deepEqual(imageSchema.$defs.Capsule.properties.declaration.$ref, CAPSULE,
   } finally { schemas.set(CAPSULE, original) }
 }
 
+// built_against.schema_index: a sha256 over the sorted $ids of the schemas an image is checked against - the image
+// schema and every schema it reaches through $ref - each listed in schemas/index.json. A schema the image doesn't use
+// (the renderer contracts, say) can be added without touching images; a new major version of one it uses can't.
+const ESC = k => k.replaceAll('~', '~0').replaceAll('/', '~1')
+function schemaIndexDigest(set) {
+  const reached = new Set(), pending = ['urn:capsuleer:app-image:1']
+  while (pending.length) {
+    const id = pending.pop()
+    if (reached.has(id)) continue
+    assert(set.has(id), `the image depends on ${id}, which isn't in the schema set`)
+    reached.add(id)
+    const walk = node => {
+      if (Array.isArray(node)) return node.forEach(walk)
+      if (!node || typeof node !== 'object') return
+      if (typeof node.$ref === 'string' && node.$ref.split('#')[0]) pending.push(node.$ref.split('#')[0])
+      Object.values(node).forEach(walk)
+    }
+    walk(set.get(id))
+  }
+  return createHash('sha256').update(canonical([...reached].sort())).digest('hex')
+}
+const indexed = new Set(read(join(ROOT, 'schemas/index.json')).schemas.map(s => s.$id))
+const SCHEMA_INDEX = schemaIndexDigest(new Map([...schemas].filter(([id]) => indexed.has(id))))
+{
+  const grown = new Map(schemas).set('urn:capsuleer:unused-example:1', { $id: 'urn:capsuleer:unused-example:1', type: 'object' })
+  assert.equal(schemaIndexDigest(grown), SCHEMA_INDEX, 'adding a schema the image does not use leaves schema_index unchanged')
+  const bumped = new Map(schemas), capsule = structuredClone(schemas.get(CAPSULE))
+  bumped.set(CAPSULE, { ...capsule, properties: { ...capsule.properties, logic: { $ref: 'urn:capsuleer:capsule:2#/properties/logic' } } })
+  bumped.set('urn:capsuleer:capsule:2', capsule)
+  assert.notEqual(schemaIndexDigest(bumped), SCHEMA_INDEX, 'a new major version of a schema the image uses changes it')
+}
+
+// Residual references: every string in a declaration that names a capsule of the world, outside the fields whose
+// compiled forms pin it, needs a pins entry in its capsule's entry - keyed by the pointer to it - with that capsule's
+// revision. No pin may point anywhere else.
+const PINNED_BY_COMPILED = new Set(['id', 'home', 'family', 'wires', 'verdict', 'finally', 'flow', 'machine'])
+function residualReferences(declaration, isCapsule) {
+  const found = {}
+  const walk = (node, path) => {
+    if (typeof node === 'string') { if (isCapsule(node)) found[path] = node; return }
+    if (Array.isArray(node)) return node.forEach((v, i) => walk(v, `${path}/${i}`))
+    if (node && typeof node === 'object') for (const [k, v] of Object.entries(node)) walk(v, `${path}/${ESC(k)}`)
+  }
+  for (const [k, v] of Object.entries(declaration)) if (!PINNED_BY_COMPILED.has(k)) walk(v, `/declaration/${ESC(k)}`)
+  return found
+}
+function pinErrors(image, world) {
+  const errs = []
+  for (const [id, entry] of Object.entries(image.capsules)) {
+    const expected = residualReferences(entry.declaration, value => world.capsules.has(value)), pins = entry.pins ?? {}
+    for (const [pointer, target] of Object.entries(expected)) {
+      if (!Object.hasOwn(pins, pointer)) errs.push(`${id}: ${pointer} names ${target} but has no pin`)
+      else if (pins[pointer].capsule !== target || pins[pointer].revision !== world.capsules.get(target).revision)
+        errs.push(`${id}: pin ${pointer} must be ${target} at revision ${world.capsules.get(target).revision}`)
+    }
+    for (const pointer of Object.keys(pins)) if (!Object.hasOwn(expected, pointer)) errs.push(`${id}: pin ${pointer} names no capsule reference`)
+  }
+  return errs
+}
+
 // Each valid image: passes, is written canonically and holds exactly its world, with every source resolvable.
 assert.deepEqual(jsonIn(join(IMAGES, 'valid')), Object.keys(WORLDS).sort(), 'every valid image names its world')
-const summary = []
+const summary = [], worlds = new Map()
 for (const [validName, files] of Object.entries(WORLDS)) {
   const bytes = readFileSync(join(IMAGES, 'valid', validName), 'utf8'), image = JSON.parse(bytes)
   assert.deepEqual(checkImage(image, validName), [], `${validName} is a valid image`)
@@ -134,7 +195,10 @@ for (const [validName, files] of Object.entries(WORLDS)) {
   const world = newWorld(), loadErrors = []
   load([...BASE, ...files.map(name => join(ROOT, 'examples/valid', `${name}.json`))], world, loadErrors)
   assert.deepEqual([...loadErrors, ...meaning(world)], [], `${validName}: its world is valid on its own`)
-  assert.deepEqual(image.built_against, { setting_catalogue: settingsDoc.version, core: core.version, schemas: [...schemas.keys()].sort() })
+  worlds.set(validName, world)
+  assert.deepEqual(image.built_against, { setting_catalogue: settingsDoc.version, core: core.version, schema_index: SCHEMA_INDEX }, `${validName} records the catalogue, core and schema index it was built against`)
+  assert.deepEqual(pinErrors(image, world), [], `${validName} pins every residual capsule reference`)
+  const pins = Object.values(image.capsules).reduce((n, entry) => n + Object.keys(entry.pins ?? {}).length, 0)
   assert.deepEqual(Object.keys(image.capsules).sort(), [...world.capsules.keys()].sort(), `${validName}: every capsule in the world, and only those`)
   const written = new Map([...core.capsules, ...files.map(name => read(join(ROOT, 'examples/valid', `${name}.json`)))
     .flatMap(d => d.schema === 'capsuleer/capsule@1' ? [d] : d.capsules ?? [])].map(c => [c.id, c]))
@@ -211,7 +275,7 @@ for (const [validName, files] of Object.entries(WORLDS)) {
   visit(image, validName)
   for (const [id, entry] of Object.entries(image.capsules)) for (const p of entry.family?.provides ?? [])
     assert.deepEqual(at(entry, p), at(world.capsules.get(entry.family.of.capsule), p), `${id} takes ${p} from its family`)
-  summary.push(`${validName} (${Object.keys(image.capsules).length} capsules, ${Object.keys(image.scripts).length} scripts, ${Object.keys(image.machines).length} machines, ${sources} sources)`)
+  summary.push(`${validName} (${Object.keys(image.capsules).length} capsules, ${Object.keys(image.scripts).length} scripts, ${Object.keys(image.machines).length} machines, ${pins} pins, ${sources} sources)`)
 }
 
 // Each refused image is a valid one with stated changes and fails for its stated reason. A fix, where given, makes it
@@ -228,8 +292,9 @@ const refused = jsonIn(join(IMAGES, 'invalid'))
 assert(refused.length >= 5, 'refused images exist')
 for (const name of refused) {
   const spec = read(join(IMAGES, 'invalid', name)), copy = apply(structuredClone(read(join(IMAGES, 'valid', spec.base))), spec.changes, name)
-  const errs = checkImage(copy, name)
+  const refusals = image => [...checkImage(image, name), ...pinErrors(image, worlds.get(spec.base))]
+  const errs = refusals(copy)
   assert(errs.some(e => e.includes(spec.expect)), `${name} is refused with "${spec.expect}"; got ${JSON.stringify(errs)}`)
-  if (spec.fix) assert.deepEqual(checkImage(apply(copy, spec.fix, name), name), [], `${name} passes once fixed`)
+  if (spec.fix) assert.deepEqual(refusals(apply(copy, spec.fix, name)), [], `${name} passes once fixed`)
 }
 console.log(`PASS app image: ${summary.join(', ')} and ${refused.length} refused images`)

@@ -845,8 +845,8 @@ against it before the compiler emits one. An image holds:
 
 | Field | What it holds |
 |---|---|
-| `format_version`, `built_against` | The image format (1), the setting catalogue and core versions, and every schema `$id`. The runtime refuses an image built against catalogue or core versions it doesn't ship. |
-| `capsules` | Every capsule, keyed by id. Its `declaration` is the capsule exactly as written, checked by the capsule schema itself, so a field a schema step adds is carried with no change to the image. Beside it are the compiled forms: `renderer` (the catalogue renderer id from its type), its text with a family member's intent and description filled in, and every port resolved from its op, type and declaration. References are pinned: `home` and `family.of` carry the revision, and `pins` pins any capsule reference left inside the declaration. A family member's borrowed fields are listed in `family.provides`. `DeclarationFields` in the schema says how each capsule field is carried. |
+| `format_version`, `built_against` | The image format (1), the setting catalogue and core versions, and `schema_index`. That is a sha256 of the sorted `$id`s of the image schema and every schema it reaches through `$ref`, each listed in `schemas/index.json`. The runtime refuses an image built against catalogue, core or schema versions it doesn't ship. A schema the image doesn't use can be added without touching images; a new major version of one it uses changes the digest. |
+| `capsules` | Every capsule, keyed by id. Its `declaration` is the capsule exactly as written, checked by the capsule schema itself, so a field a schema step adds is carried with no change to the image. Beside it are the compiled forms: `renderer` (the catalogue renderer id from its type), its text with a family member's intent and description filled in, and every port resolved from its op, type and declaration. References are pinned: `home` and `family.of` carry the revision, and `pins` pins every other capsule reference inside the declaration. That is any string naming a capsule of the world outside `id` and the fields compiled with pins: a set or state op's variable, an effect's `compensate`, a use's component, a trigger's button, a binding to a variable, or a setting value such as `interaction.menu`. A family member's borrowed fields are listed in `family.provides`. `DeclarationFields` in the schema says how each capsule field is carried. |
 | `capsules.*.settings` | Per setting, the type's policy and, unless it's off, all six layers in resolution order: `catalogue_default`, `type_default`, `own`, `shared`, `personal`, `global_override`. A layer is a value with its source, `empty`, a runtime `store` (system, shared, locale, personal or override, as the setting's scopes allow) or `closed` because the scopes don't allow it. A setting the type locks has its own layer shape: `own`, `shared`, `personal` and `global_override` are all `closed: locked`, so nothing can override the type default. Every setting the type turns off, locks or hides is listed, and so is every setting with a type default or an own value. Any other setting resolves plainly: policy on, catalogue default, the stores its scopes allow. |
 | `capsules.*.capabilities` | The capability list (ARC-0022), empty until IMP-0026. |
 | `programs` | Each program's nodes in evaluation order (every node after the nodes that feed it, ties broken by capsule id), its wires and its verdict. |
@@ -899,6 +899,9 @@ For each image, the test checks that:
 
 - it is canonical;
 - each capsule's declaration is the capsule exactly as written;
+- every capsule reference left in a declaration has a pin with the capsule's revision, and every pin is such a reference;
+- `built_against.schema_index` matches the schema index it was built with; the test also shows that an unused new
+  schema leaves it unchanged and a new major version of a used one changes it;
 - it holds exactly its world's capsules, programs, scripts and state machines, with their revisions, types and renderers;
 - every wire, flow edge, catch filter and finally entry survives;
 - every machine state, entry and exit action (in order), transition, guard, initial state and step limit survives;
@@ -916,7 +919,8 @@ Each file in `invalid/` applies changes to a valid image and must be refused for
 - a renderer id that isn't a token;
 - a catalogue source naming an op's port by position;
 - a machine entry action without its revision;
-- a machine transition with no source.
+- a machine transition with no source;
+- an effect's `compensate` reference with its pin removed.
 
 Where a refused image gives a `fix`, the fixed image must pass, so it fails only for that reason.
 `examples/app-image/.gitattributes` keeps the images' line feeds in every checkout.
