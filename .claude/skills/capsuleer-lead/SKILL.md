@@ -64,6 +64,10 @@ Every line of a ticket costs a developer, a reviewer and QA time, and every roun
   a diff hunk or memory: findings with wrong lines send the developer to the wrong place.
 - **Stop when the work is done.** Answer what was asked, in its template or fields, with no recap.
 - **Watch, don't poll.** Use watches for tasks and checks, and act when they fire.
+- **Confirm work is moving.** Mail only arrives when a stage ends, so silence can mean a stalled team. While any
+  stage is offered, keep a background watcher on its ticket (`scripts/seat_watch.py`) that wakes you when it moves or
+  sits unclaimed for 5 minutes, and check `chat.py workers status` for seats idle beside open tasks. Report a stall
+  to InterChat with the evidence at once.
 - **Use the validation venv's Python by its full path** (`temp/traceability-venv/Scripts/python.exe`), never a
   bare `python` or `python3`: on this PC the system Python lacks the checks' dependencies and can sit waiting at an
   interactive prompt.
