@@ -1,0 +1,64 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "cx",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cx.turn",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cx"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cx"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.cx.turn.title",
+    "intent": "Test fixture for one refused unit example in capsuleer-schemas.",
+    "description": "Part of a refused example: a convert rule that turns a humidity in percent into milliseconds."
+   },
+   "logic": {
+    "op": {
+     "name": "convert",
+     "unit": "ms"
+    }
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "percent"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "ms"
+     }
+    }
+   ]
+  }
+ ],
+ "text": {
+  "capsule.cx.turn.title": "Humidity to time"
+ }
+}

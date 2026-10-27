@@ -22,7 +22,7 @@
    },
    "text": {
     "title_key": "capsule.ph.box.title",
-    "intent": "Groups the pool controls so an agent can find them in one place.",
+    "intent": "Groups the room controls so an agent can find them in one place.",
     "description": "TODO: describe what this panel holds"
    },
    "origin": {
@@ -35,6 +35,6 @@
   }
  ],
  "text": {
-  "capsule.ph.box.title": "Pool controls"
+  "capsule.ph.box.title": "Room controls"
  }
 }

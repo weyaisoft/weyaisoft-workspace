@@ -10,8 +10,8 @@
 //
 // Two passes per document. Structure: the JSON Schema for its "schema" value (2020-12, the keyword subset below; a
 // schema using any other keyword is refused, so nothing is silently unchecked). Meaning: cross-references, values
-// against their setting's value type, type policies, parts, hosts, families, ports, wires, packages and migrations.
-// Reads files only; writes nothing.
+// against their setting's value type, declared units, type policies, parts, hosts, families, ports, wires, packages
+// and migrations. Reads files only; writes nothing.
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, dirname, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -122,7 +122,7 @@ function structure(doc, label) {
 // ---------- the world: catalogue, core, themes, documents ----------
 const GROUPS = ['identity', 'text', 'content', 'structure', 'placement', 'layout', 'behaviour', 'lifecycle', 'appearance', 'design', 'interaction', 'attention', 'data', 'logic', 'settings', 'access', 'state']
 const STATEFUL = new Set(['latch', 'sample', 'peak', 'timer', 'cycle', 'count_in_window', 'cache'])
-function newWorld() { return { settings: new Map(), renderers: new Map(), types: new Map(), capsules: new Map(), themes: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null } }
+function newWorld() { return { settings: new Map(), units: new Map(), renderers: new Map(), types: new Map(), capsules: new Map(), themes: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null } }
 const BASE_LOCALE = 'en-GB'
 // Every text key a document names (any field ending _key), with where it was named, to check against the text table.
 function collectKeys(world, node, label) {
@@ -147,7 +147,7 @@ function add(world, doc, errs, label) {
   }
   else if (s === 'capsuleer/text@1') addText(world, doc.locale, doc.entries, errs, label)
   else if (s === 'capsuleer/setting-ledger@1') world.ledger = { ids: doc.settings, label }
-  else if (s === 'capsuleer/core@1') { for (const r of doc.renderers) world.renderers.set(r.id, r); for (const t of doc.types) addType(world, t, errs, label); for (const c of doc.capsules ?? []) addCapsule(world, c, errs, label) }
+  else if (s === 'capsuleer/core@1') { for (const r of doc.renderers) world.renderers.set(r.id, r); for (const u of doc.units) addUnit(world, u, errs, label); for (const t of doc.types) addType(world, t, errs, label); for (const c of doc.capsules ?? []) addCapsule(world, c, errs, label) }
   else if (s === 'capsuleer/capsule-type@1') addType(world, doc, errs, label)
   else if (s === 'capsuleer/capsule@1') addCapsule(world, doc, errs, label)
   else if (s === 'capsuleer/theme@1') world.themes.set(doc.id, doc)
@@ -156,6 +156,7 @@ function add(world, doc, errs, label) {
   else if (s === 'capsuleer/package@1') {
     world.packages.push({ doc, label })
     for (const d of doc.settings ?? []) addSetting(world, d, errs, label)
+    for (const u of doc.units ?? []) addUnit(world, u, errs, label)
     for (const t of doc.types ?? []) addType(world, t, errs, label)
     for (const c of doc.capsules ?? []) addCapsule(world, c, errs, label)
     for (const t of doc.themes ?? []) world.themes.set(t.id, t)
@@ -163,6 +164,7 @@ function add(world, doc, errs, label) {
   }
 }
 const addSetting = (w, d, errs, label) => w.settings.has(d.id) ? errs.push(`${label}: setting ${d.id} defined twice`) : w.settings.set(d.id, d)
+const addUnit = (w, u, errs, label) => w.units.has(u.id) ? errs.push(`${label}: unit ${u.id} is declared twice`) : w.units.set(u.id, { ...u, label })
 const addType = (w, t, errs, label) => w.types.has(t.id) ? errs.push(`${label}: type ${t.id} defined twice`) : w.types.set(t.id, { ...t, label })
 const addCapsule = (w, c, errs, label) => w.capsules.has(c.id) ? errs.push(`${label}: capsule ${c.id} defined twice`) : w.capsules.set(c.id, { ...c, label })
 
@@ -342,8 +344,13 @@ function meaning(world) {
   const errs = []
   const E = (label, msg) => errs.push(`${label}: ${msg}`)
   const base = world.text.get(BASE_LOCALE) ?? new Map()
+  // Units: every unit a value type, port or op names is declared by the core catalogue or a package.
+  const unitsOf = vt => !vt ? [] : [...(vt.unit ? [vt.unit] : []), ...unitsOf(vt.item), ...unitsOf(vt.value), ...Object.values(vt.fields ?? {}).flatMap(unitsOf)]
+  const checkUnit = (u, L) => { if (!world.units.has(u)) E(L, `unit "${u}" is not declared`) }
+  const checkUnits = (vt, L) => unitsOf(vt).forEach(u => checkUnit(u, L))
   for (const [id, d] of world.settings) {
     const L = `setting ${id}`
+    checkUnits(d.value_type, L)
     if (id.split('.')[0] !== d.group) E(L, `id starts with "${id.split('.')[0]}" but group is "${d.group}"`)
     checkValue(world, d.value_type, d.default, `${L} default`, errs)
     for (const dep of d.depends_on ?? []) {
@@ -369,6 +376,7 @@ function meaning(world) {
       if (!d) { E(L, `default for unknown setting ${k}`); continue }
       checkValue(world, d.value_type, v, `${L} default ${k}`, errs)
     }
+    for (const p of t.ports ?? []) checkUnits(p.value_type, `${L} port ${p.name}`)
     const partNames = (t.parts ?? []).map(p => p.name)
     if (new Set(partNames).size !== partNames.length) E(L, 'part names repeat')
     for (const h of t.hosts ?? []) for (const a of h.accepts) if (a !== '*' && !world.types.has(a)) E(L, `host ${h.name} accepts unknown type ${a}`)
@@ -452,6 +460,7 @@ function meaning(world) {
     }
     const ports = portsOf(c)
     if (new Set(ports.map(p => p.name)).size !== ports.length) E(L, 'port names repeat')
+    for (const p of c.ports ?? []) checkUnits(p.value_type, `${L} port ${p.name}`)
     // A binding feeds an input, or is the value of a data capsule's output (a cell); one binding per port.
     if (new Set((c.bindings ?? []).map(b => b.port)).size !== (c.bindings ?? []).length) E(L, 'a port is bound twice')
     for (const b of c.bindings ?? []) {
@@ -468,6 +477,14 @@ function meaning(world) {
       const o = c.logic.op
       if (policyOf(t, 'logic.bypassed') === 'off') E(L, `type ${t.id} has logic switched off`)
       if (t.logic && t.logic.op !== o.name) E(L, `type ${t.id} runs ${t.logic.op}, not ${o.name}`)
+      checkUnits(o.value_type, `${L} ${o.name}`)
+      if (o.unit) checkUnit(o.unit, `${L} ${o.name}`)
+      // A convert changes scale within one dimension (percent to ratio), never what is measured (percent to ms).
+      const to = o.name === 'convert' && world.units.get(o.unit)
+      if (to) for (const p of ports) for (const u of unitsOf(p.value_type)) {
+        const from = world.units.get(u)
+        if (from && from.dimension !== to.dimension) E(L, `convert to ${o.unit} (${to.dimension}) can't take port ${p.name} in ${u} (${from.dimension}); units convert only within one dimension`)
+      }
       if (o.name === 'const') checkValue(world, o.value_type, o.value, `${L} const`, errs)
       if (o.name === 'variable') {
         checkValue(world, o.value_type, o.value, `${L} variable`, errs)
@@ -677,12 +694,11 @@ function meaning(world) {
     if (v.scope !== 'override' && !d.scopes.includes(v.scope)) E(L, `setting allows ${d.scopes.join(', ')}, not ${v.scope}`)
     if (v.scope === 'personal' && !v.person) E(L, 'a personal value needs its person')
     if (v.scope === 'locale' && !v.locale) E(L, 'a locale value needs its locale')
-    if (v.scope === 'chain' && !v.chain) E(L, 'a chain value needs its chain')
     if (v.scope !== 'override' && 'enabled' in v) E(L, 'only an override has enabled')
     if (c) { const pol = policyOf(world.types.get(c.type.id), v.setting); if (pol === 'locked' || pol === 'off') E(L, `setting is ${pol} for this capsule's type`) }
     checkValue(world, d.value_type, v.value, L, errs)
   }
-  // Text: every key resolves in the base locale, so no screen shows a raw key (TradeSniper BUG-0111, PAT-0046).
+  // Text: every key resolves in the base locale, so no screen shows a raw key.
   for (const { key, label } of world.keys) if (!base.has(key)) E(label, `text key ${key} has no ${BASE_LOCALE} text`)
   // The catalogue never loses a setting, and no setting claims a version the catalogue hasn't reached.
   for (const cat of world.catalogues) {
@@ -714,6 +730,7 @@ function meaning(world) {
     const L = `package ${p.name}@${p.version} (${label})`
     for (const r of p.requires.renderers) if (!world.renderers.has(r)) E(L, `needs renderer "${r}", which this app does not ship`)
     for (const d of p.settings ?? []) if (d.id.split('.')[1] !== p.name) E(L, `setting ${d.id} must be namespaced as <group>.${p.name}.<name>`)
+    for (const u of p.units ?? []) if (!u.id.startsWith(p.name + '-')) E(L, `unit ${u.id} must start with "${p.name}-"`)
     for (const t of p.types ?? []) {
       if (!t.id.startsWith(p.name + '.')) E(L, `type ${t.id} must start with "${p.name}."`)
       if (!p.requires.renderers.includes(t.renderer)) E(L, `type ${t.id} uses renderer ${t.renderer} without declaring it`)
@@ -752,7 +769,7 @@ if (args.length) {
   load([...BASE, ...VALID], world, errs)
   errs.push(...meaning(world))
   if (errs.length) { for (const e of errs) console.log('FAIL', e); process.exit(1) }
-  console.log(`PASS schemas (${schemas.size}), catalogue (${world.settings.size} settings), core (${world.renderers.size} renderers, ${world.types.size} types), ${VALID.length} valid examples together`)
+  console.log(`PASS schemas (${schemas.size}), catalogue (${world.settings.size} settings), core (${world.renderers.size} renderers, ${world.types.size} types), units (${world.units.size}), ${VALID.length} valid examples together`)
   const expect = read(join(ROOT, 'examples/invalid/expect.json'))
   const invalid = jsonFiles(join(ROOT, 'examples/invalid')).filter(f => basename(f) !== 'expect.json')
   for (const f of invalid) {

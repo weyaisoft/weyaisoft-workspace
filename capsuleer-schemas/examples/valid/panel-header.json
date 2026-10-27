@@ -16,7 +16,7 @@
   "description": "An example panel capsule named header. The standard capsule: a framed panel that can hold children."
  },
  "home": {
-  "capsule": "pools",
+  "capsule": "rooms",
   "host": "main"
  },
  "values": {

@@ -22,12 +22,12 @@
    },
    "text": {
     "title_key": "capsule.nm.box.title",
-    "intent": "Groups the pool controls so an agent can find them in one place.",
-    "description": "A plain panel holding the pool page's controls; it has no logic of its own."
+    "intent": "Groups the room controls so an agent can find them in one place.",
+    "description": "A plain panel holding the room page's controls; it has no logic of its own."
    }
   }
  ],
  "text": {
-  "capsule.nm.box.title": "Pool controls"
+  "capsule.nm.box.title": "Room controls"
  }
 }

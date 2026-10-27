@@ -22,7 +22,7 @@
    },
    "text": {
     "title_key": "capsule.ni.box.title",
-    "description": "A plain panel holding the pool page's controls; it has no logic of its own."
+    "description": "A plain panel holding the room page's controls; it has no logic of its own."
    },
    "origin": {
     "made_by": {
@@ -34,6 +34,6 @@
   }
  ],
  "text": {
-  "capsule.ni.box.title": "Pool controls"
+  "capsule.ni.box.title": "Room controls"
  }
 }

@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/package@1",
- "name": "risk",
+ "name": "climate",
  "version": "1.0.0",
  "publisher": "capsuleer",
  "requires": {
@@ -10,7 +10,7 @@
  "capsules": [
   {
    "schema": "capsuleer/capsule@1",
-   "id": "risk.app",
+   "id": "climate.app",
    "type": {
     "id": "app",
     "version": 1
@@ -18,24 +18,24 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "risk"
+    "id": "climate"
    },
    "text": {
-    "title_key": "capsule.risk.app.title",
+    "title_key": "capsule.climate.app.title",
     "intent": "The app app, shown as an example of the capsule schema.",
     "description": "An example app capsule named app. The root of an app: every capsule the app is made of sits under it. It has no home of its own."
    },
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "risk"
+     "id": "climate"
     },
     "created_ms": 1793059200000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "risk.max_slippage",
+   "id": "climate.max_humidity",
    "type": {
     "id": "variable",
     "version": 1
@@ -43,11 +43,11 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "risk"
+    "id": "climate"
    },
    "text": {
-    "title_key": "capsule.risk.max_slippage.title",
-    "intent": "The max slippage variable, shown as an example of the capsule schema.",
+    "title_key": "capsule.climate.max_humidity.title",
+    "intent": "The max humidity variable, shown as an example of the capsule schema.",
     "description": "An example variable capsule: it holds a shared named value, starting at \"50\". A named, typed value, local to a program or script or shared; read by wire or binding, set only by one script's set steps."
    },
    "logic": {
@@ -55,7 +55,7 @@
      "name": "variable",
      "value_type": {
       "kind": "decimal",
-      "unit": "bp"
+      "unit": "percent"
      },
      "value": "50",
      "scope": "shared"
@@ -64,14 +64,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "risk"
+     "id": "climate"
     },
     "created_ms": 1793059200000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "risk.guard",
+   "id": "climate.guard",
    "type": {
     "id": "program",
     "version": 1
@@ -79,15 +79,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "risk"
+    "id": "climate"
    },
    "text": {
-    "title_key": "capsule.risk.guard.title",
+    "title_key": "capsule.climate.guard.title",
     "intent": "The guard program, shown as an example of the capsule schema.",
-    "description": "An example program capsule: it wires its rules and cells together into a program. A program: a wired set of logic and data capsules with a boolean verdict (a strategy)."
+    "description": "An example program capsule: it wires its rules and cells together into a program. A program: a wired set of logic and data capsules with a boolean verdict."
    },
    "home": {
-    "capsule": "risk.app",
+    "capsule": "climate.app",
     "host": "contents"
    },
    "logic": {
@@ -98,60 +98,60 @@
    "wires": [
     {
      "from": {
-      "capsule": "risk.guard.default",
+      "capsule": "climate.guard.default",
       "port": "out"
      },
      "to": {
-      "capsule": "risk.guard.limit",
+      "capsule": "climate.guard.limit",
       "port": "otherwise"
      }
     },
     {
      "from": {
-      "capsule": "risk.guard.limit",
+      "capsule": "climate.guard.limit",
       "port": "out"
      },
      "to": {
-      "capsule": "risk.guard.pick",
+      "capsule": "climate.guard.pick",
       "port": "then"
      }
     },
     {
      "from": {
-      "capsule": "risk.guard.tight",
+      "capsule": "climate.guard.tight",
       "port": "out"
      },
      "to": {
-      "capsule": "risk.guard.pick",
+      "capsule": "climate.guard.pick",
       "port": "else"
      }
     },
     {
      "from": {
-      "capsule": "risk.guard.pick",
+      "capsule": "climate.guard.pick",
       "port": "out"
      },
      "to": {
-      "capsule": "risk.guard.check",
+      "capsule": "climate.guard.check",
       "port": "b"
      }
     }
    ],
    "verdict": {
-    "capsule": "risk.guard.check",
+    "capsule": "climate.guard.check",
     "port": "out"
    },
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "risk"
+     "id": "climate"
     },
     "created_ms": 1793059200000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "risk.guard.default",
+   "id": "climate.guard.default",
    "type": {
     "id": "rule",
     "version": 1
@@ -159,15 +159,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "risk"
+    "id": "climate"
    },
    "text": {
-    "title_key": "capsule.risk.guard.default.title",
+    "title_key": "capsule.climate.guard.default.title",
     "intent": "The default rule, shown as an example of the capsule schema.",
-    "description": "An example rule capsule: it holds the fixed value \"50\". A logic capsule: runs one op from the strategy engine on its ports."
+    "description": "An example rule capsule: it holds the fixed value \"50\". A logic capsule: runs one op from the logic engine on its ports."
    },
    "home": {
-    "capsule": "risk.guard",
+    "capsule": "climate.guard",
     "host": "nodes"
    },
    "logic": {
@@ -175,7 +175,7 @@
      "name": "const",
      "value_type": {
       "kind": "decimal",
-      "unit": "bp"
+      "unit": "percent"
      },
      "value": "50"
     }
@@ -186,21 +186,21 @@
      "direction": "out",
      "value_type": {
       "kind": "decimal",
-      "unit": "bp"
+      "unit": "percent"
      }
     }
    ],
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "risk"
+     "id": "climate"
     },
     "created_ms": 1793059200000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "risk.guard.tight",
+   "id": "climate.guard.tight",
    "type": {
     "id": "rule",
     "version": 1
@@ -208,15 +208,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "risk"
+    "id": "climate"
    },
    "text": {
-    "title_key": "capsule.risk.guard.tight.title",
+    "title_key": "capsule.climate.guard.tight.title",
     "intent": "The tight rule, shown as an example of the capsule schema.",
-    "description": "An example rule capsule: it holds the fixed value \"20\". A logic capsule: runs one op from the strategy engine on its ports."
+    "description": "An example rule capsule: it holds the fixed value \"20\". A logic capsule: runs one op from the logic engine on its ports."
    },
    "home": {
-    "capsule": "risk.guard",
+    "capsule": "climate.guard",
     "host": "nodes"
    },
    "logic": {
@@ -224,7 +224,7 @@
      "name": "const",
      "value_type": {
       "kind": "decimal",
-      "unit": "bp"
+      "unit": "percent"
      },
      "value": "20"
     }
@@ -235,21 +235,21 @@
      "direction": "out",
      "value_type": {
       "kind": "decimal",
-      "unit": "bp"
+      "unit": "percent"
      }
     }
    ],
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "risk"
+     "id": "climate"
     },
     "created_ms": 1793059200000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "risk.guard.limit",
+   "id": "climate.guard.limit",
    "type": {
     "id": "rule",
     "version": 1
@@ -257,15 +257,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "risk"
+    "id": "climate"
    },
    "text": {
-    "title_key": "capsule.risk.guard.limit.title",
+    "title_key": "capsule.climate.guard.limit.title",
     "intent": "The limit rule, shown as an example of the capsule schema.",
-    "description": "An example rule capsule: it gives its value input, or its otherwise input when the value is unknown or an error. A logic capsule: runs one op from the strategy engine on its ports."
+    "description": "An example rule capsule: it gives its value input, or its otherwise input when the value is unknown or an error. A logic capsule: runs one op from the logic engine on its ports."
    },
    "home": {
-    "capsule": "risk.guard",
+    "capsule": "climate.guard",
     "host": "nodes"
    },
    "logic": {
@@ -279,7 +279,7 @@
      "direction": "in",
      "value_type": {
       "kind": "decimal",
-      "unit": "bp"
+      "unit": "percent"
      }
     },
     {
@@ -287,7 +287,7 @@
      "direction": "in",
      "value_type": {
       "kind": "decimal",
-      "unit": "bp"
+      "unit": "percent"
      }
     },
     {
@@ -295,7 +295,7 @@
      "direction": "out",
      "value_type": {
       "kind": "decimal",
-      "unit": "bp"
+      "unit": "percent"
      }
     }
    ],
@@ -304,21 +304,21 @@
      "port": "value",
      "source": {
       "kind": "variable",
-      "ref": "risk.max_slippage"
+      "ref": "climate.max_humidity"
      }
     }
    ],
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "risk"
+     "id": "climate"
     },
     "created_ms": 1793059200000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "risk.guard.pick",
+   "id": "climate.guard.pick",
    "type": {
     "id": "rule",
     "version": 1
@@ -326,15 +326,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "risk"
+    "id": "climate"
    },
    "text": {
-    "title_key": "capsule.risk.guard.pick.title",
+    "title_key": "capsule.climate.guard.pick.title",
     "intent": "The pick rule, shown as an example of the capsule schema.",
-    "description": "An example rule capsule: it gives its then input when its condition holds, otherwise its else input. A logic capsule: runs one op from the strategy engine on its ports."
+    "description": "An example rule capsule: it gives its then input when its condition holds, otherwise its else input. A logic capsule: runs one op from the logic engine on its ports."
    },
    "home": {
-    "capsule": "risk.guard",
+    "capsule": "climate.guard",
     "host": "nodes"
    },
    "logic": {
@@ -355,7 +355,7 @@
      "direction": "in",
      "value_type": {
       "kind": "decimal",
-      "unit": "bp"
+      "unit": "percent"
      }
     },
     {
@@ -363,7 +363,7 @@
      "direction": "in",
      "value_type": {
       "kind": "decimal",
-      "unit": "bp"
+      "unit": "percent"
      }
     },
     {
@@ -371,7 +371,7 @@
      "direction": "out",
      "value_type": {
       "kind": "decimal",
-      "unit": "bp"
+      "unit": "percent"
      }
     }
    ],
@@ -380,21 +380,21 @@
      "port": "when",
      "source": {
       "kind": "context",
-      "ref": "position.calm"
+      "ref": "room.occupied"
      }
     }
    ],
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "risk"
+     "id": "climate"
     },
     "created_ms": 1793059200000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "risk.guard.checks",
+   "id": "climate.guard.checks",
    "type": {
     "id": "group",
     "version": 1
@@ -402,28 +402,28 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "risk"
+    "id": "climate"
    },
    "text": {
-    "title_key": "capsule.risk.guard.checks.title",
+    "title_key": "capsule.climate.guard.checks.title",
     "intent": "The checks group, shown as an example of the capsule schema.",
     "description": "An example group capsule named checks. Organises a set of capsules into a neat container. It adds no behaviour: its members count as its parent's for hosts and for programs and scripts."
    },
    "home": {
-    "capsule": "risk.guard",
+    "capsule": "climate.guard",
     "host": "nodes"
    },
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "risk"
+     "id": "climate"
     },
     "created_ms": 1793059200000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "risk.guard.check",
+   "id": "climate.guard.check",
    "type": {
     "id": "rule",
     "version": 1
@@ -431,15 +431,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "risk"
+    "id": "climate"
    },
    "text": {
-    "title_key": "capsule.risk.guard.check.title",
+    "title_key": "capsule.climate.guard.check.title",
     "intent": "The check rule, shown as an example of the capsule schema.",
-    "description": "An example rule capsule: it compares its inputs (ge) and gives true or false. A logic capsule: runs one op from the strategy engine on its ports."
+    "description": "An example rule capsule: it compares its inputs (ge) and gives true or false. A logic capsule: runs one op from the logic engine on its ports."
    },
    "home": {
-    "capsule": "risk.guard.checks",
+    "capsule": "climate.guard.checks",
     "host": "members"
    },
    "logic": {
@@ -454,7 +454,7 @@
      "direction": "in",
      "value_type": {
       "kind": "decimal",
-      "unit": "bp"
+      "unit": "percent"
      }
     },
     {
@@ -462,7 +462,7 @@
      "direction": "in",
      "value_type": {
       "kind": "decimal",
-      "unit": "bp"
+      "unit": "percent"
      }
     },
     {
@@ -478,14 +478,14 @@
      "port": "a",
      "source": {
       "kind": "context",
-      "ref": "quote.slippage_bp"
+      "ref": "reading.humidity"
      }
     }
    ],
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "risk"
+     "id": "climate"
     },
     "created_ms": 1793059200000
    }

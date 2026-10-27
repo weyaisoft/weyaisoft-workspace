@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "pools",
+ "id": "rooms",
  "type": {
   "id": "page",
   "version": 1
@@ -11,9 +11,9 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.pools.title",
-  "intent": "The pools page, shown as an example of the capsule schema.",
-  "description": "An example page capsule named pools. A page: the main area a navigation entry opens."
+  "title_key": "capsule.rooms.title",
+  "intent": "The rooms page, shown as an example of the capsule schema.",
+  "description": "An example page capsule named rooms. A page: the main area a navigation entry opens."
  },
  "origin": {
   "made_by": {

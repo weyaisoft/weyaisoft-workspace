@@ -2,13 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:capsuleer:core:1",
   "title": "Capsuleer core: built-in renderers and capsule types",
-  "description": "What the app itself ships: the approved renderers (the only code that draws capsules, which packages can name but not supply) and the core capsule types.",
+  "description": "What the app itself ships: the approved renderers (the only code that draws capsules, which packages can name but not supply), the core units and the core capsule types.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema",
     "version",
     "renderers",
+    "units",
     "types"
   ],
   "properties": {
@@ -62,6 +63,15 @@
             "maxLength": 400
           }
         }
+      }
+    },
+    "units": {
+      "description": "The units every app knows. Packages declare more in their own units.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "$ref": "urn:capsuleer:value-types:1#/$defs/UnitDefinition"
       }
     },
     "types": {

@@ -30,13 +30,25 @@
    "since": 1
   }
  ],
+ "units": [
+  {
+   "id": "acme-lux",
+   "dimension": "illuminance",
+   "scale": "1"
+  },
+  {
+   "id": "acme-kilolux",
+   "dimension": "illuminance",
+   "scale": "1000"
+  }
+ ],
  "types": [
   {
    "schema": "capsuleer/capsule-type@1",
    "id": "acme.heatmap",
    "version": 1,
    "label_key": "acme.heatmap",
-   "purpose": "A heatmap of trading volume.",
+   "purpose": "A heatmap of light levels across rooms.",
    "renderer": "chart",
    "forms": [
     "full",
@@ -99,6 +111,56 @@
      }
     }
    }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "acme.kilolux",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "acme"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "acme"
+    },
+    "package": "acme@1.0.0",
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.acme.kilolux.title",
+    "intent": "Turns a light reading in lux into kilolux, the scale the heatmap shows.",
+    "description": "A convert rule: takes a light level in acme-lux on its value input and gives the same level in acme-kilolux, a unit of the same dimension, on its out output."
+   },
+   "logic": {
+    "op": {
+     "name": "convert",
+     "unit": "acme-kilolux"
+    }
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "acme-lux"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "acme-kilolux"
+     }
+    }
+   ]
   }
  ]
 }

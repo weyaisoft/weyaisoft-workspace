@@ -1,7 +1,7 @@
 {
  "package-with-script.json": "unknown field \"script\"",
  "package-needs-renderer.json": "which this app does not ship",
- "wire-unit-mismatch.json": "\"unit\":\"ms\"} to {\"kind\":\"decimal\",\"unit\":\"usd_cents\"}",
+ "wire-unit-mismatch.json": "\"unit\":\"ms\"} to {\"kind\":\"decimal\",\"unit\":\"percent\"}",
  "wire-two-writers.json": "input dbl.gate.a has more than one writer",
  "wire-loop.json": "wires make a loop with no stateful op",
  "type-unknown-setting.json": "policy names unknown setting layout.wobble",
@@ -19,7 +19,7 @@
  "menu-toggle-not-bool.json": "shows appearance.shape as a toggle, but it is not on/off",
  "menu-missing.json": "capsule \"menus.nowhere\" does not exist",
  "menu-link-loop.json": "menu links loop: ml.a > ml.b > ml.a",
- "menu-link-not-menu.json": "pools.main is a table, not a menu",
+ "menu-link-not-menu.json": "rooms.main is a table, not a menu",
  "menu-too-deep.json": "nested deeper than 6 levels",
  "keymap-reserved.json": "ctrl+w is kept by the browser or operating system",
  "keymap-clash.json": "ctrl+k is already bound in this keymap",
@@ -51,5 +51,8 @@
  "migration-gap.json": "the chain has a gap: no migration from version 2",
  "catalogue-version-no-migration.json": "is at version 3 but has no migration from 2 to 3",
  "cache-type-mismatch.json": "cache's inputs and output must share one value type",
- "cache-no-age.json": "missing \"max_age_ms\""
+ "cache-no-age.json": "missing \"max_age_ms\"",
+ "unit-undeclared.json": "unit \"kelvin\" is not declared",
+ "unit-declared-twice.json": "unit ut-lux is declared twice",
+ "convert-across-dimensions.json": "convert to ms (time) can't take port value in percent (ratio)"
 }

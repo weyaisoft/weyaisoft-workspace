@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "strategy.s5",
+ "id": "monitor.damp",
  "type": {
   "id": "program",
   "version": 1
@@ -11,9 +11,9 @@
   "id": "capsuleer"
  },
  "text": {
-  "title_key": "capsule.strategy.s5.title",
-  "intent": "The s5 program, shown as an example of the capsule schema.",
-  "description": "An example program capsule: it wires its rules and cells together into a program. A program: a wired set of logic and data capsules with a boolean verdict (a strategy)."
+  "title_key": "capsule.monitor.damp.title",
+  "intent": "The damp program, shown as an example of the capsule schema.",
+  "description": "An example program capsule: it wires its rules and cells together into a program. A program: a wired set of logic and data capsules with a boolean verdict."
  },
  "logic": {
   "op": {
@@ -23,27 +23,27 @@
  "wires": [
   {
    "from": {
-    "capsule": "cells.liquidity",
+    "capsule": "cells.humidity",
     "port": "value"
    },
    "to": {
-    "capsule": "strategy.s5.gate",
+    "capsule": "monitor.damp.gate",
     "port": "a"
    }
   },
   {
    "from": {
-    "capsule": "strategy.s5.minimum",
+    "capsule": "monitor.damp.minimum",
     "port": "out"
    },
    "to": {
-    "capsule": "strategy.s5.gate",
+    "capsule": "monitor.damp.gate",
     "port": "b"
    }
   }
  ],
  "verdict": {
-  "capsule": "strategy.s5.gate",
+  "capsule": "monitor.damp.gate",
   "port": "out"
  },
  "origin": {

@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/setting-value@1",
- "capsule": "pools.main",
+ "capsule": "rooms.main",
  "setting": "lifecycle.protected",
  "scope": "personal",
  "person": "owner",

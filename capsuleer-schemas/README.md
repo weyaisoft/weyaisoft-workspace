@@ -2,18 +2,18 @@
 # Capsuleer schema set, version 1 (draft, awaiting the owner's approval)
 
 The foundation for Capsuleer: what a capsule is, every setting it can have, how capsule types work, how capsules are
-styled, wired and shipped. Written 26 October 2026 from what was learned in TradeSniper-V2 (see `inventory/`).
+styled, wired and shipped. Written 26 October 2026; the history behind it is recorded in `PRD/`.
 
 ## Decisions this set is built on (the owner, 26 Oct 2026)
 
 1. **Everything is a capsule:** screen panels, bars, pages, docks, controls, tabs, table cells, setting fields and
-   strategy logic all use one schema, the First Capsule.
+   program logic all use one schema, the First Capsule.
 2. **Every capsule has every setting.** A capsule type doesn't add or remove fields. It only sets defaults and says, per
    setting, whether it is **on** (editable), **locked** (fixed at the type's value, shown read-only with the reason),
    **hidden** (in force, not shown) or **off** (no effect).
 3. **Design is its own group.** Any capsule's named parts can be restyled from a fixed list of properties, with values
    that can follow the theme. There is no free-text CSS.
-4. **One schema for strategy and screen capsules.** A logic rule is a capsule with Logic switched on.
+4. **One schema for logic and screen capsules.** A logic rule is a capsule with Logic switched on.
 5. **Capsules from other projects are data only.** A package names built-in renderers and carries no code. Sandboxed
    code capsules can come later as their own permissioned capability.
 6. **The right-click menu is a capsule.** Its items can be anything in a capsule's schema: actions, any setting (as a
@@ -27,20 +27,20 @@ styled, wired and shipped. Written 26 October 2026 from what was learned in Trad
 
 | File | What it defines |
 |---|---|
-| `schemas/value-types.schema.json` | The building blocks: bool, int (range, unit), exact decimal, text (byte limit, format), choice, colour, length, duration, timestamp, reference, list, map, record, signal, style; units; runtime values known / unknown / error |
+| `schemas/value-types.schema.json` | The building blocks: bool, int (range, unit), exact decimal, text (byte limit, format), choice, colour, length, duration, timestamp, reference, list, map, record, signal, style; unit declarations (id, dimension, scale); runtime values known / unknown / error |
 | `schemas/setting-definition.schema.json` | One setting: id, group, value type, default, allowed scopes, labels, dependencies, summonable, versioning |
 | `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`: 113 settings) |
 | `schemas/text.schema.json` | One locale's words for every text key (`catalogue/text.en-GB.json`); every key must resolve in en-GB |
 | `schemas/setting-ledger.schema.json` | Every setting id ever shipped (`catalogue/setting-ledger.json`), so a removed setting is caught |
-| `schemas/setting-value.schema.json` | One stored value, sparse, with scope, person / locale / chain, revision (compare-and-swap) |
+| `schemas/setting-value.schema.json` | One stored value, sparse, with scope, person / locale, revision (compare-and-swap) |
 | `schemas/capsule.schema.json` | **The First Capsule**: identity, family, text keys, home, renderer inputs, ports, bindings, logic op, wires, verdict, script flow, instance values |
 | `schemas/capsule-type.schema.json` | A capsule type: renderer, forms, defaults, policy, Design parts, hosts, fixed ports, family, logic op |
 | `schemas/design.schema.json` | Design: named parts and the part style (properties per state: base, hover, active, focus, selected, disabled) |
 | `schemas/theme.schema.json` | A theme: kinded tokens (colour, px, font, font size, shadow, animation) |
 | `schemas/keymap.schema.json` | Hotkeys: triggers (chord, sequence, hold + wheel, hold + click, long press), targets (action, setting, menu, capsule), scope (global, focused, hovered) |
 | `schemas/menu.schema.json` | A right-click menu's items: action, setting (toggle, picker or field), part style, submenu, separator |
-| `schemas/core.schema.json` | What the app ships: approved renderers, core types and built-in capsules such as the default menu (`catalogue/core.json`) |
-| `schemas/package.schema.json` | How another project ships capsules: data only, namespaced |
+| `schemas/core.schema.json` | What the app ships: approved renderers, core units, core types and built-in capsules such as the default menu (`catalogue/core.json`) |
+| `schemas/package.schema.json` | How another project ships capsules: data only, namespaced, with any units of its own |
 | `schemas/migration.schema.json` | Moving stored data between versions: declarative steps, one version at a time |
 
 ## The First Capsule's seventeen groups
@@ -49,10 +49,10 @@ Groups marked * live in the capsule record itself; the others are settings in th
 
 | Group | Holds | Examples |
 |---|---|---|
-| Identity* | one canonical dotted id for every kind of capsule, type and version, revision, owner, origin | `pools.main`, revision 4, owner system |
+| Identity* | one canonical dotted id for every kind of capsule, type and version, revision, owner, origin | `rooms.main`, revision 4, owner system |
 | Text | title, purpose and help as text-table keys (per locale), a person's own name, keywords | `text.name`, `text.keywords` |
 | Content | which approved renderer draws it, its inputs, renderer settings | `content.table.page_size`, `content.chart.range` |
-| Structure* | hosts it offers, its home, family membership and binding | `header.tabs.base` binds chain `base` |
+| Structure* | hosts it offers, its home, family membership and binding | `header.tabs.lounge` binds record `lounge` |
 | Placement | where it sits now, display form, order, where it may move, floating position, phone rule | `placement.moves`, `placement.float_x` |
 | Layout | width, height and their limits, resize switches, padding and gaps, bar edge, thickness, length, layer | `layout.resize_x`, `layout.gap_after` |
 | Behaviour | fold, pop out, bar show/open/close/push/expand, split, tabs, transitions | `behaviour.tabs`, `behaviour.transition` |
@@ -79,7 +79,7 @@ A capsule is refused unless it says what it is, why it exists and who made it:
 Intent and description are the maker's own words in the base language, like a commit message, so an agent states
 its reason as it builds. Placeholders are refused (TODO, TBD, FIXME, test, n/a, lorem ipsum and the like), and so are
 an intent that only repeats the label and a description that only repeats the intent. A family member (a cell per
-field, a tab per chain) takes its family's intent and description, so thousands of members need no prose of their own.
+field, a tab per record) takes its family's intent and description, so thousands of members need no prose of their own.
 
 ## How a value is decided
 
@@ -93,8 +93,8 @@ Lowest first, each layer replacing the one below where it has a value:
 6. global override, when switched on
 
 A **locked** setting always resolves to the type's value, and every layer above refuses writes. **Off** settings have
-no effect. System settings have no personal layer. Locale and chain settings keep one value per language or chain. Only
-values that differ are stored.
+no effect. System settings have no personal layer. Locale settings keep one value per language. Only values that differ are
+stored.
 
 ## Capsule types (core)
 
@@ -107,14 +107,14 @@ values that differ are stored.
 | dock | dock | one child shown at a time, the others as tabs |
 | panel | frame | the standard framed capsule that holds children |
 | control | control | a button, switch, value or chip drawn as itself |
-| tab | tab | a family: one tab per chain |
+| tab | tab | a family: one tab per record |
 | table | table | a data table, with toolbar and filter hosts |
 | chart | chart | a chart, with a toolbar host |
 | text | text | text from the text table |
 | setting_field | setting_field | a family: one capsule per setting, summonable |
 | cell | cell | a family: one capsule per data field, can feed logic |
-| rule | logic_node | runs one op from the strategy engine's 22 |
-| program | logic_graph | a strategy: wired rules and cells with a true/false verdict |
+| rule | logic_node | runs one op from the logic engine's 22 |
+| program | logic_graph | wired rules and cells with a true/false verdict |
 | variable | logic_node | a named, typed value, local to a program or script or shared |
 | use | logic_node | a program or script used by reference, pinned to a revision |
 | script | logic_graph | steps joined by flow from a trigger, with rules, cells and variables as its values |
@@ -209,7 +209,7 @@ The example table keymap adds:
 - Shift + wheel: step page size by 25
 - Alt+P: pinned first, on or off
 - Ctrl+Shift+M: the table menu
-- g then p: go to Pools
+- g then r: go to Rooms
 - Alt + click: move
 
 **The validator refuses:**
@@ -225,16 +225,16 @@ Menu items show the keys bound to them from the keymap, so keys are never writte
 
 ## Logic
 
-The strategy engine's model is carried over as it is:
+The logic engine's model:
 - exact 9-decimal numbers
-- units that never mix (wires must match type and unit)
+- units that never mix (wires must match type and unit; see Units)
 - known / unknown / error values, where only a known true passes
 - the 22 ops: program, input, const, disabled, clock, compare, range, member, math, clamp, round, convert, all, any,
   not, count_in_window, timer, cycle, latch, sample, peak, emit
 - one writer per input
 - loops allowed only through a stateful op
 - a program's verdict must be true/false
-- running strategies pin capsule revisions, so editing never changes a running bot
+- running programs pin capsule revisions, so editing never changes a running program
 
 Added on top of the engine's model (BRN-0008 to BRN-0011):
 - **Variables.** A variable capsule has a name, a value type with its unit, a starting value and a scope. A local
@@ -259,6 +259,24 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
 - **Groups.** For hosts and for belonging to a program or script, a group's members count as its parent's: a host
   that takes a type takes it inside a group too.
 
+## Units
+
+A unit is declared, never assumed. Each has an id, the dimension it measures and its scale to that dimension's base
+unit, as an exact decimal. The core catalogue declares six:
+
+| Unit | Dimension | Scale |
+|---|---|---|
+| none | none | 1 |
+| count | count | 1 |
+| ratio | ratio | 1 |
+| percent | ratio | 0.01 |
+| ms | time | 1 |
+| px | length | 1 |
+
+A package declares more in its `units`, each id starting with its name and a hyphen (`acme-lux`). The validator
+refuses a value type, port or op naming a unit nobody declares, a unit declared twice, and a `convert` between
+dimensions: percent converts to ratio, never to ms.
+
 ## Packages (data only)
 
 A package is namespaced by its name, and must name every renderer it needs. The app refuses one that needs a renderer
@@ -272,7 +290,7 @@ node validate.mjs
 ```
 
 It checks every schema and refuses any schema keyword it doesn't support, so nothing goes silently unchecked. It
-checks the catalogue and the core types. The 27 valid examples must pass together. Each of the 53 invalid examples
+checks the catalogue and the core types. The 27 valid examples must pass together. Each of the 56 invalid examples
 must be refused for its stated reason:
 
 | Area | Refused examples |
@@ -284,6 +302,7 @@ must be refused for its stated reason:
 | Capsule identity | no intent, no description, a placeholder, an intent repeating the label, no maker, a text key with no en-GB text |
 | Catalogue history | a setting newer than its catalogue, a setting missing from the ledger, a ledger setting gone from the catalogue, a gap in the migration chain, a catalogue version with no migration to it |
 | Wiring | units that don't match, two writers on one input, a loop with no stateful op, a verdict that isn't true/false |
+| Units | a unit nobody declares, a unit declared twice, a convert between dimensions |
 | Settings | an unknown setting in a type's policy, a value for a locked setting, out of range, too many bytes, a personal value for a system setting |
 | Structure | an unknown Design part, a theme token of the wrong kind, a home loop, a family id without its family's prefix |
 | Menus | a setting that's off for the capsule, an unknown setting, a toggle on a non-on/off setting, a missing menu capsule, linked groups that loop, a link to something that isn't a menu, nesting deeper than six levels |

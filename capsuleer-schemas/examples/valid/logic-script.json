@@ -152,7 +152,7 @@
    "text": {
     "title_key": "capsule.alerts.log.yes.title",
     "intent": "The yes rule, shown as an example of the capsule schema.",
-    "description": "An example rule capsule: it holds the fixed value true. A logic capsule: runs one op from the strategy engine on its ports."
+    "description": "An example rule capsule: it holds the fixed value true. A logic capsule: runs one op from the logic engine on its ports."
    },
    "home": {
     "capsule": "alerts.log",
@@ -381,7 +381,7 @@
    "text": {
     "title_key": "capsule.alerts.on_alert.start.title",
     "intent": "The start step, shown as an example of the capsule schema.",
-    "description": "An example step capsule: it starts the script on a event (pool.alert). A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
+    "description": "An example step capsule: it starts the script on a event (room.alert). A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
    },
    "home": {
     "capsule": "alerts.on_alert",
@@ -391,7 +391,7 @@
     "op": {
      "name": "trigger",
      "on": "event",
-     "ref": "pool.alert"
+     "ref": "room.alert"
     }
    },
    "ports": [
@@ -432,7 +432,7 @@
    "text": {
     "title_key": "capsule.alerts.on_alert.one.title",
     "intent": "The one rule, shown as an example of the capsule schema.",
-    "description": "An example rule capsule: it holds the fixed value \"1\". A logic capsule: runs one op from the strategy engine on its ports."
+    "description": "An example rule capsule: it holds the fixed value \"1\". A logic capsule: runs one op from the logic engine on its ports."
    },
    "home": {
     "capsule": "alerts.on_alert",
@@ -481,7 +481,7 @@
    "text": {
     "title_key": "capsule.alerts.on_alert.ten.title",
     "intent": "The ten rule, shown as an example of the capsule schema.",
-    "description": "An example rule capsule: it holds the fixed value \"10\". A logic capsule: runs one op from the strategy engine on its ports."
+    "description": "An example rule capsule: it holds the fixed value \"10\". A logic capsule: runs one op from the logic engine on its ports."
    },
    "home": {
     "capsule": "alerts.on_alert",
@@ -530,7 +530,7 @@
    "text": {
     "title_key": "capsule.alerts.on_alert.add.title",
     "intent": "The add rule, shown as an example of the capsule schema.",
-    "description": "An example rule capsule: it works out the add of its inputs. A logic capsule: runs one op from the strategy engine on its ports."
+    "description": "An example rule capsule: it works out the add of its inputs. A logic capsule: runs one op from the logic engine on its ports."
    },
    "home": {
     "capsule": "alerts.on_alert",
@@ -600,7 +600,7 @@
    "text": {
     "title_key": "capsule.alerts.on_alert.over.title",
     "intent": "The over rule, shown as an example of the capsule schema.",
-    "description": "An example rule capsule: it compares its inputs (gt) and gives true or false. A logic capsule: runs one op from the strategy engine on its ports."
+    "description": "An example rule capsule: it compares its inputs (gt) and gives true or false. A logic capsule: runs one op from the logic engine on its ports."
    },
    "home": {
     "capsule": "alerts.on_alert",
