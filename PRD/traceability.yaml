@@ -7369,7 +7369,43 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Ticket 108 - CI runs matrix.test.mjs, so the matrix acceptance checks gate merges.
-  reviewed_sha256: d3c630c200ace6da9778f297db8e15fb6cc9a4434714d9b70fea9459ca96a1f7
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Reviewed offline Rust build and corpus differential enforcement in the Traceability job
+      (ticket 161).
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Reviewed offline Rust build and corpus differential enforcement in the Traceability job
+      (ticket 161).
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Reviewed offline Rust build and corpus differential enforcement in the Traceability job
+      (ticket 161).
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Reviewed offline Rust build and corpus differential enforcement in the Traceability job
+      (ticket 161).
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Reviewed offline Rust build and corpus differential enforcement in the Traceability job
+      (ticket 161).
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Reviewed offline Rust build and corpus differential enforcement in the Traceability job
+      (ticket 161).
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Reviewed offline Rust build and corpus differential enforcement in the Traceability job
+      (ticket 161).
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Reviewed offline Rust build and corpus differential enforcement in the Traceability job
+      (ticket 161).
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Reviewed offline Rust build and corpus differential enforcement in the Traceability job
+      (ticket 161).
+  reviewed_sha256: af5edfda3767c9f70bfc9559e93650172c61f63dc5501b90372d421aecba4c60
 - path: .gitignore
   role: support
   mode: inline
@@ -8055,9 +8091,12 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0040
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
   - id: DOC-0001
-    reviewed_revision: 26
-    review_note: Reviewed BRN-0039 and the layout ordering settings.
+    reviewed_revision: 27
+    review_note: Reviewed BRN-0040, the Clef decision-model test and decision-capsule idea.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -8170,7 +8209,106 @@ files:
   - id: BRN-0022
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 028bd9b84596e8b129cca2dba8eb929d4cbdc2c367019fd77b908e2d649ab6e0
+  reviewed_sha256: f79bdad88761f1e8b4b84ad0107dfa79b809885e0a0d70425fc9ec7f2c74f5be
+- path: PRD/experiments/clef-decisions.md
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment.
+  references:
+  - id: BRN-0040
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0049
+    reviewed_revision: 2
+    review_note: Reviewed against plain-English commands, the requirement the command-bar intent cases
+      test.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the Clef test's items; reviewed against revision 2.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the Clef test's items; reviewed against revision 2.
+  - id: BRN-0018
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the Clef test's items; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the Clef test's items; reviewed against revision 2.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0037
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  reviewed_sha256: 2cee4825d37112985330984fc7faf102f785fd58a6fe331dffe716f3d36d0434
+- path: PRD/experiments/clef-decisions.zip
+  role: support
+  mode: manifest
+  reason: The Clef test's kit (cases with their right answers, the Clef and Sol runners and the Sol runner's
+    codex exec helper) and every answer, zipped for reproducibility.
+  references:
+  - id: BRN-0040
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0049
+    reviewed_revision: 2
+    review_note: Reviewed against plain-English commands, the requirement the command-bar intent cases
+      test.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the Clef test's items; reviewed against revision 2.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the Clef test's items; reviewed against revision 2.
+  - id: BRN-0018
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the Clef test's items; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the Clef test's items; reviewed against revision 2.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0037
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  reviewed_sha256: 0f8f8214ee2d6bd6509b4d44aadd5a427cb6572e7dd88b3589b14eb8125bf609
 - path: PRD/experiments/one-capsule.md
   role: support
   mode: inline
@@ -9537,7 +9675,19 @@ files:
   - id: REQ-0024
     reviewed_revision: 3
     review_note: Added when ticket 135 merged with main (App image section of the README).
-  reviewed_sha256: 18dafa2ea9136c712319ca4a1f325f5ba9bf3bfc7be353af0bbe5da604627c3a
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
+      regressions (ticket 114 round 2).
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
+      regressions (ticket 114 round 2).
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
+      regressions (ticket 114 round 2).
+  reviewed_sha256: 962c607bafb215103412b04cdcbf9954c932f51765c923db6127056ba46deda8
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -19643,7 +19793,35 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 1.
-  reviewed_sha256: 9796eae5bdbdeda337bb9f783969cfd8983e6558f527ea2feabd39dd27b132d8
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
+      regressions (ticket 114 round 2).
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
+      regressions (ticket 114 round 2).
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
+      regressions (ticket 114 round 2).
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
+      regressions (ticket 114 round 2).
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Reviewed the shared parse contract regressions for the compiler spike (ticket 114 round
+      2).
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract regressions for the compiler spike (ticket 114 round
+      2).
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract regressions for the compiler spike (ticket 114 round
+      2).
+  reviewed_sha256: c83ba4635520e265a303b3ce7472f853e727600eebb1670e22157e32b6c0ecad
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -31014,6 +31192,168 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: 7031d22ede8c6cb2494ea2e29e30f044591aa2f0e2c9f1ca882c18cc5843b7e0
+- path: capsuleer-schemas/examples/invalid/parse-depth.json
+  role: test
+  mode: manifest
+  reason: JSON parse refusal fixture; JSON has no comments.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  reviewed_sha256: 794fccdf5105806812853bfe3ed04672a4b74240c132dd9f31c95c35c2781346
+- path: capsuleer-schemas/examples/invalid/parse-surrogate.json
+  role: test
+  mode: manifest
+  reason: JSON parse refusal fixture; JSON has no comments.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
+  reviewed_sha256: 3fa10f878b9e2351c74b99ee63b9446f1fafdac58154e4275cb9981f12e71135
 - path: capsuleer-schemas/examples/invalid/personal-system-setting.json
   role: support
   mode: manifest
@@ -47193,7 +47533,23 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: c67ccf9abfe4f38e962b8fa98ae343573b4f569cdadd7c170d12c71186f9440f
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
+      regressions (ticket 114 round 2).
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
+      regressions (ticket 114 round 2).
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
+      regressions (ticket 114 round 2).
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
+      regressions (ticket 114 round 2).
+  reviewed_sha256: ff889cb1abffac645523f34b58e141faeaee5b21b592daa8ccd39e1cd675f779
 - path: changelog.yaml
   role: support
   mode: inline
@@ -47211,7 +47567,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: f90fe5e6100132c9ce5503996d6d08be43321ae37b656b9bc421b4eb40af408e
+  reviewed_sha256: 7226d18f9bc57e79cd07b9ae9144df58b141835942481a0daf915045cf1c60ec
 - path: crates/capsule-compiler/Cargo.toml
   role: implementation
   mode: inline
@@ -47298,6 +47654,186 @@ files:
     review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
       reviewed against revision 1.
   reviewed_sha256: 969058e6ea7c46df7cde3a78e40e17ee7f5d87bdac1963be2a43f544c0687b46
+- path: crates/capsule-compiler/README.md
+  role: support
+  mode: inline
+  reason: Records S3 stage-one scope, baseline fingerprint and parse/schema parity results.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Reviewed the stage-one evidence and documented remaining semantic phases without claiming
+      full S3 acceptance.
+  reviewed_sha256: bcfad2f7747f67561261c11b04ab10d41fa6153cc4324090051e812fcf9c5ced
+- path: crates/capsule-compiler/src/bin/capc.rs
+  role: implementation
+  mode: inline
+  reason: Native check command with coded diagnostics and validated CLI arguments.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
+      semantic phases exist.
+  reviewed_sha256: a62d0bbef4f520468db36fd3de33f888d72ac0f7e4312be48b4113f00002b64b
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
@@ -47383,7 +47919,406 @@ files:
     reviewed_revision: 1
     review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
       reviewed against revision 1.
-  reviewed_sha256: 2fb9baf11d23e6dc4d4130e4ca3d95a6782512281f8ce30173beed0bc8d7bf75
+  reviewed_sha256: e213811c34382c4d0881fd76e74188ec1ac3b0ea19c5358a1f45bd6d15c5491f
+- path: crates/capsule-compiler/src/pattern.rs
+  role: implementation
+  mode: inline
+  reason: Native regex subset for the schema patterns, with focused unit tests.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Retained compiler origin; this partial spike does not claim product acceptance.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Compiler contract retained; native structural checks do not establish semantic acceptance.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Only parse and schema phases run; later phases refuse explicitly as unimplemented.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Partial S3 foundation only; semantic rules and zero-disagreement acceptance are not implemented.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Retained compiler origin; this partial spike does not claim product acceptance.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Retained compiler origin; this partial spike does not claim product acceptance.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Retained compiler origin; this partial spike does not claim product acceptance.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Retained compiler origin; this partial spike does not claim product acceptance.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Retained compiler origin; this partial spike does not claim product acceptance.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Retained compiler origin; this partial spike does not claim product acceptance.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Retained compiler origin; this partial spike does not claim product acceptance.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Retained compiler origin; this partial spike does not claim product acceptance.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Retained compiler origin; this partial spike does not claim product acceptance.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Retained compiler origin; this partial spike does not claim product acceptance.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Retained compiler origin; this partial spike does not claim product acceptance.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Retained compiler origin; this partial spike does not claim product acceptance.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Compiler contract retained; native structural checks do not establish semantic acceptance.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Compiler contract retained; native structural checks do not establish semantic acceptance.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Compiler contract retained; native structural checks do not establish semantic acceptance.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Compiler contract retained; native structural checks do not establish semantic acceptance.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Compiler contract retained; native structural checks do not establish semantic acceptance.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Differential coverage is wired but fails at the first valid world; parity remains unproved.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Retained compiler origin; this partial spike does not claim product acceptance.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Retained compiler origin; this partial spike does not claim product acceptance.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Retained compiler origin; this partial spike does not claim product acceptance.
+  reviewed_sha256: f64305f4460c45206e477d909be60dd8d6402808b471b8239c4939f496a83449
+- path: crates/capsule-compiler/src/schema.rs
+  role: implementation
+  mode: inline
+  reason: Native schema subset, declared document tags and canonical JSON equality.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed schema corpus parity, abstract-document rejection and numeric const, enum and
+      uniqueness regressions.
+  reviewed_sha256: d9470e1bad37dbf5e9cae2dc3ed5c778e0b069ac73adda2f689b02c5ea722627
+- path: crates/capsule-compiler/tests/differential.mjs
+  role: test
+  mode: inline
+  reason: Per-phase corpus parity and supplemental diagnostic, cutoff and argument probes.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed all corpus parse/schema comparisons and supplemental cutoffs; later semantic
+      verdicts are outside stage one.
+  reviewed_sha256: 3707cec3cb37c7e4fb286747a3aafbb6510e125129063299586da39b68ae7ab0
+- path: crates/capsule-compiler/tests/differential.rs
+  role: test
+  mode: inline
+  reason: Cargo differential entry point with visible phase reports and hidden Windows child.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed the Cargo gate and phase-report forwarding; Node runs only as the reference
+      test process.
+  reviewed_sha256: a0d32ff8b91ffc4efd08cadabfb3e4272ca61c42a97feafcdf24d2ef82517892
 - path: decisions.yaml
   role: support
   mode: inline
@@ -47437,7 +48372,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: d43f9657a9bb47ca6d8fecc83119bda7f2abc9efc63a5f2449b34c9efa3c416d
+  reviewed_sha256: 2ce8f4494370027d18137ea0005665629279c2110cc9505514d2242af1d791bf
 - path: scripts/README.md
   role: support
   mode: inline
@@ -47531,7 +48466,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Ticket 96 - the mapper follows the validator's vendored coverage rule (revision 1).
-  reviewed_sha256: 89670601d75b0207513d5f7e676e5cf78626c0ce8a817f59c433bb9f833e42c9
+  reviewed_sha256: c5444826948cbb15ba421882abe8bf9cf7e86745606a0d4155cd08e31e06b885
 - path: scripts/requirements.lock
   role: support
   mode: inline
@@ -47727,7 +48662,7 @@ files:
   - id: TST-0001
     reviewed_revision: 1
     review_note: Ticket 96 - regression test for the vendored mode against revision 1.
-  reviewed_sha256: 4d93e5bf72da4d2c4c7db051e0721a8cdafd893fa4fb49a3dbc0ae5dcbbd8648
+  reviewed_sha256: 759a3a81d98f12318ea3e6e05be3ca0383291ea1aefaf9c423fef089b0c7dec7
 - path: scripts/tests/test_session_brief.py
   role: test
   mode: inline

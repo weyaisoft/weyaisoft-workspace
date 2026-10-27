@@ -29,6 +29,22 @@ styled, wired and shipped. Written 26 October 2026; the history behind it is rec
    points at the keymap it uses. Bindings join keys, key sequences, held keys with the mouse wheel or a click, or a
    long press, to actions, settings, menus or capsules.
 
+<!-- trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 TST-0007 -->
+## JSON parsing
+
+The reference validator and Rust compiler apply the same parse contract before
+schema checking. A document may nest objects and arrays up to 64 levels in total;
+the root container counts as level 1. Deeper input is refused with `P_JSON_DEPTH`.
+Brackets and braces inside strings do not count.
+
+A JSON string or property name containing an unpaired UTF-16 surrogate escape
+is refused with `P_JSON_SURROGATE`. A high surrogate (`\uD800`–`\uDBFF`)
+must be immediately followed by a low surrogate (`\uDC00`–`\uDFFF`);
+paired escapes and ordinary Unicode text are accepted. An escaped backslash
+followed by `ud800` is literal text. Other malformed JSON uses `P_JSON`.
+The parse refusals have fixtures in `examples/invalid/parse-*.json`; the compiler
+differential checks both sides of the depth boundary and valid surrogate pairs.
+
 ## The layers
 
 Start with `schemas/index.json` to find every schema by filename, `$id` and one-line purpose. The validator

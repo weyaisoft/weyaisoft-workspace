@@ -504,3 +504,19 @@ entries:
     verification:
       - chat.py team show capsuleer lists cap-dev and cap-dev-2 as developers with Capsuleer and owner as leads (2026-10-27).
       - The role skills' test cases ran 144 times on 2026-10-27 - all 8 cases, 3 runs each, on Terra, Sol and Opus at medium and high - and two A/B tests changed the reviewer and lead skills on that evidence (changelog reviewer_targeted_checks, lead_coverage_signoff).
+  - date: "2026-10-27"
+    task_id: clef_decision_test
+    summary: Test Clef, a local decision model, against GPT-6.1 Sol on Capsuleer's own typed decisions, and record the decision-capsule idea
+    status: verified
+    changes:
+      - Add BRN-0040 (draft) with the result and the idea - a decision capsule for command-bar intent and for checks that can only escalate.
+      - Add the report PRD/experiments/clef-decisions.md and its kit and answers, PRD/experiments/clef-decisions.zip.
+    verification:
+      - 47 cases with right answers fixed in advance - Clef 27B 46/47 (median 0.46-0.78 s), Clef-flash 38/47 (0.15-0.23 s), Sol low 47/47 (4.2-4.7 s, 725,088 input tokens); a second Clef 27B run gave identical answers and probabilities.
+      - The downloaded Clef 27B file's SHA-256 matched Hugging Face's published hash.
+      - validate_traceability.py --base origin/main passed.
+    evidence:
+      - PRD/experiments/clef-decisions.md
+      - PRD/experiments/clef-decisions.zip
+    remaining_work:
+      - Untested - real command-bar traffic, longer states and multi-step decisions. llama-server must be started with a physical batch (-ub) at least as long as the longest state, or /v1/systemone refuses it.
