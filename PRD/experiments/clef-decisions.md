@@ -14,7 +14,9 @@ probabilities rather than text. The test asked whether it picks the same answers
   `bartowski/Cloudflare_clef-GGUF`, SHA-256 `f1e2cc7f…3cebb`, matching Hugging Face's published hash), each served by
   llama.cpp b11451 (Vulkan) on the RX 7900 XTX, booked through InterChat, through its `/v1/systemone` endpoint.
 - **Sol:** GPT-6.1 Sol at low effort through `codex exec` (read-only, structured output, four at a time).
-- The kit and every answer are in `clef-decisions.zip` (`cases.py`, the two runners and the result files).
+- The kit and every answer are in `clef-decisions.zip`: `clef-test/` holds `cases.py`, the two runners and the result
+  files, and `model-bench/bench.py` is the `codex exec` helper the Sol runner uses. Extract it into `temp/` and run
+  from `temp/clef-test`: `python run_clef.py LABEL URL` against a Clef server, `python run_sol.py EFFORT` for Sol.
 
 ## Results
 

@@ -8222,12 +8222,12 @@ files:
   - id: BRN-0037
     reviewed_revision: 1
     review_note: Origin of the Clef test's items; reviewed against revision 1.
-  reviewed_sha256: 50c0acee6bd7a1fb24cd1ab97a32bb1b5711464bd5a3f278f28de49934b02b15
+  reviewed_sha256: 2cee4825d37112985330984fc7faf102f785fd58a6fe331dffe716f3d36d0434
 - path: PRD/experiments/clef-decisions.zip
   role: support
   mode: manifest
-  reason: The Clef test's kit (cases with their right answers, the Clef and Sol runners) and every answer,
-    zipped for reproducibility.
+  reason: The Clef test's kit (cases with their right answers, the Clef and Sol runners and the Sol runner's
+    codex exec helper) and every answer, zipped for reproducibility.
   references:
   - id: BRN-0040
     reviewed_revision: 1
@@ -8272,7 +8272,7 @@ files:
   - id: BRN-0037
     reviewed_revision: 1
     review_note: Origin of the Clef test's items; reviewed against revision 1.
-  reviewed_sha256: c76535b75d5b6cb960d3665be0b7e0af8e915b7be588eb4297666b1576d87695
+  reviewed_sha256: 0f8f8214ee2d6bd6509b4d44aadd5a427cb6572e7dd88b3589b14eb8125bf609
 - path: PRD/experiments/one-capsule.md
   role: support
   mode: inline
