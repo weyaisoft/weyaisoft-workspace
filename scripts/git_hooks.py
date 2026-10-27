@@ -17,8 +17,8 @@ covers it.
 Turn the hooks on once per clone: git config core.hooksPath .githooks. Standard library only; every child process
 starts hidden.
 
-Child commands select their repository from cwd, never inherited GIT_* hook variables. This also keeps the
-pre-push regression suite from redirecting its temporary repositories into the repository being pushed.
+The hook's own Git commands preserve Git's environment, including the index selected for this commit.
+Pre-push check processes receive no inherited GIT_* variables, so their temporary repositories stay isolated.
 """
 import os
 from pathlib import Path
@@ -48,9 +48,9 @@ def git_environment():
     return {key: value for key, value in os.environ.items() if not key.upper().startswith("GIT_")}
 
 
-def run(args, cwd=None, stdin=None):
+def run(args, cwd=None, stdin=None, env=None):
     return subprocess.run(args, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                          stdin=stdin, env=git_environment(), creationflags=HIDDEN)
+                          stdin=stdin, env=env, creationflags=HIDDEN)
 
 
 def mask(value):
@@ -138,7 +138,7 @@ def pre_push(root, stdin_lines):
         ("regression tests", [sys.executable, "-B", "-m", "unittest", "discover", "-s", "scripts/tests", "-f"]),
     ]
     for name, args in checks:
-        result = run(args, cwd=root, stdin=subprocess.DEVNULL)
+        result = run(args, cwd=root, stdin=subprocess.DEVNULL, env=git_environment())
         if result.returncode:
             print(f"pre-push: {name} failed, so nothing was pushed:")
             print((result.stdout + result.stderr).strip()[-4000:])

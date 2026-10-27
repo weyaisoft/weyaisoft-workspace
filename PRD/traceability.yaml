@@ -10126,25 +10126,20 @@ files:
   references:
   - id: BRN-0006
     reviewed_revision: 1
-    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
-      stay unchanged.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
   - id: REQ-0006
     reviewed_revision: 1
-    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
-      stay unchanged.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
   - id: ARC-0006
     reviewed_revision: 1
-    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
-      stay unchanged.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
   - id: IMP-0006
     reviewed_revision: 1
-    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
-      stay unchanged.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
   - id: TST-0006
     reviewed_revision: 1
-    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
-      stay unchanged.
-  reviewed_sha256: 29a658764a501fd0ecaea0982495320072aef42b1d3dba8eec0514cf9a6dd392
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
+  reviewed_sha256: a2f3ca1452311df2392fdad99f75f736cb7706cddf36578e74e24d2ed0c71ac3
 - path: scripts/housekeeping.py
   role: implementation
   mode: inline
@@ -10269,25 +10264,20 @@ files:
   references:
   - id: BRN-0006
     reviewed_revision: 1
-    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
-      stay unchanged.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
   - id: REQ-0006
     reviewed_revision: 1
-    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
-      stay unchanged.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
   - id: ARC-0006
     reviewed_revision: 1
-    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
-      stay unchanged.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
   - id: IMP-0006
     reviewed_revision: 1
-    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
-      stay unchanged.
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
   - id: TST-0006
     reviewed_revision: 1
-    review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
-      stay unchanged.
-  reviewed_sha256: 13b8fab7ab7385b45ea95830ca514addef316d550380bc3994cc61d7e29d7896
+    review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and test fixtures.
+  reviewed_sha256: a9d6749ece6773ad7c4dcd713ea5e28005baaccdb27c1b99583bb4634c835bc7
 - path: scripts/tests/test_housekeeping.py
   role: test
   mode: inline

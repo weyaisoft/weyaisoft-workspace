@@ -104,7 +104,7 @@ class HookEnvironmentTests(unittest.TestCase):
                              "the suite changed the outer repository's config or index")
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_hook_runner_and_fixture_git_ignore_inherited_git_overrides(self):
+    def test_fixture_git_ignores_inherited_git_overrides(self):
         fixture = RepoTests()
         fixture.setUp()
         self.addCleanup(fixture.doCleanups)
@@ -114,15 +114,7 @@ class HookEnvironmentTests(unittest.TestCase):
                         CAPSULEER_KEEP_ENV="preserved")
         with patch.dict(os.environ, polluted, clear=True):
             self.assertEqual(fixture.git("rev-parse", "--show-toplevel").stdout.strip(), fixture.root.as_posix())
-            result = gh.run([sys.executable, "-B", "-c",
-                             "import os; assert not any(k.upper().startswith('GIT_') for k in os.environ); "
-                             "assert os.environ['CAPSULEER_KEEP_ENV'] == 'preserved'"], cwd=fixture.root)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(self.quiet_pre_commit(fixture.root), 0)
-
-    def quiet_pre_commit(self, root):
-        with redirect_stdout(io.StringIO()):
-            return gh.pre_commit(root)
+            self.assertEqual(os.environ["GIT_FUTURE_OVERRIDE"], "unexpected")
 
 
 class RepoTests(unittest.TestCase):
@@ -164,6 +156,32 @@ class RepoTests(unittest.TestCase):
         (self.root / "settings.py").write_text("KEY = os.environ['KEY']\n", encoding="utf-8")
         self.git("add", "settings.py")
         self.assertEqual(self.quiet(gh.pre_commit, self.root)[0], 0)
+
+    def test_pre_commit_scans_the_index_selected_by_git(self):
+        source = self.root / "settings.py"
+        source.write_text("KEY = os.environ['KEY']\n", encoding="utf-8")
+        self.git("add", "settings.py")
+        self.git("commit", "-qm", "Clean baseline")
+        index = self.root / ".git/index"
+        alternate = self.root / ".git/commit-index"
+        alternate.write_bytes(index.read_bytes())
+        normal_before = index.read_bytes()
+        source.write_text(f"KEY = '{GITHUB}'\n", encoding="utf-8")
+        env = dict(gh.git_environment(), GIT_INDEX_FILE=str(alternate))
+        result = subprocess.run(["git", "add", "settings.py"], cwd=self.root, env=env,
+                                capture_output=True, text=True, creationflags=HIDDEN)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        with patch.dict(os.environ, env, clear=True):
+            code, out = self.quiet(gh.pre_commit, self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("settings.py:1 looks like a GitHub token", out)
+        self.assertNotIn(GITHUB, out)
+        self.assertEqual(index.read_bytes(), normal_before)
+        # The inverse must also work: a clean commit index wins over secrets in the ordinary index.
+        alternate.write_bytes(normal_before)
+        self.git("add", "settings.py")
+        with patch.dict(os.environ, env, clear=True):
+            self.assertEqual(self.quiet(gh.pre_commit, self.root)[0], 0)
 
     def test_pre_commit_still_scans_with_other_diff_prefix_settings(self):
         for setting in ("diff.noprefix", "diff.mnemonicPrefix"):
@@ -224,6 +242,34 @@ class RepoTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("working tree has changes", out)
         self.assertEqual(self.quiet(gh.pre_push, self.root, [f"(delete) {'0' * 40} refs/heads/x {head}"]), (0, ""))
+
+    def test_pre_push_clears_git_variables_only_for_check_processes(self):
+        (self.root / "a.txt").write_text("a\n", encoding="utf-8")
+        self.git("add", "a.txt")
+        self.git("commit", "-qm", "Baseline")
+        head = self.git("rev-parse", "HEAD").stdout.strip()
+        env = dict(os.environ, GIT_DIR=str(self.root / ".git"), GIT_INDEX_FILE=str(self.root / ".git/index"),
+                   GIT_FUTURE_OVERRIDE="unexpected", CAPSULEER_KEEP_ENV="preserved")
+        real_run, checks = gh.run, []
+
+        def observe(args, **kwargs):
+            if args[0] == "git":
+                self.assertIsNone(kwargs.get("env"))
+                self.assertEqual(os.environ["GIT_INDEX_FILE"], env["GIT_INDEX_FILE"])
+                return real_run(args, **kwargs)
+            checks.append(args)
+            self.assertFalse(any(key.upper().startswith("GIT_") for key in kwargs["env"]))
+            return real_run([sys.executable, "-B", "-c",
+                             "import os; assert not any(k.upper().startswith('GIT_') for k in os.environ); "
+                             "assert os.environ['CAPSULEER_KEEP_ENV'] == 'preserved'"], **kwargs)
+
+        with patch.dict(os.environ, env, clear=True), patch.object(gh, "run", observe):
+            code, out = self.quiet(gh.pre_push, self.root, [f"refs/heads/main {head} refs/heads/main {'0' * 40}"])
+        self.assertEqual(code, 0, out)
+        self.assertEqual(checks, [
+            [sys.executable, "-B", "scripts/validate_traceability.py", "--base", "origin/main"],
+            [sys.executable, "-B", "-m", "unittest", "discover", "-s", "scripts/tests", "-f"],
+        ])
 
     def test_shim_stops_without_the_validation_venv(self):
         self.git("config", "core.hooksPath", (ROOT / ".githooks").as_posix())
