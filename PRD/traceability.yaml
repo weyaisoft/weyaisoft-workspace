@@ -8055,9 +8055,12 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0040
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
   - id: DOC-0001
-    reviewed_revision: 26
-    review_note: Reviewed BRN-0039 and the layout ordering settings.
+    reviewed_revision: 27
+    review_note: Reviewed BRN-0040, the Clef decision-model test and decision-capsule idea.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -8170,7 +8173,106 @@ files:
   - id: BRN-0022
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 028bd9b84596e8b129cca2dba8eb929d4cbdc2c367019fd77b908e2d649ab6e0
+  reviewed_sha256: f79bdad88761f1e8b4b84ad0107dfa79b809885e0a0d70425fc9ec7f2c74f5be
+- path: PRD/experiments/clef-decisions.md
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment.
+  references:
+  - id: BRN-0040
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0049
+    reviewed_revision: 2
+    review_note: Reviewed against plain-English commands, the requirement the command-bar intent cases
+      test.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the Clef test's items; reviewed against revision 2.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the Clef test's items; reviewed against revision 2.
+  - id: BRN-0018
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the Clef test's items; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the Clef test's items; reviewed against revision 2.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0037
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  reviewed_sha256: 50c0acee6bd7a1fb24cd1ab97a32bb1b5711464bd5a3f278f28de49934b02b15
+- path: PRD/experiments/clef-decisions.zip
+  role: support
+  mode: manifest
+  reason: The Clef test's kit (cases with their right answers, the Clef and Sol runners) and every answer,
+    zipped for reproducibility.
+  references:
+  - id: BRN-0040
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0049
+    reviewed_revision: 2
+    review_note: Reviewed against plain-English commands, the requirement the command-bar intent cases
+      test.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the Clef test's items; reviewed against revision 2.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the Clef test's items; reviewed against revision 2.
+  - id: BRN-0018
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the Clef test's items; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the Clef test's items; reviewed against revision 2.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  - id: BRN-0037
+    reviewed_revision: 1
+    review_note: Origin of the Clef test's items; reviewed against revision 1.
+  reviewed_sha256: c76535b75d5b6cb960d3665be0b7e0af8e915b7be588eb4297666b1576d87695
 - path: PRD/experiments/one-capsule.md
   role: support
   mode: inline
@@ -47140,7 +47242,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: f90fe5e6100132c9ce5503996d6d08be43321ae37b656b9bc421b4eb40af408e
+  reviewed_sha256: 7226d18f9bc57e79cd07b9ae9144df58b141835942481a0daf915045cf1c60ec
 - path: crates/capsule-compiler/Cargo.toml
   role: implementation
   mode: inline
