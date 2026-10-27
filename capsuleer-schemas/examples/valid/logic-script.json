@@ -7,6 +7,30 @@
   "schema_versions": {},
   "renderers": []
  },
+ "events": [
+  {
+   "id": "alerts.alert",
+   "purpose": "An alert raised for the people who should hear about it.",
+   "raised_by": [
+    "logic"
+   ],
+   "payload": [
+    {
+     "name": "who",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "max_items": 16
+     },
+     "purpose": "The ids of the people to tell."
+    }
+   ]
+  }
+ ],
  "capsules": [
   {
    "schema": "capsuleer/capsule@1",
@@ -63,7 +87,8 @@
    },
    "logic": {
     "op": {
-     "name": "script"
+     "name": "script",
+     "max_effects": 0
     }
    },
    "ports": [
@@ -246,7 +271,8 @@
    },
    "logic": {
     "op": {
-     "name": "script"
+     "name": "script",
+     "max_effects": 16
     }
    },
    "flow": [
@@ -381,7 +407,7 @@
    "text": {
     "title_key": "capsule.alerts.on_alert.start.title",
     "intent": "The start step, shown as an example of the capsule schema.",
-    "description": "An example step capsule: it starts the script on a event (room.alert). A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
+    "description": "An example step capsule: it starts the script on a event (alerts.alert). A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
    },
    "home": {
     "capsule": "alerts.on_alert",
@@ -391,7 +417,7 @@
     "op": {
      "name": "trigger",
      "on": "event",
-     "ref": "room.alert"
+     "ref": "alerts.alert"
     }
    },
    "ports": [
@@ -803,6 +829,7 @@
      "needs_approval": false
     }
    },
+   "bindings": [{ "port": "message", "source": { "kind": "context", "ref": "notice.message" } }],
    "ports": [
     {
      "name": "to",

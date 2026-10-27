@@ -17,6 +17,7 @@
       "description": "Caches records for one second; its input and output describe the same list with different key orders and an explicit default."
     },
     "logic": { "op": { "name": "cache", "max_age_ms": 1000 } },
+    "bindings": [{ "port": "value", "source": { "kind": "context", "ref": "flags.current" } }],
     "ports": [
       { "name": "value", "direction": "in", "value_type": {
         "kind": "list", "max_items": 2,

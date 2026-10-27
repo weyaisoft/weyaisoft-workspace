@@ -2451,6 +2451,1075 @@
    ]
   }
  ],
+ "ops": [
+  {
+   "name": "program",
+   "purpose": "A wired set of logic and data capsules with a true/false verdict. Its ports are its own interface, declared on it.",
+   "params": {},
+   "ports": [],
+   "ports_from": {
+    "source": "interface"
+   },
+   "stateful": false
+  },
+  {
+   "name": "input",
+   "purpose": "A value the program is given from outside, through a binding on its out output.",
+   "params": {
+    "value_type": "The value type it carries."
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "value_type"
+     }
+    }
+   ],
+   "stateful": false
+  },
+  {
+   "name": "const",
+   "purpose": "A fixed value on its out output.",
+   "params": {
+    "value_type": "The value type of the value.",
+    "value": "The value, checked against value_type."
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "value_type"
+     }
+    }
+   ],
+   "stateful": false
+  },
+  {
+   "name": "disabled",
+   "purpose": "Stands in for a switched-off node: its out output is always unknown, so nothing after it passes.",
+   "params": {},
+   "type_vars": {
+    "T": {}
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "type": "T"
+    }
+   ],
+   "stateful": false
+  },
+  {
+   "name": "clock",
+   "purpose": "The current time on its out output.",
+   "params": {},
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "timestamp"
+     }
+    }
+   ],
+   "stateful": false
+  },
+  {
+   "name": "compare",
+   "purpose": "True when a stands to b as cmp says. a and b share one value type; ordering needs numbers, durations or times.",
+   "params": {
+    "cmp": "eq, lt, le, gt or ge: how a stands to b."
+   },
+   "type_vars": {
+    "T": {
+     "kinds_when": {
+      "param": "cmp",
+      "values": [
+       "lt",
+       "le",
+       "gt",
+       "ge"
+      ],
+      "kinds": [
+       "int",
+       "decimal",
+       "duration",
+       "timestamp"
+      ]
+     }
+    }
+   },
+   "ports": [
+    {
+     "name": "a",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "b",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "stateful": false
+  },
+  {
+   "name": "range",
+   "purpose": "True when value lies between lo and hi.",
+   "params": {
+    "lo_inclusive": "Whether value may equal lo.",
+    "hi_inclusive": "Whether value may equal hi."
+   },
+   "type_vars": {
+    "T": {
+     "kinds": [
+      "int",
+      "decimal",
+      "duration",
+      "timestamp"
+     ]
+    }
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "lo",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "hi",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "stateful": false
+  },
+  {
+   "name": "member",
+   "purpose": "True when value is one of values.",
+   "params": {
+    "values": "The tokens value is checked against."
+   },
+   "type_vars": {
+    "T": {
+     "kinds": [
+      "text",
+      "choice"
+     ]
+    }
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "stateful": false
+  },
+  {
+   "name": "math",
+   "purpose": "Works out fn of a and b on out, all of one value type.",
+   "params": {
+    "fn": "add, sub, mul, div, min or max."
+   },
+   "type_vars": {
+    "T": {
+     "kinds": [
+      "int",
+      "decimal",
+      "duration"
+     ]
+    }
+   },
+   "ports": [
+    {
+     "name": "a",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "b",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": "T"
+    }
+   ],
+   "stateful": false
+  },
+  {
+   "name": "clamp",
+   "purpose": "Gives value held between lo and hi.",
+   "params": {},
+   "type_vars": {
+    "T": {
+     "kinds": [
+      "int",
+      "decimal",
+      "duration",
+      "timestamp"
+     ]
+    }
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "lo",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "hi",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": "T"
+    }
+   ],
+   "stateful": false
+  },
+  {
+   "name": "round",
+   "purpose": "Gives value rounded to a multiple of quantum.",
+   "params": {
+    "quantum": "The step to round to, an exact decimal.",
+    "mode": "floor, ceil, toward_zero or half_even."
+   },
+   "type_vars": {
+    "T": {
+     "kinds": [
+      "decimal"
+     ]
+    }
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": "T"
+    }
+   ],
+   "stateful": false
+  },
+  {
+   "name": "convert",
+   "purpose": "Gives value in another unit of the same dimension: percent to ratio, never percent to ms.",
+   "params": {
+    "unit": "The unit out is in."
+   },
+   "type_vars": {
+    "From": {
+     "kinds": [
+      "int",
+      "decimal"
+     ]
+    },
+    "To": {
+     "kinds": [
+      "int",
+      "decimal"
+     ],
+     "unit_param": "unit"
+    }
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "type": "From",
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": "To"
+    }
+   ],
+   "stateful": false
+  },
+  {
+   "name": "all",
+   "purpose": "True when every wire into in is a known true.",
+   "params": {},
+   "ports": [
+    {
+     "name": "in",
+     "direction": "in",
+     "type": {
+      "kind": "bool"
+     },
+     "required": true,
+     "many": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "stateful": false
+  },
+  {
+   "name": "any",
+   "purpose": "True when at least one wire into in is a known true.",
+   "params": {},
+   "ports": [
+    {
+     "name": "in",
+     "direction": "in",
+     "type": {
+      "kind": "bool"
+     },
+     "required": true,
+     "many": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "stateful": false
+  },
+  {
+   "name": "not",
+   "purpose": "True when in is a known false.",
+   "params": {},
+   "ports": [
+    {
+     "name": "in",
+     "direction": "in",
+     "type": {
+      "kind": "bool"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "stateful": false
+  },
+  {
+   "name": "count_in_window",
+   "purpose": "Counts the signals on in over the last window_ms.",
+   "params": {
+    "window_ms": "How far back it counts."
+   },
+   "ports": [
+    {
+     "name": "in",
+     "direction": "in",
+     "type": {
+      "kind": "signal"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "decimal",
+      "unit": "count"
+     }
+    }
+   ],
+   "stateful": true
+  },
+  {
+   "name": "timer",
+   "purpose": "Signals due duration_ms after start, and again every duration_ms when repeat is on. stop ends it; reset starts the count again.",
+   "params": {
+    "duration_ms": "How long it runs.",
+    "repeat": "Whether it starts again each time it is due."
+   },
+   "ports": [
+    {
+     "name": "start",
+     "direction": "in",
+     "type": {
+      "kind": "signal"
+     },
+     "required": true
+    },
+    {
+     "name": "stop",
+     "direction": "in",
+     "type": {
+      "kind": "signal"
+     }
+    },
+    {
+     "name": "reset",
+     "direction": "in",
+     "type": {
+      "kind": "signal"
+     }
+    },
+    {
+     "name": "due",
+     "direction": "out",
+     "type": {
+      "kind": "signal"
+     }
+    }
+   ],
+   "stateful": true
+  },
+  {
+   "name": "cycle",
+   "purpose": "Steps a level over time from initial between min and max, one step every duration_ms, giving it on out in its unit.",
+   "params": {
+    "unit": "The unit of the level.",
+    "initial": "The first level.",
+    "step": "How each level follows the last: add or multiply by.",
+    "min": "The lowest level.",
+    "max": "The highest level.",
+    "end": "reset or bounce at the last level.",
+    "duration_ms": "How long each level lasts.",
+    "quantum": "What each level is rounded to.",
+    "rounding": "How each level is rounded.",
+    "max_levels": "The most levels it steps through."
+   },
+   "type_vars": {
+    "T": {
+     "kinds": [
+      "decimal"
+     ],
+     "unit_param": "unit"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "type": "T"
+    }
+   ],
+   "stateful": true
+  },
+  {
+   "name": "latch",
+   "purpose": "Turns true when set is a known true and stays true until reset is.",
+   "params": {},
+   "ports": [
+    {
+     "name": "set",
+     "direction": "in",
+     "type": {
+      "kind": "bool"
+     },
+     "required": true
+    },
+    {
+     "name": "reset",
+     "direction": "in",
+     "type": {
+      "kind": "bool"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "stateful": true
+  },
+  {
+   "name": "sample",
+   "purpose": "Gives the value value had at the last take signal.",
+   "params": {},
+   "type_vars": {
+    "T": {}
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "take",
+     "direction": "in",
+     "type": {
+      "kind": "signal"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": "T"
+    }
+   ],
+   "stateful": true
+  },
+  {
+   "name": "peak",
+   "purpose": "Gives the highest value seen since the last reset signal.",
+   "params": {},
+   "type_vars": {
+    "T": {
+     "kinds": [
+      "int",
+      "decimal",
+      "duration",
+      "timestamp"
+     ]
+    }
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "reset",
+     "direction": "in",
+     "type": {
+      "kind": "signal"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": "T"
+    }
+   ],
+   "stateful": true
+  },
+  {
+   "name": "emit",
+   "purpose": "Raises a catalogued in-app event that logic may raise, when a wire into when is a known true; its other inputs are the event's payload. Anything outside the app goes through an effect step.",
+   "params": {
+    "event": "The id of the event it raises."
+   },
+   "ports": [
+    {
+     "name": "when",
+     "direction": "in",
+     "type": {
+      "kind": "bool"
+     },
+     "required": true,
+     "many": true
+    }
+   ],
+   "ports_from": {
+    "source": "event",
+    "direction": "in"
+   },
+   "stateful": false
+  },
+  {
+   "name": "select",
+   "purpose": "Gives then when when is a known true, else otherwise.",
+   "params": {},
+   "type_vars": {
+    "T": {}
+   },
+   "ports": [
+    {
+     "name": "when",
+     "direction": "in",
+     "type": {
+      "kind": "bool"
+     },
+     "required": true
+    },
+    {
+     "name": "then",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "else",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": "T"
+    }
+   ],
+   "stateful": false
+  },
+  {
+   "name": "fallback",
+   "purpose": "Gives value when it is known, otherwise when it is unknown or an error.",
+   "params": {},
+   "type_vars": {
+    "T": {}
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "otherwise",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": "T"
+    }
+   ],
+   "stateful": false
+  },
+  {
+   "name": "cache",
+   "purpose": "Passes value through and remembers it; while value is unknown or an error, gives the last known value until it is older than max_age_ms.",
+   "params": {
+    "max_age_ms": "How long the last known value is given, at most a day."
+   },
+   "type_vars": {
+    "T": {}
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": "T"
+    }
+   ],
+   "stateful": true
+  },
+  {
+   "name": "variable",
+   "purpose": "A named value on its value output; only one script's set steps change it.",
+   "params": {
+    "value_type": "The value type it holds.",
+    "value": "Its starting value.",
+    "scope": "local (inside its program or script) or shared (anywhere)."
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "out",
+     "type": {
+      "from": "value_type"
+     }
+    }
+   ],
+   "stateful": false
+  },
+  {
+   "name": "use",
+   "purpose": "Runs a program or script by reference, with exactly that component's interface ports. A use of a script is a call step in its script's flow.",
+   "params": {
+    "component": "The program or script it runs.",
+    "revision": "The revision it is pinned to."
+   },
+   "ports": [],
+   "ports_from": {
+    "source": "component"
+   },
+   "exits": [
+    "next"
+   ],
+   "stateful": false
+  },
+  {
+   "name": "script",
+   "purpose": "A capsule of steps run in flow order from a trigger. Its ports are its own interface, declared on it.",
+   "params": {
+    "max_effects": "The most effects one run may take."
+   },
+   "ports": [],
+   "ports_from": {
+    "source": "interface"
+   },
+   "stateful": false
+  },
+  {
+   "name": "trigger",
+   "purpose": "Starts a script: on a call, a catalogued event (ref), the press gesture on a capsule (button, ref) or a clock. Its outputs are the event's payload.",
+   "params": {
+    "on": "call, event, button or clock.",
+    "ref": "The event's id, or the button capsule's id.",
+    "every_ms": "A clock trigger's period."
+   },
+   "ports": [],
+   "ports_from": {
+    "source": "event",
+    "direction": "out"
+   },
+   "step": true,
+   "exits": [
+    "next"
+   ],
+   "stateful": false
+  },
+  {
+   "name": "branch",
+   "purpose": "Leaves by then when when is a known true, else otherwise.",
+   "params": {},
+   "ports": [
+    {
+     "name": "when",
+     "direction": "in",
+     "type": {
+      "kind": "bool"
+     },
+     "required": true
+    }
+   ],
+   "step": true,
+   "exits": [
+    "then",
+    "else"
+   ],
+   "stateful": false
+  },
+  {
+   "name": "loop",
+   "purpose": "Runs its body exit once per item of items (for_each, offering it on item) or until until is a known true (repeat_until), never more than max_iterations times, then leaves by done.",
+   "params": {
+    "kind": "for_each or repeat_until.",
+    "max_iterations": "The most passes it makes."
+   },
+   "type_vars": {
+    "T": {}
+   },
+   "ports": [
+    {
+     "name": "items",
+     "direction": "in",
+     "type": {
+      "list_of": "T"
+     },
+     "required": true,
+     "only_when": {
+      "kind": "for_each"
+     }
+    },
+    {
+     "name": "item",
+     "direction": "out",
+     "type": "T",
+     "only_when": {
+      "kind": "for_each"
+     }
+    },
+    {
+     "name": "until",
+     "direction": "in",
+     "type": {
+      "kind": "bool"
+     },
+     "required": true,
+     "only_when": {
+      "kind": "repeat_until"
+     }
+    }
+   ],
+   "step": true,
+   "exits": [
+    "body",
+    "done"
+   ],
+   "stateful": false
+  },
+  {
+   "name": "set",
+   "purpose": "Sets its variable to its value input.",
+   "params": {
+    "variable": "The variable it sets."
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "type": {
+      "from": "variable"
+     },
+     "required": true
+    }
+   ],
+   "step": true,
+   "exits": [
+    "next"
+   ],
+   "stateful": false
+  },
+  {
+   "name": "return",
+   "purpose": "Ends the script; its inputs are the script's outputs.",
+   "params": {},
+   "ports": [],
+   "ports_from": {
+    "source": "script_outputs",
+    "direction": "in"
+   },
+   "step": true,
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "effect",
+   "purpose": "Takes a catalogued effect action, its parameters as inputs: the only way a script affects anything outside itself.",
+   "params": {
+    "action": "The effect action's id.",
+    "moves_money": "Whether it can move money; not lower than the action's.",
+    "needs_approval": "Whether it waits for approval; not lower than the action's."
+   },
+   "ports": [],
+   "ports_from": {
+    "source": "action",
+    "direction": "in"
+   },
+   "step": true,
+   "exits": [
+    "next"
+   ],
+   "stateful": false
+  }
+ ],
+ "events": [
+  {
+   "id": "gesture.press",
+   "purpose": "A press on a capsule: a click, a tap or Enter on the focused one. A button trigger listens to this gesture on its capsule.",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule pressed."
+    }
+   ]
+  },
+  {
+   "id": "gesture.drag",
+   "purpose": "A capsule dragged and let go, reported once when it is let go rather than on every frame.",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule dragged."
+    },
+    {
+     "name": "dx",
+     "value_type": {
+      "kind": "int",
+      "min": -100000,
+      "max": 100000,
+      "unit": "px"
+     },
+     "purpose": "How far it moved across."
+    },
+    {
+     "name": "dy",
+     "value_type": {
+      "kind": "int",
+      "min": -100000,
+      "max": 100000,
+      "unit": "px"
+     },
+     "purpose": "How far it moved down."
+    }
+   ]
+  },
+  {
+   "id": "gesture.long_press",
+   "purpose": "A press held on a capsule for the long-press time.",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule pressed."
+    }
+   ]
+  },
+  {
+   "id": "gesture.resize",
+   "purpose": "A capsule resized by its handle, reported once when the handle is let go.",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule resized."
+    },
+    {
+     "name": "width",
+     "value_type": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "px"
+     },
+     "purpose": "Its new width."
+    },
+    {
+     "name": "height",
+     "value_type": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "px"
+     },
+     "purpose": "Its new height."
+    }
+   ]
+  }
+ ],
+ "effects": [
+  {
+   "id": "notify",
+   "purpose": "Shows a person a notice in the app, so a script can say what it did or why it stopped.",
+   "handler": "notice",
+   "ports": [
+    {
+     "name": "to",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "purpose": "The person's id."
+    },
+    {
+     "name": "message",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 128,
+      "format": "text_key"
+     },
+     "purpose": "The text key of what the notice says."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false,
+   "request_lifetime_ms": 3600000
+  },
+  {
+   "id": "open_capsule",
+   "purpose": "Opens, shows and focuses a capsule, such as a page or a pop-out, so a script can take a person to what it is about.",
+   "handler": "navigate",
+   "ports": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule to open."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false,
+   "request_lifetime_ms": 3600000
+  }
+ ],
  "capsules": [
   {
    "schema": "capsuleer/capsule@1",

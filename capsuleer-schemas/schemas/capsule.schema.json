@@ -66,7 +66,7 @@
       "properties": { "props": { "type": "object", "maxProperties": 128 } }
     },
     "ports": {
-      "description": "Data. Its typed inputs and outputs, beyond those its type and op give it.",
+      "description": "Data. Its typed inputs and outputs, beyond those its type gives it. A logic capsule's ports are exactly its op's signature in the catalogue (core.json ops): each one declared here must be one of them, in its direction and type, and those left out are filled in from the signature. A program or script declares its own interface here.",
       "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/Port" }
     },
     "bindings": {
@@ -138,11 +138,14 @@
         "select", "fallback", "cache", "variable", "use", "script", "trigger", "branch", "loop", "set", "return", "effect"]
     },
     "Op": {
-      "description": "The logic engine's vocabulary (22 ops), plus: select and fallback (value choices); variable (a named value); use (a program or script by reference); script (a capsule of steps); and the script steps trigger, branch, loop, set, return and effect.",
+      "description": "The logic engine's vocabulary (22 ops), plus: select and fallback (value choices); variable (a named value); use (a program or script by reference); script (a capsule of steps); and the script steps trigger, branch, loop, set, return and effect. Every op's parameters, ports, exits and state are in the catalogue's ops.",
       "oneOf": [
         { "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "enum": ["program", "disabled", "clock", "clamp", "all", "any", "not", "latch", "sample", "peak"] } } },
-        { "description": "select: inputs when (true/false), then and else, output out; gives then when when is a known true, else otherwise. fallback: inputs value and otherwise, output out; gives value when it is known, otherwise when it is unknown or an error. Inputs and output share one value type. script: a capsule of steps; branch: exits then or else on its when input; return: ends the script, its inputs giving the script's outputs.",
-          "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "enum": ["select", "fallback", "script", "branch", "return"] } } },
+        { "description": "select: inputs when (true/false), then and else, output out; gives then when when is a known true, else otherwise. fallback: inputs value and otherwise, output out; gives value when it is known, otherwise when it is unknown or an error. Inputs and output share one value type. branch: exits then or else on its when input; return: ends the script, its inputs giving the script's outputs.",
+          "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "enum": ["select", "fallback", "branch", "return"] } } },
+        { "description": "A capsule of steps. max_effects: the most effects one run may take, counting each effect step once per pass of every loop it sits in and a call as the called script's own maximum.",
+          "type": "object", "additionalProperties": false, "required": ["name", "max_effects"],
+          "properties": { "name": { "const": "script" }, "max_effects": { "type": "integer", "minimum": 0 } } },
         { "description": "Input value, output out, one value type. Passes value through and remembers it; while value is unknown or an error, keeps giving the last known value until it is older than max_age_ms, then gives unknown. Stateful, like sample, so a loop may run through it.",
           "type": "object", "additionalProperties": false, "required": ["name", "max_age_ms"],
           "properties": { "name": { "const": "cache" }, "max_age_ms": { "type": "integer", "minimum": 1, "maximum": 86400000 } } },
@@ -152,7 +155,7 @@
         { "description": "Runs a program or script by reference, pinned to the revision it was built against. Its ports are exactly that component's interface ports.",
           "type": "object", "additionalProperties": false, "required": ["name", "component", "revision"],
           "properties": { "name": { "const": "use" }, "component": { "type": "string", "maxLength": 160 }, "revision": { "type": "integer", "minimum": 1 } } },
-        { "description": "What starts a script. call: another script's use step; event: a named event (ref); button: a capsule's click (ref, a capsule id); clock: every every_ms milliseconds. Its declared output ports carry what the event supplies.",
+        { "description": "What starts a script. call: another script's use step; event: a catalogued event (ref, its id); button: the press gesture on a capsule (ref, a capsule id); clock: every every_ms milliseconds. Its output ports are the event's payload.",
           "type": "object", "additionalProperties": false, "required": ["name", "on"],
           "properties": { "name": { "const": "trigger" }, "on": { "enum": ["call", "event", "button", "clock"] }, "ref": { "type": "string", "maxLength": 160 }, "every_ms": { "type": "integer", "minimum": 1 } } },
         { "description": "Repeats its body exit. for_each: once per item of its items input (a list), offering the item on its item output. repeat_until: until its until input is a known true. Either way never more than max_iterations passes.",
@@ -161,9 +164,9 @@
         { "description": "Sets a variable to its value input. Every set step for one variable is in the same script.",
           "type": "object", "additionalProperties": false, "required": ["name", "variable"],
           "properties": { "name": { "const": "set" }, "variable": { "type": "string", "maxLength": 160 } } },
-        { "description": "The only way a script affects anything outside itself: a named action, with its declared input ports as parameters. One that can move money must need approval before it runs.",
+        { "description": "The only way a script affects anything outside itself: a catalogued effect action, its parameters as input ports. moves_money and needs_approval can't be lower than the action's; one that can move money must need approval before it runs.",
           "type": "object", "additionalProperties": false, "required": ["name", "action", "moves_money", "needs_approval"],
-          "properties": { "name": { "const": "effect" }, "action": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" }, "moves_money": { "type": "boolean" }, "needs_approval": { "type": "boolean" } } },
+          "properties": { "name": { "const": "effect" }, "action": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" }, "moves_money": { "type": "boolean" }, "needs_approval": { "type": "boolean" } } },
         { "type": "object", "additionalProperties": false, "required": ["name", "value_type"], "properties": { "name": { "const": "input" }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" } } },
         { "type": "object", "additionalProperties": false, "required": ["name", "value_type", "value"], "properties": { "name": { "const": "const" }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" }, "value": {} } },
         { "type": "object", "additionalProperties": false, "required": ["name", "cmp"], "properties": { "name": { "const": "compare" }, "cmp": { "enum": ["eq", "lt", "le", "gt", "ge"] } } },
@@ -187,7 +190,8 @@
           "rounding": { "$ref": "#/$defs/Rounding" },
           "max_levels": { "type": "integer", "minimum": 1 }
         } },
-        { "type": "object", "additionalProperties": false, "required": ["name", "action"], "properties": { "name": { "const": "emit" }, "action": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } } }
+        { "description": "Raises a catalogued in-app event that logic may raise, its payload as input ports. Anything outside the app goes through an effect step.",
+          "type": "object", "additionalProperties": false, "required": ["name", "event"], "properties": { "name": { "const": "emit" }, "event": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" } } }
       ]
     },
     "Rounding": { "enum": ["floor", "ceil", "toward_zero", "half_even"] }

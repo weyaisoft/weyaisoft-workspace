@@ -1,0 +1,84 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "sm",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "sm.pick",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "sm"
+      },
+      "text": {
+        "title_key": "capsule.sm.pick.title",
+        "intent": "Demonstrates a choice with its then input left unsupplied.",
+        "description": "Supplies the condition and else value through caller bindings but leaves the inferred then input without a source."
+      },
+      "logic": {
+        "op": {
+          "name": "select"
+        }
+      },
+      "ports": [
+        {
+          "name": "when",
+          "direction": "in",
+          "value_type": {
+            "kind": "bool"
+          }
+        },
+        {
+          "name": "else",
+          "direction": "in",
+          "value_type": {
+            "kind": "bool"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ],
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "sm"
+        },
+        "created_ms": 1793059200000
+      },
+      "bindings": [
+        {
+          "port": "when",
+          "source": {
+            "kind": "context",
+            "ref": "choice.when"
+          }
+        },
+        {
+          "port": "else",
+          "source": {
+            "kind": "context",
+            "ref": "choice.else"
+          }
+        }
+      ]
+    }
+  ],
+  "text": {
+    "capsule.sm.pick.title": "Missing choice"
+  }
+}
