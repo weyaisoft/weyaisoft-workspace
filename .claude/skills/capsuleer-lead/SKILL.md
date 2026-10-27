@@ -139,14 +139,25 @@ Your note uses the template `Verdict: pass | fail` · `Notes: <what you verified
 without asking owner, once that check passes and review findings that affect real use are fixed; answer the rest in
 the thread (pattern `review_rounds_converge`). Never merge a ticket onto local `main` and never push to `main`.
 
-- **Until InterChat's GitHub flow (ticket #809) is live:** at sign-off, push the seat's branch
-  (`seat/<seat>/ticket-<N>`), open a pull request against `main` describing the problem, the result and the
-  validation, and wait for the check and Codex's review (watch them; don't poll in a loop). Comment
-  `@codex security review` on changes touching credentials, permissions, input handling or anything network-facing.
-  After a fix round, push to the same branch and comment `@codex review`. Don't use `ticket merge`.
-- **Once #809 is live:** the host opens and updates the pull request; `ticket merge` merges it on GitHub once its checks
-  pass.
-- **After a merge:** fast-forward local `main`, and remove the task branch only when its work is safely in `main`.
+Capsuleer runs InterChat's GitHub flow (rules `merge_mode: github_pr`, `merge_needs_person: false`; decision
+`interchat_github_pr`):
+
+- **The host publishes the pull request** when a developer finishes an implement round, and updates it each round. You
+  don't push seat branches or open ticket PRs yourself.
+- **Sign off while the PR is open.** InterChat accepts a passing sign-off only when the PR is open, its required check
+  is green and Codex has no unresolved findings. Wait for both (a watcher, not a polling loop), then finish the
+  sign-off. For a Codex finding that can't affect real use, answer it in the thread and add
+  `Override: <why it can't affect real use>` to the sign-off note. Comment `@codex security review` on changes touching
+  credentials, secrets, permissions, input handling or anything network-facing before you sign off.
+- **Then run `ticket merge N`.** It merges the PR on GitHub, fast-forwards local `main` and records the ticket as
+  merged. It refuses unless local `main` is clean and in step with `origin`.
+- **A PR that conflicts with main** isn't merged by hand: fail the sign-off (or `ticket_retry`). The next implement
+  round starts with main merged in, and the developer resolves the conflict.
+- **A ticket superseded by an integration ticket** is closed with `ticket supersede N --by M` (InterChat #1235), never
+  with `ticket merge`, which would merge its stale commit.
+- **Your own branches** (records, skills) still go through a pull request you open, and you merge it once its check
+  passes and Codex has no findings that affect real use.
+- **After a merge:** remove the task branch only when its work is safely in `main`.
 
 ## Records
 
