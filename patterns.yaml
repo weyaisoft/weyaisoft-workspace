@@ -174,3 +174,15 @@ patterns:
     approach: While any stage is offered, keep a watcher on its ticket that wakes the lead when it moves or sits unclaimed for 5 minutes, and read workers status for seats idle beside open tasks. Report a stall to InterChat with the timings at once.
     examples:
       - On 2026-10-27 owner noticed nothing was running. Three stages (tasks 93, 95, 97) sat unclaimed with all four seats idle; InterChat found a supervisor limit of three seat turns at once, shared by every team, held by its own seats since about 15:40, and lifted it (Lobby 48). The lead had read the steady mail as progress. It also wrongly blamed cap-dev-2 - it had no stage because cap-dev was free each time one came up.
+  - id: parallel_tickets_collide_on_shared_files
+    name: Land each signed-off ticket before the next one in the same files
+    context: Several tickets built at once on the schema set all touch PRD/traceability.yaml, the generated capability matrix and capsuleer-schemas/README.md, and some the same validate.mjs.
+    approach: Keep one ticket at a time on validate.mjs and give the other developer work in other files. Merge a signed-off ticket before the next one in the same files lands, then bring the next up to date. Merge the trace map entry by entry, never line by line, and regenerate generated files rather than merging them. Byte-exact files (vendored crates, canonical fixtures) need -text or eol=lf in .gitattributes, since Windows checkouts convert line endings.
+    examples:
+      - On 2026-10-27 tickets 94 and 117 had to come back as integration tickets (110, 135) after main moved under them; textual merges of the trace map left duplicate entries (cap-dev's lesson on ticket 103, and the lead's on PR 50); a canonical image fixture failed on a CRLF checkout (ticket 117 review).
+  - id: references_by_name_not_position
+    name: Refer to catalogue entries by name, never by position
+    context: Formats that point into the catalogue (the app image, sources, maps) and a catalogue that keeps growing.
+    approach: Name the entry (an op's name, a setting's id, a renderer's id). A position in a list shifts whenever an entry is added, and a list of every schema breaks whenever one is added.
+    examples:
+      - Ticket 117's app image pointed at /ops/31; ticket 110's new ops shifted every op, breaking every example image (ticket 135 fixed it). Each image also lists every schema it was built against, so the renderer contracts' two new schemas broke them again until added by hand.
