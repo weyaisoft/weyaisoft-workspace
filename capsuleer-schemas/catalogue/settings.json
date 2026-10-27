@@ -3,6 +3,169 @@
  "version": 1,
  "settings": [
   {
+   "id": "logic.queue_length",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 4096,
+    "unit": "count"
+   },
+   "default": 64,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.queue_length.label",
+   "since": 1,
+   "help_key": "setting.logic.queue_length.help"
+  },
+  {
+   "id": "logic.step_budget",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 1000000,
+    "unit": "count"
+   },
+   "default": 10000,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.step_budget.label",
+   "since": 1,
+   "help_key": "setting.logic.step_budget.help"
+  },
+  {
+   "id": "logic.time_budget_ms",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 60000,
+    "unit": "ms"
+   },
+   "default": 1000,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.time_budget_ms.label",
+   "since": 1,
+   "help_key": "setting.logic.time_budget_ms.help"
+  },
+  {
+   "id": "logic.memory_bytes",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 268435456,
+    "unit": "count"
+   },
+   "default": 16777216,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.memory_bytes.label",
+   "since": 1,
+   "help_key": "setting.logic.memory_bytes.help"
+  },
+  {
+   "id": "logic.value_bytes",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 16777216,
+    "unit": "count"
+   },
+   "default": 1048576,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.value_bytes.label",
+   "since": 1,
+   "help_key": "setting.logic.value_bytes.help"
+  },
+  {
+   "id": "logic.chain_steps",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 10000000,
+    "unit": "count"
+   },
+   "default": 100000,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.chain_steps.label",
+   "since": 1,
+   "help_key": "setting.logic.chain_steps.help"
+  },
+  {
+   "id": "logic.chain_length",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 1024,
+    "unit": "count"
+   },
+   "default": 64,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.chain_length.label",
+   "since": 1,
+   "help_key": "setting.logic.chain_length.help"
+  },
+  {
+   "id": "logic.min_period_ms",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 60000,
+    "unit": "ms"
+   },
+   "default": 10,
+   "scopes": [
+    "system"
+   ],
+   "label_key": "setting.logic.min_period_ms.label",
+   "since": 1,
+   "help_key": "setting.logic.min_period_ms.help"
+  },
+  {
+   "id": "logic.queue_policy",
+   "group": "logic",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "drop_oldest",
+     "drop_newest",
+     "refuse"
+    ]
+   },
+   "default": "refuse",
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.queue_policy.label",
+   "since": 1,
+   "help_key": "setting.logic.queue_policy.help"
+  },
+  {
    "id": "text.name",
    "group": "text",
    "value_type": {

@@ -9020,7 +9020,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
-  reviewed_sha256: 829c144a60d36af95144f2831ae38cfe6859af9dadc143cfde0e70548fc52fe7
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 020d4f31beaad1b0169cc1f80333b11c14df2a0d7554dc74a9aff5853caa4314
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -9140,7 +9143,7 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
       against revision 1.
-  reviewed_sha256: 05bfb2e3fca4d85c6760295126bd1acd58454ecb4951c6c97a43e271c5262349
+  reviewed_sha256: 72a97e4996924626278de7dcedd2ff4686edfdcdeb5da76564479608d53ec4cc
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -9159,7 +9162,46 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: d24b04b14b0363f16457d9c955d7218025a01fe09ff8141909127c7d63194aa5
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 451755287cd35b7f291f9b1f0d56d2bd062322bb41b39b6e0b4ab15587f6a783
 - path: capsuleer-schemas/catalogue/settings.json
   role: support
   mode: manifest
@@ -9172,7 +9214,46 @@ files:
     reviewed_revision: 2
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
-  reviewed_sha256: 02047d09737285085caeb3076e32072d385ade2221694f506dba9a7eecb831ed
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 983a0ef8f76c88eac5ab6e06bde4f4672f5a47028273bc11c98b76560f551c0e
 - path: capsuleer-schemas/catalogue/text.en-GB.json
   role: support
   mode: manifest
@@ -9191,7 +9272,46 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: ceaddbf01035182b1381fa21f207359ed2ce7ebd588b06f54a0106bd6a288066
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 4b5954dad78b1dc86f9de5c3f8dc16a7ebc90f08d00f55a6f4d33e2da21528ef
 - path: capsuleer-schemas/examples/invalid/app-with-home.json
   role: support
   mode: manifest
@@ -10745,7 +10865,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
-  reviewed_sha256: 270448652fd9d474e3fd12721809e0fde187b3c357b9ebaaa08a9dfebe0091ce
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 43b05efbfb0f959e103306420d783b98fc2851ebedf927a928093a06068bd09e
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -11684,6 +11807,2526 @@ files:
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
   reviewed_sha256: e1d602b4dcac31afd2c3fa50b34fe59e00255999ff4f55d773bc0a0d7c4eff91
+- path: capsuleer-schemas/examples/invalid/run-chain-length-high.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 730654e2f2ac550259612b65a80ed7d399c6fe644015ab9a6437461c9cb07078
+- path: capsuleer-schemas/examples/invalid/run-chain-length-low.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 26a6778d5ece54fe391d5a58392cbce84569b63050935f43cf070010da891171
+- path: capsuleer-schemas/examples/invalid/run-chain-steps-high.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: bfe7463bd8ef44e8d5f397cbf4b866a78e27e10a084d2ee1df75c5d23d35d8e2
+- path: capsuleer-schemas/examples/invalid/run-chain-steps-low.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 5f96efbf09e1504f7202358307032fcb006cc87f08628d2561025f86b1e032ac
+- path: capsuleer-schemas/examples/invalid/run-memory-bytes-high.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 2437d3cd9bdbdeeca53a0a46ab68e6551ad54dcb53d986ce1882b4bba844ab94
+- path: capsuleer-schemas/examples/invalid/run-memory-bytes-low.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 1a24b0f0bb57f3110975bf07c1e77403203d1d37a36b3535199329fe3f1c8e2a
+- path: capsuleer-schemas/examples/invalid/run-p-timer-period.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 5a3ae3a75a482b1297e95de176a4e0de9fd0dc1c7bcc5407a5528d3f16944b97
+- path: capsuleer-schemas/examples/invalid/run-p-window-period.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 013c2ff24a76f3c9b2155cddbd2a49fecc59b176cdbac59a6956c33368d02f6d
+- path: capsuleer-schemas/examples/invalid/run-period-floor-high.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 8afafbedf5d6aec0018d6c39d98a53e5e66271cdd67bc76c0815ebaafa067415
+- path: capsuleer-schemas/examples/invalid/run-period-floor-low.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 1a98016d7bdaad8dc961734d6edfd859485617987e458ea4bc7f5901ec44c4dd
+- path: capsuleer-schemas/examples/invalid/run-program-max-fan-in.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: f55ccec71a664bd051f629017de4a7765e3bde03b1689fcc628838dcb790f824
+- path: capsuleer-schemas/examples/invalid/run-program-max-fan-out.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: de34cf5a2e9c5dede025cd699eacfa9c72948d17f545101049ebbb32e160df7f
+- path: capsuleer-schemas/examples/invalid/run-program-max-nodes.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: baa660cfb57cc3cd0c709b0fd27f1727df55858fccac4c2cf2996430860f2403
+- path: capsuleer-schemas/examples/invalid/run-queue-length-high.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 16e22c9e6b01834eef538f4a5f62d5f4fdc5e8739e58facf3339eff1553fe7c1
+- path: capsuleer-schemas/examples/invalid/run-queue-length-low.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 084801d2990c11aa390471de03caa807052276d95bc22e08dab76e6ac506111d
+- path: capsuleer-schemas/examples/invalid/run-queue-policy.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 060e67a41584ef87a7afeeaa84e62cf2ba36383101778e261076ee6be8d66848
+- path: capsuleer-schemas/examples/invalid/run-s0-go-period.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: f9af949ba81fd05a1f369a5bc207d733d39919af0e4c50cae9b59aa0ec9e3e18
+- path: capsuleer-schemas/examples/invalid/run-script-max-fan-in.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 7822c867ddbaa5b01606e124fc263c92d2dbaf880ab3a073a884bfec8260ee08
+- path: capsuleer-schemas/examples/invalid/run-script-max-fan-out.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: eb692835b4def95cd42ca5af88e5541f54e24d87ebc5383567b2e4c51f17d2b1
+- path: capsuleer-schemas/examples/invalid/run-script-max-nodes.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 651860791461dd2a43c9359bd8d52cbc826ef91510a2cfea4031e98b614bcb22
+- path: capsuleer-schemas/examples/invalid/run-step-budget-high.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: f7aec9cb73430f32cc23a6540850d1b35d414ad9c77a2a5bbba2840c63a7b862
+- path: capsuleer-schemas/examples/invalid/run-step-budget-low.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 9425389e0767ba898167cfb8d8188bf1ff9b6914935e4ee1ca45c329d0badc7e
+- path: capsuleer-schemas/examples/invalid/run-system-period-floor.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 028df93837564b1f05339d1496c60d3ec4ca0a1067165880cbe32639e05785bb
+- path: capsuleer-schemas/examples/invalid/run-time-budget-ms-high.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: b9ded36b0f5aa9c38935b272920061249041a16c78950f4e45b91d45679d80c4
+- path: capsuleer-schemas/examples/invalid/run-time-budget-ms-low.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 86351d3cb7e97dee077680e2292636073f6c19514f0d253863486f82c8f00388
+- path: capsuleer-schemas/examples/invalid/run-use-depth.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 3fedcff02154dbac82772ca3278d75fa31473416f453eab0c56c8b1ebad422bf
+- path: capsuleer-schemas/examples/invalid/run-value-bytes-high.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 94bc3f6efda5b3b4340b82a2cb7d03ba0a8943d39e64fa0ddefcf6601b3ba0f7
+- path: capsuleer-schemas/examples/invalid/run-value-bytes-low.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 6b05a08d9ced640e68e76e3d5dd07ddcdcb19b1dd921f6acb2aee56d8e7feacb
 - path: capsuleer-schemas/examples/invalid/schema-index-entry-unknown-field.json
   role: test
   mode: manifest
@@ -14166,6 +16809,96 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: e3ad38112d4191db0b2c01027ddc4e860dd8d410ac7e0eb901ed727f0f66aa6c
+- path: capsuleer-schemas/examples/valid/run-rules.json
+  role: test
+  mode: manifest
+  reason: JSON example of static run-rule declarations and limit checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 1a6a3a7d6cb5654f54f542c254f8af295df801be6c0aa7373e780957df7af2bb
 - path: capsuleer-schemas/examples/valid/setting-field-family.json
   role: support
   mode: manifest
@@ -15073,7 +17806,7 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
-  reviewed_sha256: 3c1c35b6d7c6d2d95714f4ecefeec86dd045c52932ea396375f757adcb8cbbd4
+  reviewed_sha256: b4e6b778b69eecc9150b054ecdf2a06dfdac34fb91a49167856f24cdeddede7b
 - path: capsuleer-schemas/schemas/design.schema.json
   role: support
   mode: manifest
@@ -15776,7 +18509,10 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
-  reviewed_sha256: 42f836fc5f71bbb5d65e2f7b9c55027f3bc418582d65441d2ce22ca8c83e2f32
+  - id: TST-0022
+    reviewed_revision: 3
+    review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
+  reviewed_sha256: 6d52602fc4df4b5015d744f881b3a39b3ec88f6dafec16586bd1d79c02c1939d
 - path: changelog.yaml
   role: support
   mode: inline

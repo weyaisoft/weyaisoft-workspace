@@ -40,7 +40,7 @@ The index is a manifest, so it does not list itself as a schema.
 | `schemas/change-set.schema.json` | Capsule puts, revisioned deletions and locale text checked together against a base world revision |
 | `schemas/value-types.schema.json` | The building blocks: bool, int (range, unit), exact decimal, text (byte limit, format), choice, colour, length, duration, timestamp, reference, list, map, record, signal, style; unit declarations (id, dimension, scale); runtime values known / unknown / error |
 | `schemas/setting-definition.schema.json` | One setting: id, group, value type, default, allowed scopes, labels, dependencies, summonable, versioning |
-| `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`: 113 settings) |
+| `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`) |
 | `schemas/text.schema.json` | One locale's words for every text key (`catalogue/text.en-GB.json`); every key must resolve in en-GB |
 | `schemas/setting-ledger.schema.json` | Every setting id ever shipped (`catalogue/setting-ledger.json`), so a removed setting is caught |
 | `schemas/setting-value.schema.json` | One stored value, sparse, with scope, person / locale, revision (compare-and-swap) |
@@ -363,6 +363,47 @@ The file-based fixture world has revision `0`. To check a set against a supplied
 `node validate.mjs --world-revision 412 file.json ...`. Ordinary document arguments join the baseline before
 change sets are checked. The example change sets are checks, rather than part of that baseline.
 
+### Run rules and budgets
+
+<!-- trace: TST-0022 -->
+
+Programs and scripts declare run limits in sparse `values` settings under `logic`. Omitted values inherit
+their type or catalogue defaults. Numeric values outside the catalogue range are refused. Stored system
+limits also bound component declarations; system minimum periods may raise the floor. These checks apply
+before a run. Snapshot reads, FIFO queue handling, budget measurement and coded runtime failures belong to
+IMP-0011; this validator does not run scripts or simulate overruns.
+
+| Setting (`logic.` prefix) | Default | Allowed range / choices | Runtime overrun code |
+|---|---:|---|---|
+| queue_length | 64 | 0–4096 waiting triggers | queue_full |
+| queue_policy | refuse | drop_oldest, drop_newest, refuse | queue_full |
+| step_budget | 10000 | 1–1000000 executed steps | step_budget |
+| time_budget_ms | 1000 | 1–60000 ms on the run's recorded clock | time_budget |
+| memory_bytes | 16777216 | 1–268435456 live bytes | memory_budget |
+| value_bytes | 1048576 | 1–16777216 encoded bytes per value | value_size |
+| chain_steps | 100000 | 1–10000000 steps shared across causally started runs | chain_budget |
+| chain_length | 64 | 1–1024 runs in one causal chain | chain_budget |
+| min_period_ms | 10 | 1–60000 ms | — |
+
+Queues are FIFO. A full queue drops its oldest or newest trigger, or refuses the incoming trigger, according
+to `queue_policy`; all three report `queue_full`. A queue length of zero permits no waiting triggers. Runs
+started by events a run caused share the causal chain's step and length budgets. The `errors` section in
+`catalogue/core.json` declares the stable codes and their descriptions.
+
+The validator also enforces the existing logic settings on every program and script:
+
+| Setting | Default | Ceiling | What counts |
+|---|---:|---:|---|
+| logic.max_nodes | 500 | 5000 | Executable or port-bearing descendants, including through groups and nested components; referenced components are checked separately |
+| logic.max_depth | 4 | 16 | Nested `use` calls; containment exposes nested uses without adding a call |
+| logic.max_fan_in | 32 | 256 | Incoming wires, flow edges and bindings per node |
+| logic.max_fan_out | 32 | 256 | Outgoing wires, flow edges and variable bindings per node |
+
+These settings have a minimum of one. Use cycles are refused. Timer durations, clock-trigger periods and
+count-in-window windows must meet the containing component's `logic.min_period_ms`. The valid `run-rules.json`
+example covers queue policies, budget boundaries, graph limits, nested uses and minimum periods; refused
+examples cover declarations outside their ranges and graphs or periods outside their configured limits.
+
 ### Schema and example checks
 
 ```bash
@@ -371,11 +412,12 @@ node validate.mjs
 
 It checks every schema and refuses any schema keyword it doesn't support, so nothing goes silently unchecked. It
 checks the schema index, catalogue, core types and that every op has a signature, and runs comparison regressions.
-The 34 valid examples must pass together. Each of the 77 invalid examples must be refused for its stated reason:
+The valid examples must pass together. Each invalid example must be refused for its stated reason:
 
 | Area | Refused examples |
 |---|---|
 | Packages | a script field, an unshipped renderer |
+| Run rules | queue policy and numeric budget ranges, node count, fan in and out on programs and scripts, use depth, timer and clock periods, counting windows |
 | Change sets | a bad capsule among good ones, a stale replaced revision, unchanged or lowered replacement revisions, a deletion still used by other capsules |
 | Ops, events and effects | a port the op lacks, a compare of two different types, a trigger on an unknown event, an emit of an uncatalogued event, an effect step on an unknown action, an effect step lowering `moves_money`, a script over its `max_effects` |
 | Approval and supplied inputs | a request action without approval, a select without its then input, an effect without its amount parameter |

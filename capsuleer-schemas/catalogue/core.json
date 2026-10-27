@@ -1,6 +1,32 @@
 {
  "schema": "capsuleer/core@1",
  "version": 1,
+ "errors": [
+  {
+   "id": "step_budget",
+   "description": "The run exhausted its executed-step budget."
+  },
+  {
+   "id": "time_budget",
+   "description": "The run exceeded its time budget on its recorded clock."
+  },
+  {
+   "id": "memory_budget",
+   "description": "The run exceeded its live memory limit."
+  },
+  {
+   "id": "value_size",
+   "description": "A value exceeded the run’s encoded value-size limit."
+  },
+  {
+   "id": "chain_budget",
+   "description": "The causal chain exhausted its shared step or run-count budget."
+  },
+  {
+   "id": "queue_full",
+   "description": "The trigger queue was full; the declared policy dropped the oldest, dropped the newest or refused the trigger."
+  }
+ ],
  "renderers": [
   {
    "id": "page",
