@@ -435,3 +435,12 @@ entries:
       - validate_traceability.py --base origin/main passes (142 items, 467 files).
     remaining_work:
       - The schema revision (IMP-0022) is the first delivery, tracked as cas_schema_revision.
+  - date: "2026-10-27"
+    task_id: hook_tests_in_worktrees
+    summary: Stop the Git hook tests writing into the real repository when the pre-push hook runs them in a linked worktree
+    status: verified
+    changes:
+      - InterChat ticket 11, built by cap-dev - the hook's own git calls keep the inherited environment so the secret scan reads the index Git chose; only pre-push's check processes get GIT_* cleared; test fixtures are isolated through scripts/tests/git_test_support.py. Round 1 had stripped the variables everywhere, which review caught would blind the secret scan for git commit -a.
+      - The lead repaired .git/config by hand after the leak (core.bare, the identity, core.hooksPath, diff.orderFile) and unstaged the leaked fixtures; no commit carried the test identity.
+    verification:
+      - The lead ran unittest discover -s scripts/tests -f on 0fe8d87 - 98 tests on Windows (Python 3.14) and 98 on Linux with Python 3.11.18 in WSL; validate_traceability.py --base origin/main passed (142 items, 475 files); .git/config unchanged afterwards. Merged as PR 20 (3f10d37).
