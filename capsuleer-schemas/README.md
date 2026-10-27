@@ -769,14 +769,30 @@ and outcome of it included. So a branch, choose (`union` or `ranges` branch), lo
 exit or effect exit taken on a secret or derived value is recorded redacted: `exit`
 and `error_code` are both `{"secret": true}` (`RedactedOutcome` in
 [trace.schema.json](schemas/trace.schema.json)). An outcome is redacted whole: exit
-and error code together. A step reached through a redacted outcome is not recorded
-at all, since its presence would show which way the run went. Redacting a public
-outcome is allowed.
+and error code together. Redacting a public outcome is allowed.
+
+The same holds for everything a decision makes run (implicit flow). A step whose
+execution depends on a confidential decision is on a confidential path:
+- the steps reached through its flow edges, catch and loop exits included;
+- the components called from a step on that path, with every executable step inside
+  them, whether or not the call passes inputs. A component is judged by its most
+  confidential caller, since a trace doesn't say who called it;
+- the receivers of an event emitted on that path (its triggers and waits), and the
+  change triggers watching a variable or state field set on that path;
+- a state machine's actions, which follow from its guards and transition events.
+
+A trace redacts such steps by leaving them out, since their presence, order and count
+would show which way the run went. A step deciding on a confidential value is
+recorded at most once: its next visit, such as a loop's next iteration, is reached
+through that decision, and the count would show it. Where a dependence can't be
+worked out, such as an unresolved source, it is confidential.
 The validator's channel table checks public, leaking and redacted forms, including
 reversed processing order, and confirms unrelated state fields stay independent.
 Its outcome rows do the same for a branch, a union and a ranges choice, a loop exit
 and an effect exit. They also refuse a step recorded past the redacted outcome, and a
-half-redacted one.
+half-redacted one. Its path rows do the same for a component called on a secret
+branch's path and for a loop's count, where redacting values and outcomes alone isn't
+enough.
 A public-looking provenance reference cannot override a secret input or derived
 result. Ordinary record fields
 such as `lookup_key` or `title_key` are data when carried as typed values.

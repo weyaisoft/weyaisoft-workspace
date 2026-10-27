@@ -9690,7 +9690,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
       and regenerated digests preserve main's trace and test schema dependencies.
-  reviewed_sha256: 898a965de607e876ffc1c81fbdbbfbeb57462801f7865e083ad6319f9b9bfa77
+  reviewed_sha256: 3a13b769b78921719a4be59b3ac5f96bfbc349f6eef100734b2e2e98fcb426a7
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -58002,7 +58002,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 814131732cf5107a24bd4ec451bdd5c6df5c87a6860e8a9b9730539c0b9aedba
+  reviewed_sha256: a99278c769af664c32f13f2a53030d2db6782bfee37e34c56aee4453a5c1c713
 - path: capsuleer-schemas/schemas/value-types.schema.json
   role: support
   mode: manifest
@@ -58397,7 +58397,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
       regressions (ticket 114 round 2).
-  reviewed_sha256: 8a82f77bfdca0daa674836398faae34b0e16b80fe9ab00a0095ef46c9d6c88d2
+  reviewed_sha256: fa9b7c4ea9baa3effe71ac7bc37a1588191e60caea463b361f109c83e629a289
 - path: changelog.yaml
   role: support
   mode: inline
