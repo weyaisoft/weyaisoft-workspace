@@ -9026,7 +9026,7 @@ files:
   - id: TST-0023
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
-  reviewed_sha256: 780add5bd33e13794a1e5d015c4bb1abf2843a30b98df10884e21166ee718197
+  reviewed_sha256: 1b25f487ce8eec5f1d1086caaac77238b33eb8f1a1c1bf0d445a63d4ff11de65
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -10094,6 +10094,3156 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: 027fbe22edd3894bd5b9aaa139877275847f8f785a5b18db32b95152e7fdf541
+- path: capsuleer-schemas/examples/invalid/data-date-calendar.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 8a279a7a11f6a19ebe9aa65b6122244e5d007e804d8b082630532fa3acdf4d91
+- path: capsuleer-schemas/examples/invalid/data-date-format.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 3a4fd7ebfc780995a9942dd850732096fd0eab8657557c006226054ec2eeb4d4
+- path: capsuleer-schemas/examples/invalid/data-interval-best-disabled.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 2b5d08f508639c86130fefdcc11d85b88fea44ad1a98238f4517ee851f717ebc
+- path: capsuleer-schemas/examples/invalid/data-interval-best-high.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 32f050005c245364747a9e7faaf3b31aa89a3a5f3bfb2e17218d6b28ee33e2b0
+- path: capsuleer-schemas/examples/invalid/data-interval-best-low.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 3ef63827f0fce037f9e6fc69b209cb944dc0f7f690d8ac2d071d0fd7f28a5527
+- path: capsuleer-schemas/examples/invalid/data-interval-best-range.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: d83b995ee4def3bc53f3d2be75df7701993571fb9bcdfdc11c4cd6be11b367cb
+- path: capsuleer-schemas/examples/invalid/data-interval-bound-high.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 699673637b10c04c69cff89a906cb7456995d5ecf93d14356de0c970b8b3acc7
+- path: capsuleer-schemas/examples/invalid/data-interval-bound-low.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 8528a19d28137d7494147b0c98f79e4f71ae6e02bf8df2f5e652fe053635c900
+- path: capsuleer-schemas/examples/invalid/data-interval-exclusive.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 2fc6912591f58b9eec34adc8d2b6d0bda809207f1b8239ce91432a515dc61796
+- path: capsuleer-schemas/examples/invalid/data-interval-number.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 0a9f62cfac4a8c4b180a67c01c61429c8506553257459cee4624ef1ac61290a2
+- path: capsuleer-schemas/examples/invalid/data-interval-order.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 1e56c32f0bb4ad777fd3cae71df0204be91053a6f5859508d0ef7c0ac73e7477
+- path: capsuleer-schemas/examples/invalid/data-interval-precision-best.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 40a30cf3b2d8952c1c1ccea07c7df52f5729f320ddc0629326d4296693095f2c
+- path: capsuleer-schemas/examples/invalid/data-interval-precision-order.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: b77b2daae66ec310b55037ea43f52d38e885a5c2225ecb732adc69bb9a125042
+- path: capsuleer-schemas/examples/invalid/data-interval-precision-range.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: e49337ca274342b86c4096d94e0b4ab851f87511c92894ba9b5351ba889a7ca4
+- path: capsuleer-schemas/examples/invalid/data-interval-unit-wire.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 29aff1ea716fd31843b67bfd7383c0c9ca7a763dc79ff85922935053a92bb7d9
+- path: capsuleer-schemas/examples/invalid/data-list-duplicate.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: f172afd04b4abef2cf719cab61d1ce46824eea0c68dafea08dba891b0ffe1682
+- path: capsuleer-schemas/examples/invalid/data-list-item.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: c92bda17e8628d3f527244205b70bae1f6d9879502f270c737a2f75680496f78
+- path: capsuleer-schemas/examples/invalid/data-map-key.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 582077cd30a40a73276a66fb263b94b5b7624b22d787e921b823c7047f5f7284
+- path: capsuleer-schemas/examples/invalid/data-map-value.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 2f4c34071d73ca0970ddd53956e04b96a9bef34a4d8d07307350650f1db545c1
+- path: capsuleer-schemas/examples/invalid/data-nested-unit.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 0f708272709dafd448a79da8617508d277ef627b2827138bfb512bdab6e81d1f
+- path: capsuleer-schemas/examples/invalid/data-optional-value.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 1387d9b8f1aca777c68c3110fa83efd0e7b7675ddd983799a725291a3e7829f8
+- path: capsuleer-schemas/examples/invalid/data-optional-wire.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: ee108382c207c9d1f3770cc6313a07c78c8ca7f3af257af47ef62c5c2b747ff9
+- path: capsuleer-schemas/examples/invalid/data-record-extra.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 1d1d82ff06b6cf3e3cb1262e676938676c70a733e54b4f0c972f37af87a4b0cb
+- path: capsuleer-schemas/examples/invalid/data-record-inherited-field.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 579d087068e5ea2bc9803eeb380942aed40601ffbfad9e86136446a13fec95cd
+- path: capsuleer-schemas/examples/invalid/data-record-missing.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 5d1ecac1242fa0a40022672b679d346d62fd1503fe27332cd45e44f02abc967a
+- path: capsuleer-schemas/examples/invalid/data-time-fraction.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 2841dcdb6498ca3f821b7c8e6024dff21872ec06a6ef01b20062f7f1b40f7b5c
+- path: capsuleer-schemas/examples/invalid/data-time-high.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: ad8b576fd64672c9863a9530073eb2229183c6893cca792874e9a2557229057f
+- path: capsuleer-schemas/examples/invalid/data-time-low.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: b8258b100909ed12aec3e02cb2fe6973b580f8702b1a19e4b67c44c1d0caa0ef
+- path: capsuleer-schemas/examples/invalid/data-union-case.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 4b87f370e058307f3aab79aeca5fa5cfdb84e8fa186dc60709fe4b90e3704c20
+- path: capsuleer-schemas/examples/invalid/data-union-extra.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: d747b83dba780c97d4015791a5069c812ced81b7520177762f337a6d56201c05
+- path: capsuleer-schemas/examples/invalid/data-union-inherited-case.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: e47b5b646ae60c0722568c3f45cdb92202f4f537a4135d38eb3c3758b7a12d81
+- path: capsuleer-schemas/examples/invalid/data-union-missing-value.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 8eadf336f49302484d769435a7ae6a5a0c8ae4dd6e71af355cbd60501ebb8c39
+- path: capsuleer-schemas/examples/invalid/data-union-payload.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 15a631f6183e275e4cfb4a05d9e297f70d8cc223e862ebf12b013c591bdb3b27
+- path: capsuleer-schemas/examples/invalid/data-union-wire.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: dafdedc12b1e4cdb220b77ad82e9763c2fb8846e1252c638ce8ed62a63f1e3da
+- path: capsuleer-schemas/examples/invalid/data-zone-shape.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 1430f9548af043a93570d3513060259c06767781642dd3ac28c08f20c7838d53
 - path: capsuleer-schemas/examples/invalid/design-unknown-part.json
   role: support
   mode: manifest
@@ -10874,7 +14024,7 @@ files:
   - id: TST-0023
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
-  reviewed_sha256: d711735f92efaaf3002f5100ed947d13ec904d6669e685e03321b2e954fd303c
+  reviewed_sha256: fad71a24d5e4f17dc26e04f22c3e9506110cd56ce42c49ce8adef969445a2cf3
 - path: capsuleer-schemas/examples/invalid/error-call-capsule-timeout.json
   role: test
   mode: manifest
@@ -19518,6 +22668,96 @@ files:
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0008; reviewed
       against revision 1.
   reviewed_sha256: 5cdcae9cdd4bd152632006e74fc3e5fafa353989684cb7e957b8c4de59161c9c
+- path: capsuleer-schemas/examples/valid/data-value-types.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for structured data types and exact value checks.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  - id: TST-0024
+    reviewed_revision: 3
+    review_note: Ticket 68 checks structured port values, exact intervals and date/time descriptors.
+  reviewed_sha256: 1f0064a4f52fff2e4e70d4a00380c51a3d4fc84692f3cd6ce52e847c95ee2163
 - path: capsuleer-schemas/examples/valid/error-handling.json
   role: test
   mode: manifest
@@ -21382,7 +24622,7 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
-  reviewed_sha256: 67da458df868db5ca5b75b19e21746f69477bd0ac023f5793cbb8c9bc19bde90
+  reviewed_sha256: 69121144ad58a84ae2c7187305959f0daf0a652bd1db9e505a906bc9617c1618
 - path: capsuleer-schemas/schemas/design.schema.json
   role: support
   mode: manifest
@@ -21897,7 +25137,7 @@ files:
     reviewed_revision: 2
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 2.
-  reviewed_sha256: 39a2f63f46db3eaa78ab586134800cf390e2ac707e17025185ddec1c76e1ee69
+  reviewed_sha256: b7a276b32bd07cae4a40be48e3bd35e56ab319187d40640ce3b5680196594b67
 - path: capsuleer-schemas/themes/dark.json
   role: support
   mode: manifest
@@ -22091,7 +25331,7 @@ files:
   - id: TST-0023
     reviewed_revision: 3
     review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
-  reviewed_sha256: 19f0a99319d371ea195f6fe64cd4a01da7ceb065db0ed6e104f717b2c54db32d
+  reviewed_sha256: 1532a9dca1fd3edf46b59ed58e7d637fa150445935a8db66d05282c15a647184
 - path: changelog.yaml
   role: support
   mode: inline

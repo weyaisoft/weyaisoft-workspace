@@ -1,0 +1,105 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "cs.data-record-missing",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Check the refusal for record missing.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "datatypes.p.record",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "datatypes"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "datatypes"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.datatypes.p.record.title",
+          "intent": "Carries the declared data type for p.record.",
+          "description": "An existing const or cache carries structured data through a typed wire; no new computing operations are introduced."
+        },
+        "logic": {
+          "op": {
+            "name": "const",
+            "value_type": {
+              "kind": "object",
+              "fields": {
+                "name": {
+                  "kind": "text",
+                  "max_bytes": 32,
+                  "format": "plain"
+                },
+                "reading": {
+                  "kind": "optional",
+                  "of": {
+                    "kind": "interval",
+                    "of": {
+                      "kind": "decimal",
+                      "unit": "percent",
+                      "min": "-100",
+                      "max": "100"
+                    },
+                    "with_best": true
+                  }
+                },
+                "history": {
+                  "kind": "list",
+                  "item": {
+                    "kind": "date"
+                  },
+                  "max_items": 4
+                },
+                "zones": {
+                  "kind": "map",
+                  "value": {
+                    "kind": "zone"
+                  },
+                  "max_entries": 4
+                }
+              },
+              "required": [
+                "name",
+                "reading"
+              ]
+            },
+            "value": {
+              "name": "Sensor",
+              "history": [
+                "2000-02-29",
+                "1900-02-28"
+              ],
+              "zones": {
+                "base": "UTC",
+                "local": "Europe/London",
+                "fixed": "Etc/GMT+5"
+              }
+            }
+          }
+        },
+        "home": {
+          "capsule": "datatypes.p",
+          "host": "nodes"
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

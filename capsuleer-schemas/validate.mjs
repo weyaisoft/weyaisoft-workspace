@@ -96,6 +96,10 @@ function normaliseType(vt) {
     result.item = normaliseType(vt.item)
   } else if (vt.kind === 'map') result.value = normaliseType(vt.value)
   else if (vt.kind === 'object') result.fields = Object.fromEntries(Object.entries(vt.fields).map(([key, type]) => [key, normaliseType(type)]))
+  else if (['optional', 'interval'].includes(vt.kind)) {
+    result.of = normaliseType(vt.of)
+    if (vt.kind === 'interval' && vt.with_best === false) delete result.with_best
+  } else if (vt.kind === 'union') result.cases = Object.fromEntries(Object.entries(vt.cases).map(([key, type]) => [key, normaliseType(type)]))
   return result
 }
 const sameType = (a, b) => same(normaliseType(a), normaliseType(b))
@@ -255,6 +259,11 @@ const listed = names => names.length > 1 ? `${names.slice(0, -1).join(', ')} and
 // ---------- values against value types ----------
 const utf8 = s => Buffer.byteLength(s, 'utf8')
 const TOKEN = /^[a-z][a-z0-9_-]{0,63}$/, DOTTED = /^[a-z][a-z0-9_-]*(\.[a-z0-9_-]+)*$/, DECIMAL = /^-?(0|[1-9][0-9]{0,26})(\.[0-9]{1,9})?$/
+// Decimal values have at most nine places: scaled integers preserve every digit, including large bounds.
+const decimalInteger = value => {
+  const negative = value.startsWith('-'), [whole, fraction = ''] = (negative ? value.slice(1) : value).split('.')
+  return (negative ? -1n : 1n) * (BigInt(whole) * 1000000000n + BigInt(fraction.padEnd(9, '0')))
+}
 const DESIGN_TOKEN_KIND = { background: 'colour', text_colour: 'colour', border_colour: 'colour', border_width: 'px', radius: 'px', padding: 'px', shadow: 'shadow', font_family: 'font', font_size: 'font_size', animation: 'animation' }
 function tokenKind(world, name) {
   const kinds = new Set([...world.themes.values()].map(t => t.tokens[name]?.kind).filter(Boolean))
@@ -287,8 +296,50 @@ function checkValue(world, vt, v, path, errs) {
       break
     case 'decimal':
       if (t !== 'string' || !DECIMAL.test(v)) { bad(`expected an exact decimal string, got ${JSON.stringify(v)}`); break }
-      if (vt.min && Number(v) < Number(vt.min)) bad(`${v} is below ${vt.min}`)
-      if (vt.max && Number(v) > Number(vt.max)) bad(`${v} is above ${vt.max}`)
+      if (vt.min !== undefined && decimalInteger(v) < decimalInteger(vt.min)) bad(`${v} is below ${vt.min}`)
+      if (vt.max !== undefined && decimalInteger(v) > decimalInteger(vt.max)) bad(`${v} is above ${vt.max}`)
+      break
+    case 'optional':
+      if (v !== null) checkValue(world, vt.of, v, path, errs)
+      break
+    case 'union':
+      if (t !== 'object') { bad('expected a tagged union record'); break }
+      for (const k of Object.keys(v)) if (!['case', 'value'].includes(k)) bad(`unknown union field "${k}"`)
+      if (typeof v.case !== 'string' || !Object.hasOwn(vt.cases, v.case)) { bad(`unknown union case ${JSON.stringify(v.case)}`); break }
+      if (!Object.hasOwn(v, 'value')) bad('union is missing "value"')
+      else checkValue(world, vt.cases[v.case], v.value, `${path}.value`, errs)
+      break
+    case 'interval': {
+      if (t !== 'object') { bad('expected an interval record'); break }
+      const before = errs.length
+      for (const k of Object.keys(v)) if (!['lo', 'hi', 'best', 'lo_inclusive', 'hi_inclusive'].includes(k)) bad(`unknown interval field "${k}"`)
+      for (const k of ['lo_inclusive', 'hi_inclusive']) if (Object.hasOwn(v, k) && typeof v[k] !== 'boolean') bad(`${k} must be true/false`)
+      if (Object.hasOwn(v, 'best') && !vt.with_best) bad('best requires with_best: true')
+      for (const k of ['lo', 'hi', 'best']) if (Object.hasOwn(v, k)) checkValue(world, vt.of, v[k], `${path}.${k}`, errs)
+      if (errs.length !== before) break
+      const number = value => vt.of.kind === 'decimal' ? decimalInteger(value) : value
+      const has = k => Object.hasOwn(v, k)
+      if (has('lo') && has('hi') && number(v.lo) > number(v.hi)) bad('interval lo is above hi')
+      if (has('best')) {
+        if (has('lo') && (number(v.best) < number(v.lo) || (number(v.best) === number(v.lo) && v.lo_inclusive === false))) bad('interval best is below its lower bound')
+        if (has('hi') && (number(v.best) > number(v.hi) || (number(v.best) === number(v.hi) && v.hi_inclusive === false))) bad('interval best is above its upper bound')
+      }
+      break
+    }
+    case 'date': {
+      const m = typeof v === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(v)
+      if (!m) { bad('expected date YYYY-MM-DD'); break }
+      const year = +m[1], month = +m[2], day = +m[3]
+      const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
+      const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+      if (month < 1 || month > 12 || day < 1 || day > days[month - 1]) bad(`invalid calendar date ${v}`)
+      break
+    }
+    case 'time_of_day':
+      if (t !== 'integer' || v < 0 || v > 86399999) bad('expected time_of_day 0..86399999 ms after midnight')
+      break
+    case 'zone':
+      if (typeof v !== 'string' || !/^[A-Za-z][A-Za-z0-9_+-]*(\/[A-Za-z][A-Za-z0-9_+-]*)*$/.test(v)) bad('expected an IANA-shaped zone name')
       break
     case 'text':
       if (t !== 'string') { bad(`expected text, got ${JSON.stringify(v)}`); break }
@@ -333,9 +384,9 @@ function checkValue(world, vt, v, path, errs) {
       break
     case 'object':
       if (t !== 'object') { bad('expected a record'); break }
-      for (const k of Object.keys(v)) if (!(k in vt.fields)) bad(`unknown field "${k}"`)
-      for (const r of vt.required ?? []) if (!(r in v)) bad(`missing "${r}"`)
-      for (const [k, x] of Object.entries(v)) if (k in vt.fields) checkValue(world, vt.fields[k], x, `${path}.${k}`, errs)
+      for (const k of Object.keys(v)) if (!Object.hasOwn(vt.fields, k)) bad(`unknown field "${k}"`)
+      for (const r of vt.required ?? []) if (!Object.hasOwn(v, r)) bad(`missing "${r}"`)
+      for (const [k, x] of Object.entries(v)) if (Object.hasOwn(vt.fields, k)) checkValue(world, vt.fields[k], x, `${path}.${k}`, errs)
       break
     case 'signal': bad('a signal has no stored value'); break
     case 'style': checkStyle(world, v, path, errs); break
@@ -434,7 +485,7 @@ function meaning(world) {
     if (!world.errors?.has(code)) E('errors catalogue', `missing run error code ${code}`)
   const base = world.text.get(BASE_LOCALE) ?? new Map()
   // Units: every unit a value type, port or op names is declared by the core catalogue or a package.
-  const unitsOf = vt => !vt ? [] : [...(vt.unit ? [vt.unit] : []), ...unitsOf(vt.item), ...unitsOf(vt.value), ...Object.values(vt.fields ?? {}).flatMap(unitsOf)]
+  const unitsOf = vt => !vt ? [] : [...(vt.unit ? [vt.unit] : []), ...unitsOf(vt.item), ...unitsOf(vt.value), ...unitsOf(vt.of), ...Object.values(vt.fields ?? {}).flatMap(unitsOf), ...Object.values(vt.cases ?? {}).flatMap(unitsOf)]
   const checkUnit = (u, L) => { if (!world.units.has(u)) E(L, `unit "${u}" is not declared`) }
   const checkUnits = (vt, L) => unitsOf(vt).forEach(u => checkUnit(u, L))
   for (const [id, d] of world.settings) {
@@ -1183,6 +1234,11 @@ if (args.length) {
 } else {
   // Regression checks cover the shared comparator's structural and value-validation callers.
   const descriptorLikeRecords = [{ kind: 'list', unique: false }, { kind: 'list' }]
+  const openInterval = { kind: 'interval', of: { kind: 'decimal', unit: 'percent', min: '0', max: '100' }, with_best: true }
+  for (const value of [{}, { lo: '0' }, { hi: '100' }, { lo: '0', hi: '100' }, { best: '50' }, { lo: '1', hi: '1', lo_inclusive: false }]) {
+    const errors = []; checkValue(newWorld(), openInterval, value, 'open-interval', errors); assert.deepEqual(errors, [])
+  }
+  for (const [a, b] of [['-0.000000001', '0'], ['-9007199254740992.000000003', '-9007199254740992.000000002']]) assert(decimalInteger(a) < decimalInteger(b))
   const recordType = { kind: 'object', fields: { kind: { kind: 'choice', values: ['list'] }, unique: { kind: 'bool' } }, required: ['kind'] }
   const recordErrors = []
   checkValue(newWorld(), { kind: 'list', item: recordType, max_items: 2, unique: true }, descriptorLikeRecords, 'records', recordErrors)
