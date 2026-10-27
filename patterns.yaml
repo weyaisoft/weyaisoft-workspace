@@ -160,3 +160,10 @@ patterns:
     approach: When a role gains a capability (a shell, checks), revisit what the other roles do with it. Give each check one owner per commit - QA owns the full gates, the reviewer runs only commands about its findings, the lead runs only what stages reported as not run or what changed after QA - and A/B the change on the role test cases before adopting it.
     examples:
       - On 2026-10-27 owner noticed the lead rerunning review's and QA's gates at sign-off, a rule written when Claude seats had no shell. The same look found the reviewer duplicating QA's gates; dropping them kept 3 of 3 flaw catches and cut a review from 8.99p to 7.47p and 85 s to 78 s (changelog reviewer_targeted_checks).
+  - id: one_place_for_a_capsules_op
+    name: Work out a capsule's effective op in one helper, never per check
+    context: A capsule's op can come from its own optional logic field or from its type's logic.op. validate.mjs reads it in many checks.
+    approach: Resolve the effective op (and anything derived from it, such as effect budgets) through one shared helper, and give every check that recognises a program, script or call that helper. When adding a check that reads an op, add a regression with the logic field omitted.
+    examples:
+      - Ticket 51 (Codex on PR 31) found the graph limits skipped programs without a logic field; ticket 56's review found a called script without one crashed effect counting. Both read op(c) directly while other checks fell back to the type.
+      - Ticket 56 (cap-dev) - op parameter documentation was collected as text-key references; documentation fields need excluding from key collection.
