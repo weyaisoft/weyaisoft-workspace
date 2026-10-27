@@ -173,4 +173,4 @@ patterns:
     context: InterChat mails the lead only when a stage ends. A seat that never claims, or a supervisor that stops assigning, produces no mail at all.
     approach: While any stage is offered, keep a watcher on its ticket that wakes the lead when it moves or sits unclaimed for 5 minutes, and read workers status for seats idle beside open tasks. Report a stall to InterChat with the timings at once.
     examples:
-      - On 2026-10-27 owner noticed nothing was running. Three stages (tasks 93, 95, 97) sat unclaimed with all four seats idle, and cap-dev-2 hadn't claimed a stage for about 6 hours, so every ticket that day went to cap-dev alone. The lead had read the steady mail as progress (Lobby 44).
+      - On 2026-10-27 owner noticed nothing was running. Three stages (tasks 93, 95, 97) sat unclaimed with all four seats idle; InterChat found a supervisor limit of three seat turns at once, shared by every team, held by its own seats since about 15:40, and lifted it (Lobby 48). The lead had read the steady mail as progress. It also wrongly blamed cap-dev-2 - it had no stage because cap-dev was free each time one came up.
