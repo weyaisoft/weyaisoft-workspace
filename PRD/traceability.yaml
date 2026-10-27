@@ -9687,7 +9687,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
       regressions (ticket 114 round 2).
-  reviewed_sha256: 04929e8e060ad5c07cb4cf19654efe1df7ccc0f380d924bd331f892c1b3f49e4
+  reviewed_sha256: 962c607bafb215103412b04cdcbf9954c932f51765c923db6127056ba46deda8
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -10177,6 +10177,77 @@ files:
     review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
       contracts.
   reviewed_sha256: 35e3ffb1b9c4e16d1d094e233dc389a63303a63a7f50912495557bb701354737
+- path: capsuleer-schemas/examples/app-image/invalid/missing-residual-pin.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - an effect's compensate reference with its pin
+    removed (ticket 158).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 117 - everything is a capsule; every compiled part maps back to the capsule it
+      came from.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 117 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 117 - every capsule carries its catalogue renderer id, so a renderer binds only
+      to catalogue ids.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 117 - the image a passing world builds - pinned references, expanded families,
+      setting layers, programs, scripts, text per locale and the source map.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 117 - holds everything revision 3 lists, as canonical JSON with the versions it
+      was built against.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
+  reviewed_sha256: 50d0d4b55894ab8ae49a50f8772d4b9acb1b3314da90c84a9841153987ee5b49
 - path: capsuleer-schemas/examples/invalid/app-with-home.json
   role: support
   mode: manifest
@@ -49724,7 +49795,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 117 - the image-format part of TST-0007; the compiler's identical-bytes check
       comes with the emitter.
-  reviewed_sha256: 845edf297ddc420e160ac8ace39dd6fb8892f2582615a2bd895a03e06276df91
+  reviewed_sha256: ee5edb01482e444d90df43c8afe76111595c1915db930b40aa46cb4c9bed4539
 - path: capsuleer-schemas/examples/app-image/.gitattributes
   role: support
   mode: inline
@@ -50637,7 +50708,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 4
     review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
-  reviewed_sha256: 4962a4b2b00dc7744de2dff2a7795ac03d24ded7a667ef2ed10f098227e8b61d
+  reviewed_sha256: 27ce00da88c77f41c57d0720fda82cdf80da604ed84e6bd562d34e46dd59fcae
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
@@ -50709,7 +50780,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 4
     review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
-  reviewed_sha256: 68897c7e41b1c5279c67a770db95f0e60dc4e000a1a56288aadbdf74c90d4361
+  reviewed_sha256: e78a6baa02ece4410780154361bbbc57a23f7c7b028908326c298373501d8b50
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
@@ -50781,7 +50852,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 4
     review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
-  reviewed_sha256: 84c70e2f0a4c0368289b604e9deeaef9dad39dfed7c1e459cfcab8e8d26520cf
+  reviewed_sha256: e73d2957e585736fa45873372f23a481775ad416eb01f00131840ad59818482b
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest
@@ -50852,4 +50923,4 @@ files:
   - id: IMP-0009
     reviewed_revision: 4
     review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
-  reviewed_sha256: d1127c5cbdba74bbb53bc6ac6ff790a566c10b2beaa23846476f883e545e241d
+  reviewed_sha256: ab60c48f148ac92c379261bcf8acda93dfac61ac5a69e4610136ebc367f2167f
