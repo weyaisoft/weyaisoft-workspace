@@ -1148,7 +1148,10 @@
         },
         "access": [
           "observability.script",
-          "observability.script.log"
+          "observability.script.start",
+          "observability.script.log",
+          "observability.script.open",
+          "observability.script.end"
         ],
         "steps": [
           {
@@ -1714,7 +1717,8 @@
           "observability.branch_script",
           "observability.branch_script.start",
           "observability.branch_script.branch",
-          "observability.branch_script.yes"
+          "observability.branch_script.yes",
+          "observability.branch_script.no"
         ],
         "steps": [
           {

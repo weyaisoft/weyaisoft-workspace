@@ -7,7 +7,7 @@
 export namespace trace {
 
   /**
-   * Validate against the run starting snapshot: the world at world_revision. A trace older than the loaded world gets every check that doesn't depend on its target's past form, confidentiality by today's declarations included; a port or exit since changed is accepted only redacted. A change set stores a trace only at the revision it produces. Access is the intersection of all listed source capsules. Secret-use records contain provenance only; no value or free-text error is allowed. A step whose outcome derives from a secret or derived value records its exit and error_code redacted, and a step whose execution depends on such an outcome (reached through it, called from it, fired by it) is not recorded, nor is a step deciding on a secret recorded twice.
+   * Validate against the run starting snapshot: the world at world_revision. A trace older than the loaded world gets every check that doesn't depend on its target's past form, confidentiality by today's declarations included; a port or exit since changed is accepted only redacted. A change set stores a trace only at the revision it produces. Access names exactly what the target could reach (never what this run reached), and readers must satisfy all those capsules' access rules. Secret-use records contain provenance only; no value or free-text error is allowed. Confidentiality follows a program-counter label: a step whose decision is secret or derived (its label, its inputs, or how a callee ended) records its exit and error_code redacted; a step whose label is secret (it runs only because of such a decision: reached through it, called from it, fired by it) is not recorded, nor is a step deciding on a secret recorded twice.
    */
   export interface Trace {
     schema: TraceSchema;
@@ -659,11 +659,11 @@ export namespace app_image {
     initial: value_types.Token;
     max_steps_per_event: number;
     /**
-     * Keyed by state name.
+     * Keyed by state name; at most 64, as the capsule schema allows.
      */
     states: Record<string, MachineStatesValue>;
     /**
-     * Sorted by source state, event, priority (highest first), then target state.
+     * Sorted by source state, event, priority (highest first), then target state; at most 256.
      */
     transitions: Array<MachineTransitionsItem>;
     /**
@@ -1753,9 +1753,15 @@ export namespace capsule {
    * State-machine declaration. Highest priority eligible transition runs first. Each transition takes exit actions, changes state, then takes entry actions, in array order. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. All work shares the run budgets; exceeding max_steps_per_event fails with step_budget.
    */
   export interface CapsuleMachine {
+    /**
+     * At most 64 states, each with at most 32 entry and 32 exit actions, so checking a machine stays bounded.
+     */
     states: Array<CapsuleMachineStatesItem>;
     initial: value_types.Token;
     max_steps_per_event: number;
+    /**
+     * At most 256 transitions.
+     */
     transitions: Array<CapsuleMachineTransitionsItem>;
   }
 

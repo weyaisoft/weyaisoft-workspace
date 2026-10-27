@@ -275,21 +275,21 @@
         "initial": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
         "max_steps_per_event": { "type": "integer", "minimum": 1 },
         "states": {
-          "description": "Keyed by state name.",
-          "type": "object", "minProperties": 1,
+          "description": "Keyed by state name; at most 64, as the capsule schema allows.",
+          "type": "object", "minProperties": 1, "maxProperties": 64,
           "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
           "additionalProperties": {
             "type": "object", "additionalProperties": false, "required": ["entry", "exit", "source"],
             "properties": {
-              "entry": { "description": "In run order.", "type": "array", "items": { "$ref": "#/$defs/Action" } },
-              "exit": { "description": "In run order.", "type": "array", "items": { "$ref": "#/$defs/Action" } },
+              "entry": { "description": "In run order.", "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/Action" } },
+              "exit": { "description": "In run order.", "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/Action" } },
               "source": { "$ref": "#/$defs/Source" }
             }
           }
         },
         "transitions": {
-          "description": "Sorted by source state, event, priority (highest first), then target state.",
-          "type": "array",
+          "description": "Sorted by source state, event, priority (highest first), then target state; at most 256.",
+          "type": "array", "maxItems": 256,
           "items": {
             "type": "object", "additionalProperties": false, "required": ["from", "to", "event", "priority", "source"],
             "properties": {
