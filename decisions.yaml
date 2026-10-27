@@ -234,7 +234,7 @@ decisions:
     title: Testing in a real browser runs on GPT-6.1 Terra, routed by task type
     status: accepted
     context: owner asked to route models by task type, and chose GPT-6.1 Terra for browser testing because outside benchmarks show it is the fastest at computer use. Our own benchmark (8 tasks, 3 runs each, none using a browser) found Terra the fastest and cheapest model (about 43s and 3.5p a task at medium against Sol medium's 71s and 7.9p) but weaker on judgement work such as writing tickets.
-    decision: The agents.json browser-testing role runs GPT-6.1 Terra at medium to high effort in a worktree, headless only, falling back to Claude Opus 5.5 medium to high when Codex is out. It joins the routing table in the capsuleer-lead skill. Terra is not used for review, QA verdicts, sign-off or ticket writing.
+    decision: The agents.json browser-testing role runs GPT-6.1 Terra at medium to high effort in a worktree, headless only, falling back to Claude Opus 5.5 medium to high when Codex is out. It joins the routing table in the capsuleer-lead skill. It starts at medium: medium matched or beat high in our benchmark and in the outside benchmarks owner has seen, so high is for a retry only. Terra is not used for review, QA verdicts, sign-off or ticket writing.
     consequences:
       - Browser checks of changed UI can go to the browser-testing role; the lead or QA still owns the verdict.
       - When Terra misses a fault a stronger model later finds, record it in patterns.yaml so the routing can be revisited on evidence.
