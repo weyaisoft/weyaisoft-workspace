@@ -15,6 +15,7 @@ const IMAGES = join(ROOT, 'examples/app-image')
 const WORLDS = {
   'alerts-and-errors.json': ['logic-script', 'error-handling', 'text.en-GB'],
   'damp-and-loop.json': ['program-damp', 'rule-gate', 'rule-minimum', 'cell-family', 'cell-humidity', 'loop-exits-effects', 'text.en-GB'],
+  'machines.json': ['state-machines'],
 }
 
 // validate.mjs's JSON Schema subset, the same keywords with the same meaning; it doesn't export its checker.
@@ -99,6 +100,29 @@ const settingsDoc = read(join(ROOT, 'catalogue/settings.json')), core = read(joi
 const sortedCanonical = list => [...list].sort((a, b) => canonical(a) < canonical(b) ? -1 : canonical(a) > canonical(b) ? 1 : 0)
 const wireKeys = wires => sortedCanonical(wires.map(w => [w.from.capsule, w.from.port, w.to.capsule, w.to.port]))
 
+// The image carries each capsule's declaration as the capsule schema defines it, so every capsule field is carried.
+// Each field must also be named in DeclarationFields, which says whether it needs a compiled, pinned form: a field the
+// capsule schema gains fails here until someone decides how the image carries it.
+const CAPSULE = 'urn:capsuleer:capsule:1'
+const unlisted = capsuleSchema => Object.keys(capsuleSchema.properties).filter(field => !Object.hasOwn(imageSchema.$defs.DeclarationFields.properties, field))
+assert.deepEqual(unlisted(schemas.get(CAPSULE)), [], 'every capsule schema field says how the image carries it (app-image.schema.json DeclarationFields)')
+assert.deepEqual(Object.keys(imageSchema.$defs.DeclarationFields.properties).filter(f => !Object.hasOwn(schemas.get(CAPSULE).properties, f)), [], 'DeclarationFields names only capsule schema fields')
+assert.deepEqual(imageSchema.$defs.Capsule.properties.declaration.$ref, CAPSULE, 'the declaration is checked by the capsule schema itself')
+{
+  // A field a schema step adds (a trace, say) is carried by the declaration with no change to the image schema, and
+  // flagged until DeclarationFields names it.
+  const original = schemas.get(CAPSULE), grown = structuredClone(original)
+  grown.properties.trace = { type: 'object', properties: { level: { enum: ['info', 'debug'] } } }
+  const image = read(join(IMAGES, 'valid', 'damp-and-loop.json'))
+  image.capsules['monitor.damp'].declaration.trace = { level: 'debug' }
+  assert(checkImage(image, 'grown').length, 'today\'s capsule schema refuses the unknown trace field')
+  schemas.set(CAPSULE, grown)
+  try {
+    assert.deepEqual(checkImage(image, 'grown'), [], 'once the capsule schema has the field, the image carries it unchanged')
+    assert.deepEqual(unlisted(grown), ['trace'], 'and the new field is flagged until DeclarationFields names it')
+  } finally { schemas.set(CAPSULE, original) }
+}
+
 // Each valid image: passes, is written canonically and holds exactly its world, with every source resolvable.
 assert.deepEqual(jsonIn(join(IMAGES, 'valid')), Object.keys(WORLDS).sort(), 'every valid image names its world')
 const summary = []
@@ -112,9 +136,12 @@ for (const [validName, files] of Object.entries(WORLDS)) {
   assert.deepEqual([...loadErrors, ...meaning(world)], [], `${validName}: its world is valid on its own`)
   assert.deepEqual(image.built_against, { setting_catalogue: settingsDoc.version, core: core.version, schemas: [...schemas.keys()].sort() })
   assert.deepEqual(Object.keys(image.capsules).sort(), [...world.capsules.keys()].sort(), `${validName}: every capsule in the world, and only those`)
+  const written = new Map([...core.capsules, ...files.map(name => read(join(ROOT, 'examples/valid', `${name}.json`)))
+    .flatMap(d => d.schema === 'capsuleer/capsule@1' ? [d] : d.capsules ?? [])].map(c => [c.id, c]))
   for (const [id, entry] of Object.entries(image.capsules)) {
     const c = world.capsules.get(id)
-    assert.deepEqual([entry.revision, entry.type, entry.renderer], [c.revision, c.type, world.types.get(c.type.id).renderer], `${id} identity and renderer`)
+    assert.deepEqual(entry.declaration, written.get(id), `${id} declaration is the capsule exactly as written`)
+    assert.deepEqual([entry.declaration.revision, entry.declaration.type, entry.renderer], [c.revision, c.type, world.types.get(c.type.id).renderer], `${id} identity and renderer`)
     const names = entry.ports.map(p => `${p.direction} ${p.name}`)
     assert.deepEqual(names, [...names].sort(), `${id} ports in order`)
   }
@@ -141,6 +168,26 @@ for (const [validName, files] of Object.entries(WORLDS)) {
     assert.deepEqual(wireKeys(script.wires), wireKeys(c.wires ?? []), `${id} keeps every data wire`)
     assert.equal(script.finally?.capsule, c.finally ?? undefined, `${id} keeps its finally entry`)
   }
+  assert.deepEqual(Object.keys(image.machines).sort(), byOp('state_machine'))
+  for (const [id, machine] of Object.entries(image.machines)) {
+    // Every state with its entry and exit actions in run order, every transition with its guard, the initial state,
+    // the step limit, the owned capsules and the wires survive compilation.
+    const m = world.capsules.get(id).machine
+    assert.deepEqual([machine.initial, machine.max_steps_per_event], [m.initial, m.max_steps_per_event], `${id} keeps its initial state and step limit`)
+    assert.deepEqual(Object.keys(machine.states).sort(), m.states.map(s => s.name).sort(), `${id} keeps every state`)
+    for (const s of m.states) for (const phase of ['entry', 'exit'])
+      assert.deepEqual(machine.states[s.name][phase].map(a => a.capsule), s[phase], `${id} ${s.name} keeps its ${phase} actions in order`)
+    const row = t => [t.from, t.event, t.priority, t.to, t.guard ? `${t.guard.capsule} ${t.guard.port}` : '']
+    const text = (a, b) => a < b ? -1 : a > b ? 1 : 0
+    const byRule = (a, b) => text(a[0], b[0]) || text(a[1], b[1]) || b[2] - a[2] || text(a[3], b[3])
+    const transitions = machine.transitions.map(row)
+    assert.deepEqual(transitions, [...transitions].sort(byRule), `${id} transitions by state, event, priority (highest first), target`)
+    assert.deepEqual(sortedCanonical(transitions), sortedCanonical(m.transitions.map(row)), `${id} keeps every transition and guard`)
+    const nodes = machine.nodes.map(n => n.capsule)
+    assert.deepEqual(nodes, [...world.capsules.values()].filter(c => c.home?.capsule === id).map(c => c.id).sort(), `${id} keeps every owned capsule, in order`)
+    for (const s of Object.values(machine.states)) for (const a of [...s.entry, ...s.exit]) assert(nodes.includes(a.capsule), `${id} action ${a.capsule} is owned`)
+    assert.deepEqual(wireKeys(machine.wires), wireKeys(world.capsules.get(id).wires ?? []), `${id} keeps every wire`)
+  }
 
   // Every source points at a field that exists in the document it names.
   const docs = files.map(name => read(join(ROOT, 'examples/valid', `${name}.json`)))
@@ -164,7 +211,7 @@ for (const [validName, files] of Object.entries(WORLDS)) {
   visit(image, validName)
   for (const [id, entry] of Object.entries(image.capsules)) for (const p of entry.family?.provides ?? [])
     assert.deepEqual(at(entry, p), at(world.capsules.get(entry.family.of.capsule), p), `${id} takes ${p} from its family`)
-  summary.push(`${validName} (${Object.keys(image.capsules).length} capsules, ${Object.keys(image.scripts).length} scripts, ${sources} sources)`)
+  summary.push(`${validName} (${Object.keys(image.capsules).length} capsules, ${Object.keys(image.scripts).length} scripts, ${Object.keys(image.machines).length} machines, ${sources} sources)`)
 }
 
 // Each refused image is a valid one with stated changes and fails for its stated reason. A fix, where given, makes it

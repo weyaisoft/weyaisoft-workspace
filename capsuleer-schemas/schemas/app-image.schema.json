@@ -5,7 +5,7 @@
   "description": "The compiler's output for a world that passes, and the only thing the renderer and runtime read (ARC-0011). It is written as canonical JSON, so the same world always gives the same bytes: UTF-8; object keys sorted by UTF-16 code unit; no insignificant whitespace; strings escaped only where JSON requires it (quote, backslash, control characters), every other character written as itself; numbers in ECMAScript's shortest round-trip form (no plus sign, no leading zeros, no trailing fractional zeros, no exponent between 1e-6 and 1e21, -0 written as 0), and exact decimals stay strings as in the world; the file ends with one line feed. Order inside arrays is fixed by the rules on each array, and anything without a meaningful order is an object keyed by id, so key sorting orders it. Every compiled part carries its source (capsule, type, catalogue, package or text document, and a JSON Pointer to the field), so a part with no source in the world can't be expressed; a catalogue, type or package path names entries by name or id, never by position, so it survives the catalogue growing. A setting the setting catalogue defines resolves through the catalogue and core versions in built_against, which the runtime ships.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "format_version", "built_against", "capsules", "programs", "scripts", "text"],
+  "required": ["schema", "format_version", "built_against", "capsules", "programs", "scripts", "machines", "text"],
   "properties": {
     "schema": { "const": "capsuleer/app-image@1" },
     "format_version": { "description": "The image format. A reader refuses a format it doesn't know.", "const": 1 },
@@ -35,6 +35,12 @@
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/CapsuleId" },
       "additionalProperties": { "$ref": "#/$defs/Script" }
+    },
+    "machines": {
+      "description": "Every state_machine capsule, keyed by id: its states with their entry and exit actions, its transitions, its owned capsules and wires.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/CapsuleId" },
+      "additionalProperties": { "$ref": "#/$defs/Machine" }
     },
     "text": {
       "description": "The text table per locale: every entry from the world's text documents and packages that the image names. Catalogue text (types, settings, renderers) comes with the catalogue version in built_against.",
@@ -75,16 +81,12 @@
       "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 }, "port": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } }
     },
     "Capsule": {
+      "description": "One capsule: its declaration exactly as written, which the capsule schema itself checks, so every field a schema step adds is carried with no change here; beside it the compiled forms ARC-0011 requires - pinned home and family, expanded text, resolved ports, setting layers, capabilities and its source. Programs, scripts and machines are compiled in their own sections. DeclarationFields says how each capsule field is carried.",
       "type": "object", "additionalProperties": false,
-      "required": ["revision", "type", "renderer", "owner", "text", "ports", "settings", "capabilities", "source"],
+      "required": ["declaration", "renderer", "text", "ports", "settings", "capabilities", "source"],
       "properties": {
-        "revision": { "type": "integer", "minimum": 1 },
-        "type": {
-          "type": "object", "additionalProperties": false, "required": ["id", "version"],
-          "properties": { "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)?$", "maxLength": 64 }, "version": { "type": "integer", "minimum": 1 } }
-        },
+        "declaration": { "description": "The capsule as written at the revision the image was built from. References inside it resolve through the compiled forms and pins, never by its bare ids.", "$ref": "urn:capsuleer:capsule:1" },
         "renderer": { "description": "The catalogue renderer id that draws it, from its type. The renderer binds to exactly this id (REQ-0023).", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
-        "owner": { "$ref": "urn:capsuleer:capsule:1#/properties/owner" },
         "home": {
           "type": "object", "additionalProperties": false, "required": ["capsule", "revision", "host"],
           "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 }, "host": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } }
@@ -99,16 +101,12 @@
           }
         },
         "text": { "description": "As in the capsule, with a family member's intent and description filled in.", "$ref": "urn:capsuleer:capsule:1#/properties/text" },
-        "content": { "$ref": "urn:capsuleer:capsule:1#/properties/content" },
         "ports": {
           "description": "Every port, resolved from the op's signature, the type and the capsule's own declarations; sorted by direction (in before out), then name.",
           "type": "array", "items": { "$ref": "#/$defs/Port" }
         },
-        "bindings": { "$ref": "urn:capsuleer:capsule:1#/properties/bindings" },
-        "state_fields": { "$ref": "urn:capsuleer:capsule:1#/properties/state_fields" },
-        "logic": { "$ref": "urn:capsuleer:capsule:1#/properties/logic" },
         "pins": {
-          "description": "Every capsule reference inside the copied fields (logic, bindings, content), keyed by the pointer to it in this entry, at the revision the image was built from.",
+          "description": "Every capsule reference inside the declaration that no compiled form pins (in logic, bindings or content), keyed by the pointer to it in this entry, at the revision the image was built from.",
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/Pointer" },
           "additionalProperties": { "$ref": "#/$defs/Pin" }
@@ -121,6 +119,31 @@
         },
         "capabilities": { "description": "The capsule's capability list (ARC-0022), sorted; empty until capability lists exist (IMP-0026).", "type": "array", "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" } },
         "source": { "$ref": "#/$defs/Source" }
+      }
+    },
+    "DeclarationFields": {
+      "description": "How the image carries each field of the capsule schema. Every one is in the declaration as written; those that hold references or need compiling also have the compiled form named here. app-image.test.mjs fails when the capsule schema has a field this list doesn't name, so a new field gets a decision, and a compiled form where ARC-0011 needs one.",
+      "properties": {
+        "schema": { "description": "As declared." },
+        "id": { "description": "As declared; also the entry's key in capsules." },
+        "type": { "description": "As declared; renderer holds its type's catalogue renderer id." },
+        "revision": { "description": "As declared; every pin to this capsule names it." },
+        "owner": { "description": "As declared." },
+        "origin": { "description": "As declared." },
+        "family": { "description": "As declared; compiled to capsules.*.family, its family pinned and the fields it provides listed." },
+        "text": { "description": "As declared; compiled to capsules.*.text with a family member's intent and description filled in." },
+        "home": { "description": "As declared; compiled to capsules.*.home, pinned." },
+        "content": { "description": "As declared; its props follow the renderer contracts." },
+        "ports": { "description": "As declared; compiled to capsules.*.ports, resolved from the op, the type and the declaration, each with its source." },
+        "bindings": { "description": "As declared." },
+        "state_fields": { "description": "As declared." },
+        "logic": { "description": "As declared; capsule references inside it are pinned in capsules.*.pins." },
+        "machine": { "description": "As declared; compiled to machines, with pinned actions and guards and sourced states and transitions." },
+        "wires": { "description": "As declared; compiled to the wires of programs, scripts or machines, pinned and sourced." },
+        "verdict": { "description": "As declared; compiled to programs.*.verdict, pinned." },
+        "finally": { "description": "As declared; compiled to scripts.*.finally, pinned." },
+        "flow": { "description": "As declared; compiled to scripts.*.edges, pinned and sourced, with catch codes." },
+        "values": { "description": "As declared; compiled to the own layer of capsules.*.settings." }
       }
     },
     "Port": {
@@ -225,6 +248,52 @@
         "source": { "$ref": "#/$defs/Source" }
       }
     },
+    "Machine": {
+      "description": "A state machine as declared: on run start the initial state's entry actions run; on an event, the highest priority eligible transition from the current state runs its from-state's exit actions, changes state, then runs its to-state's entry actions, each list in order.",
+      "type": "object", "additionalProperties": false,
+      "required": ["revision", "initial", "max_steps_per_event", "states", "transitions", "nodes", "wires", "source"],
+      "properties": {
+        "revision": { "type": "integer", "minimum": 1 },
+        "initial": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+        "max_steps_per_event": { "type": "integer", "minimum": 1 },
+        "states": {
+          "description": "Keyed by state name.",
+          "type": "object", "minProperties": 1,
+          "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false, "required": ["entry", "exit", "source"],
+            "properties": {
+              "entry": { "description": "In run order.", "type": "array", "items": { "$ref": "#/$defs/Action" } },
+              "exit": { "description": "In run order.", "type": "array", "items": { "$ref": "#/$defs/Action" } },
+              "source": { "$ref": "#/$defs/Source" }
+            }
+          }
+        },
+        "transitions": {
+          "description": "Sorted by source state, event, priority (highest first), then target state.",
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["from", "to", "event", "priority", "source"],
+            "properties": {
+              "from": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+              "to": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+              "event": { "description": "The catalogued event id.", "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+              "priority": { "type": "integer" },
+              "guard": { "description": "The owned boolean output port that must read true.", "$ref": "#/$defs/PortPin" },
+              "source": { "$ref": "#/$defs/Source" }
+            }
+          }
+        },
+        "nodes": {
+          "description": "Every capsule the machine owns (its actions, guards and the capsules feeding them), sorted by capsule id.",
+          "type": "array", "uniqueItems": true,
+          "items": { "type": "object", "additionalProperties": false, "required": ["capsule", "revision", "source"], "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 }, "source": { "$ref": "#/$defs/Source" } } }
+        },
+        "wires": { "description": "Sorted by target capsule, then target port.", "type": "array", "items": { "$ref": "#/$defs/Wire" } },
+        "source": { "$ref": "#/$defs/Source" }
+      }
+    },
+    "Action": { "description": "An entry or exit action: an owned capsule, pinned, with where the machine names it.", "type": "object", "additionalProperties": false, "required": ["capsule", "revision", "source"], "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 }, "source": { "$ref": "#/$defs/Source" } } },
     "TextEntry": { "type": "object", "additionalProperties": false, "required": ["text", "source"], "properties": { "text": { "type": "string", "minLength": 1 }, "source": { "$ref": "#/$defs/Source" } } }
   }
 }
