@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 BRN-0022 DOC-0001
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 DOC-0001
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0001
-revision: 10
+revision: 11
 document: brainstorm
 status: draft
 title: Brainstorm
@@ -189,20 +189,27 @@ items:
     summary: Record owner's connector idea as a draft for discussion.
   evidence: []
 - id: BRN-0013
-  revision: 1
+  revision: 2
   kind: experiment
   title: Give an AI one capsule and the power to spawn more, with no other direction
   description: See what it builds. Run several times on several models (Opus 5.5, GPT-6.1 Sol, local Qwen), with and
     without a one-line purpose, in a throwaway Fork database. The useful result is what it tried and couldn't do,
-    which shows gaps in the capsule API. Needs a working capsule runtime with a spawn call first.
-  status: draft
+    which shows gaps in the capsule API. Needs a working capsule runtime with a spawn call first. Run on 2026-10-27 with
+    a throwaway kit instead of the Fork - capsule files checked by validate.mjs - on Qwen 3.8 27B and GPT-6.1 Sol;
+    findings in BRN-0027.
+  status: accepted
   origin_ids:
   - BRN-0013
   links: []
   history:
   - revision: 1
     summary: Record owner's experiment idea; discussion only, nothing built.
-  evidence: []
+  - revision: 2
+    summary: owner asked for it to be run; record the runs on Qwen and Sol and point to their report.
+  evidence:
+  - path: PRD/experiments/one-capsule.md
+    check: Read the report and the run records archived with it in PRD/experiments/one-capsule/.
+    result: pass
 - id: BRN-0014
   revision: 1
   kind: infrastructure_idea
@@ -248,13 +255,20 @@ items:
     summary: Record owner's group capsule.
   evidence: []
 - id: BRN-0017
-  revision: 1
+  revision: 2
   kind: product_idea
   title: The app map as a 3D environment for assembling capsules and connectors
   description: Where TradeSniper had a flat app map, Capsuleer's would be a 3D space where you assemble capsules and
     connectors into what you're building. Apps, groups, programs and scripts show as objects, and joining connectors
     wires them. It is a view over the real capsule tree, so it depends on connectors (BRN-0012) and on app and group
     capsules (BRN-0015, BRN-0016). Front-end and 3D work runs on Claude Opus 5.5 high (decision frontend_model).
+    owner asked for it to work like Unreal's Blueprints, where you create and connect capsules. The lead's proposal
+    has three zoom levels over the same capsules - the world in 3D (apps as objects, connectors as cables, agents seen
+    working), the app's structure (nested boxes with their slots) and the logic in 2D Blueprint style (thin wires
+    carry values for programs, thick wires carry execution order for scripts, live values on the wires). Every
+    gesture is the same tool call an agent makes. CAS's first release ships the map for reading and navigating;
+    editing in the map and the 3D view come after it. Open for owner - whether the 3D view comes last, as the lead
+    suggests, or earlier.
   status: draft
   origin_ids:
   - BRN-0017
@@ -262,6 +276,8 @@ items:
   history:
   - revision: 1
     summary: Record owner's 3D app map idea as a draft.
+  - revision: 2
+    summary: Add owner's Blueprint-style assembler and the lead's three zoom levels; editing and 3D follow CAS.
   evidence: []
 - id: BRN-0018
   revision: 1
@@ -313,15 +329,16 @@ items:
     summary: Record owner's capsule cache idea and the lead's WWUD answer.
   evidence: []
 - id: BRN-0021
-  revision: 1
+  revision: 2
   kind: product_idea
-  title: The first app is an agent harness made of capsules
+  title: The agent harness is made of capsules, and is the app after CAS
   description: owner - the real first app is an agent harness and GUI; once an agent is in there and can build the
     world the user asks for around it, that is the real first use case and test, and if it produces something real
     from a skill and basic instructions it is an achievement and an experiment in AI behaviour. The harness itself is
     made of capsules - the agent, its skills, tools, routines, memory, room and log - so only the model call is
     outside, and agents can see and improve their own tools. TradeSniper's CHG-0077 harness is not the basis -
-    owner - it was a standard Python harness, a tool loop outside the world.
+    owner - it was a standard Python harness, a tool loop outside the world. On 2026-10-27 owner made the Capsule
+    App Shell the first release (BRN-0023), so the harness is the next app, built in CAS as capsules.
   status: accepted
   origin_ids:
   - BRN-0021
@@ -329,6 +346,8 @@ items:
   history:
   - revision: 1
     summary: Record owner's first app and his confirmation that the harness is made of capsules.
+  - revision: 2
+    summary: The harness becomes the app after CAS, which owner made the first release.
   evidence: []
 - id: BRN-0022
   revision: 1
@@ -345,4 +364,133 @@ items:
   history:
   - revision: 1
     summary: Record owner's agent perception idea.
+  evidence: []
+- id: BRN-0023
+  revision: 1
+  kind: product_idea
+  title: The first release is CAS, the Capsule App Shell
+  description: owner - the target is to rebuild the app shell that became TradeSniper (the UI shell in
+    TradeSniper-V2, mined in PRD/tradesniper-inventory/ui.md), this time with everything a capsule and no cheating.
+    It is not the TradeSniper trading app and has nothing to do with the D:/Projects/App_Shell repository. It isn't an
+    experiment - it is the foundation shell that everyone and every agent will eventually use, and the first use case
+    and demo. It keeps what worked in TradeSniper's shell and avoids what broke it (PRD/tradesniper-lessons.md).
+  status: accepted
+  origin_ids:
+  - BRN-0023
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's choice of the Capsule App Shell as the first release, confirmed 2026-10-27.
+  evidence: []
+- id: BRN-0024
+  revision: 1
+  kind: principle
+  title: No cheating - everything in CAS is a capsule
+  description: owner - everything needs to be done properly, where everything is a capsule and no cheating. Read back
+    by the lead and approved - every visible thing is a capsule drawn by the generic renderer from its type, with no
+    hand-written screens or one-off components; every behaviour is a program or script capsule, never hidden code
+    state; each capsule is described in exactly one place; bars and pages are capsules, not a second system; and the
+    result is checked on the rendered screen as well as in the data. The renderer and the rules engine are the only
+    product code.
+  status: accepted
+  origin_ids:
+  - BRN-0024
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's no-cheating rule with the read-back he approved.
+  evidence: []
+- id: BRN-0025
+  revision: 1
+  kind: product_idea
+  title: A capsule compiler built alongside CAS
+  description: owner asked for a capsule compiler built alongside CAS. It checks a world of capsules (or a world plus
+    a change set) against every schema rule, builds a compiled app image the renderer and runtime run directly, and
+    reports each problem with a stable code, the capsule, the field and a suggested fix. It is the one Rust
+    implementation of the rules (BRN-0007), built as a library for the Fork, for the browser and as a command line
+    tool, so no second copy of the rules can drift. The renderer accepts only compiled output, which is what makes the
+    no-cheating rule (BRN-0024) enforceable.
+  status: accepted
+  origin_ids:
+  - BRN-0007
+  - BRN-0025
+  links:
+  - id: BRN-0007
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the schema set the compiler implements as the single rule set.
+  history:
+  - revision: 1
+    summary: Record owner's compiler idea and the lead's description he approved.
+  evidence: []
+- id: BRN-0026
+  revision: 1
+  kind: process_idea
+  title: Build CAS fail fast, fix first, and let every failure leave a test
+  description: owner - as we build CAS, find and fix failures in the schemas and recompile as we go, noting failures,
+    fail fast and fix first. Each piece of CAS is built as capsules and compiled; the first failure stops the build;
+    it is classed as a wrong capsule, a schema that can't express the need, or a compiler fault; it is fixed at that
+    level and leaves a valid and a refused example or a regression test; it is logged, and the build recompiles before
+    moving on. The failure log becomes the list of what the platform couldn't do.
+  status: accepted
+  origin_ids:
+  - BRN-0026
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's fail-fast, fix-first build method for CAS.
+  evidence: []
+- id: BRN-0027
+  revision: 1
+  kind: research_finding
+  title: What the one-capsule experiment found
+  description: Qwen 3.8 27B and GPT-6.1 Sol were each given one capsule, a builder skill and no direction, with the
+    capsule tools checked by validate.mjs (report in PRD/experiments/one-capsule.md). Both independently found that a
+    script can't be saved - a script needs a trigger and a trigger must live in a script, while the tools save one
+    capsule at a time. Qwen guessed logic port names and was refused for it repeatedly, and Sol couldn't find the
+    schemas by name. A title's text had to be saved before its capsule. Both built blind, and after context resets
+    Qwen stopped keeping its changelog and gave two programs the same title. Two harness faults surfaced - text read in the wrong
+    encoding and saves that could leave a truncated file - and Sol locked itself out for about 250 restarts by obeying
+    a stale note in its own memory. validate.mjs itself was wrong once - it compared value types by key order, so
+    identical types written in a different order were refused. owner - adopt the lessons and fix them in the schemas
+    before CAS is built.
+  status: accepted
+  origin_ids:
+  - BRN-0013
+  - BRN-0027
+  links:
+  - id: BRN-0013
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: Reviewed against the experiment as run with Qwen and Sol on 2026-10-27.
+  history:
+  - revision: 1
+    summary: Record the experiment's findings and owner's instruction to fix them in the schemas first.
+  evidence: []
+- id: BRN-0028
+  revision: 1
+  kind: product_idea
+  title: One renderer for the running app, the agent's eyes and the assembler's preview
+  description: The lead's proposal from the tooling discussion - one React renderer draws every catalogue renderer
+    type from the compiled app image. Every capsule it draws is tagged with its id, so the browser reports each
+    capsule's box (centre, corners, size) and the spatial questions of BRN-0022 become geometry on that box map, with
+    no image recognition. The same engine runs the app, gives agents a screenshot plus box map, and previews what the
+    assembler is editing; the box map also lets a check prove that what is on screen is exactly what was compiled.
+  status: draft
+  origin_ids:
+  - BRN-0022
+  - BRN-0024
+  - BRN-0028
+  links:
+  - id: BRN-0022
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the screenshots and spatial engine the box map provides.
+  - id: BRN-0024
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against checking the rendered screen as well as the data.
+  history:
+  - revision: 1
+    summary: Record the lead's renderer proposal for owner's approval with the CAS plan.
   evidence: []

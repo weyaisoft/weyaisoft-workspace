@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0013 BRN-0018 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 ARC-0007 ARC-0008 ARC-0009 ARC-0010 DOC-0003
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0013 BRN-0018 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 ARC-0007 ARC-0008 ARC-0009 ARC-0010 ARC-0011 ARC-0012 ARC-0013 ARC-0014 ARC-0015 ARC-0016 ARC-0017 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0025 BRN-0027 BRN-0022 BRN-0024 BRN-0028 BRN-0023 BRN-0017 BRN-0026 DOC-0003
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 8
+revision: 9
 document: architecture
 status: draft
 title: Architecture
@@ -154,8 +154,8 @@ items:
   links:
   - id: REQ-0016
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the first release's outcome.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0016 revision 2 - now the harness release after CAS; the database layout still fits it.
   - id: REQ-0019
     relation: implements
     reviewed_revision: 1
@@ -197,25 +197,51 @@ items:
     summary: Draft the agent runtime for owner to check, with its two spikes.
   evidence: []
 - id: ARC-0009
-  revision: 1
+  revision: 2
   kind: product_component
-  title: One set of schema rules, in Rust, used everywhere
+  title: The capsule compiler - one set of schema rules, in Rust, used everywhere
   description: The schema rules run in the tool reducers, in the app and in the repository's checks. To avoid
     TradeSniper's drifting copies, they are implemented once, in Rust, and compiled for the Fork modules and to
     WebAssembly for the app and the checks; validate.mjs's valid and refused examples become that implementation's
     test suite, and Rust and TypeScript types are generated from the schemas. Needs spike S3 - the Rust rules pass the
-    current 27 valid and 56 refused examples.
+    current 27 valid and 56 refused examples. This implementation is the capsule compiler (BRN-0025) - a Rust
+    workspace under crates/ with the compiler library, its command line (capc) and the logic runtime of ARC-0013. It
+    reads the JSON schemas and catalogue as data, so the schemas stay the contract. Phases run in order and stop at the
+    first phase with refusals - parse, schema check, resolve (ids, homes, hosts, use references, families), types
+    (ports, value types, units), logic (wires, loops, stateful ops, script flow), text, then emit the app image of
+    ARC-0011. A change set is checked as the world plus the change, so it passes or fails as one. Each refusal carries
+    a stable code, capsule id, field path, message, suggested fix and, for unknown names, the nearest names from the
+    catalogue's op ports, types and schema index. validate.mjs runs beside it on every example until they agree on all
+    of them, then is retired.
   status: draft
   origin_ids:
+  - BRN-0007
+  - BRN-0013
   - BRN-0021
+  - BRN-0025
+  - BRN-0027
   links:
   - id: REQ-0018
     relation: implements
     reviewed_revision: 1
     review_note: Reviewed against every write being checked by the schema rules.
+  - id: REQ-0024
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against checking, building the image and explaining refusals.
+  - id: REQ-0025
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against checking a world plus a change set as one unit.
+  - id: REQ-0026
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against suggestions read from the catalogue's ports, types and schema index.
   history:
   - revision: 1
     summary: Draft one implementation of the schema rules, for owner to check.
+  - revision: 2
+    summary: owner asked for a capsule compiler built alongside CAS; this item becomes it.
   evidence: []
 - id: ARC-0010
   revision: 1
@@ -236,4 +262,266 @@ items:
   history:
   - revision: 1
     summary: Draft the first app's screens for owner to check.
+  evidence: []
+- id: ARC-0011
+  revision: 1
+  kind: data_model
+  title: The compiled app image and its source map
+  description: The compiler's output for a world that passes, and the only thing the renderer and runtime read. It
+    holds every capsule with its references resolved at their pinned revisions and its families expanded; each
+    capsule's settings as ordered layers (type default, shared, personal, global override) ready to resolve per person;
+    each program as an evaluation order over its rules and wires; each script as a flow graph of steps; the text table
+    per locale; the renderer id of every capsule; and a source map from every compiled part to its capsule id and
+    field path. It is versioned, written as canonical JSON so the same world gives identical bytes, and carries the
+    catalogue and schema versions it was built against. A part with no source in the world can't be expressed in it.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0022
+  - BRN-0024
+  - BRN-0025
+  - BRN-0028
+  links:
+  - id: REQ-0024
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the app image and source map the compiler must build.
+  - id: REQ-0023
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the image being the only input to the screen.
+  history:
+  - revision: 1
+    summary: Draft the app image format for owner to approve with the CAS plan.
+  evidence: []
+- id: ARC-0012
+  revision: 1
+  kind: product_component
+  title: The renderer engine - React, bound to the catalogue, drawing only the app image
+  description: A TypeScript React app (Vite, through the Fork's SDK) with one component per catalogue renderer id; the
+    build fails when a renderer has no catalogue entry or an entry has no renderer. It draws only the app image, tags
+    every capsule's outer element with its id, and reports a box map (each capsule's box, centre and corners) for the
+    screen check and, later, the agents. Each capsule renders inside its own error boundary and shows its own failure.
+    A capsule renders only when every field it reads has arrived, and re-renders only when its own revision or a value
+    it reads changes. Generic mechanics - drag and drop, resize, focus and keyboard routing, opening menus and
+    pop-outs, themes applied as tokens - live in the engine and are driven only by capsule settings, keymaps and theme
+    capsules; anything that decides what one capsule does or says is a capsule. Words come from the image's text
+    table.
+  status: draft
+  origin_ids:
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0028
+  links:
+  - id: REQ-0023
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against renderer binding, drawing only the image and the box map.
+  - id: REQ-0028
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against drawing bars, docks, header, navigation and pages from their capsules.
+  - id: REQ-0029
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against forms and lifecycles coming from type settings.
+  - id: REQ-0032
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against menus, keymaps and focus as engine mechanics driven by capsules.
+  - id: REQ-0033
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against theme capsules applied as tokens.
+  - id: REQ-0034
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against every word coming from the text table.
+  - id: REQ-0036
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against per-capsule error boundaries, whole-field reads and revision-keyed rendering.
+  history:
+  - revision: 1
+    summary: Draft the renderer engine for owner to approve with the CAS plan.
+  evidence: []
+- id: ARC-0013
+  revision: 1
+  kind: product_component
+  title: The logic runtime runs compiled programs and scripts
+  description: A Rust runtime from the compiler's workspace, built to WebAssembly for the browser. It evaluates each
+    program in its compiled order, with unknown and error values carried through, and runs each script's flow graph
+    when a trigger fires. Clicks, keys, drops and value changes reach scripts as triggers; a script changes the world
+    only through set steps on variables and through effect steps, whose handlers are the engine's fixed, permissioned
+    list. Changes that must last - shared variables, per-person placement, folds and layouts - are written as change
+    sets to the capsule store; the rest stays in the session. Loops are bounded by their maximum count, so a script
+    always ends.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  links:
+  - id: REQ-0024
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against running the evaluation orders and flow graphs the compiler builds.
+  - id: REQ-0030
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against moves, layout switches and their rollback running as scripts.
+  - id: REQ-0031
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against setting writes going through change sets.
+  history:
+  - revision: 1
+    summary: Draft the logic runtime for owner to approve with the CAS plan.
+  evidence: []
+- id: ARC-0014
+  revision: 1
+  kind: product_component
+  title: The capsule store - a Fork database whose one write path is the change set
+  description: CAS's world lives in one Fork capsule-store database - capsules, the text table, setting values by
+    scope, global overrides and each person's state (placements, folds, layouts). Its only write is a change-set
+    reducer that runs the compiler, built into the module, on the world plus the change set and commits everything or
+    refuses with every reason; the Fork's single writer per database suits this rate of writing. Clients read by
+    subscription into a local cache and compile the image from it. ARC-0007 later adds agents' worldlines to this
+    store. Needs spike S4 before acceptance - the compiler inside a Fork module within the module's size and reducer
+    time limits, on a world the size of CAS.
+  status: draft
+  origin_ids:
+  - BRN-0013
+  - BRN-0023
+  - BRN-0024
+  - BRN-0027
+  links:
+  - id: REQ-0025
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against all-or-nothing change sets with every reason returned.
+  - id: REQ-0030
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against placements and layouts persisting per person.
+  - id: REQ-0031
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against setting layers and global overrides stored by scope.
+  - id: REQ-0036
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against reading by subscription, never polling.
+  history:
+  - revision: 1
+    summary: Draft the capsule store and its spike for owner to approve with the CAS plan.
+  evidence: []
+- id: ARC-0015
+  revision: 1
+  kind: product_component
+  title: CAS is a package of capsules under one app capsule
+  description: The shell is a package of capsule files under one app capsule, built from catalogue types - app, bar,
+    dock, page, panel, control, tab, text, menu, keymap, setting_field and the logic types. Defaults live in type
+    defaults, never copied into each capsule. Where the catalogue lacks a type or setting CAS needs (the header,
+    navigation, a whole-shell layout, a theme, Help and the app map are candidates), it is added to the schema set
+    through the build method of REQ-0027, with its examples, before the capsule that needs it is built. The package
+    holds no trading content.
+  status: draft
+  origin_ids:
+  - BRN-0023
+  - BRN-0024
+  links:
+  - id: REQ-0022
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the release's scope and its exclusions.
+  - id: REQ-0028
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the frame being built from catalogue types.
+  - id: REQ-0029
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against forms and lifecycles set by types.
+  - id: REQ-0030
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against move rules and layouts as settings and capsules.
+  - id: REQ-0031
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against setting fields as capsules.
+  - id: REQ-0032
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against menus and keymaps as capsules.
+  - id: REQ-0033
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against themes and theme rules as capsules.
+  - id: REQ-0034
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against Help, About and the manual as capsules.
+  history:
+  - revision: 1
+    summary: Draft CAS as a capsule package for owner to approve with the CAS plan.
+  evidence: []
+- id: ARC-0016
+  revision: 1
+  kind: product_component
+  title: The app map is built from capsules over the image and its source map
+  description: The map is a CAS page of capsules. Its structure view draws the capsule tree with each capsule's slots;
+    its logic view uses the logic_graph and logic_node renderers to draw programs and scripts in Blueprint style; its
+    bindings and settings layers come from the image. Search and the minimap read the image, selecting an item uses
+    the box map to show it in the shell, and restore writes a change set. The map reads; editing and the 3D world view
+    wait for BRN-0017.
+  status: draft
+  origin_ids:
+  - BRN-0017
+  - BRN-0023
+  links:
+  - id: REQ-0035
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the map's layers, search, locate and restore.
+  history:
+  - revision: 1
+    summary: Draft the app map design for owner to approve with the CAS plan.
+  evidence: []
+- id: ARC-0017
+  revision: 1
+  kind: development_process
+  title: The fail-fast build pipeline and the screen check
+  description: The compiler's command line compiles all of CAS in the Git hooks and in CI and stops at the first
+    refusal. Failures are logged in packages/cas/failures.yaml - what was built, the refusal code, the class, the fix
+    and the covering test - and a schema gap or compiler fault can only close with a test path. The screen check runs
+    CAS in a hidden headless browser at 1440 and 375 px wide, compares the box map with the image's placements, and
+    fails on an element with no capsule or a placed capsule not drawn. The same harness runs the keyboard-only pass and
+    the responsiveness gate.
+  status: draft
+  origin_ids:
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0026
+  - BRN-0028
+  links:
+  - id: REQ-0027
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against stopping at the first failure and logging each failure with its test.
+  - id: REQ-0023
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the screen check at desktop and phone widths.
+  - id: REQ-0036
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the responsiveness gate.
+  history:
+  - revision: 1
+    summary: Draft the build pipeline and screen check for owner to approve with the CAS plan.
   evidence: []

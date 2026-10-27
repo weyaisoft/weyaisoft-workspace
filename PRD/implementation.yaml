@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 TST-0006 DOC-0004
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 TST-0006 IMP-0007 IMP-0008 IMP-0009 IMP-0010 IMP-0011 IMP-0012 IMP-0013 IMP-0014 IMP-0015 IMP-0016 IMP-0017 IMP-0018 IMP-0019 IMP-0020 IMP-0021 TST-0007 TST-0008 TST-0009 TST-0010 TST-0011 TST-0012 TST-0013 TST-0014 TST-0015 TST-0016 TST-0017 TST-0018 TST-0019 TST-0020 TST-0021 BRN-0007 BRN-0013 BRN-0021 BRN-0025 BRN-0027 REQ-0024 REQ-0025 REQ-0026 BRN-0022 BRN-0024 BRN-0028 BRN-0023 REQ-0023 REQ-0036 BRN-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0031 REQ-0030 REQ-0032 REQ-0033 REQ-0034 BRN-0017 REQ-0035 REQ-0022 DOC-0004
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 8
+revision: 9
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -286,3 +286,1068 @@ items:
   - path: scripts/tests/test_git_hooks.py
     check: python -m unittest discover -s scripts/tests -f (94 tests passed under Python 3.14, 14 for git_hooks.py)
     result: pass
+- id: IMP-0007
+  revision: 1
+  kind: product_delivery
+  title: Build the capsule compiler's checks to agree with validate.mjs (spike S3)
+  description: Create the Rust workspace under crates/ with the capsule-compiler library and the capc command line.
+    Port every rule of capsuleer-schemas/validate.mjs into the compiler's phases, each refusal with a stable code,
+    capsule id, field path, message, suggested fix and nearest names. A differential test runs both on every valid and
+    refused example and fails on any disagreement. A fault found in validate.mjs, such as comparing value types by key
+    order, is fixed in both with a regression example. This is spike S3 - if a rule turns out loosely specified, the
+    schemas and their examples are fixed first and the architecture revised before work continues.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0025
+  - BRN-0027
+  links:
+  - id: REQ-0024
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the compiler's checks and refusal reports.
+  - id: ARC-0009
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed against the compiler's phases, codes and parity with validate.mjs.
+  history:
+  - revision: 1
+    summary: Plan the compiler's first delivery for owner to approve.
+  evidence: []
+- id: IMP-0008
+  revision: 1
+  kind: product_delivery
+  title: Fix the experiment's findings in the schemas and the compiler, then retire validate.mjs
+  description: Add change sets - capsules, deletions and text entries checked and saved as one unit - to the schemas
+    and compiler. List every logic op's ports and every type's hosts in the catalogue and add the schema index. Each
+    change brings its valid and refused examples. Once the compiler agrees with validate.mjs on every example,
+    including the new ones, retire validate.mjs and move its examples to the compiler's tests.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0025
+  - BRN-0027
+  links:
+  - id: REQ-0025
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against change sets in the schemas and compiler.
+  - id: REQ-0026
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the op ports, type hosts and schema index.
+  - id: ARC-0009
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed against the compiler checking a world plus a change set and reading the catalogue for names.
+  - id: IMP-0007
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Needs the compiler at parity before validate.mjs can be retired.
+  history:
+  - revision: 1
+    summary: Plan the experiment fixes owner asked for before CAS is built.
+  evidence: []
+- id: IMP-0009
+  revision: 1
+  kind: product_delivery
+  title: Emit the app image and source map
+  description: Add the compiler's emit phase - the app image of ARC-0011 as canonical JSON with its source map,
+    catalogue and schema versions - and the image's own schema.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0024
+  - BRN-0025
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0024
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the app image, source map and identical output.
+  - id: ARC-0011
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the image's contents and canonical form.
+  - id: IMP-0007
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Emits from the checked world the earlier phases produce.
+  history:
+  - revision: 1
+    summary: Plan the image emitter.
+  evidence: []
+- id: IMP-0010
+  revision: 1
+  kind: product_delivery
+  title: Prove the compiler in a Fork module (spike S4), then build the capsule store
+  description: Spike S4 first - build the compiler into a Fork module and time a change set against a generated world
+    the size of CAS, within the module's size and reducer time limits; if it doesn't fit, revise ARC-0014 before going
+    on. Then build the capsule-store module under fork/capsule-store - tables for capsules, text, setting values by
+    scope, global overrides and per-person state, and the change-set reducer as its only write.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0027
+  links:
+  - id: REQ-0025
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against all-or-nothing saves in the store.
+  - id: ARC-0014
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the store's tables, its one write path and spike S4.
+  - id: IMP-0008
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: The store's reducer checks change sets, which IMP-0008 adds.
+  history:
+  - revision: 1
+    summary: Plan spike S4 and the capsule store.
+  evidence: []
+- id: IMP-0011
+  revision: 1
+  kind: product_delivery
+  title: Build the logic runtime for the browser
+  description: Add the runtime crate built to WebAssembly - program evaluation in compiled order with unknown and error
+    values, script flow graphs fired by triggers, set and effect steps, bounded loops, and change sets for lasting
+    writes.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0024
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against running the image's evaluation orders and flow graphs.
+  - id: ARC-0013
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime's triggers, steps and writes.
+  - id: IMP-0009
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Runs what the image emitter produces.
+  history:
+  - revision: 1
+    summary: Plan the logic runtime.
+  evidence: []
+- id: IMP-0012
+  revision: 1
+  kind: product_delivery
+  title: Build the renderer engine
+  description: Create the React and Vite app under app/ - a renderer registry checked against the catalogue at build
+    time, drawing only the app image, id-tagged outer elements and the box map, an error boundary per capsule,
+    subscription reads into a local cache with whole-field gating and revision-keyed rendering, and the generic
+    mechanics (drag and drop, resize, focus and keyboard routing, menus, pop-outs, theme tokens) driven by capsule
+    settings.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0023
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against renderer binding, image-only drawing and the box map.
+  - id: REQ-0036
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against error boundaries, whole-field gating and subscriptions.
+  - id: ARC-0012
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the engine's design.
+  - id: IMP-0010
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Reads from the capsule store.
+  - id: IMP-0011
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Runs behaviour through the logic runtime.
+  history:
+  - revision: 1
+    summary: Plan the renderer engine.
+  evidence: []
+- id: IMP-0013
+  revision: 1
+  kind: product_delivery
+  title: Build the fail-fast pipeline, the failure log and the screen check
+  description: Run capc over all of CAS in the Git hooks and CI, stopping at the first refusal. Add
+    packages/cas/failures.yaml with its schema and a check that a closed schema gap or compiler fault names an existing
+    test. Add the screen check in a hidden headless browser at 1440 and 375 px, the keyboard-only pass and the
+    responsiveness gate.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0027
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against stopping at the first failure and the failure log's rules.
+  - id: REQ-0023
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the screen check.
+  - id: ARC-0017
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the pipeline and check design.
+  - id: IMP-0012
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: The screen check drives the renderer engine.
+  history:
+  - revision: 1
+    summary: Plan the build pipeline and checks.
+  evidence: []
+- id: IMP-0014
+  revision: 1
+  kind: product_delivery
+  title: Build CAS's frame - app, header, navigation, pages, bars and docks
+  description: First CAS piece, built fail fast through the pipeline. Add the capsules under packages/cas/ and any
+    catalogue types or renderers the frame needs, each with its examples and failure-log entry.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0028
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the frame's capsules and settings.
+  - id: ARC-0015
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against building from catalogue types and adding gaps through the build method.
+  - id: IMP-0013
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Built through the fail-fast pipeline.
+  history:
+  - revision: 1
+    summary: Plan CAS's first piece.
+  evidence: []
+- id: IMP-0015
+  revision: 1
+  kind: product_delivery
+  title: Build capsule forms and lifecycles
+  description: Add the forms, fold and lifecycle settings and the capsules that show each one, including the protected
+    app map entry, restore control and top cog.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0029
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against each form and lifecycle.
+  - id: ARC-0015
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against forms and lifecycles set by types.
+  - id: IMP-0014
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Forms are shown inside the frame.
+  history:
+  - revision: 1
+    summary: Plan forms and lifecycles.
+  evidence: []
+- id: IMP-0016
+  revision: 1
+  kind: product_delivery
+  title: Build settings as capsules
+  description: Add setting-field capsules, cogs, the four layers, reset, reset all, make default and per-field refusal
+    display.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0031
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against layered settings and refusals shown on their fields.
+  - id: ARC-0015
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against setting fields as capsules.
+  - id: IMP-0015
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Cogs open from capsules in their forms.
+  history:
+  - revision: 1
+    summary: Plan settings.
+  evidence: []
+- id: IMP-0017
+  revision: 1
+  kind: product_delivery
+  title: Build placement, sizing and whole-shell layouts
+  description: Add move rules, drop, swap, reorder, Place-in, return home, keyboard moves, resizing, gaps, the layout
+    lock and named layouts with preview, hotkey switching and rollback, persisted per person.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0030
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against placement, sizing and layouts.
+  - id: ARC-0015
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against move rules and layouts as capsules and settings.
+  - id: IMP-0016
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Move rules and sizes are settings.
+  history:
+  - revision: 1
+    summary: Plan placement and layouts.
+  evidence: []
+- id: IMP-0018
+  revision: 1
+  kind: product_delivery
+  title: Build menus and keys
+  description: Add the actions menu capsules and their opening routes, submenus, keymaps, Escape handling and focus
+    return.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0032
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against every route and keyboard-only access.
+  - id: ARC-0015
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against menus and keymaps as capsules.
+  - id: IMP-0017
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Menus include move and layout actions.
+  history:
+  - revision: 1
+    summary: Plan menus and keys.
+  evidence: []
+- id: IMP-0019
+  revision: 1
+  kind: product_delivery
+  title: Build appearance
+  description: Add theme capsules, presets, device following, tokens and scalars, backgrounds, shapes, theme rules, the
+    contrast check and reduced motion.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0033
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against theming and its checks.
+  - id: ARC-0015
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against themes as capsules.
+  - id: IMP-0018
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Theme switching is reached from menus and keys.
+  history:
+  - revision: 1
+    summary: Plan appearance.
+  evidence: []
+- id: IMP-0020
+  revision: 1
+  kind: product_delivery
+  title: Build text, Help, About and the manual
+  description: Add Help capsules for every capsule and bar, About from the brand, and the manual generated from the
+    catalogue and the capsules' intent and description.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0034
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against text keys, Help, About and the manual.
+  - id: ARC-0015
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against Help, About and the manual as capsules.
+  - id: IMP-0019
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Help draws in the themed shell.
+  history:
+  - revision: 1
+    summary: Plan text and help.
+  evidence: []
+- id: IMP-0021
+  revision: 1
+  kind: product_delivery
+  title: Build the app map
+  description: Add the app map page - structure view, logic view in Blueprint style, bindings and settings layers,
+    search, minimap, locate and restore.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0017
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0035
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the map's layers, search, locate and restore.
+  - id: ARC-0016
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against the map built from capsules over the image.
+  - id: IMP-0020
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: The map is the last CAS piece and shows everything built before it.
+  history:
+  - revision: 1
+    summary: Plan the app map.
+  evidence: []
+- id: TST-0007
+  revision: 1
+  kind: acceptance_test
+  title: The compiler agrees with validate.mjs, explains refusals and builds identical images
+  description: Fail-fast Rust tests show the compiler gives validate.mjs's verdict on every valid and refused example;
+    every refusal code has a refused example that produces it with the capsule id, field path and a fix; an unknown
+    port or type name gets the nearest valid names; and compiling the same world twice gives identical image bytes.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0024
+  - BRN-0025
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0024
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against each acceptance point of the compiler requirement.
+  - id: IMP-0007
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests the compiler's checks.
+  - id: IMP-0009
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests the image emitter.
+  history:
+  - revision: 1
+    summary: Plan the compiler's acceptance test.
+  evidence: []
+- id: TST-0008
+  revision: 1
+  kind: acceptance_test
+  title: Change sets save all or nothing
+  description: Tests show the experiment's script-and-trigger case saves as one change set; a change set with one bad
+    item saves nothing and names every failing item; and a save stopped part way, in the compiler's file mode and in
+    the store, leaves no partial file or row.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0027
+  links:
+  - id: REQ-0025
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the change-set acceptance points.
+  - id: IMP-0008
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests change sets in the compiler.
+  - id: IMP-0010
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests change sets in the store.
+  history:
+  - revision: 1
+    summary: Plan the change-set test.
+  evidence: []
+- id: TST-0009
+  revision: 1
+  kind: acceptance_test
+  title: Every op, port, type and schema can be looked up
+  description: Tests show every op the capsule schema allows has its ports in the catalogue, the compiler refuses an
+    unlisted port and suggests the nearest, and the schema index lists every file in capsuleer-schemas/schemas.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0025
+  - BRN-0027
+  links:
+  - id: REQ-0026
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the lookup acceptance points.
+  - id: IMP-0008
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests the catalogue additions and schema index.
+  history:
+  - revision: 1
+    summary: Plan the lookup test.
+  evidence: []
+- id: TST-0010
+  revision: 1
+  kind: acceptance_test
+  title: The build stops at the first failure and every failure is logged with its test
+  description: Tests show the pipeline stops at the first refusal, the failure-log check refuses a closed schema gap or
+    compiler fault that names no existing test, and at release every logged failure has its class, its fix and a test
+    that passes.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0027
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the build method's acceptance points.
+  - id: IMP-0013
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests the pipeline and the failure log's check.
+  history:
+  - revision: 1
+    summary: Plan the build-method test.
+  evidence: []
+- id: TST-0011
+  revision: 1
+  kind: acceptance_test
+  title: The screen shows compiled capsules and nothing else
+  description: The screen check passes on every CAS screen at 1440 and 375 px; a build with a renderer missing from the
+    catalogue, or a catalogue renderer with no component, fails; and an element injected outside the image is caught.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0023
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the no-cheating acceptance points.
+  - id: IMP-0012
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests the renderer's binding and box map.
+  - id: IMP-0013
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Uses the screen check.
+  history:
+  - revision: 1
+    summary: Plan the no-cheating test.
+  evidence: []
+- id: TST-0012
+  revision: 1
+  kind: acceptance_test
+  title: The frame is built from capsules alone
+  description: A shell with a header, navigation, three pages, a bar on each edge and a dock compiles and passes the
+    screen check, and every bar show, open, close, push and phone setting changes the screen as stated.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0028
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the frame's acceptance points.
+  - id: IMP-0014
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests the frame.
+  history:
+  - revision: 1
+    summary: Plan the frame test.
+  evidence: []
+- id: TST-0013
+  revision: 1
+  kind: acceptance_test
+  title: Every form and lifecycle works and none depends on a key
+  description: Each form and lifecycle is shown by a CAS capsule; folds persist per person; a protected capsule can't be
+    hidden or removed; a hidden capsule is restored from the app map; and a search of the product code finds no
+    capsule key used to decide behaviour.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0029
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the forms and lifecycles acceptance points.
+  - id: IMP-0015
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests forms and lifecycles.
+  history:
+  - revision: 1
+    summary: Plan the forms test.
+  evidence: []
+- id: TST-0014
+  revision: 1
+  kind: acceptance_test
+  title: Placement obeys move rules and layouts roll back
+  description: Every move rule is enforced on drop and by keyboard, a capsule returns home when its place goes, a failed
+    layout switch restores the previous layout, and placements survive a reload.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0030
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the placement acceptance points.
+  - id: IMP-0017
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests placement and layouts.
+  history:
+  - revision: 1
+    summary: Plan the placement test.
+  evidence: []
+- id: TST-0015
+  revision: 1
+  kind: acceptance_test
+  title: Setting layers resolve in order and refusals change nothing
+  description: Each layer wins in the stated order, reset returns the next layer's value, and a refused write shows its
+    reason on its field and leaves the stored value unchanged.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0031
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the settings acceptance points.
+  - id: IMP-0016
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests settings.
+  history:
+  - revision: 1
+    summary: Plan the settings test.
+  evidence: []
+- id: TST-0016
+  revision: 1
+  kind: acceptance_test
+  title: Every action is reachable by keyboard
+  description: Each menu opening route works, a keyboard-only pass reaches every action on every CAS screen, Escape
+    closes the topmost layer, and focus returns where it was.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0032
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the menus and keys acceptance points.
+  - id: IMP-0018
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests menus and keys.
+  history:
+  - revision: 1
+    summary: Plan the keyboard test.
+  evidence: []
+- id: TST-0017
+  revision: 1
+  kind: acceptance_test
+  title: Themes restyle everything, refuse poor contrast and respect reduced motion
+  description: Switching theme restyles every capsule with no reload, a theme failing the contrast check is refused
+    with its failing pair, and with reduced motion set no animation runs.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0033
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the appearance acceptance points.
+  - id: IMP-0019
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests appearance.
+  history:
+  - revision: 1
+    summary: Plan the appearance test.
+  evidence: []
+- id: TST-0018
+  revision: 1
+  kind: acceptance_test
+  title: All text comes from keys and every capsule has help
+  description: The screen check finds no text outside a text key on any CAS screen, every capsule has Help, and the
+    manual lists every capsule type and changes when the catalogue does.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0034
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the text and help acceptance points.
+  - id: IMP-0020
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests text and help.
+  history:
+  - revision: 1
+    summary: Plan the text and help test.
+  evidence: []
+- id: TST-0019
+  revision: 1
+  kind: acceptance_test
+  title: The app map shows everything and restores hidden capsules
+  description: Every compiled capsule and wire appears in the map, search finds any capsule by name or id, locate shows
+    it in the shell, and restore brings a hidden capsule back to its place.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0017
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0035
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the app map acceptance points.
+  - id: IMP-0021
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests the app map.
+  history:
+  - revision: 1
+    summary: Plan the app map test.
+  evidence: []
+- id: TST-0020
+  revision: 1
+  kind: acceptance_test
+  title: A failing capsule is contained and the shell stays responsive
+  description: A capsule forced to fail shows its reason while the rest keep working; half-arrived data never renders;
+    with 50 capsules each receiving 10 value updates a second the shell draws at least 200 frames in 5 seconds, the
+    gate TradeSniper adopted after its re-render storm; and every screen works at 375 px wide.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0036
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the robustness acceptance points.
+  - id: IMP-0012
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Tests the engine's isolation and gating.
+  - id: IMP-0013
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Uses the responsiveness gate.
+  history:
+  - revision: 1
+    summary: Plan the robustness test.
+  evidence: []
+- id: TST-0021
+  revision: 1
+  kind: acceptance_test
+  title: CAS release acceptance
+  description: Every acceptance test linked here passes on the release build; the screen check passes at 1440 and 375
+    px; and owner uses the shell and accepts it, recorded with the build tested.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0013
+  - BRN-0017
+  - BRN-0021
+  - BRN-0022
+  - BRN-0023
+  - BRN-0024
+  - BRN-0025
+  - BRN-0026
+  - BRN-0027
+  - BRN-0028
+  links:
+  - id: REQ-0022
+    relation: verifies
+    reviewed_revision: 1
+    review_note: Reviewed against the release's acceptance.
+  - id: TST-0007
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
+  - id: TST-0008
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
+  - id: TST-0009
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
+  - id: TST-0010
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
+  - id: TST-0011
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
+  - id: TST-0012
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
+  - id: TST-0013
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
+  - id: TST-0014
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
+  - id: TST-0015
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
+  - id: TST-0016
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
+  - id: TST-0017
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
+  - id: TST-0018
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
+  - id: TST-0019
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
+  - id: TST-0020
+    relation: depends_on
+    reviewed_revision: 1
+    review_note: Release gate.
+  history:
+  - revision: 1
+    summary: Plan the release acceptance test.
+  evidence: []

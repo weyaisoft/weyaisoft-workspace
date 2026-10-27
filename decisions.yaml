@@ -178,3 +178,20 @@ decisions:
     consequences:
       - An app that needs money, currencies or other domain units brings them in its package.
       - Experiments that test what an agent builds unprompted start from the neutral core.
+  - id: cas_first_release
+    date: "2026-10-27"
+    title: The first release is CAS, the Capsule App Shell, with everything a capsule
+    status: accepted
+    context: owner set the target as the app shell that became TradeSniper (the UI shell in TradeSniper-V2, not the TradeSniper trading app and not the App_Shell repository), rebuilt properly with everything a capsule and no cheating. It is the foundation shell everyone and every agent will use, and the first use case and demo, not an experiment.
+    decision: CAS is the first release (BRN-0023, REQ-0022). The agent harness (BRN-0021) becomes the app after it and runs inside it. The experiment's lessons are fixed in the schemas and compiler before CAS is built. No product work starts until the brainstorm, requirements, architecture and implementation plan are done and owner has approved them.
+    consequences:
+      - REQ-0016 to REQ-0021 now describe the harness release that follows CAS.
+      - The planning documents for CAS are drafts until owner approves them.
+  - id: capsule_compiler
+    date: "2026-10-27"
+    title: A capsule compiler, built alongside CAS, is the one implementation of the rules
+    status: accepted
+    context: owner asked for a capsule compiler built alongside CAS, with failures found, fixed and recompiled as the shell is built - fail fast, fix first. TradeSniper drifted because one capsule was described in five or six places.
+    decision: The compiler (BRN-0025, ARC-0009) is a Rust workspace that checks a world or a world plus a change set, builds the app image the renderer and runtime read, and explains every refusal with a code, the capsule, the field and a fix. It runs in the Fork, in the browser and on the command line. validate.mjs runs beside it until they agree on every example, then is retired. The renderer draws only compiled output, which is how no cheating is enforced.
+    consequences:
+      - Every schema gap or compiler fault found while building CAS leaves a test (REQ-0027).

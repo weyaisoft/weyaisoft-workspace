@@ -81,10 +81,18 @@ open_questions:
   - id: unslop_commit_reference
     question: AGENTS.md (from App_Shell) says to commit using an `unslop-commit` skill, which doesn't exist here, in Job_Sniper or in installed skills. Drop that reference, or write commit messages with the vendored unslop skill instead? Found 2026-10-26 that Codex's global AGENTS.md names unslop-commit, unslop-review, unslop-file, unslop-reasoning and unslop-help, so they exist on the Codex side but not in Claude Code or this repo.
   - id: product_purpose
-    question: Do the first release drafts (REQ-0016 to REQ-0020, ARC-0007 to ARC-0010) match what owner wants? He chose the first user (himself) and the first app (an agent harness made of capsules, BRN-0021); the drafts await his check, and ARC-0008 and ARC-0009 need spikes S1 to S3.
+    question: Does owner approve the CAS plan - brainstorm BRN-0023 to BRN-0028, requirements REQ-0022 to REQ-0036, architecture ARC-0009 and ARC-0011 to ARC-0017, implementation IMP-0007 to IMP-0021 and tests TST-0007 to TST-0021? He made CAS the first release on 2026-10-27 (decision cas_first_release); the harness drafts REQ-0016 to REQ-0021 now follow it. Open inside the plan - whether the app map's 3D view comes last (BRN-0017).
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: cas_plan
+    outcome: CAS (the Capsule App Shell) has a complete, approved brainstorm, requirements, architecture and implementation plan before any product work starts.
+    status: blocked
+    acceptance_check: owner approves the CAS planning items listed in open question product_purpose, and validate_traceability.py --base origin/main passes on them.
+    evidence:
+      - Drafted on branch docs/cas-plan (2026-10-27).
+    blockers:
+      - owner's approval; no product work until then (decision cas_first_release).
   - id: one_capsule_experiment
     outcome: Qwen 3.8 27B on the RX 7900 XTX is given one capsule (world.app), a starting builder skill and the instruction to build whatever it wants, with capsule tools checked by validate.mjs; its record shows what it built, what was refused and what it couldn't express.
     status: in_progress

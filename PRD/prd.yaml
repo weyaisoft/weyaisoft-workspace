@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 BRN-0022 REQ-0021 DOC-0002
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 BRN-0022 REQ-0021 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 DOC-0002
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
-revision: 10
+revision: 11
 document: product_requirements
 status: draft
 title: Product requirements
@@ -306,14 +306,14 @@ items:
     summary: Define the cache op.
   evidence: []
 - id: REQ-0016
-  revision: 1
+  revision: 2
   kind: product_requirement
-  title: First release - ask an agent for something, watch it build it out of capsules, review it and keep it
+  title: The harness release, after CAS - ask an agent for something, watch it build it out of capsules, review it and keep it
   description: owner asks the agent in Capsuleer for something. It builds it out of capsules in its own space while
     he watches live, he reviews the change and accepts or rejects it, and what he accepts joins his world and works
     with real data. Acceptance - from one request, the agent produces a working result that owner accepts; every
     capsule in it passes the schema rules, states its intent and is made by the agent; the request's record shows
-    what was built and what the agent couldn't do.
+    what was built and what the agent couldn't do. This release follows CAS (REQ-0022) and runs inside it.
   status: draft
   origin_ids:
   - BRN-0018
@@ -321,8 +321,8 @@ items:
   links:
   - id: BRN-0021
     relation: derives_from
-    reviewed_revision: 1
-    review_note: Reviewed against owner's first app.
+    reviewed_revision: 2
+    review_note: Reviewed BRN-0021 revision 2 - the harness is now the release after CAS; retitled accordingly.
   - id: BRN-0018
     relation: derives_from
     reviewed_revision: 1
@@ -330,6 +330,8 @@ items:
   history:
   - revision: 1
     summary: Draft the first release's outcome and acceptance for owner to check.
+  - revision: 2
+    summary: owner made CAS the first release; this becomes the harness release that follows it.
   evidence: []
 - id: REQ-0017
   revision: 1
@@ -344,8 +346,8 @@ items:
   links:
   - id: BRN-0021
     relation: derives_from
-    reviewed_revision: 1
-    review_note: Reviewed against the harness-as-capsules table owner confirmed.
+    reviewed_revision: 2
+    review_note: Reviewed against the harness-as-capsules table owner confirmed; BRN-0021 revision 2 only moves the harness after CAS, so no change needed.
   history:
   - revision: 1
     summary: Draft for owner to check.
@@ -364,8 +366,8 @@ items:
   links:
   - id: BRN-0021
     relation: derives_from
-    reviewed_revision: 1
-    review_note: Reviewed against the agent's tools and boundaries.
+    reviewed_revision: 2
+    review_note: Reviewed against the agent's tools and boundaries; BRN-0021 revision 2 only moves the harness after CAS, so no change needed.
   history:
   - revision: 1
     summary: Draft for owner to check.
@@ -385,8 +387,8 @@ items:
   links:
   - id: BRN-0021
     relation: derives_from
-    reviewed_revision: 1
-    review_note: Reviewed against watching and approving in the first app.
+    reviewed_revision: 2
+    review_note: Reviewed against watching and approving in the first app; BRN-0021 revision 2 only moves the harness after CAS, so no change needed.
   - id: BRN-0018
     relation: derives_from
     reviewed_revision: 1
@@ -409,12 +411,12 @@ items:
   links:
   - id: BRN-0021
     relation: derives_from
-    reviewed_revision: 1
-    review_note: Reviewed against the first app as an experiment in AI behaviour.
+    reviewed_revision: 2
+    review_note: Reviewed against the first app as an experiment in AI behaviour; BRN-0021 revision 2 only moves the harness after CAS, so no change needed.
   - id: BRN-0013
     relation: derives_from
-    reviewed_revision: 1
-    review_note: Reviewed against the one-capsule experiment it directs.
+    reviewed_revision: 2
+    review_note: Reviewed BRN-0013 revision 2 (the runs on Qwen and Sol); no change needed.
   history:
   - revision: 1
     summary: Draft for owner to check.
@@ -438,9 +440,380 @@ items:
     review_note: Reviewed against owner's screenshots and spatial engine.
   - id: BRN-0021
     relation: derives_from
-    reviewed_revision: 1
-    review_note: Reviewed against the agent harness it equips.
+    reviewed_revision: 2
+    review_note: Reviewed against the agent harness it equips; BRN-0021 revision 2 only moves the harness after CAS, so no change needed.
   history:
   - revision: 1
     summary: Draft the agent's perception for owner to check.
+  evidence: []
+- id: REQ-0022
+  revision: 1
+  kind: product_requirement
+  title: First release - CAS, the TradeSniper-V2 UI shell rebuilt with everything a capsule
+  description: owner opens CAS on his Windows PC (browser, local Fork) and gets the shell that became TradeSniper,
+    rebuilt as capsules with no trading content - the frame, forms, placement, settings, menus, appearance, text and
+    help, app map and failure handling of REQ-0028 to REQ-0036 - built by the method of REQ-0027 and compiled by the
+    compiler of REQ-0024. Acceptance - every requirement linked from this one passes its acceptance test; the
+    no-cheating check of REQ-0023 passes on the running shell at desktop and phone widths; owner uses the shell and
+    accepts it. Not in this release, kept visible by their IDs - editing in the app map and its 3D view (BRN-0017),
+    connector capsules (BRN-0012), the agent harness (BRN-0021, REQ-0016 to REQ-0021), content capsules such as
+    video, voice, ambient sound, chat and the code editor, sign-in, roles and sharing between people, and any trading
+    content.
+  status: draft
+  origin_ids:
+  - BRN-0023
+  - BRN-0024
+  links:
+  - id: BRN-0023
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against owner's choice of CAS as the first release and its scope from the UI inventory.
+  - id: BRN-0024
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the no-cheating rule the release must pass.
+  history:
+  - revision: 1
+    summary: Draft CAS's release outcome, acceptance and exclusions for owner to approve.
+  evidence: []
+- id: REQ-0023
+  revision: 1
+  kind: product_requirement
+  title: Nothing reaches the screen except compiled capsules
+  description: The running shell draws only the compiled app image (REQ-0024). Every renderer is bound to one catalogue
+    renderer id and every catalogue renderer has exactly one renderer; either without the other fails the build. No
+    product code holds screen content, behaviour or a capsule's description outside capsules, and special cases such as
+    protection or running while hidden come from type and lifecycle settings, never from a capsule's key. A check on
+    the running shell proves that every drawn element belongs to a compiled capsule and that every capsule its
+    placement shows is drawn. Acceptance - the check passes on every CAS screen at desktop and phone widths, and an
+    element added outside the compiled image is caught.
+  status: draft
+  origin_ids:
+  - BRN-0022
+  - BRN-0024
+  - BRN-0028
+  links:
+  - id: BRN-0024
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against each point of the no-cheating read-back owner approved.
+  - id: BRN-0028
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the box map that makes the screen check possible.
+  history:
+  - revision: 1
+    summary: Draft the enforceable form of the no-cheating rule.
+  evidence: []
+- id: REQ-0024
+  revision: 1
+  kind: product_requirement
+  title: The capsule compiler checks a world, builds its app image and explains every refusal
+  description: The compiler checks a world of capsules, or a world plus a change set, against every rule of the schema
+    set. From a world that passes it builds an app image - references resolved at their pinned revisions, families
+    expanded, setting layers ready to resolve, each program as an evaluation order, each script as a flow graph, text
+    per locale, and a source map from every compiled part back to its capsule and field. Each problem it reports has a
+    stable code, the capsule id, the field path, a message and a suggested fix, and an unknown name comes with the
+    nearest valid names. The same input always gives the same output. One implementation serves the Fork's capsule
+    store, the browser and the command line. Acceptance - it agrees with validate.mjs on every valid and refused
+    example before validate.mjs is retired; every refusal code has a refused example; compiling the same world twice
+    gives identical bytes.
+  status: draft
+  origin_ids:
+  - BRN-0007
+  - BRN-0025
+  links:
+  - id: BRN-0025
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against owner's compiler and the lead's description he approved.
+  - id: REQ-0007
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: The compiler becomes the implementation of the schema set's contract and validator.
+  history:
+  - revision: 1
+    summary: Draft the compiler requirement.
+  evidence: []
+- id: REQ-0025
+  revision: 1
+  kind: product_requirement
+  title: Several capsules and their text are saved together, all or nothing
+  description: A change set of new or changed capsules, deletions and text entries is checked as one unit against the
+    world and saved all or nothing. A refusal lists every failing item with its reason and saves nothing, and an
+    interrupted save leaves the world as it was. A script and its trigger, or a capsule and its title's text, go in one
+    change set. Acceptance - the experiment's script-and-trigger case saves as one change set; a change set with one bad
+    item saves nothing and names it; a save stopped part way leaves no partial file or row.
+  status: draft
+  origin_ids:
+  - BRN-0013
+  - BRN-0027
+  links:
+  - id: BRN-0027
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the script deadlock, the text-before-capsule order and the truncated-save fault.
+  history:
+  - revision: 1
+    summary: Draft change sets from the experiment's findings.
+  evidence: []
+- id: REQ-0026
+  revision: 1
+  kind: product_requirement
+  title: Builders can look up every type, op, port and schema instead of guessing
+  description: The catalogue lists every logic op with its ports (name, direction, value type, whether required) and
+    every capsule type with its hosts and what each accepts. A schema index lists every schema by name and purpose.
+    Agents, the app map and the compiler's suggestions read these, so a builder never has to guess a name.
+    Acceptance - every op the capsule schema allows has its ports in the catalogue; the compiler refuses a port not
+    listed and suggests the nearest; the index lists every file in capsuleer-schemas/schemas.
+  status: draft
+  origin_ids:
+  - BRN-0013
+  - BRN-0027
+  links:
+  - id: BRN-0027
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against Qwen's guessed port names and Sol's search for schema names.
+  history:
+  - revision: 1
+    summary: Draft discoverable ports, types and schemas from the experiment's findings.
+  evidence: []
+- id: REQ-0027
+  revision: 1
+  kind: process_requirement
+  title: CAS is built fail fast, fix first, and every failure is logged and leaves a test
+  description: Each piece of CAS is built as capsules and compiled before the next piece starts. A build stops at its
+    first failure. Each failure is recorded in the repository with what was being built, the refusal, its class -
+    wrong capsule, schema gap or compiler fault - and the fix. A schema gap or compiler fault is closed only when a
+    valid and a refused example, or a regression test, covers it, and the whole of CAS recompiles before work moves on.
+    Acceptance - every failure met while building CAS is in the log with its class, its fix and the test that now
+    covers it; the log's schema gaps are the list of what the platform couldn't do.
+  status: draft
+  origin_ids:
+  - BRN-0026
+  links:
+  - id: BRN-0026
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against owner's fail-fast, fix-first method.
+  history:
+  - revision: 1
+    summary: Draft the build method as a requirement.
+  evidence: []
+- id: REQ-0028
+  revision: 1
+  kind: product_requirement
+  title: The shell's frame - app, header, navigation, pages, bars and docks - is made of capsules
+  description: The app root holds a header (brand, title, tabs), navigation and pages. Bars sit on any of the four
+    edges, in order, and each shows always, on slide or on hover, opens on selection or by hand, closes to a rail, a
+    strip or nothing, pushes or floats over the page, has a thickness and may be resized, and follows a phone rule
+    (keep, hide, top or bottom) below 700 px. A dock shows one child at a time with the others as tabs or icons. Every
+    one of these is a capsule whose fields are settings, with no second system for bars or pages. Acceptance - a shell
+    with a header, navigation, three pages, a bar on each edge and a dock is built only from capsules and passes the
+    compiler and the screen check.
+  status: draft
+  origin_ids:
+  - BRN-0023
+  - BRN-0024
+  links:
+  - id: BRN-0023
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the header, navigation, pages, bars and docks in the UI inventory.
+  - id: BRN-0024
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against bars and pages being capsules rather than a second system.
+  history:
+  - revision: 1
+    summary: Draft the shell frame from TradeSniper-V2's inventory.
+  evidence: []
+- id: REQ-0029
+  revision: 1
+  kind: product_requirement
+  title: A capsule can take any of its forms and lifecycles, set by its type
+  description: A capsule draws as a body, compact (heading and status line only), inline, control, icon, pop-out,
+    floating or frameless, as its type and place allow, and can fold, with the fold kept per person. It shows a status
+    line and a count badge where its type has one. Its type can make it keep running while hidden, protected from
+    being hidden or removed (as the app map, its restore control and the top cog are), or transient. Hiding or removing
+    a capsule can be undone from the app map, with a confirmation that can be turned off. Acceptance - each form and
+    lifecycle has a capsule in CAS that shows it, and none of them is decided by a capsule's key.
+  status: draft
+  origin_ids:
+  - BRN-0023
+  - BRN-0024
+  links:
+  - id: BRN-0023
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the forms, fold and lifecycle sections of the UI inventory.
+  - id: BRN-0024
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against protection coming from types, not keys (TradeSniper's BUG-0077).
+  history:
+  - revision: 1
+    summary: Draft capsule forms and lifecycles.
+  evidence: []
+- id: REQ-0030
+  revision: 1
+  kind: product_requirement
+  title: Capsules can be placed, moved, sized and saved as whole-shell layouts
+  description: A capsule can be dropped, swapped or reordered by mouse or keyboard, only where its move rule allows
+    (nowhere, anywhere, or only the listed places), with a Place-in menu of the allowed targets. A capsule whose place
+    disappears returns home. Capsules and bars resize within their minimum and maximum, gaps are settings, and a layout
+    lock hides every drag and resize handle. Named whole-shell layouts are saved with a preview, switched by menu or
+    hotkey, and rolled back if a switch fails. Placement and layouts persist per person. Acceptance - every move rule
+    is enforced on drop and by keyboard; a failed layout switch restores the previous layout; placements survive a
+    reload.
+  status: draft
+  origin_ids:
+  - BRN-0023
+  links:
+  - id: BRN-0023
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the placement, layout and layout-switching sections of the UI inventory.
+  history:
+  - revision: 1
+    summary: Draft placement, sizing and whole-shell layouts.
+  evidence: []
+- id: REQ-0031
+  revision: 1
+  kind: product_requirement
+  title: Every setting is a capsule, layered, and a refused value is shown, never guessed
+  description: Each setting field is a capsule reached from its capsule's cog and can be placed like any capsule. A
+    value resolves from the type default, then the shared value, then the person's own, and a global override wins
+    over all of them. Each field shows whether the value is the person's own, and offers reset, reset all and make
+    default. A refused value is shown with its reason and field and the previous value stays; nothing is guessed.
+    Acceptance - each layer wins in the stated order; a refused write shows its reason on its field and changes
+    nothing; a reset returns the next layer's value.
+  status: draft
+  origin_ids:
+  - BRN-0023
+  - BRN-0024
+  links:
+  - id: BRN-0023
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the settings and cog sections of the UI inventory.
+  - id: BRN-0024
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against setting fields being capsules.
+  history:
+  - revision: 1
+    summary: Draft settings as capsules.
+  evidence: []
+- id: REQ-0032
+  revision: 1
+  kind: product_requirement
+  title: Menus and keys reach every action, with the keyboard alone
+  description: A capsule's actions menu opens by right-click, Shift+F10, the context-menu key or a long press. Its
+    items are actions or settings, with submenus that have Back, arrow-key movement and focus returned when it closes.
+    Hotkeys come from keymap capsules. Escape closes the topmost pop-out, menu or dialog and cancels a drag. Every
+    action in CAS can be reached with the keyboard alone. Acceptance - each opening route works; a keyboard-only pass
+    reaches every action on every CAS screen; focus returns where it was.
+  status: draft
+  origin_ids:
+  - BRN-0023
+  links:
+  - id: BRN-0023
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the interaction section of the UI inventory.
+  history:
+  - revision: 1
+    summary: Draft menus and keyboard access.
+  evidence: []
+- id: REQ-0033
+  revision: 1
+  kind: product_requirement
+  title: Appearance is themed through capsules and settings
+  description: Themes come as presets or follow the device's light or dark setting. A theme sets the colour tokens,
+    font, text size, corners, density, motion, shadow, background or wallpaper and shape, and a capsule may set its own
+    shape. Ordered theme rules switch themes by time or page, a person's pick wins, a minimum-contrast check guards
+    every text and background pair, and reduced motion is honoured everywhere. Acceptance - switching theme restyles
+    every capsule with no reload; a theme that fails the contrast check is refused with its failing pair; reduced
+    motion stops every animation.
+  status: draft
+  origin_ids:
+  - BRN-0023
+  links:
+  - id: BRN-0023
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the appearance section of the UI inventory.
+  history:
+  - revision: 1
+    summary: Draft theming.
+  evidence: []
+- id: REQ-0034
+  revision: 1
+  kind: product_requirement
+  title: Every word comes from a text key, and every capsule has help
+  description: Every label, tooltip and message is a text key in en-GB with placeholders filled from values. Help for
+    any capsule or bar opens from its menu, About opens from the brand, and a manual is generated from the catalogue
+    and the capsules' own intent and description. Acceptance - no text on any CAS screen bypasses a text key; every
+    capsule has Help; the manual lists every capsule type and regenerates when the catalogue changes.
+  status: draft
+  origin_ids:
+  - BRN-0023
+  links:
+  - id: BRN-0023
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the text and help sections of the UI inventory.
+  history:
+  - revision: 1
+    summary: Draft text, help and About.
+  evidence: []
+- id: REQ-0035
+  revision: 1
+  kind: product_requirement
+  title: The app map shows the whole shell, its logic and its settings
+  description: The app map shows every bar, page, capsule and setting, with layers for structure, logic and wires,
+    data bindings and settings, plus search and a minimap. Logic draws in Blueprint style - thin wires carry values,
+    thick wires carry a script's order. Selecting an item shows where it is in the shell, and a hidden or removed
+    capsule can be restored from the map. The map is itself made of capsules. Editing in the map is not in this release
+    (BRN-0017). Acceptance - every compiled capsule and wire appears in the map; search finds any capsule by name or id;
+    restoring from the map brings a hidden capsule back to its place.
+  status: draft
+  origin_ids:
+  - BRN-0017
+  - BRN-0023
+  links:
+  - id: BRN-0023
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against TradeSniper's live 2D app map in the review.
+  - id: BRN-0017
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: Reviewed against the map's reading levels; editing and 3D stay with BRN-0017.
+  history:
+  - revision: 1
+    summary: Draft the first release's app map.
+  evidence: []
+- id: REQ-0036
+  revision: 1
+  kind: product_requirement
+  title: One failing capsule never takes down the shell, and the shell stays responsive
+  description: A capsule that fails is contained - it shows its reason in place while every other capsule keeps
+    working. A reader waits until every field it needs has arrived. Every capsule has loading, empty, stale and error
+    states. Live data arrives by subscription, never by polling, and the shell stays responsive under the update load
+    its acceptance test sets. CAS works at phone widths below 700 px. Acceptance - a capsule forced to fail leaves the
+    rest working; half-arrived data never renders; the responsiveness gate passes; every screen works at 375 px wide.
+  status: draft
+  origin_ids:
+  - BRN-0023
+  links:
+  - id: BRN-0023
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against what broke TradeSniper's shell - blank pages, half-filled readers and re-render storms.
+  history:
+  - revision: 1
+    summary: Draft failure isolation and responsiveness.
   evidence: []

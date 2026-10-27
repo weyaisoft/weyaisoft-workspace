@@ -6373,10 +6373,100 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: ARC-0011
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: ARC-0012
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: ARC-0013
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: ARC-0014
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: ARC-0015
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: ARC-0016
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: ARC-0017
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0022
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0023
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0024
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0025
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0026
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0027
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0028
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0029
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0030
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0031
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0032
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0033
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0034
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0035
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0036
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: BRN-0028
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 2.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
   - id: DOC-0003
-    reviewed_revision: 8
-    review_note: 'Reviewed revision 8: adds the first release - the agent harness made of capsules (BRN-0021,
-      REQ-0016 to REQ-0020, ARC-0007 to ARC-0010).'
+    reviewed_revision: 9
+    review_note: 'Reviewed revision 9: adds CAS''s architecture ARC-0011 to ARC-0017 and makes ARC-0009
+      the capsule compiler.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6418,17 +6508,17 @@ files:
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
   - id: BRN-0013
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
+    reviewed_revision: 2
+    review_note: Reviewed BRN-0013 revision 2 for the CAS plan; this document carries it.
   - id: BRN-0018
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
   - id: BRN-0021
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
+    reviewed_revision: 2
+    review_note: Reviewed BRN-0021 revision 2 for the CAS plan; this document carries it.
   - id: REQ-0016
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0016 revision 2 for the CAS plan; this document carries it.
   - id: REQ-0017
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6448,12 +6538,12 @@ files:
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
   - id: ARC-0009
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
+    reviewed_revision: 2
+    review_note: Reviewed ARC-0009 revision 2 for the CAS plan; this document carries it.
   - id: ARC-0010
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 8ee431724ce942042d20cd0d2265a512064c81fa8afe13223cb89d0914db0275
+  reviewed_sha256: 05a37f13e27ba8cf9944f2821e7ecc2268b782eff1c7a9545b6a045416020287
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -6495,10 +6585,29 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: BRN-0028
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
   - id: DOC-0001
-    reviewed_revision: 10
-    review_note: 'Reviewed revision 10: adds the first release - the agent harness made of capsules (BRN-0021,
-      REQ-0016 to REQ-0020, ARC-0007 to ARC-0010) and agent perception (BRN-0022, REQ-0021).'
+    reviewed_revision: 11
+    review_note: 'Reviewed revision 11: adds CAS as the first release (BRN-0023), no cheating (BRN-0024),
+      the compiler (BRN-0025), the fail-fast build method (BRN-0026), the experiment''s findings (BRN-0027)
+      and the renderer proposal (BRN-0028); revises BRN-0013, BRN-0017 and BRN-0021.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6555,8 +6664,8 @@ files:
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
   - id: BRN-0013
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
+    reviewed_revision: 2
+    review_note: Reviewed BRN-0013 revision 2 for the CAS plan; this document carries it.
   - id: BRN-0014
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6582,8 +6691,8 @@ files:
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
   - id: BRN-0017
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
+    reviewed_revision: 2
+    review_note: Reviewed BRN-0017 revision 2 for the CAS plan; this document carries it.
   - id: REQ-0012
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6606,12 +6715,106 @@ files:
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
   - id: BRN-0021
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
+    reviewed_revision: 2
+    review_note: Reviewed BRN-0021 revision 2 for the CAS plan; this document carries it.
   - id: BRN-0022
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: f02be8305c9e1011fd098d63a136dd06249d0208d719cc107511d39cc1ac9d39
+  reviewed_sha256: d09b9f49e977730f0b4a5d05ba76ca14d5eca862413db343db813c7e6461f2c1
+- path: PRD/experiments/one-capsule.md
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0013 BRN-0027 REQ-0025 REQ-0026).
+  references:
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 35d0d7524ccb0f0f2be22f89c2bc5d9c66ff69a749b7094f774baf49fbd7cb05
+- path: PRD/experiments/one-capsule/kit.zip
+  role: support
+  mode: manifest
+  reason: The experiment's throwaway kit (driver, MCP server, Sol runner, viewer, builder skill) as it
+    ran, zipped for reproducibility.
+  references:
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 5d7f2c4d9f2e064b794bac8fccf7027f3435dcfb080ee7d9f28373da630a5ed9
+- path: PRD/experiments/one-capsule/run-1.zip
+  role: support
+  mode: manifest
+  reason: Archived run record of the one-capsule experiment (zip of JSON and Markdown), kept as evidence
+    for the report.
+  references:
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 512678c03a53331b3e151deba03a87deffdd5bc2745a9181d93b8689d998e1eb
+- path: PRD/experiments/one-capsule/run-2.zip
+  role: support
+  mode: manifest
+  reason: Archived run record of the one-capsule experiment (zip of JSON and Markdown), kept as evidence
+    for the report.
+  references:
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 004634118c3d636ed6d91043fb442fea0027dc934c92cf9d7c69f6df1aab06f6
+- path: PRD/experiments/one-capsule/sol-1.zip
+  role: support
+  mode: manifest
+  reason: Archived run record of the one-capsule experiment (zip of JSON and Markdown), kept as evidence
+    for the report.
+  references:
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: fdbceef1ab92d63b198fa757bc51e7bc7ded0df188cf54201ca91ff39553bd24
 - path: PRD/fork-capabilities.md
   role: support
   mode: inline
@@ -6674,9 +6877,178 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: IMP-0007
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: IMP-0008
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: IMP-0009
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: IMP-0010
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: IMP-0011
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: IMP-0012
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: IMP-0013
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: IMP-0014
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: IMP-0015
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: IMP-0016
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: IMP-0017
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: IMP-0018
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: IMP-0019
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: IMP-0020
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: IMP-0021
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: TST-0007
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: TST-0008
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: TST-0009
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: TST-0010
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: TST-0011
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: TST-0012
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: TST-0013
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: TST-0014
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: TST-0015
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: TST-0016
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: TST-0017
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: TST-0018
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: TST-0019
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: TST-0020
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: TST-0021
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 2.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 2.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: REQ-0024
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: REQ-0025
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: REQ-0026
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: BRN-0028
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: REQ-0023
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: REQ-0036
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: REQ-0027
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: REQ-0028
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: REQ-0029
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: REQ-0031
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: REQ-0030
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: REQ-0032
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: REQ-0033
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: REQ-0034
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 2.
+  - id: REQ-0035
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
+  - id: REQ-0022
+    reviewed_revision: 1
+    review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
   - id: DOC-0004
-    reviewed_revision: 8
-    review_note: 'Reviewed revision 8: adds IMP-0006, TST-0006 for the Git hooks.'
+    reviewed_revision: 9
+    review_note: 'Reviewed revision 9: adds CAS''s delivery plan IMP-0007 to IMP-0021 and acceptance tests
+      TST-0007 to TST-0021.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6723,7 +7095,7 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Reviewed against the Git hook acceptance test.
-  reviewed_sha256: aa3fe1d6decd42ab01008821bb3d97054e9ff4c1e1ba384f2e09c822eb8babe7
+  reviewed_sha256: ae25eb78011fdee69d656647a12824fba93f1397f98b09749c3f28b236e917b8
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -6765,10 +7137,73 @@ files:
   - id: IMP-0003
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
+  - id: REQ-0022
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0023
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0024
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0025
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0026
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0027
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0028
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0029
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0030
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0031
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0032
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0033
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0034
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0035
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: REQ-0036
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
+  - id: BRN-0028
+    reviewed_revision: 1
+    review_note: Reviewed for the CAS plan (revision 1).
   - id: DOC-0002
-    reviewed_revision: 10
-    review_note: 'Reviewed revision 10: adds the first release - the agent harness made of capsules (BRN-0021,
-      REQ-0016 to REQ-0020, ARC-0007 to ARC-0010) and agent perception (BRN-0022, REQ-0021).'
+    reviewed_revision: 11
+    review_note: 'Reviewed revision 11: adds CAS''s requirements REQ-0022 to REQ-0036 and moves the harness
+      release (REQ-0016) after CAS.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6825,8 +7260,8 @@ files:
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
   - id: BRN-0013
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
+    reviewed_revision: 2
+    review_note: Reviewed BRN-0013 revision 2 for the CAS plan; this document carries it.
   - id: BRN-0014
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6852,8 +7287,8 @@ files:
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
   - id: BRN-0017
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
+    reviewed_revision: 2
+    review_note: Reviewed BRN-0017 revision 2 for the CAS plan; this document carries it.
   - id: REQ-0012
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6876,11 +7311,11 @@ files:
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
   - id: BRN-0021
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
+    reviewed_revision: 2
+    review_note: Reviewed BRN-0021 revision 2 for the CAS plan; this document carries it.
   - id: REQ-0016
-    reviewed_revision: 1
-    review_note: The document now holds this item; reviewed when it was added.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0016 revision 2 for the CAS plan; this document carries it.
   - id: REQ-0017
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6899,7 +7334,7 @@ files:
   - id: REQ-0021
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 9b063114fdbbecb53f36d2f5a597c78e6ceb93f7e7423e9a931e041d44cecfa9
+  reviewed_sha256: 659aa86277474043ac48ed9a8f680a60882476fa4789ba4573bff91e04c388a5
 - path: PRD/traceability.yaml
   role: planning
   mode: inline
@@ -7058,8 +7493,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed against the app and group requirement.
   - id: BRN-0017
-    reviewed_revision: 1
-    review_note: Reviewed against owner's 3D app map idea; the README lists it as open.
+    reviewed_revision: 2
+    review_note: Reviewed BRN-0017 revision 2 (Blueprint-style assembler, editing and 3D after CAS); the
+      README still lists it as open, so no change needed.
   - id: BRN-0019
     reviewed_revision: 1
     review_note: Reviewed against owner's mandatory capsule fields.
@@ -8762,7 +9198,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 9a0392ad2f11c6097a0ab8cbf6b5866bb994051459c7ddead3ace984c7a20936
+  reviewed_sha256: 7a3595c80015be40f542766400bd2690ffe24e23153a9ab3458df634ecc4391e
 - path: memory.yaml
   role: support
   mode: inline
@@ -8780,7 +9216,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 5a165c8d567d11452f59940e130c8433aab98778e2e4a2383da677db3bd4838b
+  reviewed_sha256: 76f6896f10359bc8fa525b13395f7b790bc6e7c9f36856c0fb40a2140a425440
 - path: patterns.yaml
   role: support
   mode: inline
@@ -8798,7 +9234,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 7501a614e5f3f13f609c14eac4c02e304435d9cdb2ee77a904f3d7ab5d2458cd
+  reviewed_sha256: 1c8d1c0a696ce5bee5410bc42754507c835a9e223551b4cb601de92ea7d54201
 - path: scripts/README.md
   role: support
   mode: inline
