@@ -175,17 +175,19 @@ const REFS = imageSchema.$defs.ResidualReferences.const
   for (const { ops, param } of checker) assert(REFS.op_params.some(r => r.param === param && ops.every(o => r.ops.includes(o))), `ResidualReferences covers ${ops.join('/')}.${param}, which validate.mjs counts`)
   for (const kind of [...source.matchAll(/b\.source\.kind === '(\w+)'\) refs\.push/g)].map(m => m[1])) assert(REFS.binding_kinds.includes(kind), `ResidualReferences covers bindings of kind ${kind}`)
 }
-// The capsule references inside a value of a value type: a ref to capsule, a menu's link items, a keymap's targets.
-function typedReferences(vt, value, path, found) {
+// The capsule references inside a value of a value type: a ref to capsule, a menu's link items, a keymap's targets -
+// including the value a keymap target sets, read by that setting's own value type (settings: the world's settings).
+function typedReferences(vt, value, path, found, settings) {
   if (value === undefined || value === null || !vt) return
+  const walk = (type, x, at) => typedReferences(type, x, at, found, settings)
   switch (vt.kind) {
     case 'ref': if (vt.to === 'capsule' && typeof value === 'string') found[path] = value; break
-    case 'optional': typedReferences(vt.of, value, path, found); break
-    case 'list': if (Array.isArray(value)) value.forEach((x, i) => typedReferences(vt.item, x, `${path}/${i}`, found)); break
-    case 'map': for (const [k, x] of Object.entries(value)) typedReferences(vt.value, x, `${path}/${ESC(k)}`, found); break
-    case 'object': for (const [k, x] of Object.entries(value)) typedReferences(vt.fields?.[k], x, `${path}/${ESC(k)}`, found); break
-    case 'union': if (vt.cases?.[value.case]) typedReferences(vt.cases[value.case], value.value, `${path}/value`, found); break
-    case 'interval': for (const k of ['lo', 'hi', 'best']) typedReferences(vt.of, value[k], `${path}/${k}`, found); break
+    case 'optional': walk(vt.of, value, path); break
+    case 'list': if (Array.isArray(value)) value.forEach((x, i) => walk(vt.item, x, `${path}/${i}`)); break
+    case 'map': for (const [k, x] of Object.entries(value)) walk(vt.value, x, `${path}/${ESC(k)}`); break
+    case 'object': for (const [k, x] of Object.entries(value)) walk(vt.fields?.[k], x, `${path}/${ESC(k)}`); break
+    case 'union': if (vt.cases?.[value.case]) walk(vt.cases[value.case], value.value, `${path}/value`); break
+    case 'interval': for (const k of ['lo', 'hi', 'best']) walk(vt.of, value[k], `${path}/${k}`); break
     case 'menu': {
       const items = (list, at) => (list ?? []).forEach((item, i) => {
         if (item.kind === 'menu') found[`${at}/${i}/menu`] = item.menu
@@ -195,7 +197,9 @@ function typedReferences(vt, value, path, found) {
       break
     }
     case 'keymap': (value.bindings ?? []).forEach((b, i) => {
-      for (const k of ['capsule', 'menu']) if (typeof b.target?.[k] === 'string') found[`${path}/bindings/${i}/target/${k}`] = b.target[k]
+      const at = `${path}/bindings/${i}/target`
+      for (const k of ['capsule', 'menu']) if (typeof b.target?.[k] === 'string') found[`${at}/${k}`] = b.target[k]
+      if (b.target?.kind === 'setting' && 'value' in b.target) walk(settings.get(b.target.setting)?.value_type, b.target.value, `${at}/value`)
     }); break
   }
 }
@@ -204,9 +208,9 @@ function residualReferences(declaration, world) {
   for (const { ops, param, when_on } of REFS.op_params)
     if (o && ops.includes(o.name) && typeof o[param] === 'string' && (!when_on || when_on.includes(o.on))) found[`/declaration/logic/op/${param}`] = o[param]
   for (const [i, b] of (declaration.bindings ?? []).entries()) if (REFS.binding_kinds.includes(b.source?.kind)) found[`/declaration/bindings/${i}/source/ref`] = b.source.ref
-  for (const [k, v] of Object.entries(declaration.values ?? {})) typedReferences(world.settings.get(k)?.value_type, v, `/declaration/values/${ESC(k)}`, found)
-  for (const [k, f] of Object.entries(declaration.state_fields ?? {})) typedReferences(f.value_type, f.default, `/declaration/state_fields/${ESC(k)}/default`, found)
-  if (o && 'value' in o) typedReferences(o.value_type, o.value, '/declaration/logic/op/value', found)
+  for (const [k, v] of Object.entries(declaration.values ?? {})) typedReferences(world.settings.get(k)?.value_type, v, `/declaration/values/${ESC(k)}`, found, world.settings)
+  for (const [k, f] of Object.entries(declaration.state_fields ?? {})) typedReferences(f.value_type, f.default, `/declaration/state_fields/${ESC(k)}/default`, found, world.settings)
+  if (o && 'value' in o) typedReferences(o.value_type, o.value, '/declaration/logic/op/value', found, world.settings)
   return found
 }
 function pinErrors(image, world) {
@@ -329,6 +333,27 @@ for (const [validName, files] of Object.entries(WORLDS)) {
     'a setting value typed as a ref to capsule needs a pin')
   typed.capsules['monitor.damp.gate'].pins = { '/declaration/values/interaction.menu': { capsule: 'menus.default', revision: 1 } }
   assert.deepEqual(pinErrors(typed, worlds.get('damp-and-loop.json')), [], 'and passes once pinned')
+  // A keymap target that sets a setting carries a value of that setting's type, so setting interaction.menu names a
+  // capsule; a text setting set to a capsule-id-shaped string doesn't.
+  const keymap = read(join(IMAGES, 'valid', 'damp-and-loop.json')), gate = keymap.capsules['monitor.damp.gate']
+  gate.declaration.state_fields = { keys: { lifetime: 'session', audience: 'local', value_type: { kind: 'keymap' }, default: { bindings: [
+    { scope: 'focused', trigger: { kind: 'chord', chord: { key: 'm' } }, target: { kind: 'setting', setting: 'interaction.menu', do: 'set', value: 'menus.default' } },
+    { scope: 'focused', trigger: { kind: 'chord', chord: { key: 'n' } }, target: { kind: 'setting', setting: 'text.name', do: 'set', value: 'menus.default' } },
+  ] } } }
+  const set = '/declaration/state_fields/keys/default/bindings/0/target/value'
+  assert.deepEqual(pinErrors(keymap, worlds.get('damp-and-loop.json')), [`monitor.damp.gate: ${set} names menus.default but has no pin`],
+    'a keymap target setting a capsule-typed setting needs a pin; one setting text does not')
+  gate.pins = { [set]: { capsule: 'menus.default', revision: 1 } }
+  assert.deepEqual(pinErrors(keymap, worlds.get('damp-and-loop.json')), [], 'and passes once pinned')
+  // A reference nested in a list of records is found by the record field's type; a text field beside it is not.
+  const nested = read(join(IMAGES, 'valid', 'damp-and-loop.json')), holder = nested.capsules['monitor.damp.gate']
+  holder.declaration.state_fields = { links: { lifetime: 'session', audience: 'local', value_type: { kind: 'list', max_items: 4, item: { kind: 'object', fields: {
+    target: { kind: 'ref', to: 'capsule' }, note: { kind: 'text', max_bytes: 64, format: 'plain' } } } }, default: [{ target: 'menus.default', note: 'menus.default' }] } }
+  const item = '/declaration/state_fields/links/default/0/target'
+  assert.deepEqual(pinErrors(nested, worlds.get('damp-and-loop.json')), [`monitor.damp.gate: ${item} names menus.default but has no pin`],
+    'a capsule ref inside a record inside a list needs a pin')
+  holder.pins = { [item]: { capsule: 'menus.default', revision: 1 } }
+  assert.deepEqual(pinErrors(nested, worlds.get('damp-and-loop.json')), [], 'and passes once pinned')
 }
 
 // Each refused image is a valid one with stated changes and fails for its stated reason. A fix, where given, makes it

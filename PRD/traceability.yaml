@@ -9537,7 +9537,7 @@ files:
   - id: REQ-0024
     reviewed_revision: 3
     review_note: Added when ticket 135 merged with main (App image section of the README).
-  reviewed_sha256: f7e024a83e190f8ef4574f0c0828b3f81ed221aad6925c1638c74dc4f0c6a8e8
+  reviewed_sha256: 18dafa2ea9136c712319ca4a1f325f5ba9bf3bfc7be353af0bbe5da604627c3a
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -48860,7 +48860,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 117 - the image-format part of TST-0007; the compiler's identical-bytes check
       comes with the emitter.
-  reviewed_sha256: 74371b664958da88b9812d2fe2758c081a83891bf2092fa762d2fafbff8934ae
+  reviewed_sha256: ee5edb01482e444d90df43c8afe76111595c1915db930b40aa46cb4c9bed4539
 - path: capsuleer-schemas/examples/app-image/.gitattributes
   role: support
   mode: inline
@@ -49988,4 +49988,4 @@ files:
   - id: IMP-0009
     reviewed_revision: 4
     review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
-  reviewed_sha256: 0452eddcbcada07ddbea786c2bb4887714bf1853b57c0551435f05cd5a5cb0f1
+  reviewed_sha256: ab60c48f148ac92c379261bcf8acda93dfac61ac5a69e4610136ebc367f2167f
