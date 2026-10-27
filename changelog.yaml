@@ -637,3 +637,45 @@ entries:
       - Local cap-dev ran cargo build and cargo test in seat turns (tickets 114, 161, 179, 222). Hosted cap-dev-2's ticket 188 round 5 turn (run 20261027-204206-1d0168) ran cargo test --offline to exit 0 in 454.5 s, including the differential.
     evidence:
       - .github/workflows/traceability.yml
+  - date: "2026-10-27"
+    task_id: ticket_234_pc_label
+    summary: Trace confidentiality follows one program-counter label, access metadata names only what a target could reach or read, and state machines are bounded
+    status: verified
+    changes:
+      - validate.mjs replaces its per-channel control-flow rules with the label (decision trace_confidentiality_pc_label); access is judged by a run-independent closure of what the target contains, calls and reads, at every trace revision; state machines decide through one node per machine with bounded arrays. Merged as PR 71 (f6bc2cd) after three rounds.
+    verification:
+      - QA on 6a4777c - validate.mjs (49 valid, 333 refused), the confidentiality tables and PR 69 and 71 cases at old and current revisions, 3,000 transitions and actions in 1.3 ms, matrix and app-image checks, generate.mjs --check and cargo test (382/380/350, zero disagreements). CI passed, Codex found nothing on 6a4777c and the security review found nothing.
+    evidence:
+      - capsuleer-schemas/validate.mjs
+  - date: "2026-10-27"
+    task_id: ticket_232_types_phase
+    summary: Compiler stage three - the types phase
+    status: verified
+    changes:
+      - capc checks stored values, units and exact decimals, op signatures and compare inputs; every integer read goes through one JavaScript-compatible helper and every table mirrored from validate.mjs has a two-way parity test. Merged as PR 72 (569a885) after two rounds; the InterChat team adopted the PR for the ticket, since it was opened before the github_pr switch.
+    verification:
+      - QA on c273480 - the differential ran in 51.0 s with 382/380/350/307 agreements and zero disagreements, plus 16 compiler and 5 type tests. CI passed on the PR merged with ticket 234.
+    evidence:
+      - crates/capsule-compiler/src/types.rs
+    remaining_work:
+      - Codex on PR 72 found URI-format values refused (pattern engine) - ticket 252. Logic and text phases remain (ticket 258 is logic).
+  - date: "2026-10-27"
+    task_id: ticket_252_pattern_engine
+    summary: The compiler's pattern engine supports every escape the schemas use, and a pattern it can't compile is an explicit error
+    status: verified
+    changes:
+      - JavaScript-compatible character-class escapes, an audit that compiles every installed pattern, and C_PATTERN_INTERNAL kept through every call site. The first ticket through the github_pr flow - PR 73, merged by ticket merge as 2019fb2.
+    verification:
+      - QA on 08bff07 - cargo test 55.7 s cached, 382/380/350/307 agreements and zero disagreements, 21 compiler and 5 type tests; review compared whitespace with JavaScript across every Unicode scalar. CI passed and Codex found nothing.
+    evidence:
+      - crates/capsule-compiler/src/pattern.rs
+  - date: "2026-10-27"
+    task_id: interchat_github_flow
+    summary: Capsuleer merges tickets through InterChat's GitHub flow
+    status: verified
+    changes:
+      - Rules merge_mode github_pr and merge_needs_person false (decision interchat_github_pr). The lead skill's GitHub section describes the flow; the 28 tickets merged by hand earlier were recorded with ticket merge after confirming each commit was on main, and the three superseded ones (94, 114, 117) were recorded by the InterChat team against their integration tickets.
+    verification:
+      - Ticket 252 went through end to end - the host published PR 73 at implement, accepted the sign-off once CI and Codex were green, and ticket merge merged it on GitHub (2019fb2), fast-forwarded local main and recorded the ticket.
+    evidence:
+      - .claude/skills/capsuleer-lead/SKILL.md
