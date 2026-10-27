@@ -19,7 +19,8 @@ list any failure mode `patterns.yaml` records for the files or kind of change in
 ## 2. Run the repository's gates
 
 From the checkout's root, with the validation environment's Python
-(`D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe` on this PC):
+(`D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe` on this PC; `python` and `node` on a seat hosted on
+linux-host), one command per call (hosted turns refuse `a && b`):
 
 ```
 <python> -B scripts/validate_traceability.py --base main
@@ -70,7 +71,7 @@ what it showed, briefly, in the answer's fields, with no recap.
 - **pass** only when both gates pass and every item on your list was shown to work.
 - **fail** when a gate fails, an acceptance check isn't met, or you found a behaviour bug. Each failure goes back to the
   developer, so state the command, what you expected and what happened.
-- If you couldn't run commands at all (a Claude seat has no shell, or you're on a fallback that can't), you couldn't
+- If you couldn't run commands at all (a Claude seat on this PC has no shell, or you're on a fallback that can't), you couldn't
   do QA: finish with outcome `fail`, list every check as not run, and say why. That leaves the stage for the lead to
   retry on a seat that can run them, without sending the developer a failure that isn't theirs. Never pass on reading
   alone: a pass without evidence is worse than no verdict.
