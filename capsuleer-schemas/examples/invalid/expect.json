@@ -1,4 +1,6 @@
 {
+ "change-set-revision-same.json": "revisions.control has stored revision 2, given revision 2; expected 3",
+ "change-set-revision-lower.json": "revisions.control has stored revision 2, given revision 1; expected 3",
  "change-set-bad-capsule.json": "put[1].capsule): type missing_type does not exist",
  "change-set-stale.json": "monitor.damp.minimum replaces revision 2, current revision 1",
  "change-set-delete-used.json": "delete[0]: capsule monitor.damp is still used by",

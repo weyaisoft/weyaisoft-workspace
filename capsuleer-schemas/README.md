@@ -346,7 +346,8 @@ hook. Ownership comes from the installing app, never from the package.
 `schemas/change-set.schema.json` defines `capsuleer/change-set@1`. It carries an id, maker, intent,
 `base_world_revision`, `check_only`, whole-capsule `put` entries with `replaces_revision`, revisioned `delete`
 entries and text entries keyed by locale. New capsules use `replaces_revision: null`; edits and deletions must
-name the current capsule revision. A capsule may appear only once across puts and deletes.
+name the current capsule revision. A replacement's own `revision` must equal the stored revision plus one;
+keeping, lowering or skipping revisions is refused. A capsule may appear only once across puts and deletes.
 
 The validator applies the whole set to a private copy of the supplied world, then checks every capsule and
 reference against that copy. A script and its trigger, or a capsule and its title text, can be created together.
@@ -370,12 +371,12 @@ node validate.mjs
 
 It checks every schema and refuses any schema keyword it doesn't support, so nothing goes silently unchecked. It
 checks the schema index, catalogue, core types and that every op has a signature, and runs comparison regressions.
-The 33 valid examples must pass together. Each of the 75 invalid examples must be refused for its stated reason:
+The 34 valid examples must pass together. Each of the 77 invalid examples must be refused for its stated reason:
 
 | Area | Refused examples |
 |---|---|
 | Packages | a script field, an unshipped renderer |
-| Change sets | a bad capsule among good ones, a stale replaced revision, a deletion still used by other capsules |
+| Change sets | a bad capsule among good ones, a stale replaced revision, unchanged or lowered replacement revisions, a deletion still used by other capsules |
 | Ops, events and effects | a port the op lacks, a compare of two different types, a trigger on an unknown event, an emit of an uncatalogued event, an effect step on an unknown action, an effect step lowering `moves_money`, a script over its `max_effects` |
 | Approval and supplied inputs | a request action without approval, a select without its then input, an effect without its amount parameter |
 | Type ports and joined loop exits | an unknown port on a package-defined logic type, a shared body/done effect exceeding its script's maximum |
