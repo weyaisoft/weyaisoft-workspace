@@ -2,10 +2,9 @@
 # Planning and traceability
 
 Every substantive planning entry is an item with a permanent ID. Each item is
-defined once; other records link to it. The initial records describe the
-user-requested traceability infrastructure.
-Product planning has not started; add Capsuleer's first
-brainstorm items from `BRN-0002`.
+defined once; other records link to it. Items 0001 to 0006 describe the
+repository's own tooling; the rest plan the product, starting with the first
+release, CAS (`REQ-0022`).
 
 | File | Item prefix | Examples of item kinds |
 | --- | --- | --- |

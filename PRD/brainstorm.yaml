@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0001
-revision: 18
+revision: 20
 document: brainstorm
 status: draft
 title: Brainstorm
@@ -23,13 +23,15 @@ items:
     summary: Adopt App_Shell's traceability infrastructure at the user's request.
   evidence: []
 - id: BRN-0002
-  revision: 1
+  revision: 2
   kind: infrastructure_idea
   title: Run the work as a dev team with a defined workflow per role
-  description: 'owner asked for Capsuleer to work like a proper dev team on InterChat: a tech lead (this repo''s
+  description: owner asked for Capsuleer to work like a proper dev team on InterChat - a tech lead (this repo's
     Claude Code session), developers, a code reviewer and QA as seats, each following a written workflow for its
-    role, with efficiency built into each, mixed Claude and GPT models with same-strength fallbacks, and GitHub pull
-    requests reviewed by Codex before owner approves each merge.'
+    role, with efficiency built into each, mixed Claude and GPT models chosen by how well each does the task in
+    hand (decision model_per_task), and GitHub pull requests reviewed by Codex. The lead merges once the
+    required checks pass and review findings that affect real use are fixed, without asking owner first
+    (decision push_and_merge_without_asking).
   status: accepted
   origin_ids:
   - BRN-0002
@@ -37,6 +39,8 @@ items:
   history:
   - revision: 1
     summary: Record owner's request for a dev team with per-role workflows.
+  - revision: 2
+    summary: Bring the merge and fallback rules up to date with decisions push_and_merge_without_asking and model_per_task (plan audit).
   evidence: []
 - id: BRN-0003
   revision: 1

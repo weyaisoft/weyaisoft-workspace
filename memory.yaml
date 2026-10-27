@@ -66,7 +66,7 @@ context:
   - id: method_source
     description: The planning, tracking, agent and Git method is adopted from D:/Projects/App_Shell (decision adopt_app_shell_method). Its validator and schemas are copies; port later App_Shell fixes deliberately.
   - id: planning_documents
-    description: Product planning has not started. PRD/ holds the traceability infrastructure items (BRN/REQ/ARC/IMP/TST-0001) and the dev-team role workflows (BRN/REQ/ARC/IMP/TST-0002).
+    description: PRD/ holds the full plan for the first release, CAS (REQ-0022, release gate TST-0021), and for the agent harness after it (draft), beside the repository's own tooling items (0001-0006). An independent plan audit on 2026-10-27 (Sol review, fixed the same day) aligned the brainstorm, requirements, architecture and implementation plan. The capsule compiler and store architecture (ARC-0009, ARC-0014) stay draft until spikes S3 and S4 (IMP-0007, IMP-0010) prove them.
     files:
       - PRD/brainstorm.yaml
       - PRD/prd.yaml
