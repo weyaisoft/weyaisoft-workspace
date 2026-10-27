@@ -305,16 +305,16 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
     finished layout switch or a refused change;
   - `open_capsule` (navigate): opens, shows and focuses a capsule, so a script can take a person to a page or
     pop-out it is about.
-- **Groups.** For hosts and for belonging to a program or script, a group's members count as its parent's: a host
+- **Groups.** For hosts and for belonging to a program, script or state machine, a group's members count as its parent's: a host
   that takes a type takes it inside a group too.
 
 ## Variable lifetime, instance state and timer controls
 
 Variables require `lifetime` and `audience` alongside `value_type` and starting `value`. Unknown or
 missing declarations are refused. `audience` replaces the old `scope` field without changing its
-local/shared meaning: local variables live inside a program or script and are wired there; shared
+local/shared meaning: local variables live inside a program, script or state machine and are wired there; shared
 variables may be read by permitted components through a variable binding. All set steps for one
-variable still belong to one script. Existing variable examples now declare session lifetimes.
+variable belong to one writing script or state machine. CAS machine variables declare session lifetimes.
 
 | Lifetime | Value lasts |
 |---|---|
@@ -725,12 +725,52 @@ producer type or an action lacking help (the current effect `purpose`) fails.
 Renderer producers reflect the catalogue's renderer role, rather than a runtime
 gesture test. The report also names ops without concrete port witnesses.
 
+State-machine transitions receive catalogued events, but the matrix currently
+lists receivers through op payloads. Including machine transition receivers is
+left for the matrix follow-up (ticket 108).
+
 Run `node capsuleer-schemas/matrix.mjs --check` to refuse stale or missing committed
 output and contract errors. Run `node capsuleer-schemas/matrix.test.mjs` for
 determinism, catalogue coverage, real checker pairing probes and planted error/gap
 regressions. The tests write only to a fresh system temporary directory and remove
 it afterwards, so they can run in a read-only checkout. JSON uses sorted keys and
 LF endings so regeneration is byte-identical.
+
+## State machines
+
+A `state_machine` capsule declares `machine.states`, `initial`, `transitions` and
+`max_steps_per_event`. Each state has a token `name` and ordered `entry` and `exit`
+arrays of owned action capsule IDs. Each transition declares `from`, `to`, a
+catalogued `event`, integer `priority` and an optional `guard` port reference.
+The highest priority eligible transition runs first. Its exit actions run before
+the state changes, then its target's entry actions run. Initial entry runs when
+the machine starts. A guard selects only on a known true value; an omitted guard
+makes a transition unconditional for its event.
+
+Guards read boolean output ports from children in the machine's `nodes` host.
+Actions run those children's catalogued ops. `set` and `effect` steps can be
+machine actions; other script control steps belong in a script called through
+`use`. The ordinary op signatures, required inputs, unit checks, effect approval
+and timeout rules still apply. Local variables may belong to a machine.
+Machines can wire their children and are covered by the existing node, fan and
+component-depth limits. An effect or set child must appear in an entry or exit.
+
+Unknown states or events, ambiguous equal priorities for one state/event,
+unreachable states and cycles consisting entirely of unguarded transitions are
+refused. Guarded cycles have the explicit per-event transition limit. That limit
+cannot exceed the catalogue's `logic.step_budget` ceiling. The checker also
+bounds transition dispatches plus entry/exit action invocations against the
+effective run step budget, including applicable system overrides. Guard evaluation,
+called components, time, memory and emitted causal chains share the run budgets;
+the runtime enforces these counters and fails an exhausted limit with its coded
+run error. This schema change does not execute machines.
+
+For example, `casmachines.popout` in [state-machines.json](examples/valid/state-machines.json)
+starts `docked`. `gesture.long_press` moves it to `floating`, where ordered entry
+actions set its local mode and invoke `open_capsule` on the event's capsule.
+A guarded `gesture.press` returns it to `docked`. The same fixture expresses drag
+release deltas, a bar's hidden/visible modes and compact/full layout switching.
+Drag events arrive once on release; pointer tracking remains the renderer's job.
 
 ## Open, not in version 1
 

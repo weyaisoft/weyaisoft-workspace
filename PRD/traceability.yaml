@@ -9525,7 +9525,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: c4914dae073b33e00315dc118d2b417e8360bad69740421879c873a7d2a7272e
+  reviewed_sha256: f020b3b6d74a79bb8b1fb86d9281e27de1b0763b636d079096d0195540568521
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -9720,7 +9720,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
       retention and execution remain IMP-0011.
-  reviewed_sha256: efaf7c02b43c7b7631144f622fb1a2044df3178d3def5621955d90ebf9789cfc
+  reviewed_sha256: ad8a8bd9808bc836cad229c238293bbfe30218f4063358b9e8237cac6b11e0ad
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -9930,7 +9930,91 @@ files:
     reviewed_revision: 1
     review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of IMP-0022; reviewed
       against revision 1.
-  reviewed_sha256: cc581fab9bf0e625219a89d9afe5982dcfa035d78e91cc61491bd400b1759b81
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: 35e3ffb1b9c4e16d1d094e233dc389a63303a63a7f50912495557bb701354737
 - path: capsuleer-schemas/examples/invalid/app-with-home.json
   role: support
   mode: manifest
@@ -19476,7 +19560,7 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 1.
-  reviewed_sha256: 5f7b1647f5ad28b4a0c78694b0deb5d0a4fff861f14a50ff716142feb8c7a589
+  reviewed_sha256: 9796eae5bdbdeda337bb9f783969cfd8983e6558f527ea2feabd39dd27b132d8
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -20050,6 +20134,3755 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
   reviewed_sha256: 7a7dc023bf211745fc2f4c411e418939e1098c99812f4719c4f2a740f046d68a
+- path: capsuleer-schemas/examples/invalid/machine-action-control.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: 00b6da81f2397b5edccaba06a8809850d98b2b9df5844f18327ebf3165d7f36f
+- path: capsuleer-schemas/examples/invalid/machine-action-no-op.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: 6500407b1ba564e882eedd2f245102c16fccbb82c3c1fbbcc7ea047af9d14f58
+- path: capsuleer-schemas/examples/invalid/machine-budget.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: 41bb999c9abe75747e0f7258f4af83817c41433206403a8335cff7ee6c0e4fbd
+- path: capsuleer-schemas/examples/invalid/machine-ceiling.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: 644e9b514c1eca0b000f4b1d690369c3479dda835cb3abeb49c4198d5de10440
+- path: capsuleer-schemas/examples/invalid/machine-cycle.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: 021479ab5d802e0f94b27dd24ccb1c06f0f8371467b0af4b8e4f21a790c43e63
+- path: capsuleer-schemas/examples/invalid/machine-effect.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: 4575a8fd9a1668f9c381d8a65d64a0a69d4616b4821080bacd74f1fdee2b7885
+- path: capsuleer-schemas/examples/invalid/machine-entry.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: 3fc359e48a0fa91313421a0695628b8df4fd423799a7f2c16d3e3178ecc26045
+- path: capsuleer-schemas/examples/invalid/machine-event.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: ec83e67f251556cbca12db2183e0af3212107ceac689483372bdb550d2d23f9d
+- path: capsuleer-schemas/examples/invalid/machine-exit.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: bdcb7607232dc7a8dc8f23118b04074cdc5adf2fa773b5e251f66ee0cbbe8109
+- path: capsuleer-schemas/examples/invalid/machine-foreign-action.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: 4c8b7ff22a7bb60be00b5ae5a35d164e86b007a2ada2481c522f10169de35509
+- path: capsuleer-schemas/examples/invalid/machine-foreign-guard.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: 45af2a4fa8b11726673264d23872e4fcd0d90fb72c9117ec12d8b353ee020aba
+- path: capsuleer-schemas/examples/invalid/machine-from.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: 92bdf06093437350076e2a1ea38bdae63396a40158df3e0f7cb1f427ac2808a5
+- path: capsuleer-schemas/examples/invalid/machine-guard.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: d32042881acc6672a375251acb4f9104aabec34d9e2e1d51430a8f91224a482c
+- path: capsuleer-schemas/examples/invalid/machine-initial.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: 6c9750cc34682cc3dd350c1db36f222bd8857e6b870c6f79b6e258bddd96d250
+- path: capsuleer-schemas/examples/invalid/machine-no-declaration.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: c7b8fefd937e6a3982d1b5f041383da239034970bbbe1dc1ec647b103ba479db
+- path: capsuleer-schemas/examples/invalid/machine-nodes.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: 39a65ef6fe8d58c6c13d360eef7e8259e0bcb09d38664e5a5e8acdb903de69eb
+- path: capsuleer-schemas/examples/invalid/machine-priority.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: dd768165d362f7a2bc599f5f8a0bcc5c80e8e0b7288526429fdaebe5fa0c852e
+- path: capsuleer-schemas/examples/invalid/machine-state-repeat.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: 785528343d4f16f5bef1de4e92d081e9bc8ae28bc9d312f69ffc01c8ddd875c5
+- path: capsuleer-schemas/examples/invalid/machine-step-zero.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: 4b4231f9a2fc116620f9716396820126f687c95e572252fa77f1522ebb0840bb
+- path: capsuleer-schemas/examples/invalid/machine-to.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: 06b5039e66447765b888fe3acc5d8e3f4f686be5cb69f3be17da561e9b271702
+- path: capsuleer-schemas/examples/invalid/machine-unlisted-action.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: afbe27cd377d8254630bc3d32f51b9821185d55626c7864ba6c817a31b313a04
+- path: capsuleer-schemas/examples/invalid/machine-unreachable.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: 364bf5f6d6d29853a720d771a2017d2418bb63ca02a6de402c56a9289ee08a7f
+- path: capsuleer-schemas/examples/invalid/machine-wrong-type.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: 0d16360fd330e0ada2b751e7ec05470af387834baca5278e90aa475036bafe2e
 - path: capsuleer-schemas/examples/invalid/menu-link-loop.json
   role: support
   mode: manifest
@@ -40123,6 +43956,169 @@ files:
     review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
       retention and execution remain IMP-0011.
   reviewed_sha256: 5728bdeac88c7a6c4ea9b4986983a9bfa1ec07580a8ac9378500d03326655b4c
+- path: capsuleer-schemas/examples/valid/state-machines.json
+  role: test
+  mode: manifest
+  reason: JSON fixture checks ticket 94 machine states, events, guards, actions and bounds; JSON has no
+    native trace comment.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
+      contracts.
+  reviewed_sha256: c745411773d0683ce33e51536e747bf8695de92893ba74475bc81e024e134750
 - path: capsuleer-schemas/examples/valid/tab-family.json
   role: support
   mode: manifest
@@ -41165,6 +45161,8 @@ files:
   - capsuleer-schemas/examples/valid/run-rules.json
   - capsuleer-schemas/examples/valid/setting-field-family.json
   - capsuleer-schemas/examples/valid/setting-field-width.json
+  - capsuleer-schemas/examples/valid/state-and-time.json
+  - capsuleer-schemas/examples/valid/state-machines.json
   - capsuleer-schemas/examples/valid/tab-family.json
   - capsuleer-schemas/examples/valid/tab-lounge.json
   - capsuleer-schemas/examples/valid/table-rooms.json
@@ -41291,7 +45289,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 6f2525404e95cc4d514056ae0baa9daebbab84a7c6d9039dc16e6c348112992c
+  reviewed_sha256: 9ed10c0a56d6bb111dc9fc2b2ae035937b1b105d5edacb00d72d20e59df8c99d
 - path: capsuleer-schemas/matrix/drives.json
   role: support
   mode: generated
@@ -41332,6 +45330,8 @@ files:
   - capsuleer-schemas/examples/valid/run-rules.json
   - capsuleer-schemas/examples/valid/setting-field-family.json
   - capsuleer-schemas/examples/valid/setting-field-width.json
+  - capsuleer-schemas/examples/valid/state-and-time.json
+  - capsuleer-schemas/examples/valid/state-machines.json
   - capsuleer-schemas/examples/valid/tab-family.json
   - capsuleer-schemas/examples/valid/tab-lounge.json
   - capsuleer-schemas/examples/valid/table-rooms.json
@@ -41458,7 +45458,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 07f6e4270284f320ad7cdb269dfc47a43f82aecbdb3eb2272c7b8b256320e0eb
+  reviewed_sha256: aabbefaeaa65742ebad39963b6b1c633f9d517c62d81bb4dd0454da85f3ae409
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -41499,6 +45499,8 @@ files:
   - capsuleer-schemas/examples/valid/run-rules.json
   - capsuleer-schemas/examples/valid/setting-field-family.json
   - capsuleer-schemas/examples/valid/setting-field-width.json
+  - capsuleer-schemas/examples/valid/state-and-time.json
+  - capsuleer-schemas/examples/valid/state-machines.json
   - capsuleer-schemas/examples/valid/tab-family.json
   - capsuleer-schemas/examples/valid/tab-lounge.json
   - capsuleer-schemas/examples/valid/table-rooms.json
@@ -41625,7 +45627,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 41bc2829cf8a9f46388bd577431fe074d77e1b1f9bded94adb04035c27a329ed
+  reviewed_sha256: 71ee6caec3ddddb8a56cba9fd6135561ac10c00a557361a0fdf081721545be82
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -41666,6 +45668,8 @@ files:
   - capsuleer-schemas/examples/valid/run-rules.json
   - capsuleer-schemas/examples/valid/setting-field-family.json
   - capsuleer-schemas/examples/valid/setting-field-width.json
+  - capsuleer-schemas/examples/valid/state-and-time.json
+  - capsuleer-schemas/examples/valid/state-machines.json
   - capsuleer-schemas/examples/valid/tab-family.json
   - capsuleer-schemas/examples/valid/tab-lounge.json
   - capsuleer-schemas/examples/valid/table-rooms.json
@@ -41792,7 +45796,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: b21b4f10db13608cf13dfa7bc1388844bc4aa24540064e88325ed6aba68ae601
+  reviewed_sha256: 1a06633f51593031ee070edee8e08859e88e7e5b6452f3bcac47001522a71792
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -42000,7 +46004,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
       retention and execution remain IMP-0011.
-  reviewed_sha256: 0b84f1b3c3de125373de8713dff1a2927c44655cd1a0a4f3d12db1bb5fdd2246
+  reviewed_sha256: 64bfb30a90be6173013f9d5a150b5ac4d9e6f88ff9331bff8edb38b0a1bd62ee
 - path: capsuleer-schemas/schemas/change-set.schema.json
   role: implementation
   mode: manifest
@@ -43106,7 +47110,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: f104bfd51f9f872ba545a735f1851202285eb61620275ed59e1f26d649dc1f95
+  reviewed_sha256: c67ccf9abfe4f38e962b8fa98ae343573b4f569cdadd7c170d12c71186f9440f
 - path: changelog.yaml
   role: support
   mode: inline

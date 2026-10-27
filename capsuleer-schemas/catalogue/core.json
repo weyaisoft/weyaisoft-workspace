@@ -270,6 +270,85 @@
  "types": [
   {
    "schema": "capsuleer/capsule-type@1",
+   "id": "state_machine",
+   "version": 1,
+   "label_key": "type.state_machine",
+   "purpose": "An event-driven machine with declared states, guarded priority transitions and bounded ordered actions.",
+   "renderer": "logic_graph",
+   "forms": [
+    "full",
+    "compact",
+    "icon"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "group:logic": "on",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "node",
+     "label_key": "part.node"
+    },
+    {
+     "name": "port",
+     "label_key": "part.port"
+    }
+   ],
+   "locked_reason_key": "type.state_machine.locked_reason",
+   "hosts": [
+    {
+     "name": "nodes",
+     "label_key": "host.nodes",
+     "accepts": [
+      "rule",
+      "cell",
+      "variable",
+      "use",
+      "step",
+      "program"
+     ],
+     "max_children": 500,
+     "arrangement": "free"
+    }
+   ],
+   "logic": {
+    "op": "state_machine"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
    "id": "app",
    "version": 1,
    "label_key": "type.app",
@@ -2514,6 +2593,15 @@
   }
  ],
  "ops": [
+  {
+   "name": "state_machine",
+   "purpose": "Run the capsule machine declaration: highest priority eligible transition, exit actions then entry actions, bounded by max_steps_per_event and the existing run budgets. Exceeding a bound fails with step_budget.",
+   "params": {},
+   "ports": [],
+   "ports_from": { "source": "interface" },
+   "exits": [],
+   "stateful": true
+  },
   {
    "name": "fail",
    "purpose": "Fails a run with a catalogued code and a text-key reason. Runs on a rule or a script step; errors leave through catch or finally, otherwise end the run.",
