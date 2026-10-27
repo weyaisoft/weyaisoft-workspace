@@ -9687,7 +9687,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
       regressions (ticket 114 round 2).
-  reviewed_sha256: 962c607bafb215103412b04cdcbf9954c932f51765c923db6127056ba46deda8
+  reviewed_sha256: efb429324b281a24bbe918d5e4e32b03e423785a6cc985ddd531d7da572686d2
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -49795,7 +49795,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 117 - the image-format part of TST-0007; the compiler's identical-bytes check
       comes with the emitter.
-  reviewed_sha256: ee5edb01482e444d90df43c8afe76111595c1915db930b40aa46cb4c9bed4539
+  reviewed_sha256: 9f908c3b8dae72cfed1e63620ed5f0b8acc01cb8f2c08105a5b2145873b85526
 - path: capsuleer-schemas/examples/app-image/.gitattributes
   role: support
   mode: inline
@@ -50708,7 +50708,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 4
     review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
-  reviewed_sha256: 27ce00da88c77f41c57d0720fda82cdf80da604ed84e6bd562d34e46dd59fcae
+  reviewed_sha256: 4ceb0443a00cc20f1d175a06651d41190bbf471efdd3e383221cbea9c671532e
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
@@ -50780,7 +50780,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 4
     review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
-  reviewed_sha256: e78a6baa02ece4410780154361bbbc57a23f7c7b028908326c298373501d8b50
+  reviewed_sha256: 7af96a9010268fc54c455a93a049320795e3bd89f907d14a2f80fc7c9e0898ab
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
@@ -50852,7 +50852,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 4
     review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
-  reviewed_sha256: e73d2957e585736fa45873372f23a481775ad416eb01f00131840ad59818482b
+  reviewed_sha256: 4472dbc5103bfbc1a73ac0117d02dc9fffb739997258050899dcaf0a6af004c7
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest
@@ -50923,4 +50923,4 @@ files:
   - id: IMP-0009
     reviewed_revision: 4
     review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
-  reviewed_sha256: ab60c48f148ac92c379261bcf8acda93dfac61ac5a69e4610136ebc367f2167f
+  reviewed_sha256: e3d7a6875c701919bad9a01a54b236b87cb7b729ae0498cb97e117a7ddf435df
