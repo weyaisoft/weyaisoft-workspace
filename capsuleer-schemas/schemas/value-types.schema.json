@@ -466,7 +466,7 @@
       }
     },
     "Runtime": {
-      "description": "A runtime value on a port: known (with its value), unknown (missing input, with a reason) or error (with a reason). Only a known true passes a gate.",
+      "description": "A runtime value on a port: known (with its value), unknown (missing input, with a reason) or error (with a catalogued code and reason). Only a known true passes a gate.",
       "oneOf": [
         {
           "type": "object",
@@ -504,14 +504,20 @@
           "additionalProperties": false,
           "required": [
             "state",
+            "code",
             "reason"
           ],
           "properties": {
             "state": {
               "const": "error"
             },
+            "code": {
+              "description": "An id from the errors catalogue; the reason explains this particular failure.",
+              "$ref": "#/$defs/Token"
+            },
             "reason": {
               "type": "string",
+              "minLength": 1,
               "maxLength": 200
             }
           }

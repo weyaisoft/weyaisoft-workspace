@@ -18,7 +18,7 @@
   ],
   "properties": {
     "errors": {
-      "description": "Stable run-overrun codes. Measuring and reporting these during execution belongs to the runtime.",
+      "description": "Stable codes for declared failures, timeouts, approval expiry and run overruns. Raising and handling them during execution belongs to the runtime.",
       "type": "array", "minItems": 1,
       "items": {
         "type": "object", "additionalProperties": false, "required": ["id", "description"],
@@ -247,7 +247,9 @@
               "then",
               "else",
               "body",
-              "done"
+              "done",
+              "catch",
+              "finally"
             ]
           }
         },

@@ -1,0 +1,74 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "cs.error-compensation-signature",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Check the refusal for compensation signature.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "errorcases.s.undo",
+        "type": {
+          "id": "step",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "errorcases"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.errorcases.s.undo.title",
+          "intent": "Declares the error-handling contract for s.undo.",
+          "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+        },
+        "logic": {
+          "op": {
+            "name": "effect",
+            "action": "open_capsule",
+            "moves_money": false,
+            "needs_approval": false,
+            "timeout_ms": 300000
+          }
+        },
+        "bindings": [
+          {
+            "port": "capsule",
+            "source": {
+              "kind": "context",
+              "ref": "layout.previous"
+            }
+          }
+        ],
+        "home": {
+          "capsule": "errorcases.s",
+          "host": "steps"
+        },
+        "ports": [
+          {
+            "name": "wrong",
+            "direction": "in",
+            "value_type": {
+              "kind": "bool"
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

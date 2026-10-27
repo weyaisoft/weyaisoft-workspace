@@ -1,0 +1,1360 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "errorcases",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.uncaught",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.uncaught.title",
+        "intent": "Declares the uncaught failure contract for uncaught.",
+        "description": "A static declaration of default timeouts and an uncaught failure that ends its script."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "flow": [
+        {
+          "from": "errorcases.uncaught.go",
+          "exit": "next",
+          "to": "errorcases.uncaught.call"
+        },
+        {
+          "from": "errorcases.uncaught.call",
+          "exit": "next",
+          "to": "errorcases.uncaught.wait"
+        },
+        {
+          "from": "errorcases.uncaught.wait",
+          "exit": "next",
+          "to": "errorcases.uncaught.fail"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.uncaught.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.uncaught.go.title",
+        "intent": "Declares the uncaught failure contract for uncaught.go.",
+        "description": "A static declaration of default timeouts and an uncaught failure that ends its script."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "errorcases.uncaught",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.uncaught.call",
+      "type": {
+        "id": "use",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.uncaught.call.title",
+        "intent": "Declares the uncaught failure contract for uncaught.call.",
+        "description": "A static declaration of default timeouts and an uncaught failure that ends its script."
+      },
+      "logic": {
+        "op": {
+          "name": "use",
+          "component": "errorcases.helper",
+          "revision": 1
+        }
+      },
+      "home": {
+        "capsule": "errorcases.uncaught",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.uncaught.wait",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.uncaught.wait.title",
+        "intent": "Declares the uncaught failure contract for uncaught.wait.",
+        "description": "A static declaration of default timeouts and an uncaught failure that ends its script."
+      },
+      "logic": {
+        "op": {
+          "name": "wait",
+          "event": "gesture.press"
+        }
+      },
+      "home": {
+        "capsule": "errorcases.uncaught",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.uncaught.fail",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.uncaught.fail.title",
+        "intent": "Declares the uncaught failure contract for uncaught.fail.",
+        "description": "A static declaration of default timeouts and an uncaught failure that ends its script."
+      },
+      "logic": {
+        "op": {
+          "name": "fail",
+          "code": "cancelled",
+          "reason_key": "errorcases.reason.cancelled"
+        }
+      },
+      "home": {
+        "capsule": "errorcases.uncaught",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.failure.unknown_input",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.failure.unknown_input.title",
+        "intent": "Declares the error-handling contract for failure.unknown_input.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "fail",
+          "code": "unknown_input",
+          "reason_key": "errorcases.reason.unknown_input"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.failure.div_by_zero",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.failure.div_by_zero.title",
+        "intent": "Declares the error-handling contract for failure.div_by_zero.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "fail",
+          "code": "div_by_zero",
+          "reason_key": "errorcases.reason.div_by_zero"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.failure.overflow",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.failure.overflow.title",
+        "intent": "Declares the error-handling contract for failure.overflow.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "fail",
+          "code": "overflow",
+          "reason_key": "errorcases.reason.overflow"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.failure.timeout",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.failure.timeout.title",
+        "intent": "Declares the error-handling contract for failure.timeout.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "fail",
+          "code": "timeout",
+          "reason_key": "errorcases.reason.timeout"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.failure.refused",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.failure.refused.title",
+        "intent": "Declares the error-handling contract for failure.refused.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "fail",
+          "code": "refused",
+          "reason_key": "errorcases.reason.refused"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.failure.cancelled",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.failure.cancelled.title",
+        "intent": "Declares the error-handling contract for failure.cancelled.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "fail",
+          "code": "cancelled",
+          "reason_key": "errorcases.reason.cancelled"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.failure.not_approved",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.failure.not_approved.title",
+        "intent": "Declares the error-handling contract for failure.not_approved.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "fail",
+          "code": "not_approved",
+          "reason_key": "errorcases.reason.not_approved"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.failure.parse_failed",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.failure.parse_failed.title",
+        "intent": "Declares the error-handling contract for failure.parse_failed.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "fail",
+          "code": "parse_failed",
+          "reason_key": "errorcases.reason.parse_failed"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.failure.approval_expired",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.failure.approval_expired.title",
+        "intent": "Declares the error-handling contract for failure.approval_expired.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "fail",
+          "code": "approval_expired",
+          "reason_key": "errorcases.reason.approval_expired"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.failure.step_budget",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.failure.step_budget.title",
+        "intent": "Declares the error-handling contract for failure.step_budget.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "fail",
+          "code": "step_budget",
+          "reason_key": "errorcases.reason.step_budget"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.failure.time_budget",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.failure.time_budget.title",
+        "intent": "Declares the error-handling contract for failure.time_budget.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "fail",
+          "code": "time_budget",
+          "reason_key": "errorcases.reason.time_budget"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.failure.memory_budget",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.failure.memory_budget.title",
+        "intent": "Declares the error-handling contract for failure.memory_budget.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "fail",
+          "code": "memory_budget",
+          "reason_key": "errorcases.reason.memory_budget"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.failure.value_size",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.failure.value_size.title",
+        "intent": "Declares the error-handling contract for failure.value_size.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "fail",
+          "code": "value_size",
+          "reason_key": "errorcases.reason.value_size"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.failure.chain_budget",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.failure.chain_budget.title",
+        "intent": "Declares the error-handling contract for failure.chain_budget.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "fail",
+          "code": "chain_budget",
+          "reason_key": "errorcases.reason.chain_budget"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.failure.queue_full",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.failure.queue_full.title",
+        "intent": "Declares the error-handling contract for failure.queue_full.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "fail",
+          "code": "queue_full",
+          "reason_key": "errorcases.reason.queue_full"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.helper",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.helper.title",
+        "intent": "Declares the error-handling contract for helper.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "flow": [
+        {
+          "from": "errorcases.helper.go",
+          "exit": "next",
+          "to": "errorcases.helper.end"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.helper.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.helper.go.title",
+        "intent": "Declares the error-handling contract for helper.go.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "errorcases.helper",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.helper.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.helper.end.title",
+        "intent": "Declares the error-handling contract for helper.end.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "errorcases.helper",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.s",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.s.title",
+        "intent": "Declares the error-handling contract for s.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 100
+        }
+      },
+      "finally": "errorcases.s.cleanup",
+      "flow": [
+        {
+          "from": "errorcases.s.go",
+          "exit": "next",
+          "to": "errorcases.s.work"
+        },
+        {
+          "from": "errorcases.s.work",
+          "exit": "next",
+          "to": "errorcases.s.call"
+        },
+        {
+          "from": "errorcases.s.call",
+          "exit": "next",
+          "to": "errorcases.s.wait"
+        },
+        {
+          "from": "errorcases.s.wait",
+          "exit": "next",
+          "to": "errorcases.s.branch"
+        },
+        {
+          "from": "errorcases.s.branch",
+          "exit": "then",
+          "to": "errorcases.s.fail"
+        },
+        {
+          "from": "errorcases.s.branch",
+          "exit": "else",
+          "to": "errorcases.s.success"
+        },
+        {
+          "from": "errorcases.s.fail",
+          "exit": "catch",
+          "to": "errorcases.s.recover",
+          "codes": [
+            "refused"
+          ]
+        },
+        {
+          "from": "errorcases.s.wait",
+          "exit": "catch",
+          "to": "errorcases.s.recover",
+          "codes": [
+            "timeout"
+          ]
+        },
+        {
+          "from": "errorcases.s.call",
+          "exit": "catch",
+          "to": "errorcases.s.recover",
+          "codes": [
+            "timeout"
+          ]
+        },
+        {
+          "from": "errorcases.s.work",
+          "exit": "catch",
+          "to": "errorcases.s.recover",
+          "codes": [
+            "approval_expired",
+            "not_approved"
+          ]
+        },
+        {
+          "from": "errorcases.s.go",
+          "exit": "finally",
+          "to": "errorcases.s.cleanup"
+        },
+        {
+          "from": "errorcases.s.work",
+          "exit": "finally",
+          "to": "errorcases.s.cleanup"
+        },
+        {
+          "from": "errorcases.s.call",
+          "exit": "finally",
+          "to": "errorcases.s.cleanup"
+        },
+        {
+          "from": "errorcases.s.wait",
+          "exit": "finally",
+          "to": "errorcases.s.cleanup"
+        },
+        {
+          "from": "errorcases.s.branch",
+          "exit": "finally",
+          "to": "errorcases.s.cleanup"
+        },
+        {
+          "from": "errorcases.s.fail",
+          "exit": "finally",
+          "to": "errorcases.s.cleanup"
+        },
+        {
+          "from": "errorcases.s.success",
+          "exit": "finally",
+          "to": "errorcases.s.cleanup"
+        },
+        {
+          "from": "errorcases.s.recover",
+          "exit": "finally",
+          "to": "errorcases.s.cleanup"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.s.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.s.go.title",
+        "intent": "Declares the error-handling contract for s.go.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "errorcases.s",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.s.work",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.s.work.title",
+        "intent": "Declares the error-handling contract for s.work.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "open_capsule",
+          "moves_money": false,
+          "needs_approval": false,
+          "compensate": "errorcases.s.undo"
+        }
+      },
+      "bindings": [
+        {
+          "port": "capsule",
+          "source": {
+            "kind": "context",
+            "ref": "layout.next"
+          }
+        }
+      ],
+      "home": {
+        "capsule": "errorcases.s",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.s.undo",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.s.undo.title",
+        "intent": "Declares the error-handling contract for s.undo.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "open_capsule",
+          "moves_money": false,
+          "needs_approval": false,
+          "timeout_ms": 300000
+        }
+      },
+      "bindings": [
+        {
+          "port": "capsule",
+          "source": {
+            "kind": "context",
+            "ref": "layout.previous"
+          }
+        }
+      ],
+      "home": {
+        "capsule": "errorcases.s",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.s.call",
+      "type": {
+        "id": "use",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.s.call.title",
+        "intent": "Declares the error-handling contract for s.call.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "use",
+          "component": "errorcases.helper",
+          "revision": 1,
+          "timeout_ms": 1
+        }
+      },
+      "home": {
+        "capsule": "errorcases.s",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.s.wait",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.s.wait.title",
+        "intent": "Declares the error-handling contract for s.wait.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "wait",
+          "event": "gesture.press",
+          "timeout_ms": 1
+        }
+      },
+      "home": {
+        "capsule": "errorcases.s",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.s.branch",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.s.branch.title",
+        "intent": "Declares the error-handling contract for s.branch.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "branch"
+        }
+      },
+      "bindings": [
+        {
+          "port": "when",
+          "source": {
+            "kind": "context",
+            "ref": "layout.failed"
+          }
+        }
+      ],
+      "home": {
+        "capsule": "errorcases.s",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.s.fail",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.s.fail.title",
+        "intent": "Declares the error-handling contract for s.fail.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "fail",
+          "code": "refused",
+          "reason_key": "errorcases.reason.refused"
+        }
+      },
+      "home": {
+        "capsule": "errorcases.s",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.s.success",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.s.success.title",
+        "intent": "Declares the error-handling contract for s.success.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "errorcases.s",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.s.recover",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.s.recover.title",
+        "intent": "Declares the error-handling contract for s.recover.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "errorcases.s",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.s.cleanup",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.s.cleanup.title",
+        "intent": "Declares the error-handling contract for s.cleanup.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "errorcases.s",
+        "host": "steps"
+      }
+    }
+  ],
+  "text": {
+    "capsule.errorcases.uncaught.title": "errorcases.uncaught",
+    "capsule.errorcases.uncaught.go.title": "errorcases.uncaught.go",
+    "capsule.errorcases.uncaught.call.title": "errorcases.uncaught.call",
+    "capsule.errorcases.uncaught.wait.title": "errorcases.uncaught.wait",
+    "capsule.errorcases.uncaught.fail.title": "errorcases.uncaught.fail",
+    "errorcases.reason.unknown_input": "The run failed with unknown input.",
+    "capsule.errorcases.failure.unknown_input.title": "failure unknown_input",
+    "errorcases.reason.div_by_zero": "The run failed with div by zero.",
+    "capsule.errorcases.failure.div_by_zero.title": "failure div_by_zero",
+    "errorcases.reason.overflow": "The run failed with overflow.",
+    "capsule.errorcases.failure.overflow.title": "failure overflow",
+    "errorcases.reason.timeout": "The run failed with timeout.",
+    "capsule.errorcases.failure.timeout.title": "failure timeout",
+    "errorcases.reason.refused": "The run failed with refused.",
+    "capsule.errorcases.failure.refused.title": "failure refused",
+    "errorcases.reason.cancelled": "The run failed with cancelled.",
+    "capsule.errorcases.failure.cancelled.title": "failure cancelled",
+    "errorcases.reason.not_approved": "The run failed with not approved.",
+    "capsule.errorcases.failure.not_approved.title": "failure not_approved",
+    "errorcases.reason.parse_failed": "The run failed with parse failed.",
+    "capsule.errorcases.failure.parse_failed.title": "failure parse_failed",
+    "errorcases.reason.approval_expired": "The run failed with approval expired.",
+    "capsule.errorcases.failure.approval_expired.title": "failure approval_expired",
+    "errorcases.reason.step_budget": "The run failed with step budget.",
+    "capsule.errorcases.failure.step_budget.title": "failure step_budget",
+    "errorcases.reason.time_budget": "The run failed with time budget.",
+    "capsule.errorcases.failure.time_budget.title": "failure time_budget",
+    "errorcases.reason.memory_budget": "The run failed with memory budget.",
+    "capsule.errorcases.failure.memory_budget.title": "failure memory_budget",
+    "errorcases.reason.value_size": "The run failed with value size.",
+    "capsule.errorcases.failure.value_size.title": "failure value_size",
+    "errorcases.reason.chain_budget": "The run failed with chain budget.",
+    "capsule.errorcases.failure.chain_budget.title": "failure chain_budget",
+    "errorcases.reason.queue_full": "The run failed with queue full.",
+    "capsule.errorcases.failure.queue_full.title": "failure queue_full",
+    "capsule.errorcases.helper.title": "helper",
+    "capsule.errorcases.helper.go.title": "helper go",
+    "capsule.errorcases.helper.end.title": "helper end",
+    "capsule.errorcases.s.title": "s",
+    "capsule.errorcases.s.go.title": "s go",
+    "capsule.errorcases.s.work.title": "s work",
+    "capsule.errorcases.s.undo.title": "s undo",
+    "capsule.errorcases.s.call.title": "s call",
+    "capsule.errorcases.s.wait.title": "s wait",
+    "capsule.errorcases.s.branch.title": "s branch",
+    "capsule.errorcases.s.fail.title": "s fail",
+    "capsule.errorcases.s.success.title": "s success",
+    "capsule.errorcases.s.recover.title": "s recover",
+    "capsule.errorcases.s.cleanup.title": "s cleanup"
+  }
+}

@@ -9023,7 +9023,10 @@ files:
   - id: TST-0022
     reviewed_revision: 3
     review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
-  reviewed_sha256: 3498c41947282d221e34688397211c6013d5eef9cab92ccd4827f529f608af10
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: a0c9f829d6e815fb3a3b0554111401f5e39b42c0e7790c6d533d1e07903d481d
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -9143,7 +9146,7 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
       against revision 1.
-  reviewed_sha256: 72a97e4996924626278de7dcedd2ff4686edfdcdeb5da76564479608d53ec4cc
+  reviewed_sha256: 660a9f1014ffd029fc092ff6de3bad635cd5f8d68f71b1d0d56dedf4b25958a8
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -9201,7 +9204,7 @@ files:
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
-  reviewed_sha256: 451755287cd35b7f291f9b1f0d56d2bd062322bb41b39b6e0b4ab15587f6a783
+  reviewed_sha256: 0833f115ed69c6d96313752f8ae07a6212047bd9e80b09db96a5e6e056976608
 - path: capsuleer-schemas/catalogue/settings.json
   role: support
   mode: manifest
@@ -9253,7 +9256,7 @@ files:
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
-  reviewed_sha256: 983a0ef8f76c88eac5ab6e06bde4f4672f5a47028273bc11c98b76560f551c0e
+  reviewed_sha256: fe1bf38cf31521013a207b6c75aab61e8c355aae41814878fee6ca528a58b3c2
 - path: capsuleer-schemas/catalogue/text.en-GB.json
   role: support
   mode: manifest
@@ -9311,7 +9314,7 @@ files:
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
-  reviewed_sha256: 4b5954dad78b1dc86f9de5c3f8dc16a7ebc90f08d00f55a6f4d33e2da21528ef
+  reviewed_sha256: cc581fab9bf0e625219a89d9afe5982dcfa035d78e91cc61491bd400b1759b81
 - path: capsuleer-schemas/examples/invalid/app-with-home.json
   role: support
   mode: manifest
@@ -10868,7 +10871,2926 @@ files:
   - id: TST-0022
     reviewed_revision: 3
     review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
-  reviewed_sha256: d047f085d417a4063ccbb215aba16e5de8b2459e342f89611822df189fccb1c8
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: 23c21fa3cac424760793a6cecab5e0c25c7aa31105d6a7c74f8aa1717491938a
+- path: capsuleer-schemas/examples/invalid/error-call-timeout-high.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: ebce87549d2d8dceabe38b4fe9766e6832309bbdc4a2f4ae1fb529f9902ca04d
+- path: capsuleer-schemas/examples/invalid/error-call-timeout-low.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: 723b0d3fcc47f8d9c4f18817689a1d16e769d3ce4bfb9e25a4e0ee7293e4f81b
+- path: capsuleer-schemas/examples/invalid/error-catch-code.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: fab6a8c6baf270d8d375845ff158a23f2b5731e9e5b373110921a2bc726c486b
+- path: capsuleer-schemas/examples/invalid/error-catch-overlap.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: a22015f9150a9347951057d9a024120b808941ac39119bd89b9fe20f8720c3e8
+- path: capsuleer-schemas/examples/invalid/error-codes-on-next.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: 2ceda37740a034999bd6c5a138ca5110ded9b32e1f71f15afdbc759adbdb4283
+- path: capsuleer-schemas/examples/invalid/error-compensation-action.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: ae7e60c23227c0d93a7bf12357c0bece7f31962db8fa36699f2f652fc94f4742
+- path: capsuleer-schemas/examples/invalid/error-compensation-approval.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: d9c7bf11fe44477459412af84d655433c3cdd5d022ce8e7484e3b5fa74cb9ded
+- path: capsuleer-schemas/examples/invalid/error-compensation-budget.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: 3446b38a2800126c1feeafea94de40666dcb1946a727f04727fbed645cf3a95f
+- path: capsuleer-schemas/examples/invalid/error-compensation-cycle.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: b968fd3c0e6d32b84a7b9f63fd8fc7e6f0679b7b467e60e97886d376fbe1ceae
+- path: capsuleer-schemas/examples/invalid/error-compensation-input.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: 759cafa6efd6fe158c4d899fa55637bfc1e070be8f04be4d6bf34c0b293257e4
+- path: capsuleer-schemas/examples/invalid/error-compensation-kind.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: 6c23bf3fcc4f45b1a9b53e7041ee7c43ce6853f55a7623b4bd3a7030d9251d4a
+- path: capsuleer-schemas/examples/invalid/error-compensation-signature.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: c03537e80f7815b04cee828d9a53bdec980c5ca62165b92fbbcdc16cbd724d95
+- path: capsuleer-schemas/examples/invalid/error-effect-timeout-high.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: 03a5a02caffcf85a599a5fb5ae4e22a13dfd3460770722a384655e6d93d4b233
+- path: capsuleer-schemas/examples/invalid/error-effect-timeout-low.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: fa9b9f33241b779e72582d9a1c25067471b16b9184e9dcffe807016e7a4d3396
+- path: capsuleer-schemas/examples/invalid/error-finally-entry.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: 9ba2bb1fa9499ebdd265cbc32c3b6400ee3c2ab00a71b6b53d7f064019bcbc07
+- path: capsuleer-schemas/examples/invalid/error-finally-normal-exit.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: 9c4fe8e2fec1f522c33ee0dd4673ccb0abd765511119c033aef2c8a505b7fd42
+- path: capsuleer-schemas/examples/invalid/error-finally-skip-success.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: 4ceb2f93246a16ce81151ce9286c5bc884bfe07ec1060d576657e5c62dc74a8c
+- path: capsuleer-schemas/examples/invalid/error-finally-skip-wait.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: 33d44d525335e5118277c613ade49301c6cee2655ee5c1935c6e15d988d9e3c4
+- path: capsuleer-schemas/examples/invalid/error-finally-target.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: cbffee7b761efcd58647f0b6419ed7da0fd2f2fd8d42302a6881e2e9a1381d28
+- path: capsuleer-schemas/examples/invalid/error-missing-reason.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: 5d0d51ad441d3d221ffeba3a8615d201710fe30a085d263142a2440eba31c021
+- path: capsuleer-schemas/examples/invalid/error-reason-key.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: 93277e3eea86b224e1782f59e5c34bc582d9b71d97061d523e1aaacf17f3f217
+- path: capsuleer-schemas/examples/invalid/error-rule-call-timeout.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: 907abbd548b66dbae056469040f4f20d69911137993da9522f4089230dccc490
+- path: capsuleer-schemas/examples/invalid/error-system-timeout.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: 3655eb9b9d228f29d7351c4a6a855addb7c343a4b439dfd8237cd2ac453d18fe
+- path: capsuleer-schemas/examples/invalid/error-unknown-code.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: ab3f2691cdcc18e5f6d31ed9cfd6bae74f254ee2048b3da346c955801a66e953
+- path: capsuleer-schemas/examples/invalid/error-wait-event.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: 115bb3f8e57b5cc0bb21981787483e5ed3143a0a9979887b3f4545166f6c9933
+- path: capsuleer-schemas/examples/invalid/error-wait-timeout-high.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: 42781361a812aa2a11158b99c188dd6a1c163f699dea6dc596c49a8fc6923fa9
+- path: capsuleer-schemas/examples/invalid/error-wait-timeout-low.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: 7ff9f9f825ea4c196b443d5e7725aeb81d4c6d41fcfa51e24724732aedd8c7cb
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -16254,6 +19176,114 @@ files:
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0008; reviewed
       against revision 1.
   reviewed_sha256: 5cdcae9cdd4bd152632006e74fc3e5fafa353989684cb7e957b8c4de59161c9c
+- path: capsuleer-schemas/examples/valid/error-handling.json
+  role: test
+  mode: manifest
+  reason: JSON fixture for static error declarations and explicit failure routes.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: IMP-0022
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: 44b74e944247d9f40c98461fd9b40c56751421de7d05d6d45a8c2fbd05e167b9
 - path: capsuleer-schemas/examples/valid/keymap-tables.json
   role: support
   mode: manifest
@@ -17652,7 +20682,7 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
       against revision 1.
-  reviewed_sha256: 93ffaf5cab095b76f3e1f1b63a958c787021b6a2c2e3f0750771322904b2f48d
+  reviewed_sha256: 452263c7d37fc3c144713108b7d9b2f6bc7c66a4d40ab280074c4e775490ae78
 - path: capsuleer-schemas/schemas/change-set.schema.json
   role: implementation
   mode: manifest
@@ -17896,7 +20926,7 @@ files:
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
-  reviewed_sha256: b4e6b778b69eecc9150b054ecdf2a06dfdac34fb91a49167856f24cdeddede7b
+  reviewed_sha256: 67da458df868db5ca5b75b19e21746f69477bd0ac023f5793cbb8c9bc19bde90
 - path: capsuleer-schemas/schemas/design.schema.json
   role: support
   mode: manifest
@@ -18411,7 +21441,7 @@ files:
     reviewed_revision: 2
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 2.
-  reviewed_sha256: 8c4d6e78073682963c2212ab2e02df85363fb780a9c6d79a789226a9f998ef20
+  reviewed_sha256: 39a2f63f46db3eaa78ab586134800cf390e2ac707e17025185ddec1c76e1ee69
 - path: capsuleer-schemas/themes/dark.json
   role: support
   mode: manifest
@@ -18602,7 +21632,10 @@ files:
   - id: TST-0022
     reviewed_revision: 3
     review_note: Ticket 44 checks declared run limits and overrun codes; runtime measurement remains IMP-0011.
-  reviewed_sha256: 9973a53d4f0012bd9a14f65be3cdf5dfc34f112d5eb171b8c1480d1809cd122d
+  - id: TST-0023
+    reviewed_revision: 3
+    review_note: Ticket 56 checks failure codes, cleanup routes, compensation and timeouts.
+  reviewed_sha256: a0bf2ac7189f417155e6db1c5fff2754a65e4b02b4cf4beebd05c43b3b0a5844
 - path: changelog.yaml
   role: support
   mode: inline

@@ -100,6 +100,7 @@
       }
     },
     "verdict": { "description": "Logic. A program's boolean result port.", "$ref": "#/$defs/PortRef" },
+    "finally": { "description": "Script cleanup entry. Explicit finally exits lead here on completion or an uncaught failure; every path must pass this entry. Cleanup failure ends the run with its code.", "$ref": "#/$defs/PortRef/properties/capsule" },
     "flow": {
       "description": "Logic. A script capsule's order of steps: from a step's exit to the next step. Exits: trigger, set, effect and use have next; branch has then and else; loop has body (run per pass) and done. Each exit leads to one step, every step is reachable from a trigger, and the flow has no cycles (a loop repeats its body itself).",
       "type": "array", "maxItems": 4096,
@@ -107,7 +108,8 @@
         "type": "object", "additionalProperties": false, "required": ["from", "exit", "to"],
         "properties": {
           "from": { "type": "string", "maxLength": 160 },
-          "exit": { "enum": ["next", "then", "else", "body", "done"] },
+          "exit": { "enum": ["next", "then", "else", "body", "done", "catch", "finally"] },
+          "codes": { "description": "Only on a catch exit: handled error codes. Omitted means all errors. Catch lists from one step must not overlap.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } },
           "to": { "type": "string", "maxLength": 160 }
         }
       }
@@ -135,11 +137,17 @@
     },
     "OpName": {
       "enum": ["program", "input", "const", "disabled", "clock", "compare", "range", "member", "math", "clamp", "round", "convert", "all", "any", "not", "count_in_window", "timer", "cycle", "latch", "sample", "peak", "emit",
-        "select", "fallback", "cache", "variable", "use", "script", "trigger", "branch", "loop", "set", "return", "effect"]
+        "select", "fallback", "cache", "variable", "use", "script", "trigger", "branch", "loop", "set", "return", "effect", "fail", "wait"]
     },
     "Op": {
       "description": "The logic engine's vocabulary (22 ops), plus: select and fallback (value choices); variable (a named value); use (a program or script by reference); script (a capsule of steps); and the script steps trigger, branch, loop, set, return and effect. Every op's parameters, ports, exits and state are in the catalogue's ops.",
       "oneOf": [
+        { "description": "Fail a run with a catalogued code and a reason from the text table. May run on a step or rule capsule.",
+          "type": "object", "additionalProperties": false, "required": ["name", "code", "reason_key"],
+          "properties": { "name": { "const": "fail" }, "code": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" }, "reason_key": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" } } },
+        { "description": "Wait for a catalogued event; its payload is the output. timeout_ms defaults to logic.wait_timeout_ms and fails with timeout when exceeded.",
+          "type": "object", "additionalProperties": false, "required": ["name", "event"],
+          "properties": { "name": { "const": "wait" }, "event": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" }, "timeout_ms": { "type": "integer", "minimum": 1 } } },
         { "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "enum": ["program", "disabled", "clock", "clamp", "all", "any", "not", "latch", "sample", "peak"] } } },
         { "description": "select: inputs when (true/false), then and else, output out; gives then when when is a known true, else otherwise. fallback: inputs value and otherwise, output out; gives value when it is known, otherwise when it is unknown or an error. Inputs and output share one value type. branch: exits then or else on its when input; return: ends the script, its inputs giving the script's outputs.",
           "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "enum": ["select", "fallback", "branch", "return"] } } },
@@ -154,7 +162,7 @@
           "properties": { "name": { "const": "variable" }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" }, "value": {}, "scope": { "enum": ["local", "shared"] } } },
         { "description": "Runs a program or script by reference, pinned to the revision it was built against. Its ports are exactly that component's interface ports.",
           "type": "object", "additionalProperties": false, "required": ["name", "component", "revision"],
-          "properties": { "name": { "const": "use" }, "component": { "type": "string", "maxLength": 160 }, "revision": { "type": "integer", "minimum": 1 } } },
+          "properties": { "name": { "const": "use" }, "component": { "type": "string", "maxLength": 160 }, "revision": { "type": "integer", "minimum": 1 }, "timeout_ms": { "description": "Script calls only; defaults to logic.call_timeout_ms.", "type": "integer", "minimum": 1 } } },
         { "description": "What starts a script. call: another script's use step; event: a catalogued event (ref, its id); button: the press gesture on a capsule (ref, a capsule id); clock: every every_ms milliseconds. Its output ports are the event's payload.",
           "type": "object", "additionalProperties": false, "required": ["name", "on"],
           "properties": { "name": { "const": "trigger" }, "on": { "enum": ["call", "event", "button", "clock"] }, "ref": { "type": "string", "maxLength": 160 }, "every_ms": { "type": "integer", "minimum": 1 } } },
@@ -166,7 +174,7 @@
           "properties": { "name": { "const": "set" }, "variable": { "type": "string", "maxLength": 160 } } },
         { "description": "The only way a script affects anything outside itself: a catalogued effect action, its parameters as input ports. moves_money and needs_approval can't be lower than the action's; one that can move money must need approval before it runs.",
           "type": "object", "additionalProperties": false, "required": ["name", "action", "moves_money", "needs_approval"],
-          "properties": { "name": { "const": "effect" }, "action": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" }, "moves_money": { "type": "boolean" }, "needs_approval": { "type": "boolean" } } },
+          "properties": { "name": { "const": "effect" }, "action": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" }, "moves_money": { "type": "boolean" }, "needs_approval": { "type": "boolean" }, "timeout_ms": { "description": "Defaults to logic.effect_timeout_ms; overrun fails with timeout.", "type": "integer", "minimum": 1 }, "compensate": { "description": "Effect step in this script, checked against its action signature, to undo this effect on failure or cancellation. Completed effects are undone in reverse order.", "$ref": "#/$defs/PortRef/properties/capsule" } } },
         { "type": "object", "additionalProperties": false, "required": ["name", "value_type"], "properties": { "name": { "const": "input" }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" } } },
         { "type": "object", "additionalProperties": false, "required": ["name", "value_type", "value"], "properties": { "name": { "const": "const" }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" }, "value": {} } },
         { "type": "object", "additionalProperties": false, "required": ["name", "cmp"], "properties": { "name": { "const": "compare" }, "cmp": { "enum": ["eq", "lt", "le", "gt", "ge"] } } },

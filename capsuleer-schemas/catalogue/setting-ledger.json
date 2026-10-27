@@ -1,6 +1,9 @@
 {
  "schema": "capsuleer/setting-ledger@1",
  "settings": [
+  "logic.wait_timeout_ms",
+  "logic.effect_timeout_ms",
+  "logic.call_timeout_ms",
   "logic.queue_length",
   "logic.step_budget",
   "logic.time_budget_ms",
