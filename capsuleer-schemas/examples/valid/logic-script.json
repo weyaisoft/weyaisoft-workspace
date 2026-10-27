@@ -57,7 +57,8 @@
       "unit": "count"
      },
      "value": "0",
-     "scope": "shared"
+     "audience": "shared",
+     "lifetime": "session"
     }
    },
    "origin": {
@@ -829,7 +830,15 @@
      "needs_approval": false
     }
    },
-   "bindings": [{ "port": "message", "source": { "kind": "context", "ref": "notice.message" } }],
+   "bindings": [
+    {
+     "port": "message",
+     "source": {
+      "kind": "context",
+      "ref": "notice.message"
+     }
+    }
+   ],
    "ports": [
     {
      "name": "to",

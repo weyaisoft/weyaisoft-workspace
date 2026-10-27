@@ -86,6 +86,11 @@
         }
       }
     },
+    "state_fields": {
+      "description": "Fields owned by this capsule instance; personal values belong to the active local profile.",
+      "type": "object", "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+      "additionalProperties": { "$ref": "#/$defs/StateField" }
+    },
     "logic": {
       "description": "Logic. The op a logic capsule runs, with its parameters.",
       "type": "object", "additionalProperties": false, "required": ["op"],
@@ -121,6 +126,12 @@
     }
   },
   "$defs": {
+    "Lifetime": { "enum": ["run", "session", "device", "person", "world"] },
+    "Audience": { "description": "local to the declaring component/instance, or shared with permitted components. Person values always belong to the active local profile.", "enum": ["local", "shared"] },
+    "StateField": {
+      "type": "object", "additionalProperties": false, "required": ["value_type", "default", "lifetime", "audience"],
+      "properties": { "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" }, "default": {}, "lifetime": { "$ref": "#/$defs/Lifetime" }, "audience": { "$ref": "#/$defs/Audience" } }
+    },
     "Port": {
       "type": "object", "additionalProperties": false, "required": ["name", "direction", "value_type"],
       "properties": {
@@ -138,11 +149,15 @@
     "OpName": {
       "enum": ["program", "input", "const", "disabled", "clock", "compare", "range", "member", "math", "clamp", "round", "convert", "all", "any", "not", "count_in_window", "timer", "cycle", "latch", "sample", "peak", "emit",
         "select", "fallback", "cache", "variable", "use", "script", "trigger", "branch", "loop", "set", "return", "effect", "fail", "wait",
-        "record_get", "record_make", "map", "filter", "reduce", "sort", "group", "optional_make", "optional_read", "union_make", "union_read", "interval_make", "interval_read", "interval_math", "interval_contains", "date_add", "time_add", "time_at", "time_parts", "format"]
+        "record_get", "record_make", "map", "filter", "reduce", "sort", "group", "optional_make", "optional_read", "union_make", "union_read", "interval_make", "interval_read", "interval_math", "interval_contains", "date_add", "time_add", "time_at", "time_parts", "format", "state_get", "state_set", "debounce", "throttle", "timer_start", "timer_cancel"]
     },
     "Op": {
       "description": "The logic engine's catalogued vocabulary. Every op's parameters, ports, exits and state are in the catalogue's ops.",
       "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["name", "capsule", "field"], "properties": { "name": { "enum": ["state_get", "state_set"] }, "capsule": { "type": "string", "maxLength": 160 }, "field": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } } },
+        { "type": "object", "additionalProperties": false, "required": ["name", "timer"], "properties": { "name": { "enum": ["timer_start", "timer_cancel"] }, "timer": { "type": "string", "maxLength": 160 } } },
+        { "type": "object", "additionalProperties": false, "required": ["name", "event", "duration_ms"], "properties": { "name": { "const": "debounce" }, "event": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" }, "duration_ms": { "type": "integer", "minimum": 1 }, "timeout_ms": { "type": "integer", "minimum": 1 } } },
+        { "type": "object", "additionalProperties": false, "required": ["name", "event", "duration_ms", "edge"], "properties": { "name": { "const": "throttle" }, "event": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" }, "duration_ms": { "type": "integer", "minimum": 1 }, "edge": { "enum": ["leading", "trailing"] }, "timeout_ms": { "type": "integer", "minimum": 1 } } },
         {"type":"object","additionalProperties":false,"required":["name","value_type","field"],"properties":{"name":{"enum":["record_get"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ObjectType"},"field":{"$ref":"urn:capsuleer:value-types:1#/$defs/Token"}}},
         {"type":"object","additionalProperties":false,"required":["name","value_type"],"properties":{"name":{"enum":["record_make"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ObjectType"},"field_ports":{"type":"object","propertyNames":{"$ref":"urn:capsuleer:value-types:1#/$defs/Token"},"additionalProperties":{"$ref":"urn:capsuleer:value-types:1#/$defs/Token"}}}},
         {"type":"object","additionalProperties":false,"required":["name","value_type","component","revision"],"properties":{"name":{"enum":["map","filter","group"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ListType"},"component":{"type":"string","maxLength":160},"revision":{"type":"integer","minimum":1}}},
@@ -175,14 +190,14 @@
           "type": "object", "additionalProperties": false, "required": ["name", "max_age_ms"],
           "properties": { "name": { "const": "cache" }, "max_age_ms": { "type": "integer", "minimum": 1, "maximum": 86400000 } } },
         { "description": "A named value, read through its value output (by wire) or by a variable binding. local: only inside the program or script it lives in. shared: anywhere. value is its starting value; only set steps in one script change it at runtime.",
-          "type": "object", "additionalProperties": false, "required": ["name", "value_type", "value", "scope"],
-          "properties": { "name": { "const": "variable" }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" }, "value": {}, "scope": { "enum": ["local", "shared"] } } },
+          "type": "object", "additionalProperties": false, "required": ["name", "value_type", "value", "lifetime", "audience"],
+          "properties": { "name": { "const": "variable" }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" }, "value": {}, "lifetime": { "$ref": "#/$defs/Lifetime" }, "audience": { "$ref": "#/$defs/Audience" } } },
         { "description": "Runs a program or script by reference, pinned to the revision it was built against. Its ports are exactly that component's interface ports.",
           "type": "object", "additionalProperties": false, "required": ["name", "component", "revision"],
           "properties": { "name": { "const": "use" }, "component": { "type": "string", "maxLength": 160 }, "revision": { "type": "integer", "minimum": 1 }, "timeout_ms": { "description": "Script calls only; defaults to logic.call_timeout_ms.", "type": "integer", "minimum": 1 }, "each": { "description": "Lift every interface port to a list and apply the component once per position. Input lengths must agree at runtime.", "const": true }, "max_items": { "type": "integer", "minimum": 1, "maximum": 1024 } } },
         { "description": "What starts a script. call: another script's use step; event: a catalogued event (ref, its id); button: the press gesture on a capsule (ref, a capsule id); clock: every every_ms milliseconds. Its output ports are the event's payload.",
           "type": "object", "additionalProperties": false, "required": ["name", "on"],
-          "properties": { "name": { "const": "trigger" }, "on": { "enum": ["call", "event", "button", "clock"] }, "ref": { "type": "string", "maxLength": 160 }, "every_ms": { "type": "integer", "minimum": 1 } } },
+          "properties": { "name": { "const": "trigger" }, "on": { "$ref": "urn:capsuleer:core:1#/$defs/TriggerKindName" }, "ref": { "type": "string", "maxLength": 160 }, "every_ms": { "type": "integer", "minimum": 1 }, "source": { "enum": ["variable", "state"] }, "field": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } } },
         { "description": "Repeats its body exit. for_each: once per item of its items input (a list), offering the item on its item output. repeat_until: until its until input is a known true. Either way never more than max_iterations passes.",
           "type": "object", "additionalProperties": false, "required": ["name", "kind", "max_iterations"],
           "properties": { "name": { "const": "loop" }, "kind": { "enum": ["for_each", "repeat_until"] }, "max_iterations": { "type": "integer", "minimum": 1, "maximum": 100000 } } },
