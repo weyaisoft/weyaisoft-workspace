@@ -9166,7 +9166,19 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 1.
-  reviewed_sha256: 7a9eaec2a96995fd7144152f7d5deb520a802090eaaebf70a2430884cc51372e
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: IMP-0028
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: TST-0035
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  reviewed_sha256: c4914dae073b33e00315dc118d2b417e8360bad69740421879c873a7d2a7272e
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -38912,6 +38924,108 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
   reviewed_sha256: 19afdcec4096b775ca0bfbac8894da2a6c1dc0e091f43271d4566b04d3ba2b1d
+- path: capsuleer-schemas/examples/valid/matrix-port-witnesses.json
+  role: test
+  mode: manifest
+  reason: Concrete valid witnesses for op port resolution; JSON documents have no native comments.
+  references:
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: IMP-0028
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: TST-0035
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  reviewed_sha256: 24ef4fa8baae53af03d69fbea1fad6daea273f58ebf4128ec94b91f908f28ccb
 - path: capsuleer-schemas/examples/valid/menu-layout.json
   role: support
   mode: manifest
@@ -40356,6 +40470,982 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 1.
   reviewed_sha256: 1dd27185b696d21ea050151053faa495d444282a5eec1a7d1d68506735055b1f
+- path: capsuleer-schemas/matrix.mjs
+  role: implementation
+  mode: inline
+  reason: Generate capability views with the checker; round 2 preserves probe dependencies, uses catalogued
+    type versions and distinguishes invalid probe setup.
+  references:
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: IMP-0028
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: TST-0035
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  reviewed_sha256: 50f886cea6f167b6099156a76a063d63588dd38db752118076692957f47de528
+- path: capsuleer-schemas/matrix.test.mjs
+  role: test
+  mode: inline
+  reason: Exercise deterministic output, checker pairings, contracts and discovery gaps; round 2 covers
+    menu dependencies, invalid setup and versioned types, with temporary output outside the checkout.
+  references:
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: IMP-0028
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: TST-0035
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  reviewed_sha256: d3731fb81a6dfcfb9f2727608132ddc4c7514ac7d01cb4caeaca6c135b45ebdc
+- path: capsuleer-schemas/matrix/.gitattributes
+  role: support
+  mode: inline
+  reason: Keep canonical generated JSON byte-identical across Git checkouts.
+  references:
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: IMP-0028
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: TST-0035
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  reviewed_sha256: 866608e442ff163582fa8b0668fbd60d0c799e0ec6b44450092012974ad6d236
+- path: capsuleer-schemas/matrix/contains.json
+  role: support
+  mode: generated
+  reason: Canonical capability matrix generated by matrix.mjs from checked schema declarations and examples.
+  generated_from:
+  - capsuleer-schemas/matrix.mjs
+  - capsuleer-schemas/validate.mjs
+  - capsuleer-schemas/catalogue/core.json
+  - capsuleer-schemas/catalogue/setting-ledger.json
+  - capsuleer-schemas/catalogue/settings.json
+  - capsuleer-schemas/catalogue/text.en-GB.json
+  - capsuleer-schemas/examples/valid/bar-left.json
+  - capsuleer-schemas/examples/valid/cell-family.json
+  - capsuleer-schemas/examples/valid/cell-humidity.json
+  - capsuleer-schemas/examples/valid/change-set-revision-base.json
+  - capsuleer-schemas/examples/valid/change-set-script.json
+  - capsuleer-schemas/examples/valid/change-set-title.json
+  - capsuleer-schemas/examples/valid/data-value-types.json
+  - capsuleer-schemas/examples/valid/error-handling.json
+  - capsuleer-schemas/examples/valid/keymap-tables.json
+  - capsuleer-schemas/examples/valid/logic-cache.json
+  - capsuleer-schemas/examples/valid/logic-script.json
+  - capsuleer-schemas/examples/valid/logic-use-component.json
+  - capsuleer-schemas/examples/valid/logic-variables-select.json
+  - capsuleer-schemas/examples/valid/loop-exits-effects.json
+  - capsuleer-schemas/examples/valid/matrix-port-witnesses.json
+  - capsuleer-schemas/examples/valid/menu-layout.json
+  - capsuleer-schemas/examples/valid/menu-place.json
+  - capsuleer-schemas/examples/valid/menu-tables.json
+  - capsuleer-schemas/examples/valid/migration-catalogue-2.json
+  - capsuleer-schemas/examples/valid/new-type-ops.json
+  - capsuleer-schemas/examples/valid/package-acme.json
+  - capsuleer-schemas/examples/valid/page-rooms.json
+  - capsuleer-schemas/examples/valid/panel-header.json
+  - capsuleer-schemas/examples/valid/program-damp.json
+  - capsuleer-schemas/examples/valid/rule-gate.json
+  - capsuleer-schemas/examples/valid/rule-minimum.json
+  - capsuleer-schemas/examples/valid/run-rules.json
+  - capsuleer-schemas/examples/valid/setting-field-family.json
+  - capsuleer-schemas/examples/valid/setting-field-width.json
+  - capsuleer-schemas/examples/valid/tab-family.json
+  - capsuleer-schemas/examples/valid/tab-lounge.json
+  - capsuleer-schemas/examples/valid/table-rooms.json
+  - capsuleer-schemas/examples/valid/text.en-GB.json
+  - capsuleer-schemas/examples/valid/type-op-ports.json
+  - capsuleer-schemas/examples/valid/unique-record-data.json
+  - capsuleer-schemas/examples/valid/use-type-op.json
+  - capsuleer-schemas/examples/valid/value-override-opacity.json
+  - capsuleer-schemas/examples/valid/value-personal-width.json
+  - capsuleer-schemas/examples/valid/value-system-limit.json
+  - capsuleer-schemas/examples/valid/value-types-canonical.json
+  - capsuleer-schemas/schemas/capsule-type.schema.json
+  - capsuleer-schemas/schemas/capsule.schema.json
+  - capsuleer-schemas/schemas/change-set.schema.json
+  - capsuleer-schemas/schemas/core.schema.json
+  - capsuleer-schemas/schemas/design.schema.json
+  - capsuleer-schemas/schemas/index.json
+  - capsuleer-schemas/schemas/keymap.schema.json
+  - capsuleer-schemas/schemas/menu.schema.json
+  - capsuleer-schemas/schemas/migration.schema.json
+  - capsuleer-schemas/schemas/package.schema.json
+  - capsuleer-schemas/schemas/setting-catalogue.schema.json
+  - capsuleer-schemas/schemas/setting-definition.schema.json
+  - capsuleer-schemas/schemas/setting-ledger.schema.json
+  - capsuleer-schemas/schemas/setting-value.schema.json
+  - capsuleer-schemas/schemas/text.schema.json
+  - capsuleer-schemas/schemas/theme.schema.json
+  - capsuleer-schemas/schemas/value-types.schema.json
+  - capsuleer-schemas/themes/dark.json
+  references:
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: IMP-0028
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: TST-0035
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  reviewed_sha256: 6f2525404e95cc4d514056ae0baa9daebbab84a7c6d9039dc16e6c348112992c
+- path: capsuleer-schemas/matrix/drives.json
+  role: support
+  mode: generated
+  reason: Canonical capability matrix generated by matrix.mjs from checked schema declarations and examples.
+  generated_from:
+  - capsuleer-schemas/matrix.mjs
+  - capsuleer-schemas/validate.mjs
+  - capsuleer-schemas/catalogue/core.json
+  - capsuleer-schemas/catalogue/setting-ledger.json
+  - capsuleer-schemas/catalogue/settings.json
+  - capsuleer-schemas/catalogue/text.en-GB.json
+  - capsuleer-schemas/examples/valid/bar-left.json
+  - capsuleer-schemas/examples/valid/cell-family.json
+  - capsuleer-schemas/examples/valid/cell-humidity.json
+  - capsuleer-schemas/examples/valid/change-set-revision-base.json
+  - capsuleer-schemas/examples/valid/change-set-script.json
+  - capsuleer-schemas/examples/valid/change-set-title.json
+  - capsuleer-schemas/examples/valid/data-value-types.json
+  - capsuleer-schemas/examples/valid/error-handling.json
+  - capsuleer-schemas/examples/valid/keymap-tables.json
+  - capsuleer-schemas/examples/valid/logic-cache.json
+  - capsuleer-schemas/examples/valid/logic-script.json
+  - capsuleer-schemas/examples/valid/logic-use-component.json
+  - capsuleer-schemas/examples/valid/logic-variables-select.json
+  - capsuleer-schemas/examples/valid/loop-exits-effects.json
+  - capsuleer-schemas/examples/valid/matrix-port-witnesses.json
+  - capsuleer-schemas/examples/valid/menu-layout.json
+  - capsuleer-schemas/examples/valid/menu-place.json
+  - capsuleer-schemas/examples/valid/menu-tables.json
+  - capsuleer-schemas/examples/valid/migration-catalogue-2.json
+  - capsuleer-schemas/examples/valid/new-type-ops.json
+  - capsuleer-schemas/examples/valid/package-acme.json
+  - capsuleer-schemas/examples/valid/page-rooms.json
+  - capsuleer-schemas/examples/valid/panel-header.json
+  - capsuleer-schemas/examples/valid/program-damp.json
+  - capsuleer-schemas/examples/valid/rule-gate.json
+  - capsuleer-schemas/examples/valid/rule-minimum.json
+  - capsuleer-schemas/examples/valid/run-rules.json
+  - capsuleer-schemas/examples/valid/setting-field-family.json
+  - capsuleer-schemas/examples/valid/setting-field-width.json
+  - capsuleer-schemas/examples/valid/tab-family.json
+  - capsuleer-schemas/examples/valid/tab-lounge.json
+  - capsuleer-schemas/examples/valid/table-rooms.json
+  - capsuleer-schemas/examples/valid/text.en-GB.json
+  - capsuleer-schemas/examples/valid/type-op-ports.json
+  - capsuleer-schemas/examples/valid/unique-record-data.json
+  - capsuleer-schemas/examples/valid/use-type-op.json
+  - capsuleer-schemas/examples/valid/value-override-opacity.json
+  - capsuleer-schemas/examples/valid/value-personal-width.json
+  - capsuleer-schemas/examples/valid/value-system-limit.json
+  - capsuleer-schemas/examples/valid/value-types-canonical.json
+  - capsuleer-schemas/schemas/capsule-type.schema.json
+  - capsuleer-schemas/schemas/capsule.schema.json
+  - capsuleer-schemas/schemas/change-set.schema.json
+  - capsuleer-schemas/schemas/core.schema.json
+  - capsuleer-schemas/schemas/design.schema.json
+  - capsuleer-schemas/schemas/index.json
+  - capsuleer-schemas/schemas/keymap.schema.json
+  - capsuleer-schemas/schemas/menu.schema.json
+  - capsuleer-schemas/schemas/migration.schema.json
+  - capsuleer-schemas/schemas/package.schema.json
+  - capsuleer-schemas/schemas/setting-catalogue.schema.json
+  - capsuleer-schemas/schemas/setting-definition.schema.json
+  - capsuleer-schemas/schemas/setting-ledger.schema.json
+  - capsuleer-schemas/schemas/setting-value.schema.json
+  - capsuleer-schemas/schemas/text.schema.json
+  - capsuleer-schemas/schemas/theme.schema.json
+  - capsuleer-schemas/schemas/value-types.schema.json
+  - capsuleer-schemas/themes/dark.json
+  references:
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: IMP-0028
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: TST-0035
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  reviewed_sha256: 8293beff276febc94ad4b7c2fb85d07365ced8213a7192fd4d7ab055adcdf96a
+- path: capsuleer-schemas/matrix/report.json
+  role: support
+  mode: generated
+  reason: Canonical capability matrix generated by matrix.mjs from checked schema declarations and examples.
+  generated_from:
+  - capsuleer-schemas/matrix.mjs
+  - capsuleer-schemas/validate.mjs
+  - capsuleer-schemas/catalogue/core.json
+  - capsuleer-schemas/catalogue/setting-ledger.json
+  - capsuleer-schemas/catalogue/settings.json
+  - capsuleer-schemas/catalogue/text.en-GB.json
+  - capsuleer-schemas/examples/valid/bar-left.json
+  - capsuleer-schemas/examples/valid/cell-family.json
+  - capsuleer-schemas/examples/valid/cell-humidity.json
+  - capsuleer-schemas/examples/valid/change-set-revision-base.json
+  - capsuleer-schemas/examples/valid/change-set-script.json
+  - capsuleer-schemas/examples/valid/change-set-title.json
+  - capsuleer-schemas/examples/valid/data-value-types.json
+  - capsuleer-schemas/examples/valid/error-handling.json
+  - capsuleer-schemas/examples/valid/keymap-tables.json
+  - capsuleer-schemas/examples/valid/logic-cache.json
+  - capsuleer-schemas/examples/valid/logic-script.json
+  - capsuleer-schemas/examples/valid/logic-use-component.json
+  - capsuleer-schemas/examples/valid/logic-variables-select.json
+  - capsuleer-schemas/examples/valid/loop-exits-effects.json
+  - capsuleer-schemas/examples/valid/matrix-port-witnesses.json
+  - capsuleer-schemas/examples/valid/menu-layout.json
+  - capsuleer-schemas/examples/valid/menu-place.json
+  - capsuleer-schemas/examples/valid/menu-tables.json
+  - capsuleer-schemas/examples/valid/migration-catalogue-2.json
+  - capsuleer-schemas/examples/valid/new-type-ops.json
+  - capsuleer-schemas/examples/valid/package-acme.json
+  - capsuleer-schemas/examples/valid/page-rooms.json
+  - capsuleer-schemas/examples/valid/panel-header.json
+  - capsuleer-schemas/examples/valid/program-damp.json
+  - capsuleer-schemas/examples/valid/rule-gate.json
+  - capsuleer-schemas/examples/valid/rule-minimum.json
+  - capsuleer-schemas/examples/valid/run-rules.json
+  - capsuleer-schemas/examples/valid/setting-field-family.json
+  - capsuleer-schemas/examples/valid/setting-field-width.json
+  - capsuleer-schemas/examples/valid/tab-family.json
+  - capsuleer-schemas/examples/valid/tab-lounge.json
+  - capsuleer-schemas/examples/valid/table-rooms.json
+  - capsuleer-schemas/examples/valid/text.en-GB.json
+  - capsuleer-schemas/examples/valid/type-op-ports.json
+  - capsuleer-schemas/examples/valid/unique-record-data.json
+  - capsuleer-schemas/examples/valid/use-type-op.json
+  - capsuleer-schemas/examples/valid/value-override-opacity.json
+  - capsuleer-schemas/examples/valid/value-personal-width.json
+  - capsuleer-schemas/examples/valid/value-system-limit.json
+  - capsuleer-schemas/examples/valid/value-types-canonical.json
+  - capsuleer-schemas/schemas/capsule-type.schema.json
+  - capsuleer-schemas/schemas/capsule.schema.json
+  - capsuleer-schemas/schemas/change-set.schema.json
+  - capsuleer-schemas/schemas/core.schema.json
+  - capsuleer-schemas/schemas/design.schema.json
+  - capsuleer-schemas/schemas/index.json
+  - capsuleer-schemas/schemas/keymap.schema.json
+  - capsuleer-schemas/schemas/menu.schema.json
+  - capsuleer-schemas/schemas/migration.schema.json
+  - capsuleer-schemas/schemas/package.schema.json
+  - capsuleer-schemas/schemas/setting-catalogue.schema.json
+  - capsuleer-schemas/schemas/setting-definition.schema.json
+  - capsuleer-schemas/schemas/setting-ledger.schema.json
+  - capsuleer-schemas/schemas/setting-value.schema.json
+  - capsuleer-schemas/schemas/text.schema.json
+  - capsuleer-schemas/schemas/theme.schema.json
+  - capsuleer-schemas/schemas/value-types.schema.json
+  - capsuleer-schemas/themes/dark.json
+  references:
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: IMP-0028
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: TST-0035
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  reviewed_sha256: b04bfafa46af3b9e6e27f6b9834925b39921f20b80c78707103f567cd212562d
+- path: capsuleer-schemas/matrix/types.json
+  role: support
+  mode: generated
+  reason: Canonical capability matrix generated by matrix.mjs from checked schema declarations and examples.
+  generated_from:
+  - capsuleer-schemas/matrix.mjs
+  - capsuleer-schemas/validate.mjs
+  - capsuleer-schemas/catalogue/core.json
+  - capsuleer-schemas/catalogue/setting-ledger.json
+  - capsuleer-schemas/catalogue/settings.json
+  - capsuleer-schemas/catalogue/text.en-GB.json
+  - capsuleer-schemas/examples/valid/bar-left.json
+  - capsuleer-schemas/examples/valid/cell-family.json
+  - capsuleer-schemas/examples/valid/cell-humidity.json
+  - capsuleer-schemas/examples/valid/change-set-revision-base.json
+  - capsuleer-schemas/examples/valid/change-set-script.json
+  - capsuleer-schemas/examples/valid/change-set-title.json
+  - capsuleer-schemas/examples/valid/data-value-types.json
+  - capsuleer-schemas/examples/valid/error-handling.json
+  - capsuleer-schemas/examples/valid/keymap-tables.json
+  - capsuleer-schemas/examples/valid/logic-cache.json
+  - capsuleer-schemas/examples/valid/logic-script.json
+  - capsuleer-schemas/examples/valid/logic-use-component.json
+  - capsuleer-schemas/examples/valid/logic-variables-select.json
+  - capsuleer-schemas/examples/valid/loop-exits-effects.json
+  - capsuleer-schemas/examples/valid/matrix-port-witnesses.json
+  - capsuleer-schemas/examples/valid/menu-layout.json
+  - capsuleer-schemas/examples/valid/menu-place.json
+  - capsuleer-schemas/examples/valid/menu-tables.json
+  - capsuleer-schemas/examples/valid/migration-catalogue-2.json
+  - capsuleer-schemas/examples/valid/new-type-ops.json
+  - capsuleer-schemas/examples/valid/package-acme.json
+  - capsuleer-schemas/examples/valid/page-rooms.json
+  - capsuleer-schemas/examples/valid/panel-header.json
+  - capsuleer-schemas/examples/valid/program-damp.json
+  - capsuleer-schemas/examples/valid/rule-gate.json
+  - capsuleer-schemas/examples/valid/rule-minimum.json
+  - capsuleer-schemas/examples/valid/run-rules.json
+  - capsuleer-schemas/examples/valid/setting-field-family.json
+  - capsuleer-schemas/examples/valid/setting-field-width.json
+  - capsuleer-schemas/examples/valid/tab-family.json
+  - capsuleer-schemas/examples/valid/tab-lounge.json
+  - capsuleer-schemas/examples/valid/table-rooms.json
+  - capsuleer-schemas/examples/valid/text.en-GB.json
+  - capsuleer-schemas/examples/valid/type-op-ports.json
+  - capsuleer-schemas/examples/valid/unique-record-data.json
+  - capsuleer-schemas/examples/valid/use-type-op.json
+  - capsuleer-schemas/examples/valid/value-override-opacity.json
+  - capsuleer-schemas/examples/valid/value-personal-width.json
+  - capsuleer-schemas/examples/valid/value-system-limit.json
+  - capsuleer-schemas/examples/valid/value-types-canonical.json
+  - capsuleer-schemas/schemas/capsule-type.schema.json
+  - capsuleer-schemas/schemas/capsule.schema.json
+  - capsuleer-schemas/schemas/change-set.schema.json
+  - capsuleer-schemas/schemas/core.schema.json
+  - capsuleer-schemas/schemas/design.schema.json
+  - capsuleer-schemas/schemas/index.json
+  - capsuleer-schemas/schemas/keymap.schema.json
+  - capsuleer-schemas/schemas/menu.schema.json
+  - capsuleer-schemas/schemas/migration.schema.json
+  - capsuleer-schemas/schemas/package.schema.json
+  - capsuleer-schemas/schemas/setting-catalogue.schema.json
+  - capsuleer-schemas/schemas/setting-definition.schema.json
+  - capsuleer-schemas/schemas/setting-ledger.schema.json
+  - capsuleer-schemas/schemas/setting-value.schema.json
+  - capsuleer-schemas/schemas/text.schema.json
+  - capsuleer-schemas/schemas/theme.schema.json
+  - capsuleer-schemas/schemas/value-types.schema.json
+  - capsuleer-schemas/themes/dark.json
+  references:
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: IMP-0028
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: TST-0035
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  reviewed_sha256: b21b4f10db13608cf13dfa7bc1388844bc4aa24540064e88325ed6aba68ae601
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -41657,7 +42747,19 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 1.
-  reviewed_sha256: b758d2ea35a1171f9428d70d3d9f38de8fdb93bb256b144eb8373918d899ee1a
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: IMP-0028
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: TST-0035
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  reviewed_sha256: 1647f629524908717ef7d441a5bd8e168da2172f37eddb0c1a97fca13d9b6516
 - path: changelog.yaml
   role: support
   mode: inline

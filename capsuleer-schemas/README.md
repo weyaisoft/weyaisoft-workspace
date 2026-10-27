@@ -1,5 +1,6 @@
 <!-- trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0012 BRN-0015 BRN-0016 REQ-0012 BRN-0017 BRN-0019 REQ-0014 BRN-0020 REQ-0015 -->
 # Capsuleer schema set, version 1 (draft, awaiting the owner's approval)
+<!-- trace: ARC-0023 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 IMP-0028 REQ-0050 TST-0035 -->
 
 <!-- trace: BRN-0027 BRN-0030 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0018 IMP-0022 TST-0009 TST-0024 -->
 <!-- trace: BRN-0013 BRN-0021 BRN-0025 -->
@@ -698,6 +699,38 @@ The valid examples must pass together. Each invalid example must be refused for 
 `node validate.mjs file.json ...` checks documents of your own against the catalogue, core types and examples.
 It also accepts a `capsuleer/schema-index@1` manifest to check against the installed schema files.
 The example run stops at the first failed check.
+
+## Capability matrix
+
+Run `node capsuleer-schemas/matrix.mjs` from the repository root to regenerate the
+canonical JSON in `capsuleer-schemas/matrix/`. The generator loads the catalogue,
+core types and checked valid example packages through the validator's loader.
+Pairing probes retain capsule dependencies and use each type's catalogued version.
+Invalid probe setup fails explicitly instead of appearing as an unsupported pairing.
+
+- `types.json` lists forms, supported setting groups, declared event producers and
+  switchable boolean settings. Accepted actions stay empty until IMP-0026 supplies
+  capability lists.
+- `contains.json` lists hosts, allowed child types and Design parts, using the
+  checker's containment rule. A group's children still obey its surrounding host.
+- `drives.json` lists events and script targets, all op and effect signatures, and
+  groups of compatible input/output ports at an exact value type and unit.
+  Port groups describe the concrete signatures exercised by checked examples;
+  witness capsule IDs identify their parameters. Keep those parameters and obey
+  component boundaries, required bindings and script flow when assembling a graph.
+
+`report.json` records sources and discovery gaps. An event with no receiver or an
+action with no triggering step is reported without failing. An event with no
+producer type or an action lacking help (the current effect `purpose`) fails.
+Renderer producers reflect the catalogue's renderer role, rather than a runtime
+gesture test. The report also names ops without concrete port witnesses.
+
+Run `node capsuleer-schemas/matrix.mjs --check` to refuse stale or missing committed
+output and contract errors. Run `node capsuleer-schemas/matrix.test.mjs` for
+determinism, catalogue coverage, real checker pairing probes and planted error/gap
+regressions. The tests write only to a fresh system temporary directory and remove
+it afterwards, so they can run in a read-only checkout. JSON uses sorted keys and
+LF endings so regeneration is byte-identical.
 
 ## Open, not in version 1
 
