@@ -3224,7 +3224,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 62e058fcb89ef1539f5eb9ac115b3c3b293e16ddeba1114bfebcb0824a003b16
+  reviewed_sha256: c3c853755fcdff0a2b038ea726754404c348c2b9729dc1cf7a9d82ea60ff6b57
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -58647,7 +58647,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 74b976d8b3a3edc940fbe2d64dbfcc93f28c466b2f862aff50976a66cd102e0c
+  reviewed_sha256: e644cc3b5d2fdb877349132f5102ab3b2a23dd5eed8d0f5a529032f4a8a7d0e6
 - path: crates/capsule-compiler/Cargo.toml
   role: implementation
   mode: inline
@@ -60359,7 +60359,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 53598b6e15deae8f27598a1b537f6afc537d0277457348880c94b22f90f1efad
+  reviewed_sha256: 099f8846820ad391d7793264416f3c50b7406be90d12a2a6650217610d5cc8fb
 - path: memory.yaml
   role: support
   mode: inline
@@ -60377,7 +60377,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 299bc2f82d31977547e6b0ed693b36ec8863011a31b76e2d1189594b9f88b5c2
+  reviewed_sha256: fc40fe9ba65c01630ef0603e2298d8f671ec9d87770f3c521dc7268b528ecbc2
 - path: patterns.yaml
   role: support
   mode: inline
@@ -60395,7 +60395,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: ce96ed2675aff6ea7ecef37a697263c157d16d8b615361aed6162b7c59dd77f7
+  reviewed_sha256: c461f879fe861ae6222abdbf9e817957c7f356c87991d7591c905fadeb2f8ebd
 - path: scripts/README.md
   role: support
   mode: inline
