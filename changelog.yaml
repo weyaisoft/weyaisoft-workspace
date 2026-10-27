@@ -494,3 +494,13 @@ entries:
       - skill-creator quick_validate.py passed; validate_traceability.py --base origin/main passed.
     evidence:
       - temp/model-bench/runs/ab-lead (scratch; figures copied here).
+  - date: "2026-10-27"
+    task_id: dev_team_rollout
+    summary: Capsuleer's InterChat team runs as agreed - two developers, a reviewer and QA, each following its role skill. owner asked the lead to decide (wwud) whether the role skills' test results still needed his separate review; the lead closed it on the day's evidence. The one piece left, opting into InterChat's GitHub flow, is its own open task (interchat_github_flow).
+    status: verified
+    changes:
+      - memory.yaml - dev_team_rollout closed; interchat_github_flow opened; the unslop_commit_reference question answered.
+      - AGENTS.md - commit messages use unslop-commit in Codex or the vendored unslop skill in Claude Code (the Claude side has no unslop-commit).
+    verification:
+      - chat.py team show capsuleer lists cap-dev and cap-dev-2 as developers with Capsuleer and owner as leads (2026-10-27).
+      - The role skills' test cases ran 144 times on 2026-10-27 - all 8 cases, 3 runs each, on Terra, Sol and Opus at medium and high - and two A/B tests changed the reviewer and lead skills on that evidence (changelog reviewer_targeted_checks, lead_coverage_signoff).

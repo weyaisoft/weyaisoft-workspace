@@ -83,9 +83,7 @@ context:
 preferences:
   - id: uk_display
     description: Use GBP for selected UK display values and 24-hour Europe/London times where applicable. Preserve source currency and UTC timestamps in exports; label conversions and timezone boundaries.
-open_questions:
-  - id: unslop_commit_reference
-    question: AGENTS.md (from App_Shell) says to commit using an `unslop-commit` skill, which doesn't exist here, in Job_Sniper or in installed skills. Drop that reference, or write commit messages with the vendored unslop skill instead? Found 2026-10-26 that Codex's global AGENTS.md names unslop-commit, unslop-review, unslop-file, unslop-reasoning and unslop-help, so they exist on the Codex side but not in Claude Code or this repo.
+open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
@@ -115,14 +113,10 @@ active_tasks:
     evidence:
       - Raised by cap-review (message 18) and the lead's sign-off of ticket 1.
     blockers: []
-  - id: dev_team_rollout
-    outcome: Capsuleer's InterChat team runs as agreed in memory.yaml interchat.seats, each seat following its role skill.
-    status: in_progress
-    acceptance_check: team show capsuleer lists the four seats with their models, efforts and briefs; the role skills are merged to main; owner has reviewed the skill test results.
+  - id: interchat_github_flow
+    outcome: Capsuleer opts into InterChat's GitHub pull-request flow (InterChat ticket 809), so the host opens and updates pull requests and `ticket merge` merges them.
+    status: open
+    acceptance_check: A live pilot on a scratch repository with owner works end to end; the lead skill's GitHub section is switched to the flow.
     evidence:
-      - All four seats run their recorded briefs, pointing at their role skills, in InterChat workers settings revision 194 (checked live, 2026-10-26; Lobby #19).
-      - Role skills and test cases merged to main with PRs 1 and 4-8 (merge ba51ca3, 2026-10-26; REQ-0002, IMP-0002); the seats are live in InterChat's workers settings with their fallbacks (InterChat ticket 807 merged, 2026-10-26).
-    blockers:
-      - owner hasn't yet confirmed reviewing the role skills' test results.
-      - cap-dev-2 (Claude) runs on linux-host with a sandboxed shell since InterChat workers revision 203, Python checks only until InterChat ticket 941 adds Node (see interchat.seats).
-      - InterChat's GitHub PR flow (ticket 809) is merged but needs the lead's live pilot with owner on a scratch repository before Capsuleer opts in; until then the lead opens PRs by hand at sign-off.
+      - Ticket 809 is merged in InterChat; until the pilot, the lead opens pull requests by hand at sign-off.
+    blockers: []
