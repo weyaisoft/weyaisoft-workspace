@@ -571,3 +571,69 @@ entries:
       - The context scout found it; the lead confirmed 6734d2e and that node validate.mjs passes use-type-op.json on main (e4665ff).
     evidence:
       - capsuleer-schemas/examples/valid/use-type-op.json
+  - date: "2026-10-27"
+    task_id: ticket_184_digest_value_schemas
+    summary: App image digests cover the schemas used to check values, found by observing validate.mjs rather than reading its source
+    status: verified
+    changes:
+      - app-image.test.mjs records which schemas validate.mjs loads for each value kind, and walks an image's declared typed fields with the same walker as pins. Merged as PR 64 (e4665ff) after three rounds.
+    verification:
+      - QA ran app-image.test.mjs (3 valid, 12 refused), validate.mjs, matrix --check, the scripts suite and validate_traceability on 5647e6b; CI passed and Codex found no issues.
+    evidence:
+      - capsuleer-schemas/app-image.test.mjs
+  - date: "2026-10-27"
+    task_id: ticket_179_compiler_resolve
+    summary: Compiler stage two - the resolve phase, with world inputs matching validate.mjs's document types
+    status: verified
+    changes:
+      - capc ports resolve (catalogue and capsule references, revisions, trace and test targets, error codes, nearest names), and a cargo test fails if its document types and validate.mjs's BY_SCHEMA differ. Merged as PR 66 (120820c) after two rounds.
+    verification:
+      - Review and QA measured corpus agreements of parse 376, schema 374 and resolve 344, zero disagreements. The lead reran cargo test on the merged commit (425 cases, zero disagreements, but 369 s, which ticket 222 fixed). CI passed.
+    evidence:
+      - crates/capsule-compiler/src/resolve.rs
+    remaining_work:
+      - The types, logic and text phases (ticket 232 is types).
+  - date: "2026-10-27"
+    task_id: ticket_181_generated_types
+    summary: Rust and TypeScript types generated from the schemas, with a drift check in CI
+    status: verified
+    changes:
+      - crates/capsule-types generates both outputs from every indexed schema. An explicit null stays distinct from absence, and integer spellings follow JavaScript's safe-integer rule on the float path. Merged as PR 67 (49ff83a) after four rounds.
+    verification:
+      - On the merge with main the lead ran validate_traceability, generate.mjs --check and cargo test (compiler, differential and 5 type tests), all passing; CI passed and Codex found no issues.
+    evidence:
+      - crates/capsule-types/generate.mjs
+      - crates/capsule-types/tests/examples.rs
+  - date: "2026-10-27"
+    task_id: ticket_222_fast_differential
+    summary: The compiler's parity test runs in under a minute again, and resolve refuses a state trigger without a reference
+    status: verified
+    changes:
+      - A persistent batch worker in the differential reuses the checked baseline with independent trial worlds, and resolve refuses a state-change trigger without ref (Codex on PR 66). Merged as PR 68 (33ad293).
+    verification:
+      - Review and QA measured cargo test at 52.8-58.9 s locally (from 369 s) with unchanged agreement counts and zero disagreements. On CI the differential took 77.9 s (from about 17 minutes).
+    evidence:
+      - crates/capsule-compiler/tests/differential.mjs
+  - date: "2026-10-27"
+    task_id: ticket_188_trace_followups
+    summary: Old traces checked fail-closed, failure and signal tests, and secret control flow redacted
+    status: verified
+    changes:
+      - Traces get every check that doesn't depend on the target's past form (decision old_traces_fail_closed). Tests expect error exits and mark signal occurrences. Outcomes, calls, loop counts and emit conditions decided by a secret are redacted, and capc's resolve follows the trace revision rules. Merged as PR 69 (ce3189f) after five rounds.
+    verification:
+      - QA measured corpus agreements of 382, 380 and 350, zero disagreements, with 49 valid examples and 333 refusals. On the merge with main the lead regenerated capsule-types for the changed schemas and ran validate_traceability, validate.mjs, matrix --check, app-image.test.mjs, generate.mjs --check and cargo test (59 s), all passing; CI passed.
+    evidence:
+      - capsuleer-schemas/validate.mjs
+      - capsuleer-schemas/schemas/trace.schema.json
+    remaining_work:
+      - Codex on PR 69 found two more control-flow leaks and unbounded state-machine propagation - ticket 234 (decision trace_confidentiality_pc_label).
+  - date: "2026-10-27"
+    task_id: rust_builds_for_seats
+    summary: Both developer seats build and test the Rust workspace offline
+    status: verified
+    changes:
+      - Vendored crates with source replacement, and CI runs cargo build and cargo test (PR 60). The hosted cargo toolchain uses a lead-built image with Rust and node (sha256:6ce0d824663af6ace18a979fd8704074d8f1c6ce7993672713ede3ff3d6b0f18, made offline on linux-host from the pinned rust and node images), because the differential test runs node.
+    verification:
+      - Local cap-dev ran cargo build and cargo test in seat turns (tickets 114, 161, 179, 222). Hosted cap-dev-2's ticket 188 round 5 turn (run 20261027-204206-1d0168) ran cargo test --offline to exit 0 in 454.5 s, including the differential.
+    evidence:
+      - .github/workflows/traceability.yml
