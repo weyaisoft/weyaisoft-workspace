@@ -65,6 +65,18 @@
         "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
       },
       "state_fields": {
+        "cache": {
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "lookup_key": { "kind": "text", "format": "plain", "max_bytes": 64 }
+            },
+            "required": ["lookup_key"]
+          },
+          "default": { "lookup_key": "cache.entry" },
+          "lifetime": "session",
+          "audience": "shared"
+        },
         "run": {
           "value_type": {
             "kind": "bool"

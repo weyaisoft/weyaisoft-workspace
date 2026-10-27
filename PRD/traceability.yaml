@@ -39502,7 +39502,8 @@ files:
 - path: capsuleer-schemas/examples/valid/state-and-time.json
   role: test
   mode: manifest
-  reason: JSON fixtures check ticket 81 declarations and refusals; JSON cannot hold trace comments.
+  reason: JSON fixture checks ticket 81 state/time contracts, including a plain-text lookup_key in a record
+    default; JSON cannot hold trace comments.
   references:
   - id: ARC-0018
     reviewed_revision: 4
@@ -39660,7 +39661,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
       retention and execution remain IMP-0011.
-  reviewed_sha256: 4e6a899fc3c5368b1a4b26d03d5cf5716aa031f1778227f90e50cef219902507
+  reviewed_sha256: 5728bdeac88c7a6c4ea9b4986983a9bfa1ec07580a8ac9378500d03326655b4c
 - path: capsuleer-schemas/examples/valid/tab-family.json
   role: support
   mode: manifest
@@ -41441,8 +41442,8 @@ files:
 - path: capsuleer-schemas/validate.mjs
   role: support
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010
-    REQ-0010 BRN-0011 REQ-0011).
+  reason: Schema checking and regressions; ticket 81 round 2 distinguishes typed state defaults from document
+    text references and checks both load and change-set validation.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -41656,7 +41657,7 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 1.
-  reviewed_sha256: df83f01b0a55d402d676cd153c9458145e92adeadbaa32d8bd94824c60f3b942
+  reviewed_sha256: b758d2ea35a1171f9428d70d3d9f38de8fdb93bb256b144eb8373918d899ee1a
 - path: changelog.yaml
   role: support
   mode: inline

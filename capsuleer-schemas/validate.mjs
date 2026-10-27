@@ -175,12 +175,15 @@ function structure(doc, label) {
 const GROUPS = ['identity', 'text', 'content', 'structure', 'placement', 'layout', 'behaviour', 'lifecycle', 'appearance', 'design', 'interaction', 'attention', 'data', 'logic', 'settings', 'access', 'state']
 function newWorld(revision = 0) { return { revision, changeSets: [], settings: new Map(), units: new Map(), renderers: new Map(), types: new Map(), capsules: new Map(), themes: new Map(), ops: new Map(), triggerKinds: new Map(), events: new Map(), effects: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null } }
 const BASE_LOCALE = 'en-GB'
-// Every text key a document names (any field ending _key), with where it was named, to check against the text table.
+// Document text references, with where they were named, to check against the text table.
 function collectKeys(world, node, label, capsule = null) {
   if (Array.isArray(node)) return node.forEach(n => collectKeys(world, n, label, capsule))
   if (!node || typeof node !== 'object') return
   if (node.schema === 'capsuleer/capsule@1') capsule = node.id
   for (const [k, v] of Object.entries(node)) {
+    // State declarations contain typed data, whose record field names have no document-key meaning.
+    // Their defaults are checked against value_type by checkValue instead.
+    if (node.schema === 'capsuleer/capsule@1' && k === 'state_fields') continue
     if (k.endsWith('_key') && typeof v === 'string') world.keys.push({ key: v, label, capsule })
     else collectKeys(world, v, label, capsule)
   }
@@ -1463,6 +1466,18 @@ if (args.length) {
   errs.push(...checkWorld(world))
   assert.deepEqual(world, before, 'validation must not change the supplied world')
   if (errs.length) { for (const e of errs) console.log('FAIL', e); process.exit(1) }
+  const recordState = structuredClone(world.capsules.get('lifetimes.panel'))
+  delete recordState.label; recordState.revision++
+  assert.deepEqual(structure(recordState, 'record-state'), [])
+  const stateUpdate = { ...read(join(ROOT, 'examples/valid/change-set-script.json')), text: {},
+    put: [{ capsule: recordState, replaces_revision: recordState.revision - 1 }] }
+  assert.deepEqual(checkChangeSet(world, stateUpdate, 'record-state'), [])
+  recordState.state_fields.cache.default.lookup_key = 12
+  assert(checkChangeSet(world, stateUpdate, 'record-state').some(e => e.includes('state_fields.cache default.lookup_key: expected text')))
+  recordState.state_fields.cache.default.lookup_key = 'cache.entry'
+  recordState.text.title_key = 'capsule.lifetimes.missing.title'
+  assert(checkChangeSet(world, stateUpdate, 'record-state').some(e => e.includes('text key capsule.lifetimes.missing.title has no en-GB text')))
+  console.log('PASS record state defaults are typed data; document text references still resolve')
   for (const name of ['call', 'event', 'button', 'clock', 'change']) {
     const missing = structuredClone(world); missing.triggerKinds.delete(name)
     assert(meaning(missing).some(e => e.includes(`missing trigger kind ${name}`)))
