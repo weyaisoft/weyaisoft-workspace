@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 BRN-0022 REQ-0021 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 REQ-0037 BRN-0030 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0042 BRN-0031 BRN-0032 DOC-0002
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 BRN-0022 REQ-0021 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 REQ-0037 BRN-0030 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0042 BRN-0031 BRN-0032 REQ-0043 BRN-0033 DOC-0002
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
-revision: 14
+revision: 15
 document: product_requirements
 status: draft
 title: Product requirements
@@ -447,12 +447,12 @@ items:
     summary: Draft the agent's perception for owner to check.
   evidence: []
 - id: REQ-0022
-  revision: 2
+  revision: 3
   kind: product_requirement
   title: First release - CAS, the TradeSniper-V2 UI shell rebuilt with everything a capsule
   description: owner opens CAS on his Windows PC (browser, local Fork) and gets the shell that became TradeSniper,
     rebuilt as capsules with no trading content - the frame, forms, placement, settings, menus, appearance, text and
-    help, app map and failure handling of REQ-0028 to REQ-0036, on the scripting foundation of REQ-0037 to REQ-0041 -
+    help, app map and failure handling of REQ-0028 to REQ-0036, on the scripting foundation of REQ-0037 to REQ-0041, with spatial awareness (REQ-0043) -
     built by the method of REQ-0027 and compiled by the compiler of REQ-0024. Acceptance - every requirement linked from this one passes its acceptance test; the
     no-cheating check of REQ-0023 passes on the running shell at desktop and phone widths; owner uses the shell and
     accepts it. Not in this release, kept visible by their IDs - editing in the app map and its 3D view (BRN-0017),
@@ -477,6 +477,8 @@ items:
     summary: Draft CAS's release outcome, acceptance and exclusions for owner to approve.
   - revision: 2
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  - revision: 3
+    summary: Add spatial awareness (REQ-0043) to the release scope; owner approved it on 2026-10-27.
   evidence: []
 - id: REQ-0023
   revision: 2
@@ -1047,4 +1049,44 @@ items:
     summary: Draft the see-and-run experiment, three runs per arm (owner's rule of three or more runs per condition).
   - revision: 2
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  evidence: []
+- id: REQ-0043
+  revision: 1
+  kind: product_requirement
+  title: A capsule can know its own position and size and where its connected capsules are
+  description: A capsule with spatial awareness switched on reads its own box - position, size, centre and corners - in
+    px and as fractions of the screen, current on any screen size, and the relations left of, above, inside,
+    overlapping and distance to each capsule it is connected to or names. Spatial awareness is off by default and costs
+    nothing while off. Position arrives as a declared layout event that logic reads in its next step, never mid-run.
+    Point and vector value types with px and px-per-ms units let logic express motion and speed. Agents and the app map
+    use the same coordinates. Acceptance - a capsule's reported box matches the box map at 1440 and 375 px wide and
+    after a resize; relations to connected capsules are correct for left of, above, inside, overlapping and distance; a
+    capsule that moves itself on every layout event stops at its run budget instead of looping; with the toggle off no
+    layout events are produced for it.
+  status: accepted
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0022
+  - BRN-0024
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0033
+  links:
+  - id: BRN-0033
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against owner's spatial awareness and the lead's design he approved.
+  - id: REQ-0040
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: Position arrives as a declared event under the event rules.
+  - id: REQ-0039
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: Point and vector are records with units, under the data rules.
+  history:
+  - revision: 1
+    summary: Define spatial awareness; owner approved it on 2026-10-27.
   evidence: []
