@@ -474,7 +474,10 @@ function meaning(world) {
     for (const [k, v] of Object.entries(t.defaults ?? {})) if (k === 'design.parts') for (const p of Object.keys(v)) if (!partNames.includes(p)) E(L, `default style for unknown part ${p}`)
   }
   const usedKeymaps = new Set()
-  const op = c => c?.logic?.op
+  const op = c => {
+    const name = world.types.get(c?.type?.id)?.logic?.op
+    return c?.logic?.op ?? (name ? { name } : undefined)
+  }
   const effectBudget = c => op(c)?.max_effects ?? 0
   // The ops catalogue: one signature for every op the capsule schema allows, each type variable it names declared.
   for (const name of schemas.get('urn:capsuleer:capsule:1').$defs.OpName.enum) if (!world.ops.has(name)) E('ops catalogue', `op ${name} has no signature`)
@@ -564,17 +567,20 @@ function meaning(world) {
   for (const [id, c] of world.capsules) portsByCapsule.set(id, matchPorts(c, `capsule ${id} (${c.label})`))
   const portsOf = c => portsByCapsule.get(c.id) ?? []
   // System values bound per-component declarations. Omitted declarations inherit the catalogue/type default.
-  const limit = (c, id) => {
+  const limit = (c, id, parents = []) => {
+    const scopes = [c, ...parents], targets = new Set(scopes.map(cap => cap.id))
     const current = new Map()
     for (const { doc: v } of world.values) {
-      if (v.setting !== id || v.scope !== 'system' || (v.capsule !== '*' && v.capsule !== c.id)) continue
+      if (v.setting !== id || v.scope !== 'system' || (v.capsule !== '*' && !targets.has(v.capsule))) continue
       if (!current.has(v.capsule) || v.revision > current.get(v.capsule).revision) current.set(v.capsule, v)
     }
     const combine = id === 'logic.min_period_ms' ? Math.max : Math.min
     const system = current.size ? combine(...[...current.values()].map(v => v.value)) : undefined
-    const declared = c.values?.[id] ?? resolvedDefault(world, world.types.get(c.type.id), id)
+    const declaration = scopes.find(cap => id in (cap.values ?? {}))
+    const typeDefault = scopes.map(cap => world.types.get(cap.type.id)?.defaults?.[id]).find(value => value !== undefined)
+    const declared = declaration?.values[id] ?? typeDefault ?? world.settings.get(id)?.default
     if (system === undefined) return declared
-    if (!(id in (c.values ?? {}))) return system
+    if (!declaration) return system
     return combine(system, declared)
   }
   const supplied = new Set([...world.capsules.values()].flatMap(c => (c.bindings ?? []).map(b => `${c.id}.${b.port}`)))
@@ -650,7 +656,7 @@ function meaning(world) {
       }
     }
     if (c.logic) {
-      const o = c.logic.op
+      const o = op(c)
       const period = o.name === 'timer' ? o.duration_ms : o.name === 'count_in_window' ? o.window_ms : o.name === 'trigger' && o.on === 'clock' ? o.every_ms : null
       if (period !== null) {
         const floor = limit(container(id) ?? c, 'logic.min_period_ms')
@@ -669,7 +675,7 @@ function meaning(world) {
       if (o.name === 'const') checkValue(world, o.value_type, o.value, `${L} const`, errs)
       if (o.name === 'variable') {
         checkValue(world, o.value_type, o.value, `${L} variable`, errs)
-        const box = container(id)?.logic?.op?.name
+        const box = op(container(id))?.name
         if (o.scope === 'local' && box !== 'program' && box !== 'script') E(L, 'a local variable lives inside a program or script')
       }
       if (o.name === 'fail') {
@@ -677,16 +683,16 @@ function meaning(world) {
         if (!world.errors?.has(o.code)) E(L, `fail names unknown error code ${o.code}`)
         if (base.has(o.reason_key) && !base.get(o.reason_key).trim()) E(L, 'fail needs a non-empty reason')
       } else if (STEP_OPS.has(o.name) !== (t.id === 'step')) E(L, STEP_OPS.has(o.name) ? `${o.name} is a script step; only a step capsule runs it` : `a step capsule runs a script step, not ${o.name}`)
-      if (STEP_OPS.has(o.name) && t.id === 'step' && world.types.get(container(id)?.type.id)?.logic?.op !== 'script') E(L, `a ${o.name} step lives inside a script`)
+      if (STEP_OPS.has(o.name) && t.id === 'step' && op(container(id))?.name !== 'script') E(L, `a ${o.name} step lives inside a script`)
       if (o.name === 'wait' && !world.events.has(o.event)) E(L, `wait names unknown event ${o.event}`)
-      const call = o.name === 'use' && world.types.get(world.capsules.get(o.component)?.type.id)?.logic?.op === 'script'
+      const call = o.name === 'use' && op(world.capsules.get(o.component))?.name === 'script'
       const timeoutSetting = o.name === 'effect' ? 'logic.effect_timeout_ms' : o.name === 'wait' ? 'logic.wait_timeout_ms' : call ? 'logic.call_timeout_ms' : null
       if (timeoutSetting) {
         const d = world.settings.get(timeoutSetting)
         if (!d) E(L, `missing timeout setting ${timeoutSetting}`)
         else {
-          const owner = container(id) ?? c
-          const effective = limit(o.timeout_ms === undefined ? owner : { ...owner, values: { ...owner.values, [timeoutSetting]: o.timeout_ms } }, timeoutSetting)
+          const owner = container(id)
+          const effective = limit(o.timeout_ms === undefined ? c : { ...c, values: { ...c.values, [timeoutSetting]: o.timeout_ms } }, timeoutSetting, owner ? [owner] : [])
           checkValue(world, d.value_type, o.timeout_ms ?? effective, `${L} timeout_ms`, errs)
           if (o.timeout_ms !== undefined && o.timeout_ms > effective) E(L, `timeout_ms ${o.timeout_ms} exceeds system limit ${effective}`)
         }
@@ -731,7 +737,7 @@ function meaning(world) {
         }
       }
       if (o.name === 'use') {
-        const comp = world.capsules.get(o.component), kind = world.types.get(comp?.type.id)?.logic?.op ?? op(comp)?.name
+        const comp = world.capsules.get(o.component), kind = op(comp)?.name
         if (!comp) E(L, `use names unknown component ${o.component}`)
         else if (kind !== 'program' && kind !== 'script') E(L, `use names ${o.component}, which is not a program or script`)
         else if (o.revision > comp.revision) E(L, `use pins ${o.component} at revision ${o.revision}, but it is only at ${comp.revision}`)
@@ -785,18 +791,18 @@ function meaning(world) {
         }
       }
     }
-    if (c.flow && t.logic?.op !== 'script') E(L, 'only a script capsule has a flow')
-    if (c.finally && t.logic?.op !== 'script') E(L, 'only a script capsule declares a finally entry')
-    if (c.verdict && t.logic?.op !== 'program') E(L, 'only a program capsule has a verdict')
+    if (c.flow && op(c)?.name !== 'script') E(L, 'only a script capsule has a flow')
+    if (c.finally && op(c)?.name !== 'script') E(L, 'only a script capsule declares a finally entry')
+    if (c.verdict && op(c)?.name !== 'program') E(L, 'only a program capsule has a verdict')
     if (c.wires || c.verdict || c.flow) {
-      if (!['program', 'script'].includes(t.logic?.op)) E(L, 'only a program or script capsule has wires')
+      if (!['program', 'script'].includes(op(c)?.name)) E(L, 'only a program or script capsule has wires')
       const members = id => id === c.id || container(id)?.id === c.id
       // Inside, the capsule's own interface ports work the other way round: an input feeds its children, an output
       // is fed by them.
       const port = (ref, dir) => {
         const owner = world.capsules.get(ref.capsule)
         if (!owner) { E(L, `wire names unknown capsule ${ref.capsule}`); return null }
-        if (!members(ref.capsule)) E(L, `wire capsule ${ref.capsule} is not inside this ${t.logic?.op ?? 'capsule'}`)
+        if (!members(ref.capsule)) E(L, `wire capsule ${ref.capsule} is not inside this ${op(c)?.name ?? 'capsule'}`)
         const p = portsOf(owner).find(x => x.name === ref.port)
         if (!p) { E(L, `${ref.capsule} has no port ${ref.port}${nearest(ref.port, portsOf(owner).map(x => x.name))}`); return null }
         const want = ref.capsule === c.id && dir ? (dir === 'out' ? 'in' : 'out') : dir
@@ -816,7 +822,7 @@ function meaning(world) {
       }
       // A loop is only allowed through a stateful op (latch, sample, peak, timer, cycle, window, cache), which reads last step's value.
       const next = new Map()
-      for (const [a, b] of edges) if (!STATEFUL.has(world.capsules.get(b)?.logic?.op?.name)) next.set(a, [...(next.get(a) ?? []), b])
+      for (const [a, b] of edges) if (!STATEFUL.has(op(world.capsules.get(b))?.name)) next.set(a, [...(next.get(a) ?? []), b])
       const state = new Map()
       const visit = n => {
         if (state.get(n) === 1) return true
@@ -831,10 +837,10 @@ function meaning(world) {
         if (v && v.value_type.kind !== 'bool') E(L, 'the verdict must be a true/false output')
       }
     }
-    if (t.logic?.op === 'script') {
+    if (op(c)?.name === 'script') {
       // The steps run in flow order from a trigger: each exit leads to one step, every step is reachable, no cycles.
       // A use of a script is a call step in the flow; a use of a program is a value, wired like a rule.
-      const calls = x => op(x)?.name === 'use' && world.types.get(world.capsules.get(op(x).component)?.type.id)?.logic?.op === 'script'
+      const calls = x => op(x)?.name === 'use' && op(world.capsules.get(op(x).component))?.name === 'script'
       const allSteps = [...world.capsules.values()].filter(x => container(x.id)?.id === c.id && (x.type.id === 'step' || calls(x)))
       const undoIds = new Set(allSteps.flatMap(x => compensationChain(x).map(u => u.id)))
       const steps = allSteps.filter(x => !undoIds.has(x.id))
@@ -980,8 +986,7 @@ function meaning(world) {
     depthMemo.set(id, depth)
     return depth
   }
-  for (const c of world.capsules.values()) if (
-    ['program', 'script'].includes(world.types.get(c.type.id)?.logic?.op) || ['program', 'script'].includes(op(c)?.name)) {
+  for (const c of world.capsules.values()) if (['program', 'script'].includes(op(c)?.name)) {
     const L = `capsule ${c.id} (${c.label})`, nodes = descendants(c.id)
     const count = nodes.filter(x => op(x) || portsOf(x).length || world.types.get(x.type.id)?.logic).length
     if (count > limit(c, 'logic.max_nodes')) E(L, `has ${count} nodes, over logic.max_nodes ${limit(c, 'logic.max_nodes')}`)
@@ -1254,6 +1259,31 @@ if (args.length) {
   assert(systemProbe('logic.min_period_ms', [['runrules.p', 20, 1], ['*', 10, 2]])
     .some(e => e.includes('runrules.p.timer') && e.includes('below logic.min_period_ms 20')))
   console.log('PASS system limits resolve revisions per record and combine applicable ceilings and floors')
+  for (const [setting, capsule, parent] of [
+    ['logic.effect_timeout_ms', 'errorcases.s.undo', 'errorcases.s'],
+    ['logic.wait_timeout_ms', 'typeduse.leaf_script.wait', 'typeduse.leaf_script'],
+    ['logic.call_timeout_ms', 'typeduse.caller_script.call', 'typeduse.caller_script'],
+  ]) {
+    for (const records of [
+      [[capsule, 10, 1], [parent, 100, 2], ['*', 1000, 3]],
+      [[parent, 10, 1], [capsule, 100, 2], ['*', 1000, 3]],
+      [['*', 10, 1], [parent, 100, 2], [capsule, 1000, 3]],
+    ]) assert(systemProbe(setting, records).some(e => e.includes(`capsule ${capsule} (`) && e.includes('timeout_ms 300000 exceeds system limit 10')))
+  }
+  assert.deepEqual(systemProbe('logic.effect_timeout_ms', [['errorcases.s.undo', 300000, 1], ['errorcases.s', 300000, 2], ['*', 300000, 3]]), [])
+  assert.deepEqual(systemProbe('logic.effect_timeout_ms', [['errorcases.s.work', 10, 1]]), [])
+  const implicitPorts = structuredClone(world.capsules.get('typeduse.caller_program.use'))
+  delete implicitPorts.label; implicitPorts.revision++; implicitPorts.ports = [{ name: 'wrong', direction: 'out', value_type: { kind: 'bool' } }]
+  const implicitPortSet = { ...read(join(ROOT, 'examples/valid/change-set-script.json')), put: [{ capsule: implicitPorts, replaces_revision: 1 }], text: {} }
+  assert(checkChangeSet(world, implicitPortSet, 'implicit-ports').some(e => e.includes('use has no port "wrong"')))
+  for (const file of ['use-cycle.json', 'run-use-depth.json']) {
+    const fixture = read(join(ROOT, `examples/invalid/${file}`))
+    if (fixture.put) delete fixture.put[0].capsule.logic
+    else for (const c of fixture.capsules ?? []) if (['program', 'script'].includes(c.logic?.op?.name)) delete c.logic
+    const probe = structuredClone(world), errors = []
+    add(probe, fixture, errors, 'implicit-use'); errors.push(...checkWorld(probe))
+    assert(errors.some(e => file === 'use-cycle.json' ? e.includes('uses itself') : e.includes('over logic.max_depth 1')))
+  }
   for (const name of ['program-max-nodes', 'program-max-fan-in', 'program-max-fan-out', 'script-max-nodes', 'script-max-fan-in', 'script-max-fan-out', 'use-depth']) {
     const fixture = read(join(ROOT, `examples/invalid/run-${name}.json`))
     delete fixture.put[0].capsule.logic

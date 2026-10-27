@@ -1,4 +1,7 @@
 {
+ "error-call-capsule-timeout.json": "capsule typeduse.caller_script.call (use-type-op.json): timeout_ms 300000 exceeds system limit 10",
+ "error-wait-capsule-timeout.json": "capsule typeduse.leaf_script.wait (use-type-op.json): timeout_ms 300000 exceeds system limit 10",
+ "error-effect-capsule-timeout.json": "capsule errorcases.s.undo (error-handling.json): timeout_ms 300000 exceeds system limit 10",
  "error-system-timeout.json": "timeout_ms 300000 exceeds system limit 10",
  "error-unknown-code.json": "fail names unknown error code absent_code",
  "error-missing-reason.json": "missing \"reason_key\"",
