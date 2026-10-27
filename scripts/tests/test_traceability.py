@@ -92,11 +92,23 @@ class TraceabilityTests(unittest.TestCase):
         for entry in self.files:
             if entry["path"] == "PRD/traceability.yaml":
                 entry["reviewed_sha256"] = None
+            elif entry["mode"] == "vendored":
+                entry.setdefault("reviewed_sha256", None)  # Recorded by update_trace_hashes.refresh.
             else:
                 path = self.root / entry["path"]
                 if path.is_file():
                     entry["reviewed_sha256"] = trace.artifact_hash(path)
         self.write("PRD/traceability.yaml", "# trace: BRN-0001 REQ-0001\n" + yaml.safe_dump({"schema_version": 1, "files": self.files}, sort_keys=False))
+
+    def add_vendored(self, path="vendor/crates", **extra):
+        # Published files carry no trace comments, as vendored code must stay byte-for-byte unchanged.
+        self.write(f"{path}/demo/Cargo.toml", '[package]\nname = "demo"\nversion = "1.0.0"\n')
+        self.write(f"{path}/demo/src/lib.rs", "pub fn demo() {}\n")
+        self.write(f"{path}/demo/LICENSE-MIT", "MIT licence text.\n")
+        fields = {"provenance": {"source": "https://crates.io/crates/demo", "version": "1.0.0"},
+                  "licence": f"{path}/demo/LICENSE-MIT", **extra}
+        self.add_mapping(path, ["BRN-0001", "REQ-0001"], mode="vendored", **fields)
+        return self.files[-1]
 
     def record(self, identity):
         return next(record for doc in self.docs.values() for record in doc["items"] if record["id"] == identity)
@@ -419,6 +431,58 @@ class TraceabilityTests(unittest.TestCase):
         self.add_mapping("first.bin", ["BRN-0001", "REQ-0001"], mode="generated", generated_from=["second.bin"])
         self.add_mapping("second.bin", ["BRN-0001", "REQ-0001"], mode="generated", generated_from=["first.bin"])
         self.rejected("Generated artifact cycle")
+
+    def test_vendored_directory_is_covered_by_one_entry_and_hashed_as_a_whole(self):
+        self.add_vendored()
+        self.save()
+        self.assertEqual(update_trace_hashes.refresh(self.root), ["vendor/crates"])
+        self.assertEqual(trace.validate(self.root)["files"], len(self.files))
+        for change in ("vendor/crates/demo/src/lib.rs", "vendor/crates/demo/README.md"):
+            with self.subTest(change=change):
+                self.write(change, "Changed after review.\n")
+                with self.assertRaisesRegex(trace.TraceError, "vendor/crates: content changed since its recorded review"):
+                    trace.validate(self.root)
+                self.assertEqual(update_trace_hashes.refresh(self.root), ["vendor/crates"])
+                trace.validate(self.root)
+
+    def test_vendored_entry_needs_provenance_reason_and_licence(self):
+        entry = self.add_vendored()
+        for field in ("provenance", "reason", "licence"):
+            with self.subTest(field=field):
+                value = entry.pop(field)
+                self.rejected(f"'{field}' is a required property")
+                entry[field] = value
+        entry["provenance"] = {"source": "https://crates.io/crates/demo"}
+        self.rejected("provenance: .* is not valid under any of the given schemas")
+        entry["provenance"] = {"source": "https://crates.io/crates/demo", "lock_file": "Cargo.lock"}
+        self.rejected("vendor/crates: lock file Cargo.lock is not a tracked file")
+        entry["provenance"]["version"] = "1.0.0"
+        del entry["provenance"]["lock_file"]
+        entry["licence"] = "vendor/crates/demo/LICENSE-APACHE"
+        self.rejected("vendor/crates: licence file vendor/crates/demo/LICENSE-APACHE is not a tracked file")
+
+    def test_only_vendored_entries_carry_provenance_and_licence(self):
+        next(entry for entry in self.files if entry["path"] == "sample.py")["licence"] = "sample.py"
+        self.rejected("sample.py: only vendored entries take provenance and licence")
+
+    def test_nested_vendored_directory_is_rejected(self):
+        self.add_vendored()
+        self.add_mapping("vendor/crates/demo", ["BRN-0001", "REQ-0001"], mode="vendored",
+                         provenance={"source": "https://crates.io/crates/demo", "version": "1.0.0"},
+                         licence="vendor/crates/demo/LICENSE-MIT")
+        self.rejected("vendor/crates/demo: vendored directory is nested inside vendored directory vendor/crates")
+
+    def test_file_under_vendored_directory_cannot_be_mapped_on_its_own(self):
+        self.add_vendored()
+        self.add_mapping("vendor/crates/demo/LICENSE-MIT", ["BRN-0001", "REQ-0001"], mode="manifest")
+        self.rejected("vendor/crates/demo/LICENSE-MIT: covered by vendored directory vendor/crates")
+
+    def test_vendored_directory_without_tracked_files_is_rejected(self):
+        (self.root / "vendor/empty").mkdir(parents=True)
+        self.add_mapping("vendor/empty", ["BRN-0001", "REQ-0001"], mode="vendored",
+                         provenance={"source": "https://crates.io/crates/demo", "version": "1.0.0"},
+                         licence="vendor/empty/LICENSE-MIT")
+        self.rejected("vendor/empty: vendored directory has no tracked files")
 
     def test_additional_brainstorm_origin_can_feed_a_shared_component(self):
         second = item("BRN-0002")

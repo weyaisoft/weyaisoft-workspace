@@ -7313,7 +7313,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: 430ea986e9bbf911ce98d09c2eb5a0d32814571a6986557cd94210c3c1cc7d33
+  reviewed_sha256: b6b6ef154920658f40155d495694257b9215fd2176c496911ce4644fc01a1c0b
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -35448,7 +35448,20 @@ files:
     reviewed_revision: 2
     review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
       points; this file still fits.'
-  reviewed_sha256: 53cc964af61d0f6a88952a45366be9c21c47b6455c67217f87d2b205b11849c9
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Ticket 96 - the block skipping files under a vendored directory serves revision 1.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Ticket 96 - files a vendored entry covers get no entry of their own (revision 1 coverage).
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Ticket 96 - keeps the artifact map exact when a directory is mapped as vendored (revision
+      1).
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Ticket 96 - the mapper follows the validator's vendored coverage rule (revision 1).
+  reviewed_sha256: 89670601d75b0207513d5f7e676e5cf78626c0ce8a817f59c433bb9f833e42c9
 - path: scripts/requirements.lock
   role: support
   mode: inline
@@ -35617,7 +35630,16 @@ files:
   - id: TST-0004
     reviewed_revision: 3
     review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
-  reviewed_sha256: eab657831ef59fad8562e8ce9989fe8bbac3ecdce9658296bbab76216ea415bf
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Ticket 96 - the vendored-directory mapper test serves revision 1.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Ticket 96 - checks files under a vendored directory are left unmapped (revision 1 coverage).
+  - id: TST-0001
+    reviewed_revision: 1
+    review_note: Ticket 96 - regression test for the vendored mode against revision 1.
+  reviewed_sha256: 4d93e5bf72da4d2c4c7db051e0721a8cdafd893fa4fb49a3dbc0ae5dcbbd8648
 - path: scripts/tests/test_session_brief.py
   role: test
   mode: inline
@@ -35679,7 +35701,7 @@ files:
     reviewed_revision: 1
     review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
       stay unchanged.
-  reviewed_sha256: d718fa2eb11b6378d4e7059843b08521cc08f0e5008d3a887dbd950f866a4a11
+  reviewed_sha256: 934e9e078444c680f02e3f80847777f1e8fddcdb2de29df2ac09b1b1f3f1cf6e
 - path: scripts/update_trace_hashes.py
   role: implementation
   mode: inline
@@ -35697,7 +35719,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 38ff2eca874bcba2b94bf329a70fa8df2afb7c5f3e3df09ebb996856254969be
+  reviewed_sha256: ab6d3f440e4b987bd3c94d4d103729b9ba256cc67de4fe6d96202a570f8362d7
 - path: scripts/validate_traceability.py
   role: implementation
   mode: inline
@@ -35715,7 +35737,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 5b08d9e33a70dd9385731bc253c09864965a9b988f2007ec1fb33f49f7bac8d7
+  reviewed_sha256: 9400a6e331c37dfbb134a1d2bd617a60f2f3945597b09074abc4ad6da6327af2
 - path: temp/README.md
   role: support
   mode: inline
@@ -35830,4 +35852,4 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 5ae97d85e4cec7c0cbaae4d637afa81ec1279a1b19c6fd87e4681050213f5f59
+  reviewed_sha256: 615f84f82de87ad022f885c76f1c6cea9583b8786b3ebe41f7f460098b495c2a
