@@ -109,7 +109,10 @@ def plan(root, roles, manifests, manifest_ids):
 def write(root, manifest, added):
     path = root / MAP
     header = "\n".join(line for line in path.read_text(encoding="utf-8").splitlines() if ANNOTATION.fullmatch(line))
-    manifest["files"] = sorted(manifest["files"] + added, key=lambda entry: entry["path"])
+    files = manifest["files"]
+    for entry in sorted(added, key=lambda entry: entry["path"]):
+        # Before the first entry that sorts after it, so existing entries keep their order and the diff stays local.
+        files.insert(next((i for i, old in enumerate(files) if old["path"] > entry["path"]), len(files)), entry)
     schema_check(root, "traceability.schema.json", manifest, MAP)
     path.write_text(header + "\n" + yaml.safe_dump(manifest, sort_keys=False, width=100), encoding="utf-8", newline="\n")
 
