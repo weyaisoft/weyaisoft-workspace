@@ -58294,20 +58294,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
-      1.
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
-      3.
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
-      3.
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
-      4.
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
@@ -58376,7 +58376,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 181 - the generated types crate and its serde dependencies; reviewed against revision
       1.
-  reviewed_sha256: b8fcbe0713f5dc63a348e89ba1437b7b48ba7833606fb37b946d4ba6009867e3
+  reviewed_sha256: 8dc41506fbca017eefbdf4cb860a2d437e2bf08425f26011d670b009ad600474
 - path: crates/capsule-types/README.md
   role: support
   mode: inline
@@ -58384,20 +58384,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
-      and i64 overflow are refused.
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
-      and i64 overflow are refused.
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
-      and i64 overflow are refused.
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
-      and i64 overflow are refused.
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
@@ -58449,7 +58449,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
-  reviewed_sha256: fb8669363fb8d0f5098fd4abee5036920f33424acb84e033f5b4b48982e739c8
+  reviewed_sha256: 4f87436d4506517e7e63767ad6fe256b15c1103ad34bbd587796ab855ee36c7f
 - path: crates/capsule-types/generate.mjs
   role: implementation
   mode: inline
@@ -58645,20 +58645,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
-      and i64 overflow are refused.
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
-      and i64 overflow are refused.
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
-      and i64 overflow are refused.
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
-      and i64 overflow are refused.
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 181 - crate root for the generated types; reviewed against revision 1.
@@ -58710,7 +58710,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - crate root for the generated types; reviewed against revision 1.
-  reviewed_sha256: c866ffe19c6fd5042768928e7cd70424db80931b6281a9a5b3da9c4cb17d0e90
+  reviewed_sha256: 54b33c7d06d8630d206d40550dd36619a2b72fa4b5ccf68ff6baa3d6d3767b49
 - path: crates/capsule-types/tests/examples.rs
   role: test
   mode: inline
@@ -58719,20 +58719,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
-      and i64 overflow are refused.
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
-      and i64 overflow are refused.
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
-      and i64 overflow are refused.
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
-      and i64 overflow are refused.
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
@@ -58803,8 +58803,8 @@ files:
       reviewed against revision 1.
   - id: TST-0007
     reviewed_revision: 4
-    review_note: Ticket 181 round 3 - integral JSON spellings use the shared integer reader; fractions
-      and i64 overflow are refused.
+    review_note: Ticket 181 round 4 - plain integers retain i64 bounds; floats require safe integers and
+      correct decimal rounding.
   - id: BRN-0022
     reviewed_revision: 1
     review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
@@ -58817,7 +58817,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
       reviewed against revision 2.
-  reviewed_sha256: f1f2ee6780e478bd44d1c3b871e1159025eeb81cbf0f85e54d2ce2203768c2bc
+  reviewed_sha256: 9b6bbe825795435599b1d99ecbfa2b5bd5fea17b2de83bba91facf2cd75a2de1
 - path: crates/capsule-types/ts/capsuleer-types.ts
   role: implementation
   mode: generated

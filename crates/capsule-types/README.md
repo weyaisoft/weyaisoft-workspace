@@ -20,9 +20,11 @@ field is `name?: T`, with `| null` only where null is allowed. Patterns,
 lengths, ranges and every meaning rule stay with `validate.mjs` and the compiler. A schema shape the generator
 doesn't know (an `allOf`, say) stops it with the file and pointer, rather than being guessed at.
 
-Rust integer fields use `Integer(pub i64)`. They accept integral JSON spellings such as `1.0`, `1e0`, `10e-1`
-and `-0`, as well as integer literals. Fractional values and integers outside the i64 storage range are refused.
-TypeScript uses `number`. Number range parity between the checkers remains separate work.
+Rust integer fields use `Integer(pub i64)`. Plain integer literals retain the full i64 range. Decimal or exponent
+spellings such as `1.0`, `1e0` and `10e-1` must be integral and within JavaScript's safe-integer range,
+−(2^53 − 1) through 2^53 − 1; `-0` is accepted too. Fractions and values outside the applicable range are refused.
+The existing serde_json dependency enables `float_roundtrip` so decimal spellings round correctly at that boundary;
+`arbitrary_precision` remains disabled. TypeScript uses `number`. Broader checker number-range parity is separate work.
 
 ## Regenerate
 

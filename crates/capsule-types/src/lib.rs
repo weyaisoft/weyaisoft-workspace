@@ -6,7 +6,7 @@
 //! the schema's root and each of its `$defs`. [`Document`] reads any document that names its schema. The types carry
 //! structure only: patterns, lengths, ranges and every meaning rule stay with the validator.
 
-/// A schema integer, stored as i64. Integral decimal and exponent spellings are accepted too.
+/// A schema integer: plain literals use i64; decimal/exponent spellings must be safe integers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 pub struct Integer(pub i64);
 
@@ -18,13 +18,15 @@ impl<'de> serde::Deserialize<'de> for Integer {
         }
         let value = number.as_f64().ok_or_else(||
             <D::Error as serde::de::Error>::custom("expected a finite integer"))?;
-        // i64::MAX rounds to 2^63 as f64, so the upper bound must be exclusive.
+        // A float may already have rounded an out-of-range integer into the i64 range.
+        // Only JavaScript safe integers are accepted on this path; plain literals retain all i64 bits.
+        const MAX_SAFE_INTEGER: f64 = 9_007_199_254_740_991.0;
         if value.is_finite() && value.fract() == 0.0
-            && value >= i64::MIN as f64 && value < -(i64::MIN as f64)
+            && value.abs() <= MAX_SAFE_INTEGER
         {
             Ok(Self(value as i64))
         } else {
-            Err(<D::Error as serde::de::Error>::custom("expected an integer in the i64 range"))
+            Err(<D::Error as serde::de::Error>::custom("expected an integral decimal/exponent value in the JavaScript safe-integer range"))
         }
     }
 }

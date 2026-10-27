@@ -91,7 +91,11 @@ fn integer_fields_accept_equivalent_json_spellings() {
     // created_ms permits zero, so this generated field also exercises -0.
     document["origin"]["created_ms"] = serde_json::Value::Null;
     let template = serde_json::to_string(&document).unwrap();
-    for (spelling, expected) in [("1", 1), ("1.0", 1), ("1e0", 1), ("10e-1", 1), ("-0", 0)] {
+    for (spelling, expected) in [
+        ("1", 1), ("1.0", 1), ("1e0", 1), ("10e-1", 1), ("-0", 0),
+        ("9007199254740991.0", 9007199254740991),
+        ("-9007199254740991.0", -9007199254740991),
+    ] {
         let text = template.replace("\"created_ms\":null", &format!("\"created_ms\":{spelling}"));
         let Document::Capsule(value) = Document::parse(&text).unwrap_or_else(|e| panic!("{spelling}: {e}")) else {
             panic!("expected a capsule");
@@ -101,7 +105,11 @@ fn integer_fields_accept_equivalent_json_spellings() {
             assert!(serde_json::from_str::<AppImageFormatVersion>(spelling).is_ok(), "constant {spelling}");
         }
     }
-    for spelling in ["1.5", "1e20", "-1e20", "9223372036854775808"] {
+    for spelling in [
+        "1.5", "1e20", "-1e20", "9223372036854775808", "-9223372036854775809",
+        "9007199254740993.0", "9007199254740992.0", "-9007199254740992.0", "1e300",
+    ] {
+        assert!(serde_json::from_str::<Integer>(spelling).is_err(), "direct integer {spelling} was accepted");
         let text = template.replace("\"created_ms\":null", &format!("\"created_ms\":{spelling}"));
         assert!(Document::parse(&text).is_err(), "invalid integer {spelling} was accepted");
     }
@@ -110,6 +118,9 @@ fn integer_fields_accept_equivalent_json_spellings() {
         vec![Some(Integer(1)), None, Some(Integer(1)), Some(Integer(0))]);
     for value in [i64::MIN, i64::MAX] {
         assert_eq!(serde_json::from_str::<Integer>(&value.to_string()).unwrap(), Integer(value));
+        let text = template.replace("\"created_ms\":null", &format!("\"created_ms\":{value}"));
+        let Document::Capsule(document) = Document::parse(&text).unwrap() else { panic!("expected a capsule") };
+        assert_eq!(document.origin.created_ms, Integer(value));
     }
 }
 
