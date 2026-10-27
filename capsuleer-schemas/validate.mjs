@@ -15,6 +15,10 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, dirname, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import assert from 'node:assert/strict'
+
+// trace: BRN-0027 BRN-0030 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0018 IMP-0022 TST-0009 TST-0024
+// trace: BRN-0013 BRN-0021 BRN-0025
 
 const ROOT = dirname(fileURLToPath(import.meta.url))
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -35,12 +39,30 @@ function audit(node, where) {
     else if (['oneOf', 'anyOf', 'allOf'].includes(k)) audit(v, `${where}/${k}`)
   }
 }
-for (const file of jsonFiles(join(ROOT, 'schemas'))) {
+const schemaFiles = jsonFiles(join(ROOT, 'schemas')).filter(file => basename(file) !== 'index.json')
+for (const file of schemaFiles) {
   const s = read(file)
   if (!s.$id) throw Error(`${basename(file)}: no $id`)
   audit(s, basename(file))
   schemas.set(s.$id, s)
 }
+function checkIndex(index, label) {
+  const errs = [], seen = new Set()
+  const files = new Map(schemaFiles.map(file => [basename(file), read(file).$id]))
+  if (index?.schema !== 'capsuleer/schema-index@1' || !Array.isArray(index.schemas)) return [`${label}: expected a schema index`]
+  for (const entry of index.schemas) {
+    if (!entry || typeof entry !== 'object' || typeof entry.file !== 'string') { errs.push(`${label}: invalid schema entry`); continue }
+    if (seen.has(entry.file)) errs.push(`${label}: duplicate file ${entry.file}`)
+    seen.add(entry.file)
+    if (!files.has(entry.file)) errs.push(`${label}: lists nonexistent schema ${entry.file}`)
+    else if (entry.$id !== files.get(entry.file)) errs.push(`${label}: wrong $id for ${entry.file}`)
+    if (typeof entry.purpose !== 'string' || !entry.purpose.trim() || entry.purpose.includes('\n') || entry.purpose.includes('\r')) errs.push(`${label}: ${entry.file} needs a one-line purpose`)
+  }
+  for (const file of files.keys()) if (!seen.has(file)) errs.push(`${label}: missing schema ${file}`)
+  return errs
+}
+const indexErrors = checkIndex(read(join(ROOT, 'schemas/index.json')), 'schemas/index.json')
+if (indexErrors.length) { console.error(indexErrors[0]); process.exit(1) }
 function resolve(ref, base) {
   const [uri, frag] = ref.split('#')
   const doc = uri ? schemas.get(uri) : base
@@ -51,7 +73,16 @@ function resolve(ref, base) {
   return { node, base: doc }
 }
 const typeOf = v => v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+function canonical(value) {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`
+  if (value && typeof value === 'object') {
+    // Only list descriptors have this default; ordinary record fields remain significant.
+    const keys = Object.keys(value).sort().filter(k => !(value.kind === 'list' && k === 'unique' && value[k] === false))
+    return `{${keys.map(k => `${JSON.stringify(k)}:${canonical(value[k])}`).join(',')}}`
+  }
+  return JSON.stringify(value)
+}
+const same = (a, b) => canonical(a) === canonical(b)
 function check(s, v, path, base, errs) {
   if (s === true || s === undefined) return
   if (s === false) return errs.push(`${path}: not allowed`)
@@ -75,7 +106,7 @@ function check(s, v, path, base, errs) {
   if (Array.isArray(v)) {
     if (s.minItems !== undefined && v.length < s.minItems) errs.push(`${path}: fewer than ${s.minItems} items`)
     if (s.maxItems !== undefined && v.length > s.maxItems) errs.push(`${path}: more than ${s.maxItems} items`)
-    if (s.uniqueItems && new Set(v.map(x => JSON.stringify(x))).size !== v.length) errs.push(`${path}: items repeat`)
+    if (s.uniqueItems && new Set(v.map(canonical)).size !== v.length) errs.push(`${path}: items repeat`)
     if (s.items) v.forEach((x, i) => check(s.items, x, `${path}[${i}]`, base, errs))
   }
   if (v && typeof v === 'object' && !Array.isArray(v)) {
@@ -239,7 +270,7 @@ function checkValue(world, vt, v, path, errs) {
       if (t !== 'array') { bad('expected a list'); break }
       if (v.length > vt.max_items) bad(`more than ${vt.max_items} items`)
       if (vt.min_items !== undefined && v.length < vt.min_items) bad(`fewer than ${vt.min_items} items`)
-      if (vt.unique && new Set(v.map(x => JSON.stringify(x))).size !== v.length) bad('items repeat')
+      if (vt.unique && new Set(v.map(canonical)).size !== v.length) bad('items repeat')
       v.forEach((x, i) => checkValue(world, vt.item, x, `${path}[${i}]`, errs))
       break
     case 'map':
@@ -748,6 +779,7 @@ function load(files, world, errs) {
   for (const f of files) {
     let doc
     try { doc = read(f) } catch (e) { errs.push(`${basename(f)}: not JSON (${e.message})`); continue }
+    if (doc?.schema === 'capsuleer/schema-index@1') { errs.push(...checkIndex(doc, basename(f))); continue }
     const s = structure(doc, basename(f))
     errs.push(...s)
     if (!s.length) add(world, doc, errs, basename(f))
@@ -765,6 +797,27 @@ if (args.length) {
   failed = errs.length > 0
   if (!failed) console.log(`PASS ${args.length} document(s)`)
 } else {
+  // Regression checks cover the shared comparator's structural and value-validation callers.
+  const a = { kind: 'list', item: { kind: 'object', fields: { first: { kind: 'bool' }, second: { kind: 'bool' } } }, max_items: 2 }
+  const b = { unique: false, max_items: 2, item: { fields: { second: { kind: 'bool' }, first: { kind: 'bool' } }, kind: 'object' }, kind: 'list' }
+  assert(same(a, b))
+  assert(!same(a, { ...b, unique: true }))
+  assert(!same([1, 2], [2, 1]))
+  assert(!same({ unique: false }, {}))
+  for (const s of [{ const: a }, { enum: [a] }]) {
+    const errs = []; check(s, b, 'comparison', s, errs); assert.deepEqual(errs, [])
+    check(s, { ...b, max_items: 3 }, 'comparison', s, errs); assert(errs.length)
+  }
+  const records = [{ first: true, second: false }, { second: false, first: true }]
+  const structural = []; check({ uniqueItems: true }, records, 'uniqueItems', {}, structural)
+  assert.deepEqual(structural, ['uniqueItems: items repeat'])
+  const values = []; checkValue(newWorld(), { ...a, unique: true }, records, 'list', values)
+  assert.deepEqual(values, ['list: items repeat'])
+  const index = read(join(ROOT, 'schemas/index.json'))
+  assert(checkIndex({ ...index, schemas: [...index.schemas, { file: 'missing.schema.json', $id: 'missing', purpose: 'Missing file.' }] }, 'index').some(e => e.includes('lists nonexistent schema')))
+  assert(checkIndex({ ...index, schemas: [...index.schemas, index.schemas[0]] }, 'index').some(e => e.includes('duplicate file')))
+  assert(checkIndex({ ...index, schemas: index.schemas.map((entry, i) => i ? entry : { ...entry, $id: 'wrong' }) }, 'index').some(e => e.includes('wrong $id')))
+  console.log('PASS canonical comparisons, const, enum, uniqueItems, list unique and schema index regressions')
   const world = newWorld(), errs = []
   load([...BASE, ...VALID], world, errs)
   errs.push(...meaning(world))
@@ -781,6 +834,7 @@ if (args.length) {
     if (!want) { console.log(`FAIL ${basename(f)}: no expected reason in expect.json`); failed = true }
     else if (!hit) { console.log(`FAIL ${basename(f)}: expected a refusal containing "${want}", got ${e.length ? e.join(' | ') : 'no refusal'}`); failed = true }
     else console.log(`PASS refused ${basename(f)}: ${e.find(x => x.includes(want))}`)
+    if (failed) process.exit(1)
   }
   for (const k of Object.keys(expect)) if (!invalid.some(f => basename(f) === k)) { console.log(`FAIL expect.json names missing file ${k}`); failed = true }
 }

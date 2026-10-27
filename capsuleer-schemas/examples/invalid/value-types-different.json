@@ -1,0 +1,26 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "different",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": { "schema_versions": {}, "renderers": [] },
+  "capsules": [{
+    "schema": "capsuleer/capsule@1",
+    "id": "different.keep",
+    "type": { "id": "rule", "version": 1 },
+    "revision": 1,
+    "owner": { "kind": "package", "id": "different" },
+    "origin": { "made_by": { "kind": "package", "id": "different" }, "created_ms": 1793059200000 },
+    "text": {
+      "title_key": "capsule.different.keep.title",
+      "intent": "Demonstrates a cache whose output requires distinct list items.",
+      "description": "The input permits repeated flags while the output requires unique flags, so their value types must be refused as different."
+    },
+    "logic": { "op": { "name": "cache", "max_age_ms": 1000 } },
+    "ports": [
+      { "name": "value", "direction": "in", "value_type": { "kind": "list", "item": { "kind": "bool" }, "max_items": 2 } },
+      { "name": "out", "direction": "out", "value_type": { "unique": true, "max_items": 2, "item": { "kind": "bool" }, "kind": "list" } }
+    ]
+  }],
+  "text": { "capsule.different.keep.title": "Incompatible cached flags" }
+}

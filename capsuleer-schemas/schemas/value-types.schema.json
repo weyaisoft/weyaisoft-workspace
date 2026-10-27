@@ -63,7 +63,7 @@
       ]
     },
     "ValueType": {
-      "description": "A value type descriptor. kind selects the shape.",
+      "description": "A value type descriptor. kind selects the shape. Value types compare in canonical form: object keys are sorted at every level, arrays keep their order, and fields equal to their documented default are treated as absent. For a list descriptor, omitted unique equals unique: false. The same canonical comparison applies to const, enum, uniqueItems and list unique checks.",
       "oneOf": [
         {
           "$ref": "#/$defs/BoolType"
@@ -375,6 +375,7 @@
           "maximum": 1024
         },
         "unique": {
+          "description": "Whether items must be distinct. Omitted means false.",
           "type": "boolean"
         }
       }

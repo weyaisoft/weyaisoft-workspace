@@ -1,6 +1,9 @@
 <!-- trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0012 BRN-0015 BRN-0016 REQ-0012 BRN-0017 BRN-0019 REQ-0014 BRN-0020 REQ-0015 -->
 # Capsuleer schema set, version 1 (draft, awaiting the owner's approval)
 
+<!-- trace: BRN-0027 BRN-0030 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0018 IMP-0022 TST-0009 TST-0024 -->
+<!-- trace: BRN-0013 BRN-0021 BRN-0025 -->
+
 The foundation for Capsuleer: what a capsule is, every setting it can have, how capsule types work, how capsules are
 styled, wired and shipped. Written 26 October 2026; the history behind it is recorded in `PRD/`.
 
@@ -24,6 +27,10 @@ styled, wired and shipped. Written 26 October 2026; the history behind it is rec
    long press, to actions, settings, menus or capsules.
 
 ## The layers
+
+Start with `schemas/index.json` to find every schema by filename, `$id` and one-line purpose. The validator
+checks that this index names every schema exactly once, with the correct `$id`, and names no missing files.
+The index is a manifest, so it does not list itself as a schema.
 
 | File | What it defines |
 |---|---|
@@ -259,6 +266,16 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
 - **Groups.** For hosts and for belonging to a program or script, a group's members count as its parent's: a host
   that takes a type takes it inside a group too.
 
+## Value type equality
+
+Value types compare in canonical form: object keys are sorted at every level, arrays keep their order, and
+fields equal to their documented default are treated as absent. A list descriptor with `unique: false`
+equals one without `unique`. Ordinary record fields remain significant. The validator uses this comparison
+for type compatibility, `const`, `enum`, `uniqueItems` and list `unique` checks.
+
+`examples/valid/value-types-canonical.json` demonstrates nested reordered keys and an explicit default;
+`examples/invalid/value-types-different.json` changes the uniqueness rule and is refused.
+
 ## Units
 
 A unit is declared, never assumed. Each has an id, the dimension it measures and its scale to that dimension's base
@@ -290,12 +307,13 @@ node validate.mjs
 ```
 
 It checks every schema and refuses any schema keyword it doesn't support, so nothing goes silently unchecked. It
-checks the catalogue and the core types. The 27 valid examples must pass together. Each of the 56 invalid examples
-must be refused for its stated reason:
+checks the schema index, catalogue and core types, and runs comparison regressions. The 28 valid examples must
+pass together. Each of the 58 invalid examples must be refused for its stated reason:
 
 | Area | Refused examples |
 |---|---|
 | Packages | a script field, an unshipped renderer |
+| Canonical types and schema index | value types differing in uniqueness, an index missing a schema |
 | Variables, reuse, cache | a cache with input and output of different types, a cache with no maximum age, two scripts setting one variable, a binding to a local variable, a use of itself, a use pinned past the component's revision |
 | Scripts | a loop with no maximum, an unreachable step, a flow that loops, an unapproved effect that moves money, a step outside a script, select inputs of different types |
 | App and groups | an app with a home, a host refusing a type placed inside a group |
@@ -309,6 +327,8 @@ must be refused for its stated reason:
 | Hotkeys | keys reserved by the browser or system, the same keys twice in one keymap, the same keys app-wide in two keymaps, the wheel on something that can't step, toggling a non-on/off setting, a focused binding changing a setting that's off for the capsule |
 
 `node validate.mjs file.json ...` checks documents of your own against the catalogue, core types and examples.
+It also accepts a `capsuleer/schema-index@1` manifest to check against the installed schema files.
+The example run stops at the first failed check.
 
 ## Open, not in version 1
 
