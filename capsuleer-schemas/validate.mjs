@@ -603,7 +603,7 @@ function confidentiality(world, portsOf, declaredPorts, container) {
         across([fired('event', t.event)], actions)
       }
     }
-    if (o.name === 'emit' && o.event) connect(path(c.id), fired('event', o.event))
+    if (o.name === 'emit' && o.event) across([path(c.id), port(c.id, 'when')], [fired('event', o.event)])
     else if (eventOf(o) && world.ops.get(o.name)?.ports_from?.source === 'event') connect(fired('event', eventOf(o)), path(c.id))
     if (o.name === 'set') connect(path(c.id), fired('variable', o.variable))
     if (o.name === 'state_set') connect(path(c.id), fired('state', o.capsule, o.field))
@@ -2058,11 +2058,23 @@ if (args.length) {
     // name, deciding step, its deciding input, the exit taken, steps recorded after it with their exits
     ['call on a branch (review #209)', 'alerts.on_alert.big', 'when', 'else', [['alerts.log.start', 'next']]],
     ['loop count', 'typeops.indices.loop', 'until', 'body', [['typeops.indices.loop', 'done']]],
+    ['conditional event occurrence (review #494)', 'observability.emitter.raise', 'when', null,
+      [['observability.signal_script.start', 'next'], ['observability.signal_script.end', null]], probe => {
+        // Isolate this producer from other emitters whose unresolved fixture inputs fail closed.
+        const event = 'reviewchecks.conditional_changed'
+        probe.events.set(event, { ...probe.events.get('observability.changed'), id: event })
+        probe.capsules.get('observability.emitter.raise').logic.op.event = event
+        probe.capsules.get('observability.signal_script.start').logic.op = {
+          name: 'trigger', on: 'event', ref: event,
+        }
+        return 'observability.signal_script'
+      }],
   ]
   const hide = s => { s.exit = { secret: true }; s.error_code = { secret: true } }
-  for (const [name, id, decider, exit, after] of pathCases) {
+  for (const [name, id, decider, exit, after, setup] of pathCases) {
     const probe = structuredClone(world)
     for (const c of probe.capsules.values()) for (const s of c.trace?.steps ?? []) hide(s)
+    const receivingTarget = setup?.(probe)
     const decision = probe.capsules.get(id), owner = probe.capsules.get(decision.home.capsule)
     const type = inspectPorts(probe).ports.get(id).find(p => p.name === decider).value_type
     // Feed the deciding input from a declared caller input, so it starts public: a wire into it is replaced, and the
@@ -2074,23 +2086,28 @@ if (args.length) {
     if (wired) for (const c of probe.capsules.values()) if (c.test?.target.capsule === owner.id) c.test.bindings.push({ capsule: id, port: decider, value: false })
     const step = (capsule, e) => ({ capsule, op: effectiveOp(probe, probe.capsules.get(capsule)).name, inputs: {}, outputs: {}, exit: e, error_code: null })
     const first = step(id, exit), later = after.map(([capsule, e]) => step(capsule, e))
+    const target = receivingTarget ? probe.capsules.get(receivingTarget) : owner
     const trace = { schema: 'capsuleer/trace@1', run_id: 'reviewchecks.path', world_revision: 0,
-      target: { capsule: owner.id, revision: owner.revision }, access: [...new Set([owner.id, id, ...after.map(([c]) => c)])], steps: [first, ...later] }
+      target: { capsule: target.id, revision: target.revision }, access: [...new Set([target.id, owner.id, id, ...after.map(([c]) => c)])],
+      steps: receivingTarget ? later : [first, ...later] }
     assert.deepEqual(structure(trace, name), [])
     probe.traces.push({ doc: trace, label: name })
     assert.deepEqual(meaning(probe), [], `${name}: public`)
     decision.ports = [...(decision.ports ?? []).filter(p => p.name !== decider), { name: decider, direction: 'in', value_type: type, secret: true }]
-    const onPath = () => meaning(probe).some(e => e.includes(`record ${after[0][0]}`) && e.includes('reached through'))
+    const onPath = () => {
+      const errors = meaning(probe)
+      return after.every(([capsule]) => errors.some(e => e.includes(`record ${capsule}`) && e.includes('reached through')))
+    }
     hide(first)
     assert(onPath(), `${name}: leak`)
     later.forEach(hide)
     assert(onPath(), `${name}: redacting values and outcomes still shows presence and count`)
     probe.capsules = new Map([...probe.capsules].reverse())
     assert(onPath(), `${name}: reversed`)
-    trace.steps = [first]
+    trace.steps = receivingTarget ? [] : [first]
     assert.deepEqual(meaning(probe), [], `${name}: redacted`)
   }
-  console.log(`PASS confidentiality of paths: ${pathCases.length} implicit flows (a call on a branch, a loop's count), public/leaking/redacted and reversed order`)
+  console.log(`PASS confidentiality of paths: ${pathCases.length} implicit flows (a call on a branch, a loop's count, conditional event occurrence), public/leaking/redacted and reversed order`)
   // A trace keeps the snapshot it recorded. Raising its program's revision leaves it valid, in the change set and in
   // the world after it; a trace naming a snapshot that can't exist is refused.
   const bump = read(join(ROOT, 'examples/valid/change-set-trace-snapshot.json'))

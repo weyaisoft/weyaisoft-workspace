@@ -777,7 +777,8 @@ execution depends on a confidential decision is on a confidential path:
 - the components called from a step on that path, with every executable step inside
   them, whether or not the call passes inputs. A component is judged by its most
   confidential caller, since a trace doesn't say who called it;
-- the receivers of an event emitted on that path (its triggers and waits), and the
+- the receivers of an event emitted on that path or gated by a confidential `when`
+  input (its triggers and waits), and the
   change triggers watching a variable or state field set on that path;
 - a state machine's actions, which follow from its guards and transition events.
 

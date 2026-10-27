@@ -9515,8 +9515,8 @@ files:
       stays in IMP-0011.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
+    review_note: Ticket 188 round 4 - emit conditions taint event occurrence, receivers and descendants;
+      public, leaking and omitted-presence controls pass.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -9543,16 +9543,16 @@ files:
       retention and execution remain IMP-0011.
   - id: REQ-0041
     reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
+    review_note: Ticket 188 round 4 - emit conditions taint event occurrence, receivers and descendants;
+      public, leaking and omitted-presence controls pass.
   - id: ARC-0018
     reviewed_revision: 4
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
+    review_note: Ticket 188 round 4 - emit conditions taint event occurrence, receivers and descendants;
+      public, leaking and omitted-presence controls pass.
   - id: IMP-0022
     reviewed_revision: 4
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
+    review_note: Ticket 188 round 4 - emit conditions taint event occurrence, receivers and descendants;
+      public, leaking and omitted-presence controls pass.
   - id: TST-0009
     reviewed_revision: 4
     review_note: Reviewed TST-0009 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -9600,8 +9600,8 @@ files:
       retention and execution remain IMP-0011.
   - id: TST-0026
     reviewed_revision: 5
-    review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+    review_note: Ticket 188 round 4 - emit conditions taint event occurrence, receivers and descendants;
+      public, leaking and omitted-presence controls pass.
   - id: TST-0008
     reviewed_revision: 4
     review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -9690,7 +9690,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
       and regenerated digests preserve main's trace and test schema dependencies.
-  reviewed_sha256: 3a13b769b78921719a4be59b3ac5f96bfbc349f6eef100734b2e2e98fcb426a7
+  reviewed_sha256: 831b457a24d8ccbcf271645904ff124ea775f0fd005aca3dae72e2a21c2ac1bd
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -58225,8 +58225,8 @@ files:
       stays in IMP-0011.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
+    review_note: Ticket 188 round 4 - emit conditions taint event occurrence, receivers and descendants;
+      public, leaking and omitted-presence controls pass.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -58253,16 +58253,16 @@ files:
       retention and execution remain IMP-0011.
   - id: REQ-0041
     reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
+    review_note: Ticket 188 round 4 - emit conditions taint event occurrence, receivers and descendants;
+      public, leaking and omitted-presence controls pass.
   - id: ARC-0018
     reviewed_revision: 4
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
+    review_note: Ticket 188 round 4 - emit conditions taint event occurrence, receivers and descendants;
+      public, leaking and omitted-presence controls pass.
   - id: IMP-0022
     reviewed_revision: 4
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
+    review_note: Ticket 188 round 4 - emit conditions taint event occurrence, receivers and descendants;
+      public, leaking and omitted-presence controls pass.
   - id: TST-0009
     reviewed_revision: 4
     review_note: Reviewed TST-0009 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -58310,8 +58310,8 @@ files:
       retention and execution remain IMP-0011.
   - id: TST-0026
     reviewed_revision: 5
-    review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+    review_note: Ticket 188 round 4 - emit conditions taint event occurrence, receivers and descendants;
+      public, leaking and omitted-presence controls pass.
   - id: TST-0008
     reviewed_revision: 4
     review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -58397,7 +58397,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
       regressions (ticket 114 round 2).
-  reviewed_sha256: fa9b7c4ea9baa3effe71ac7bc37a1588191e60caea463b361f109c83e629a289
+  reviewed_sha256: 10fcf790ddddb9d7bca8ebe10f2e31a0e8d59572796ddfbc37ff4eef39be5aa9
 - path: changelog.yaml
   role: support
   mode: inline
