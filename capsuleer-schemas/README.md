@@ -624,6 +624,8 @@ The example run stops at the first failed check.
 Run `node capsuleer-schemas/matrix.mjs` from the repository root to regenerate the
 canonical JSON in `capsuleer-schemas/matrix/`. The generator loads the catalogue,
 core types and checked valid example packages through the validator's loader.
+Pairing probes retain capsule dependencies and use each type's catalogued version.
+Invalid probe setup fails explicitly instead of appearing as an unsupported pairing.
 
 - `types.json` lists forms, supported setting groups, declared event producers and
   switchable boolean settings. Accepted actions stay empty until IMP-0026 supplies
@@ -645,7 +647,9 @@ gesture test. The report also names ops without concrete port witnesses.
 Run `node capsuleer-schemas/matrix.mjs --check` to refuse stale or missing committed
 output and contract errors. Run `node capsuleer-schemas/matrix.test.mjs` for
 determinism, catalogue coverage, real checker pairing probes and planted error/gap
-regressions. JSON uses sorted keys and LF endings so regeneration is byte-identical.
+regressions. The tests write only to a fresh system temporary directory and remove
+it afterwards, so they can run in a read-only checkout. JSON uses sorted keys and
+LF endings so regeneration is byte-identical.
 
 ## Open, not in version 1
 

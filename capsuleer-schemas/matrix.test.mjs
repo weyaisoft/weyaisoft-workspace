@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs'
 import { join, resolve, basename, sep } from 'node:path'
-import { loadMatrixWorld, generateMatrix, matrixStatus, runMatrix, OUTPUT, validateProbe, probeCapsule } from './matrix.mjs'
-import { canonical, effectiveOp, inspectPorts, hostAccepts } from './validate.mjs'
+import { tmpdir } from 'node:os'
+import { loadMatrixWorld, generateMatrix, matrixStatus, runMatrix, validateProbe, probeCapsule } from './matrix.mjs'
+import { BASE, newWorld, load, add, structure, meaning, canonical, inspectPorts } from './validate.mjs'
 
 const world = loadMatrixWorld(), first = generateMatrix(world), second = generateMatrix(world)
 for (const name of Object.keys(first)) assert.equal(canonical(first[name]), canonical(second[name]), `deterministic ${name}`)
@@ -22,7 +23,7 @@ assert(!listed('clock', 'out', 'not', 'in'))
 
 // These samples use real capsules and wires, not just the comparator used to group them.
 function wireProbe(sourceId, sourcePort, targetId, targetPort, changeSource) {
-  const parent = probeCapsule('program', 'matrix_probe.graph', { name: 'program' })
+  const parent = probeCapsule(world, 'program', 'matrix_probe.graph', { name: 'program' })
   const copies = [sourceId, targetId].map((id, i) => {
     const original = world.capsules.get(id), c = structuredClone(original)
     delete c.label; c.id = `matrix_probe.node${i}`; c.home = { capsule: parent.id, host: 'nodes' }
@@ -45,8 +46,8 @@ assert(wireProbe('matrixports.cycle', 'out', 'matrixports.round', 'value', c => 
 
 const contains = first['contains.json'].types
 function containment(parentType, host, childType) {
-  const parent = probeCapsule(parentType, 'matrix_probe.parent', parentType === 'program' ? { name: 'program' } : undefined)
-  const child = probeCapsule(childType, 'matrix_probe.child', undefined, { capsule: parent.id, host })
+  const parent = probeCapsule(world, parentType, 'matrix_probe.parent', parentType === 'program' ? { name: 'program' } : undefined)
+  const child = probeCapsule(world, childType, 'matrix_probe.child', undefined, { capsule: parent.id, host })
   const declared = contains.find(t => t.type === parentType).hosts.find(h => h.name === host).accepts.includes(childType)
   return { declared, errors: validateProbe(world, [parent, child]) }
 }
@@ -60,19 +61,52 @@ assert(containment('program', 'nodes', 'app').errors.some(e => e.includes('has n
 // A concrete event/trigger pairing also passes complete script validation.
 const event = first['drives.json'].events.find(e => e.id === 'gesture.drag')
 assert(event.script_types.includes('script'))
-const script = probeCapsule('script', 'matrix_probe.script', { name: 'script', max_effects: 0 })
-const trigger = probeCapsule('step', 'matrix_probe.trigger', { name: 'trigger', on: 'event', ref: event.id }, { capsule: script.id, host: 'steps' })
-const end = probeCapsule('step', 'matrix_probe.end', { name: 'return' }, trigger.home)
+const script = probeCapsule(world, 'script', 'matrix_probe.script', { name: 'script', max_effects: 0 })
+const trigger = probeCapsule(world, 'step', 'matrix_probe.trigger', { name: 'trigger', on: 'event', ref: event.id }, { capsule: script.id, host: 'steps' })
+const end = probeCapsule(world, 'step', 'matrix_probe.end', { name: 'return' }, trigger.home)
 script.flow = [{ from: trigger.id, exit: 'next', to: end.id }]
 assert.deepEqual(validateProbe(world, [script, trigger, end]), [])
 trigger.logic.op.ref = 'matrix.absent'
 assert(validateProbe(world, [script, trigger, end]).some(e => e.includes('unknown event')))
 
+// Type defaults may depend on additional capsules, including those capsules' own references.
+const dependent = structuredClone(world), extraMenu = structuredClone(world.capsules.get('menus.default'))
+extraMenu.id = 'matrix_probe.extra_menu'; delete extraMenu.label
+const dependencyErrors = []
+assert.deepEqual(structure(extraMenu, 'extra-menu'), [])
+add(dependent, extraMenu, dependencyErrors, 'extra-menu'); assert.deepEqual(dependencyErrors, [])
+dependent.types.get('panel').defaults['interaction.menu'] = extraMenu.id
+assert.deepEqual(meaning(dependent), [], 'the complete world with the menu default is valid')
+const withDependency = generateMatrix(dependent)
+assert.deepEqual(withDependency['report.json'].contract_errors, [])
+for (const original of first['drives.json'].events) {
+  const actual = withDependency['drives.json'].events.find(e => e.id === original.id)
+  assert.deepEqual(actual.producer_types, original.producer_types, `${original.id} producers retain menu dependencies`)
+  assert.deepEqual(actual.script_types, original.script_types, `${original.id} targets retain menu dependencies`)
+}
+const brokenSetup = structuredClone(dependent)
+brokenSetup.capsules.delete(extraMenu.id)
+assert.throws(() => generateMatrix(brokenSetup), /invalid matrix probe setup/, 'setup failures are not unsupported pairings')
+
+const versioned = structuredClone(world), laterScript = structuredClone(world.types.get('script'))
+laterScript.id = 'matrix_script_v2'; laterScript.version = 2
+delete laterScript.label
+assert.deepEqual(structure(laterScript, 'versioned-type'), [])
+const versionErrors = []; add(versioned, laterScript, versionErrors, 'versioned-type')
+assert.deepEqual(versionErrors, []); assert.deepEqual(meaning(versioned), [])
+const versionedScript = probeCapsule(versioned, laterScript.id, script.id, { name: 'script', max_effects: 0 })
+assert.equal(versionedScript.type.version, 2)
+versionedScript.flow = structuredClone(script.flow)
+const versionedTrigger = structuredClone(trigger); versionedTrigger.logic.op.ref = event.id
+assert.deepEqual(validateProbe(versioned, [versionedScript, versionedTrigger, end]), [])
+assert(generateMatrix(versioned)['drives.json'].events.find(e => e.id === event.id).script_types.includes(laterScript.id),
+  'a native accepted version-2 event/script pairing is listed')
+
 const changed = structuredClone(world)
 changed.types.get('control').forms.pop()
 assert.notEqual(canonical(generateMatrix(changed)['types.json']), canonical(first['types.json']), 'schema change updates matrix')
 
-const directory = mkdtempSync(join(OUTPUT, '.test-'))
+const directory = mkdtempSync(join(tmpdir(), 'capsuleer-matrix-test-'))
 function save(artifacts) {
   for (const [name, artifact] of Object.entries(artifacts)) writeFileSync(join(directory, name), canonical(artifact) + '\n')
 }
@@ -93,10 +127,13 @@ try {
   assert(badAction['report.json'].contract_errors.some(e => e.includes('action notify has no help')))
   assert.equal(status(noHelp), 1, '--check rejects a contract error even when generated bytes agree')
 
-  const noProducer = structuredClone(world)
+  const noProducer = newWorld(), loadErrors = []
+  load(BASE, noProducer, loadErrors); assert.deepEqual(loadErrors, [])
+  noProducer.events.set('matrix.orphan', { id: 'matrix.orphan', purpose: 'An event with no permitted producer.', raised_by: ['logic'], payload: [] })
   for (const type of noProducer.types.values()) if (!type.logic) type.policy['logic.bypassed'] = 'off'
+  assert.deepEqual(meaning(noProducer), [])
   const orphan = generateMatrix(noProducer); save(orphan)
-  assert(orphan['report.json'].contract_errors.some(e => e.includes('event matrixports.ready has no type')))
+  assert(orphan['report.json'].contract_errors.some(e => e.includes('event matrix.orphan has no type')))
   assert.equal(status(noProducer), 1)
 
   const gap = structuredClone(world)
@@ -107,7 +144,7 @@ try {
   assert.equal(status(gap), 0, 'a discovery gap does not fail --check')
 } finally {
   const target = resolve(directory)
-  assert(target.startsWith(resolve(OUTPUT) + sep) && basename(target).startsWith('.test-'), 'delete only this test-owned directory')
+  assert(target.startsWith(resolve(tmpdir()) + sep) && basename(target).startsWith('capsuleer-matrix-test-'), 'delete only this test-owned directory')
   rmSync(target, { recursive: true })
 }
 console.log('PASS matrix determinism, coverage, checker pairings, stale bytes, contract errors and discovery gaps')

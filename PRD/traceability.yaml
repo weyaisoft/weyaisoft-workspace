@@ -9180,7 +9180,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 56aa0d6b2a60247a802ad3a902d81d25c578880a5aa5b02fc11c48f146bea167
+  reviewed_sha256: 48dd65c69f3dc54054654c9a98751f1eef4e8fce97bf7e1acf68b33fc6414e2d
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -34137,7 +34137,8 @@ files:
 - path: capsuleer-schemas/matrix.mjs
   role: implementation
   mode: inline
-  reason: Generate capability views with the checker.
+  reason: Generate capability views with the checker; round 2 preserves probe dependencies, uses catalogued
+    type versions and distinguishes invalid probe setup.
   references:
   - id: ARC-0023
     reviewed_revision: 2
@@ -34235,11 +34236,12 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 62a3901800f2f74a6259379445e2dd99039a8f857bc8dac53fd7a25db1efbe87
+  reviewed_sha256: 15638cdd85473935c3eb5071310dd46ec770e00adf67f29413719d42b9bb16d9
 - path: capsuleer-schemas/matrix.test.mjs
   role: test
   mode: inline
-  reason: Exercise deterministic output, checker pairings, contracts and discovery gaps.
+  reason: Exercise deterministic output, checker pairings, contracts and discovery gaps; round 2 covers
+    menu dependencies, invalid setup and versioned types, with temporary output outside the checkout.
   references:
   - id: ARC-0023
     reviewed_revision: 2
@@ -34337,7 +34339,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 6551883a675100cc5870eaa9df43f73f0cce8cf36048a6933dbe51fdc2919d65
+  reviewed_sha256: d3731fb81a6dfcfb9f2727608132ddc4c7514ac7d01cb4caeaca6c135b45ebdc
 - path: capsuleer-schemas/matrix/.gitattributes
   role: support
   mode: inline

@@ -18,17 +18,16 @@ export function loadMatrixWorld() {
   return world
 }
 
-// A valid declaration-only world isolates capability probes from example runs and stored values.
+// Declarations can refer to capsules (for example menus), which can have dependencies of their own.
+// Retain the complete checked world rather than dropping those dependencies from capability probes.
 export function probeWorld(world) {
-  const probe = newWorld(), errors = []
-  load(BASE, probe, errors)
-  if (errors.length) throw Error(errors.join('\n'))
-  for (const key of ['types', 'events', 'effects', 'units', 'text', 'renderers', 'ops', 'settings']) probe[key] = structuredClone(world[key])
-  return probe
+  return structuredClone(world)
 }
 
-export function probeCapsule(type, id, operation, home) {
-  return { schema: 'capsuleer/capsule@1', id, type: { id: type, version: 1 }, revision: 1,
+export function probeCapsule(world, type, id, operation, home) {
+  const declaration = world.types.get(type)
+  if (!declaration) throw Error(`matrix probe names unknown type ${type}`)
+  return { schema: 'capsuleer/capsule@1', id, type: { id: type, version: declaration.version }, revision: 1,
     owner: { kind: 'system', id: 'capsuleer' }, origin: { made_by: { kind: 'system', id: 'capsuleer' }, created_ms: 1793059200000 },
     text: { title_key: 'capsule.menus.default.title', intent: 'Checks a declared schema capability before presenting it.', description: 'A temporary capsule checked by the same validator as ordinary documents.' },
     ...(operation ? { logic: { op: operation } } : {}), ...(home ? { home } : {}) }
@@ -36,6 +35,8 @@ export function probeCapsule(type, id, operation, home) {
 
 export function validateProbe(world, capsules) {
   const probe = probeWorld(world), errors = []
+  const setupErrors = meaning(probe)
+  if (setupErrors.length) throw Error(`invalid matrix probe setup:\n${setupErrors.join('\n')}`)
   for (const c of capsules) {
     const shape = structure(c, c.id); errors.push(...shape)
     if (!shape.length) add(probe, c, errors, 'matrix probe')
@@ -44,7 +45,7 @@ export function validateProbe(world, capsules) {
 }
 
 function emits(world, type, event) {
-  const capsule = probeCapsule(type.id, 'matrix_probe.emitter', { name: 'emit', event: event.id })
+  const capsule = probeCapsule(world, type.id, 'matrix_probe.emitter', { name: 'emit', event: event.id })
   capsule.bindings = ['when', ...event.payload.map(p => p.name)].map(port => ({ port, source: { kind: 'context', ref: 'matrix.payload' } }))
   return validateProbe(world, [capsule]).length === 0
 }
@@ -52,10 +53,10 @@ function emits(world, type, event) {
 function receives(world, type, event) {
   const host = type.hosts?.find(h => hostAccepts(h, 'step'))
   if (!host) return false
-  const script = probeCapsule(type.id, 'matrix_probe.script', { name: 'script', max_effects: 0 })
+  const script = probeCapsule(world, type.id, 'matrix_probe.script', { name: 'script', max_effects: 0 })
   const home = { capsule: script.id, host: host.name }
-  const trigger = probeCapsule('step', 'matrix_probe.trigger', { name: 'trigger', on: 'event', ref: event.id }, home)
-  const end = probeCapsule('step', 'matrix_probe.end', { name: 'return' }, home)
+  const trigger = probeCapsule(world, 'step', 'matrix_probe.trigger', { name: 'trigger', on: 'event', ref: event.id }, home)
+  const end = probeCapsule(world, 'step', 'matrix_probe.end', { name: 'return' }, home)
   script.flow = [{ from: trigger.id, exit: 'next', to: end.id }]
   return validateProbe(world, [script, trigger, end]).length === 0
 }
