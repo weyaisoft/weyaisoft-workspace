@@ -14977,208 +14977,6 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
   reviewed_sha256: 89964189b8cf96dee0aea7b68ed7eba0996b2bbad3245aede526519adddde0a4
-- path: capsuleer-schemas/examples/invalid/expect.json
-  role: support
-  mode: manifest
-  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0007
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0014
-    reviewed_revision: 1
-    review_note: Reviewed against the mandatory identity and catalogue history requirement.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0015
-    reviewed_revision: 1
-    review_note: Reviewed against the cache op requirement.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0039
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: ARC-0018
-    reviewed_revision: 4
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
-  - id: IMP-0022
-    reviewed_revision: 4
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
-  - id: TST-0009
-    reviewed_revision: 4
-    review_note: Reviewed TST-0009 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
-  - id: TST-0024
-    reviewed_revision: 4
-    review_note: Reviewed current planning revisions and merged origins; ticket 73 covers static op contracts
-      and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
-      delivery.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: TST-0025
-    reviewed_revision: 5
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
-  - id: TST-0026
-    reviewed_revision: 5
-    review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
-  - id: ARC-0012
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0012 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: TST-0008
-    reviewed_revision: 4
-    review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. the record in line with this file; no change needed here. worlds; saving is outside
-      this slice.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 2.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: TST-0022
-    reviewed_revision: 4
-    review_note: Reviewed TST-0022 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0023
-    reviewed_revision: 5
-    review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
-      revision 1.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of ARC-0018; reviewed
-      against revision 1.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of ARC-0018; reviewed
-      against revision 1.
-  - id: REQ-0051
-    reviewed_revision: 1
-    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of IMP-0022; reviewed
-      against revision 1.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
-      against revision 1.
-  reviewed_sha256: 5f7b1647f5ad28b4a0c78694b0deb5d0a4fff861f14a50ff716142feb8c7a589
 - path: capsuleer-schemas/examples/invalid/error-call-capsule-timeout.json
   role: test
   mode: manifest
@@ -19163,8 +18961,8 @@ files:
       stays in IMP-0011.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
+    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
+      retention and execution remain IMP-0011.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -19187,22 +18985,20 @@ files:
       stays in IMP-0011.
   - id: REQ-0040
     reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
+    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
+      retention and execution remain IMP-0011.
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
       stays in IMP-0011.
   - id: ARC-0018
     reviewed_revision: 4
-    review_note: Reviewed current planning revisions and merged origins; ticket 73 covers static op contracts
-      and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
-      delivery.
+    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
+      retention and execution remain IMP-0011.
   - id: IMP-0022
     reviewed_revision: 4
-    review_note: Reviewed current planning revisions and merged origins; ticket 73 covers static op contracts
-      and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
-      delivery.
+    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
+      retention and execution remain IMP-0011.
   - id: TST-0009
     reviewed_revision: 4
     review_note: Reviewed TST-0009 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -19246,8 +19042,8 @@ files:
       stays in IMP-0011.
   - id: TST-0025
     reviewed_revision: 5
-    review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
+      retention and execution remain IMP-0011.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
