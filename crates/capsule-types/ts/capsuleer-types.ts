@@ -7,7 +7,7 @@
 export namespace trace {
 
   /**
-   * Validate against the run starting snapshot. Access is the intersection of all listed source capsules. Secret-use records contain provenance only; no value or free-text error is allowed.
+   * Validate against the run starting snapshot: the world at world_revision. A trace older than the loaded world gets every check that doesn't depend on its target's past form, confidentiality by today's declarations included; a port or exit since changed is accepted only redacted. A change set stores a trace only at the revision it produces. Access is the intersection of all listed source capsules. Secret-use records contain provenance only; no value or free-text error is allowed. A step whose outcome derives from a secret or derived value records its exit and error_code redacted, and a step whose execution depends on such an outcome (reached through it, called from it, fired by it) is not recorded, nor is a step deciding on a secret recorded twice.
    */
   export interface Trace {
     schema: TraceSchema;
@@ -30,8 +30,8 @@ export namespace trace {
     op: capsule.OpName;
     inputs: Record<string, TraceStepsItemInputsValue>;
     outputs: Record<string, TraceStepsItemOutputsValue>;
-    exit: value_types.Token | null;
-    error_code: value_types.Token | null;
+    exit: TraceStepsItemExit;
+    error_code: TraceStepsItemErrorCode;
     log?: TraceStepsItemLog;
   }
 
@@ -141,6 +141,19 @@ export namespace trace {
 
   export type TraceStepsItemOutputsValueSecret1SourceSettingKind = "setting";
 
+  export type TraceStepsItemExit = value_types.Token | null | RedactedOutcome;
+
+  /**
+   * A step's exit or error_code withheld because a secret or derived value decided it. An outcome is redacted whole: exit and error_code together.
+   */
+  export interface RedactedOutcome {
+    secret: RedactedOutcomeSecret;
+  }
+
+  export type RedactedOutcomeSecret = true;
+
+  export type TraceStepsItemErrorCode = value_types.Token | null | RedactedOutcome;
+
   export interface TraceStepsItemLog {
     level: value_types.Token;
     message_key: value_types.DottedId;
@@ -153,7 +166,7 @@ export namespace trace {
 export namespace test {
 
   /**
-   * Fixed inputs and expectations; no execution is performed by the schema checker. Every reachable effect and emit is stubbed, never dispatched. Test runs read only this isolated input snapshot.
+   * Fixed inputs and expectations; no execution is performed by the schema checker. Every reachable effect and emit is stubbed, never dispatched. Test runs read only this isolated input snapshot. A signal carries no stored value: wherever a fixed input, trigger payload, expected output or stub output names a signal port, its value is the occurrence marker {"signal": true}.
    */
   export interface Test {
     /**
@@ -197,6 +210,9 @@ export namespace test {
 
   export interface TestExpect {
     outputs?: Record<string, unknown>;
+    /**
+     * Each step's expected result. A run that stops with an error expects exit null with the error_code; a stubbed step's expected result is its stub's.
+     */
     exits?: Array<TestExpectExitsItem>;
     error_code?: value_types.Token | null;
     verdict?: boolean;
@@ -205,6 +221,10 @@ export namespace test {
   export interface TestExpectExitsItem {
     capsule: value_types.DottedId;
     exit: value_types.Token | null;
+    /**
+     * The error the step stops with, beside exit null; omitted or null when it doesn't fail.
+     */
+    error_code?: value_types.Token | null;
   }
 
   export interface TestEffects {
@@ -220,6 +240,15 @@ export namespace test {
     exit: value_types.Token | null;
     error_code: value_types.Token | null;
   }
+
+  /**
+   * One occurrence of a signal, in place of a stored value on a signal port.
+   */
+  export interface SignalOccurrence {
+    signal: SignalOccurrenceSignal;
+  }
+
+  export type SignalOccurrenceSignal = true;
 }
 
 /**

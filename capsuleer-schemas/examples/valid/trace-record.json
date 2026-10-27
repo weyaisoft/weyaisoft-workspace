@@ -56,8 +56,12 @@
           }
         }
       },
-      "exit": null,
-      "error_code": null
+      "exit": {
+        "secret": true
+      },
+      "error_code": {
+        "secret": true
+      }
     },
     {
       "capsule": "observability.program.derived",
@@ -82,8 +86,12 @@
           }
         }
       },
-      "exit": null,
-      "error_code": null
+      "exit": {
+        "secret": true
+      },
+      "error_code": {
+        "secret": true
+      }
     },
     {
       "capsule": "observability.program.setting",

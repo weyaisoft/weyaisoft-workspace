@@ -326,5 +326,10 @@
  "state-field-self-trigger.json": "script directly re-triggers itself",
  "state-all-writes-self-trigger.json": "script directly re-triggers itself",
  "parse-depth.json": "P_JSON_DEPTH",
- "parse-surrogate.json": "P_JSON_SURROGATE"
+ "parse-surrogate.json": "P_JSON_SURROGATE",
+ "trace-snapshot-misstated.json": "target revision must match an available snapshot",
+ "test-error-exit-unexpected.json": "expected exit of observability.script.open differs from its effect stub",
+ "test-signal-input-value.json": "signal tick takes {\"signal\": true}, an occurrence, not a stored value",
+ "trace-branch-outcome-secret.json": "trace must redact a secret or derived outcome",
+ "trace-step-after-redacted-outcome.json": "trace must not record observability.branch_script.yes, reached through a redacted outcome"
 }

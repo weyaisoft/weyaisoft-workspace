@@ -94,6 +94,7 @@ function isResolve(error, world) {
     /machine transition names unknown event/,
     /log names unknown level|trace log names unknown level/,
     /target must name a program or script|target revision must match an available snapshot|trace world_revision is newer than the loaded snapshot/,
+    /a change set stores a trace only at the revision it produces/,
     /test names unknown expected error code|unknown error code /,
     /trace access names unknown capsule/,
     /wire names unknown capsule|its (?:menu|keymap) capsule .* does not exist/,
@@ -326,6 +327,7 @@ try {
     made_by: { kind: 'person', id: 'probe' }, intent: 'Check compiler reference resolution.',
     base_world_revision: 0, check_only: true, put: [{ capsule: { ...capsule, revision: capsule.revision + 1 },
       replaces_revision: capsule.revision }], delete: [], text: {} })
+  const stored = edit => c => { c.trace.world_revision = 1; edit(c) }
   const cases = [
     ['type', c => true, c => { c.type.id = 'absent_type' }, 'R_UNKNOWN_NAME', '.type.id'],
     ['type-version', c => true, c => { c.type.version++ }, 'R_TYPE_VERSION', '.type.version'],
@@ -351,11 +353,13 @@ try {
     ['test-revision', c => c.test, c => { c.test.target.revision = 999 }, 'R_TARGET_REVISION', '.target.revision'],
     ['test-binding', c => c.test?.bindings.length, c => { c.test.bindings[0].capsule = 'absent.binding' }, 'R_UNKNOWN_NAME', '.bindings[0].capsule'],
     ['test-error', c => c.test, c => { c.test.expect.error_code = 'absent_code' }, 'R_UNKNOWN_NAME', '.expect.error_code'],
-    ['trace-target', c => c.trace, c => { c.trace.target.capsule = 'absent.target' }, 'R_UNKNOWN_NAME', '.target.capsule'],
-    ['trace-revision', c => c.trace, c => { c.trace.target.revision = 999 }, 'R_TARGET_REVISION', '.target.revision'],
-    ['trace-world', c => c.trace, c => { c.trace.world_revision = 1 }, 'R_TRACE_WORLD_REVISION', '.world_revision'],
-    ['trace-access', c => c.trace, c => { c.trace.access.push('absent.access') }, 'R_UNKNOWN_NAME', c => `.access[${c.trace.access.length - 1}]`],
-    ['trace-error', c => c.trace, c => { c.trace.steps[0].error_code = 'absent_code' }, 'R_UNKNOWN_NAME', '.steps[0].error_code'],
+    // A change set stores a trace at the revision it produces (1); each trace case starts there, so it shows one defect.
+    ['trace-target', c => c.trace, stored(c => { c.trace.target.capsule = 'absent.target' }), 'R_UNKNOWN_NAME', '.target.capsule'],
+    ['trace-revision', c => c.trace, stored(c => { c.trace.target.revision = 999 }), 'R_TARGET_REVISION', '.target.revision'],
+    ['trace-world', c => c.trace, stored(c => { c.trace.world_revision = 2 }), 'R_TRACE_WORLD_REVISION', '.world_revision'],
+    ['trace-stored', c => c.trace, stored(c => { c.trace.world_revision = 0 }), 'R_TRACE_STORED_REVISION', '.trace.world_revision'],
+    ['trace-access', c => c.trace, stored(c => { c.trace.access.push('absent.access') }), 'R_UNKNOWN_NAME', c => `.access[${c.trace.access.length - 1}]`],
+    ['trace-error', c => c.trace, stored(c => { c.trace.steps[0].error_code = 'absent_code' }), 'R_UNKNOWN_NAME', '.steps[0].error_code'],
   ]
   for (const [name, predicate, edit, code, suffix] of cases) {
     const capsule = sample(predicate); edit(capsule)

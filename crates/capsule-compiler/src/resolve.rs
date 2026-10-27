@@ -876,7 +876,7 @@ impl World {
                 cap,
                 &format!("{path}.revision"),
                 "target revision must match an available snapshot",
-                "Pin an available revision; a trace requires the exact loaded snapshot.",
+                "Pin an available revision; a trace at the loaded revision names its exact target revision.",
             );
         }
         Some(target)
@@ -950,18 +950,12 @@ impl World {
             }
         }
     }
+    // A trace is checked against the snapshot it recorded, and the loaded world is the one snapshot held. A trace newer
+    // than it is refused. A trace at its revision names the loaded target revision exactly. An older trace may name any
+    // revision up to the current one, since its target may have changed since (validate.mjs's rule; ticket 188).
     fn trace_refs(&self, trace: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnostic>) {
-        let Some(target) = self.target(
-            &trace["target"],
-            true,
-            cap,
-            &format!("{path}.target"),
-            errors,
-        ) else {
-            return;
-        };
-        let nodes = self.component_nodes(s(&target["id"]));
-        if trace["world_revision"].as_f64() > Some(self.revision as f64) {
+        let world_revision = trace["world_revision"].as_f64();
+        if world_revision > Some(self.revision as f64) {
             issue(
                 errors,
                 "R_TRACE_WORLD_REVISION",
@@ -970,7 +964,19 @@ impl World {
                 "trace world_revision is newer than the loaded snapshot",
                 "Load the matching world snapshot.",
             );
+            return;
         }
+        let older = world_revision < Some(self.revision as f64);
+        let Some(target) = self.target(
+            &trace["target"],
+            !older,
+            cap,
+            &format!("{path}.target"),
+            errors,
+        ) else {
+            return;
+        };
+        let nodes = self.component_nodes(s(&target["id"]));
         for (i, id) in list(&trace["access"]).iter().enumerate() {
             self.need(
                 errors,
@@ -1306,7 +1312,10 @@ pub fn check(
                 "Rebase the change set on the current world revision.",
             );
         }
+        // The proposed world is the revision this change set produces. Traces already stored are older than it; a trace
+        // the change set stores records a run on that revision, never an earlier one.
         let mut trial = w.clone();
+        trial.revision = revision + 1;
         let mut touched = BTreeSet::new();
         for (i, entry) in list(&d["put"]).iter().enumerate() {
             let c = &entry["capsule"];
@@ -1350,6 +1359,19 @@ pub fn check(
                         "Increment the stored revision by one.",
                     );
                 }
+            }
+            if c["trace"].is_object() && c["trace"]["world_revision"].as_f64() != Some(trial.revision as f64) {
+                issue(
+                    &mut errors,
+                    "R_TRACE_STORED_REVISION",
+                    id,
+                    &format!("{p}.capsule.trace.world_revision"),
+                    format!(
+                        "a change set stores a trace only at the revision it produces ({}), not {}",
+                        trial.revision, c["trace"]["world_revision"]
+                    ),
+                    "Record the trace at the revision the change set produces.",
+                );
             }
             trial.tables.get_mut("capsule").unwrap().insert(
                 id.into(),
@@ -1483,6 +1505,76 @@ mod tests {
                 .map(Diagnostic::json)
                 .collect::<Vec<_>>()
         );
+    }
+    #[test]
+    fn traces_keep_the_snapshot_they_recorded() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas");
+        let mut shape = vec![];
+        let schemas = Schemas::load(&root, &mut shape);
+        let mut paths = vec![
+            root.join("catalogue/settings.json"),
+            root.join("catalogue/setting-ledger.json"),
+            root.join("catalogue/text.en-GB.json"),
+            root.join("catalogue/core.json"),
+        ];
+        paths.extend(crate::json_files(&root.join("themes")));
+        paths.extend(crate::json_files(&root.join("examples/valid")));
+        // The world without its example change sets, which are checked against revision 0 only.
+        let world: Vec<_> = paths
+            .iter()
+            .map(|p| (p.display().to_string(), crate::read_json(p).unwrap()))
+            .filter(|(_, d)| s(&d["schema"]) != "capsuleer/change-set@1")
+            .collect();
+        let codes = |docs: &[(String, Value)], revision: u64| -> Vec<&'static str> {
+            check(docs, docs.len(), false, revision, &schemas).iter().map(|d| d.code).collect()
+        };
+        let package = |docs: &mut Vec<(String, Value)>| -> usize {
+            docs.iter().position(|(_, d)| s(&d["name"]) == "observability").unwrap()
+        };
+        let capsule = |doc: &mut Value, id: &str| -> Value {
+            doc["capsules"].as_array().unwrap().iter().find(|c| s(&c["id"]) == id).unwrap().clone()
+        };
+        // observability.trace and trace-record.json recorded revision 0, targeting observability.program at revision 1.
+        // After the program moves to revision 2, they are exact at revision 0 (refused) and older at 1 (accepted).
+        let mut edited = world.clone();
+        let at = package(&mut edited);
+        for c in edited[at].1["capsules"].as_array_mut().unwrap() {
+            if s(&c["id"]) == "observability.program" {
+                c["revision"] = json!(2);
+            }
+        }
+        assert_eq!(codes(&edited, 0), ["R_TARGET_REVISION", "R_TARGET_REVISION"]);
+        assert!(codes(&edited, 1).is_empty(), "an older trace may name an earlier target revision");
+        // A trace newer than the loaded world, or naming a revision no snapshot had, is refused.
+        let mut ahead = world.clone();
+        let at = package(&mut ahead);
+        for c in ahead[at].1["capsules"].as_array_mut().unwrap() {
+            if s(&c["id"]) == "observability.trace" {
+                c["trace"]["world_revision"] = json!(1);
+            }
+        }
+        assert_eq!(codes(&ahead, 0), ["R_TRACE_WORLD_REVISION"]);
+        for c in ahead[at].1["capsules"].as_array_mut().unwrap() {
+            if s(&c["id"]) == "observability.trace" {
+                c["trace"]["target"]["revision"] = json!(3);
+            }
+        }
+        assert_eq!(codes(&ahead, 2), ["R_TARGET_REVISION"]);
+        // A change set stores a trace only at the revision it produces.
+        let mut stored = world.clone();
+        let at = package(&mut stored);
+        let mut trace = capsule(&mut stored[at].1, "observability.branch_trace");
+        trace["revision"] = json!(2);
+        let change = |trace: &Value| {
+            json!({"schema":"capsuleer/change-set@1","id":"cs.stored_trace","made_by":{"kind":"agent","id":"builder"},
+                "intent":"Store a trace.","base_world_revision":0,"check_only":true,
+                "put":[{"capsule":trace,"replaces_revision":1}],"delete":[],"text":{}})
+        };
+        stored.push(("stored".into(), change(&trace)));
+        assert_eq!(codes(&stored, 0), ["R_TRACE_STORED_REVISION"]);
+        trace["trace"]["world_revision"] = json!(1);
+        stored.last_mut().unwrap().1 = change(&trace);
+        assert!(codes(&stored, 0).is_empty(), "a trace at the revision the change set produces");
     }
     #[test]
     fn inherited_ops_and_nearest_names() {

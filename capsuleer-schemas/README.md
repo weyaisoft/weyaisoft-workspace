@@ -722,10 +722,29 @@ The example run stops at the first failed check.
 
 `capsuleer/trace@1` records a run's target revision, world revision, source access
 list and ordered steps. A step names its capsule and op, input/output values, exit
-and error code. Check it against the run's loaded capsule snapshot. A `trace`
+and error code. A `trace`
 capsule holds the same document in its `trace` field. Its access list includes
 the target, recorded steps and value-source capsules; readers must satisfy all
 those capsules' access rules.
+
+A trace is checked against the snapshot it recorded: the world at its `world_revision`.
+The validator holds one snapshot, the loaded world, and an older revision proves
+nothing. So every trace, whatever its revision, gets every check that doesn't depend
+on its target's exact past form: access lists, step membership and ops, and
+confidentiality and outcome redaction judged by today's declarations. A value
+declared secret since must be redacted in old traces too. A trace older than the
+loaded world relaxes only what later revisions may have changed. Its target revision
+may be any up to the current one, and a port or exit shape that no longer holds (a
+port since renamed or retyped, an exit since renamed) is accepted only redacted,
+since nothing today vouches that it was public. A trace at the loaded revision must
+name the loaded target revision and today's ports and exits. A trace newer than the
+loaded world is refused.
+
+A change set's proposed world is the revision it produces. Traces already stored are
+older than it, so raising a traced program's revision
+([change-set-trace-snapshot.json](examples/valid/change-set-trace-snapshot.json))
+leaves them valid. A trace the change set stores must record that produced revision;
+a newly supplied trace naming an older revision is refused.
 
 Every recorded value carries provenance and an explicit `secret` marker.
 `secret: true` permits only the source reference, with no payload. Settings,
@@ -743,8 +762,38 @@ table-field or future binding sources are confidential by default: traces must
 redact them or be refused. External table fields have no confidentiality contract
 in this schema set; matching a capsule or state-field name does not establish one.
 No unresolved read is assumed public.
+Control flow is part of the same dataflow. A step's outcome (its exit and error code)
+derives from its inputs and from its capsule's own confidentiality. A step reached
+through a flow edge from a confidential outcome derives from that outcome, every value
+and outcome of it included. So a branch, choose (`union` or `ranges` branch), loop
+exit or effect exit taken on a secret or derived value is recorded redacted: `exit`
+and `error_code` are both `{"secret": true}` (`RedactedOutcome` in
+[trace.schema.json](schemas/trace.schema.json)). An outcome is redacted whole: exit
+and error code together. Redacting a public outcome is allowed.
+
+The same holds for everything a decision makes run (implicit flow). A step whose
+execution depends on a confidential decision is on a confidential path:
+- the steps reached through its flow edges, catch and loop exits included;
+- the components called from a step on that path, with every executable step inside
+  them, whether or not the call passes inputs. A component is judged by its most
+  confidential caller, since a trace doesn't say who called it;
+- the receivers of an event emitted on that path or gated by a confidential `when`
+  input (its triggers and waits), and the
+  change triggers watching a variable or state field set on that path;
+- a state machine's actions, which follow from its guards and transition events.
+
+A trace redacts such steps by leaving them out, since their presence, order and count
+would show which way the run went. A step deciding on a confidential value is
+recorded at most once: its next visit, such as a loop's next iteration, is reached
+through that decision, and the count would show it. Where a dependence can't be
+worked out, such as an unresolved source, it is confidential.
 The validator's channel table checks public, leaking and redacted forms, including
 reversed processing order, and confirms unrelated state fields stay independent.
+Its outcome rows do the same for a branch, a union and a ranges choice, a loop exit
+and an effect exit. They also refuse a step recorded past the redacted outcome, and a
+half-redacted one. Its path rows do the same for a component called on a secret
+branch's path and for a loop's count, where redacting values and outcomes alone isn't
+enough.
 A public-looking provenance reference cannot override a secret input or derived
 result. Ordinary record fields
 such as `lookup_key` or `title_key` are data when carried as typed values.
@@ -761,14 +810,23 @@ minimum compatible target revision; checks use the currently loaded target.
 and `bindings` fixes every bound read in its call graph. Those snapshots replace
 live settings, variables, tables and context.
 Signal bindings use `signal: true` instead of `value` to fix an occurrence without
-storing a payload; the marker is refused on value ports. Expectations name typed outputs,
-program verdicts, step exits or catalogued error codes. `mode: isolated` and
+storing a payload; the marker is refused on value ports. A signal port elsewhere in a
+test is fixed the same way: a fixed input, trigger payload, expected output or stub
+output on a signal port is the occurrence `{"signal": true}` (`SignalOccurrence` in
+[test.schema.json](schemas/test.schema.json)), and a stored value there is refused.
+A required signal interface input must occur. Expectations name typed outputs,
+program verdicts, step exits or catalogued error codes. A run that stops with an
+error expects the step's exit as `null` with its `error_code`. A stubbed step's
+expected result must be its stub's, so a test whose stub returns `exit: null`,
+`error_code: "refused"` passes only when it expects exactly that. `mode: isolated` and
 `effects.mode: stub` are required. Every reachable effect and emit, including
 ones in called components, needs a typed stub response. Test declarations never
 dispatch an effect.
 
 [observability.json](examples/valid/observability.json) demonstrates logging,
-redaction, fixed inputs and stub effects.
+redaction, fixed inputs and stub effects. It also shows a test expecting an error
+exit, a required signal input fixed as an occurrence, and a trace recording a secret
+branch's outcome redacted.
 [script-tests.json](examples/valid/script-tests.json) supplies test declarations
 for the existing script examples; [test-new-script.json](examples/valid/test-new-script.json)
 creates a script and its test in one checked change set. These examples pass

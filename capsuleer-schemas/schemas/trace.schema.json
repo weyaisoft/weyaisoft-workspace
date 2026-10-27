@@ -2,7 +2,16 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:capsuleer:trace:1",
   "title": "A recorded run",
-  "description": "Validate against the run starting snapshot. Access is the intersection of all listed source capsules. Secret-use records contain provenance only; no value or free-text error is allowed.",
+  "description": "Validate against the run starting snapshot: the world at world_revision. A trace older than the loaded world gets every check that doesn't depend on its target's past form, confidentiality by today's declarations included; a port or exit since changed is accepted only redacted. A change set stores a trace only at the revision it produces. Access is the intersection of all listed source capsules. Secret-use records contain provenance only; no value or free-text error is allowed. A step whose outcome derives from a secret or derived value records its exit and error_code redacted, and a step whose execution depends on such an outcome (reached through it, called from it, fired by it) is not recorded, nor is a step deciding on a secret recorded twice.",
+  "$defs": {
+    "RedactedOutcome": {
+      "description": "A step's exit or error_code withheld because a secret or derived value decided it. An outcome is redacted whole: exit and error_code together.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["secret"],
+      "properties": { "secret": { "const": true } }
+    }
+  },
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -328,6 +337,9 @@
               },
               {
                 "type": "null"
+              },
+              {
+                "$ref": "#/$defs/RedactedOutcome"
               }
             ]
           },
@@ -338,6 +350,9 @@
               },
               {
                 "type": "null"
+              },
+              {
+                "$ref": "#/$defs/RedactedOutcome"
               }
             ]
           },

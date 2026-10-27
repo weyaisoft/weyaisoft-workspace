@@ -5,7 +5,7 @@
 /// Types from trace.schema.json (urn:capsuleer:trace:1).
 pub mod trace {
 
-    /// Validate against the run starting snapshot. Access is the intersection of all listed source capsules. Secret-use records contain provenance only; no value or free-text error is allowed.
+    /// Validate against the run starting snapshot: the world at world_revision. A trace older than the loaded world gets every check that doesn't depend on its target's past form, confidentiality by today's declarations included; a port or exit since changed is accepted only redacted. A change set stores a trace only at the revision it produces. Access is the intersection of all listed source capsules. Secret-use records contain provenance only; no value or free-text error is allowed. A step whose outcome derives from a secret or derived value records its exit and error_code redacted, and a step whose execution depends on such an outcome (reached through it, called from it, fired by it) is not recorded, nor is a step deciding on a secret recorded twice.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct Trace {
@@ -47,10 +47,10 @@ pub mod trace {
         pub inputs: std::collections::BTreeMap<String, TraceStepsItemInputsValue>,
         #[serde(rename = "outputs")]
         pub outputs: std::collections::BTreeMap<String, TraceStepsItemOutputsValue>,
-        #[serde(rename = "exit", deserialize_with = "crate::nullable")]
-        pub exit: Option<super::value_types::Token>,
-        #[serde(rename = "error_code", deserialize_with = "crate::nullable")]
-        pub error_code: Option<super::value_types::Token>,
+        #[serde(rename = "exit")]
+        pub exit: TraceStepsItemExit,
+        #[serde(rename = "error_code")]
+        pub error_code: TraceStepsItemErrorCode,
         #[serde(rename = "log", default, deserialize_with = "crate::present")]
         pub log: Option<TraceStepsItemLog>,
     }
@@ -274,6 +274,34 @@ pub mod trace {
     );
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum TraceStepsItemExit {
+        Token(super::value_types::Token),
+        Null(()),
+        RedactedOutcome(RedactedOutcome),
+    }
+
+    /// A step's exit or error_code withheld because a secret or derived value decided it. An outcome is redacted whole: exit and error_code together.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct RedactedOutcome {
+        #[serde(rename = "secret")]
+        pub secret: RedactedOutcomeSecret,
+    }
+
+    json_const!(
+        RedactedOutcomeSecret = r#"true"#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum TraceStepsItemErrorCode {
+        Token(super::value_types::Token),
+        Null(()),
+        RedactedOutcome(RedactedOutcome),
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct TraceStepsItemLog {
         #[serde(rename = "level")]
@@ -286,7 +314,7 @@ pub mod trace {
 /// Types from test.schema.json (urn:capsuleer:test:1).
 pub mod test {
 
-    /// Fixed inputs and expectations; no execution is performed by the schema checker. Every reachable effect and emit is stubbed, never dispatched. Test runs read only this isolated input snapshot.
+    /// Fixed inputs and expectations; no execution is performed by the schema checker. Every reachable effect and emit is stubbed, never dispatched. Test runs read only this isolated input snapshot. A signal carries no stored value: wherever a fixed input, trigger payload, expected output or stub output names a signal port, its value is the occurrence marker {"signal": true}.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct Test {
@@ -353,6 +381,7 @@ pub mod test {
     pub struct TestExpect {
         #[serde(rename = "outputs", default, deserialize_with = "crate::present")]
         pub outputs: Option<std::collections::BTreeMap<String, serde_json::Value>>,
+        /// Each step's expected result. A run that stops with an error expects exit null with the error_code; a stubbed step's expected result is its stub's.
         #[serde(rename = "exits", default, deserialize_with = "crate::present")]
         pub exits: Option<Vec<TestExpectExitsItem>>,
         #[serde(rename = "error_code", default, deserialize_with = "crate::present")]
@@ -368,6 +397,9 @@ pub mod test {
         pub capsule: super::value_types::DottedId,
         #[serde(rename = "exit", deserialize_with = "crate::nullable")]
         pub exit: Option<super::value_types::Token>,
+        /// The error the step stops with, beside exit null; omitted or null when it doesn't fail.
+        #[serde(rename = "error_code", default, deserialize_with = "crate::present")]
+        pub error_code: Option<Option<super::value_types::Token>>,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -395,6 +427,18 @@ pub mod test {
         #[serde(rename = "error_code", deserialize_with = "crate::nullable")]
         pub error_code: Option<super::value_types::Token>,
     }
+
+    /// One occurrence of a signal, in place of a stored value on a signal port.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct SignalOccurrence {
+        #[serde(rename = "signal")]
+        pub signal: SignalOccurrenceSignal,
+    }
+
+    json_const!(
+        SignalOccurrenceSignal = r#"true"#
+    );
 }
 
 /// Types from app-image.schema.json (urn:capsuleer:app-image:1).

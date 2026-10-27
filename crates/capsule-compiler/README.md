@@ -63,8 +63,11 @@ also resolve their linked menus. Migration destinations and required package
 renderers resolve against the collected world.
 Log levels resolve against the core catalogue. Tests and traces resolve their
 program/script targets and revisions, referenced capsules and error codes. Trace
-access entries and recorded step op names resolve too; traces require the exact
-target revision and cannot name a newer world snapshot. Port-dependent checks,
+access entries and recorded step op names resolve too. A trace can't name a world
+snapshot newer than the loaded one. A trace at the loaded revision names its exact
+target revision; an older one may name any revision up to the current one. A change
+set's trial world is the revision it produces, so its stored traces are older there,
+and a trace it stores must record that produced revision (ticket 188). Port-dependent checks,
 including trace value sources, remain with types; access permissions,
 confidentiality and execution expectations remain deferred.
 

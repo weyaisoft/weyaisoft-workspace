@@ -59,7 +59,7 @@ fn refused_examples_that_fail_for_structure_do_not_deserialise() {
 
 #[test]
 fn an_explicit_null_is_kept_apart_from_an_absent_field() {
-    use capsule_types::{keymap::TargetSetting, trace::TraceStepsItem};
+    use capsule_types::{keymap::TargetSetting, trace::{TraceStepsItem, TraceStepsItemExit}};
     use serde_json::{json, Value};
     let set = |extra: Value| {
         let mut target = json!({"kind": "setting", "setting": "layout.width", "do": "set"});
@@ -76,7 +76,8 @@ fn an_explicit_null_is_kept_apart_from_an_absent_field() {
     assert!(set(json!({"scope": null})).is_err(), "scope can't be null");
     // A required nullable field: null is None, and leaving it out is refused.
     let step = json!({"capsule": "x.step", "op": "not", "inputs": {}, "outputs": {}, "exit": null, "error_code": null});
-    assert_eq!(serde_json::from_value::<TraceStepsItem>(step.clone()).expect("null exit").exit, None);
+    // Ticket 188 made exit a token, null or a redacted outcome, so null is one of three variants, not Option's None.
+    assert_eq!(serde_json::from_value::<TraceStepsItem>(step.clone()).expect("null exit").exit, TraceStepsItemExit::Null(()));
     let mut missing = step;
     missing.as_object_mut().expect("an object").remove("exit");
     assert!(serde_json::from_value::<TraceStepsItem>(missing).is_err(), "exit is required");
