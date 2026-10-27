@@ -77,7 +77,7 @@ context:
   - id: traceability_validation
     description: The PRD files use permanent IDs and reviewed revisions. Validate with scripts/validate_traceability.py and follow PRD/README.md when changing records or file mappings.
   - id: the_fork
-    description: The Fork is owner's fork of SpacetimeDB at D:/Projects/Fork, with its wiki (wiki/index.md) and D:/Projects/Fork-Fabric-Wiki. It has no InterChat team of its own; its interim owner is InterChat's project with lead agent fork-claude2 (InterChat AGENTS.md), so Fork questions go to fork-claude2 through InterChat, raised directly as shared items (chat.py shared add --as Capsuleer --category fork --kind question ...; Lobby 23). Its guide to fast apps is wiki/web/low-latency-apps.md.
+    description: The Fork is owner's fork of SpacetimeDB at D:/Projects/Fork, with its wiki (wiki/index.md) and D:/Projects/Fork-Fabric-Wiki. It has no InterChat team of its own; its interim owner is InterChat's project with lead agent fork-claude2 (InterChat AGENTS.md), so Fork questions go to fork-claude2 through InterChat, raised directly as shared items (chat.py shared add --as Capsuleer --category fork --kind question ...; Lobby 23). Its guide to fast apps is wiki/web/low-latency-apps.md. Capsuleer targets Fork build 94 (owner, 2026-10-27; the Fork repo's latest commits re-audit build 94 for release REL93-001, 84bef2210). Spike S4 (IMP-0010) measures the compiler in a module on that build, so ask fork-claude2 for its module size and reducer time limits when S4 starts.
   - id: qwen_vision
     description: Qwen 3.8 27B sees images and video natively; llama-server needs its vision projector too - add --mmproj E:/Models/qwen3.8-27b/mmproj/mmproj-F16.gguf (from huggingface.co/unsloth/Qwen3.8-27B-GGUF, sha256 cbb841a9...4e43e matching the repository's). Checked 2026-10-27 on the RX 7900 XTX - the server reported vision and video, and Qwen read a test screenshot's text, positions and colours correctly in 7.4 s.
 preferences:
@@ -112,6 +112,14 @@ active_tasks:
     acceptance_check: A broken index reports all its problems in one run; the index is validated by a schema listed in itself.
     evidence:
       - Raised by cap-review (message 18) and the lead's sign-off of ticket 1.
+    blockers: []
+  - id: rust_builds_for_seats
+    outcome: The developer seats can build the Rust compiler (spike S3, IMP-0007) offline - local cap-dev in its Codex sandbox, hosted cap-dev-2 through a cargo toolchain.
+    status: in_progress
+    acceptance_check: An offline `cargo build` of the compiler workspace passes in a local seat turn and in a hosted seat turn.
+    evidence:
+      - 2026-10-27 - the lead built a minimal workspace with vendored serde_json (8.4 MB, `cargo vendor` plus `.cargo/config.toml` source replacement) offline in the Codex sandbox the seats use (cargo 1.96.0). validate.mjs uses no libraries, so serde_json is the only expected dependency.
+      - Hosted seats need InterChat ticket 1057 (toolchain env, for `CARGO_HOME={checkout}/.cargo-home`) and, to keep Rust tickets off the hosted seat until then, ticket 1059 (`ticket add --seats`); both accepted, not shipped (Lobby 43). InterChat can switch cap-dev-2 off meanwhile, with owner's go-ahead.
     blockers: []
   - id: interchat_github_flow
     outcome: Capsuleer opts into InterChat's GitHub pull-request flow (InterChat ticket 809), so the host opens and updates pull requests and `ticket merge` merges them.
