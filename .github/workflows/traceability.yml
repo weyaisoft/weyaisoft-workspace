@@ -42,6 +42,8 @@ jobs:
         run: cargo build --offline
       - name: Test the capsule compiler and schema parity
         run: cargo test --offline
+      - name: Check the generated Rust and TypeScript types are current
+        run: node crates/capsule-types/generate.mjs --check
       - name: Check schemas and examples
         run: node capsuleer-schemas/validate.mjs
       - name: Check the capability matrix is current
