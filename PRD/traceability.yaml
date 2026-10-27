@@ -6453,7 +6453,7 @@ files:
   - id: ARC-0010
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 8ee58b09c942a3f295d57894885051e25f24c598cd1f5ffe1a94042baf7b547b
+  reviewed_sha256: 8ee431724ce942042d20cd0d2265a512064c81fa8afe13223cb89d0914db0275
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -8744,7 +8744,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 85f52010dc118242561e7e292184c57ab069768d4edb7872ea97dda1dc12dd75
+  reviewed_sha256: 05d126de219ac2a5bb387ea3c79a94e1739cf8cae5726cb790a679e35c8173af
 - path: decisions.yaml
   role: support
   mode: inline
@@ -8762,7 +8762,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 67cfa9e3fa0e5a5a6055ee4446bd28a5155b2a37c2796a7081d9b858117fa9ef
+  reviewed_sha256: 9a0392ad2f11c6097a0ab8cbf6b5866bb994051459c7ddead3ace984c7a20936
 - path: memory.yaml
   role: support
   mode: inline

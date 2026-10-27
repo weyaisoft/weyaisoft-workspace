@@ -204,7 +204,7 @@ items:
     TradeSniper's drifting copies, they are implemented once, in Rust, and compiled for the Fork modules and to
     WebAssembly for the app and the checks; validate.mjs's valid and refused examples become that implementation's
     test suite, and Rust and TypeScript types are generated from the schemas. Needs spike S3 - the Rust rules pass the
-    current 27 valid and 53 refused examples.
+    current 27 valid and 56 refused examples.
   status: draft
   origin_ids:
   - BRN-0021

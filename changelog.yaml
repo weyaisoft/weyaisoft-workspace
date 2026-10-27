@@ -393,3 +393,16 @@ entries:
     verification:
       - node validate.mjs passes - 27 valid examples together and all 53 refused examples refused for their stated reasons (2 new).
       - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-27"
+    task_id: neutral_core
+    summary: Make the core schema set a blank slate, with no trading or other domain in it
+    status: verified
+    changes:
+      - Decision neutral_core. Units are a declared list - the core has none, count, ratio, percent, ms and px; packages declare their own as <package>-<unit>; the validator refuses an undeclared unit, a unit declared twice and a convert across dimensions. usd_cents, gbp, bp and token are gone.
+      - The "chain" family binding and setting scope are gone; tabs bind to records. "Strategy" wording became "program"; the binding example is <table>.<field>.
+      - Every example was rewritten into one neutral theme, keeping its structure and the rule it tests; three refused examples cover the unit rules. TradeSniper's inventory moved to PRD/tradesniper-inventory/.
+      - Done by a coding agent (Claude Opus 5.5, worktree branch, commit a4fda1a) from a lead's brief; the lead's review removed three remaining hints (a sensor-table example, a light-unit example, the builder skill's example name).
+    verification:
+      - node validate.mjs passes - 27 valid examples together and all 56 refused examples refused for their stated reasons; the agent compared each original refusal list and found them unchanged apart from renamed ids.
+      - No pool, liquidity, strategy, trading, usd, gbp, sniper, readings or lux appears in the schemas or catalogue; the remaining matches of a wider search are the ordinary word "order".
+      - validate_traceability.py --base origin/main passes.
