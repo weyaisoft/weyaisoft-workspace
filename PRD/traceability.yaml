@@ -9690,7 +9690,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
       and regenerated digests preserve main's trace and test schema dependencies.
-  reviewed_sha256: 78ab21adc9fe92ec2b6f528f409152ee64346f579edd3266909951acac4f26ea
+  reviewed_sha256: 8dd140eec4d3e89288b30a0a1dd1ffe3eded42b3c895d445399939128e13ea3a
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -59764,7 +59764,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: 50c4f2fc10ece7b7ecaf249324a46a03ac9de6ff89dafc6288095d1a6031aabf
+  reviewed_sha256: d5638c966c4940dce2ac6270a8768fc65511a06d84ba0277ad8afb278167cb65
 - path: capsuleer-schemas/examples/app-image/.gitattributes
   role: support
   mode: inline
@@ -61263,4 +61263,4 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: f0931c37a904d50c2018d6038f8d3c929aa6f9916ff1c7a567b0bfd4b96bf804
+  reviewed_sha256: d382438e404840a112f3844538c0695d25eb5b542de01d56ff43558cf3166ebd

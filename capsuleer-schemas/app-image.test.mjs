@@ -195,20 +195,15 @@ function schemaIndexDigest(set, kinds, kindSchemas = KIND_SCHEMAS) {
 }
 const indexed = new Set(read(join(ROOT, 'schemas/index.json')).schemas.map(s => s.$id))
 const INDEXED = new Map([...schemas].filter(([id]) => indexed.has(id)))
-// The kinds among an image's values: each setting value (a declaration's own values and every layer value) read by the
-// setting's type, and every value or default beside a value_type (state fields, op values, ports).
+// The kinds among an image's values, walked by declared type (eachTyped) from the fields known to be typed: each
+// capsule's typedFields (the same ones pins read) and every setting layer value, read by the setting's type. Data
+// inside a value is read by its own declared type, never by its shape.
 function imageKinds(image, settings) {
   const kinds = new Set(), add = (vt, value) => eachTyped(vt, value, '', settings, t => kinds.add(t.kind))
   const setting = id => { assert(settings.has(id), `the image sets ${id}, which the world doesn't define`); return settings.get(id).value_type }
-  const typed = node => {
-    if (Array.isArray(node)) return node.forEach(typed)
-    if (!node || typeof node !== 'object') return
-    if (node.value_type && typeof node.value_type === 'object') for (const k of ['value', 'default']) if (k in node) add(node.value_type, node[k])
-    Object.values(node).forEach(typed)
-  }
-  typed(image)
   for (const entry of Object.values(image.capsules)) {
-    for (const [id, v] of Object.entries(entry.declaration.values ?? {})) add(setting(id), v)
+    Object.keys(entry.declaration.values ?? {}).forEach(setting)
+    for (const [vt, value] of typedFields(entry.declaration, settings)) add(vt, value)
     for (const [id, s] of Object.entries(entry.settings ?? {})) for (const layer of Object.values(s.layers ?? {})) if ('value' in layer) add(setting(id), layer.value)
   }
   return kinds
@@ -259,10 +254,18 @@ function residualReferences(declaration, world) {
   for (const { ops, param, when_on } of REFS.op_params)
     if (o && ops.includes(o.name) && typeof o[param] === 'string' && (!when_on || when_on.includes(o.on))) found[`/declaration/logic/op/${param}`] = o[param]
   for (const [i, b] of (declaration.bindings ?? []).entries()) if (REFS.binding_kinds.includes(b.source?.kind)) found[`/declaration/bindings/${i}/source/ref`] = b.source.ref
-  for (const [k, v] of Object.entries(declaration.values ?? {})) typedReferences(world.settings.get(k)?.value_type, v, `/declaration/values/${ESC(k)}`, found, world.settings)
-  for (const [k, f] of Object.entries(declaration.state_fields ?? {})) typedReferences(f.value_type, f.default, `/declaration/state_fields/${ESC(k)}/default`, found, world.settings)
-  if (o && 'value' in o) typedReferences(o.value_type, o.value, '/declaration/logic/op/value', found, world.settings)
+  for (const [vt, value, path] of typedFields(declaration, world.settings)) typedReferences(vt, value, path, found, world.settings)
   return found
+}
+// The typed values a declaration carries, each with its declared type and its pointer: a setting value by the
+// setting's value type, a state field's default and an op's value by their value_type. Pins and the schema digest
+// both start here, so data that merely looks like a type declaration is never read as one.
+function typedFields(declaration, settings) {
+  const fields = [], o = declaration.logic?.op
+  for (const [k, v] of Object.entries(declaration.values ?? {})) fields.push([settings.get(k)?.value_type, v, `/declaration/values/${ESC(k)}`])
+  for (const [k, f] of Object.entries(declaration.state_fields ?? {})) fields.push([f.value_type, f.default, `/declaration/state_fields/${ESC(k)}/default`])
+  if (o && 'value' in o) fields.push([o.value_type, o.value, '/declaration/logic/op/value'])
+  return fields
 }
 function pinErrors(image, world) {
   const errs = []
@@ -450,6 +453,19 @@ assert(observedReferences, 'deletion probes observe actual residual references')
     assert.notEqual(schemaIndexDigest(set, kinds, table), digest, `a new major version of the ${kind} schema changes the digest of an image with a ${kind} value`)
     assert.equal(schemaIndexDigest(set, withoutKinds, table), schemaIndexDigest(INDEXED, withoutKinds), `and leaves an image without one unchanged`)
   }
+  // Record data shaped like a type declaration is data. A state field whose record type holds a text-only
+  // {value_type: {kind: 'keymap'}, value: 'ordinary data'} adds no keymap dependency, so a new keymap schema leaves
+  // the digest alone.
+  const plain = structuredClone(image), text = { kind: 'text', max_bytes: 64, format: 'plain' }
+  for (const [id, entry] of Object.entries(plain.capsules)) if (imageKinds({ capsules: { [id]: entry } }, settings).has('keymap')) delete plain.capsules[id]
+  Object.values(plain.capsules)[0].declaration.state_fields = { note: { lifetime: 'session', audience: 'local',
+    value_type: { kind: 'object', fields: { value_type: { kind: 'object', fields: { kind: text } }, value: text } },
+    default: { value_type: { kind: 'keymap' }, value: 'ordinary data' } } }
+  const plainKinds = imageKinds(plain, settings), next = 'urn:capsuleer:keymap:2'
+  assert(plainKinds.has('object') && !plainKinds.has('keymap'), 'a record holding keymap-shaped text adds no keymap dependency')
+  const bumpedKeymap = new Map(INDEXED).set(next, { ...structuredClone(INDEXED.get('urn:capsuleer:keymap:1')), $id: next })
+  assert.equal(schemaIndexDigest(bumpedKeymap, plainKinds, { ...KIND_SCHEMAS, keymap: [next] }), schemaIndexDigest(INDEXED, plainKinds),
+    'and a new keymap schema leaves its digest unchanged')
 }
 
 {
