@@ -57537,20 +57537,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -57619,7 +57619,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: a109dedcb72d68ee68f2da4ad83fc8f9c8283d2666a7a53359a6bfbe3f950690
+  reviewed_sha256: 5772411ca747b8ae9465a6f9a7681c0d13721f99fed4fc8ad4da722d80baa518
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -57627,20 +57627,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
@@ -57709,7 +57709,7 @@ files:
     reviewed_revision: 1
     review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
       semantic phases exist.
-  reviewed_sha256: 3c72e6126c71ad48d20f4cd9f6557336e4b6d9714768d9a522cd1adf09d789ff
+  reviewed_sha256: d2802c693ddc99fcf7d1c8af1e60f670aca7046458978e9040473314f7ed0940
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
@@ -57717,20 +57717,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -57799,7 +57799,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 81193613ba443b6dedb8a5d3420ae5375c8fa6d9c2331210fd55975757b2a95d
+  reviewed_sha256: 00fb4adef79da2c09731453429a9bdf45d0e0006226a4672bf2bb34b2e136aa3
 - path: crates/capsule-compiler/src/pattern.rs
   role: implementation
   mode: inline
@@ -57888,20 +57888,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -57972,8 +57972,8 @@ files:
       parity.
   - id: TST-0007
     reviewed_revision: 4
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: BRN-0022
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -57986,7 +57986,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 2e95dd02e7753deb945cc389da668c3cfcf36240f67675f2823e413a6be90853
+  reviewed_sha256: 1614a362c2e1a05d6f4f78fa8d7e31dc8f99e392f7f539ff080867e312819b40
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -58100,20 +58100,20 @@ files:
   references:
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -58184,8 +58184,8 @@ files:
       parity.
   - id: TST-0007
     reviewed_revision: 4
-    review_note: Ticket 179 round 2 - trace dispatch, bidirectional document-type parity and resolve checks
-      for the current trace, log and test corpus; later phases remain refused.
+    review_note: Ticket 222 - persistent independent trials reuse the checked baseline; state triggers
+      require ref; corpus counts and diagnostics stay unchanged.
   - id: BRN-0022
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -58198,7 +58198,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: be89dbe6c1cf293f4e579775a7cb703872bb0b34e0b438a321e96ef5fac81295
+  reviewed_sha256: 3498072e23df622506a2530566645a3b692372d598224e6dc4afc4a7232e6ab6
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline

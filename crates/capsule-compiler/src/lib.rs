@@ -197,79 +197,111 @@ fn read_json(path: &Path) -> Result<Value, Diagnostic> {
     parse_json(&bytes, &label)
 }
 pub fn check(options: &Options) -> Report {
-    let mut errors = vec![];
-    let schemas = schema::Schemas::load(&options.root, &mut errors);
-    let mut paths = vec![
-        options.root.join("catalogue/settings.json"),
-        options.root.join("catalogue/setting-ledger.json"),
-        options.root.join("catalogue/text.en-GB.json"),
-        options.root.join("catalogue/core.json"),
-    ];
-    paths.extend(json_files(&options.root.join("themes")));
-    let valid = json_files(&options.root.join("examples/valid"));
-    let selected = options
-        .corpus_entry
-        .as_ref()
-        .and_then(|p| p.canonicalize().ok());
-    for p in valid {
-        if selected
+    Session::new(options).check(&options.inputs, options.world_revision)
+}
+
+/// Check independent worlds against one immutable, parsed and schema-checked baseline.
+/// Files and schemas are a snapshot for this batch; trial worlds never share mutations.
+pub struct Session {
+    schemas: schema::Schemas,
+    documents: Vec<(String, Value)>,
+    errors: Vec<Diagnostic>,
+}
+impl Session {
+    pub fn new(options: &Options) -> Self {
+        let mut errors = vec![];
+        let schemas = schema::Schemas::load(&options.root, &mut errors);
+        let mut paths = vec![
+            options.root.join("catalogue/settings.json"),
+            options.root.join("catalogue/setting-ledger.json"),
+            options.root.join("catalogue/text.en-GB.json"),
+            options.root.join("catalogue/core.json"),
+        ];
+        paths.extend(json_files(&options.root.join("themes")));
+        let valid = json_files(&options.root.join("examples/valid"));
+        let selected = options
+            .corpus_entry
             .as_ref()
-            .is_none_or(|x| Some(x) != p.canonicalize().ok().as_ref())
-        {
-            paths.push(p)
+            .and_then(|p| p.canonicalize().ok());
+        for p in valid {
+            if selected
+                .as_ref()
+                .is_none_or(|x| Some(x) != p.canonicalize().ok().as_ref())
+            {
+                paths.push(p)
+            }
+        }
+        if let Some(p) = &options.corpus_entry {
+            paths.push(p.clone())
+        }
+        let mut documents = vec![];
+        for p in paths {
+            match read_json(&p) {
+                Ok(v) => documents.push((p.display().to_string(), v)),
+                Err(e) => errors.push(e),
+            }
+        }
+        let index = match read_json(&options.root.join("schemas/index.json")) {
+            Ok(v) => Some(v),
+            Err(e) => {
+                errors.push(e);
+                None
+            }
+        };
+        if !errors.iter().any(|e| e.phase == Phase::Parse) {
+            if let Some(index) = index {
+                errors.extend(schemas.index(&index, "schemas/index.json"));
+            }
+            for (path, doc) in &documents {
+                errors.extend(schemas.structure(doc, path));
+            }
+        }
+        Self {
+            schemas,
+            documents,
+            errors,
         }
     }
-    if let Some(p) = &options.corpus_entry {
-        paths.push(p.clone())
-    }
-    let baseline_count = paths.len();
-    paths.extend(options.inputs.iter().cloned());
-    let mut documents = vec![];
-    for p in paths {
-        match read_json(&p) {
-            Ok(v) => documents.push((p.display().to_string(), v)),
-            Err(e) => errors.push(e),
+    pub fn check(&self, inputs: &[PathBuf], revision: u64) -> Report {
+        let mut errors = self.errors.clone();
+        let mut documents = self.documents.clone();
+        let baseline_count = documents.len();
+        for p in inputs {
+            match read_json(p) {
+                Ok(v) => documents.push((p.display().to_string(), v)),
+                Err(e) => errors.push(e),
+            }
         }
-    }
-    let count = documents.len();
-    let index = match read_json(&options.root.join("schemas/index.json")) {
-        Ok(v) => Some(v),
-        Err(e) => {
-            errors.push(e);
-            None
+        let count = documents.len();
+        if errors.iter().any(|e| e.phase == Phase::Parse) {
+            errors.retain(|e| e.phase == Phase::Parse);
+            return stop(errors, count);
         }
-    };
-    if errors.iter().any(|e| e.phase == Phase::Parse) {
-        errors.retain(|e| e.phase == Phase::Parse);
-        return stop(errors, count);
-    }
-    if let Some(index) = index {
-        errors.extend(schemas.index(&index, "schemas/index.json"));
-    }
-    for (path, doc) in &documents {
-        errors.extend(schemas.structure(doc, path));
-    }
-    if !errors.is_empty() {
-        return stop(errors, count);
-    }
-    errors.extend(resolve::check(
-        &documents,
-        baseline_count,
-        !options.inputs.is_empty(),
-        options.world_revision,
-        &schemas,
-    ));
-    if !errors.is_empty() {
-        return stop(errors, count);
-    }
-    // A resolved world is not a checked world. Never accept while later phases are missing.
-    let mut refusal = Diagnostic::new(
+        for (path, doc) in &documents[baseline_count..] {
+            errors.extend(self.schemas.structure(doc, path));
+        }
+        if !errors.is_empty() {
+            return stop(errors, count);
+        }
+        errors.extend(resolve::check(
+            &documents,
+            baseline_count,
+            !inputs.is_empty(),
+            revision,
+            &self.schemas,
+        ));
+        if !errors.is_empty() {
+            return stop(errors, count);
+        }
+        // A resolved world is not a checked world. Never accept while later phases are missing.
+        let mut refusal = Diagnostic::new(
         Phase::Types,
         "C_PHASE_UNIMPLEMENTED",
         "",
         "$",
         "Rust types, logic and text checks have not been ported; this spike cannot accept a world.",
     );
-    refusal.fix="Complete the semantic port and pass the differential corpus before using capc as a build gate.".into();
-    stop(vec![refusal], count)
+        refusal.fix="Complete the semantic port and pass the differential corpus before using capc as a build gate.".into();
+        stop(vec![refusal], count)
+    }
 }
