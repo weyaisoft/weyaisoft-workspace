@@ -1,0 +1,39 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "canonical",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": { "schema_versions": {}, "renderers": [] },
+  "capsules": [{
+    "schema": "capsuleer/capsule@1",
+    "id": "canonical.keep",
+    "type": { "id": "rule", "version": 1 },
+    "revision": 1,
+    "owner": { "kind": "package", "id": "canonical" },
+    "origin": { "made_by": { "kind": "package", "id": "canonical" }, "created_ms": 1793059200000 },
+    "text": {
+      "title_key": "capsule.canonical.keep.title",
+      "intent": "Keeps a short list of labelled flags through brief input gaps.",
+      "description": "Caches records for one second; its input and output describe the same list with different key orders and an explicit default."
+    },
+    "logic": { "op": { "name": "cache", "max_age_ms": 1000 } },
+    "ports": [
+      { "name": "value", "direction": "in", "value_type": {
+        "kind": "list", "max_items": 2,
+        "item": { "kind": "object", "fields": {
+          "flag": { "kind": "bool" },
+          "label": { "kind": "text", "max_bytes": 40, "format": "plain" }
+        } }
+      } },
+      { "name": "out", "direction": "out", "value_type": {
+        "unique": false,
+        "item": { "fields": {
+          "label": { "format": "plain", "max_bytes": 40, "kind": "text" },
+          "flag": { "kind": "bool" }
+        }, "kind": "object" },
+        "max_items": 2, "kind": "list"
+      } }
+    ]
+  }],
+  "text": { "capsule.canonical.keep.title": "Cached flags" }
+}
