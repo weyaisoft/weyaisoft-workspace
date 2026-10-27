@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0007 REQ-0011 REQ-0012 REQ-0014 REQ-0023 REQ-0024 ARC-0011 IMP-0009 TST-0007
+// trace: ARC-0018 BRN-0008 BRN-0009 BRN-0017 BRN-0020 BRN-0023 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0039 IMP-0022 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 TST-0026
 // Checks the app image schema on its examples: each valid image passes, is canonical, matches the world it was built
 // from and every source it names exists there; each refused image fails for its stated reason.
 //   node capsuleer-schemas/app-image.test.mjs
@@ -110,17 +111,17 @@ assert.deepEqual(unlisted(schemas.get(CAPSULE)), [], 'every capsule schema field
 assert.deepEqual(Object.keys(imageSchema.$defs.DeclarationFields.properties).filter(f => !Object.hasOwn(schemas.get(CAPSULE).properties, f)), [], 'DeclarationFields names only capsule schema fields')
 assert.deepEqual(imageSchema.$defs.Capsule.properties.declaration.$ref, CAPSULE, 'the declaration is checked by the capsule schema itself')
 {
-  // A field a schema step adds (a trace, say) is carried by the declaration with no change to the image schema, and
+  // A future schema field is carried by the declaration with no change to the image schema, and
   // flagged until DeclarationFields names it.
   const original = schemas.get(CAPSULE), grown = structuredClone(original)
-  grown.properties.trace = { type: 'object', properties: { level: { enum: ['info', 'debug'] } } }
+  grown.properties.future_field = { type: 'object', properties: { level: { enum: ['info', 'debug'] } } }
   const image = read(join(IMAGES, 'valid', 'damp-and-loop.json'))
-  image.capsules['monitor.damp'].declaration.trace = { level: 'debug' }
-  assert(checkImage(image, 'grown').length, 'today\'s capsule schema refuses the unknown trace field')
+  image.capsules['monitor.damp'].declaration.future_field = { level: 'debug' }
+  assert(checkImage(image, 'grown').length, 'today\'s capsule schema refuses the unknown future field')
   schemas.set(CAPSULE, grown)
   try {
     assert.deepEqual(checkImage(image, 'grown'), [], 'once the capsule schema has the field, the image carries it unchanged')
-    assert.deepEqual(unlisted(grown), ['trace'], 'and the new field is flagged until DeclarationFields names it')
+    assert.deepEqual(unlisted(grown), ['future_field'], 'and the new field is flagged until DeclarationFields names it')
   } finally { schemas.set(CAPSULE, original) }
 }
 

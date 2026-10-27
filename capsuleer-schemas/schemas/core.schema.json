@@ -15,9 +15,11 @@
     "events",
     "effects",
     "errors",
+    "log_levels",
     "trigger_kinds"
   ],
   "properties": {
+    "log_levels": { "description": "Closed catalogue of trace log levels.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } },
     "trigger_kinds": {
       "description": "The engine's closed trigger vocabulary; packages cannot add kinds.",
       "type": "array", "minItems": 1,
@@ -450,6 +452,7 @@
         "payload"
       ],
       "properties": {
+        "needs_approval": { "description": "Minimum approval requirement for an emit. Approval uses access.edit_shared and the normal effect approval path.", "type": "boolean" },
         "id": {
           "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
         },

@@ -1,0 +1,149 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "cs.tested_script",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Create a script and its isolated test together.",
+  "base_world_revision": 0,
+  "check_only": false,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "batch.script",
+        "type": {
+          "id": "script",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "agent",
+          "id": "builder"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "agent",
+            "id": "builder"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.batch.script.title",
+          "intent": "Creates a capsule together with the records it depends on.",
+          "description": "A whole capsule submitted in one change set, with its title text and any dependent capsules checked at the same time."
+        },
+        "logic": {
+          "op": {
+            "name": "script",
+            "max_effects": 0
+          }
+        },
+        "flow": []
+      },
+      "replaces_revision": null
+    },
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "batch.script.go",
+        "type": {
+          "id": "step",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "agent",
+          "id": "builder"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "agent",
+            "id": "builder"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.batch.script.go.title",
+          "intent": "Creates a capsule together with the records it depends on.",
+          "description": "A whole capsule submitted in one change set, with its title text and any dependent capsules checked at the same time."
+        },
+        "logic": {
+          "op": {
+            "name": "trigger",
+            "on": "call"
+          }
+        },
+        "home": {
+          "capsule": "batch.script",
+          "host": "steps"
+        }
+      },
+      "replaces_revision": null
+    },
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "batch.script_test",
+        "type": {
+          "id": "test",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "agent",
+          "id": "builder"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "agent",
+            "id": "builder"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.batch.script_test.title",
+          "intent": "Pins a test for the newly created script.",
+          "description": "Defines static inputs, trace records or isolated expectations; execution and recording belong to the runtime."
+        },
+        "test": {
+          "target": {
+            "capsule": "batch.script",
+            "revision": 1
+          },
+          "mode": "isolated",
+          "inputs": {},
+          "bindings": [],
+          "triggers": [
+            {
+              "capsule": "batch.script.go",
+              "payload": {}
+            }
+          ],
+          "expect": {
+            "exits": [
+              {
+                "capsule": "batch.script.go",
+                "exit": "next"
+              }
+            ]
+          },
+          "effects": {
+            "mode": "stub",
+            "responses": []
+          }
+        }
+      },
+      "replaces_revision": null
+    }
+  ],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "capsule.batch.script.title": "script",
+      "capsule.batch.script.go.title": "go",
+      "capsule.batch.script_test.title": "Test a new script"
+    }
+  }
+}

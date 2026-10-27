@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:test:1",
+  "title": "Isolated component test declaration",
+  "description": "Fixed inputs and expectations; no execution is performed by the schema checker. Every reachable effect and emit is stubbed, never dispatched. Test runs read only this isolated input snapshot.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "target",
+    "mode",
+    "inputs",
+    "bindings",
+    "triggers",
+    "expect",
+    "effects"
+  ],
+  "properties": {
+    "bindings": {
+      "description": "Fixed snapshots for every binding read in the target call graph; no live context, table, variable or setting is read.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["capsule", "port"],
+        "oneOf": [
+          { "required": ["value"], "not": { "required": ["signal"] } },
+          { "required": ["signal"], "not": { "required": ["value"] } }
+        ],
+        "properties": {
+          "capsule": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+          "port": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+          "value": {},
+          "signal": { "description": "A fixed signal occurrence; signals carry no stored value.", "const": true }
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capsule",
+        "revision"
+      ],
+      "properties": {
+        "capsule": {
+          "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "mode": {
+      "const": "isolated"
+    },
+    "inputs": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+      },
+      "additionalProperties": {}
+    },
+    "triggers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "capsule",
+          "payload"
+        ],
+        "properties": {
+          "capsule": {
+            "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+          },
+          "payload": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+            },
+            "additionalProperties": {}
+          }
+        }
+      }
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "outputs": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+          },
+          "additionalProperties": {}
+        },
+        "exits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "capsule",
+              "exit"
+            ],
+            "properties": {
+              "capsule": {
+                "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+              },
+              "exit": {
+                "oneOf": [
+                  {
+                    "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "error_code": {
+          "oneOf": [
+            {
+              "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verdict": {
+          "type": "boolean"
+        }
+      }
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "responses"
+      ],
+      "properties": {
+        "mode": {
+          "const": "stub"
+        },
+        "responses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "capsule",
+              "outputs",
+              "exit",
+              "error_code"
+            ],
+            "properties": {
+              "capsule": {
+                "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+              },
+              "outputs": {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+                },
+                "additionalProperties": {}
+              },
+              "exit": {
+                "oneOf": [
+                  {
+                    "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error_code": {
+                "oneOf": [
+                  {
+                    "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

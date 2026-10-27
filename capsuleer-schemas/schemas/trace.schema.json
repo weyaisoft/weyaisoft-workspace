@@ -1,0 +1,364 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:trace:1",
+  "title": "A recorded run",
+  "description": "Validate against the run starting snapshot. Access is the intersection of all listed source capsules. Secret-use records contain provenance only; no value or free-text error is allowed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "world_revision",
+    "target",
+    "access",
+    "steps"
+  ],
+  "properties": {
+    "schema": {
+      "const": "capsuleer/trace@1"
+    },
+    "run_id": {
+      "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+    },
+    "world_revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capsule",
+        "revision"
+      ],
+      "properties": {
+        "capsule": {
+          "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "access": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "capsule",
+          "op",
+          "inputs",
+          "outputs",
+          "exit",
+          "error_code"
+        ],
+        "properties": {
+          "capsule": {
+            "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+          },
+          "op": {
+            "$ref": "urn:capsuleer:capsule:1#/$defs/OpName"
+          },
+          "inputs": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+            },
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "secret",
+                    "source"
+                  ],
+                  "properties": {
+                    "secret": {
+                      "const": true
+                    },
+                    "source": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "kind",
+                            "capsule",
+                            "port"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "const": "port"
+                            },
+                            "capsule": {
+                              "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+                            },
+                            "port": {
+                              "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "kind",
+                            "capsule",
+                            "setting"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "const": "setting"
+                            },
+                            "capsule": {
+                              "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+                            },
+                            "setting": {
+                              "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "secret",
+                    "source",
+                    "value"
+                  ],
+                  "properties": {
+                    "secret": {
+                      "const": false
+                    },
+                    "source": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "kind",
+                            "capsule",
+                            "port"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "const": "port"
+                            },
+                            "capsule": {
+                              "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+                            },
+                            "port": {
+                              "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "kind",
+                            "capsule",
+                            "setting"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "const": "setting"
+                            },
+                            "capsule": {
+                              "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+                            },
+                            "setting": {
+                              "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "value": {}
+                  }
+                }
+              ]
+            }
+          },
+          "outputs": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+            },
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "secret",
+                    "source"
+                  ],
+                  "properties": {
+                    "secret": {
+                      "const": true
+                    },
+                    "source": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "kind",
+                            "capsule",
+                            "port"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "const": "port"
+                            },
+                            "capsule": {
+                              "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+                            },
+                            "port": {
+                              "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "kind",
+                            "capsule",
+                            "setting"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "const": "setting"
+                            },
+                            "capsule": {
+                              "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+                            },
+                            "setting": {
+                              "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "secret",
+                    "source",
+                    "value"
+                  ],
+                  "properties": {
+                    "secret": {
+                      "const": false
+                    },
+                    "source": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "kind",
+                            "capsule",
+                            "port"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "const": "port"
+                            },
+                            "capsule": {
+                              "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+                            },
+                            "port": {
+                              "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "kind",
+                            "capsule",
+                            "setting"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "const": "setting"
+                            },
+                            "capsule": {
+                              "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+                            },
+                            "setting": {
+                              "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "value": {}
+                  }
+                }
+              ]
+            }
+          },
+          "exit": {
+            "oneOf": [
+              {
+                "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error_code": {
+            "oneOf": [
+              {
+                "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "log": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "level",
+              "message_key"
+            ],
+            "properties": {
+              "level": {
+                "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+              },
+              "message_key": {
+                "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
