@@ -116,6 +116,7 @@ patterns:
     approach: Each re-review of a hardened script finds a narrower edge case (Git settings, attributes, file types). Fix what a round finds that affects how the project actually works, answer the rest in the thread, and don't request another review just because a fix landed. Hand the PR to owner for merge; scope is his call, not the reviewer's.
     examples:
       - PRs 10 and 11 (housekeeping, Git hooks) went through about ten Codex rounds in one evening, each finding a smaller case (diff.noprefix, textconv, -diff attributes, showUntrackedFiles); owner called it building a pyramid for a simple skill and some hooks (2026-10-26).
+      - The other side of it - check a finding's concrete case before calling it non-blocking. On ticket 1 (2026-10-27) the lead judged a review note harmless (defaults dropped from data shaped like a list type); QA reproduced it as a real wrong refusal and the ticket needed a second round.
   - id: escapes_in_generated_code
     name: Write regexes and escapes with the edit tools, not through a script's string literals
     context: Patching code with a Python or shell heredoc that writes JavaScript or Python source.
@@ -140,3 +141,9 @@ patterns:
     approach: A note about a failure records when it happened and what to re-check, not a standing order to stop. On each reset the agent re-checks a recorded failure cheaply before obeying it, and the runner's keep-going prompt says what changed since. Watch for a run whose sessions all end quickly with no writes.
     examples:
       - In the one-capsule experiment (2026-10-27) Sol wrote "resume only after evidence of recovery" into its memory after a tool fault and obeyed it for about 250 restarts, building nothing, while every keep-going prompt went unheeded.
+  - id: product_work_goes_to_the_team
+    name: Product work goes to the InterChat team as tickets, not to private sub-agents
+    context: Delivering accepted planning items (code, schemas, the app). Decision dev_team_roles makes Capsuleer a dev team with developer, reviewer and QA seats.
+    approach: Open a ticket per reviewable change on Capsuleer's board and let the seats implement, review and QA it, with the lead signing off. Keep sub-agents for the lead's own research, planning and records work. Before opening tickets, keep the main checkout on main, since seats' checkouts are made from its HEAD.
+    examples:
+      - On 2026-10-27 the lead started schema revision step 1 as a private Opus sub-agent, out of habit from a session of research sub-agents; owner asked why the team and tickets weren't being used. The sub-agent was stopped and the step became tickets 1 and 3.
