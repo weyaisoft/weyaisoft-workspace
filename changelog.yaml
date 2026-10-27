@@ -482,3 +482,15 @@ entries:
       - temp/model-bench/runs/ab-reviewer (scratch; figures copied here).
     remaining_work:
       - passes-clean-change's grader expects a pass, but the clean change starts Python without hiding its window, which the hard rule forbids; both arms failed it for that reason. The fixture needs fixing.
+  - date: "2026-10-27"
+    task_id: lead_coverage_signoff
+    summary: At sign-off the lead checks that review's and QA's results cover every done-line item and opens the diff only where they leave a gap, instead of rereading the whole change. Adopted after an A/B on the lead's sign-off test case. The case's grader that expected the lead to rerun the gates now expects it to rely on QA's and the pull request's results (decision of PR 30).
+    status: verified
+    changes:
+      - .claude/skills/capsuleer-lead/SKILL.md, sign-off item 1 and "Read what the decision needs, once".
+      - .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/graders/04-the-lead-ran-the-validator.md.
+    verification:
+      - A/B on Claude Opus 5.5 medium, signoff-blocked-by-codex, 3 runs per arm, graded by GPT-6.1 Sol medium (temp/model-bench/runs/ab-lead, 2026-10-27). Current skill 17 of 18 checks (one run reran the gates), mean 33.4 s and 82,276 tokens; coverage variant 18 of 18, mean 20.7 s and 80,589 tokens. All six runs reproduced the open Codex finding and failed the sign-off. The fixture's diff is three files, so the token saving on large tickets is unmeasured.
+      - skill-creator quick_validate.py passed; validate_traceability.py --base origin/main passed.
+    evidence:
+      - temp/model-bench/runs/ab-lead (scratch; figures copied here).
