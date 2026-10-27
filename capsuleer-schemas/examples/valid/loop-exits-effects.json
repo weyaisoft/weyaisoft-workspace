@@ -1,0 +1,199 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "loopboth",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "loopboth.script",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "loopboth"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "loopboth"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.loopboth.script.title",
+        "intent": "Sends a notice on each loop pass and once when the loop finishes.",
+        "description": "A three-pass loop reaches the same notify step from both body and done exits, allowing four notices in one run."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 4
+        }
+      },
+      "flow": [
+        {
+          "from": "loopboth.script.go",
+          "exit": "next",
+          "to": "loopboth.script.each"
+        },
+        {
+          "from": "loopboth.script.each",
+          "exit": "body",
+          "to": "loopboth.script.tell"
+        },
+        {
+          "from": "loopboth.script.each",
+          "exit": "done",
+          "to": "loopboth.script.tell"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "loopboth.script.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "loopboth"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "loopboth"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.loopboth.script.go.title",
+        "intent": "Starts the notice sequence when this script is called.",
+        "description": "A call trigger starts the bounded loop and supplies no payload."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "loopboth.script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "loopboth.script.each",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "loopboth"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "loopboth"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.loopboth.script.each.title",
+        "intent": "Repeats the body up to three times before taking the done exit.",
+        "description": "The caller supplies the stop condition; the loop can run its body three times and then take its done exit."
+      },
+      "logic": {
+        "op": {
+          "name": "loop",
+          "kind": "repeat_until",
+          "max_iterations": 3
+        }
+      },
+      "home": {
+        "capsule": "loopboth.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "until",
+          "source": {
+            "kind": "context",
+            "ref": "notice.stop"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "loopboth.script.tell",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "loopboth"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "loopboth"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.loopboth.script.tell.title",
+        "intent": "Shows a notice during each pass and again after completion.",
+        "description": "Both loop exits reach this step, so the maximum is three body notices plus one completion notice."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": false,
+          "needs_approval": false
+        }
+      },
+      "home": {
+        "capsule": "loopboth.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    }
+  ],
+  "text": {
+    "capsule.loopboth.script.title": "script",
+    "capsule.loopboth.script.go.title": "go",
+    "capsule.loopboth.script.each.title": "each",
+    "capsule.loopboth.script.tell.title": "tell"
+  }
+}

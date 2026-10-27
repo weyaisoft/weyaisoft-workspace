@@ -7674,7 +7674,7 @@ files:
       remain out of scope.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
   - id: REQ-0037
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -7692,17 +7692,16 @@ files:
       remain out of scope.
   - id: REQ-0041
     reviewed_revision: 2
-    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
   - id: ARC-0018
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
   - id: IMP-0022
     reviewed_revision: 2
-    review_note: Implements ticket 1A only; remaining schema revision work is outside this slice.
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
   - id: TST-0009
     reviewed_revision: 2
-    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
   - id: TST-0024
     reviewed_revision: 2
     review_note: Covers the QA record case and nested descriptor defaults separately.
@@ -7739,8 +7738,8 @@ files:
     review_note: Schema revision 1B lists the refused trigger example in the Checking table.
   - id: TST-0026
     reviewed_revision: 2
-    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
-  reviewed_sha256: 84695c02f8ff1b68bed1cef3f59eb9731e46a49fb7b4239c22813639978b564f
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  reviewed_sha256: 2a26b6298841bcd6e4827de474b4c578b38e629b0d995f125d03b3adc8609605
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -8499,7 +8498,7 @@ files:
       remain out of scope.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
   - id: REQ-0037
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -8517,17 +8516,16 @@ files:
       remain out of scope.
   - id: REQ-0041
     reviewed_revision: 2
-    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
   - id: ARC-0018
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
   - id: IMP-0022
     reviewed_revision: 2
-    review_note: Implements ticket 1A only; remaining schema revision work is outside this slice.
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
   - id: TST-0009
     reviewed_revision: 2
-    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
   - id: TST-0024
     reviewed_revision: 2
     review_note: Covers the QA record case and nested descriptor defaults separately.
@@ -8560,11 +8558,11 @@ files:
     review_note: Schema revision 1B - expected reason for a trigger on an unknown event.
   - id: TST-0026
     reviewed_revision: 2
-    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
   - id: ARC-0012
     reviewed_revision: 2
     review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
-  reviewed_sha256: c7e332ed4d35e5074792636c5586f7762756ae882bc4b6e16ab4297835f34db5
+  reviewed_sha256: 3227105c3301bb54de41edc133e0adfbc6fb0da0ca6f8a6a71b932eff8edc8f1
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -8759,6 +8757,84 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 7ebb70cb8c919a4169819220838d5058f4394ce052b465f1c2c917e42a29a08c
+- path: capsuleer-schemas/examples/invalid/loop-exits-over-effects.json
+  role: test
+  mode: manifest
+  reason: JSON regression example for inherited op ports or joined loop effect counts.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: ARC-0012
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  reviewed_sha256: 5007b7c7a937d9e9bbec493e3274c8a7a2da91c38198f2b16de2856c3b92adea
 - path: capsuleer-schemas/examples/invalid/loop-no-limit.json
   role: test
   mode: manifest
@@ -9691,6 +9767,84 @@ files:
     reviewed_revision: 2
     review_note: Part of the schema revision 1B refused set; the script states its effect volume.
   reviewed_sha256: e04355ac2380b6722f71328ef7681e4c8abcc0c788026f4cb1d96a0d11ea5b4e
+- path: capsuleer-schemas/examples/invalid/type-op-port-unknown.json
+  role: test
+  mode: manifest
+  reason: JSON regression example for inherited op ports or joined loop effect counts.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: ARC-0012
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  reviewed_sha256: df9cc2e9a09e7f43bc5517269445a4a19ddf5ec3514c06369e8307eacc1f7b58
 - path: capsuleer-schemas/examples/invalid/type-unknown-setting.json
   role: support
   mode: manifest
@@ -10199,6 +10353,84 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: fa37f61aa1b8d2f04a4784babe4bb10f3cde9baab56c01d1eae820555fdd6f25
+- path: capsuleer-schemas/examples/valid/loop-exits-effects.json
+  role: test
+  mode: manifest
+  reason: JSON regression example for inherited op ports or joined loop effect counts.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: ARC-0012
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  reviewed_sha256: 19afdcec4096b775ca0bfbac8894da2a6c1dc0e091f43271d4566b04d3ba2b1d
 - path: capsuleer-schemas/examples/valid/menu-layout.json
   role: support
   mode: manifest
@@ -10466,6 +10698,84 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: d6ff7d327b753baa3f155311041621b2a49a367a5721e3aafa025a9b81398210
+- path: capsuleer-schemas/examples/valid/type-op-ports.json
+  role: test
+  mode: manifest
+  reason: JSON regression example for inherited op ports or joined loop effect counts.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0025
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0037
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0040
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: REQ-0041
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: ARC-0012
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: ARC-0018
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: IMP-0022
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: TST-0009
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: TST-0025
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  - id: TST-0026
+    reviewed_revision: 2
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  reviewed_sha256: de150d517102625cae9c83297847019f12b20c9d73be07285bd7623d98f07de7
 - path: capsuleer-schemas/examples/valid/unique-record-data.json
   role: test
   mode: manifest
@@ -11308,7 +11618,7 @@ files:
       remain out of scope.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
   - id: REQ-0037
     reviewed_revision: 2
     review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
@@ -11326,17 +11636,16 @@ files:
       remain out of scope.
   - id: REQ-0041
     reviewed_revision: 2
-    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
   - id: ARC-0018
     reviewed_revision: 2
-    review_note: Reviewed for ticket 1A canonical comparison and schema discovery; other schema changes
-      remain out of scope.
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
   - id: IMP-0022
     reviewed_revision: 2
-    review_note: Implements ticket 1A only; remaining schema revision work is outside this slice.
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
   - id: TST-0009
     reviewed_revision: 2
-    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
   - id: TST-0024
     reviewed_revision: 2
     review_note: Covers the QA record case and nested descriptor defaults separately.
@@ -11374,8 +11683,8 @@ files:
     review_note: Schema revision 1B - triggers must name a catalogued event and match its payload.
   - id: TST-0026
     reviewed_revision: 2
-    review_note: Ticket 3 round 2 requires supplied inputs and approval for every request handler action.
-  reviewed_sha256: 9593d0f77d7c31b029f997e8f91fdc3419da7658dafadf5fff04ea807f3f6957
+    review_note: Ticket 25 checks inherited type ports and adds executions through joined loop exits.
+  reviewed_sha256: 1c6b8894197a2e9ee68b326fdd68c219ec878d8e2905f40ef24e98ef298174f1
 - path: changelog.yaml
   role: support
   mode: inline

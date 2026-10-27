@@ -1,4 +1,6 @@
 {
+ "type-op-port-unknown.json": "compare has no port \"result\" (nearest: out",
+ "loop-exits-over-effects.json": "may run up to 4 effects, over its max_effects of 3",
  "request-action-no-approval.json": "request handler always needs approval",
  "select-missing-input.json": "required input then needs a wire or binding",
  "effect-missing-input.json": "required input amount needs a wire or binding",
