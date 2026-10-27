@@ -1,4 +1,6 @@
 {
+ "parse-depth.json": "P_JSON_DEPTH",
+ "parse-surrogate.json": "P_JSON_SURROGATE",
  "machine-foreign-action.json": "entry action casmachines.bar.zero must name an owned capsule",
  "machine-action-no-op.json": "must run a catalogued op or effect",
  "machine-action-control.json": "cannot run control op program",

@@ -1,0 +1,581 @@
+// trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
+use crate::pattern;
+use crate::{entries, list, s, Diagnostic, Phase};
+use serde_json::Value;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    path::Path,
+};
+
+#[derive(Clone, Default)]
+pub struct Schemas {
+    pub docs: BTreeMap<String, Value>,
+    pub files: BTreeMap<String, String>,
+}
+const KEYWORDS: &[&str] = &[
+    "$schema",
+    "$id",
+    "$defs",
+    "$ref",
+    "$comment",
+    "title",
+    "description",
+    "type",
+    "properties",
+    "required",
+    "additionalProperties",
+    "propertyNames",
+    "patternProperties",
+    "enum",
+    "const",
+    "minimum",
+    "maximum",
+    "minLength",
+    "maxLength",
+    "pattern",
+    "items",
+    "minItems",
+    "maxItems",
+    "uniqueItems",
+    "oneOf",
+    "anyOf",
+    "allOf",
+    "not",
+    "minProperties",
+    "maxProperties",
+];
+impl Schemas {
+    pub fn load(root: &Path, errors: &mut Vec<Diagnostic>) -> Self {
+        let mut out = Self::default();
+        for path in crate::json_files(&root.join("schemas")) {
+            if path.file_name().is_some_and(|n| n == "index.json") {
+                continue;
+            }
+            let doc = match crate::read_json(&path) {
+                Ok(d) => d,
+                Err(e) => {
+                    errors.push(e);
+                    continue;
+                }
+            };
+            let name = path.file_name().unwrap().to_string_lossy().to_string();
+            let id = s(&doc["$id"]).to_owned();
+            if id.is_empty() {
+                errors.push(Diagnostic::new(
+                    Phase::Schema,
+                    "S_ID",
+                    "",
+                    &name,
+                    "schema has no $id",
+                ));
+                continue;
+            }
+            out.audit(&doc, &name, errors);
+            out.files.insert(name, id.clone());
+            if out.docs.insert(id.clone(), doc).is_some() {
+                errors.push(Diagnostic::new(
+                    Phase::Schema,
+                    "S_ID",
+                    "",
+                    &id,
+                    "duplicate schema id",
+                ))
+            }
+        }
+        out
+    }
+    fn audit(&self, node: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
+        for (key, value) in entries(node) {
+            if !KEYWORDS.contains(&key.as_str()) {
+                errors.push(Diagnostic::new(
+                    Phase::Schema,
+                    "S_KEYWORD",
+                    "",
+                    path,
+                    format!("unsupported schema keyword {key}"),
+                ));
+            }
+            match key.as_str() {
+                "properties" | "$defs" | "patternProperties" => {
+                    for (k, v) in entries(value) {
+                        if key == "patternProperties" {
+                            if let Err(e) = pattern::matches(k, "") {
+                                errors.push(Diagnostic::new(
+                                    Phase::Schema,
+                                    "S_PATTERN",
+                                    "",
+                                    path,
+                                    e,
+                                ))
+                            }
+                        }
+                        self.audit(v, &format!("{path}/{key}/{k}"), errors)
+                    }
+                }
+                "additionalProperties" | "items" | "not" | "propertyNames" if value.is_object() => {
+                    self.audit(value, &format!("{path}/{key}"), errors)
+                }
+                "oneOf" | "anyOf" | "allOf" => {
+                    for (i, v) in list(value).iter().enumerate() {
+                        self.audit(v, &format!("{path}/{key}/{i}"), errors)
+                    }
+                }
+                "pattern" => {
+                    if let Err(e) = pattern::matches(s(value), "") {
+                        errors.push(Diagnostic::new(Phase::Schema, "S_PATTERN", "", path, e))
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    pub fn index(&self, doc: &Value, path: &str) -> Vec<Diagnostic> {
+        let mut e = vec![];
+        let mut seen = BTreeSet::new();
+        let mut bad =
+            |message: String| e.push(Diagnostic::new(Phase::Schema, "S_INDEX", "", path, message));
+        if s(&doc["schema"]) != "capsuleer/schema-index@1" || !doc["schemas"].is_array() {
+            bad("expected a schema index".into());
+            return e;
+        }
+        for k in entries(doc).map(|(k, _)| k) {
+            if !["schema", "schemas"].contains(&k.as_str()) {
+                bad(format!("unknown field {k}"));
+            }
+        }
+        for x in list(&doc["schemas"]) {
+            let name = s(&x["file"]);
+            for (k, _) in entries(x) {
+                if !["file", "$id", "purpose"].contains(&k.as_str()) {
+                    bad(format!("unknown entry field {k}"));
+                }
+            }
+            if !seen.insert(name) {
+                bad(format!("duplicate schema {name}"));
+            }
+            if self.files.get(name).map(String::as_str) != Some(s(&x["$id"])) {
+                bad(format!("unknown file or schema id {name}"));
+            }
+            let purpose = s(&x["purpose"]);
+            if purpose.trim().is_empty() || purpose.contains(['\n', '\r']) {
+                bad(format!("{name} needs a one-line purpose"));
+            }
+        }
+        for name in self.files.keys() {
+            if !seen.contains(name.as_str()) {
+                bad(format!("missing schema {name}"));
+            }
+        }
+        e
+    }
+    pub fn structure(&self, doc: &Value, path: &str) -> Vec<Diagnostic> {
+        if s(&doc["schema"]) == "capsuleer/schema-index@1" {
+            return self.index(doc, path);
+        }
+        let schema = s(&doc["schema"]);
+        // Reusable definitions are not world documents. Select only an explicitly declared document tag.
+        if let Some(d) = self.docs.values().find(|d| {
+            d["properties"]["schema"]["const"].as_str() == Some(schema) && !schema.is_empty()
+        }) {
+            self.check(d, doc, path, d, s(&doc["id"]))
+        } else {
+            vec![Diagnostic::new(
+                Phase::Schema,
+                "S_DOCUMENT",
+                s(&doc["id"]),
+                path,
+                format!("unknown schema {schema}"),
+            )]
+        }
+    }
+    pub fn check(
+        &self,
+        schema: &Value,
+        value: &Value,
+        path: &str,
+        base: &Value,
+        cap: &str,
+    ) -> Vec<Diagnostic> {
+        let mut e = vec![];
+        self.visit(schema, value, path, base, cap, &mut e);
+        e
+    }
+    fn visit(
+        &self,
+        sc: &Value,
+        v: &Value,
+        path: &str,
+        base: &Value,
+        cap: &str,
+        e: &mut Vec<Diagnostic>,
+    ) {
+        let cap = if s(&v["schema"]) == "capsuleer/capsule@1" {
+            s(&v["id"])
+        } else {
+            cap
+        };
+        if sc == &Value::Bool(true) || sc.is_null() {
+            return;
+        }
+        if sc == &Value::Bool(false) {
+            e.push(Diagnostic::new(
+                Phase::Schema,
+                "S_FORBIDDEN",
+                cap,
+                path,
+                "not allowed",
+            ));
+            return;
+        }
+        let add = |e: &mut Vec<Diagnostic>, code: &'static str, msg: String| {
+            e.push(Diagnostic::new(Phase::Schema, code, cap, path, msg))
+        };
+        if let Some(reference) = sc["$ref"].as_str() {
+            let (uri, fragment) = reference.split_once('#').unwrap_or((reference, ""));
+            let doc = if uri.is_empty() {
+                Some(base)
+            } else {
+                self.docs.get(uri)
+            };
+            if let Some(doc) = doc {
+                let target = if fragment.is_empty() {
+                    Some(doc)
+                } else {
+                    doc.pointer(fragment)
+                };
+                if let Some(target) = target {
+                    self.visit(target, v, path, doc, cap, e)
+                } else {
+                    add(e, "S_REF", format!("unresolved reference {reference}"))
+                }
+            } else {
+                add(e, "S_REF", format!("unknown schema {uri}"))
+            }
+        }
+        if !sc["type"].is_null() {
+            let want: Vec<_> = if sc["type"].is_array() {
+                list(&sc["type"]).iter().map(s).collect()
+            } else {
+                vec![s(&sc["type"])]
+            };
+            let kind = kind(v);
+            if !want
+                .iter()
+                .any(|w| *w == kind || *w == "number" && kind == "integer")
+            {
+                add(
+                    e,
+                    "S_TYPE",
+                    format!("expected {}, got {kind}", want.join("|")),
+                );
+                return;
+            }
+        }
+        if sc.get("const").is_some_and(|x| !same(x, v)) {
+            add(e, "S_CONST", format!("must be {}", sc["const"]))
+        }
+        if sc["enum"].is_array() && !list(&sc["enum"]).iter().any(|x| same(x, v)) {
+            add(e, "S_ENUM", format!("value is not in {}", sc["enum"]))
+        }
+        if let Some(n) = v.as_f64() {
+            for (key, fail) in [
+                ("minimum", sc["minimum"].as_f64().is_some_and(|x| n < x)),
+                ("maximum", sc["maximum"].as_f64().is_some_and(|x| n > x)),
+            ] {
+                if fail {
+                    add(e, "S_RANGE", format!("outside {key} {}", sc[key]))
+                }
+            }
+        }
+        if let Some(text) = v.as_str() {
+            let n = text.chars().count() as u64;
+            for (key, fail) in [
+                ("minLength", sc["minLength"].as_u64().is_some_and(|x| n < x)),
+                ("maxLength", sc["maxLength"].as_u64().is_some_and(|x| n > x)),
+            ] {
+                if fail {
+                    add(e, "S_LENGTH", format!("violates {key}"))
+                }
+            }
+            if let Some(p) = sc["pattern"].as_str() {
+                match pattern::matches(p, text) {
+                    Ok(true) => {}
+                    Ok(false) => add(e, "S_PATTERN", format!("does not match {p}")),
+                    Err(err) => add(e, "S_PATTERN", err),
+                }
+            }
+        }
+        if let Some(xs) = v.as_array() {
+            for (key, fail) in [
+                (
+                    "minItems",
+                    sc["minItems"]
+                        .as_u64()
+                        .is_some_and(|n| xs.len() < (n as usize)),
+                ),
+                (
+                    "maxItems",
+                    sc["maxItems"]
+                        .as_u64()
+                        .is_some_and(|n| xs.len() > (n as usize)),
+                ),
+            ] {
+                if fail {
+                    add(e, "S_LENGTH", format!("violates {key}"))
+                }
+            }
+            if sc["uniqueItems"] == true
+                && (0..xs.len()).any(|i| xs[..i].iter().any(|x| same(x, &xs[i])))
+            {
+                add(e, "S_UNIQUE", "items repeat".into())
+            }
+            if let Some(item) = sc.get("items") {
+                for (i, x) in xs.iter().enumerate() {
+                    self.visit(item, x, &format!("{path}[{i}]"), base, cap, e)
+                }
+            }
+        }
+        if let Some(map) = v.as_object() {
+            for (key, fail) in [
+                (
+                    "minProperties",
+                    sc["minProperties"]
+                        .as_u64()
+                        .is_some_and(|n| map.len() < (n as usize)),
+                ),
+                (
+                    "maxProperties",
+                    sc["maxProperties"]
+                        .as_u64()
+                        .is_some_and(|n| map.len() > (n as usize)),
+                ),
+            ] {
+                if fail {
+                    add(e, "S_LENGTH", format!("violates {key}"))
+                }
+            }
+            for r in list(&sc["required"]) {
+                if !map.contains_key(s(r)) {
+                    add(e, "S_REQUIRED", format!("missing {r}"))
+                }
+            }
+            for (k, x) in map {
+                if let Some(names) = sc.get("propertyNames") {
+                    self.visit(
+                        names,
+                        &Value::String(k.clone()),
+                        &format!("{path}{{{k}}}"),
+                        base,
+                        cap,
+                        e,
+                    )
+                }
+                let sub = sc["properties"].get(k).or_else(|| {
+                    entries(&sc["patternProperties"])
+                        .find(|(p, _)| pattern::matches(p, k).unwrap_or(false))
+                        .map(|(_, v)| v)
+                });
+                if let Some(sub) = sub {
+                    self.visit(sub, x, &format!("{path}.{k}"), base, cap, e)
+                } else if sc["additionalProperties"] == false {
+                    add(e, "S_FIELD", format!("unknown field {k}"))
+                } else if sc["additionalProperties"].is_object() {
+                    self.visit(
+                        &sc["additionalProperties"],
+                        x,
+                        &format!("{path}.{k}"),
+                        base,
+                        cap,
+                        e,
+                    )
+                }
+            }
+        }
+        for sub in list(&sc["allOf"]) {
+            self.visit(sub, v, path, base, cap, e)
+        }
+        for key in ["anyOf", "oneOf"] {
+            if sc[key].is_array() {
+                let results: Vec<_> = list(&sc[key])
+                    .iter()
+                    .map(|sub| self.check(sub, v, path, base, cap))
+                    .collect();
+                let count = results.iter().filter(|x| x.is_empty()).count();
+                if count == 0 || (key == "oneOf" && count != 1) {
+                    add(e, "S_ALTERNATIVE", format!("matches {count} of {key}"))
+                }
+            }
+        }
+        if sc
+            .get("not")
+            .is_some_and(|sub| self.check(sub, v, path, base, cap).is_empty())
+        {
+            add(e, "S_NOT", "must not match".into())
+        }
+    }
+}
+// JSON.parse uses IEEE-754 numbers: 1, 1.0 and 1e0 have the same canonical value.
+// Preserve every ordinary object field; value-type defaulting belongs to a later phase.
+fn same(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Number(a), Value::Number(b)) => a.as_f64() == b.as_f64(),
+        (Value::Array(a), Value::Array(b)) => {
+            a.len() == b.len() && a.iter().zip(b).all(|(a, b)| same(a, b))
+        }
+        (Value::Object(a), Value::Object(b)) => {
+            a.len() == b.len()
+                && a.iter()
+                    .all(|(key, a)| b.get(key).is_some_and(|b| same(a, b)))
+        }
+        _ => a == b,
+    }
+}
+fn kind(v: &Value) -> &'static str {
+    match v {
+        Value::Null => "null",
+        Value::Bool(_) => "boolean",
+        Value::String(_) => "string",
+        Value::Array(_) => "array",
+        Value::Object(_) => "object",
+        Value::Number(n)
+            if n.as_i64().is_some()
+                || n.as_u64().is_some()
+                || n.as_f64().is_some_and(|x| x.fract() == 0.0) =>
+        {
+            "integer"
+        }
+        _ => "number",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    use std::fs;
+
+    #[test]
+    fn shipped_valid_documents_satisfy_the_native_schema_subset() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas");
+        let mut errors = vec![];
+        let schemas = Schemas::load(&root, &mut errors);
+        assert!(errors.is_empty(), "{errors:?}");
+        let index: Value =
+            serde_json::from_slice(&fs::read(root.join("schemas/index.json")).unwrap()).unwrap();
+        assert!(schemas.index(&index, "index").is_empty());
+        for directory in ["catalogue", "themes", "examples/valid"] {
+            for path in crate::json_files(&root.join(directory)) {
+                let doc: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+                let errors = schemas.structure(&doc, &path.display().to_string());
+                assert!(errors.is_empty(), "{errors:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn schema_constraints_and_references() {
+        let sc = json!({
+            "$defs": {"positive": {"type": "integer", "minimum": 1, "maximum": 9}},
+            "type": "object", "required": ["count", "items", "label"],
+            "properties": {
+                "count": {"$ref": "#/$defs/positive"},
+                "items": {"type": "array", "minItems": 1, "maxItems": 2, "uniqueItems": true, "items": {"enum": [1, 2]}},
+                "label": {"type": "string", "minLength": 1, "maxLength": 2, "pattern": "^[^\\n\\r]+$"}
+            },
+            "patternProperties": {"^x_": {"type": "boolean"}},
+            "propertyNames": {"maxLength": 9}, "additionalProperties": false,
+            "minProperties": 3, "maxProperties": 4
+        });
+        let schemas = Schemas::default();
+        let good = json!({"count": 2, "items": [1, 2], "label": "😀", "x_flag": true});
+        assert!(schemas.check(&sc, &good, "$", &sc, "sample").is_empty());
+        for (pointer, value) in [
+            ("/count", json!(0)),
+            ("/count", json!(10)),
+            ("/count", json!(1.5)),
+            ("/items", json!([])),
+            ("/items", json!([1, 2, 1])),
+            ("/items", json!([1, 1])),
+            ("/items", json!([3])),
+            ("/label", json!("")),
+            ("/label", json!("abc")),
+            ("/label", json!("a\nb")),
+            ("/x_flag", json!(1)),
+        ] {
+            let mut bad = good.clone();
+            *bad.pointer_mut(pointer).unwrap() = value;
+            assert!(
+                !schemas.check(&sc, &bad, "$", &sc, "sample").is_empty(),
+                "{bad}"
+            );
+        }
+        let errors = schemas.check(
+            &sc,
+            &json!({"items": [1], "label": "x", "extra": 0}),
+            "$",
+            &sc,
+            "sample",
+        );
+        assert!(errors.iter().any(|e| e.code == "S_REQUIRED"));
+        assert!(errors.iter().any(|e| e.code == "S_FIELD"));
+        assert!(errors
+            .iter()
+            .all(|e| e.capsule == "sample" && e.phase == Phase::Schema));
+    }
+
+    #[test]
+    fn alternatives_and_unsupported_contracts() {
+        let schemas = Schemas::default();
+        for (sc, good, bad) in [
+            (
+                json!({"anyOf": [{"const": 1}, {"const": 2}]}),
+                json!(2),
+                json!(3),
+            ),
+            (
+                json!({"oneOf": [{"type": "integer"}, {"const": 1}]}),
+                json!(2),
+                json!(1),
+            ),
+            (
+                json!({"allOf": [{"minimum": 1}, {"maximum": 2}]}),
+                json!(2),
+                json!(3),
+            ),
+            (json!({"not": {"type": "string"}}), json!(2), json!("2")),
+            (
+                json!({"additionalProperties": {"type": "boolean"}}),
+                json!({"x": true}),
+                json!({"x": 1}),
+            ),
+        ] {
+            assert!(schemas.check(&sc, &good, "$", &sc, "").is_empty());
+            assert!(!schemas.check(&sc, &bad, "$", &sc, "").is_empty());
+        }
+        let mut errors = vec![];
+        schemas.audit(&json!({"format": "date"}), "$", &mut errors);
+        assert_eq!(errors[0].code, "S_KEYWORD");
+        assert_eq!(
+            schemas.check(
+                &json!({"$ref": "urn:missing"}),
+                &json!(0),
+                "$",
+                &json!({}),
+                ""
+            )[0]
+            .code,
+            "S_REF"
+        );
+    }
+
+    #[test]
+    fn canonical_json_number_equality() {
+        let schemas = Schemas::default();
+        for sc in [json!({"const": 1}), json!({"enum": [1]})] {
+            assert!(schemas.check(&sc, &json!(1.0), "$", &sc, "").is_empty());
+        }
+        let sc = json!({"uniqueItems": true});
+        let values: Value = serde_json::from_str(r#"[{"x":1,"y":-0.0},{"y":0,"x":1.0}]"#).unwrap();
+        assert!(!schemas.check(&sc, &values, "$", &sc, "").is_empty());
+    }
+}
