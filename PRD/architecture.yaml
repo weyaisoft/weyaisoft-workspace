@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0013 BRN-0018 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 ARC-0007 ARC-0008 ARC-0009 ARC-0010 ARC-0011 ARC-0012 ARC-0013 ARC-0014 ARC-0015 ARC-0016 ARC-0017 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0025 BRN-0027 BRN-0022 BRN-0024 BRN-0028 BRN-0023 BRN-0017 BRN-0026 BRN-0011 BRN-0030 ARC-0018 ARC-0019 BRN-0031 BRN-0032 ARC-0020 BRN-0033 DOC-0003
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0013 BRN-0018 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 ARC-0007 ARC-0008 ARC-0009 ARC-0010 ARC-0011 ARC-0012 ARC-0013 ARC-0014 ARC-0015 ARC-0016 ARC-0017 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0025 BRN-0027 BRN-0022 BRN-0024 BRN-0028 BRN-0023 BRN-0017 BRN-0026 BRN-0011 BRN-0030 ARC-0018 ARC-0019 BRN-0031 BRN-0032 ARC-0020 BRN-0033 ARC-0021 BRN-0034 DOC-0003
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 13
+revision: 14
 document: architecture
 status: draft
 title: Architecture
@@ -474,8 +474,8 @@ items:
   links:
   - id: REQ-0022
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0022 revision 3 - spatial awareness joins the release scope; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0022 revision 4 - self-awareness, histories and rollback join the release scope; no change needed here.
   - id: REQ-0028
     relation: implements
     reviewed_revision: 2
@@ -689,4 +689,44 @@ items:
   history:
   - revision: 1
     summary: Design spatial awareness; owner approved it on 2026-10-27.
+  evidence: []
+- id: ARC-0021
+  revision: 1
+  kind: product_component
+  title: Signals, tokens, histories and rollback over the capsule store and the renderer
+  description: The renderer raises visible, focused and moved from its box map and the runtime raises changed and status, all
+    as catalogued events, coalesced and only for capsules that switch them on. The runtime computes the token as a
+    hash of the capsule's canonical resolved state (the canonical comparison of ticket 1) on change or on
+    retokenise. The capsule store keeps every change set, which is the content history, indexed by capsule and time.
+    Live-state history is a per-capsule bounded log in the store or the session, by its lifetime, with an as-of
+    index; snapshots are kept only when the token changes. Redraw renders a capsule from a historical state in a
+    read-only view. Rollback builds a change set from historical values, migrates them forward if the schema moved,
+    and goes through the store's one write path. The whole-shell replay viewer follows CAS.
+  status: accepted
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0022
+  - BRN-0024
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0033
+  - BRN-0034
+  links:
+  - id: REQ-0044
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against signals and tokens.
+  - id: REQ-0045
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against histories, as-of queries, redraw and diffs.
+  - id: REQ-0046
+    relation: implements
+    reviewed_revision: 1
+    review_note: Reviewed against rollback as a change set.
+  history:
+  - revision: 1
+    summary: Design signals, tokens, histories and rollback; owner approved it on 2026-10-27.
   evidence: []

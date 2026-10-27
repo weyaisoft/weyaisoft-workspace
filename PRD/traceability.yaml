@@ -6395,8 +6395,8 @@ files:
     reviewed_revision: 2
     review_note: Reviewed ARC-0017 revision 2 - its acceptance changes only its status.
   - id: REQ-0022
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0022 revision 3; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0022 revision 4; this document carries it.
   - id: REQ-0023
     reviewed_revision: 2
     review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
@@ -6487,10 +6487,17 @@ files:
   - id: BRN-0033
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: ARC-0021
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0003
-    reviewed_revision: 13
-    review_note: 'Reviewed this revision: adds owner''s spatial awareness (BRN-0033, REQ-0043, ARC-0020,
-      IMP-0024, TST-0028) and puts it in CAS''s release scope.'
+    reviewed_revision: 14
+    review_note: 'Reviewed this revision: adds owner''s self-awareness signals, tokens, histories and
+      selective rollback (BRN-0034, REQ-0044 to REQ-0046, ARC-0021, IMP-0025, TST-0029 to TST-0031) and
+      puts them in CAS''s release scope.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6567,7 +6574,7 @@ files:
   - id: ARC-0010
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 1c74a9392c531ca2fed11184afbc591231f5e51d5954240bf5d5f885a93a0e78
+  reviewed_sha256: 5ae8a4280862a32d2e740f612b2150f24cdb34abf255b1e468f188b886c88bff
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -6642,10 +6649,14 @@ files:
   - id: BRN-0033
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0001
-    reviewed_revision: 16
-    review_note: 'Reviewed this revision: adds owner''s spatial awareness (BRN-0033, REQ-0043, ARC-0020,
-      IMP-0024, TST-0028) and puts it in CAS''s release scope.'
+    reviewed_revision: 17
+    review_note: 'Reviewed this revision: adds owner''s self-awareness signals, tokens, histories and
+      selective rollback (BRN-0034, REQ-0044 to REQ-0046, ARC-0021, IMP-0025, TST-0029 to TST-0031) and
+      puts them in CAS''s release scope.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6758,7 +6769,7 @@ files:
   - id: BRN-0022
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: a569e2f0dab2f350f9a49eec1c54b8d47059489928932347f8f212fd26d3f0c6
+  reviewed_sha256: e4760eb9850a808c8a86b1c7c21772836cce0908173962b5cecb74b6f7ca925a
 - path: PRD/experiments/one-capsule.md
   role: support
   mode: inline
@@ -7022,8 +7033,8 @@ files:
     reviewed_revision: 2
     review_note: Reviewed TST-0020 revision 2 - its acceptance changes only its status.
   - id: TST-0021
-    reviewed_revision: 3
-    review_note: Reviewed TST-0021 revision 3; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0021 revision 4; this document carries it.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
@@ -7100,8 +7111,8 @@ files:
     reviewed_revision: 2
     review_note: Reviewed REQ-0035 revision 2 - its acceptance changes only its status.
   - id: REQ-0022
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0022 revision 3; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0022 revision 4; this document carries it.
   - id: TST-0001
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
@@ -7171,10 +7182,35 @@ files:
   - id: TST-0028
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: IMP-0025
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: REQ-0044
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: REQ-0045
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: REQ-0046
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: TST-0029
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: TST-0030
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: TST-0031
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
-    reviewed_revision: 12
-    review_note: 'Reviewed this revision: adds owner''s spatial awareness (BRN-0033, REQ-0043, ARC-0020,
-      IMP-0024, TST-0028) and puts it in CAS''s release scope.'
+    reviewed_revision: 13
+    review_note: 'Reviewed this revision: adds owner''s self-awareness signals, tokens, histories and
+      selective rollback (BRN-0034, REQ-0044 to REQ-0046, ARC-0021, IMP-0025, TST-0029 to TST-0031) and
+      puts them in CAS''s release scope.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -7221,7 +7257,7 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Reviewed against the Git hook acceptance test.
-  reviewed_sha256: de4db0259e6a83b0623c8e78f2aef38459dc0370e9a443dc47c5485df078d63b
+  reviewed_sha256: 900917cb5a31dfd6d43d7bd02c0fe8dbab477b40d76b9dca5aad85eb2e9ed568
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -7264,8 +7300,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the vendored writing skills (BRN-0003).
   - id: REQ-0022
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0022 revision 3; this document carries it.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0022 revision 4; this document carries it.
   - id: REQ-0023
     reviewed_revision: 2
     review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
@@ -7359,10 +7395,23 @@ files:
   - id: BRN-0033
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: REQ-0044
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: REQ-0045
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
+  - id: REQ-0046
+    reviewed_revision: 1
+    review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0002
-    reviewed_revision: 15
-    review_note: 'Reviewed this revision: adds owner''s spatial awareness (BRN-0033, REQ-0043, ARC-0020,
-      IMP-0024, TST-0028) and puts it in CAS''s release scope.'
+    reviewed_revision: 16
+    review_note: 'Reviewed this revision: adds owner''s self-awareness signals, tokens, histories and
+      selective rollback (BRN-0034, REQ-0044 to REQ-0046, ARC-0021, IMP-0025, TST-0029 to TST-0031) and
+      puts them in CAS''s release scope.'
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -7493,7 +7542,7 @@ files:
   - id: REQ-0021
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: e2b593579714e222eee50dba151848ffe8c6b6465d916214f77d0c14889e23aa
+  reviewed_sha256: 48b5bc54b573143ebbbfe45d5bf799531f606d7fdb8e3d3390b83f637d8d6274
 - path: PRD/research/scripting-needs.md
   role: support
   mode: inline
