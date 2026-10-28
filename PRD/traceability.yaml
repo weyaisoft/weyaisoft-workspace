@@ -59818,7 +59818,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 041855512686d91fd0c5a09bdc5986868d501a487f0470b930edee003685082b
+  reviewed_sha256: c5ac9dc02232e902b4ee4f963ce7b4b44e48c7dad14957ca361a20432787623c
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -63476,7 +63476,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 74619674821d9dfd8869958108eeea45f85bcadfc936a1fb00cf03c48216a45c
+  reviewed_sha256: ec27f96170d8a193f553855ed872601af53085ef6622d9dead916ecc898ebb48
 - path: patterns.yaml
   role: support
   mode: inline
@@ -63494,7 +63494,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 11ccc350b1a1ade6b69d2e59b8d5b2446f20591593ab63f5e60ea3613407e80c
+  reviewed_sha256: cf96ceadb5048d046d9659ec59714235c4ceeca439ea706373074d231df367d5
 - path: scripts/README.md
   role: support
   mode: inline
