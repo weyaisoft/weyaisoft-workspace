@@ -56,6 +56,8 @@ function parseJson(text) {
   catch (error) { error.code = 'P_JSON'; throw error }
 }
 const read = file => parseJson(readFileSync(file, 'utf8'))
+// A key from a document or schema names an own field only, never one Object.prototype supplies (toString, __proto__).
+const ownField = (object, key) => object != null && Object.hasOwn(object, key) ? object[key] : undefined
 const jsonFiles = dir => existsSync(dir) ? readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(f => join(dir, f)) : []
 
 // ---------- JSON Schema subset ----------
@@ -82,30 +84,29 @@ for (const file of schemaFiles) {
   schemas.set(s.$id, s)
   schemaIds.set(basename(file), s.$id)
 }
+// The index's shape is its own schema's; only what needs the installed files or several entries is checked here.
+const INDEX_SCHEMA = 'urn:capsuleer:schema-index:1'
 function checkIndex(index, label) {
   const errs = [], seen = new Set()
-  if (index?.schema !== 'capsuleer/schema-index@1' || !Array.isArray(index.schemas)) return [`${label}: expected a schema index`]
-  for (const key of Object.keys(index)) if (!['schema', 'schemas'].includes(key)) errs.push(`${label}: unknown field "${key}"`)
+  if (!schemas.has(INDEX_SCHEMA)) errs.push(`${label}: no installed schema has $id ${INDEX_SCHEMA}`)
+  else check(schemas.get(INDEX_SCHEMA), index, label, schemas.get(INDEX_SCHEMA), errs)
+  if (!Array.isArray(index?.schemas)) return errs
   for (const entry of index.schemas) {
-    if (!entry || typeof entry !== 'object' || typeof entry.file !== 'string') { errs.push(`${label}: invalid schema entry`); continue }
-    for (const key of Object.keys(entry)) if (!['file', '$id', 'purpose'].includes(key)) errs.push(`${label}: ${entry.file}: unknown field "${key}"`)
+    if (typeof entry?.file !== 'string') continue
     if (seen.has(entry.file)) errs.push(`${label}: duplicate file ${entry.file}`)
     seen.add(entry.file)
     if (!schemaIds.has(entry.file)) errs.push(`${label}: lists nonexistent schema ${entry.file}`)
     else if (entry.$id !== schemaIds.get(entry.file)) errs.push(`${label}: wrong $id for ${entry.file}`)
-    if (typeof entry.purpose !== 'string' || !entry.purpose.trim() || entry.purpose.includes('\n') || entry.purpose.includes('\r')) errs.push(`${label}: ${entry.file} needs a one-line purpose`)
   }
   for (const file of schemaIds.keys()) if (!seen.has(file)) errs.push(`${label}: missing schema ${file}`)
   return errs
 }
-const indexErrors = checkIndex(read(join(ROOT, 'schemas/index.json')), 'schemas/index.json')
-if (indexErrors.length) { console.error(indexErrors[0]); process.exit(1) }
 function resolve(ref, base) {
   const [uri, frag] = ref.split('#')
   const doc = uri ? schemas.get(uri) : base
   if (!doc) throw Error(`unknown schema ${uri}`)
   let node = doc
-  for (const part of (frag ?? '').split('/').filter(Boolean)) node = node?.[part]
+  for (const part of (frag ?? '').split('/').filter(Boolean)) node = ownField(node, part)
   if (node === undefined) throw Error(`unresolved $ref ${ref}`)
   return { node, base: doc }
 }
@@ -164,10 +165,10 @@ function check(s, v, path, base, errs) {
     const keys = Object.keys(v)
     if (s.minProperties !== undefined && keys.length < s.minProperties) errs.push(`${path}: fewer than ${s.minProperties} fields`)
     if (s.maxProperties !== undefined && keys.length > s.maxProperties) errs.push(`${path}: more than ${s.maxProperties} fields`)
-    for (const r of s.required ?? []) if (!(r in v)) errs.push(`${path}: missing "${r}"`)
+    for (const r of s.required ?? []) if (!Object.hasOwn(v, r)) errs.push(`${path}: missing "${r}"`)
     for (const k of keys) {
       if (s.propertyNames) check(s.propertyNames, k, `${path}{${k}}`, base, errs)
-      if (s.properties && k in s.properties) { check(s.properties[k], v[k], `${path}.${k}`, base, errs); continue }
+      if (s.properties && Object.hasOwn(s.properties, k)) { check(s.properties[k], v[k], `${path}.${k}`, base, errs); continue }
       const pat = Object.entries(s.patternProperties ?? {}).find(([p]) => new RegExp(p, 'u').test(k))
       if (pat) { check(pat[1], v[k], `${path}.${k}`, base, errs); continue }
       if (s.additionalProperties === false) errs.push(`${path}: unknown field "${k}"`)
@@ -186,7 +187,10 @@ function check(s, v, path, base, errs) {
   }
   if (s.not) { const e = []; check(s.not, v, path, base, e); if (!e.length) errs.push(`${path}: must not match`) }
 }
-const BY_SCHEMA = {
+// A broken index stops the run before any example is checked, with every problem it has.
+const indexErrors = checkIndex(read(join(ROOT, 'schemas/index.json')), 'schemas/index.json')
+if (indexErrors.length) { for (const e of indexErrors) console.error(e); process.exit(1) }
+const BY_SCHEMA = { __proto__: null,
   'capsuleer/setting-catalogue@1': 'urn:capsuleer:setting-catalogue:1', 'capsuleer/setting-value@1': 'urn:capsuleer:setting-value:1',
   'capsuleer/capsule-type@1': 'urn:capsuleer:capsule-type:1', 'capsuleer/capsule@1': 'urn:capsuleer:capsule:1',
   'capsuleer/theme@1': 'urn:capsuleer:theme:1', 'capsuleer/package@1': 'urn:capsuleer:package:1',
@@ -313,9 +317,9 @@ const decimalInteger = value => {
   const negative = value.startsWith('-'), [whole, fraction = ''] = (negative ? value.slice(1) : value).split('.')
   return (negative ? -1n : 1n) * (BigInt(whole) * 1000000000n + BigInt(fraction.padEnd(9, '0')))
 }
-const DESIGN_TOKEN_KIND = { background: 'colour', text_colour: 'colour', border_colour: 'colour', border_width: 'px', radius: 'px', padding: 'px', shadow: 'shadow', font_family: 'font', font_size: 'font_size', animation: 'animation' }
+const DESIGN_TOKEN_KIND = { __proto__: null, background: 'colour', text_colour: 'colour', border_colour: 'colour', border_width: 'px', radius: 'px', padding: 'px', shadow: 'shadow', font_family: 'font', font_size: 'font_size', animation: 'animation' }
 function tokenKind(world, name) {
-  const kinds = new Set([...world.themes.values()].map(t => t.tokens[name]?.kind).filter(Boolean))
+  const kinds = new Set([...world.themes.values()].map(t => ownField(t.tokens, name)?.kind).filter(Boolean))
   return kinds.size ? [...kinds] : null
 }
 function checkToken(world, ref, want, path, errs) {
@@ -514,10 +518,10 @@ function checkKeymapValue(world, v, path, errs) {
 // ---------- policy ----------
 function policyOf(type, settingId) {
   const p = type?.policy ?? {}
-  return p[settingId] ?? p[`group:${settingId.split('.')[0]}`] ?? p['*'] ?? 'off'
+  return ownField(p, settingId) ?? ownField(p, `group:${settingId.split('.')[0]}`) ?? ownField(p, '*') ?? 'off'
 }
 function resolvedDefault(world, type, settingId) {
-  return type && settingId in (type.defaults ?? {}) ? type.defaults[settingId] : world.settings.get(settingId)?.default
+  return type && Object.hasOwn(type.defaults ?? {}, settingId) ? type.defaults[settingId] : world.settings.get(settingId)?.default
 }
 
 // ---------- meaning ----------
@@ -750,12 +754,12 @@ function meaning(world, resolvedPorts) {
   for (const name of schemas.get('urn:capsuleer:capsule:1').$defs.OpName.enum) if (!world.ops.has(name)) E('ops catalogue', `op ${name} has no signature`)
   for (const [name, e] of world.ops) for (const p of e.ports) {
     const v = typeof p.type === 'string' ? p.type : p.type.list_of
-    if (v && !(v in (e.type_vars ?? {}))) E(`op ${name}`, `port ${p.name} uses undeclared type variable ${v}`)
+    if (v && !Object.hasOwn(e.type_vars ?? {}, v)) E(`op ${name}`, `port ${p.name} uses undeclared type variable ${v}`)
     if (!v && !p.type.from) checkUnits(p.type, `op ${name} port ${p.name}`)
   }
   const STATEFUL = new Set([...world.ops.values()].filter(e => e.stateful).map(e => e.name))
   const STEP_OPS = new Set([...world.ops.values()].filter(e => e.step).map(e => e.name))
-  const EXITS = Object.fromEntries([...world.ops.values()].map(e => [e.name, e.exits ?? []]))
+  const EXITS = new Map([...world.ops.values()].map(e => [e.name, e.exits ?? []]))
   if (world.ops.size && !world.events.has(PRESS)) E('events catalogue', `${PRESS} is missing; button triggers listen to it`)
   for (const [id, ev] of world.events) for (const p of ev.payload) checkUnits(p.value_type, `event ${id} (${ev.label}) ${p.name}`)
   for (const [id, a] of world.effects) {
@@ -791,7 +795,7 @@ function meaning(world, resolvedPorts) {
   const list = (item, max_items) => item && ({ kind: 'list', item, max_items })
   const recordPort = (o, field) => Object.hasOwn(o.field_ports ?? {}, field) ? o.field_ports[field] : field
   const derivedType = (o, from) => {
-    const vt = o.value_type, field = vt?.fields?.[o.field]
+    const vt = o.value_type, field = ownField(vt?.fields, o.field)
     const payload = Object.hasOwn(vt?.cases ?? {}, o.case) ? vt.cases[o.case] : undefined
     const result = declaredPorts(world.capsules.get(o.component)).find(p => p.name === 'out' && p.direction === 'out')?.value_type
     switch (from) {
@@ -813,11 +817,11 @@ function meaning(world, resolvedPorts) {
   const exitsOf = c => {
     const o = op(c)
     if (world.ops.get(o?.name)?.exits_from === 'branch_arms') return o.kind ? ['default', 'catch', 'finally', ...(o.cases ?? o.ranges ?? []).map(a => a.exit)] : ['then', 'else', 'catch', 'finally']
-    return EXITS[o?.name] ?? []
+    return EXITS.get(o?.name) ?? []
   }
   const signature = (c, e) => {
     const o = op(c), from = e.ports_from
-    const own = e.ports.filter(p => Object.entries(p.only_when ?? {}).every(([k, v]) => String(k.split('.').reduce((value, part) => value?.[part], o) ?? (o.name === 'branch' && k === 'kind' ? 'boolean' : undefined)) === v)).map(p => ({
+    const own = e.ports.filter(p => Object.entries(p.only_when ?? {}).every(([k, v]) => String(k.split('.').reduce(ownField, o) ?? (o.name === 'branch' && k === 'kind' ? 'boolean' : undefined)) === v)).map(p => ({
       ...p, type: p.type.from ? derivedType(o, p.type.from) : p.type,
     }))
     if (!from) return own
@@ -845,10 +849,10 @@ function meaning(world, resolvedPorts) {
       const b = bound.get(v)
       if (b) { if (!sameType(b.vt, vt)) E(L, `${o.name}'s ${listed(sharing(v))} must share one value type: ${name} is ${JSON.stringify(vt)} but ${b.name} is ${JSON.stringify(b.vt)}`); return }
       bound.set(v, { vt, name })
-      const rule = vars[v] ?? {}, when = rule.kinds_when
-      const kinds = when && when.values.includes(o[when.param]) ? when.kinds : rule.kinds
+      const rule = ownField(vars, v) ?? {}, when = rule.kinds_when
+      const kinds = when && when.values.includes(ownField(o, when.param)) ? when.kinds : rule.kinds
       if (kinds && !kinds.includes(vt.kind)) E(L, `${o.name}'s ${name} can't be ${vt.kind}; it must be ${kinds.join(', ')}`)
-      if (rule.unit_param && vt.unit !== o[rule.unit_param]) E(L, `${o.name}'s ${name} must be in ${o[rule.unit_param]}, its ${rule.unit_param}`)
+      if (rule.unit_param && vt.unit !== ownField(o, rule.unit_param)) E(L, `${o.name}'s ${name} must be in ${ownField(o, rule.unit_param)}, its ${rule.unit_param}`)
       if (rule.unit && vt.unit !== rule.unit) E(L, `${o.name}'s ${name} must be in ${rule.unit}`)
     }
     const declared = new Map()
@@ -888,9 +892,9 @@ function meaning(world, resolvedPorts) {
     }
     const combine = id === 'logic.min_period_ms' ? Math.max : Math.min
     const system = current.size ? combine(...[...current.values()].map(v => v.value)) : undefined
-    const declaration = scopes.find(cap => id in (cap.values ?? {}))
-    const typeDefault = scopes.map(cap => world.types.get(cap.type.id)?.defaults?.[id]).find(value => value !== undefined)
-    const declared = declaration?.values[id] ?? typeDefault ?? world.settings.get(id)?.default
+    const declaration = scopes.find(cap => Object.hasOwn(cap.values ?? {}, id))
+    const typeDefault = scopes.map(cap => ownField(world.types.get(cap.type.id)?.defaults, id)).find(value => value !== undefined)
+    const declared = ownField(declaration?.values, id) ?? typeDefault ?? world.settings.get(id)?.default
     if (system === undefined) return declared
     if (!declaration) return system
     return combine(system, declared)
@@ -1212,7 +1216,7 @@ function meaning(world, resolvedPorts) {
     // Its right-click menu is a menu capsule; what that menu offers, through every nested and linked group, must make
     // sense for this capsule. Linked groups can't loop and stop at six levels.
     if (policyOf(t, 'interaction.menu') !== 'off') {
-      const valueOf = (cap, ty, k) => cap?.values && k in cap.values ? cap.values[k] : resolvedDefault(world, ty, k)
+      const valueOf = (cap, ty, k) => Object.hasOwn(cap?.values ?? {}, k) ? cap.values[k] : resolvedDefault(world, ty, k)
       const walk = (menuId, trail, depth) => {
         const m = world.capsules.get(menuId)
         if (!m) return E(L, `its menu capsule ${menuId} does not exist`)
@@ -1907,11 +1911,28 @@ if (args.length) {
   const values = []; checkValue(newWorld(), { ...a, unique: true }, records, 'list', values)
   assert.deepEqual(values, ['list: items repeat'])
   const index = read(join(ROOT, 'schemas/index.json'))
-  assert(checkIndex({ ...index, note: 'unexpected' }, 'index').some(e => e.includes('unknown field "note"')))
-  assert(checkIndex({ ...index, schemas: index.schemas.map((entry, i) => i ? entry : { ...entry, deprecated: false }) }, 'index').some(e => e.includes('unknown field "deprecated"')))
-  assert(checkIndex({ ...index, schemas: [...index.schemas, { file: 'missing.schema.json', $id: 'missing', purpose: 'Missing file.' }] }, 'index').some(e => e.includes('lists nonexistent schema')))
-  assert(checkIndex({ ...index, schemas: [...index.schemas, index.schemas[0]] }, 'index').some(e => e.includes('duplicate file')))
-  assert(checkIndex({ ...index, schemas: index.schemas.map((entry, i) => i ? entry : { ...entry, $id: 'wrong' }) }, 'index').some(e => e.includes('wrong $id')))
+  assert.deepEqual(checkIndex(index, 'index'), [])
+  assert(index.schemas.some(entry => entry.$id === INDEX_SCHEMA), 'the index lists its own schema')
+  for (const broken of [null, [], { schema: 'capsuleer/schema-index@1' }, { ...index, schemas: {} }]) assert(checkIndex(broken, 'index').length)
+  // Object.prototype's names are fields like any other: unknown in the index, its entries and a capsule, and no
+  // document schema.
+  const indexText = readFileSync(join(ROOT, 'schemas/index.json'), 'utf8')
+  const capsuleText = readFileSync(join(ROOT, 'examples/valid/menu-tables.json'), 'utf8')
+  assert.deepEqual(structure(parseJson(capsuleText), 'capsule'), [])
+  for (const key of ['toString', 'constructor', '__proto__', 'hasOwnProperty']) {
+    assert.deepEqual(checkIndex(parseJson(indexText.replace('{', `{ "${key}": 1,`)), 'index'), [`index: unknown field "${key}"`])
+    assert.deepEqual(checkIndex(parseJson(indexText.replace('{ "file"', `{ "${key}": 1, "file"`)), 'index'), [`index.schemas[0]: unknown field "${key}"`])
+    assert.deepEqual(structure(parseJson(capsuleText.replace('{', `{ "${key}": 1,`)), 'capsule'), [`capsule: unknown field "${key}"`])
+    assert.deepEqual(structure({ schema: key }, 'document'), [`document: unknown "schema" ${JSON.stringify(key)}`])
+  }
+  // One run reports every problem, the schema's and the file system's alike, in one list.
+  const brokenIndex = [], every = 'schema-index-every-problem.json', pattern = schemas.get(INDEX_SCHEMA).$defs.Entry.properties.purpose.pattern
+  load([join(ROOT, 'examples/invalid', every)], newWorld(), brokenIndex)
+  assert.deepEqual(brokenIndex, [`${every}: unknown field "note"`, `${every}.schemas[0]: unknown field "deprecated"`,
+    `${every}.schemas[2].purpose: " 　 " does not match ${pattern}`, `${every}.schemas[3]: missing "purpose"`,
+    `${every}.schemas[8].purpose: "Named design parts and their styles\\nin each interaction state." does not match ${pattern}`,
+    `${every}.schemas[23]: expected object, got string`, `${every}: wrong $id for test.schema.json`, `${every}: duplicate file core.schema.json`,
+    `${every}: lists nonexistent schema missing.schema.json`, `${every}: missing schema value-types.schema.json`])
   console.log('PASS canonical comparisons, const, enum, uniqueItems, list unique and schema index regressions')
   const world = newWorld(worldRevision), errs = []
   load([...BASE, ...VALID], world, errs)

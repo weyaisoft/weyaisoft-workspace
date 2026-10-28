@@ -1,0 +1,30 @@
+{
+  "schema": "capsuleer/schema-index@1",
+  "note": "Unexpected top-level field",
+  "schemas": [
+    { "file": "trace.schema.json", "$id": "urn:capsuleer:trace:1", "purpose": "Run steps, typed values, decisions, access provenance and secret-use redaction.", "deprecated": false },
+    { "file": "test.schema.json", "$id": "urn:capsuleer:test:2", "purpose": "Fixed component inputs and expectations with isolated stub effects." },
+    { "file": "app-image.schema.json", "$id": "urn:capsuleer:app-image:1", "purpose": " 　 " },
+    { "file": "change-set.schema.json", "$id": "urn:capsuleer:change-set:1" },
+    { "file": "capsule-type.schema.json", "$id": "urn:capsuleer:capsule-type:1", "purpose": "Capsule types, renderers, policies, parts, hosts and fixed ports." },
+    { "file": "capsule.schema.json", "$id": "urn:capsuleer:capsule:1", "purpose": "Capsule identity, structure, values, ports, wires and logic." },
+    { "file": "core.schema.json", "$id": "urn:capsuleer:core:1", "purpose": "Built-in renderers, units, types, op signatures, events, effect actions and capsules." },
+    { "file": "core.schema.json", "$id": "urn:capsuleer:core:1", "purpose": "Listed twice." },
+    { "file": "design.schema.json", "$id": "urn:capsuleer:design:1", "purpose": "Named design parts and their styles\nin each interaction state." },
+    { "file": "keymap.schema.json", "$id": "urn:capsuleer:keymap:1", "purpose": "Keyboard and pointer triggers, targets and binding scopes." },
+    { "file": "menu.schema.json", "$id": "urn:capsuleer:menu:1", "purpose": "Menu actions, settings, design controls and nested groups." },
+    { "file": "migration.schema.json", "$id": "urn:capsuleer:migration:1", "purpose": "Declarative steps between stored data versions." },
+    { "file": "missing.schema.json", "$id": "urn:capsuleer:missing:1", "purpose": "A file that isn't installed." },
+    { "file": "package.schema.json", "$id": "urn:capsuleer:package:1", "purpose": "Namespaced data-only packages, their required renderers, events and effect actions." },
+    { "file": "renderer-contracts.json", "$id": "urn:capsuleer:renderer-contracts:1", "purpose": "Each catalogue renderer's input contract for content.props, looked up by renderer id." },
+    { "file": "renderer-props.schema.json", "$id": "urn:capsuleer:renderer-props:1", "purpose": "The format of the renderer contract table: each input's name, value type, required and default." },
+    { "file": "schema-index.schema.json", "$id": "urn:capsuleer:schema-index:1", "purpose": "The format of this index: each installed schema's file, $id and purpose." },
+    { "file": "setting-catalogue.schema.json", "$id": "urn:capsuleer:setting-catalogue:1", "purpose": "The versioned catalogue of setting definitions." },
+    { "file": "setting-definition.schema.json", "$id": "urn:capsuleer:setting-definition:1", "purpose": "A setting's value type, default, scopes, labels and dependencies." },
+    { "file": "setting-ledger.schema.json", "$id": "urn:capsuleer:setting-ledger:1", "purpose": "The permanent ledger of shipped setting identifiers." },
+    { "file": "setting-value.schema.json", "$id": "urn:capsuleer:setting-value:1", "purpose": "A stored setting value with scope and revision." },
+    { "file": "text.schema.json", "$id": "urn:capsuleer:text:1", "purpose": "A locale's text entries keyed by stable names." },
+    { "file": "theme.schema.json", "$id": "urn:capsuleer:theme:1", "purpose": "Typed design tokens for a theme." },
+    "value-types.schema.json"
+  ]
+}
