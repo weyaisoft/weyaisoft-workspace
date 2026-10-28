@@ -7418,7 +7418,19 @@ files:
     reviewed_revision: 4
     review_note: Reviewed offline Rust build and corpus differential enforcement in the Traceability job
       (ticket 161).
-  reviewed_sha256: 3f038cab6995e9083163b3369dbd1a2f4225b69bed403a929b56d650984d0549
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 584 - the failure-log check runs on every event; capc over CAS runs after the
+      compiler builds, under the compiled filter.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 584 - the failure-log check runs on every event; capc over CAS runs after the
+      compiler builds, under the compiled filter.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Ticket 584 - the failure-log check runs on every event; capc over CAS runs after the
+      compiler builds, under the compiled filter.
+  reviewed_sha256: bdfa3e3f78b2ea5ebe793801f821303b42965e0b61b74eaa28fd682f1b006ef1
 - path: .gitignore
   role: support
   mode: inline
@@ -7725,7 +7737,115 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Ticket 500 - setup commands beside core.hooksPath (revision 2).
-  reviewed_sha256: 48b1691e8fafca88fa9dbea6ef8d34eac1be049496c6c796f8f8c41c3a6cb78c
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
+      entry.
+  reviewed_sha256: 1294ba1f7207451304a7271b565ddf94242f9231ded28b7be44c4436fc61d215
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -9548,6 +9668,9 @@ files:
     reviewed_revision: 1
     review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
       default corpus emission.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: The screen check documents the fail-fast CAS workflow.
   - id: BRN-0027
     reviewed_revision: 1
     review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
@@ -9572,6 +9695,9 @@ files:
     reviewed_revision: 2
     review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
       default corpus emission.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: The screen check documents the fail-fast CAS workflow.
   - id: REQ-0036
     reviewed_revision: 2
     review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
@@ -9584,7 +9710,16 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
       default corpus emission.
-  reviewed_sha256: 8e3db64704744d5ed7ec34eceef67287b40d995e011b549d0a8880ea209e1cab
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Documents the screen and responsiveness checks.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Documents the placed capsule screen check and fault injections.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Documents the injected update workload and frame gate.
+  reviewed_sha256: f465d338dad08d061cf80009e80f9a8fb683a755a97aa769f2890f70285930ed
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -10047,7 +10182,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 3608d844a8fd0d1e3b4308c94b8b80ad216e544aeef8afb5e348bcb54e03037d
+  reviewed_sha256: 1890e62cbf67e368308c25a7411f55b25d0f7908cf667e9d018aff0b9e02fbbd
 - path: app/package.json
   role: implementation
   mode: manifest
@@ -10154,7 +10289,379 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
       JSON has no comments.
-  reviewed_sha256: c9343e5c77b063bf73550c520bdf4444fd889249002b07026a87acf7fe86817c
+  reviewed_sha256: 10adcf2eba1a4286bf8e130eaa97e3402bb7e0bfb388b07f192a3fd74a981a2d
+- path: app/screen-check.mjs
+  role: test
+  mode: inline
+  reason: Headless screen and responsiveness acceptance check.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  reviewed_sha256: db5ffd9698509ad3c8de2492c85ddbf9db65cc18003d414797bf1b253024d0ee
+- path: app/screen-harness.html
+  role: test
+  mode: inline
+  reason: Entry point for the injected responsiveness workload.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  reviewed_sha256: 35d29d721a41c89760774f4ee0b976953335f0f665425fefa6dc0d32d7357121
+- path: app/screen-harness.tsx
+  role: test
+  mode: inline
+  reason: Renders and updates the responsiveness fixture.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  reviewed_sha256: c3509018864c6bf8b18a60c27bab3854f6beb81dc730459a71328027c18b9848
+- path: app/screen-timing.test.mjs
+  role: test
+  mode: inline
+  reason: Bounded responsiveness measurement and its stall regressions.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  reviewed_sha256: 43c3a011197aa5d97ea94898c32ec8354f978c070678aa3ea2de07e3a5c6ace3
 - path: app/src/App.test.tsx
   role: test
   mode: inline
@@ -11421,7 +11928,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: c872d5ca79c41d25c80c0e8b5c0ebf15adb1f1b3df021e64918977ae69fb855d
+  reviewed_sha256: d17e32e17716ca8ffe1c732e5f4a65b84386fb68989f339efb957e2602edc1ca
 - path: app/vite.config.ts
   role: implementation
   mode: inline
@@ -61896,7 +62403,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 3192dda10911ef8634d5ffc9c8dbdd4d63f53157b58f3a7b11e06af20568af68
+  reviewed_sha256: b682136b4af1e1fa806e96fe1660d34be094948fd05059626c6f114fb9ace97e
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -67894,7 +68401,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 03e466e9447636f247906fc4be90956825d33db01335480890dec05ce36ed6dc
+  reviewed_sha256: 5f57437c05a1a9bfe8037af7a9b73d892149948a052a9c290ccb2ce1e1921bbd
 - path: fork/.cargo/config.toml
   role: implementation
   mode: inline
@@ -68333,6 +68840,72 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 native call timing, per-phase heap and sampled RSS with retained observations.
   reviewed_sha256: d18d3f6ca8067ce1d738ad43ff259f4d57ee02a4594c2d097b76448281958eb2
+- path: fork/capsule-store/results-host-build94.json
+  role: support
+  mode: manifest
+  reason: Raw measurement record written by run-fork.py; JSON can't hold a trace comment.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: fda8fec3b6128250c4eec8ba764a2009f6fae04cfef7c348ce157e1c3bd39f12
 - path: fork/capsule-store/results-native-recheck.json
   role: support
   mode: generated
@@ -68670,7 +69243,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
       API gap.
-  reviewed_sha256: a5378f01038f45ee97b6f10b3df8fe11d85ae7d8b3ecda259216b64bbf376325
+  reviewed_sha256: a345cc39f37d4187047da427a52033fb1970aa2952916b76c87060dd94353639
 - path: fork/capsule-store/run-fork.py
   role: implementation
   mode: inline
@@ -68954,7 +69527,7 @@ files:
     reviewed_revision: 4
     review_note: npm packages (React 18, Vite 7, Vitest 3 and their dependencies) vendored for offline
       installs of the app the renderer engine is built in.
-  reviewed_sha256: a3605f823d76c7ec5ee9b9f8f0ff80a4be57762ceeceb1c6b02331792ff2e168
+  reviewed_sha256: bba9547be96ed74b375ddf75cbf5cbed80e63ceb01a359d1cbf49d991bb2e81f
 - path: fork/capsule-store/src/module.rs
   role: implementation
   mode: inline
@@ -69415,7 +69988,96 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 215e3e25591ba1007e8062b51fe2c5d8a7532ccc077b4a93296d3f0e1e8f0f04
+  reviewed_sha256: 9fc37c6d9a4eafaf7ef887084b32273755067fb7144c2808a008ff76d5920db8
+- path: packages/cas/failures.yaml
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027
+    BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0024 REQ-0027 ARC-0009 IMP-0013).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: 5ecd20d5e286194894b8141fdc824ecde7c124a67f4ba8f6df25fcc0f73f1114
 - path: patterns.yaml
   role: support
   mode: inline
@@ -69523,6 +70185,95 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: 3d0e82d57c25171422eb5a49c106d2bd3160a26a76962421838ccc4809357ba6
+- path: scripts/cas_pipeline.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027
+    BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0024 REQ-0027 ARC-0009 IMP-0013).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: 23ed061ec6d4ed6ab9ada1890eac442aa26ed0ae3544124acaeff2df7bc55dad
 - path: scripts/ci_paths.py
   role: implementation
   mode: inline
@@ -69541,7 +70292,204 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Ticket 512 - standard-library diff helper controls existing Cargo/Node workflow steps.
-  reviewed_sha256: cc4628cb68e2874c3ab518532856bb0bea7a51fbbffa93b3a02d1afa32a532ca
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
+      log stays records-only.
+  reviewed_sha256: 2452f0e89f780005a51a6b4bbaff0c49f1c4d2c866b65afe374a030d56d42c23
+- path: scripts/failure_log.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027
+    BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0024 REQ-0027 ARC-0009 IMP-0013).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: 3a07bfc5fd69d90dedf09c627a6ea36495c16bfc177bcaa5cea2ce7ca95be7a3
 - path: scripts/git_hooks.py
   role: implementation
   mode: inline
@@ -69567,7 +70515,115 @@ files:
     reviewed_revision: 1
     review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
       test fixtures.
-  reviewed_sha256: a2f3ca1452311df2392fdad99f75f736cb7706cddf36578e74e24d2ed0c71ac3
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
+      Cargo.
+  reviewed_sha256: 76267d50fc25b3197d752d5ea553eeffd958b39793c1db2f19459a20a2a361f0
 - path: scripts/housekeeping.py
   role: implementation
   mode: inline
@@ -69827,6 +70883,92 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 6022e84d81ae9ae4f736151e2ff074465105b7343b12f9aeb27629eb8180ec15
+- path: scripts/tests/test_cas_pipeline.py
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027
+    BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0027 ARC-0009 TST-0010).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: 6ad4b22f07dfd0ea62c5955a57948a9fb19a7b4223aeb5cd70a6d3eb70004b88
 - path: scripts/tests/test_ci_paths.py
   role: test
   mode: inline
@@ -69848,7 +70990,197 @@ files:
   - id: TST-0001
     reviewed_revision: 1
     review_note: Ticket 512 - routing regressions retain validation coverage and the required job name.
-  reviewed_sha256: 131e046b33abf7dbf6f7a0ebd45ddb231947182cefd8054aaeb209a546d2eaaa
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  - id: TST-0010
+    reviewed_revision: 4
+    review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
+      both CI steps are placed and gated.
+  reviewed_sha256: 3e945f981cc791186eaee9516173d1860ba8cba39e0f930d9d01bfd3f2cea17c
+- path: scripts/tests/test_failure_log.py
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027
+    BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0027 ARC-0009 TST-0010).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: f0f1dffff5b61f7a8b1a07dfba40ab481fec85a4bf0f343511931207eee81cfe
 - path: scripts/tests/test_git_hooks.py
   role: test
   mode: inline
@@ -69874,7 +71206,111 @@ files:
     reviewed_revision: 1
     review_note: Preserve Git-selected commit indexes; clear Git variables only for check processes and
       test fixtures.
-  reviewed_sha256: a9d6749ece6773ad7c4dcd713ea5e28005baaccdb27c1b99583bb4634c835bc7
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  - id: TST-0010
+    reviewed_revision: 4
+    review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
+      at its refusal.
+  reviewed_sha256: 243baee5f65359b62c2692947c0a83b30516108fb6307fd5d39e29b567bd6ddd
 - path: scripts/tests/test_housekeeping.py
   role: test
   mode: inline
@@ -70146,6 +71582,93 @@ files:
     reviewed_revision: 3
     review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: d89d9f0e41adf540d86799eef2d33840fb728f745d27c9ea201332f154f123ca
+- path: templates/schemas/failure-log.schema.json
+  role: implementation
+  mode: manifest
+  reason: JSON format uses this explicit mapping and schema $comment.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: 3448a2b5135492dfc3520cb2d44c0239c3174ed501805c3bbc145e134829665e
 - path: templates/schemas/planning.schema.json
   role: support
   mode: manifest

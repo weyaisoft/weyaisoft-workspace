@@ -11,12 +11,18 @@ import subprocess
 import sys
 
 PREFIXES = ("crates/", "vendor/", ".cargo/", "capsuleer-schemas/", "tools/", ".github/")
-FULL_RUN_FILES = {"scripts/ci_paths.py", "scripts/tests/test_ci_paths.py"}
+# trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0024 REQ-0027 ARC-0009 IMP-0013
+# CAS capsules and the capc pipeline select the compiled steps too; the failure log is a record, checked always.
+FULL_RUN_FILES = {"scripts/ci_paths.py", "scripts/tests/test_ci_paths.py",
+                  "scripts/cas_pipeline.py", "scripts/tests/test_cas_pipeline.py"}
+CAS_PREFIX = "packages/cas/"
+CAS_RECORDS = {"packages/cas/failures.yaml"}
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
 def needs_compiled_checks(paths):
     return any(path in FULL_RUN_FILES or path.startswith(PREFIXES)
+               or (path.startswith(CAS_PREFIX) and path not in CAS_RECORDS)
                or ("/" not in path and path.startswith("Cargo.")) for path in paths)
 
 
