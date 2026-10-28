@@ -7,6 +7,7 @@ use crate::{
     Diagnostic, Phase,
 };
 use serde_json::{json, Value};
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
@@ -1846,7 +1847,11 @@ type PortKey = (String, String);
 /// Which secret capsules' handles each port can carry: validate.mjs's secretFlow. A handle travels only between
 /// secret-typed ports: along wires, through an op that passes it on, into a used component's interface inputs and back
 /// out of its outputs, from a component's interface input to the members bound to it, and from a return step to its
-/// script's outputs.
+/// script's outputs. Provenance is tracked per use of a component (ticket 326) through one summary per component,
+/// computed once and reused at every use: which secret inputs reach which secret outputs inside it. A use's input
+/// leaves that use's outputs by the summary and also enters the component; a component's outputs reached any other way
+/// leave through every use, except the component a walk last entered. A component met again while its own summary is
+/// being computed sends every input to every output. Polynomial in ports and components, whatever the uses or depth.
 fn secret_flow(w: &World, all: &BTreeMap<String, Vec<Value>>) -> BTreeMap<PortKey, BTreeSet<String>> {
     let key = |id: &str, name: &str| (id.to_string(), name.to_string());
     let secrets = |id: &str| -> Vec<&Value> {
@@ -1854,25 +1859,25 @@ fn secret_flow(w: &World, all: &BTreeMap<String, Vec<Value>>) -> BTreeMap<PortKe
             .map(|ps| ps.iter().filter(|p| p["value_type"]["kind"] == "secret").collect())
             .unwrap_or_default()
     };
-    let mut edges: BTreeMap<PortKey, BTreeSet<PortKey>> = BTreeMap::new();
+    let mut flow = Flow::default();
     let mut seeds = vec![];
     for (id, e) in w.table("capsule") {
         let c = &e.value;
         let o = w.op(c);
         let owner = container(w, c);
         for wire in list(&c["wires"]) {
-            edges
+            flow.edges
                 .entry(key(s(&wire["from"]["capsule"]), s(&wire["from"]["port"])))
                 .or_default()
-                .insert(key(s(&wire["to"]["capsule"]), s(&wire["to"]["port"])));
+                .push(key(s(&wire["to"]["capsule"]), s(&wire["to"]["port"])));
         }
         for b in list(&c["bindings"]) {
             if let Some(owner) = owner {
                 if b["source"]["kind"] == "context" && !s(&b["source"]["ref"]).starts_with("event.") {
-                    edges
+                    flow.edges
                         .entry(key(s(&owner["id"]), s(&b["source"]["ref"])))
                         .or_default()
-                        .insert(key(id, s(&b["port"])));
+                        .push(key(id, s(&b["port"])));
                 }
             }
         }
@@ -1885,40 +1890,96 @@ fn secret_flow(w: &World, all: &BTreeMap<String, Vec<Value>>) -> BTreeMap<PortKe
         let from = w.get("op", s(&o["name"])).map(|e| s(&e["ports_from"]["source"])).unwrap_or("");
         let ports = secrets(id);
         if let Some(component) = w.get("capsule", s(&o["component"])) {
-            let cid = s(&component["id"]);
-            for p in secrets(cid) {
-                let (a, b) = (key(id, s(&p["name"])), key(cid, s(&p["name"])));
-                let (a, b) = if p["direction"] == "in" { (a, b) } else { (b, a) };
-                edges.entry(a).or_default().insert(b);
+            let cid = s(&component["id"]).to_string();
+            flow.callee.insert(id.clone(), cid.clone());
+            if !flow.sides.contains_key(&cid) {
+                let side = |direction: &str| -> BTreeSet<String> {
+                    secrets(&cid).iter().filter(|p| p["direction"] == direction).map(|p| s(&p["name"]).to_string()).collect()
+                };
+                flow.sides.insert(cid.clone(), (side("in"), side("out")));
             }
+            flow.uses.entry(cid).or_default().push(id.clone());
         } else if from == "script_outputs" {
             if let Some(owner) = owner {
                 for p in &ports {
-                    edges.entry(key(id, s(&p["name"]))).or_default().insert(key(s(&owner["id"]), s(&p["name"])));
+                    flow.edges.entry(key(id, s(&p["name"]))).or_default().push(key(s(&owner["id"]), s(&p["name"])));
                 }
             }
         } else if from != "interface" {
             for a in ports.iter().filter(|p| p["direction"] == "in") {
                 for b in ports.iter().filter(|p| p["direction"] == "out") {
-                    edges.entry(key(id, s(&a["name"]))).or_default().insert(key(id, s(&b["name"])));
+                    flow.edges.entry(key(id, s(&a["name"]))).or_default().push(key(id, s(&b["name"])));
                 }
             }
         }
     }
     let mut carried: BTreeMap<PortKey, BTreeSet<String>> = BTreeMap::new();
-    for id in seeds {
-        let mut pending = vec![key(&id, "out")];
-        let mut seen: BTreeSet<PortKey> = pending.iter().cloned().collect();
-        while let Some(at) = pending.pop() {
-            for next in edges.get(&at).into_iter().flatten() {
-                if seen.insert(next.clone()) {
-                    pending.push(next.clone());
-                }
-            }
-            carried.entry(at).or_default().insert(id.clone());
+    for seed in seeds {
+        for (id, name, _) in flow.walk(&seed, "out", None, true) {
+            carried.entry((id, name)).or_default().insert(seed.clone());
         }
     }
     carried
+}
+/// secret_flow's graph: wires, bindings, pass-through ops and returns as edges, each use's component, each component's
+/// uses and secret inputs and outputs, and the summaries computed so far.
+#[derive(Default)]
+struct Flow {
+    edges: BTreeMap<PortKey, Vec<PortKey>>,
+    callee: BTreeMap<String, String>,
+    uses: BTreeMap<String, Vec<String>>,
+    sides: BTreeMap<String, (BTreeSet<String>, BTreeSet<String>)>,
+    summaries: RefCell<BTreeMap<String, BTreeMap<String, BTreeSet<String>>>>,
+}
+type FlowState = (String, String, Option<String>);
+impl Flow {
+    /// The secret outputs of component `id` that its secret input `port` reaches, from its summary.
+    fn reaches(&self, id: &str, port: &str) -> BTreeSet<String> {
+        if !self.summaries.borrow().contains_key(id) {
+            let (inputs, outputs) = self.sides[id].clone();
+            let every = inputs.iter().map(|i| (i.clone(), outputs.clone())).collect();
+            self.summaries.borrow_mut().insert(id.to_string(), every);
+            let summary = inputs
+                .iter()
+                .map(|i| {
+                    let reached = self.walk(id, i, Some(id), false);
+                    (i.clone(), reached.into_iter().filter(|(at, p, _)| at == id && outputs.contains(p)).map(|(_, p, _)| p).collect())
+                })
+                .collect();
+            self.summaries.borrow_mut().insert(id.to_string(), summary);
+        }
+        self.summaries.borrow()[id].get(port).cloned().unwrap_or_default()
+    }
+    /// Walks from a port with the component it last entered; `inner` also enters used components.
+    fn walk(&self, id: &str, name: &str, entered: Option<&str>, inner: bool) -> BTreeSet<FlowState> {
+        let mut pending: Vec<FlowState> = vec![(id.to_string(), name.to_string(), entered.map(str::to_string))];
+        let mut seen = BTreeSet::new();
+        while let Some(state) = pending.pop() {
+            if !seen.insert(state.clone()) {
+                continue;
+            }
+            let (at, port, last) = state;
+            for (to, to_port) in self.edges.get(&(at.clone(), port.clone())).into_iter().flatten() {
+                pending.push((to.clone(), to_port.clone(), last.clone()));
+            }
+            if let Some(component) = self.callee.get(&at) {
+                if self.sides[component].0.contains(&port) {
+                    for output in self.reaches(component, &port) {
+                        pending.push((at.clone(), output, last.clone()));
+                    }
+                    if inner {
+                        pending.push((component.clone(), port.clone(), Some(component.clone())));
+                    }
+                }
+            }
+            if last.as_deref() != Some(at.as_str()) && self.sides.get(&at).is_some_and(|(_, out)| out.contains(&port)) {
+                for used in &self.uses[&at] {
+                    pending.push((used.clone(), port.clone(), last.clone()));
+                }
+            }
+        }
+        seen
+    }
 }
 /// What a record of a port may say about which secret arrived there: validate.mjs's secretRecord, the one rule for
 /// every field that could name or tell secrets apart (handle: whether it's there, its capsule and revision; source:
@@ -2192,5 +2253,80 @@ mod tests {
             &mut errors,
         );
         assert_eq!(errors[0].code, "T_UNIT");
+    }
+    #[test]
+    fn shared_component_dag_is_summarised_once() {
+        // The review of ticket 326's first round: 12 levels of programs, each using the next four times in a chain
+        // (4^11 call paths to the leaf), shared by both of relayuse.report's uses. Each level is summarised once, so the
+        // check stays quick, and a trace naming the first use's secret at its effect is still fixed by the wiring.
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas");
+        let mut shape = vec![];
+        let schemas = Schemas::load(&root, &mut shape);
+        let mut paths = vec![
+            root.join("catalogue/settings.json"),
+            root.join("catalogue/setting-ledger.json"),
+            root.join("catalogue/text.en-GB.json"),
+            root.join("catalogue/core.json"),
+        ];
+        paths.extend(crate::json_files(&root.join("themes")));
+        paths.extend(crate::json_files(&root.join("examples/valid")));
+        let mut docs: Vec<(String, Value)> = paths
+            .iter()
+            .map(|p| (p.display().to_string(), crate::read_json(p).unwrap()))
+            .filter(|(_, d)| s(&d["schema"]) != "capsuleer/change-set@1" && d["run_id"] != "relayuse.report.run")
+            .collect();
+        let relay = docs.iter_mut().find(|(_, d)| d["name"] == "relayuse").unwrap();
+        let capsules = relay.1["capsules"].as_array_mut().unwrap();
+        let find = |capsules: &[Value], id: &str| capsules.iter().find(|c| c["id"] == id).unwrap().clone();
+        let (pass, use_a) = (find(capsules, "relayuse.pass"), find(capsules, "relayuse.report.use_a"));
+        let hop = |a: &str, ap: &str, b: &str, bp: &str| json!({"from": {"capsule": a, "port": ap}, "to": {"capsule": b, "port": bp}});
+        for level in 0..12 {
+            let id = format!("relayuse.dag.l{level}");
+            let uses: Vec<String> = if level < 11 { (1..=4).map(|j| format!("{id}.u{j}")).collect() } else { vec![] };
+            let mut chain = vec![(id.clone(), "key")];
+            for u in &uses {
+                chain.extend([(u.clone(), "key"), (u.clone(), "passed")]);
+            }
+            chain.push((id.clone(), "passed"));
+            let mut program = pass.clone();
+            program["id"] = json!(id);
+            program["wires"] = json!(chain.chunks(2).map(|p| hop(&p[0].0, p[0].1, &p[1].0, p[1].1)).collect::<Vec<_>>());
+            capsules.push(program);
+            for u in &uses {
+                let mut used = use_a.clone();
+                used["id"] = json!(u);
+                used["home"] = json!({"capsule": id, "host": "nodes"});
+                used["logic"]["op"]["component"] = json!(format!("relayuse.dag.l{}", level + 1));
+                capsules.push(used);
+            }
+        }
+        for c in capsules.iter_mut() {
+            if c["id"] == "relayuse.report.use_a" || c["id"] == "relayuse.report.use_b" {
+                c["logic"]["op"]["component"] = json!("relayuse.dag.l0");
+            }
+        }
+        // The trace's access names everything relayuse.report can reach: its members and every DAG level and use.
+        let access: Vec<String> = capsules
+            .iter()
+            .map(|c| s(&c["id"]).to_string())
+            .filter(|id| id == "relayuse.report" || id.starts_with("relayuse.report.") || id.starts_with("relayuse.dag."))
+            .collect();
+        docs.push(("dag-depth.json".into(), json!({"schema": "capsuleer/setting-value@1", "capsule": "*", "setting": "logic.max_depth",
+            "scope": "system", "value": 16, "revision": 1, "changed_ms": 0, "changed_by": "probe"})));
+        docs.push(("dag-trace.json".into(), json!({"schema": "capsuleer/trace@1", "run_id": "relayuse.report.dag", "world_revision": 0,
+            "target": {"capsule": "relayuse.report", "revision": 1}, "access": access,
+            "steps": [{"capsule": "relayuse.report.post_a", "op": "effect", "outputs": {}, "exit": {"secret": true}, "error_code": {"secret": true},
+                "inputs": {"token": {"secret": true, "handle": {"capsule": "relayuse.report.key_a", "revision": 1},
+                    "source": {"kind": "port", "capsule": "relayuse.report.post_a", "port": "token"}}}}]})));
+        let started = std::time::Instant::now();
+        let diagnostics = super::super::check(&docs, docs.len(), false, 0, &schemas, &mut super::super::CheckCache::default());
+        let elapsed = started.elapsed();
+        let refused: Vec<_> = diagnostics
+            .iter()
+            .filter(|d| d.code != "C_REMAINING_CHECKS_UNIMPLEMENTED")
+            .map(|d| (d.code, d.path.clone(), d.message.clone()))
+            .collect();
+        assert!(refused.is_empty(), "{refused:?}");
+        assert!(elapsed.as_secs() < 10, "a shared 12-level DAG is checked in {elapsed:?}");
     }
 }
