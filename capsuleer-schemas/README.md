@@ -41,7 +41,15 @@ A JSON string or property name containing an unpaired UTF-16 surrogate escape
 is refused with `P_JSON_SURROGATE`. A high surrogate (`\uD800`–`\uDBFF`)
 must be immediately followed by a low surrogate (`\uDC00`–`\uDFFF`);
 paired escapes and ordinary Unicode text are accepted. An escaped backslash
-followed by `ud800` is literal text. Other malformed JSON uses `P_JSON`.
+followed by `ud800` is literal text.
+
+A JSON number literal that overflows a finite double, such as `1e400` or `-1e400`,
+is refused at parse with `P_JSON_NUMBER_RANGE` and the message
+`JSON number exceeds finite double range`. This applies even to a value overwritten
+by a later duplicate property. Digits inside strings and property names remain text.
+Finite boundary values are accepted; numbers that underflow to zero (`1e-400`)
+or a subnormal (`5e-324`) retain their existing behaviour.
+Other malformed JSON uses `P_JSON`.
 The parse refusals have fixtures in `examples/invalid/parse-*.json`; the compiler
 differential checks both sides of the depth boundary and valid surrogate pairs.
 

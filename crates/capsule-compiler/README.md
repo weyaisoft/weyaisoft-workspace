@@ -31,7 +31,12 @@ Parse gathers all JSON/read failures across the inputs and schema set, including
 the index. Both checkers refuse nesting beyond 64 combined object/array levels
 with `P_JSON_DEPTH` (the root container counts as level 1). Unpaired UTF-16
 surrogate escapes in strings or keys use `P_JSON_SURROGATE`; valid pairs and
-escaped backslash text remain accepted. These checks run before JSON decoding,
+escaped backslash text remain accepted. Number literals that overflow a finite
+double use `P_JSON_NUMBER_RANGE` with `JSON number exceeds finite double range`,
+matching the reference. Numeric strings remain text, and underflow to zero
+(`1e-400`) or a subnormal (`5e-324`) retains its existing behaviour. Round-trip float
+decoding preserves finite values at the upper boundary too.
+These checks run before JSON decoding,
 including on schemas, catalogue documents and the index. Other syntax failures
 use `P_JSON`. Any parse failure stops schema checking. Schema checking visits every
 parsed document and gathers independent failures within each entry. It checks
