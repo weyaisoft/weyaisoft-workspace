@@ -1,6 +1,7 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014
 //! Native checks through text. Remaining semantic checks have a distinct refusal.
+// trace: TST-0007 BRN-0022 BRN-0024 BRN-0028
 mod pattern;
 mod resolve;
 mod schema;
@@ -142,6 +143,51 @@ fn stop(errors: Vec<Diagnostic>, documents: usize) -> Report {
         documents,
     }
 }
+// Scan a complete JSON number; malformed numeric tokens remain ordinary syntax failures.
+fn json_number_end(bytes: &[u8], start: usize) -> Option<usize> {
+    let mut end = start;
+    if bytes.get(end) == Some(&b'-') {
+        end += 1;
+    }
+    match bytes.get(end)? {
+        b'0' => end += 1,
+        b'1'..=b'9' => {
+            while bytes.get(end).is_some_and(u8::is_ascii_digit) {
+                end += 1;
+            }
+        }
+        _ => return None,
+    }
+    if bytes.get(end) == Some(&b'.') {
+        end += 1;
+        let digits = end;
+        while bytes.get(end).is_some_and(u8::is_ascii_digit) {
+            end += 1;
+        }
+        if end == digits {
+            return None;
+        }
+    }
+    if matches!(bytes.get(end), Some(b'e' | b'E')) {
+        end += 1;
+        if matches!(bytes.get(end), Some(b'+' | b'-')) {
+            end += 1;
+        }
+        let digits = end;
+        while bytes.get(end).is_some_and(u8::is_ascii_digit) {
+            end += 1;
+        }
+        if end == digits {
+            return None;
+        }
+    }
+    (end == bytes.len()
+        || matches!(
+            bytes[end],
+            b' ' | b'\t' | b'\r' | b'\n' | b',' | b']' | b'}'
+        ))
+    .then_some(end)
+}
 // Apply the shared parse contract before serde_json's own syntax checks and recursion limit.
 fn parse_json(bytes: &[u8], path: &str) -> Result<Value, Diagnostic> {
     let refuse =
@@ -198,10 +244,81 @@ fn parse_json(bytes: &[u8], path: &str) -> Result<Value, Diagnostic> {
             }
         } else if c == b'}' || c == b']' {
             depth = depth.saturating_sub(1);
+        } else if (c == b'-' || c.is_ascii_digit())
+            && (i == 0
+                || matches!(
+                    bytes[i - 1],
+                    b' ' | b'\t' | b'\r' | b'\n' | b'[' | b':' | b','
+                ))
+        {
+            if let Some(end) = json_number_end(bytes, i) {
+                let number = std::str::from_utf8(&bytes[i..end])
+                    .unwrap()
+                    .parse::<f64>()
+                    .unwrap();
+                if !number.is_finite() {
+                    return Err(refuse(
+                        "P_JSON_NUMBER_RANGE",
+                        "JSON number exceeds finite double range",
+                    ));
+                }
+                i = end - 1;
+            }
         }
         i += 1;
     }
     serde_json::from_slice(bytes).map_err(|e| refuse("P_JSON", &e.to_string()))
+}
+#[cfg(test)]
+mod parse_tests {
+    use super::*;
+    #[test]
+    fn finite_double_number_range() {
+        for number in [
+            "1e400",
+            "-1e400",
+            "1e309",
+            "1.7976931348623159e308",
+            "-1.7976931348623159e308",
+            "9".repeat(400).as_str(),
+        ] {
+            for input in [
+                number.to_string(),
+                format!(r#"{{"value":[{number}]}}"#),
+                format!(r#"{{"value":{number},"value":0}}"#),
+            ] {
+                let error = parse_json(input.as_bytes(), "$").unwrap_err();
+                assert_eq!(error.phase, Phase::Parse);
+                assert_eq!(error.code, "P_JSON_NUMBER_RANGE");
+                assert_eq!(error.message, "JSON number exceeds finite double range");
+            }
+        }
+        for number in [
+            "1.7976931348623157e308",
+            "1.7976931348623158e308",
+            "-1.7976931348623158e308",
+            "1e-400",
+            "-1e-400",
+            "5e-324",
+            "0e400",
+            "-0",
+        ] {
+            let parsed = parse_json(number.as_bytes(), "$").unwrap();
+            assert_eq!(
+                parsed.as_f64().unwrap().to_bits(),
+                number.parse::<f64>().unwrap().to_bits(),
+                "{number}"
+            );
+        }
+        assert!(parse_json(br#"{"1e400":"-1e400","escaped":"\"1e309\""}"#, "$").is_ok());
+        for malformed in ["01e400", "1e400oops", "1.e400", "--1e400", "1e+", "+1e400"] {
+            assert_eq!(
+                parse_json(malformed.as_bytes(), "$").unwrap_err().code,
+                "P_JSON",
+                "{malformed}"
+            );
+        }
+    }
 }
 fn read_json(path: &Path) -> Result<Value, Diagnostic> {
     let label = path.display().to_string();

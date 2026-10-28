@@ -328,6 +328,32 @@ try {
     for (let i = 0; i < levels - 1; i++) value = mixed && i % 2 ? `{"item":${value}}` : `[${value}]`
     return `{"schema":"capsuleer/setting-value@1","capsule":"rooms.main","setting":"layout.width","scope":"shared","value":${value},"revision":1,"changed_ms":0,"changed_by":"probe"}`
   }
+  const numberRangeMessage = 'JSON number exceeds finite double range'
+  for (const [name, content, overflow] of [
+    ['positive', nested(1).replace('"value":0', '"value":1e400'), true],
+    ['negative', nested(1).replace('"value":0', '"value":-1e400'), true],
+    ['root', '1e309', true],
+    ['array', nested(1).replace('"value":0', '"value":[-1e309]'), true],
+    ['integer', nested(1).replace('"value":0', '"value":' + '9'.repeat(400)), true],
+    ['duplicate-property', nested(1).replace('"value":0', '"value":1e400,"value":0'), true],
+    ['finite', nested(1).replace('"value":0',
+      '"value":[1.7976931348623157e308,1.7976931348623158e308,-1.7976931348623158e308,1e-400,-1e-400,5e-324,0e400]'), false],
+    ['strings', '{"schema":"capsuleer/text@1","locale":"en-GB","entries":{"1e400":"-1e400 \\"1e309\\""}}', false],
+  ]) {
+    const path = join(temporary, 'number-range-' + name + '.json')
+    if (overflow) assert.throws(() => parseJson(content),
+      error => error.code === 'P_JSON_NUMBER_RANGE' && error.message === numberRangeMessage)
+    else assert.deepEqual(parseJson(content), JSON.parse(content))
+    writeFileSync(path, content)
+    const result = await native([path])
+    compare('number-range-' + name, reference([...files, path]), result)
+    assert.equal(result.parse, !overflow)
+    if (overflow) {
+      assert.deepEqual(result.errors.map(e => [e.phase, e.code, e.message]),
+        [['parse', 'P_JSON_NUMBER_RANGE', numberRangeMessage]])
+    }
+  }
+  console.log('PASS finite-double parse range: shared codes/messages, finite boundary rounding, underflow and numeric strings')
   for (const [name, content, code] of [
     ['depth-64', nested(64), null],
     ['depth-65', nested(65), 'P_JSON_DEPTH'],

@@ -25,11 +25,12 @@ import assert from 'node:assert/strict'
 // trace: TST-0008 BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0012 BRN-0038 REQ-0051 BRN-0039
 
 const ROOT = dirname(fileURLToPath(import.meta.url))
-// Parse contract shared with capc: count containers, and reject unpaired UTF-16 escapes before decoding.
+// Parse contract shared with capc: container depth, UTF-16 escapes and finite double literals.
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 TST-0007
 function parseJson(text) {
   const refuse = (code, message) => { throw Object.assign(new SyntaxError(message), { code }) }
   const hex = at => /^[0-9a-fA-F]{4}$/.test(text.slice(at, at + 4)) ? parseInt(text.slice(at, at + 4), 16) : null
+  const number = /-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/y
   let depth = 0, string = false
   for (let i = 0; i < text.length; i++) {
     const c = text[i]
@@ -51,6 +52,14 @@ function parseJson(text) {
     else if (c === '{' || c === '[') {
       if (++depth > 64) refuse('P_JSON_DEPTH', 'JSON nesting exceeds 64 container levels')
     } else if (c === '}' || c === ']') depth = Math.max(0, depth - 1)
+    else if ((c === '-' || /[0-9]/.test(c)) && (i === 0 || /[\x20\t\r\n[:,]/.test(text[i - 1]))) {
+      number.lastIndex = i
+      const token = number.exec(text)
+      if (token && (number.lastIndex === text.length || /[\x20\t\r\n,\]}]/.test(text[number.lastIndex]))) {
+        if (!Number.isFinite(Number(token[0]))) refuse('P_JSON_NUMBER_RANGE', 'JSON number exceeds finite double range')
+        i = number.lastIndex - 1
+      }
+    }
   }
   try { return JSON.parse(text) }
   catch (error) { error.code = 'P_JSON'; throw error }
