@@ -326,3 +326,12 @@ decisions:
       - CAS's scope (REQ-0022) is unchanged.
       - A short spike on where content is stored, within the Fork's limits, comes before the requirements; it can share spike S4's measurements.
       - Sync, watching files and background access stay out until a real app needs them.
+  - id: differential_budget
+    date: "2026-10-28"
+    title: The differential between validate.mjs and capc must finish in under 50 seconds on the lead's PC
+    status: accepted
+    context: Compiler tickets required the differential to run in under 40 s. As the compiler ported every check, main itself reached 35 to 40 s on this PC, and timings swing by several seconds when another seat's cargo build shares the machine; ticket 373's review failed on 40.60 s in one of two runs with no defect found. Decided by the lead; owner can overturn it.
+    decision: The budget is under 50 s on this PC, checked twice under cargo test --offline. A ticket that adds more than about 10% to the differential says why.
+    consequences:
+      - crates/capsule-compiler/README.md states the 50 s budget (ticket 373).
+      - Seats on linux-host report their own before-and-after timings; QA and the lead time it on this PC.

@@ -9353,6 +9353,18 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: 94210476fcb9a0a99942fd900631d881088f217673debde11e969962aa34c5bc
+- path: PRD/tradesniper-inventory/schema-gaps.md
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 REQ-0007).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 8cf4352aefdd6986a6aa3be2aa94ad60fc5a440d713ead5310643539d4691b13
 - path: PRD/tradesniper-inventory/ui.md
   role: support
   mode: inline
@@ -59805,7 +59817,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 1c7d3a302b2f692564f603fb663c3fcd8ab8b229f5253b15b077218238b85d1e
+  reviewed_sha256: d0419cf7b4fe3b2e71cb81f434af52773b0fd3f92ec04e9bb909c1e72e065cdf
 - path: crates/capsule-compiler/Cargo.toml
   role: implementation
   mode: inline
@@ -62536,7 +62548,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 1e9fcb476ab345d8b350942ec3763e221128ae722ba7d8254d9e9eb38127e1fd
+  reviewed_sha256: 1e00ca7b7480a9c7cc948562fbfa9b3ebc90b10c62cc2a31adce717f43383cd9
 - path: memory.yaml
   role: support
   mode: inline
@@ -62572,7 +62584,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 3baeac9ff70b7d2975ba3e62da3b6760f4ed1fcd53831598597474180b2cdb6e
+  reviewed_sha256: a2a91089e6777dc39ee3673bcf09cc4090db614a23084590c40d4d793e80713e
 - path: scripts/README.md
   role: support
   mode: inline

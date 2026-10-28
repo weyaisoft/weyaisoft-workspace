@@ -793,3 +793,43 @@ entries:
       - crates/capsule-compiler/src/acceptance.rs
     remaining_work:
       - Confidentiality (ticket 353), then change sets and catalogue suggestions (IMP-0008) and the app image (IMP-0009).
+  - date: "2026-10-28"
+    task_id: ticket_353_confidentiality
+    summary: Compiler stage nine - confidentiality, the last unported check
+    status: verified
+    changes:
+      - capc ports the program-counter label, per-use secret effect reachability (from the types phase's provenance), outcome, path and value redaction, and older traces' secret records. The remaining-checks stop is gone; capc check accepts the whole valid corpus (58 documents). Round 2 cut repeated work (labels built once per world, provenance passed along); round 3 only merged main. Merged as PR 90 (da24e1e) by ticket merge.
+    verification:
+      - QA on 15e7647 - differential 36.33 s and 38.55 s on this PC, zero disagreements across 397 corpus and 226 supplemental cases. The lead re-ran the trace check, the Python suite, validate.mjs and the full cargo test on a0740030, and capc check exited 0 on the corpus. CI passed; Codex reviewed a0740030 with no major issues.
+    evidence:
+      - crates/capsule-compiler/src/confidentiality.rs
+  - date: "2026-10-28"
+    task_id: ticket_355_emit
+    summary: The compiler emits the app image and source map (IMP-0009)
+    status: verified
+    changes:
+      - capc emit writes the canonical image with pinned references, expanded families, setting layers and locks, renderer ids, program and script graphs, machines, locale text, the schema-index digest and an embedded source map, only once every check passes. Merged as PR 89 (05740f6) by ticket merge.
+    verification:
+      - QA on 39231e4 - 50 compiler tests, emit CLI tests, determinism (repeat and reversed load give identical bytes); the lead ran the gates on the branch updated with main. CI passed; Codex reviewed with no major issues.
+    evidence:
+      - crates/capsule-compiler/src/emit.rs
+  - date: "2026-10-28"
+    task_id: ticket_364_image_port_secret
+    summary: The app image carries a port's secret flag, so every checked world emits
+    status: verified
+    changes:
+      - The image schema's Port accepts the capsule port's secret flag and the emitter keeps it as declared. Merged as PR 91 (5bfe832) by ticket merge.
+    verification:
+      - The lead merged it with main (ticket 353) and emitted the whole valid corpus twice - byte-identical images of 2,412,365 bytes with 408 capsules and 462 ports, 2 of them secret; the trace check, Python suite, app-image.test.mjs and generate.mjs --check passed.
+    evidence:
+      - capsuleer-schemas/schemas/app-image.schema.json
+  - date: "2026-10-28"
+    task_id: ticket_375_worldgen
+    summary: Spike S4 prep - a world generator at any size, and capc's native cost at scale
+    status: verified
+    changes:
+      - tools/worldgen generates deterministic valid worlds from the corpus's shapes and times capc check and emit. Round 2 moved the results into tracked evidence (tools/worldgen/results-5bfe832.md) after Codex flagged that temp/ is never evidence. Merged as PR 93 (e60ebf5) by ticket merge.
+    verification:
+      - Release build on this PC, three runs each - check 0.64 s and emit 32.7 s at 2,000 capsules; check 4.3 s and emit 173.6 s with 1,144 MiB at 10,000. QA's single runs matched the medians. Emission's cost led to ticket 395.
+    evidence:
+      - tools/worldgen/results-5bfe832.md
