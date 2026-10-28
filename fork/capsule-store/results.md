@@ -1,0 +1,107 @@
+<!-- trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 ARC-0014 IMP-0010 -->
+# S4 measurements and architecture finding
+
+These are native observations from the table-backed reducer logic, with the compiler unchanged.
+The local Fork run is pending at the seat handoff. Append its observations to
+[results-native-round2.json](results-native-round2.json) with [run-fork.py](run-fork.py); the raw file retains both environments.
+Earlier observations remain in [results-native.json](results-native.json) and [results-native-recheck.json](results-native-recheck.json).
+
+Base checkout: `9a22d20c746cfd44203d06a8d3a56eef17227adc`, with this ticket's uncommitted sources identified by hashes in the JSON.
+Host: `windows-host`; native runs started `2026-10-28T17:58:41Z`. Rust compiler identity, source/input hashes and the
+native harness hash are recorded there. The release Wasm module built offline to wasm32-unknown-unknown:
+**1,736,597 bytes**, SHA-256 `444c7c07d8f881bf80ae079067b03f1f9446bd6793c0eb321a7d61b826c1ceda`. There is no module-size cap in the
+owner's quoted limits.
+
+## Native observations
+
+Each row is the median of three calls in separate native test processes, after loading checked table rows.
+The saving workload is worldgen's change-ten with `check_only` set false. The refusal also gives its first put a
+stale `replaces_revision`. Every observed report, including diagnostic order, matched `capc` on the same named
+world and trial. Saving calls committed all ten replacements and the revision; refused calls left the entire
+world fingerprint and revision unchanged. Verification and initial loading are outside the timed call.
+
+Seconds; column medians need not sum to the whole-call median. Whole-call time includes schema/session creation,
+all compiler phases, write preparation and cleanup. The raw observations retain cleanup time explicitly.
+
+| Capsules | Outcome | Read | Check | Write | Whole call |
+|---:|---|---:|---:|---:|---:|
+| 2,000 | accepted | 0.034958 | 0.833010 | 0.000051 | 0.906472 |
+| 2,000 | refused | 0.035408 | 0.939198 | skipped | 1.009864 |
+| 10,000 | accepted | 0.173616 | 3.732609 | 0.000046 | 4.077513 |
+| 10,000 | refused | 0.191554 | 4.057396 | skipped | 4.437426 |
+| 50,000 | accepted | 0.910915 | 19.037072 | 0.000048 | 20.790052 |
+| 50,000 | refused | 0.785953 | 17.627906 | skipped | 19.193482 |
+
+Memory in MiB (1 MiB = 1,048,576 bytes). Read/check/write columns are peak live Rust heap allocations, including
+the retained table baseline, excluding allocator overhead and stacks. The last column is the call-only sampled
+peak resident set, including native allocator overhead and stacks, at a 1 ms sampling interval. Shorter RSS peaks
+can be missed. A refused call never enters the write phase. Each value is the median of three per-call peaks.
+
+| Capsules | Outcome | Read heap | Check heap | Write heap | Sampled RSS |
+|---:|---|---:|---:|---:|---:|
+| 2,000 | accepted | 18.7 | 75.4 | 55.7 | 95.9 |
+| 2,000 | refused | 18.7 | 73.8 | skipped | 94.0 |
+| 10,000 | accepted | 85.6 | 340.4 | 254.5 | 396.6 |
+| 10,000 | refused | 85.6 | 333.9 | skipped | 390.1 |
+| 50,000 | accepted | 420.3 | 1685.2 | 1247.6 | 1921.8 |
+| 50,000 | refused | 420.3 | 1633.3 | skipped | 1868.6 |
+
+## Round 2 transport checks
+
+An offline sweep used the exported measurement fixtures and `load_requests`, serialized each full HTTP argument
+body, decoded both JSON layers, and reconstructed every source. Names, source order, text and UTF-8 offsets all
+matched the originals. These observations exercise the real fixture sizes without sending HTTP requests.
+
+| Capsules | Source documents | Load requests | Largest encoded body (bytes) |
+|---:|---:|---:|---:|
+| 2,000 | 59 | 62 | 524,288 |
+| 10,000 | 61 | 82 | 524,288 |
+| 50,000 | 71 | 179 | 524,288 |
+
+The maintained Python regressions cover encoded-body bounds, escaped/multibyte text, a disposable config on every
+CLI call and comparisons against both memory limits. The native reducer regression compares chunked and ordinary
+table contents, rejects incorrect offsets and interleaved sources, prevents incomplete sealing, and injects a
+write failure during continuation. These checks do not replace the lead's live host rerun.
+
+## Limits and decision for ARC-0014
+
+Build 94 has approximately 60 s CPU/fuel per reducer call, 1 GiB linear memory per instance, and no module-size cap,
+as quoted in ticket 550 and the Fork's low-latency guide. The lead's later amendment announces 2 GiB per instance
+in a coming Fork build; it is not established as live here. The fuel budget is unchanged. Fuel or memory exhaustion
+aborts the call and its transaction. Native wall time is not host fuel, and native heap/RSS is not Wasm linear memory.
+
+| Capsules | Native comparison | Build 94: 1 GiB | Announced build: 2 GiB |
+|---:|---|---|---|
+| 2,000 | Both workloads have median wall time below 60 s and sampled RSS below both memory limits. | Lead-reported calls on the earlier module fit; the revised chunk loader still needs a host rerun. | Reported 59.3 MiB is below 2 GiB, but the future build is untested. |
+| 10,000 | Both workloads have median wall time below 60 s and sampled RSS below both memory limits. | Unknown: loading hit HTTP 413 before this fix; rerun required. | Unknown: no host measurement; rerun with the new CLI when live. |
+| 50,000 | Both workloads have median wall time below 60 s; native requested heap and sampled RSS exceed 1 GiB but remain below 2 GiB. | Unproven, with a native memory concern. A Wasm failure is not inferred. | Unknown: native memory below 2 GiB does not establish linear-memory or fuel compliance. |
+
+The lead reported three build-94 runs of the earlier module at 2,000 capsules: accepted calls took 0.989–1.194 s,
+refused calls 1.034–1.087 s, and peak linear memory was 59.3 MiB. These are the ticket amendment's observations,
+not new seat measurements. At 10,000 capsules, HTTP 413 blocked loading; 10,000 and 50,000 host calls remain
+unmeasured. Round 2 adds a disposable CLI login configuration and encoded-body-bounded chunks for the rerun.
+
+**Do not accept ARC-0014 as proven by these native results.** Its revision-4 design needs a compiler API that
+exports/restores checked summaries and advances them with an accepted change in the same transaction. That API
+must bind summaries to world revision, schemas and compiler version, invalidate them when those differ, and retain
+a full-check fallback. This checkout exposes no such API; the spike therefore rebuilds the checked session from
+all rows on every call. At 50,000 capsules that puts seconds of full-world reconstruction and checking under the
+single writer lock. Even passing the host fuel limit would not make that the short incremental reducer the Fork
+guide calls for.
+
+Persisted state is capsules, locale entries, original document placement/templates, world revision and the sealed
+loading state. An unfinished source is retained in one pending document row during chunked loading and must be
+completed before sealing. The schema set is compiled into the module. Parsed schemas, documents, dependency closure, ports,
+provenance and phase caches are rebuilt on each call, with no checked session kept globally between calls.
+No resolved setting values are stored as cache copies. Source inspection and these observations support the
+persisted-summary API work before the full store; the API change belongs to a compiler ticket.
+
+## Live evidence to add
+
+The seat did not publish, start a server or run the host driver, as required by the ticket.
+See [README.md](README.md) for the exact command the lead runs against an existing local
+standalone. It creates new databases without clearing existing state, loads batches, then measures a refusal and a
+saving call at each size, three times. It appends host read/check/write/total spans, fuel/duration headers and
+linear-memory page observations to the same JSON, retaining native evidence and any first failure. A completed
+host call establishes that invocation stayed within the enforced fuel budget; missing/trapped calls remain failures
+or unknowns, never inferred successes. Review the appended observations and refresh the trace hash before committing.

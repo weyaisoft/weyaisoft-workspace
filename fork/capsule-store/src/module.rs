@@ -1,0 +1,64 @@
+// trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 ARC-0014 IMP-0010
+//! Fork adapters: table reads and one reducer transaction, with host-side timers.
+use super::*;
+use spacetimedb::{reducer, ReducerContext, Table, log, log_stopwatch::LogStopwatch};
+
+struct Tables<'a>(&'a ReducerContext);
+impl Backend for Tables<'_> {
+    fn world(&self) -> World { self.0.db.world().singleton().find(0).unwrap_or_default() }
+    fn document(&self, ordinal: u64) -> Option<Document> { self.0.db.document().ordinal().find(ordinal) }
+    fn rows(&self) -> Rows {
+        Rows { documents:self.0.db.document().iter().collect(), capsules:self.0.db.capsule().iter().collect(), text:self.0.db.text_entry().iter().collect() }
+    }
+    fn capsule(&self,id: &str) -> Option<Capsule> { self.0.db.capsule().id().find(id.to_string()) }
+    fn text(&self,id: &str) -> Option<TextEntry> { self.0.db.text_entry().id().find(id.to_string()) }
+    fn commit(&mut self, patch: Patch) -> Result<(),String> {
+        let loading = !self.world().ready;
+        for id in patch.delete_documents { self.0.db.document().ordinal().delete(id); }
+        for id in patch.delete_capsules { self.0.db.capsule().id().delete(id); }
+        for row in patch.rows.documents {
+            self.0.db.document().try_insert(row).map_err(|e| e.to_string())?;
+        }
+        for row in patch.rows.capsules {
+            if !loading { self.0.db.capsule().id().delete(&row.id); }
+            self.0.db.capsule().try_insert(row).map_err(|e| e.to_string())?;
+        }
+        for row in patch.rows.text {
+            if !loading { self.0.db.text_entry().id().delete(&row.id); }
+            self.0.db.text_entry().try_insert(row).map_err(|e| e.to_string())?;
+        }
+        if self.0.db.world().singleton().find(0).is_some() {
+            self.0.db.world().singleton().update(patch.world);
+        } else {
+            self.0.db.world().insert(patch.world);
+        }
+        // The caller propagates every error, so the Fork aborts all earlier writes in this transaction.
+        Ok(())
+    }
+}
+fn linear_bytes() -> usize { core::arch::wasm32::memory_size::<0>() * 65536 }
+#[derive(Default)]
+struct Timers { span: Option<LogStopwatch>, phase: &'static str }
+impl Meter for Timers {
+    fn start(&mut self, phase: &'static str) {
+        self.phase = phase;
+        self.span = Some(LogStopwatch::new(&format!("s4/{phase}")));
+    }
+    fn end(&mut self) {
+        drop(self.span.take());
+        log::info!("S4_MEMORY {}", json!({"phase":self.phase,"linear_bytes":linear_bytes()}));
+    }
+}
+#[reducer]
+pub fn load_world_batch(ctx: &ReducerContext, batch: String, finish: bool) -> Result<(),String> {
+    super::load_world_batch(&mut Tables(ctx), &batch, finish)
+}
+#[reducer]
+pub fn apply_change_set(ctx: &ReducerContext, name: String, change_set: String) -> Result<(),String> {
+    log::info!("S4_BEGIN {}", json!({"name":name,"linear_bytes":linear_bytes()}));
+    let total = LogStopwatch::new("s4/total");
+    let outcome = super::apply_change_set(&mut Tables(ctx), &name, &change_set, &mut Timers::default());
+    drop(total);
+    log::info!("S4_END {}", json!({"name":name,"accepted":outcome.is_ok(),"linear_bytes":linear_bytes()}));
+    outcome.map(|_| ())
+}
