@@ -65852,7 +65852,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
       S4.
-  reviewed_sha256: d8c295adc33fa090a885251508042994b2e9d8967dba0ce1cbaff54162131d18
+  reviewed_sha256: 004e160820e78552bb847d274b772ba985984aa1abb32f0e1261120c58ec80d4
 - path: tools/worldgen/generate.mjs
   role: implementation
   mode: inline
@@ -65955,6 +65955,108 @@ files:
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
       S4.
   reviewed_sha256: 0916c574f75ac85426a869ca25d42890500a1586467c4fa614adfb11a3fd9509
+- path: tools/worldgen/results-5bfe832.md
+  role: support
+  mode: inline
+  reason: Durable table of the original native compiler measurements used to prepare spike S4.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: ARC-0014
+    reviewed_revision: 3
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
+      evidence.
+  reviewed_sha256: 6a93b2bf0a040fbb216c3b8ff279d3b4121c5ace0e71faac61828783589d598b
 - path: tools/worldgen/test.mjs
   role: test
   mode: inline

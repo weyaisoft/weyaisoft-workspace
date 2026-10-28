@@ -67,8 +67,8 @@ not compliance inside the Fork. S4 still needs a module build and size, reducer 
 measurements, and store transaction overhead on the actual Fork build. Use the scaling table to select S4's
 initial sizes and identify costs needing measurement inside the module.
 
-The run on `windows-host` at compiler base `5bfe832` is retained in
-`temp/worldgen-s4-native/results.md` and `results.json`. Check medians ranged from 0.234 s at 500 capsules
+The run on `windows-host` at compiler base `5bfe832` is preserved in the tracked
+[results table](results-5bfe832.md). Check medians ranged from 0.234 s at 500 capsules
 to 4.254 s at 10,000. The 2,000-capsule ten-replacement trial took 0.853 s. Emit grew from 6.867 s to
 173.589 s, with 1,144 MiB peak native working set at 10,000. Start S4 with check/change-set measurements
 at 500 and 2,000, and keep large-image emission as an explicit capacity test: it dominates native cost.
