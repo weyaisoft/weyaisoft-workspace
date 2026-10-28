@@ -58737,7 +58737,8 @@ files:
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
-  reason: Ticket 272 - document text coverage and the named stop listing every remaining unported check.
+  reason: Ticket 272 - document text coverage, remaining checks and the measured native bottleneck addressed
+    by isolated corpus workers with ordered results.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -58823,7 +58824,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 52ec98f44e9a2fffa17521e66298ab322c9a6006f65f3d6e6161dbb9c71bd56e
+  reviewed_sha256: 426503d1c74a59c4805e1cb3d2171d77da39950193d03f5445de035e3360d647
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -59627,8 +59628,8 @@ files:
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
-  reason: Tickets 250 and 272 - preserve schema-index diagnostics and prototype-field probes alongside
-    independent text verdicts, missing keys, placeholders, duplicate locales and private trial updates.
+  reason: Tickets 250 and 272 - preserve every index and text probe while running independent corpus trials
+    in a bounded native worker pool, with immediate failure and deterministic result order.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59730,7 +59731,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: a2c29672b80a2e3c60c2285831add7abcd1b16e06750901f34301af40fd36590
+  reviewed_sha256: 9cabc74d146ddb3eaeffd3d874ae8052f7428e31216715c8b7d5d234d4ba8bc0
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline

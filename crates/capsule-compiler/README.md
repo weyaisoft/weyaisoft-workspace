@@ -172,8 +172,9 @@ deterministic diagnostics, CLI argument refusals, reference channels, ordered na
 suggestions, independent failures in one phase, trial isolation and revision aliases.
 
 Parse and schema corpus checks are batched because those phases have no cross-document
-dependencies. The harness keeps one `capc check-batch --schemas DIR` process for the
-corpus and supplemental trials. Each stdin line is JSON `[inputs, world_revision]`,
+dependencies. The harness keeps one `capc check-batch --schemas DIR` process for
+supplemental trials and up to eight independent corpus workers, bounded by available
+CPU parallelism. Each stdin line is JSON `[inputs, world_revision]`,
 where inputs is an array of paths; each stdout line is a report with `refusals`,
 `skipped` and `documents`. Exit 0 means the stream was processed; each report still
 refuses at the first failing phase, or with the named remaining-checks stop. Malformed requests
@@ -184,9 +185,32 @@ The native types phase reuses unchanged baseline diagnostics and memoizes identi
 descriptor/value checks within one world, rebasing refusal paths for each caller.
 Trials receive separate caches. The reference likewise clones a loaded baseline and reuses its unchanged diagnostics
 when only change sets are queued; every trial still runs through `checkChangeSet`.
-The native/reference pair for one trial can run concurrently; its verdict is compared
-before requesting the next trial. All valid examples
-share the checked baseline.
+The native/reference pair for one trial can run concurrently. Each corpus worker
+handles one trial at a time and takes another when it finishes. Refusals are compared
+immediately; results are counted and printed in corpus order. A disagreement stops
+all workers and prevents further trials. Every worker checks its baseline again
+after the corpus to verify trial isolation. All valid examples share the checked baseline.
+
+Round three's local profile of the sequential harness took 63.14 seconds. Native
+batch checks used 54.59 seconds and reference verdicts used 10.84 seconds; those
+times overlap. Node's CPU profile recorded 45.27 seconds idle, so the corpus now
+runs across independent native sessions. The profile groups complete trial-check
+time by the first refusing phase, rather than measuring phases in isolation:
+
+| First refusal | Native seconds | Reference seconds |
+| --- | ---: | ---: |
+| Parse | 0.197 | 0.004 |
+| Schema | 1.644 | 0.026 |
+| Resolve | 7.283 | 2.408 |
+| Types | 17.437 | 3.828 |
+| Logic | 14.234 | 2.583 |
+| Text | 2.220 | 0.341 |
+| Remaining checks | 11.574 | 1.649 |
+
+On the same machine, the queued worker run completed the differential in 35.11
+seconds (`cargo test --offline`: 38.31 seconds). Corpus agreements remained
+383/381/350/307/184/93 and supplemental agreements 114/102/77/39/28/23 in
+parse/schema/resolve/types/logic/text order, with zero disagreements.
 
 An earlier types-stage Windows run of `cargo test --offline` took 57.003 seconds, including a
 52.24-second differential: 382 parse, 380 schema, 350 resolve and 307 types corpus agreements,

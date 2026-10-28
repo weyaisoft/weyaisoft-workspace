@@ -2,7 +2,7 @@
 // Reference execution belongs in this test, never in the Rust checker.
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync, cpSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { tmpdir, availableParallelism } from 'node:os'
 import { createHash } from 'node:crypto'
 import { resolve, relative, join, basename, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -239,12 +239,12 @@ function reference(files, revision = 0) {
   return { parse, schema, resolve: resolved, types: typed, logic, text: logic ? errors.text.length === 0 : null, errors }
 }
 let worker, responses
-async function native(args) {
+async function native(args, batchWorker = worker, batchResponses = responses) {
   if (!args.includes('--corpus-entry')) {
     const inputs = [...args], at = inputs.indexOf('--world-revision')
     const revision = at < 0 ? 0 : Number(inputs.splice(at, 2)[1])
-    worker.stdin.write(JSON.stringify([inputs, revision]) + '\n')
-    const response = await responses.next()
+    batchWorker.stdin.write(JSON.stringify([inputs, revision]) + '\n')
+    const response = await batchResponses.next()
     assert(!response.done, 'batch worker must report every trial')
     return verdict(JSON.parse(response.value).refusals)
   }
@@ -278,12 +278,17 @@ function verdict(errors) {
 }
 let checked = 0
 const agreements = { corpus: { parse: 0, schema: 0, resolve: 0, types: 0, logic: 0, text: 0 }, probes: { parse: 0, schema: 0, resolve: 0, types: 0, logic: 0, text: 0 } }
-function compare(label, expected, actual) {
-  checked++
+function assertAgreement(label, expected, actual) {
   for (const phase of ['parse', 'schema', 'resolve', 'types', 'logic', 'text']) {
     assert.equal(actual[phase], expected[phase],
-      `${label}: ${phase} disagreement after ${checked} cases (stopping at first failure)\n` +
+      `${label}: ${phase} disagreement (stopping at first failure)\n` +
       `validate.mjs: ${JSON.stringify(expected)}\ncapc: ${JSON.stringify(actual)}`)
+  }
+}
+function compare(label, expected, actual) {
+  checked++
+  assertAgreement(label, expected, actual)
+  for (const phase of ['parse', 'schema', 'resolve', 'types', 'logic', 'text']) {
     if (expected[phase] !== null) {
       agreements[label.startsWith('valid/') || label.startsWith('invalid/') ? 'corpus' : 'probes'][phase]++
     }
@@ -296,6 +301,8 @@ worker = spawn(binary, ['check-batch', '--schemas', root], { cwd: root, windowsH
 worker.on('error', error => { throw error })
 responses = createInterface({ input: worker.stdout })[Symbol.asyncIterator]()
 const workerExit = once(worker, 'exit')
+const corpusWorkers = []
+let completed = false
 try {
   const files = [...BASE, ...VALID]
   const nested = (levels, mixed = false) => {
@@ -768,20 +775,51 @@ try {
     compare(`valid/${basename(file)}`, baselineReference, baseline)
   }
   assert.deepEqual((await native([])).errors, baseline.errors)
-  for (const [i, path] of invalid.entries()) {
-    const parse = !syntaxErrors.some(e => matches(e, paths[i]))
-    const schema = parse ? !schemaErrors.some(e => matches(e, paths[i])) : null
-    // Resolve depends on the whole world. Check each sound input independently,
-    // never combine unrelated change sets or packages into one resolve probe.
-    const pending = schema ? native([paths[i]]) : null
-    const expected = reference([...files, path])
-    const actual = schema ? await pending : { parse, schema, resolve: null, types: null, logic: null, text: null,
-      errors: [...syntaxErrors, ...schemaErrors].filter(e => matches(e, paths[i])) }
-    compare(`invalid/${basename(path)}`, expected, actual)
+  // Native checks dominate runtime. Each process owns its immutable session and private trials.
+  // Bound concurrency, validate each result as soon as it arrives, and print/count in corpus order.
+  for (let i = 0; i < Math.min(8, availableParallelism()); i++) {
+    const process = spawn(binary, ['check-batch', '--schemas', root], { cwd: root, windowsHide: true, stdio: ['pipe', 'pipe', 'inherit'] })
+    process.on('error', error => { throw error })
+    corpusWorkers.push({ process, responses: createInterface({ input: process.stdout })[Symbol.asyncIterator](), exit: once(process, 'exit') })
   }
+  let nextTrial = 0, nextResult = 0, stopped = false
+  const results = new Map()
+  await Promise.all(corpusWorkers.map(async channel => {
+    try {
+      while (!stopped && nextTrial < invalid.length) {
+        const i = nextTrial++, path = invalid[i]
+        const parse = !syntaxErrors.some(e => matches(e, paths[i]))
+        const schema = parse ? !schemaErrors.some(e => matches(e, paths[i])) : null
+        // Never combine unrelated changes. The reference independently evaluates the same world.
+        const pending = schema ? native([paths[i]], channel.process, channel.responses) : null
+        const expected = reference([...files, path])
+        const actual = schema ? await pending : { parse, schema, resolve: null, types: null, logic: null, text: null,
+          errors: [...syntaxErrors, ...schemaErrors].filter(e => matches(e, paths[i])) }
+        const label = `invalid/${basename(path)}`
+        assertAgreement(label, expected, actual)
+        results.set(i, { label, expected, actual })
+        while (results.has(nextResult)) {
+          const result = results.get(nextResult)
+          results.delete(nextResult++)
+          compare(result.label, result.expected, result.actual)
+        }
+      }
+    } catch (error) { stopped = true; throw error }
+  }))
+  for (const channel of corpusWorkers) assert.deepEqual((await native([], channel.process, channel.responses)).errors, baseline.errors, 'each worker retains its baseline after failed trials')
   assert.deepEqual((await native([])).errors, baseline.errors, 'failed trials do not mutate the baseline')
   }
+  completed = true
 } finally {
+  // A rejected in-flight comparison stops every worker before another batch can begin.
+  for (const channel of corpusWorkers) {
+    if (!completed) channel.process.kill()
+    else channel.process.stdin.end()
+  }
+  for (const channel of corpusWorkers) {
+    const [code, signal] = await channel.exit
+    if (completed) { assert.equal(signal, null); assert.equal(code, 0, 'corpus worker exits cleanly') }
+  }
   worker.stdin.end()
   const [code, signal] = await workerExit
   assert.equal(signal, null)
