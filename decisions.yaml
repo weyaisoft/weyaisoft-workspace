@@ -344,3 +344,11 @@ decisions:
     consequences:
       - InterChat must accept such a sign-off (asked in Lobby 233). InterChat 1471 (delegating sign-off to an eligible seat) covers the cases where a seat is free.
       - Never take an implement round as lead, even an empty one; it blocks the lead's sign-off.
+  - id: differential_budget_isolated
+    date: "2026-10-28"
+    title: The differential's 50 s budget is timed on its own, best of two
+    status: accepted
+    context: Supersedes the measuring part of differential_budget. Timed inside the full cargo suite while other seats build on the same PC, the differential swings from about 37 s to 58 s with no code change. On 2026-10-28 ticket 457, which changes no compiler code, failed QA at 51.01 s that way, blocking a merge on machine load. Decided by the lead; owner can overturn it.
+    decision: The budget is under 50 s for cargo test -p capsule-compiler --offline --test differential -- --nocapture --test-threads=1 run on its own on the lead's PC, best of two runs. Full-suite timings are reported but don't block. A ticket that adds more than about 10% to the isolated time still says why.
+    consequences:
+      - differential_budget's 50 s limit and 10% rule stand; only how it is measured changes.
