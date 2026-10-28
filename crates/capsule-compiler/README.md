@@ -407,8 +407,8 @@ immediately; results are counted and printed in source order. A disagreement sto
 all workers and prevents further trials. Every worker checks its baseline again
 after the corpus to verify trial isolation. All valid examples share the checked baseline.
 
-The differential budget is **under 40 seconds locally**, checked twice under
-`cargo test --offline`. Ticket 324's unmodified baseline at `a0a1672` took 55.06
+The differential budget is **under 50 seconds on this PC** (the lead's decision
+differential_budget), checked twice under `cargo test --offline`. Ticket 324's unmodified baseline at `a0a1672` took 55.06
 seconds on this PC. Node's CPU profile recorded 35.94 seconds idle, 4.60 seconds
 in synchronous child processes, 4.25 seconds in structured cloning and 2.29 seconds
 in the reference's `meaning`. Native waits dominated; scheduling independent

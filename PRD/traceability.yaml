@@ -60012,7 +60012,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
-  reviewed_sha256: 1ecf9f2dd65b352e14c47e4f238db22581049069a75f01b97bc3d4f6ea8fdaff
+  reviewed_sha256: 8ebbeb5c7648eb987b0e445515a95b681dee5590b4d2e36e22ced59ed1793655
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
