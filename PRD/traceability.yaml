@@ -64650,6 +64650,24 @@ files:
     review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
       mismatches.
   reviewed_sha256: 44eeceed4f748e950c7902c759ee578bac7c9320cb8c267da211a42324de3f69
+- path: crates/capsule-runtime/tests/memory.rs
+  role: test
+  mode: inline
+  reason: Ticket 526 round 2 - isolated allocation regression for repeated image replacement.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Repeated runtime image replacement must not retain unbounded historical host data.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Exercise admission through the compiler's shared schema checker without retaining historical images.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Load valid image variants and verify malformed values remain refused after cache eviction.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Allocation regression covers schema-check reuse during repeated image load and drop, followed by refusal checks.
+  reviewed_sha256: null
 - path: crates/capsule-types/Cargo.toml
   role: implementation
   mode: inline

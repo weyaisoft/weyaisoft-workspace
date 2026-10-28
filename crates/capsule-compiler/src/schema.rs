@@ -110,7 +110,9 @@ const KEYWORDS: &[&str] = &[
 impl Schemas {
     /// A checker bound to this immutable schema set. Successful referenced values
     /// are reused by exact JSON and rule identity; refusals retain each call's path.
-    /// The borrow prevents changing any rule while its successes remain cached.
+    /// Retained value strings and entry allowances have a 4 MiB eviction budget;
+    /// oversized checks still run in full, then release their value cache. The
+    /// borrow prevents changing rules while their successes remain cached.
     pub fn prepared_checker(&self) -> impl Fn(&str, &str, &Value) -> Option<Vec<Diagnostic>> + Send + Sync + '_ {
         let cache = Mutex::new(Some(ImageCache {
             referenced_values: true,
@@ -121,7 +123,28 @@ impl Schemas {
             let base = self.docs.get(id)?;
             let schema = base.pointer(pointer)?;
             let mut cache = cache.lock().unwrap_or_else(|e| e.into_inner());
-            Some(self.check_patterns(schema, value, "$", base, "", &mut cache))
+            let diagnostics = self.check_patterns(schema, value, "$", base, "", &mut cache);
+            let cached = cache.as_ref().unwrap();
+            // Account for entries as well as payloads, so tiny distinct values
+            // cannot accumulate indefinitely either. This controls reuse only,
+            // never whether an image is admitted or how much of it is checked.
+            let string_cost = |text: &String| text.capacity().saturating_add(128);
+            let objects = cached.valid_objects.values().flatten().map(string_cost);
+            let prepared = cached.prepared_values.iter().flat_map(|(pattern, values)| {
+                std::iter::once(string_cost(pattern)).chain(values.keys().map(string_cost))
+            });
+            let patterns = cached.patterns.iter().flat_map(|(pattern, (_, values))| {
+                std::iter::once(string_cost(pattern)).chain(values.keys().map(string_cost))
+            });
+            let retained = objects.chain(prepared).chain(patterns).fold(0usize, usize::saturating_add);
+            if retained > 4 * 1024 * 1024 {
+                *cache = Some(ImageCache {
+                    referenced_values: true,
+                    compiled: self.compiled_patterns.clone(),
+                    ..ImageCache::default()
+                });
+            }
+            Some(diagnostics)
         }
     }
     /// Compile the shipped pattern rules once. Only pattern text is cached across
@@ -452,10 +475,7 @@ impl Schemas {
             None
         };
         if let (Some(cache), Some((schema, value))) = (patterns.as_ref(), key.as_ref()) {
-            if cache
-                .valid_objects
-                .get(schema)
-                .is_some_and(|values| values.contains(value))
+            if cache.valid_objects.get(schema).is_some_and(|values| values.contains(value))
             {
                 return;
             }
