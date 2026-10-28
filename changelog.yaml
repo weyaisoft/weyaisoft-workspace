@@ -896,3 +896,63 @@ entries:
       - QA's fresh release checks took 5.858 s at 20,000 capsules and 16.368 s at 50,000 (targets 10 s and 30 s; 35.5 s and 199.9 s before). The lead's own check at 20,000 took 5.30 s and 5.20 s. The differential passed in 37.63 s and 46.05 s with zero disagreements.
     evidence:
       - tools/worldgen/check-scaling-84132ae.md
+  - date: "2026-10-28"
+    task_id: ticket_477_matrix_in_capc
+    summary: capc generates and checks the capability matrix
+    status: verified
+    changes:
+      - The matrix generator (matrix.mjs) is ported to the compiler as a submodule of resolve, probing through resolve::check. Merged as PR 104 (05d075a) by ticket merge.
+    verification:
+      - The lead ran release capc matrix --check on 4f72eeb ("PASS matrix current; 4 discovery gaps"), the traceability check and scripts/tests. QA's differential runs took 47.00 s and 43.30 s with zero disagreements, and its full cargo suite passed.
+  - date: "2026-10-28"
+    task_id: ticket_481_reproducible_wasm
+    summary: The compiler's wasm module is byte-identical across checkouts
+    status: verified
+    changes:
+      - scripts/build_wasm.py remaps both checkout and Cargo-home paths and strips symbols for this build only. Merged as PR 105 (0021f72) by ticket merge, after ticket 457.
+    verification:
+      - QA built c9786e5 from two checkouts with different paths (one with spaces) - 1,354,482 bytes each, identical SHA-256, no host path inside. The differential took 43.51 s and 49.89 s alone and 55.44 s beside other work, leaving under a second of the 50 s budget at worst (decision differential_budget_isolated).
+  - date: "2026-10-28"
+    task_id: ticket_457_runtime_integration
+    summary: Runtime stage one (ticket 379) is on main
+    status: verified
+    changes:
+      - Ticket 379's runtime, unchanged from its signed-off bfdd143, integrated with current main. Merged as PR 102 (9fdc5b4) after seven rounds; ticket 379 closed by supersede.
+    verification:
+      - Rounds 3 to 7 changed no runtime code; QA's fails were turns cut by restart warnings and one gate run while the lead moved main. An independent Opus QA sub-agent passed d232d40 (scripts/tests 106 OK, differential 44.05 s and 46.68 s alone, zero disagreements). Traceability on PR 102 passed.
+  - date: "2026-10-28"
+    task_id: ticket_500_trace_map_merge_driver
+    summary: PRD/traceability.yaml merges entry by entry
+    status: verified
+    changes:
+      - scripts/merge_trace_map.py, registered as the merge driver for PRD/traceability.yaml through .gitattributes. Merged as PR 109 (e6722d7). The driver is registered in the main checkout's Git config (merge.tracemap), pointing at the main checkout's script.
+    verification:
+      - The lead merged ticket 457's and ticket 475's heads onto 0021f72 with the driver; both merges were clean, where the 475 merge conflicts without it, and the traceability check passed after a hash refresh. Eight driver tests and 116 Python tests passed.
+  - date: "2026-10-28"
+    task_id: ticket_488_schema_tests_in_cargo
+    summary: The JavaScript schema tests have cargo equivalents
+    status: verified
+    changes:
+      - Three cargo suites (app_image, renderer_props, matrix_views; 19 tests) on the JS suites' fixtures, and a README table mapping each JS test to its Rust test. Merged as PR 107 (1297aae).
+    verification:
+      - QA round 3 passed the full cargo workspace (differential 44.31 s and 44.00 s, zero disagreements), the three JS suites, 108 Python tests and both traceability gates.
+    remaining_work:
+      - The README lists checks only a JS test helper performs (renderer-contract enforcement first); they must move into the compiler before validate.mjs retires.
+  - date: "2026-10-28"
+    task_id: s4_fork_workspace
+    summary: Spike S4 has a Fork module workspace that builds offline
+    status: verified
+    changes:
+      - fork/capsule-store, its own Cargo workspace on the Fork's build-94 bindings (3cf2191) and the compiler, with 93 vendored crates and their licences in fork/vendor. The module is a placeholder for the S4 ticket. Merged as PR 111 (8b9e912).
+    verification:
+      - Offline wasm release build (138,416 bytes), repeated from a fresh git export; the traceability check passed.
+  - date: "2026-10-28"
+    task_id: ticket_512_ci_minutes
+    summary: The Traceability check skips the Rust and Node steps when a pull request can't affect them
+    status: verified
+    changes:
+      - scripts/ci_paths.py picks the steps for each event; cargo and pip are cached. Pull requests that touch none of the compiler, schemas, tools or CI files run only the validator and Python suite; pushes to main and changes to the workflow or filter run everything. Merged as PR 110 (589238b) by ticket merge at 15:40 GMT.
+    verification:
+      - A records-only run took 34 s against about 15 minutes before. PR 110's round-2 run (40705373332) ran every step, including the cargo cache (cold, saved at the end). 14 routing tests and 130 Python tests passed in QA.
+    remaining_work:
+      - A cache hit on a later run is unverified.
