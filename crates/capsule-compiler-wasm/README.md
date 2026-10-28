@@ -6,12 +6,29 @@ out, no file system, no process and no new crate (no wasm-bindgen). Both places 
 a Fork module (spike S4, IMP-0010) and the browser, where clients compile the image from their cache (ARC-0014).
 
 ```
-cargo build -p capsule-compiler-wasm --target wasm32-unknown-unknown --release --offline
+python scripts/build_wasm.py
 cargo build -p capsule-compiler --bin capc --release --offline
 node crates/capsule-compiler-wasm/harness.mjs
 ```
 
 The module is `target/wasm32-unknown-unknown/release/capsule_compiler_wasm.wasm`. It imports nothing.
+
+## Reproducible build
+
+Build the module with `python scripts/build_wasm.py` (any arguments go on to cargo), not with cargo alone, so the
+same source gives the same bytes in every checkout and a Fork module can be identified by its hash. A plain
+`cargo build -p capsule-compiler-wasm --target wasm32-unknown-unknown --release --offline` embeds two absolute
+paths in the panic locations the module keeps:
+
+- the checkout's, because cargo compiles the vendored crates from `<checkout>/vendor/crates/...` (the workspace's
+  own crates are compiled from relative paths); and
+- the toolchain's sysroot, for the standard library's sources.
+
+The script runs that same command with `--remap-path-prefix=<checkout>=.` and
+`--remap-path-prefix=<rustc --print sysroot>=/rustc` as the build's rustflags. With `--target` given, cargo applies
+them to the wasm target only, so native builds keep their cache. `CARGO_HOME` doesn't leak, because the build reads
+only the vendored crates. A tracked `.cargo/config.toml` can't do this: cargo config can't name each checkout's own
+path, and cargo's `trim-paths` profile setting is still unstable in cargo 1.96.
 
 ## Entry points
 
