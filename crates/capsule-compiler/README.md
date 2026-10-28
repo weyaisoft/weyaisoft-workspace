@@ -124,6 +124,13 @@ checks directions and required/many flags, enforces shared compare input types a
 units, checks unit dimensions for conversions and validates list component interfaces.
 Unknown declared and bound ports include nearest-name suggestions.
 
+Secret ports (ticket 282) bind only to their component's secret input of the same purpose. On today's traces,
+`secret_record` mirrors validate.mjs's `secretRecord`: a record of a secret port names a handle, and a source other
+than its own port, only where exactly one secret can arrive there (`T_SECRET_RECORD`). On older traces, the types
+phase checks one thing. A record whose port or source no longer resolves, at a step a secret can reach under today's
+wiring, is refused (`T_SECRET_UNRESOLVED`), and the trace must be rewritten or dropped. Away from secrets, such a
+record falls under the redacted older-trace relaxation, which stays with the unported trace acceptance.
+
 Logic checks wire endpoints, directions, types and units, required inputs, competing
 writers and cycles without a stateful break. It validates script membership, exits,
 catch overlap, reachability, cycles, finally coverage, loop-index scope and timer-start

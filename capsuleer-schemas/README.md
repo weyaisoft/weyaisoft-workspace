@@ -761,7 +761,9 @@ declared secret since must be redacted in old traces too. A trace older than the
 loaded world relaxes only what later revisions may have changed. Its target revision
 may be any up to the current one, and a port or exit shape that no longer holds (a
 port since renamed or retyped, an exit since renamed) is accepted only redacted,
-since nothing today vouches that it was public. A trace at the loaded revision must
+since nothing today vouches that it was public. A record whose port or source no
+longer resolves, at a step a secret can reach today, isn't relaxed: it is refused, and
+the trace must be rewritten or dropped (see Secret capsules below). A trace at the loaded revision must
 name the loaded target revision and today's ports and exits. A trace newer than the
 loaded world is refused.
 
@@ -864,9 +866,13 @@ and its source is its own port. The rule runs first, on every record of every st
 trace check and relaxation, so no path that accepts or skips a record bypasses it: today's traces, older traces whose
 shape holds or whose exits changed, older records whose port was renamed or whose source no longer resolves, and
 records refused for another reason. Where an older record's port or source no longer resolves, its provenance is
-unknown and it fails closed: no handle, and its own port as source (`old_traces_fail_closed`). validate.mjs
-(`secretRecord`) and capc's types phase (`secret_record`) apply the same rule to today's traces; older traces stay
-with trace acceptance, which capc hasn't ported. Records keep that and nothing else. A token, the fingerprint of a capsule's canonical
+unknown and every field of it, the record's own key included, is the trace's word alone. At a step a secret can
+reach under today's wiring (one with a secret-typed port, or a port a secret's handle reaches), such a record is
+refused outright, withheld or not: the trace must be rewritten or dropped. Only away from secrets does the older-trace
+relaxation stand, and there the record fails closed: redacted, no handle, and its own port as source
+(`old_traces_fail_closed`). validate.mjs (`secretRecord`) and capc's types phase (`secret_record`) apply the same
+rule to today's traces, and both refuse unresolved provenance near a secret on older traces (capc reports
+`T_SECRET_UNRESOLVED`); the rest of an older trace's acceptance is unported in capc. Records keep that and nothing else. A token, the fingerprint of a capsule's canonical
 resolved state, can only hold the handle too, since no field holds a value. The capability matrix records the
 secret type and the actions' parameters only. Encryption at rest and unwrapping in effect handlers come with
 connectors (REQ-0052).
