@@ -1,5 +1,6 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
 //! Stored values and catalogue-derived port signatures. Execution, access and wires stay in logic.
+// trace: IMP-0008 REQ-0025 REQ-0026
 use super::{nearest, World, EVENT_WAITS, LIST_CALLS};
 use crate::{
     entries, integer, list, s,
@@ -180,6 +181,7 @@ fn units(w: &World, vt: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnost
                 path,
                 format!("unit {unit} is not declared"),
             );
+            errors.last_mut().unwrap().nearest = nearest(unit, w.table("unit").keys().map(String::as_str));
         }
     }
     for field in ["item", "value", "of"] {
@@ -2260,14 +2262,22 @@ mod tests {
             .iter()
             .any(|e| e.code == "T_UNKNOWN_PORT" && !e.nearest.is_empty()));
         errors.clear();
+        for unit in ["percent", "ms"] {
+            w.tables.get_mut("unit").unwrap().insert(
+                unit.into(),
+                super::super::Entry { value: json!({"id": unit}), path: "unit".into() },
+            );
+        }
         units(
             &w,
-            &json!({"kind":"int","unit":"absent"}),
+            &json!({"kind":"int","unit":"percnt"}),
             "probe.compare",
             "$.unit",
             &mut errors,
         );
         assert_eq!(errors[0].code, "T_UNIT");
+        // An unknown unit suggests the world's declared units, nearest first (ticket 373).
+        assert_eq!(errors[0].nearest, ["percent", "ms"]);
     }
     #[test]
     fn shared_component_dag_is_summarised_once() {

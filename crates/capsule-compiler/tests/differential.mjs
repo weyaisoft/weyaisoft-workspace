@@ -1,4 +1,5 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
+// trace: IMP-0008 REQ-0025 REQ-0026 TST-0008 BRN-0023 BRN-0039
 // Reference execution belongs in this test, never in the Rust checker.
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync, cpSync } from 'node:fs'
@@ -291,8 +292,15 @@ function reference(files, revision = 0) {
   // Schema documents are loaded/audited by the reference module at import; do not validate them as world documents.
   const parse = documents.every(d => d.parse.length === 0)
   const schema = parse ? files.every(path => document(path).schema.length === 0) : null
-  const errors = schema ? referenceResolve(files, revision) : empty()
-  const resolved = schema ? errors.resolve.length === 0 : null
+  let errors = schema ? referenceResolve(files, revision) : empty(), semantic = schema
+  // A change set is checked as one unit (checkChangeSet, ticket 373): when only change sets fail their shape, the
+  // reasons beyond the shape errors (its sound puts') give the semantic verdicts. With none, as with a malformed
+  // envelope, which checkChangeSet refuses outright, the semantic verdicts stay unreached.
+  if (schema === false && files.every(path => !document(path).schema.length || document(path).tag === 'capsuleer/change-set@1')) {
+    const unit = referenceResolve(files, revision)
+    if (SEMANTIC.some(phase => unit[phase].length)) { errors = unit; semantic = true }
+  }
+  const resolved = semantic ? errors.resolve.length === 0 : null
   const typed = resolved ? errors.types.length === 0 : null
   const logic = typed ? errors.logic.length === 0 : null
   const text = logic ? errors.text.length === 0 : null
@@ -301,7 +309,7 @@ function reference(files, revision = 0) {
   const acceptance = policy ? errors.acceptance.length === 0 : null
   const confidentiality = acceptance ? errors.confidentiality.length === 0 : null
   return { parse, schema, resolve: resolved, types: typed, logic, text, family, catalogue: family ? errors.catalogue.length === 0 : null,
-    policy, acceptance, confidentiality, accepted: Boolean(confidentiality && errors.other.length === 0), errors }
+    policy, acceptance, confidentiality, accepted: Boolean(schema && confidentiality && errors.other.length === 0), errors }
 }
 let worker, responses
 async function native(args, batchWorker = worker, batchResponses = responses) {
@@ -331,13 +339,17 @@ function verdict(errors) {
     assert.match(error.code, /^[A-Z][A-Z0-9_]+$/, 'diagnostic codes are stable identifiers')
     assert(error.path && error.message, 'a refusal identifies its field and reason')
   }
-  // No refusal means every phase ran and passed: the world is accepted.
-  const phase = errors[0]?.phase
-  assert(errors.every(e => e.phase === phase), 'a refusing phase must stop all later phases')
+  // No refusal means every phase ran and passed: the world is accepted. Schema refusals may come with one semantic
+  // phase's, when a change set's sound puts are still checked beside a put that fails its shape (ticket 373).
+  const shape = errors.filter(e => e.phase === 'schema'), rest = errors.filter(e => e.phase !== 'schema')
+  const phase = (rest.length ? rest : errors)[0]?.phase
+  assert(rest.every(e => e.phase === phase), 'a refusing phase must stop all later phases')
   assert(phase === undefined || PHASES.includes(phase), `unexpected phase ${phase}`)
   assert(errors.every(e => typeof e.fix === 'string' && e.fix && Array.isArray(e.nearest)))
   const at = phase === undefined ? PHASES.length : PHASES.indexOf(phase)
-  return { ...Object.fromEntries(PHASES.map((name, i) => [name, i > at ? null : i !== at])), accepted: errors.length === 0, errors }
+  const verdicts = Object.fromEntries(PHASES.map((name, i) => [name, i > at ? null : i !== at]))
+  if (shape.length) verdicts.schema = false
+  return { ...verdicts, accepted: errors.length === 0, errors }
 }
 let checked = 0
 const VERDICTS = [...PHASES, 'accepted']
@@ -349,9 +361,24 @@ function assertAgreement(label, expected, actual) {
       `validate.mjs: ${JSON.stringify(expected)}\ncapc: ${JSON.stringify(actual)}`)
   }
 }
+// Each nearest-name list the reference gives in the refusing phase, ranked by UTF-16 edit distance then lexical order,
+// is one capc gives in that phase too (ticket 373). capc also suggests where the reference doesn't.
+const suggestions = { corpus: 0, probes: 0 }
+function compareSuggestions(label, expected, actual) {
+  const phase = SEMANTIC.find(p => expected[p] === false)
+  if (!phase) return
+  for (const error of expected.errors[phase]) {
+    const listed = /\(nearest: ([^)]*)\)/.exec(error)?.[1]
+    if (listed === undefined) continue
+    const names = JSON.stringify(listed.split(', '))
+    assert(actual.errors.some(e => e.phase === phase && JSON.stringify(e.nearest) === names), `${label}: capc suggests ${listed} for "${error}"`)
+    suggestions[label.startsWith('valid/') || label.startsWith('invalid/') ? 'corpus' : 'probes']++
+  }
+}
 function compare(label, expected, actual) {
   checked++
   assertAgreement(label, expected, actual)
+  compareSuggestions(label, expected, actual)
   for (const phase of VERDICTS) {
     if (expected[phase] !== null) {
       agreements[label.startsWith('valid/') || label.startsWith('invalid/') ? 'corpus' : 'probes'][phase]++
@@ -1208,6 +1235,38 @@ try {
   assert.equal((await native([])).accepted, true, 'confidentiality trials leave the baseline accepted')
   console.log('PASS confidentiality: outcome halves and open outcomes, decisions recorded twice, older secret records, open derived values today and on older traces; the valid world accepted')
 
+  // Change sets as one unit (ticket 373): beside a put whose capsule fails its shape (no owner), a sound put is still
+  // checked through every phase - a stale replaces revision, an unknown type, an unknown unit - and with nothing wrong
+  // with it, only the shape is refused. A malformed envelope (a put without replaces_revision) is refused outright, so
+  // its stale sound put is never checked.
+  const unitSound = sample(c => c.ports?.some(p => p.value_type?.unit) && c.type.id === 'rule')
+  const unitBroken = sample(c => c.id !== unitSound.id && c.type.id === 'rule')
+  delete unitBroken.owner
+  for (const [name, edit, envelope, phase] of [
+    ['sound', () => {}, () => {}, null],
+    ['stale', p => { p.replaces_revision = 99 }, () => {}, 'resolve'],
+    ['unknown-type', p => { p.capsule.type.id = 'absent_type' }, () => {}, 'resolve'],
+    ['unknown-unit', p => { p.capsule.ports.find(q => q.value_type?.unit).value_type.unit = 'absent_unit' }, () => {}, 'types'],
+    ['malformed-envelope', p => { p.replaces_revision = 99 }, d => { delete d.put[0].replaces_revision }, null],
+  ]) {
+    const doc = { ...change(structuredClone(unitSound)), id: 'unitprobe.edit' }
+    doc.put.unshift({ capsule: { ...structuredClone(unitBroken), revision: unitBroken.revision + 1 }, replaces_revision: unitBroken.revision })
+    edit(doc.put[1]); envelope(doc)
+    const path = join(temporary, 'change-set-unit-' + name + '.json')
+    assert(structure(doc, name).length, name)
+    writeFileSync(path, JSON.stringify(doc))
+    trialJobs.push(async channel => {
+      const pending = native([path], channel.process, channel.responses)
+      const expected = reference([...files, path]), actual = await pending
+      assert.equal(expected.schema, false, name)
+      if (phase) assert.equal(expected[phase], false, name)
+      else assert(SEMANTIC.every(p => expected[p] === null), name)
+      return { label: 'change-set-unit-' + name, expected, actual }
+    })
+  }
+  await runTrials(trialJobs.splice(0))
+  console.log('PASS change sets as one unit: a shape-failing put beside sound puts that are stale, of an unknown type or unit, or sound; a malformed envelope refused outright')
+
   if (!probesOnly) {
   // Parse and structure have no cross-document dependencies. Batch the corpus through the real command,
   // attributing diagnostics to each input. Relative arguments also keep Windows command lines short.
@@ -1263,4 +1322,5 @@ try {
 }
 for (const [name, counts] of [['corpus', agreements.corpus], ['supplemental', agreements.probes]])
   console.log(`PASS ${name} ${VERDICTS.map(v => `${v}: ${counts[v]} agreements`).join('; ')}; disagreements: 0`)
+console.log(`PASS nearest-name lists: ${suggestions.corpus} corpus and ${suggestions.probes} supplemental suggestion lists agree`)
 if (!probesOnly) console.log(`PASS ${VALID.length} valid and ${invalid.length} refused corpus entries; capc accepts the valid world and refuses every refused entry, with no unported checks`)

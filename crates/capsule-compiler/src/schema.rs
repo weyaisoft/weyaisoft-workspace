@@ -1,4 +1,5 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
+// trace: IMP-0008 REQ-0025 REQ-0026
 use crate::pattern;
 use crate::{entries, integer, list, s, Diagnostic, Phase};
 use serde_json::Value;
@@ -180,6 +181,15 @@ impl Schemas {
         }
         e
     }
+    /// Whether a change set's envelope is sound, each put's capsule taken only as an object (validate.mjs's
+    /// checkChangeSet): then a put whose capsule fails its shape doesn't stop the sound puts being checked.
+    pub fn envelope_sound(&self, doc: &Value, path: &str) -> bool {
+        let Some(mut envelope) = self.docs.get("urn:capsuleer:change-set:1").cloned() else {
+            return false;
+        };
+        envelope["properties"]["put"]["items"]["properties"]["capsule"] = serde_json::json!({"type": "object"});
+        self.check(&envelope, doc, path, &envelope, "").is_empty()
+    }
     pub fn structure(&self, doc: &Value, path: &str) -> Vec<Diagnostic> {
         if s(&doc["schema"]) == "capsuleer/schema-index@1" {
             return self.index(doc, path);
@@ -194,13 +204,11 @@ impl Schemas {
         }) {
             self.check(d, doc, path, d, s(&doc["id"]))
         } else {
-            vec![Diagnostic::new(
-                Phase::Schema,
-                "S_DOCUMENT",
-                s(&doc["id"]),
-                path,
-                format!("unknown schema {schema}"),
-            )]
+            // Suggest the world document tags the installed schema index provides.
+            let mut d = Diagnostic::new(Phase::Schema, "S_DOCUMENT", s(&doc["id"]), path, format!("unknown schema {schema}"));
+            let installed = self.docs.values().filter_map(|d| d["properties"]["schema"]["const"].as_str());
+            d.nearest = crate::resolve::nearest(schema, installed.filter(|tag| DOCUMENT_TYPES.contains(tag)));
+            vec![d]
         }
     }
     pub fn check(
@@ -566,6 +574,21 @@ mod tests {
             ]
         );
         assert_eq!(errors.len(), 10, "every structural problem too: {errors:?}");
+        // An unknown document tag suggests the installed world document tags, nearest first (ticket 373).
+        let unknown = schemas.structure(&serde_json::json!({"schema": "capsuleer/capsul@1"}), "doc");
+        assert_eq!(unknown[0].code, "S_DOCUMENT");
+        assert_eq!(unknown[0].nearest[0], "capsuleer/capsule@1");
+        assert!(unknown[0].nearest.iter().all(|tag| DOCUMENT_TYPES.contains(&tag.as_str())));
+        // A change set is one unit: a put whose capsule fails its shape leaves a sound envelope, a put without
+        // replaces_revision doesn't.
+        let mut change = serde_json::json!({"schema": "capsuleer/change-set@1", "id": "probe.edit",
+            "made_by": {"kind": "person", "id": "probe"}, "intent": "Probe the envelope.", "base_world_revision": 0,
+            "check_only": true, "put": [{"capsule": {"schema": "capsuleer/capsule@1"}, "replaces_revision": null}],
+            "delete": [], "text": {}});
+        assert!(!schemas.structure(&change, "change").is_empty());
+        assert!(schemas.envelope_sound(&change, "change"));
+        change["put"][0].as_object_mut().unwrap().remove("replaces_revision");
+        assert!(!schemas.envelope_sound(&change, "change"));
         for directory in ["catalogue", "themes", "examples/valid"] {
             for path in crate::json_files(&root.join(directory)) {
                 let doc: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();

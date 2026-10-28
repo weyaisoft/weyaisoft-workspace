@@ -60000,7 +60000,19 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: fa9a9d7239322fe8035222b5e856bb21561dae648129f47e85a03c473e88bb46
+  - id: IMP-0008
+    reviewed_revision: 4
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  reviewed_sha256: e6bc32eca3e76737a9ae14e92de0d4f0b0ac56b355c5848dc4259e36a4739ce6
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -60741,7 +60753,19 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Ticket 292 - shared parse contract and JavaScript-compatible numeric decoding.
-  reviewed_sha256: a1374e4990e49f3e2f0c3462f24dd2168c1f7a5f1968241a89ec50e5428c6d3d
+  - id: IMP-0008
+    reviewed_revision: 4
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  reviewed_sha256: 9cc0489af69ca1d0b331cd027c830a268be284c28dc40806a10cf919a7314d95
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -61157,7 +61181,19 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: ea936929200249f94e5a436396d89e89d7442044512786cac65a901c8bfd9bba
+  - id: IMP-0008
+    reviewed_revision: 4
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  reviewed_sha256: fdea868abf4f0162d00fcc49da66850de0379e0b4a2fe425a9b09429ae1467e0
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -61264,7 +61300,19 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 1acb91997ccd92997861066134820e36c9dd5bae1cf68bf5f896f5563b90f82d
+  - id: IMP-0008
+    reviewed_revision: 4
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  reviewed_sha256: e885c34042f7fb234218b64ce90f000b673e3e0dd4d081fc32a4147b9eeb07c7
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -61371,7 +61419,19 @@ files:
     reviewed_revision: 2
     review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
       policy, confidentiality, acceptance, family and evolution checks stay deferred.
-  reviewed_sha256: b70ad4a0b63194229e8f0643cca8abfdbc61f97a02e9490fc7c92c1271b881fe
+  - id: IMP-0008
+    reviewed_revision: 4
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  reviewed_sha256: b8ea59e1ec884ff9ef2ed9296bfde5f599e76b4be2b37cd82fe8fda0ac609353
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
@@ -61478,7 +61538,19 @@ files:
     reviewed_revision: 2
     review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
       remain refused.
-  reviewed_sha256: b30d8768afba7759b4d266db99220fc9c6c3bbca69b1e100ad43510476260069
+  - id: IMP-0008
+    reviewed_revision: 4
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  reviewed_sha256: 6d7fe386b5a91d69a49938df7c58b25fdc71b231acf11b798df9abfa29b177ea
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
@@ -61585,7 +61657,31 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 06a0651a373a9293a38ec7564a5c5a2cac596c89efc7cea53dc96342333a5a15
+  - id: IMP-0008
+    reviewed_revision: 4
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+      and catalogue name suggestions.
+  reviewed_sha256: 6df478558dd548e8f2bbafcab7e9f9dfa039e7bbc4b850273a1df98d8c0c56da
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline

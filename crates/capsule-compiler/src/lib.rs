@@ -4,6 +4,7 @@
 // trace: TST-0007 BRN-0022 BRN-0024 BRN-0028
 mod pattern;
 // trace: ARC-0011 IMP-0009 REQ-0023
+// trace: IMP-0008 REQ-0025 REQ-0026
 mod resolve;
 mod schema;
 mod canonical;
@@ -432,10 +433,17 @@ impl Session {
             errors.retain(|e| e.phase == Phase::Parse);
             return stop(errors, count);
         }
+        // A change set whose envelope is sound is checked as one unit even when a put's capsule fails its shape: the
+        // shape is refused and the sound puts still go through every later check (validate.mjs's checkChangeSet). A
+        // malformed envelope, or any other document that fails its shape, stops here.
+        let mut fatal = !errors.is_empty();
         for (path, doc) in &documents[baseline_count..] {
-            errors.extend(self.schemas.structure(doc, path));
+            let shape = self.schemas.structure(doc, path);
+            fatal |= !shape.is_empty()
+                && !(s(&doc["schema"]) == "capsuleer/change-set@1" && self.schemas.envelope_sound(doc, path));
+            errors.extend(shape);
         }
-        if !errors.is_empty() {
+        if fatal {
             return stop(errors, count);
         }
         errors.extend(resolve::check(
