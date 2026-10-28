@@ -60510,7 +60510,8 @@ files:
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
-  reason: Ticket 395 - document byte-preserving emission optimizations, native scaling and stage profiles.
+  reason: Tickets 395 and 475 - emission evidence and the soundness boundaries, full-refusal fallback
+    and regression coverage of incremental change-set checking.
   references:
   - id: TST-0007
     reviewed_revision: 4
@@ -60672,7 +60673,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the section documents.
-  reviewed_sha256: 3942adcd7ced251ff0edcb8dfc75072d5f00dd4fcd65028c4901c7aa964a5e96
+  reviewed_sha256: 13c53cf44163b493aa5f1613981476045385a40483c73a71a2a4bf0c2137636a
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -61360,7 +61361,8 @@ files:
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
-  reason: Ticket 355 - expose canonical image bytes through an emit API gated by the complete checker.
+  reason: Tickets 355 and 475 - complete-check image emission and explicit propagation of schema refusals
+    to disable incremental trial shortcuts while preserving sound-put checking.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -61525,7 +61527,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the library generates.
-  reviewed_sha256: 72f4f37549e90646104f0415ebd0c931b6e4e3a3965ce0f14fa650bccb091ee4
+  reviewed_sha256: 6790c01e77f5ce6c58fe5793d48a44ea6aa1008fb83239206a8ae982290e6832
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -61656,9 +61658,21 @@ files:
 - path: crates/capsule-compiler/src/matrix.rs
   role: implementation
   mode: inline
-  reason: Ticket 477 - the capability matrix generated from the checked world, matrix.mjs's output ported
-    to capc, with each capability probe checked by the compiler's own phases.
+  reason: Tickets 477 and 475 - preserve matrix capability probes through the shared checker, declaring
+    their already-validated document shapes at the incremental checking boundary.
   references:
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 475 round 2 - preserve diagnostic completeness at the shared checking boundary.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 475 round 2 - matrix probes retain the complete compiler verdict.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 475 round 2 - explicit shape status guards incremental trial reuse.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 475 round 2 - preserve the shared full-check caller while adding refusal fallback.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 477 - the matrix's three views and report come from the schema set and catalogue.
@@ -61750,7 +61764,7 @@ files:
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix this module generates.
-  reviewed_sha256: 38f22322bf2490c0f90fb452b740e8121409e456fa635a9b860fcadc55214fd0
+  reviewed_sha256: d3e3057c91e9d0955a3c73d178264179fd297a4d92f008e8ff879a4a695bed1d
 - path: crates/capsule-compiler/src/pattern.rs
   role: implementation
   mode: inline
@@ -61947,8 +61961,8 @@ files:
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
-  reason: Ticket 355 - retain a candidate snapshot only for emission requests and build the image after
-    the complete Session checker accepts.
+  reason: Tickets 355 and 475 - checked emission snapshots and conservative incremental trials that collect
+    every refusal through a full per-capsule fallback whenever any shortcut is unsound.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -62087,7 +62101,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 6ff0e6dd18a13df8d25c9eca1d432ea95c057805126e9f51395306c89251e76e
+  reviewed_sha256: c3988069e86cbc9a88d9ab659fc89323433a9499be7df7c3ec5e475985fd1f32
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -62367,8 +62381,8 @@ files:
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
-  reason: Tickets 326 and 339 - retain per-use secret provenance and share the typed-value validator and
-    its trial cache with older-trace acceptance, preserving internal pattern errors.
+  reason: Tickets 326, 339 and 475 - cached typed values and secret provenance; keep the existing diagnostic
+    regression wired to the explicit shape-soundness input of the shared checker.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -62494,7 +62508,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases and full-check equivalence.
-  reviewed_sha256: 34630f4f304ca82f58e5e701b3ef53888ddc474d6f5a8c69f888bfe99272afb2
+  reviewed_sha256: 08c4b7e961b9434b7b5566b723c2e534e2d3f9bc842a889a7dd6b228679286f7
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
@@ -62936,8 +62950,8 @@ files:
 - path: crates/capsule-compiler/tests/incremental.rs
   role: test
   mode: inline
-  reason: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world timing;
-    stage-two rules remain full checks.
+  reason: Ticket 475 - generated equivalence and targeted shortcut-boundary checks, including the four-diagnostic
+    revision regression, invalid baselines, mixed shape refusals and cache revisions.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -63051,7 +63065,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 0a9a6ff697661ec173597db65c47fc61ecc491df0ba00f155a2b8386b6123339
+  reviewed_sha256: 06b1bff9a80c33292911ddb0fad838f48250bfd072b970e55a090e9568df6ed5
 - path: crates/capsule-compiler/tests/matrix.rs
   role: test
   mode: inline
@@ -67514,8 +67528,8 @@ files:
 - path: tools/worldgen/change-sets.mjs
   role: implementation
   mode: inline
-  reason: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world timing;
-    stage-two rules remain full checks.
+  reason: Ticket 475 - generated accepted and refused change sets, pairing every probe kind with a prose-only
+    put to exercise incremental shortcut boundaries and full diagnostic fallback.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -67629,7 +67643,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 6138ed28d115ea77e4874f0cddcc55c27b34997c6ee01f090813cc4a4096adb7
+  reviewed_sha256: 8d92c5f0ba41f9f0ef33e28ca0029c6f465bb9099c6ee7377a54e8a03c329bee
 - path: tools/worldgen/check-scaling-84132ae.json
   role: support
   mode: generated

@@ -646,26 +646,53 @@ results. Revision conflicts and stored-trace revisions are checked separately;
 the prose checks include touched capsules and readers of changed base-locale text
 keys. Other edits recompute selected ports and secret provenance and merge them
 with the baseline maps, preserving the complete view needed by later phases.
-Baseline results are reused only when all phases accepted that immutable world.
+Only a baseline accepted by all phases can support selective trial checking.
+
+The incremental shortcuts and their boundaries are:
+
+| Shortcut | Sound condition and fallback |
+| --- | --- |
+| Baseline document/schema checks | Session documents and loaded schemas are immutable. Every extra document is parsed and shape-checked. A malformed envelope stops; a sound envelope with a malformed put still checks every sound put through the full per-capsule path. |
+| Held world and baseline phase results | Only change-set inputs leave the baseline unchanged; cached entries must match its world revision. Extra declarations or another revision rebuild/recheck it. Immutable baseline diagnostics may be cached, but a refused baseline cannot enable selective trial checks. A no-input full audit bypasses phase caches. |
+| Dependency index and selected capsules | The index belongs to that accepted baseline revision. Selection includes old readers, touched capsules, new structural references and supporting home/call/wire components. Any schema or preflight diagnostic disables selection. Any resolve, type, logic or text refusal found under selection discards that attempt and reruns all per-capsule phases with complete tables and ordinary phase cutoffs. |
+| Revision-and-prose reuse of resolve/types/logic | Every put replaces an existing capsule, changes only revision/text, and passes revision, replaces, duplicate-touch, stored-trace and world-revision checks; there are no deletes or earlier diagnostics. Monotonic revision increments preserve existing pinned target availability. Otherwise run the per-capsule checks; refusals use the full traversal. |
+| Baseline ports and secret provenance | Only unchanged capsules outside a sound dependency closure retain baseline entries. Selected capsules are recomputed and deleted entries removed. A refusal restarts with complete port/provenance reconstruction, without a baseline map. |
+| Text reference/prose selection | The accepted baseline's ledger is updated privately for every sound put/delete; readers of changed base-locale keys join the selection. Schema/preflight refusals use full text traversal when phase cutoffs permit it; selected text refusals trigger the same full per-capsule retry. Global text diagnostics always remain enabled. |
+| Snapshot declarations and component child index | Copy-on-write entries share only immutable declarations. Each trial owns replacements, deletions and text state, and rebuilds its child index. Trials never install changes into the held world. |
+| Per-phase value and graph memoization | Value validation and component/flow summaries belong to one immutable phase invocation. A full retry creates new type/logic state; only the guarded baseline ports/provenance above survive across trials. |
+
+The malformed-put filter and phase cutoffs are reference behaviour, not acceptance
+shortcuts: malformed capsules are refused, sound entries continue, and phases after
+the first semantic refusal remain unchecked. Family, catalogue, policy, acceptance
+and confidentiality have no incremental shortcut in this stage.
 
 Stage one still copies snapshot indexes, document/text bookkeeping and port maps;
 it rebuilds the private trial's child index. Global catalogue value/type checks and
 standalone traces remain in resolve/types because changed capsule targets can
 alter their diagnostics. Text-key ledger maintenance scans the shared references.
+Delete-reference checks scan every surviving capsule so their refusals are complete.
 Family, catalogue, policy, acceptance and confidentiality still check the whole
 trial world, unchanged; these are stage-two work. A shared structural hub can
 make the affected closure large, so this is not a claim that every edit is cheap.
 
-`cargo test --offline -p capsule-compiler --test incremental` compares 204 generated
+`cargo test --offline -p capsule-compiler --test incremental` compares 221 generated
 change sets each at 500 and 2,000 capsules, including accepted new puts and deletes,
 phase refusals, malformed envelopes, shared text changes and inherited ops. It
 compares complete reports, diagnostic order and the held baseline after a fresh
-full audit. [Release timings](../../tools/worldgen/incremental-e994c31.md) compare
+full audit. Every generated refusal kind is also paired with a prose-only put.
+The shortcut-boundary test covers cache revision changes, refused baselines, extra
+declarations, preflight refusals, shape refusals beside sound prose, stored/future
+trace targets, and the review regression: revision-2 program/test/trace targets with
+a prose-only replacement at revision 1 produce the same four ordered diagnostics.
+[Release timings](../../tools/worldgen/incremental-e994c31.md) compare
 the same generator's change-ten trial against held 2,000/10,000/50,000 worlds, with
 three runs per mode. Run the adjacent `time-changes.py` using the validation Python
 to reproduce them. It preserves each completed trial in tracked JSON; its Cargo
 timing test is ignored during normal suites. The [pre-merge measurements](../../tools/worldgen/incremental-85b8afc.md)
 and failed prototype remain available alongside the merged-checkout results.
+Round two retains these historical timings: its fallbacks do not change the valid
+change-ten path (accepted baseline, sound puts, valid revision increments, no
+deletes or diagnostics). They are not measurements of refusing change sets.
 
 ## Remaining work
 

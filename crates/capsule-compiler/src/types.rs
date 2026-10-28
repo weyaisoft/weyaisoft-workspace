@@ -2350,7 +2350,7 @@ mod tests {
                 "inputs": {"token": {"secret": true, "handle": {"capsule": "relayuse.report.key_a", "revision": 1},
                     "source": {"kind": "port", "capsule": "relayuse.report.post_a", "port": "token"}}}}]})));
         let started = std::time::Instant::now();
-        let diagnostics = super::super::check(&docs, docs.len(), false, 0, &schemas, &mut super::super::CheckCache::default());
+        let diagnostics = super::super::check(&docs, docs.len(), false, true, 0, &schemas, &mut super::super::CheckCache::default());
         let elapsed = started.elapsed();
         // Every phase runs, confidentiality included, so this also times its walks over the DAG.
         let refused: Vec<_> = diagnostics

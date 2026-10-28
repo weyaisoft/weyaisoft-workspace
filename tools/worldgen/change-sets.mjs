@@ -22,7 +22,7 @@ export function trials(size, seed = 'cas-s4') {
   const leaves = capsules.filter(c => !incoming.has(c.id))
   assert(leaves.length, 'generated world must contain independently deletable leaves')
   const kinds = ['replace', 'new', 'delete', 'shape', 'unknown', 'revision', 'duplicate', 'type', 'logic', 'delete-used', 'text', 'home', 'cross-read', 'shared-text', 'envelope', 'inherit', 'unknown-reference']
-  return Array.from({ length: 204 }, (_, i) => {
+  const cases = Array.from({ length: 204 }, (_, i) => {
     const kind = kinds[i % kinds.length]
     const original = kind === 'logic' ? program : kind === 'text' ? variable : capsules[(i * 31) % capsules.length]
     const c = structuredClone(original)
@@ -74,6 +74,23 @@ export function trials(size, seed = 'cas-s4') {
     if (kind === 'unknown-reference') c.home = { capsule: `unknown_capsule_${i}`, host: 'children' }
     return { kind, change: d }
   })
+  // Aim each refusal/selection boundary at the prose shortcut as well. The
+  // original probes remain first so their phase-coverage checks stay meaningful.
+  for (const trial of cases.slice(0, kinds.length)) {
+    const combined = structuredClone(trial)
+    combined.kind = `prose-plus-${trial.kind}`
+    combined.change.id += '.prose'
+    if (!Array.isArray(combined.change.put)) {
+      combined.change.put = []
+      combined.change.base_world_revision = 'invalid revision'
+    }
+    const prose = structuredClone(program)
+    prose.revision++
+    prose.text.description += ' This replacement changes only the explanation.'
+    combined.change.put.push({ capsule: prose, replaces_revision: program.revision })
+    cases.push(combined)
+  }
+  return cases
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

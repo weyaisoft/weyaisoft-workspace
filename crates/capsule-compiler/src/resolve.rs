@@ -1478,6 +1478,7 @@ pub fn check(
     documents: &[(String, Value)],
     baseline_count: usize,
     custom: bool,
+    shape_sound: bool,
     revision: u64,
     schemas: &Schemas,
     cache: &mut CheckCache,
@@ -1591,7 +1592,7 @@ pub fn check(
             }
         }
     }
-    let ready = unchanged && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty());
+    let ready = shape_sound && unchanged && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty());
     if ready {
         if cache.dependencies.as_ref().is_none_or(|(r,_)| *r != revision) {
             cache.dependencies = Some((revision, w.dependencies()));
@@ -1735,9 +1736,10 @@ pub fn check(
         }
         trial.prepare_components();
         trial.text.apply(d, &sound, path, &touched);
-        let resolve_profile = crate::Profile::new("trial.resolve");
-        let incremental = ready && !cache.full;
-        let same_semantics = incremental && list(&d["delete"]).is_empty() && sound.iter().all(|(_, entry)| {
+        let mut resolve_profile = Some(crate::Profile::new("trial.resolve"));
+        let mut incremental = ready && !cache.full && sound.len() == list(&d["put"]).len()
+            && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty());
+        let mut same_semantics = incremental && list(&d["delete"]).is_empty() && sound.iter().all(|(_, entry)| {
             let c = &entry["capsule"];
             w.get("capsule", s(&c["id"])).is_some_and(|old| {
                 let semantic = |v: &Value| v.as_object().unwrap().iter().filter(|(key,_)| !["revision", "text"].contains(&key.as_str()))
@@ -1757,7 +1759,7 @@ pub fn check(
         }
         for (i, entry) in list(&d["delete"]).iter().enumerate() {
             let id = s(&entry["id"]);
-            for (_, c) in trial.capsules() {
+            for (_, c) in trial.table("capsule") {
                 for (field, target) in trial.capsule_refs(&c.value) {
                     if target == id {
                         issue(
@@ -1775,28 +1777,46 @@ pub fn check(
                 }
             }
         }
-        if !same_semantics { trial.resolve(schemas, &mut errors); }
-        drop(resolve_profile);
-        if errors.is_empty() {
-            let typed = crate::profiled("trial.types", || if same_semantics { Arc::clone(base_typed.as_ref().unwrap()) }
-                else { Arc::new(types::trial(&trial, schemas, &mut type_errors, if incremental { base_typed.as_deref() } else { None })) });
-            let ports = &typed.ports;
-            let labels = std::cell::OnceCell::new();
-            if type_errors.is_empty() {
-                crate::profiled("trial.logic", || if !same_semantics { logic::check(&trial, schemas, ports, &mut logic_errors); });
-                if logic_errors.is_empty() {
-                    crate::profiled("trial.text", || text::check(&trial, &mut text_errors));
-                    if text_errors.is_empty() {
-                        trial.selected = None;
-                        evolution::check(&trial, &mut family_errors, &mut catalogue_errors);
-                        if family_errors.is_empty() && catalogue_errors.is_empty() {
-                            crate::profiled("trial.policy", || access::check(&trial, &mut policy_errors));
-                            if policy_errors.is_empty() {
-                                crate::profiled("trial.acceptance", || acceptance::check(&trial, schemas, ports, &labels, &mut acceptance_errors));
-                                if acceptance_errors.is_empty() {
-                                    crate::profiled("trial.confidentiality", || confidentiality::check(&trial, &typed, &labels, &mut confidentiality_errors));
-                                }
-                            }
+        // A shortcut may only establish acceptance. Refusals are always collected
+        // by the full per-capsule traversal, including dependent revision checks.
+        if !errors.is_empty() { trial.selected = None; incremental = false; same_semantics = false; }
+        let starts = (errors.len(), type_errors.len(), logic_errors.len(), text_errors.len());
+        let typed = loop {
+            if !same_semantics { trial.resolve(schemas, &mut errors); }
+            drop(resolve_profile.take());
+            let mut typed = None;
+            if errors.is_empty() {
+                let result = crate::profiled("trial.types", || if same_semantics { Arc::clone(base_typed.as_ref().unwrap()) }
+                    else { Arc::new(types::trial(&trial, schemas, &mut type_errors, if incremental { base_typed.as_deref() } else { None })) });
+                if type_errors.is_empty() {
+                    crate::profiled("trial.logic", || if !same_semantics { logic::check(&trial, schemas, &result.ports, &mut logic_errors); });
+                    if logic_errors.is_empty() {
+                        crate::profiled("trial.text", || text::check(&trial, &mut text_errors));
+                    }
+                }
+                typed = Some(result);
+            }
+            if trial.selected.is_some() && [&errors, &type_errors, &logic_errors, &text_errors].iter().any(|e| !e.is_empty()) {
+                errors.truncate(starts.0); type_errors.truncate(starts.1);
+                logic_errors.truncate(starts.2); text_errors.truncate(starts.3);
+                trial.selected = None; incremental = false; same_semantics = false;
+                resolve_profile = Some(crate::Profile::new("trial.resolve"));
+                continue;
+            }
+            break typed;
+        };
+        if [&errors, &type_errors, &logic_errors, &text_errors].iter().all(|e| e.is_empty()) {
+            if let Some(typed) = typed {
+                let ports = &typed.ports;
+                let labels = std::cell::OnceCell::new();
+                trial.selected = None;
+                evolution::check(&trial, &mut family_errors, &mut catalogue_errors);
+                if family_errors.is_empty() && catalogue_errors.is_empty() {
+                    crate::profiled("trial.policy", || access::check(&trial, &mut policy_errors));
+                    if policy_errors.is_empty() {
+                        crate::profiled("trial.acceptance", || acceptance::check(&trial, schemas, ports, &labels, &mut acceptance_errors));
+                        if acceptance_errors.is_empty() {
+                            crate::profiled("trial.confidentiality", || confidentiality::check(&trial, &typed, &labels, &mut confidentiality_errors));
                         }
                     }
                 }
@@ -1886,6 +1906,7 @@ mod tests {
             &docs,
             docs.len(),
             false,
+            true,
             0,
             &schemas,
             &mut CheckCache::default()
@@ -1917,6 +1938,7 @@ mod tests {
             &docs,
             docs.len(),
             false,
+            true,
             0,
             &schemas,
             &mut CheckCache::default(),
@@ -1939,6 +1961,7 @@ mod tests {
                 &docs,
                 docs.len(),
                 false,
+                true,
                 0,
                 &schemas,
                 &mut CheckCache::default()
@@ -1972,6 +1995,7 @@ mod tests {
                 docs,
                 docs.len(),
                 false,
+                true,
                 revision,
                 &schemas,
                 &mut CheckCache::default(),

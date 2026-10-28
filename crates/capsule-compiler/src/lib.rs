@@ -601,6 +601,7 @@ impl Session {
             &documents,
             baseline_count,
             any_inputs,
+            errors.is_empty(),
             revision,
             &self.schemas,
             &mut self.checks_cache,
