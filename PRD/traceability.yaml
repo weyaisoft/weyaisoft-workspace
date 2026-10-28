@@ -10382,7 +10382,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Screen check verifies placed capsules and injected update responsiveness.
-  reviewed_sha256: 79aa9b5592d8454f84e0c21d5c6a59740aaa32b588b914774ffda7d19d91c759
+  reviewed_sha256: db5ffd9698509ad3c8de2492c85ddbf9db65cc18003d414797bf1b253024d0ee
 - path: app/screen-harness.html
   role: test
   mode: inline

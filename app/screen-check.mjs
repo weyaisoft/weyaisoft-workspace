@@ -105,13 +105,54 @@ try {
       }
       if (setting(capsules[root], 'placement.shown') !== false) visit(root)
       const drawn = [...document.querySelectorAll('[data-capsule-id]')]
+      if (width === 375 && document.documentElement.scrollWidth > document.documentElement.clientWidth) return `app: horizontal overflow (${document.documentElement.scrollWidth}px)`
+      const clippedAway = element => {
+        let rect = element.getBoundingClientRect()
+        let left = rect.left, right = rect.right, top = rect.top, bottom = rect.bottom, opacity = 1
+        for (let current = element; current; current = current.parentElement) {
+          const style = getComputedStyle(current)
+          opacity *= Number(style.opacity)
+          if (style.display === 'none' || style.visibility !== 'visible' || opacity === 0) return true
+          rect = current.getBoundingClientRect()
+          const inset = /^inset\(([^)]*)\)$/.exec(style.clipPath)
+          if (inset) {
+            const parts = inset[1].split(/\s+round\s+/)[0].trim().split(/\s+/)
+            const sides = parts.length === 1 ? [parts[0], parts[0], parts[0], parts[0]] :
+              parts.length === 2 ? [parts[0], parts[1], parts[0], parts[1]] :
+              parts.length === 3 ? [parts[0], parts[1], parts[2], parts[1]] : parts
+            const px = (value, size) => value.endsWith('%') ? parseFloat(value) * size / 100 : parseFloat(value)
+            top = Math.max(top, rect.top + px(sides[0], rect.height))
+            right = Math.min(right, rect.right - px(sides[1], rect.width))
+            bottom = Math.min(bottom, rect.bottom - px(sides[2], rect.height))
+            left = Math.max(left, rect.left + px(sides[3], rect.width))
+          }
+          const legacy = /^rect\(([^)]+)\)$/.exec(style.clip)
+          if (legacy) {
+            const sides = legacy[1].split(/[,\s]+/)
+            const px = (value, fallback) => value === 'auto' ? fallback : parseFloat(value)
+            top = Math.max(top, rect.top + px(sides[0], 0))
+            right = Math.min(right, rect.left + px(sides[1], rect.width))
+            bottom = Math.min(bottom, rect.top + px(sides[2], rect.height))
+            left = Math.max(left, rect.left + px(sides[3], 0))
+          }
+          if (right <= left || bottom <= top) return true
+          if (current.id === 'root') break
+        }
+        return false
+      }
       for (const id of expected) {
         const matches = drawn.filter(element => element.getAttribute('data-capsule-id') === id)
         if (matches.length !== 1) return `${id}: expected once, found ${matches.length}`
-        const rect = matches[0].getBoundingClientRect(), style = getComputedStyle(matches[0])
-        if (style.display === 'none' || style.visibility !== 'visible' || !rect.width || !rect.height) return `${id}: not visible`
+        const element = matches[0], rect = element.getBoundingClientRect()
+        if (!rect.width || !rect.height || rect.right <= 0 || rect.left >= innerWidth ||
+            rect.bottom + scrollY <= 0 || rect.top + scrollY >= document.documentElement.scrollHeight || clippedAway(element)) return `${id}: not visible`
         if (matches[0].getAttribute('data-renderer') !== capsules[id].renderer) return `${id}: wrong renderer`
+        scrollTo({ left: scrollX, top: scrollY + rect.top + rect.height / 2 - innerHeight / 2, behavior: 'instant' })
+        const visibleRect = element.getBoundingClientRect()
+        const hit = document.elementFromPoint(visibleRect.left + visibleRect.width / 2, visibleRect.top + visibleRect.height / 2)
+        if (!hit || (hit !== element && !element.contains(hit))) return `${id}: not visible at its centre`
       }
+      scrollTo(0, 0)
       for (const element of drawn) if (!expected.has(element.getAttribute('data-capsule-id'))) return `${element.getAttribute('data-capsule-id')}: unexpected capsule`
       const nonempty = rect => rect.width > 0 && rect.height > 0
       for (const element of document.querySelectorAll('body *')) {
@@ -142,7 +183,6 @@ try {
         const b = matching[0].box
         if (![b.x, b.y, b.width, b.height].every(Number.isFinite) || Math.abs(b.x - rect.left - scrollX) > 0.1 || Math.abs(b.y - rect.top - scrollY) > 0.1 || Math.abs(b.width - rect.width) > 0.1 || Math.abs(b.height - rect.height) > 0.1) return `${id}: incorrect geometry`
       }
-      if (width === 375 && document.documentElement.scrollWidth > document.documentElement.clientWidth) return `app: horizontal overflow (${document.documentElement.scrollWidth}px)`
       return null
     }, { image, width, defaults, core })
     if (errors.length) throw Error(`${width}px: console error: ${errors[0]}`)
@@ -158,17 +198,23 @@ try {
       await inspect(page, image, width, errors)
       console.log(`${file}: ${width}px passed`)
       if (faults) {
-        for (const fault of ['outside', 'zero-height', 'bare-text', 'hidden', ...(width === 375 ? ['overflow'] : [])]) {
+        for (const fault of ['outside', 'zero-height', 'bare-text', 'hidden', 'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay', ...(width === 375 ? ['overflow'] : [])]) {
           await page.evaluate(fault => {
             if (fault === 'outside') { const e = document.createElement('div'); e.textContent = 'intruder'; e.id = 'injected'; document.body.append(e) }
             if (fault === 'zero-height') { const e = document.createElement('div'); e.style.height = '0'; e.textContent = 'intruder'; document.body.append(e) }
             if (fault === 'bare-text') document.getElementById('root').append(document.createTextNode('intruder'))
             if (fault === 'hidden') document.querySelector('[data-capsule-id]').style.display = 'none'
+            if (fault === 'invisible-ancestor') document.querySelector('[data-host]').style.visibility = 'hidden'
+            if (fault === 'transparent') document.querySelector('[data-capsule-id]').style.opacity = '0'
+            if (fault === 'transparent-ancestor') document.querySelector('[data-host]').style.opacity = '0'
+            if (fault === 'off-screen') document.querySelector('[data-capsule-id]').style.transform = 'translateX(-100000px)'
+            if (fault === 'clipped') document.querySelector('[data-capsule-id]').style.clipPath = 'inset(50%)'
+            if (fault === 'overlay') { const e = document.createElement('div'); e.style.cssText = 'position:fixed;inset:0;z-index:99999;background:white'; document.body.append(e) }
             if (fault === 'overflow') { const element = document.querySelector('[data-capsule-id]'); element.style.maxWidth = 'none'; element.style.width = '1000px' }
           }, fault)
           let reason = ''
           try { await inspect(page, image, width, errors) } catch (error) { reason = error.message }
-          const expected = { outside: 'visible element outside a capsule', 'zero-height': 'visible element outside a capsule', 'bare-text': 'visible text outside a capsule', hidden: 'not visible', overflow: 'horizontal overflow' }[fault]
+          const expected = { outside: 'visible element outside a capsule', 'zero-height': 'visible element outside a capsule', 'bare-text': 'visible text outside a capsule', hidden: 'not visible', 'invisible-ancestor': 'not visible', transparent: 'not visible', 'transparent-ancestor': 'not visible', 'off-screen': 'not visible', clipped: 'not visible', overlay: 'not visible', overflow: 'horizontal overflow' }[fault]
           if (!reason.includes(expected)) throw Error(`${width}px: failed to catch ${fault} injection: ${reason || 'no error'}`)
           console.log(`${width}px: caught ${fault} injection`)
           await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
