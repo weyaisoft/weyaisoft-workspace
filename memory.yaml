@@ -110,19 +110,5 @@ active_tasks:
       - 2026-10-27 - three more runs, every named function and file checked by the lead and present. Ticket 232 (compiler types phase) took 37.2 s and 194,038 tokens. The schema-index follow-ups took 27.3 s and 119,311 tokens, and a caution showed a done line asking to remove checks a JSON Schema can't express (corrected before opening). Ticket 234 took 28.4 s and 113,078 tokens and flagged a cited decision not yet recorded. Tickets 232 and 234 are the first scouted tickets out; their first review rounds are the measure.
       - 2026-10-27 - first review rounds of scouted tickets - 234 failed (an older-trace exemption left in) and 232 failed (integral-float limits, a copied table missing an entry); in both the developer started in the right place and the misses were rule details the hints couldn't carry. Ticket 252's hints were written by the lead, not the scout, so its first-round pass doesn't count. A run on the logic-phase ticket (258) took 33.0 s and 171,105 tokens; its 18 named functions and 8 files exist, but one caution wrongly said ticket 252 was already on main - the scout's first false statement, dropped before the ticket went out.
       - 2026-10-28 - ticket 258 (logic phase) passed review in round 1, the first scouted ticket to do so; its round 2 was a README fix and a merge of main. Runs on ticket 272 (text phase) took 27.0 s and 162,909 tokens, and on the secret-type draft 30.9 s and 218,764 tokens. Every named function and file was present. The 272 run's caution that the README lists family binding and catalogue evolution as unported corrected the ticket's done line.
-    blockers: []
-  - id: schema_index_followups
-    outcome: Two small follow-ups from ticket 1 - the validator prints every schema-index problem at start-up, not only the first; and the index gets a JSON Schema of its own instead of a check in code.
-    status: in_progress
-    acceptance_check: A broken index reports all its problems in one run; the index is validated by a schema listed in itself.
-    evidence:
-      - Raised by cap-review (message 18) and the lead's sign-off of ticket 1.
-      - Ticket 250 (cap-dev-2, PR 74) implements it. Round 2 also fixed validate.mjs's own-property lookups across the whole file (inherited names such as toString counted as declared fields). Round 3 merged main after ticket 258.
-    blockers: []
-  - id: number_overflow_parity
-    outcome: Both checkers treat JSON numbers outside the finite f64 range the same way - refused with one shared code, like the depth and surrogate limits (decision parse_limits).
-    status: open
-    acceptance_check: 1e400 and -1e400 in a schema-valid document are refused by validate.mjs and capc with the same code, with refused examples, and the differential agrees.
-    evidence:
-      - Codex on PR 60 - capc refuses 1e400 as P_JSON while validate.mjs accepts it. Tickets 179 and 188 have landed (PRs 66 and 69). Tickets 232 and 234 have landed too. It's ticketed once ticket 250 (validate.mjs) and ticket 272 (crates/capsule-compiler) land, since it changes both checkers.
+      - 2026-10-28 - tickets 272, 292 and 298 passed review in round 1; 272's later rounds followed a sign-off fail and a QA fail, and 298's second round was a merge of main. The run on ticket 298 (family binding and catalogue evolution) took 26.3 s and 115,793 tokens, and every named function and fixture was present. Ticket 282 (secret type) failed review in rounds 1 to 4 on information-flow design (a secret bound from a text setting, then a secret's identity leaking through trace fields and older-trace paths), which hints can't carry.
     blockers: []

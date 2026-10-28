@@ -276,9 +276,10 @@ decisions:
     title: Both checkers refuse lone surrogates and documents nested deeper than 64 levels
     status: accepted
     context: Ticket 114's review found the Rust compiler's parser refused a lone UTF-16 surrogate escape and deep nesting that validate.mjs accepted. The lead decided (wwud) how the contract handles them; owner can overturn it.
-    decision: Malformed or pathological input is refused, not accommodated. A string with a lone surrogate escape and a document nested deeper than 64 levels (objects and arrays together) are refused at parse, with the same stable codes, by validate.mjs and by capc.
+    decision: Malformed or pathological input is refused, not accommodated. A string with a lone surrogate escape and a document nested deeper than 64 levels (objects and arrays together) are refused at parse, with the same stable codes, by validate.mjs and by capc. A number literal that isn't a finite double (1e400) is refused the same way (P_JSON_NUMBER_RANGE, added 2026-10-28); underflow to zero or a subnormal is accepted, as JSON.parse does.
     consequences:
       - Ticket 114 round 2 adds both refusals to validate.mjs and capc, with refused examples and differential cases.
+      - Ticket 292 (PR 80) adds the number-range refusal to both, with signed overflow examples.
   - id: context_scout_on_terra
     date: "2026-10-27"
     title: A context scout on GPT-6.1 Terra (medium) finds what a ticket builds on before a seat sees it
