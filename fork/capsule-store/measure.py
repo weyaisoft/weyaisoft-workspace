@@ -156,7 +156,7 @@ def main():
     executable = build_harness()
     sources = [HERE / 'Cargo.toml', HERE / 'Cargo.lock', HERE / 'build.rs',
                *sorted((HERE / 'src').glob('*.rs')), HERE / 'tests/spike.rs', Path(__file__).resolve(),
-               ROOT / 'tools/worldgen/generate.mjs', *sorted((ROOT / 'crates/capsule-compiler/src').glob('*.rs'))]
+               ROOT / 'tools/worldgen/generate.mjs', *sorted((ROOT / 'crates/capsule-compiler/src').rglob('*.rs'))]
     data = {
         'base_commit': command(['git', 'rev-parse', 'HEAD']).stdout.strip(),
         'utc_started': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),

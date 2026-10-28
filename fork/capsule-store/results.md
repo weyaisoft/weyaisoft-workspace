@@ -3,12 +3,13 @@
 
 These are native observations from the table-backed reducer logic, with the compiler unchanged.
 The local Fork run is pending at the seat handoff. Append its observations to
-[results-native.json](results-native.json) with [run-fork.py](run-fork.py); the raw file retains both environments.
+[results-native-recheck.json](results-native-recheck.json) with [run-fork.py](run-fork.py); the raw file retains both environments.
+The earlier attempt's observations remain in [results-native.json](results-native.json).
 
-Base checkout: `565a0483364a60035e6a7131c4dfe887fbf74618`, with this ticket's uncommitted sources identified by hashes in the JSON.
-Host: `windows-host`; native runs started `2026-10-28T16:55:01Z`. Rust compiler identity, source/input hashes and the
+Base checkout: `8bc5c534a77ad39f17edc2709a789a4579d83b0f`, with this ticket's uncommitted sources identified by hashes in the JSON.
+Host: `windows-host`; native runs started `2026-10-28T17:18:40Z`. Rust compiler identity, source/input hashes and the
 native harness hash are recorded there. The release Wasm module built offline to wasm32-unknown-unknown:
-**1,726,775 bytes**, SHA-256 `653216238e79af541956d54386ed200cc847ed8fe444e0429ec310e7228bb487`. There is no module-size cap in the
+**1,726,864 bytes**, SHA-256 `9dd5a7c4d19dbe8edc21dc7d6f38643d2738babbc86c44224d6b3934b10e0f43`. There is no module-size cap in the
 owner's quoted limits.
 
 ## Native observations
@@ -24,12 +25,12 @@ all compiler phases, write preparation and cleanup. The raw observations retain 
 
 | Capsules | Outcome | Read | Check | Write | Whole call |
 |---:|---|---:|---:|---:|---:|
-| 2,000 | accepted | 0.030980 | 0.678995 | 0.000042 | 0.737905 |
-| 2,000 | refused | 0.029027 | 0.722085 | skipped | 0.782587 |
-| 10,000 | accepted | 0.177451 | 3.340947 | 0.000057 | 3.631333 |
-| 10,000 | refused | 0.143349 | 3.221205 | skipped | 3.544152 |
-| 50,000 | accepted | 0.855614 | 19.356140 | 0.000054 | 21.220377 |
-| 50,000 | refused | 0.727292 | 16.843505 | skipped | 18.391549 |
+| 2,000 | accepted | 0.028727 | 0.697564 | 0.000040 | 0.758647 |
+| 2,000 | refused | 0.030806 | 0.659687 | skipped | 0.718889 |
+| 10,000 | accepted | 0.139903 | 3.623208 | 0.000050 | 3.950786 |
+| 10,000 | refused | 0.142046 | 3.160991 | skipped | 3.455777 |
+| 50,000 | accepted | 0.674709 | 16.325661 | 0.000048 | 17.784830 |
+| 50,000 | refused | 0.790635 | 18.506207 | skipped | 20.239521 |
 
 Memory in MiB (1 MiB = 1,048,576 bytes). Read/check/write columns are peak live Rust heap allocations, including
 the retained table baseline, excluding allocator overhead and stacks. The last column is the call-only sampled
@@ -38,12 +39,12 @@ can be missed. A refused call never enters the write phase. Each value is the me
 
 | Capsules | Outcome | Read heap | Check heap | Write heap | Sampled RSS |
 |---:|---|---:|---:|---:|---:|
-| 2,000 | accepted | 18.7 | 75.4 | 55.7 | 96.1 |
-| 2,000 | refused | 18.7 | 73.8 | skipped | 94.2 |
-| 10,000 | accepted | 85.6 | 340.5 | 254.6 | 396.6 |
-| 10,000 | refused | 85.6 | 334.0 | skipped | 390.0 |
-| 50,000 | accepted | 420.3 | 1685.9 | 1248.0 | 1909.4 |
-| 50,000 | refused | 420.3 | 1633.9 | skipped | 1868.5 |
+| 2,000 | accepted | 18.7 | 75.4 | 55.7 | 95.8 |
+| 2,000 | refused | 18.7 | 73.8 | skipped | 94.1 |
+| 10,000 | accepted | 85.6 | 340.4 | 254.5 | 397.3 |
+| 10,000 | refused | 85.6 | 333.9 | skipped | 390.6 |
+| 50,000 | accepted | 420.3 | 1685.2 | 1247.6 | 1917.5 |
+| 50,000 | refused | 420.3 | 1633.3 | skipped | 1868.3 |
 
 ## Limits and decision for ARC-0014
 
@@ -73,8 +74,8 @@ persisted-summary API work before the full store; the API change belongs to a co
 
 ## Live evidence to add
 
-The seat did not publish, start a server or run the host driver. The build-94 CLI path supplied in the ticket was
-unavailable to this seat. See [README.md](README.md) for the exact command the lead runs against an existing local
+The seat did not publish, start a server or run the host driver, as required by the ticket.
+See [README.md](README.md) for the exact command the lead runs against an existing local
 standalone. It creates new databases without clearing existing state, loads batches, then measures a refusal and a
 saving call at each size, three times. It appends host read/check/write/total spans, fuel/duration headers and
 linear-memory page observations to the same JSON, retaining native evidence and any first failure. A completed

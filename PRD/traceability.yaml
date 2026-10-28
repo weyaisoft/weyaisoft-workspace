@@ -66549,7 +66549,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
-  reviewed_sha256: 52d94f50795758e78398ee4807c877ef5208b79861395fbc1bf8a3ec8465eb43
+  reviewed_sha256: 45c87aa11e6bea6b5997ee7261897233e2b9b916caf75c160c20d410b7eaf253
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -66681,7 +66681,86 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 550 - S4 native call timing, per-phase heap and sampled RSS with retained observations.
-  reviewed_sha256: 6a3cb8f010839ae9cee783f034c0326c0381b0a8bc10349cc756417992aa2af5
+  reviewed_sha256: 7d585b9afb55b463afbe1b5b699283dede640cdfa5ab3e0975ae039db9c09fc9
+- path: fork/capsule-store/results-native-recheck.json
+  role: support
+  mode: generated
+  reason: Fresh S4 observations after resuming the saved implementation; prior measurements remain in
+    results-native.json.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Measure the checked world and atomic change-set path at CAS scale without inferring host
+      compliance from native data.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Measure full-world compiler reconstruction while preserving capsule composition rules.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Measure full-world compiler reconstruction while preserving script checks.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Measure full-world compiler reconstruction while preserving type and setting contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Retain complete refusals and unchanged rows after refused change sets.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Measure existing compiler checks without changing revision and reuse rules.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Measure existing compiler checks without changing capsule containment.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Measure existing compiler checks without changing unit contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Measure existing compiler checks without changing family binding.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Measure store reconstruction without introducing resolved-setting cache copies.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Record the transaction cost separately from the required later incremental store design.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Compare every measured report with the single compiler implementation's native API.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Verify refusal and atomic-change behavior outside every measured interval.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Measure generated script, machine and value-type checks without changing their rules.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Keep source and observation hashes with the compiler measurement evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Retain explicit source provenance for the shared compiler and module artifacts.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Retain exact-report comparisons with the native compiler for every measured call.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Measure accepted and refused atomic change sets and verify committed rows or unchanged
+      state.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Measure the available full-reconstruction API and identify the persisted-summary gap
+      separately from unrun host checks.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Record module size, call phases, heap and resident-memory evidence for spike S4; host
+      observations append to this file.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/run-fork.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/module.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/build.rs
+  reviewed_sha256: 42e1c34791bc9fe6e4f5aa2ed92b6007a6e0f5f9b9b2bc45a95b57742d8994bb
 - path: fork/capsule-store/results-native.json
   role: support
   mode: generated
@@ -66865,7 +66944,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
       API gap.
-  reviewed_sha256: c69c544e256d68cd82b3d97f2458c47d5a03e15db2b98a9bde8d318eeef3fb41
+  reviewed_sha256: ccf5322a8a4758636ae0252a9dd7583028a718d5771880238246bb949e985fe4
 - path: fork/capsule-store/run-fork.py
   role: implementation
   mode: inline

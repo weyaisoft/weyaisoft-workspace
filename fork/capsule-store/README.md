@@ -57,11 +57,13 @@ are ignored by the ordinary suite. The release artifact is
 From the repository root, run native measurements with the validation Python:
 
 ```powershell
-& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/measure.py fork/capsule-store/results-native.json
+& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/measure.py fork/capsule-store/results-native-reproduction.json
 & D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/test_probe.py -f
 ```
 
 Choose a new output filename when reproducing measurements; the driver refuses to overwrite evidence.
+The completed continuation's measurements are in `results-native-recheck.json`;
+`results-native.json` retains the earlier attempt's observations.
 It builds the release native test harness, generates deterministic `cas-s4` worlds, and runs the reducer logic
 on 2,000, 10,000 and 50,000 capsules, three accepted and three refused calls each.
 The generator's change-ten has `check_only: true`; the saving measurement changes that flag to false.
@@ -81,7 +83,7 @@ The seat does not run this step. Start the existing local build-94 standalone th
 From the repository root, with an unused prefix:
 
 ```powershell
-& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/run-fork.py fork/capsule-store/results-native.json --server http://127.0.0.1:3000 --prefix capsuleer-s4-check
+& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/run-fork.py fork/capsule-store/results-native-recheck.json --server http://127.0.0.1:3000 --prefix capsuleer-s4-check
 ```
 
 The CLI defaults to `E:/Fork/releases/v2.7.0-caphost-build94-r1/bin/spacetimedb-cli.exe`;
