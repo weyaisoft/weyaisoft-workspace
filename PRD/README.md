@@ -182,8 +182,41 @@ Then turn on the Git hooks once per clone (every worktree of the clone shares th
 git config core.hooksPath .githooks
 ```
 
-`pre-commit` refuses staged lines or files that look like secrets. `pre-push` runs the two checks above when the
-pushed commit is the clean checked-out HEAD. Both use this environment's Python and stop if it is missing.
+`pre-commit` refuses staged lines or files that look like secrets. `pre-push` runs the two checks above and the
+CAS checks below when the pushed commit is the clean checked-out HEAD. Both use this environment's Python and stop
+if it is missing.
+
+## CAS pipeline and failure log
+<!-- trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0024 REQ-0027 ARC-0009 IMP-0013 -->
+
+`scripts/cas_pipeline.py` passes every JSON document under `packages/cas/` to one `capc check` (through
+`cargo run --offline`). capc adds them to the world it already loads, including the shared valid examples, and
+stops at the first refusing phase; the script prints capc's diagnostics and fails. With no documents it checks
+nothing and says so. `scripts/failure_log.py` checks `packages/cas/failures.yaml`.
+
+| Where | Failure log | capc over CAS |
+| --- | --- | --- |
+| `pre-push` (clean HEAD only) | always | when a file `ci_paths.py` selects for Cargo changed since `origin/main`, or Git can't tell |
+| Traceability workflow | always | under `ci_paths.py`'s `compiled` output, after the compiler builds |
+
+`ci_paths.py` selects `packages/cas/` (except `failures.yaml`), `scripts/cas_pipeline.py` and its test beside the
+compiler, schema and tool paths. A failure-log-only change stays a records-only run.
+
+When building CAS turns up a schema gap or a compiler fault, add an entry to `failures` (the schema is
+`templates/schemas/failure-log.schema.json`):
+
+```yaml
+- id: FAIL-0001            # next unused number
+  date: '2026-10-28'       # the day it was found
+  kind: schema_gap         # or compiler_fault
+  what_failed: The bar schema has no slot for a header's trailing actions.
+  concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}   # or {capsule: <id>}
+  status: open
+```
+
+To close it, set `status: closed` and add `test: {file: <repository path>, name: <test name>}` for the test that
+proves the fix. The check refuses a closed entry whose file is missing or doesn't contain that name, an open entry
+with a test, duplicate ids, impossible dates and anything else the schema doesn't allow.
 
 Register the file map's merge driver once per clone as well. `.gitattributes` already sends `PRD/traceability.yaml`
 to it, and the clone's config applies to every worktree, seat checkouts included. Give the environment's Python by
