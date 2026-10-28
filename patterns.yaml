@@ -205,7 +205,7 @@ patterns:
       - 2026-10-27 - the lead's GitHub update-branch on PR 74 (ticket 250) put a merge commit above the implement commit, which blocked sign-off and then the developer's next push (non-fast-forward). InterChat #1240 now accepts and folds in such clean updates.
       - 2026-10-28 - ticket 258's sign-off was refused ten times because Codex answered a re-request with a receipt, not a state block, and the bus then read only state blocks (#1243). An Override line naming the receipt got it through; InterChat #1245 now reads clean receipts.
 
-      - 2026-10-28 - after InterChat #1263, ticket 298's sign-off (PR 81, head a9819d0, CLEAN, check green) was still refused three times while Codex's latest comment was its clean receipt ending ":+1:"; adding an Override line naming the receipt passed at once. Cause reported to InterChat (Lobby 98), unconfirmed.
+      - 2026-10-28 - ticket 298's sign-off (PR 81, head a9819d0) was refused three times between 01:50 and 01:53, just after its check finished, and passed at 01:53:48 with an Override line. InterChat (Lobby 99) confirmed the receipt was read as clean; the bus's view was most likely behind on the check or the review state. InterChat #1278 makes the refusal name the failing condition; until then, wait a minute after the check turns green before signing off.
   - id: close_the_leak_class
     name: When review finds an information leak, close every field and every acceptance path at once
     context: Security and confidentiality fixes reviewed round by round, such as secret handles in traces.
