@@ -331,9 +331,7 @@ const VALUE_TYPES: &str = "urn:capsuleer:value-types:1";
 /// Checks a value against a definition one of the shipped schemas owns (its $id and $defs name), with the compiler's
 /// own schema checker: every constraint the definition states - patterns, lengths, enums, ranges - and no copy here.
 fn owned(schema: &str, def: &str, v: &Json) -> Result<(), String> {
-    let schemas = crate::digest::schemas()?;
-    let doc = schemas.docs.get(schema).ok_or_else(|| format!("this runtime ships no schema {schema}"))?;
-    match schemas.check(&doc["$defs"][def], v, "$", doc, "").first() {
+    match crate::digest::check(schema, &format!("/$defs/{def}"), v)?.first() {
         Some(e) => Err(format!("{} {}", e.path, e.message)),
         None => Ok(()),
     }

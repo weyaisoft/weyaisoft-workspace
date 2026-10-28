@@ -62075,6 +62075,29 @@ files:
   reason: Ticket 395 - reuse pattern outcomes and successful flat-reference checks during image validation;
     preserve diagnostics, alternatives and internal pattern errors.
   references:
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 526 - prepare shared schema patterns and an immutable checker for runtime admission;
+      retain exact-value successes and regenerate refusals.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 526 - expose opt-in prepared patterns for the runtime without changing schema
+      constraints or diagnostic locations.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 526 - runtime schema admission reuses immutable rules without weakening checks.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 526 - runtime schema admission reuses immutable rules without weakening checks.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 526 - runtime schema admission reuses immutable rules without weakening checks.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 526 - runtime schema admission reuses immutable rules without weakening checks.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 526 - runtime schema admission reuses immutable rules without weakening checks.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 395 - validate the unchanged image contract with a cache scoped to one image.
@@ -62209,7 +62232,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 21bd8d995a6f9f6a1d0c8d6181263a9c3a1d58476d51a995f44e2260421c4f9d
+  reviewed_sha256: 81ccfebcbefae782e8338bc5d728b61ba18aa248550688f04ed8a32eeff7d2a3
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -63318,7 +63341,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
-  reviewed_sha256: 9ae555d98a8129faa80235f3ec122962e3132a369b82c651eb4599e269d76d2a
+  reviewed_sha256: e30194fbaeba220281181224b68f1e0a692c2b2475ed1f7fc99e4e5f04546193
 - path: crates/capsule-runtime/src/digest.rs
   role: implementation
   mode: inline
@@ -63423,7 +63446,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
-  reviewed_sha256: ae390ede5b26b0089eaf12dee896cc7fa3852e5c72fee63fdf4a9b6306028867
+  reviewed_sha256: d7906a4169ed00a83972c36b6d5d177d0a3c1cc7b5190930745edbc2cb85f5a8
 - path: crates/capsule-runtime/src/lib.rs
   role: implementation
   mode: inline
@@ -63528,7 +63551,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
-  reviewed_sha256: b30a4893b17c3d2babcacfc8f4f770ecd5b4f8c7dffea39ccd2ec28b59bb93a8
+  reviewed_sha256: 9c14f60eed7e71b0ebb82827be17b0e82b2556cbc242ba7658cdcd5e533e902c
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -63843,7 +63866,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
-  reviewed_sha256: d15a7239d1ff2c37c54724a66205587cd1408878bea4429b465300e7380166bb
+  reviewed_sha256: 7aaef98e888265734d84d481d9a1c4a519bf207c71af70fbec8deba85de5bc7b
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline
@@ -63985,7 +64008,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
       alike.
-  reviewed_sha256: 9117b60017c26fb8f2a7e29de77a16f97da9e2065b13d7d0249226901366ee4f
+  reviewed_sha256: 26d2e4f1b105d641cb6b21c3665870d0002378d8ae456afa3f1341a155da3a40
 - path: crates/capsule-runtime/tests/evaluate.rs
   role: test
   mode: inline
@@ -64127,7 +64150,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
       mismatches.
-  reviewed_sha256: 379795381614aecf74a30070ed2b3e1781a5d6911a16a347463d5f36d0061783
+  reviewed_sha256: 83da34caed8be56dceebaccfc6ede3a8781d9e363e075e111c98cbda03e2aab6
 - path: crates/capsule-types/Cargo.toml
   role: implementation
   mode: inline

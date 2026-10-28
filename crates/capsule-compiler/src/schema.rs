@@ -1,18 +1,21 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028 ARC-0011 IMP-0009
 // trace: IMP-0008 REQ-0025 REQ-0026
 // trace: ARC-0014 IMP-0010 BRN-0023 BRN-0039
+// trace: ARC-0013 IMP-0011 BRN-0008 BRN-0009 BRN-0017 BRN-0020 BRN-0026
 use crate::pattern;
 use crate::{entries, integer, list, s, Diagnostic, Phase};
 use serde_json::Value;
 use std::{
     collections::{BTreeMap, BTreeSet},
     path::Path,
+    sync::{Arc, Mutex},
 };
 
 #[derive(Clone, Default)]
 pub struct Schemas {
     pub docs: BTreeMap<String, Value>,
     pub files: BTreeMap<String, String>,
+    compiled_patterns: Option<Arc<CompiledPatterns>>,
 }
 pub const DOCUMENT_TYPES: &[&str] = &[
     "capsuleer/setting-catalogue@1",
@@ -34,14 +37,25 @@ pub const INDEX_SCHEMA: &str = "urn:capsuleer:schema-index:1";
 // for one image check; diagnostics always belong to the current path and capsule.
 #[derive(Default)]
 struct ImageCache {
+    referenced_values: bool,
+    compiled: Option<Arc<CompiledPatterns>>,
+    prepared_values: BTreeMap<(String, String), bool>,
     patterns: BTreeMap<String, (Result<pattern::Pattern, String>, BTreeMap<String, bool>)>,
     valid_objects: BTreeMap<(usize, usize), BTreeSet<String>>,
 }
 type PatternCache = Option<ImageCache>;
+type CompiledPatterns = BTreeMap<String, Result<pattern::Pattern, String>>;
 fn matches(pattern: &str, text: &str, cache: &mut PatternCache) -> Result<bool, String> {
     let Some(cache) = cache else {
         return pattern::matches(pattern, text);
     };
+    if let Some(compiled) = cache.compiled.as_ref().and_then(|p| p.get(pattern)) {
+        let key = (pattern.to_string(), text.to_string());
+        if let Some(result) = cache.prepared_values.get(&key) { return Ok(*result); }
+        let result = compiled.as_ref().map(|p| p.matches(text)).map_err(Clone::clone)?;
+        cache.prepared_values.insert(key, result);
+        return Ok(result);
+    }
     if !cache.patterns.contains_key(pattern) {
         cache.patterns.insert(
             pattern.into(),
@@ -93,6 +107,43 @@ const KEYWORDS: &[&str] = &[
     "maxProperties",
 ];
 impl Schemas {
+    /// A checker bound to this immutable schema set. Successful referenced values
+    /// are reused by exact JSON and rule identity; refusals retain each call's path.
+    /// The borrow prevents changing any rule while its successes remain cached.
+    pub fn prepared_checker(&self) -> impl Fn(&str, &str, &Value) -> Option<Vec<Diagnostic>> + Send + Sync + '_ {
+        let cache = Mutex::new(Some(ImageCache {
+            referenced_values: true,
+            compiled: self.compiled_patterns.clone(),
+            ..ImageCache::default()
+        }));
+        move |id, pointer, value| {
+            let base = self.docs.get(id)?;
+            let schema = base.pointer(pointer)?;
+            let mut cache = cache.lock().unwrap_or_else(|e| e.into_inner());
+            Some(self.check_patterns(schema, value, "$", base, "", &mut cache))
+        }
+    }
+    /// Compile the shipped pattern rules once. Only pattern text is cached across
+    /// checks; values, successful records and diagnostics remain local to a call.
+    /// Mutating a schema later is safe: a new pattern uses the ordinary compiler.
+    pub fn prepare_patterns(&mut self) {
+        fn collect(node: &Value, patterns: &mut CompiledPatterns) {
+            if let Some(p) = node.get("pattern").and_then(Value::as_str) {
+                patterns.entry(p.into()).or_insert_with(|| pattern::Pattern::new(p).map_err(|e| format!("{p:?}: {e}")));
+            }
+            for (p, _) in entries(&node["patternProperties"]) {
+                patterns.entry(p.clone()).or_insert_with(|| pattern::Pattern::new(p).map_err(|e| format!("{p:?}: {e}")));
+            }
+            match node {
+                Value::Object(o) => { for child in o.values() { collect(child, patterns); } }
+                Value::Array(a) => { for child in a { collect(child, patterns); } }
+                _ => {}
+            }
+        }
+        let mut patterns = BTreeMap::new();
+        for doc in self.docs.values() { collect(doc, &mut patterns); }
+        self.compiled_patterns = Some(Arc::new(patterns));
+    }
     pub fn load(root: &Path, errors: &mut Vec<Diagnostic>) -> Self {
         let mut out = Self::default();
         for path in crate::json_files(&root.join("schemas")) {
@@ -345,7 +396,11 @@ impl Schemas {
         base: &Value,
         cap: &str,
     ) -> Vec<Diagnostic> {
-        self.check_patterns(schema, value, path, base, cap, &mut None)
+        let mut cache = self.compiled_patterns.as_ref().map(|compiled| ImageCache {
+            compiled: Some(compiled.clone()),
+            ..ImageCache::default()
+        });
+        self.check_patterns(schema, value, path, base, cap, &mut cache)
     }
     pub(crate) fn check_image(&self, schema: &Value, value: &Value) -> Vec<Diagnostic> {
         self.check_patterns(
@@ -384,8 +439,8 @@ impl Schemas {
         // entries. Cache successes only; refusals must retain their own location.
         let key = if patterns.is_some()
             && sc.get("$ref").is_some()
-            && v.as_object()
-                .is_some_and(|o| o.values().all(|v| !v.is_object() && !v.is_array()))
+            && (patterns.as_ref().is_some_and(|c| c.referenced_values)
+                || v.as_object().is_some_and(|o| o.values().all(|v| !v.is_object() && !v.is_array())))
         {
             Some((
                 (sc as *const Value as usize, base as *const Value as usize),
@@ -704,6 +759,42 @@ mod tests {
     use super::*;
     use serde_json::json;
     use std::fs;
+
+    #[test]
+    fn prepared_patterns_keep_refusals_paths_and_changed_rules() {
+        let mut schemas = Schemas::default();
+        schemas.docs.insert("probe".into(), json!({"type":"object","properties":{"name":{"pattern":"^good$"}},"additionalProperties":false}));
+        schemas.prepare_patterns();
+        for _ in 0..3 {
+            for value in [json!({"name":"good"}), json!({"name":"bad"}), json!({"extra":true})] {
+                let sc = &schemas.docs["probe"];
+                let plain = Schemas::default();
+                let cached = schemas.check(sc, &value, "$.second", sc, "second");
+                let expected = plain.check(sc, &value, "$.second", sc, "second");
+                assert_eq!(cached.iter().map(Diagnostic::json).collect::<Vec<_>>(), expected.iter().map(Diagnostic::json).collect::<Vec<_>>());
+            }
+        }
+        // A different rule at the same address must not reuse a prior success.
+        schemas.docs.get_mut("probe").unwrap()["properties"]["name"]["pattern"] = json!("^other$");
+        let sc = &schemas.docs["probe"];
+        assert!(!schemas.check(sc, &json!({"name":"good"}), "$", sc, "").is_empty());
+        assert!(schemas.check(sc, &json!({"name":"other"}), "$", sc, "").is_empty());
+        schemas.docs.insert("refs".into(), json!({"$defs": {
+            "good":{"pattern":"^good$"}, "bad":{"pattern":"^bad$"},
+            "allow":{"$ref":"#/$defs/good"}, "deny":{"$ref":"#/$defs/bad"},
+            "nested":{"type":"object","properties":{"value":{"$ref":"#/$defs/good"}}}
+        }}));
+        let checker = schemas.prepared_checker();
+        for _ in 0..3 {
+            for (pointer, value) in [("/$defs/allow", json!("good")), ("/$defs/deny", json!("good")),
+                ("/$defs/nested", json!({"value":"good"})), ("/$defs/nested", json!({"value":"bad"}))] {
+                let base = &schemas.docs["refs"];
+                let expected = Schemas::default().check(base.pointer(pointer).unwrap(), &value, "$", base, "");
+                let cached = checker("refs", pointer, &value).unwrap();
+                assert_eq!(cached.iter().map(Diagnostic::json).collect::<Vec<_>>(), expected.iter().map(Diagnostic::json).collect::<Vec<_>>());
+            }
+        }
+    }
 
     #[test]
     fn image_pattern_cache_preserves_diagnostics_and_schema_changes() {

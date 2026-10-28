@@ -6,7 +6,7 @@ use capsule_compiler::Schemas;
 use serde_json::Value as Json;
 use std::{
     collections::{BTreeMap, BTreeSet},
-    sync::OnceLock,
+    sync::{Mutex, OnceLock},
 };
 
 macro_rules! shipped {
@@ -29,7 +29,8 @@ pub(crate) fn schemas() -> Result<&'static Schemas, String> {
     LOADED
         .get_or_init(|| {
             let mut errors = vec![];
-            let schemas = Schemas::from_documents(SCHEMAS, &mut errors);
+            let mut schemas = Schemas::from_documents(SCHEMAS, &mut errors);
+            schemas.prepare_patterns();
             match errors.first() {
                 Some(e) => Err(format!("a shipped schema doesn't load: {} {}", e.path, e.message)),
                 None => Ok(schemas),
@@ -37,6 +38,14 @@ pub(crate) fn schemas() -> Result<&'static Schemas, String> {
         })
         .as_ref()
         .map_err(Clone::clone)
+}
+
+/// One checker borrowing the immutable embedded rules for this process.
+pub(crate) fn check(id: &str, pointer: &str, value: &Json) -> Result<Vec<capsule_compiler::Diagnostic>, String> {
+    type Check = dyn Fn(&str, &str, &Json) -> Option<Vec<capsule_compiler::Diagnostic>> + Send + Sync;
+    static CHECK: OnceLock<Result<Box<Check>, String>> = OnceLock::new();
+    let checker = CHECK.get_or_init(|| Ok(Box::new(schemas()?.prepared_checker()))).as_ref().map_err(Clone::clone)?;
+    checker(id, pointer, value).ok_or_else(|| format!("this runtime ships no schema definition {id}#{pointer}"))
 }
 
 fn entries(v: &Json) -> impl Iterator<Item = (&String, &Json)> {
@@ -129,6 +138,15 @@ pub(crate) fn expected(image: &Json, settings: &BTreeMap<String, Json>) -> Resul
 
 /// The sha256 of the sorted $ids of app-image, the given schemas and every schema they reach through $ref.
 fn digest(docs: &BTreeMap<String, Json>, mut pending: Vec<String>) -> Result<String, String> {
+    // These are subsets of the three shipped value schemas, always against the
+    // same immutable embedded documents: at most eight dependency sets.
+    static DIGESTS: OnceLock<Mutex<BTreeMap<Vec<String>, Result<String, String>>>> = OnceLock::new();
+    pending.sort();
+    let mut digests = DIGESTS.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner());
+    digests.entry(pending.clone()).or_insert_with(|| digest_uncached(docs, pending)).clone()
+}
+
+fn digest_uncached(docs: &BTreeMap<String, Json>, mut pending: Vec<String>) -> Result<String, String> {
     pending.push("urn:capsuleer:app-image:1".into());
     fn refs(v: &Json, pending: &mut Vec<String>) {
         match v {

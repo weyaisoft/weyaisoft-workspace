@@ -88,7 +88,7 @@ pub struct Image {
     /// Core units: id to (dimension, scale).
     pub(crate) units: BTreeMap<String, (String, Decimal)>,
     /// Shipped setting definitions by id.
-    settings: BTreeMap<String, Json>,
+    settings: std::sync::Arc<BTreeMap<String, Json>>,
 }
 
 fn s(v: &Json) -> &str {
@@ -109,22 +109,28 @@ impl Image {
         let json: Json = serde_json::from_slice(bytes).map_err(|e| Refusal::new("R_JSON", e.to_string()))?;
         // The image is host data too: the whole of it is checked against the app-image schema by the shared checker,
         // so every constraint that schema and those it references state applies before anything reads it.
-        let schemas = digest::schemas().map_err(|e| Refusal::new("R_SHAPE", e))?;
-        let schema = schemas.docs.get("urn:capsuleer:app-image:1").ok_or_else(|| Refusal::new("R_SHAPE", "this runtime ships no app-image schema"))?;
-        if let Some(e) = schemas.check(schema, &json, "$", schema, "").first() {
+        if let Some(e) = digest::check("urn:capsuleer:app-image:1", "", &json).map_err(|e| Refusal::new("R_SHAPE", e))?.first() {
             return Err(Refusal::new("R_SHAPE", format!("not an app image: {} {}", e.path, e.message)));
         }
-        let core: Json = serde_json::from_str(CORE).expect("the shipped core catalogue is JSON");
-        let catalogue: Json = serde_json::from_str(SETTINGS).expect("the shipped setting catalogue is JSON");
+        static CATALOGUES: std::sync::OnceLock<(Json, Json)> = std::sync::OnceLock::new();
+        let (core, catalogue) = CATALOGUES.get_or_init(|| (
+            serde_json::from_str(CORE).expect("the shipped core catalogue is JSON"),
+            serde_json::from_str(SETTINGS).expect("the shipped setting catalogue is JSON"),
+        ));
         let built = &json["built_against"];
-        for (part, ours) in [("core", &core), ("setting_catalogue", &catalogue)] {
+        for (part, ours) in [("core", core), ("setting_catalogue", catalogue)] {
             if built[part] != ours["version"] {
                 return Err(Refusal::new("R_CATALOGUE", format!("built against {part} version {}, but this runtime ships version {}", built[part], ours["version"])));
             }
         }
-        let settings: BTreeMap<String, Json> = list(&catalogue["settings"]).iter().map(|d| (s(&d["id"]).to_string(), d.clone())).collect();
-        let types = settings.iter().map(|(id, d)| (id.clone(), d["value_type"].clone())).collect();
-        let ours = digest::expected(&json, &types).map_err(|e| Refusal::new("R_DIGEST", e))?;
+        type Definitions = (std::sync::Arc<BTreeMap<String, Json>>, BTreeMap<String, Json>);
+        static DEFINITIONS: std::sync::OnceLock<Definitions> = std::sync::OnceLock::new();
+        let (settings, types) = DEFINITIONS.get_or_init(|| {
+            let settings: BTreeMap<String, Json> = list(&catalogue["settings"]).iter().map(|d| (s(&d["id"]).to_string(), d.clone())).collect();
+            let types = settings.iter().map(|(id, d)| (id.clone(), d["value_type"].clone())).collect();
+            (std::sync::Arc::new(settings), types)
+        });
+        let ours = digest::expected(&json, types).map_err(|e| Refusal::new("R_DIGEST", e))?;
         if !ours.iter().any(|d| d == s(&built["schema_index"])) {
             return Err(Refusal::new("R_DIGEST", format!("schema index {} differs from this runtime's {}", s(&built["schema_index"]), ours.join(" or "))));
         }
@@ -185,7 +191,7 @@ impl Image {
             let verdict = if p["verdict"].is_object() { Some(end(&p["verdict"], false, false)?) } else { None };
             programs.insert(id.clone(), Program { order, wires, verdict });
         }
-        Ok(Self { json, capsules, programs, units, settings })
+        Ok(Self { json, capsules, programs, units, settings: settings.clone() })
     }
 
     pub fn programs(&self) -> impl Iterator<Item = &str> {
