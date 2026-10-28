@@ -1758,15 +1758,18 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
                 .map(|(id, e)| (&e.value["trace"], format!("{}.trace", e.path), id.clone())),
         )
     {
-        if integer(&trace["world_revision"])
-            .is_some_and(|n| n < w.revision as f64)
-        {
-            continue;
-        }
+        // An older trace's other problems stay with its acceptance (unported); only unresolved provenance near a
+        // secret is refused here, as in validate.mjs.
+        let older = integer(&trace["world_revision"]).is_some_and(|n| n < w.revision as f64);
         for (i, step) in list(&trace["steps"]).iter().enumerate() {
             let Some(ps) = all.get(s(&step["capsule"])) else {
                 continue;
             };
+            let step_id = s(&step["capsule"]);
+            let near_secret = ps.iter().any(|p| {
+                p["value_type"]["kind"] == "secret"
+                    || flow.get(&(step_id.to_string(), s(&p["name"]).to_string())).is_some_and(|c| !c.is_empty())
+            });
             for (group, dir) in [("inputs", "in"), ("outputs", "out")] {
                 for (name, record) in entries(&step[group]) {
                     let source = &record["source"];
@@ -1774,8 +1777,24 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
                         .iter()
                         .find(|p| s(&p["name"]) == name && s(&p["direction"]) == dir);
                     let at = format!("{path}.steps[{i}].{group}.{name}");
+                    let source_type = if source["kind"] == "setting" {
+                        w.get("setting", s(&source["setting"]))
+                            .map(|d| d["value_type"].clone())
+                    } else {
+                        all.get(s(&source["capsule"]))
+                            .and_then(|ps| ps.iter().find(|p| p["name"] == source["port"]))
+                            .map(|p| p["value_type"].clone())
+                    };
+                    if older {
+                        // Unresolved provenance near a secret: every field, the record's key included, is the trace's
+                        // word alone, so the record is refused and the trace must be rewritten or dropped.
+                        let resolved = p.zip(source_type.as_ref()).is_some_and(|(p, t)| same_type(&p["value_type"], t));
+                        if !resolved && near_secret {
+                            issue(errors, "T_SECRET_UNRESOLVED", &cap, &at, format!("trace records {step_id}.{name} with provenance that no longer resolves, at a step a secret can reach: rewrite or drop the trace"));
+                        }
+                        continue;
+                    }
                     // The secret-metadata rule runs on every record before any other check, as in validate.mjs.
-                    let step_id = s(&step["capsule"]);
                     let arriving = flow
                         .get(&(step_id.to_string(), name.to_string()))
                         .cloned()
@@ -1789,14 +1808,6 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
                     if !list(&trace["access"]).contains(&source["capsule"]) {
                         continue;
                     }
-                    let source_type = if source["kind"] == "setting" {
-                        w.get("setting", s(&source["setting"]))
-                            .map(|d| d["value_type"].clone())
-                    } else {
-                        all.get(s(&source["capsule"]))
-                            .and_then(|ps| ps.iter().find(|p| p["name"] == source["port"]))
-                            .map(|p| p["value_type"].clone())
-                    };
                     if p.is_none()
                         || source_type.is_none()
                         || !same_type(&p.unwrap()["value_type"], &source_type.unwrap())

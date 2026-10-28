@@ -706,8 +706,9 @@ function secretFlow(world, portsOf, container) {
 // op and port names are the step's own. Each is accepted only where the wiring alone fixes it, as one secret alone can
 // arrive: then the handle names that secret at its revision and the source names the record's own port or that
 // secret's output. Anywhere else the record has no handle and its source is its own port. A port left undefined is
-// provenance that doesn't resolve (an older trace's port or source that no longer holds): it fails closed, as if it
-// could carry any secret (old_traces_fail_closed). capc's types phase mirrors it (secret_record). Returns problems for
+// provenance that doesn't resolve (an older trace's port or source that no longer holds, at a step no secret can
+// reach; near a secret such a record is refused before this): it fails closed, as if it could carry any secret
+// (old_traces_fail_closed). capc's types phase mirrors it (secret_record). Returns problems for
 // the port; revisionOf gives a capsule's revision today.
 // trace: BRN-0038 REQ-0051 ARC-0018 IMP-0022 TST-0036
 function secretRecord(record, port, id, name, arriving, revisionOf, older) {
@@ -1655,15 +1656,23 @@ function meaning(world, resolvedPorts) {
     const L = `trace ${trace.run_id} (${label})`, older = trace.world_revision < world.revision
     // What a record says about which secret arrived is checked first, on every record of every step, apart from every
     // other check and relaxation below (secretRecord), so no path that accepts or skips a record can bypass it. A record
-    // whose port or source no longer resolves on an older trace has unresolved provenance and fails closed. capc's types
-    // phase checks today's traces the same way; an older trace's problems stay with its acceptance.
+    // whose port or source no longer resolves on an older trace has unresolved provenance: every field of it, its own
+    // key included, is the trace's word alone. At a step a secret can reach today (a secret-typed port, or one a
+    // secret's handle reaches) it is refused outright and the trace must be rewritten or dropped (unresolved provenance
+    // near a secret, refining old_traces_fail_closed); elsewhere it fails closed, naming no handle and only its own port.
+    // capc's types phase mirrors both: secret_record on today's traces, the refusal on older ones.
     for (const step of trace.steps) {
       const c = world.capsules.get(step.capsule)
+      const nearSecret = c && portsOf(c).some(p => p.value_type?.kind === 'secret' || carries(c.id, p.name).size)
       if (c) for (const [group, direction] of [['inputs', 'in'], ['outputs', 'out']]) for (const [name, record] of Object.entries(step[group])) {
         const p = portsOf(c).find(x => x.name === name && x.direction === direction), source = record.source
         const sourceType = source.kind === 'setting' ? world.settings.get(source.setting)?.value_type
           : portsOf({ id: source.capsule }).find(x => x.name === source.port)?.value_type
         const resolved = p && (!older || (sourceType && sameType(sourceType, p.value_type)))
+        if (older && !resolved && nearSecret) {
+          E(L, `trace records ${c.id}.${name} with provenance that no longer resolves, at a step a secret can reach: rewrite or drop the trace`)
+          continue
+        }
         for (const problem of secretRecord(record, resolved ? p : undefined, c.id, name, carries(c.id, name), id => world.capsules.get(id)?.revision, older))
           E(older ? L : `${L} ${c.id}.${name}`, problem)
       }
@@ -2559,22 +2568,26 @@ if (args.length) {
     // Every path a record can take (round 5), each field against each: the rule runs first, apart from any relaxation.
     // A path places the withheld record: at post's token on today's trace or an older one (the world at revision 1,
     // the trace at 0) whose shape holds; under a port post no longer has (renamed, on an older trace, or undeclared on
-    // today's); with a source port that no longer resolves; or on a step outside the target. Unresolved provenance
-    // fails closed, so its withheld record names only its own port and no handle.
-    const ruled = /secret handle at|as the secret at|as the source at|of secret /
+    // today's); with a source port that no longer resolves; or on a step outside the target. Unresolved provenance on
+    // an older trace near a secret is refused outright, withheld or not (round 6): the record's own key and its source
+    // port are the trace's word alone, so the reviewer's coordinated pairs (the relay's outputs keyed token and other,
+    // each naming itself as source) are refused too.
+    const ruled = /secret handle at|as the secret at|as the source at|of secret |provenance that no longer resolves, at a step a secret can reach/
     const paths = {
       current: {},
       'older, shape holds': { older: true },
-      'older, port renamed': { older: true, port: 'retired' },
-      'older, source port undeclared': { older: true, sourcePort: 'retired' },
+      'older, port renamed': { older: true, port: 'retired', unresolved: true },
+      'older, source port undeclared': { older: true, sourcePort: 'retired', unresolved: true },
+      'older, relay output keyed token': { older: true, step: 'vault.report.relay', group: 'outputs', port: 'token', unresolved: true },
+      'older, relay output keyed other': { older: true, step: 'vault.report.relay', group: 'outputs', port: 'other', unresolved: true },
       'current, port undeclared': { port: 'retired' },
       'step outside its target': { step: 'vault.report_test' },
     }
-    const onPath = ({ older, port = 'token', sourcePort, step = 'vault.report.post' }, vary) => chosen((r, run, p) => {
+    const onPath = ({ older, port = 'token', sourcePort, step = 'vault.report.post', group = 'inputs' }, vary) => chosen((r, run, p) => {
       withheld(r); r.source = { kind: 'port', capsule: step, port }; vary?.(r)
       if (sourcePort && r.source.kind === 'port') r.source.port = sourcePort
       delete run.steps[2].inputs.token
-      run.steps[2].inputs[port] = r
+      run.steps[2][group][port] = r
       run.steps[2].capsule = step
       if (older) { p.revision = 1; run.world_revision = 0 }
     }).filter(e => ruled.test(e))
@@ -2587,9 +2600,12 @@ if (args.length) {
       'source.port': r => { r.source.port = 'out' },
     }
     for (const [name, path] of Object.entries(paths)) {
-      if (!path.sourcePort) assert.deepEqual(onPath(path), [], `${name}: the withheld record says nothing`)
+      if (path.unresolved) assert(onPath(path).some(e => e.includes('provenance that no longer resolves')), `${name}: refused even withheld`)
+      else assert.deepEqual(onPath(path), [], `${name}: the withheld record says nothing`)
       for (const [field, vary] of Object.entries(fields)) assert(onPath(path, vary).length, `${name}: ${field} is refused`)
     }
+    // Away from secrets the older-trace relaxation stands: the renamed return port above (observability.signal_script.end,
+    // which no secret reaches) is still accepted redacted.
     // No setting holds a secret, so a secret port bound to one is refused (review of ticket 282).
     assert(secretErrors(p => {
       p.traces = p.traces.filter(t => t.doc.run_id !== 'vault.report.run')
