@@ -1,5 +1,6 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
 //! Declaration-only test expectations and trace acceptance, without executing effects.
+// trace: ARC-0014 IMP-0010 REQ-0025 BRN-0023 BRN-0039
 use super::{confidentiality, logic, nearest, types, World};
 use crate::{entries, integer, list, s, schema::Schemas, Diagnostic, Phase};
 use serde_json::Value;
@@ -89,7 +90,7 @@ fn result(
     }
     // Error-code lookup is already performed by resolve on every sound result.
 }
-fn test(w: &World, ports: &types::Ports, c: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
+pub(super) fn test(w: &World, ports: &types::Ports, c: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
     let id = s(&c["id"]);
     let t = &c["test"];
     let root = s(&t["target"]["capsule"]);
@@ -102,6 +103,7 @@ fn test(w: &World, ports: &types::Ports, c: &Value, path: &str, errors: &mut Vec
         let node = s(&b["capsule"]);
         let port = s(&b["port"]);
         let at = format!("{path}.bindings[{i}]");
+        w.note(node);
         let ps = ports.get(node).map(Vec::as_slice).unwrap_or(&[]);
         if !nodes.contains(node)
             || !ps.iter().any(|p| p["name"] == port)
@@ -283,7 +285,7 @@ fn test(w: &World, ports: &types::Ports, c: &Value, path: &str, errors: &mut Vec
         }
     }
 }
-fn trace(
+pub(super) fn trace(
     w: &World,
     schemas: &Schemas,
     ports: &types::Ports,

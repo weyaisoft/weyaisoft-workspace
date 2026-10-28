@@ -533,7 +533,7 @@ impl Session {
             if let Some(index) = index {
                 errors.extend(schemas.index(&index, "schemas/index.json"));
             }
-            let ops = catalogue_ops(&documents);
+            let ops = catalogue_ops(documents.iter());
             for (path, doc) in &documents {
                 let mut shape = schemas.structure(doc, path);
                 schemas.suggest_ops(doc, path, &ops, &mut shape);
@@ -561,6 +561,12 @@ impl Session {
         self.checks_cache.full = false;
         result
     }
+    /// How often each incremental world-wide path was taken in this session, for tests and profiling: `summary` (or
+    /// `summary.refused`) when the held world was summarised; per trial `prose`, `units` or `full`; and per phase run
+    /// by units, its name when its shortcut held or `<phase>.full` when it fell back.
+    pub fn shortcuts(&self) -> std::collections::BTreeMap<String, usize> {
+        self.checks_cache.shortcuts.iter().map(|(k, v)| (k.to_string(), *v)).collect()
+    }
     pub fn check_full(&mut self, inputs: &[PathBuf], revision: u64) -> Report {
         self.checks_cache.full = true;
         let result = self.check(inputs, revision);
@@ -569,15 +575,17 @@ impl Session {
     }
     fn check_parsed(&mut self, inputs: Vec<Parsed>, revision: u64) -> Report {
         let mut errors = self.errors.clone();
-        let mut documents = self.documents.clone();
-        let baseline_count = documents.len();
+        let baseline_count = self.documents.len();
         let any_inputs = !inputs.is_empty();
+        let mut extra = vec![];
         for input in inputs {
             match input {
-                Ok(d) => documents.push(d),
+                Ok(d) => extra.push(d),
                 Err(e) => errors.push(e),
             }
         }
+        // Both sets of parsed documents stay immutable; only the resolver's private worlds own trial changes.
+        let documents: Vec<_> = self.documents.iter().chain(&extra).collect();
         let count = documents.len();
         if errors.iter().any(|e| e.phase == Phase::Parse) {
             errors.retain(|e| e.phase == Phase::Parse);
@@ -587,7 +595,7 @@ impl Session {
         // shape is refused and the sound puts still go through every later check (validate.mjs's checkChangeSet). A
         // malformed envelope, or any other document that fails its shape, stops here.
         let mut fatal = !errors.is_empty();
-        let ops = catalogue_ops(&documents);
+        let ops = catalogue_ops(documents.iter().copied());
         for (path, doc) in &documents[baseline_count..] {
             let mut shape = self.schemas.structure(doc, path);
             self.schemas.suggest_ops(doc, path, &ops, &mut shape);
@@ -614,9 +622,8 @@ impl Session {
     }
 }
 /// The op names the loaded core catalogues sign.
-fn catalogue_ops(documents: &[(String, Value)]) -> BTreeSet<&str> {
+fn catalogue_ops<'a>(documents: impl Iterator<Item = &'a (String, Value)>) -> BTreeSet<&'a str> {
     documents
-        .iter()
         .filter(|(_, doc)| s(&doc["schema"]) == "capsuleer/core@1")
         .flat_map(|(_, doc)| list(&doc["ops"]).iter().map(|o| s(&o["name"])))
         .collect()

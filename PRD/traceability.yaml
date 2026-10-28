@@ -62588,8 +62588,8 @@ files:
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
-  reason: Tickets 395 and 475 - emission evidence and the soundness boundaries, full-refusal fallback
-    and regression coverage of incremental change-set checking.
+  reason: Tickets 395, 475 and 517 - emission evidence, incremental shortcut boundaries, full-refusal
+    fallback, regression coverage and the enforced whole-check timing target.
   references:
   - id: TST-0007
     reviewed_revision: 4
@@ -62751,7 +62751,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the section documents.
-  reviewed_sha256: c4d085cd1f095e2f299bf4e322baf1f406caf29159869d16577f4543711b8344
+  reviewed_sha256: 249a948908c48cc76ff7cd656d126ce568df4c5bcde4279b04c42a216a413a91
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -62858,7 +62858,22 @@ files:
     reviewed_revision: 2
     review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
       ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
-  reviewed_sha256: 5b8ac27ef6dfd82bc455360306de9d9a9b0739fd236de4d21cb0512b832a4bc4
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 - test and trace checks run as units a session reruns by what they read.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 - acceptance units for incremental change-set checks; full check unchanged.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 - change sets keep the full check's acceptance verdict.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental acceptance units.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental acceptance units.
+  reviewed_sha256: 0fa815bce92fe29e524369516e194fadadf40465810da22b2cc3c007bffe8ef4
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -63199,7 +63214,22 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Ticket 353 - origin of TST-0007; reviewed for the confidentiality phase.
-  reviewed_sha256: 79754229937cced37a71b9a1152f993abafb89a1866d135c4b9f31808683078d
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 - labels kept per capsule contribution; effect and trace units rerun by reads.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 - a trial rebuilds only changed label contributions, then reachability.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 - change sets keep the full check's confidentiality verdict.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
+  reviewed_sha256: 141119d6431aa7eeb45a9d117a64ab541b8937a19276a3e79374fc088e011013
 - path: crates/capsule-compiler/src/emit.rs
   role: implementation
   mode: inline
@@ -63435,12 +63465,82 @@ files:
     reviewed_revision: 3
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 5ce0c0b42bcbcaa425ede38ce08418271eda04575a9a1167d3494f99a955c9d3
+  reviewed_sha256: 5f245a533b10f92088fc61a96a282588d3afc3eb20e337cfa2f0bd00e10033f7
+- path: crates/capsule-compiler/src/incremental.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 517 - incremental change-set checking, stage two - the world-wide phases by summarised
+    units.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 517 - change sets checked against a held world without rechecking all of it.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 517 - the compiler's verdict is unchanged; only the work to reach it shrinks.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 517 - lives in the compiler's phase modules, beside stage one in resolve.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 - the reducer's check of only what a change set affects, same verdict as full.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 - stage two of the store's incremental check, timed at 50,000 capsules.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 - a change set's refusals still come from the full check, in its order.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of ARC-0014; reviewed for the world-wide shortcuts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of ARC-0014; reviewed for the world-wide shortcuts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 517 - an origin of IMP-0010 and REQ-0025; reviewed for the world-wide shortcuts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010 and REQ-0024; reviewed for the world-wide shortcuts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010 and REQ-0025; reviewed for the world-wide shortcuts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  reviewed_sha256: 22d6454736a5612f1af421014a8d6aaa4fe3a58ad8f79b00be15da480cf88d0b
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
-  reason: Tickets 355 and 475 - complete-check image emission and explicit propagation of schema refusals
-    to disable incremental trial shortcuts while preserving sound-put checking.
+  reason: Tickets 355, 475 and 517 - complete-check image emission, sound-put checking and borrowed immutable
+    baseline documents without a deep JSON copy per trial.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -63605,7 +63705,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the library generates.
-  reviewed_sha256: e1bf606bc49beb866956abb56c440a3eb07f615f33242391d21ec3b98a8b75ae
+  reviewed_sha256: ea7e0331011f1335e2e6adcdbc63b2bcfd06b3b0998ebe810ef01faab35d2b7a
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -63736,8 +63836,8 @@ files:
 - path: crates/capsule-compiler/src/matrix.rs
   role: implementation
   mode: inline
-  reason: Tickets 477 and 475 - preserve matrix capability probes through the shared checker, declaring
-    their already-validated document shapes at the incremental checking boundary.
+  reason: Tickets 477, 475 and 517 - matrix probes use the shared checker with explicit shape soundness
+    and borrowed document references.
   references:
   - id: BRN-0039
     reviewed_revision: 1
@@ -63842,7 +63942,7 @@ files:
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix this module generates.
-  reviewed_sha256: d3e3057c91e9d0955a3c73d178264179fd297a4d92f008e8ff879a4a695bed1d
+  reviewed_sha256: 63a072511769c17aad46d0cf60c55e2ea4384cfa3a36e870a2723ac6e1cb5f68
 - path: crates/capsule-compiler/src/pattern.rs
   role: implementation
   mode: inline
@@ -64035,12 +64135,27 @@ files:
     reviewed_revision: 2
     review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
       access; confidentiality and remaining test/trace acceptance stay deferred.
-  reviewed_sha256: 145608b27217c133f5ddb359d9502e55bfa567838985422a355a608634cd709e
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 - policy split into capsule, value and trace units for incremental checks.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 - policy units a session reruns for a change set, same order in full checks.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 - change sets keep the full check's policy verdict, rerunning only units.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental policy units.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental policy units.
+  reviewed_sha256: ddbd5ae16d00889b8a1d58a72e12999baa8a00f900b0c406efcc1904071ae89a
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
-  reason: Tickets 355 and 475 - checked emission snapshots and conservative incremental trials that collect
-    every refusal through a full per-capsule fallback whenever any shortcut is unsound.
+  reason: Tickets 355, 475 and 517 - checked emission snapshots, conservative incremental trial fallbacks
+    and borrowed inputs; only image capture retains an owned document snapshot.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -64179,7 +64294,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: c3988069e86cbc9a88d9ab659fc89323433a9499be7df7c3ec5e475985fd1f32
+  reviewed_sha256: e02967553465f9a59d9c5002fb2a2977addd576ecaeb2424d708c61815cef407
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -64514,8 +64629,8 @@ files:
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
-  reason: Tickets 326, 339 and 475 - cached typed values and secret provenance; keep the existing diagnostic
-    regression wired to the explicit shape-soundness input of the shared checker.
+  reason: Tickets 326, 339, 475 and 517 - cached typed values and secret provenance; the existing diagnostic
+    regression uses the shared checker's explicit shape soundness and borrowed documents.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -64641,7 +64756,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases and full-check equivalence.
-  reviewed_sha256: 08c4b7e961b9434b7b5566b723c2e534e2d3f9bc842a889a7dd6b228679286f7
+  reviewed_sha256: 250e1536855679164c46fe1cfb7f76da3760c20bc4ac1db7681b6cecf7717be0
 - path: crates/capsule-compiler/tests/app_image.rs
   role: test
   mode: inline
@@ -65639,7 +65754,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 06b1bff9a80c33292911ddb0fad838f48250bfd072b970e55a090e9568df6ed5
+  reviewed_sha256: 23c689ebc48925800d36521b071d2f48675219fda8c3bd0b4f5f8345d7fd73ea
 - path: crates/capsule-compiler/tests/matrix.rs
   role: test
   mode: inline
@@ -73803,125 +73918,1109 @@ files:
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
   reviewed_sha256: 2d77423d5b57bb3b107516bc3e1173ad95b99a6ad7f97425eedc3e9fd19eb5e2
-- path: tools/worldgen/time-changes.py
-  role: implementation
-  mode: inline
-  reason: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world timing;
-    stage-two rules remain full checks.
+- path: tools/worldgen/incremental-stage-one.json
+  role: support
+  mode: generated
+  reason: Ticket 517 - release timings of ticket 475's stage one, the before, with every observation retained.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: REQ-0007
     reviewed_revision: 2
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: REQ-0011
     reviewed_revision: 1
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: REQ-0012
     reviewed_revision: 1
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: REQ-0014
     reviewed_revision: 1
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: REQ-0025
     reviewed_revision: 3
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: ARC-0014
     reviewed_revision: 4
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: IMP-0010
     reviewed_revision: 4
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: TST-0007
     reviewed_revision: 4
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
-  reviewed_sha256: fc8877a96e64f55d79a39ef2bf7015f6982bbe27dc4af079a4594c58d083627c
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  reviewed_sha256: da485bc7c465f3fdfc8d0323085b5cc41dd5f6fc9dd4ab0cce92a902eddc7621
+  generated_from:
+  - tools/worldgen/time-changes.py
+  - crates/capsule-compiler/tests/incremental.rs
+  - tools/worldgen/generate.mjs
+- path: tools/worldgen/incremental-stage-one.md
+  role: support
+  mode: inline
+  reason: Ticket 517 - release timings of ticket 475's stage one, the before, with every observation retained.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  reviewed_sha256: c747c7e8797613cc8aeff7b6affbfc8ad72148959c4b2b340769c9753f38efd2
+- path: tools/worldgen/incremental-stage-two-borrowed.json
+  role: support
+  mode: generated
+  reason: Ticket 517 round 2 - release timing after borrowing immutable baseline documents.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  generated_from:
+  - tools/worldgen/time-changes.py
+  - tools/worldgen/generate.mjs
+  - crates/capsule-compiler/tests/incremental.rs
+  reviewed_sha256: 11ed643b8f3b04a73573d7c9b2adcc89fe13188cebbf9ad88efedf8fad9d53f3
+- path: tools/worldgen/incremental-stage-two-borrowed.md
+  role: support
+  mode: inline
+  reason: Ticket 517 round 2 - release timing after borrowing immutable baseline documents.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+  reviewed_sha256: 9ff1ff199054f6d59d294743d8ec18a9789ecf26d39f2b332025cc94439e863a
+- path: tools/worldgen/incremental-stage-two-merged.json
+  role: support
+  mode: generated
+  reason: Ticket 517 round 3 - release timing after merging main; stage-one and stage-two behavior retained.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  generated_from:
+  - tools/worldgen/time-changes.py
+  - tools/worldgen/generate.mjs
+  - crates/capsule-compiler/tests/incremental.rs
+  reviewed_sha256: b152fd87bd0b545f168db3477de04cba11fffbd415b78c0b7494bd79862bcdaa
+- path: tools/worldgen/incremental-stage-two-merged.md
+  role: support
+  mode: inline
+  reason: Ticket 517 round 3 - release timing after merging main; stage-one and stage-two behavior retained.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+  reviewed_sha256: 436b631ea841a1916b55349716bfd7f2dce0a5e93ed0eb52eb0a82eb0ef4209f
+- path: tools/worldgen/incremental-stage-two-round-two.json
+  role: support
+  mode: generated
+  reason: Ticket 517 round 2 - release measurements on Windows after the main merge; original timings
+    retained.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  generated_from:
+  - tools/worldgen/time-changes.py
+  - tools/worldgen/generate.mjs
+  - crates/capsule-compiler/tests/incremental.rs
+  reviewed_sha256: a5907c4023539934c08d1be2e0fdc97159bdb9a659fc488ce23bdc8fafaf4658
+- path: tools/worldgen/incremental-stage-two-round-two.md
+  role: support
+  mode: inline
+  reason: Ticket 517 round 2 - release measurements on Windows after the main merge; original timings
+    retained.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+  reviewed_sha256: 5cfd549b3ac7c824fda85b4dd79ab72fe1ceb35632ee5e157f6da15dbce61bdf
+- path: tools/worldgen/incremental-stage-two.json
+  role: support
+  mode: generated
+  reason: Ticket 517 - release timings of stage two, the after, with every observation retained.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  reviewed_sha256: 776bef237066cd32f7daa2d71875fb06f16f53d2119aa9436712cd1161bf683c
+  generated_from:
+  - tools/worldgen/time-changes.py
+  - crates/capsule-compiler/tests/incremental.rs
+  - tools/worldgen/generate.mjs
+- path: tools/worldgen/incremental-stage-two.md
+  role: support
+  mode: inline
+  reason: Ticket 517 - release timings of stage two, the after, with every observation retained.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  reviewed_sha256: 0d3d21b00a4b139b3f8d3c92881b3f9e8e8293ec1dbe2324b12e4db2723559b9
+- path: tools/worldgen/test-time-changes.py
+  role: test
+  mode: inline
+  reason: Ticket 517 - strict median boundary, outliers, incomplete runs and other timing modes.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+  reviewed_sha256: f8fee2c9d124de4fb6d988be80c95f2b42a21de70d3a3617c5a2de99df1f5903
+- path: tools/worldgen/time-changes.py
+  role: implementation
+  mode: inline
+  reason: Tickets 475 and 517 - held-world timing, retained phase-ratio target and stage-two whole-check
+    median target, with completed observations preserved on failure.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+  reviewed_sha256: f4357585d9c38a227196d7010132ad755aad252c9914289a300ad83cd51c00b3
 - path: tools/worldgen/time.py
   role: implementation
   mode: inline

@@ -72,7 +72,7 @@ impl Probes<'_> {
             }
             documents.push((path, c));
         }
-        check(&documents, self.documents.len(), true, true, self.w.revision, self.schemas, self.cache).is_empty()
+        check(&documents.iter().collect::<Vec<_>>(), self.documents.len(), true, true, self.w.revision, self.schemas, self.cache).is_empty()
     }
     /// A capsule of the type can raise the event through an emit op.
     fn emits(&mut self, ty: &str, event: &Value) -> bool {

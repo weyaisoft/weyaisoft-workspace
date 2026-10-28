@@ -30,6 +30,8 @@ mod confidentiality;
 mod emit;
 #[path = "matrix.rs"]
 mod matrix;
+#[path = "incremental.rs"]
+mod incremental;
 pub(crate) use matrix::generate as matrix;
 #[derive(Default)]
 pub(crate) struct CheckCache {
@@ -45,6 +47,9 @@ pub(crate) struct CheckCache {
     policy: access::Cache,
     acceptance: acceptance::Cache,
     confidentiality: confidentiality::Cache,
+    summary: Option<incremental::Summary>,
+    /// How often each stage-two path was taken (see Session::shortcuts).
+    pub(crate) shortcuts: BTreeMap<&'static str, usize>,
     capture_emit: bool,
     emit_world: Option<(World, Vec<(String, Value)>)>,
 }
@@ -76,6 +81,7 @@ impl Table {
     fn new() -> Self { Self::default() }
     fn insert(&mut self, id: String, value: Entry) { self.0.insert(id, Arc::new(value)); }
     fn get(&self, id: &str) -> Option<&Entry> { self.0.get(id).map(Arc::as_ref) }
+    fn get_key_value(&self, id: &str) -> Option<(&String, &Entry)> { self.0.get_key_value(id).map(|(k, v)| (k, v.as_ref())) }
     #[cfg(test)]
     fn get_mut(&mut self, id: &str) -> Option<&mut Entry> { self.0.get_mut(id).map(Arc::make_mut) }
     fn remove(&mut self, id: &str) { self.0.remove(id); }
@@ -146,8 +152,25 @@ struct World {
     catalogues: Vec<Entry>,
     ledger: Option<Entry>,
     packages: Packages,
+    // While a session summarises its held world, the capsule ids each world-wide check reads.
+    recording: std::cell::Cell<bool>,
+    reads: std::cell::RefCell<BTreeSet<String>>,
 }
 impl World {
+    /// Notes a capsule read while recording (every capsule lookup notes itself; ports and provenance reads call this).
+    fn note(&self, id: &str) {
+        if self.recording.get() {
+            self.reads.borrow_mut().insert(id.to_string());
+        }
+    }
+    fn record(&self) {
+        self.reads.borrow_mut().clear();
+        self.recording.set(true);
+    }
+    fn recorded(&self) -> BTreeSet<String> {
+        self.recording.set(false);
+        std::mem::take(&mut *self.reads.borrow_mut())
+    }
     fn capsules(&self) -> Box<dyn Iterator<Item=(&String, &Entry)> + '_> {
         match &self.selected {
             Some(ids) => Box::new(ids.iter().filter_map(|id| self.table("capsule").get(id).map(|e| (id,e)))),
@@ -207,6 +230,9 @@ impl World {
         &self.tables[kind]
     }
     fn get(&self, kind: &str, id: &str) -> Option<&Value> {
+        if kind == "capsule" {
+            self.note(id);
+        }
         self.table(kind).get(id).map(|e| &e.value)
     }
     fn op(&self, c: &Value) -> Value {
@@ -1475,7 +1501,7 @@ pub(crate) fn nearest<'a>(name: &str, names: impl Iterator<Item = &'a str>) -> V
         .collect()
 }
 pub fn check(
-    documents: &[(String, Value)],
+    documents: &[&(String, Value)],
     baseline_count: usize,
     custom: bool,
     shape_sound: bool,
@@ -1602,6 +1628,10 @@ pub fn check(
             held.changes = documents[..baseline_count].iter().filter(|(_, d)| s(&d["schema"]) == "capsuleer/change-set@1")
                 .map(|(path,value)| Entry { path:path.clone(), value:value.clone() }).collect();
             cache.held = Some((revision, held));
+        }
+        if cache.summary.as_ref().is_none_or(|summary| summary.revision != revision) {
+            cache.summary = base_typed.as_ref().and_then(|typed| crate::profiled("summary", || incremental::summarise(&w, revision, typed, schemas)));
+            *cache.shortcuts.entry(if cache.summary.is_some() { "summary" } else { "summary.refused" }).or_default() += 1;
         }
     }
     for change in &w.changes {
@@ -1747,6 +1777,7 @@ pub fn check(
                 semantic(old) == semantic(c)
             })
         });
+        let mut changed = None;
         if incremental {
             let mut affected = if same_semantics { touched.iter().map(|id| (*id).to_string()).collect() }
                 else { trial.affected(&cache.dependencies.as_ref().unwrap().1, &touched) };
@@ -1755,6 +1786,7 @@ pub fn check(
             if std::env::var_os("CAPC_PROFILE").is_some() {
                 eprintln!("incremental-scope\t{}\t{}", affected.len(), trial.table("capsule").len());
             }
+            changed = Some(affected.clone());
             trial.selected = Some(affected);
         }
         for (i, entry) in list(&d["delete"]).iter().enumerate() {
@@ -1810,21 +1842,46 @@ pub fn check(
                 let ports = &typed.ports;
                 let labels = std::cell::OnceCell::new();
                 trial.selected = None;
-                evolution::check(&trial, &mut family_errors, &mut catalogue_errors);
+                // Stage two: with an accepted, summarised baseline and nothing raised so far, each world-wide phase
+                // reruns only what the change set can change; anything it raises sends that phase to the full check.
+                let stage_two = changed.as_ref().filter(|_| incremental)
+                    .zip(cache.summary.as_ref().filter(|summary| summary.revision == revision))
+                    .map(|(changed, summary)| incremental::Trial::new(summary, &trial, &typed, same_semantics, &touched, changed));
+                let quick = stage_two.as_ref();
+                // Which way each phase went: its shortcut held, or it fell back to the full phase.
+                let mut taken = vec![if quick.is_some_and(|q| q.prose()) { "prose" } else if quick.is_some() { "units" } else { "full" }];
+                let mut went = |phase: &'static str, fallback: &'static str, held: bool| {
+                    if quick.is_some_and(|q| !q.prose()) { taken.push(if held { phase } else { fallback }); }
+                    held
+                };
+                let held = crate::profiled("family", || quick.is_some_and(|q| q.evolution()));
+                if !went("evolution", "evolution.full", held) {
+                    evolution::check(&trial, &mut family_errors, &mut catalogue_errors);
+                }
                 if family_errors.is_empty() && catalogue_errors.is_empty() {
-                    crate::profiled("trial.policy", || access::check(&trial, &mut policy_errors));
+                    crate::profiled("trial.policy", || if !went("policy", "policy.full", quick.is_some_and(|q| q.policy())) {
+                        access::check(&trial, &mut policy_errors)
+                    });
                     if policy_errors.is_empty() {
-                        crate::profiled("trial.acceptance", || acceptance::check(&trial, schemas, ports, &labels, &mut acceptance_errors));
+                        crate::profiled("trial.acceptance", || if !went("acceptance", "acceptance.full", quick.is_some_and(|q| q.acceptance(schemas))) {
+                            acceptance::check(&trial, schemas, ports, &labels, &mut acceptance_errors)
+                        });
                         if acceptance_errors.is_empty() {
-                            crate::profiled("trial.confidentiality", || confidentiality::check(&trial, &typed, &labels, &mut confidentiality_errors));
+                            crate::profiled("trial.confidentiality", || if !went("confidentiality", "confidentiality.full", quick.is_some_and(|q| q.confidentiality())) {
+                                confidentiality::check(&trial, &typed, &labels, &mut confidentiality_errors)
+                            });
                         }
                     }
+                }
+                drop(stage_two);
+                for way in taken {
+                    *cache.shortcuts.entry(way).or_default() += 1;
                 }
             }
         }
     }
     if cache.capture_emit && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty()) {
-        cache.emit_world = Some((w, documents.to_vec()));
+        cache.emit_world = Some((w, documents.iter().map(|d| (*d).clone()).collect()));
     }
     if errors.is_empty() {
         if !type_errors.is_empty() { type_errors }
@@ -1903,7 +1960,7 @@ mod tests {
             .map(|p| (p.display().to_string(), crate::read_json(p).unwrap()))
             .collect();
         assert!(check(
-            &docs,
+            &docs.iter().collect::<Vec<_>>(),
             docs.len(),
             false,
             true,
@@ -1935,7 +1992,7 @@ mod tests {
             .unwrap();
         setting.1["settings"][0]["depends_on"] = json!([{"setting":"layout.absent","equals":true}]);
         let failures = check(
-            &docs,
+            &docs.iter().collect::<Vec<_>>(),
             docs.len(),
             false,
             true,
@@ -1958,7 +2015,7 @@ mod tests {
         assert_eq!(
             first,
             check(
-                &docs,
+                &docs.iter().collect::<Vec<_>>(),
                 docs.len(),
                 false,
                 true,
@@ -1992,7 +2049,7 @@ mod tests {
             .collect();
         let codes = |docs: &[(String, Value)], revision: u64| -> Vec<&'static str> {
             check(
-                docs,
+                &docs.iter().collect::<Vec<_>>(),
                 docs.len(),
                 false,
                 true,

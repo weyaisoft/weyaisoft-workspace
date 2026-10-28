@@ -761,16 +761,16 @@ The incremental shortcuts and their boundaries are:
 The malformed-put filter and phase cutoffs are reference behaviour, not acceptance
 shortcuts: malformed capsules are refused, sound entries continue, and phases after
 the first semantic refusal remain unchecked. Family, catalogue, policy, acceptance
-and confidentiality have no incremental shortcut in this stage.
+and confidentiality have their shortcuts in stage two, below.
 
 Stage one still copies snapshot indexes, document/text bookkeeping and port maps;
 it rebuilds the private trial's child index. Global catalogue value/type checks and
 standalone traces remain in resolve/types because changed capsule targets can
 alter their diagnostics. Text-key ledger maintenance scans the shared references.
 Delete-reference checks scan every surviving capsule so their refusals are complete.
-Family, catalogue, policy, acceptance and confidentiality still check the whole
-trial world, unchanged; these are stage-two work. A shared structural hub can
-make the affected closure large, so this is not a claim that every edit is cheap.
+Stage two, below, covers family, catalogue, policy, acceptance and confidentiality.
+A shared structural hub can make the affected closure large, so this is not a claim
+that every edit is cheap.
 
 `cargo test --offline -p capsule-compiler --test incremental` compares 221 generated
 change sets each at 500 and 2,000 capsules, including accepted new puts and deletes,
@@ -790,6 +790,105 @@ and failed prototype remain available alongside the merged-checkout results.
 Round two retains these historical timings: its fallbacks do not change the valid
 change-ten path (accepted baseline, sound puts, valid revision increments, no
 deletes or diagnostics). They are not measurements of refusing change sets.
+
+## Incremental change-set checks, stage two
+
+The world-wide phases (family, catalogue, policy, acceptance and confidentiality)
+also check a change set incrementally (`src/incremental.rs`). When the session holds
+an accepted baseline, it summarises that world as the trial of a change set that
+changes nothing: the same world at the next revision, which is what every trial's
+untouched part is. Every stored trace is older than a trial, so this differs from the
+baseline's own check. The summary exists only if all five phases accept that null
+trial. It splits each phase into units: a capsule's checks, a stored setting value,
+a stored trace. While it builds them, the world records every capsule each unit looks
+up, along with every ports or provenance entry and every label node it asks about.
+A trial reruns only the units of changed capsules and the units that read one. The
+rest give the summary's result, which is empty.
+
+Changed capsules are stage one's dependency closure (touched capsules, their readers
+and their structural components): the only capsules whose declarations, ports or
+provenance can differ from the summarised world. A unit that raises anything sends
+its whole phase to the full check, so every refusal, and the order of refusals, comes
+from the full traversal, as in stage one.
+
+| Shortcut | Sound condition and fallback |
+| --- | --- |
+| Null-trial summary | Built when the baseline is accepted and held (stage one's `ready`), at its world revision; another revision rebuilds it. If the null trial is refused by any world-wide phase, or any unit raises something, there is no summary and every trial runs the full phases. Only change sets reach it: extra declarations, cache revision changes and full audits keep the full path. |
+| Prose only | Every put replaces an existing capsule, changing only revision and text (stage one's revision-and-prose reuse), with no deletes or earlier diagnostics. The world-wide phases never read a capsule's text or revision except in one place: an older trace's secret handle must not name a later revision than its secret's. A +1 increment can only satisfy that check. All five phases give the summary's empty result. Any other field changed: units. |
+| Family | Reads only the capsule and its type, and change sets don't change types. Only touched capsules are checked. Anything raised: the full family and catalogue phase. |
+| Catalogue | Only package membership reads capsules. The summary keeps which packages declare each capsule, and only touched members are checked, in those packages. Versions, the ledger, migrations and package declarations read no capsule and match the summary. Anything raised: the full phase. |
+| Policy | Units: each capsule's values, menu (with every linked menu) and keymap; each stored value; each trace's access against its target's reach. Changed units and their readers rerun. The app-wide binding check reruns over every keymap now used, from the summary's per-capsule keymap use adjusted for the reruns. Type policies are unchanged. Anything raised: the full phase. |
+| Labels | The confidentiality dataflow is kept as each capsule's own contribution (edges and marks over numbered nodes), with what each contribution read and each component's receivers. A trial rebuilds the contributions of changed capsules and of those that read one, then reruns reachability with the removed edges and marks taken out and the new ones added. If no contribution differs, the summary's labels stand. Label nodes whose value differs are reported, so checks that asked about them rerun even when they read no changed capsule (an event carries a label far from its emitter). |
+| Acceptance | Units: each test, and each trace (with the labels above). Changed units, units that read a changed capsule, and units that asked about a changed label node rerun. Anything raised: the full phase. |
+| Confidentiality | Units: each effect's secret reachability (its ports and provenance, and the secrets that arrive), and each trace's redaction rules. Rerun as for acceptance. Anything raised: the full phase. |
+
+`Session::shortcuts` counts which path each trial took (`prose`, `units` or `full`,
+then per phase its name or `<phase>.full`), for tests and profiling.
+
+`world_wide_shortcuts_match_full_reports` in `tests/incremental.rs` aims at each
+shortcut, at 500 and 2,000 capsules. Each case must give the full check's report
+exactly and take the path named:
+
+- Prose only, and prose beside a semantic edit.
+- A family member edited with its binding kept, and a binding of the wrong kind.
+- A package member owned by another package.
+- Menu readers rechecked and accepted, and refused.
+- A used keymap's global binding conflict.
+- A stored value's capsule edited.
+- A new program node outside, and then inside, a trace's access.
+- Test and trace readers rechecked and accepted.
+- A test without an expectation.
+- Labels that change but stay redacted, and labels that change a trace must redact.
+- Another world revision's summary, and the held world left untouched.
+
+The generated-trials test also requires every path to be taken.
+`rebuilt_labels_match_full_labels_and_report_nodes_changed_from_afar` (unit test)
+checks the labels rebuild against full labels:
+
+- A secret emitter hides a trigger's pc through its event. The trigger read nothing
+  that changed, but its node is reported.
+- Removing the mark un-hides it.
+- A new capsule's nodes are numbered after the summary's.
+
+[Stage-two timings](../../tools/worldgen/incremental-stage-two.md) and
+[stage-one timings](../../tools/worldgen/incremental-stage-one.md) (ticket 475's
+commit) were run on the same host with the same harness. Each times change-ten and a
+semantic variant (each of its ten capsules also given `secret: false`, which the
+world-wide phases read) against held 2,000/10,000/50,000 worlds, release, median of
+three. At 50,000 capsules:
+
+| | Full reference | Stage one | Stage two |
+| --- | ---: | ---: | ---: |
+| change-ten, whole check | 2.53-2.67 s | 0.888 s | 0.323 s |
+| change-ten, world-wide phases | 0.55 s | 0.560 s | 0.000001 s |
+| semantic, whole check | | 0.961 s | 0.427 s |
+| semantic, world-wide phases | | 0.543 s | 0.002 s |
+
+change-ten changes only prose, so it takes the prose shortcut; the semantic variant
+reruns units. The summary is built during the warm-up check, which these timings
+exclude. What still scales with world size: stage one's snapshot copies, the trial's
+child index, the label reachability pass when a contribution changes, and the session
+walking the baseline document list. Checks borrow immutable parsed documents;
+they do not clone every baseline JSON value before constructing a private trial.
+
+The timing script rejects a whole incremental check whose median is 0.5 s or more
+at 50,000 capsules, as soon as those three runs finish. This includes every phase
+and setup within the check, alongside the retained stage-one phase-ratio target.
+Run `python -B tools/worldgen/test-time-changes.py -f` for the timing gate's boundary
+tests. Saved results retain completed observations when a target fails.
+
+The [round-two Windows recheck](../../tools/worldgen/incremental-stage-two-round-two.json)
+stopped at a 0.548880 s median for change-ten at 50,000 capsules. After borrowing
+the baseline documents, the [complete recheck](../../tools/worldgen/incremental-stage-two-borrowed.md)
+measured 0.144447 s for change-ten and 0.256566 s for its semantic variant on
+`windows-host`. Each is the median of three release runs; the original Linux
+measurements above remain unchanged.
+
+The [round-three merge recheck](../../tools/worldgen/incremental-stage-two-merged.md)
+checks the round-two tree (`39c99a4`) with local `origin/main` (`00488c5`) merged in.
+The compiler behavior is unchanged. All 27 release measurements matched the full
+report; at 50,000 capsules the whole-check medians were 0.163224 s for change-ten
+and 0.268657 s for its semantic variant.
 
 ## Remaining work
 

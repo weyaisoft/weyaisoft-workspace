@@ -1,6 +1,7 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
 //! Setting policy and static trace access. Confidentiality and execution acceptance stay separate.
-use super::{nearest, policy, World};
+// trace: ARC-0014 IMP-0010 REQ-0025 BRN-0023 BRN-0039
+use super::{nearest, policy, Entry, World};
 use crate::{entries, list, s, Diagnostic, Phase};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -309,7 +310,8 @@ fn trace(
         }
     }
 }
-pub(super) fn check(w: &World, errors: &mut Vec<Diagnostic>) {
+/// The types' own policies: a logic type must leave the logic group on.
+fn type_policies(w: &World, errors: &mut Vec<Diagnostic>) {
     for e in w.table("type").values() {
         if e.value["logic"].is_object() && policy(&e.value, "logic.bypassed") == "off" {
             issue(
@@ -321,96 +323,98 @@ pub(super) fn check(w: &World, errors: &mut Vec<Diagnostic>) {
             );
         }
     }
-    let mut used = BTreeSet::new();
-    for (id, e) in w.table("capsule") {
-        let c = &e.value;
-        let Some(t) = w.get("type", s(&c["type"]["id"])) else {
-            continue;
-        };
-        for (key, v) in entries(&c["values"]) {
-            if ["off", "locked"].contains(&policy(t, key)) {
-                issue(
-                    errors,
-                    "A_SETTING_POLICY",
-                    id,
-                    &format!("{}.values.{key}", e.path),
-                    format!(
-                        "setting {key} is {} for type {}",
-                        policy(t, key),
-                        s(&t["id"])
-                    ),
-                );
-            }
-            if key == "design.parts" {
-                for (part, _) in entries(v) {
-                    if !list(&t["parts"]).iter().any(|p| s(&p["name"]) == part) {
-                        issue(
-                            errors,
-                            "A_SETTING_PART",
-                            id,
-                            &format!("{}.values.{key}.{part}", e.path),
-                            "capsule type has no such style part",
-                        );
-                    }
-                }
-            }
-        }
-        if policy(t, "interaction.menu") != "off" {
-            menu(
-                w,
-                c,
-                t,
-                s(value(w, c, t, "interaction.menu")),
-                &mut BTreeSet::new(),
-                1,
-                &format!("{}.values.interaction.menu", e.path),
+}
+/// One capsule's own values, the menu it offers (through every linked menu) and its keymap. Returns the keymap it
+/// uses, whose app-wide bindings `globals` compares with every other used keymap's.
+pub(super) fn capsule_unit(w: &World, id: &str, e: &Entry, errors: &mut Vec<Diagnostic>) -> Option<String> {
+    let c = &e.value;
+    let t = w.get("type", s(&c["type"]["id"]))?;
+    for (key, v) in entries(&c["values"]) {
+        if ["off", "locked"].contains(&policy(t, key)) {
+            issue(
                 errors,
+                "A_SETTING_POLICY",
+                id,
+                &format!("{}.values.{key}", e.path),
+                format!(
+                    "setting {key} is {} for type {}",
+                    policy(t, key),
+                    s(&t["id"])
+                ),
             );
         }
-        if policy(t, "interaction.keymap") != "off" {
-            let km_id = s(value(w, c, t, "interaction.keymap"));
-            if let Some(km) = w.get("capsule", km_id) {
-                let at = format!("{}.values.interaction.keymap", e.path);
-                if km["type"]["id"] != "keymap" {
+        if key == "design.parts" {
+            for (part, _) in entries(v) {
+                if !list(&t["parts"]).iter().any(|p| s(&p["name"]) == part) {
                     issue(
                         errors,
-                        "A_KEYMAP_TYPE",
+                        "A_SETTING_PART",
                         id,
-                        &at,
-                        "keymap capsule has a different type",
+                        &format!("{}.values.{key}.{part}", e.path),
+                        "capsule type has no such style part",
                     );
-                    continue;
-                }
-                used.insert(km_id.to_string());
-                let kt = w.get("type", "keymap").unwrap_or(&Value::Null);
-                for (i, b) in list(&value(w, km, kt, "content.keymap.bindings")["bindings"])
-                    .iter()
-                    .enumerate()
-                {
-                    let target = &b["target"];
-                    if b["scope"] != "global"
-                        && target.get("capsule").is_none()
-                        && target["kind"] == "setting"
-                        && policy(t, s(&target["setting"])) == "off"
-                    {
-                        issue(
-                            errors,
-                            "A_KEYMAP_SETTING_OFF",
-                            id,
-                            &format!(
-                                "{}.values.content.keymap.bindings.bindings[{i}].target.setting",
-                                w.table("capsule")[km_id].path
-                            ),
-                            "keymap changes a setting switched off for this type",
-                        );
-                    }
                 }
             }
         }
     }
+    if policy(t, "interaction.menu") != "off" {
+        menu(
+            w,
+            c,
+            t,
+            s(value(w, c, t, "interaction.menu")),
+            &mut BTreeSet::new(),
+            1,
+            &format!("{}.values.interaction.menu", e.path),
+            errors,
+        );
+    }
+    if policy(t, "interaction.keymap") == "off" {
+        return None;
+    }
+    let km_id = s(value(w, c, t, "interaction.keymap"));
+    let km = w.get("capsule", km_id)?;
+    let at = format!("{}.values.interaction.keymap", e.path);
+    if km["type"]["id"] != "keymap" {
+        issue(
+            errors,
+            "A_KEYMAP_TYPE",
+            id,
+            &at,
+            "keymap capsule has a different type",
+        );
+        return None;
+    }
+    let kt = w.get("type", "keymap").unwrap_or(&Value::Null);
+    for (i, b) in list(&value(w, km, kt, "content.keymap.bindings")["bindings"])
+        .iter()
+        .enumerate()
+    {
+        let target = &b["target"];
+        if b["scope"] != "global"
+            && target.get("capsule").is_none()
+            && target["kind"] == "setting"
+            && policy(t, s(&target["setting"])) == "off"
+        {
+            issue(
+                errors,
+                "A_KEYMAP_SETTING_OFF",
+                id,
+                &format!(
+                    "{}.values.content.keymap.bindings.bindings[{i}].target.setting",
+                    w.table("capsule")[km_id].path
+                ),
+                "keymap changes a setting switched off for this type",
+            );
+        }
+    }
+    Some(km_id.to_string())
+}
+/// App-wide keymap bindings: each global trigger is bound by at most one used keymap.
+pub(super) fn globals(w: &World, used: &BTreeSet<String>, errors: &mut Vec<Diagnostic>) {
     let mut globals = BTreeMap::new();
     for id in used {
-        let e = &w.table("capsule")[&id];
+        let e = &w.table("capsule")[id];
         for (i, b) in list(&e.value["values"]["content.keymap.bindings"]["bindings"])
             .iter()
             .enumerate()
@@ -420,11 +424,11 @@ pub(super) fn check(w: &World, errors: &mut Vec<Diagnostic>) {
             }
             let key = trigger(&b["trigger"]);
             if let Some(other) = globals.get(&key) {
-                if other != &id {
+                if other != id {
                     issue(
                         errors,
                         "A_GLOBAL_BINDING",
-                        &id,
+                        id,
                         &format!("{}.values.content.keymap.bindings.bindings[{i}]", e.path),
                         format!("{key} is bound app-wide here and in {other}"),
                     );
@@ -434,55 +438,72 @@ pub(super) fn check(w: &World, errors: &mut Vec<Diagnostic>) {
             }
         }
     }
+}
+/// One stored setting value against its setting's scopes and its capsule type's policy.
+pub(super) fn value_unit(w: &World, e: &Entry, errors: &mut Vec<Diagnostic>) {
+    let v = &e.value;
+    let id = s(&v["capsule"]);
+    let key = s(&v["setting"]);
+    if let Some(d) = w.get("setting", key) {
+        if v["scope"] != "override" && !list(&d["scopes"]).contains(&v["scope"]) {
+            issue(
+                errors,
+                "A_VALUE_SCOPE",
+                id,
+                &format!("{}.scope", e.path),
+                "setting does not allow this value scope",
+            );
+        }
+        for (scope, field) in [("personal", "person"), ("locale", "locale")] {
+            if v["scope"] == scope && s(&v[field]).is_empty() {
+                issue(
+                    errors,
+                    "A_VALUE_SUBJECT",
+                    id,
+                    &format!("{}.{field}", e.path),
+                    format!("a {scope} value needs its {field}"),
+                );
+            }
+        }
+        if v["scope"] != "override" && v.get("enabled").is_some() {
+            issue(
+                errors,
+                "A_VALUE_ENABLED",
+                id,
+                &format!("{}.enabled", e.path),
+                "only an override has enabled",
+            );
+        }
+    }
+    if let Some(t) = w
+        .get("capsule", id)
+        .and_then(|c| w.get("type", s(&c["type"]["id"])))
+    {
+        if ["off", "locked"].contains(&policy(t, key)) {
+            issue(
+                errors,
+                "A_VALUE_POLICY",
+                id,
+                &format!("{}.setting", e.path),
+                format!("setting is {} for this capsule's type", policy(t, key)),
+            );
+        }
+    }
+}
+/// One trace's access list against its target's static reach (computed for it alone).
+pub(super) fn trace_unit(w: &World, doc: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnostic>) {
+    let readable = access(w, s(&doc["target"]["capsule"]));
+    trace(w, doc, cap, path, &readable, errors);
+}
+pub(super) fn check(w: &World, errors: &mut Vec<Diagnostic>) {
+    type_policies(w, errors);
+    let mut used = BTreeSet::new();
+    for (id, e) in w.table("capsule") {
+        used.extend(capsule_unit(w, id, e, errors));
+    }
+    globals(w, &used, errors);
     for e in &w.values {
-        let v = &e.value;
-        let id = s(&v["capsule"]);
-        let key = s(&v["setting"]);
-        if let Some(d) = w.get("setting", key) {
-            if v["scope"] != "override" && !list(&d["scopes"]).contains(&v["scope"]) {
-                issue(
-                    errors,
-                    "A_VALUE_SCOPE",
-                    id,
-                    &format!("{}.scope", e.path),
-                    "setting does not allow this value scope",
-                );
-            }
-            for (scope, field) in [("personal", "person"), ("locale", "locale")] {
-                if v["scope"] == scope && s(&v[field]).is_empty() {
-                    issue(
-                        errors,
-                        "A_VALUE_SUBJECT",
-                        id,
-                        &format!("{}.{field}", e.path),
-                        format!("a {scope} value needs its {field}"),
-                    );
-                }
-            }
-            if v["scope"] != "override" && v.get("enabled").is_some() {
-                issue(
-                    errors,
-                    "A_VALUE_ENABLED",
-                    id,
-                    &format!("{}.enabled", e.path),
-                    "only an override has enabled",
-                );
-            }
-        }
-        if let Some(t) = w
-            .get("capsule", id)
-            .and_then(|c| w.get("type", s(&c["type"]["id"])))
-        {
-            if ["off", "locked"].contains(&policy(t, key)) {
-                issue(
-                    errors,
-                    "A_VALUE_POLICY",
-                    id,
-                    &format!("{}.setting", e.path),
-                    format!("setting is {} for this capsule's type", policy(t, key)),
-                );
-            }
-        }
+        value_unit(w, e, errors);
     }
     let mut reads = BTreeMap::new();
     for e in &w.traces {
