@@ -59895,9 +59895,27 @@ files:
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
-  reason: Ticket 339 - document test and trace acceptance, reused earlier checks, older-shape relaxations
-    and confidentiality as the only deferred check.
+  reason: Ticket 355 - document image emission, canonical bytes, source maps, refusal behavior and the
+    confidentiality gate that currently prevents end-to-end emission.
   references:
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 355 - retain the app-image origin for compiled renderer inputs and source maps.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 355 - retain the compiled-image boundary and source provenance.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 355 - preserve the image contract and validation evidence.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 355 - reviewed image fields, named sources, canonical encoding and schema validation.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 355 - implement the emit phase and CLI while retaining the complete-check gate.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 355 - emitted capsules carry their type's renderer id and checked image contract.
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
@@ -59982,7 +60000,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 079bfadbd814f6b432e8a0ab4d7bd2c8c0f761ce70bcaa516ebabf6f6b9c0cfe
+  reviewed_sha256: 76e63612f6248c948bf9c7cd763aa042d8a5579501ccea0215720e5da1a9c994
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -60093,8 +60111,26 @@ files:
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
-  reason: Native check command with coded diagnostics and validated CLI arguments.
+  reason: Ticket 355 - expose emit with a required output path; write only after a complete accepted check.
   references:
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 355 - retain the app-image origin for compiled renderer inputs and source maps.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 355 - retain the compiled-image boundary and source provenance.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 355 - preserve the image contract and validation evidence.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 355 - reviewed image fields, named sources, canonical encoding and schema validation.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 355 - implement the emit phase and CLI while retaining the complete-check gate.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 355 - emitted capsules carry their type's renderer id and checked image contract.
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
@@ -60179,7 +60215,227 @@ files:
     reviewed_revision: 1
     review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
       semantic phases exist.
-  reviewed_sha256: 6f9f5679c2304ca5b4353c5b9372dae2ece8cf07ae6ff1a51d25c2b8e42a0b98
+  reviewed_sha256: 5e1b15a42bb9dd8096531772bd13bc46c3434d08b559590dcbab3dd9dae8bf79
+- path: crates/capsule-compiler/src/canonical.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 355 - canonical UTF-16 JSON, ECMAScript numbers and schema-index SHA-256.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  reviewed_sha256: 0e5e84a6b70ce7d06f8ae22d9b6c9aab8820903fe08880a4d77c8795d2d85b95
+- path: crates/capsule-compiler/src/emit.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 355 - compile a snapshot to a schema-checked image with pins, layers, graphs and sources.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  reviewed_sha256: e09747547f8062b33cf8d14638df00c7516d74e1f83401319b5cca49dc37b756
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -60289,8 +60545,17 @@ files:
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
-  reason: Ticket 339 - expose the acceptance verdict and narrow the remaining stop to confidentiality.
+  reason: Ticket 355 - expose canonical image bytes through an emit API gated by the complete checker.
   references:
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 355 - reviewed image fields, named sources, canonical encoding and schema validation.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 355 - implement the emit phase and CLI while retaining the complete-check gate.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 355 - emitted capsules carry their type's renderer id and checked image contract.
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
@@ -60387,7 +60652,7 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Ticket 292 - shared parse contract and JavaScript-compatible numeric decoding.
-  reviewed_sha256: 396a5fb96d87779e58c1c7b399a2a7e730412b054801dbb22771c9e2a9d04922
+  reviewed_sha256: e1d63386880dfe4e0ab2da942c4c44e1a7023893020a815ba9ab23cae4e768e5
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -60691,9 +60956,18 @@ files:
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
-  reason: Ticket 339 - run cached acceptance and private trial checks after policy and index child membership
-    during component traversal without changing reach semantics.
+  reason: Ticket 355 - retain a candidate snapshot only for emission requests and build the image after
+    the complete Session checker accepts.
   references:
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 355 - reviewed image fields, named sources, canonical encoding and schema validation.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 355 - implement the emit phase and CLI while retaining the complete-check gate.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 355 - emitted capsules carry their type's renderer id and checked image contract.
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
@@ -60794,7 +61068,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 5bf7c04b5a418b813bb27f943b2f05481c7c23af450a9570fffd2218ff44ced1
+  reviewed_sha256: a0dbee1b8097367ad3d7df4c97d028edfc131a481b3fd96dec300aa5aabfbeb8
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -61420,6 +61694,116 @@ files:
     review_note: Ticket 181 - LF for the generated files the drift check compares; reviewed against revision
       1.
   reviewed_sha256: 140728e5e1af18622205ad19bf49aeb50b0ec4d893be89894b1f5b49835fd0bd
+- path: crates/capsule-compiler/tests/emit.rs
+  role: test
+  mode: inline
+  reason: Ticket 355 - verify the emit CLI refuses without creating or replacing an image file.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
+      compilation, layer contracts and deterministic schema-checked output.
+  reviewed_sha256: c682d30bbbc3a10c15433a87f0d3a45eec859589c2026c48715a17fd27c4793a
 - path: crates/capsule-types/Cargo.toml
   role: implementation
   mode: inline

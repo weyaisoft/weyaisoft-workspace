@@ -1,5 +1,6 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014
 use capsule_compiler::{check, Options};
+// trace: ARC-0011 IMP-0009 REQ-0023 BRN-0022 BRN-0024 BRN-0028
 use std::io::{BufRead, Write};
 
 fn argument(args: &mut impl Iterator<Item = String>, flag: &str) -> String {
@@ -22,12 +23,15 @@ fn main() {
         return;
     }
     let batch = command.as_deref() == Some("check-batch");
-    if command.as_deref() != Some("check") && !batch {
-        eprintln!("Usage: capc check [--schemas DIR] [--world-revision N] [--corpus-entry FILE] [FILE ...]\n       capc check-batch [--schemas DIR] (JSON [inputs, world_revision] lines on stdin)");
+    let emit = command.as_deref() == Some("emit");
+    let mut output = None;
+    if command.as_deref() != Some("check") && !batch && !emit {
+        eprintln!("Usage: capc check [--schemas DIR] [--world-revision N] [--corpus-entry FILE] [FILE ...]\n       capc emit --output FILE [--schemas DIR] [--world-revision N] [FILE ...]\n       capc check-batch [--schemas DIR] (JSON [inputs, world_revision] lines on stdin)");
         std::process::exit(2)
     }
     while let Some(arg) = args.next() {
         match arg.as_str() {
+            "--output" if emit => output = Some(std::path::PathBuf::from(argument(&mut args, "--output"))),
             "--schemas" => options.root = argument(&mut args, "--schemas").into(),
             "--world-revision" => {
                 let value = argument(&mut args, "--world-revision");
@@ -80,7 +84,18 @@ fn main() {
         }
         return;
     }
-    let report = check(&options);
+    let report = if emit {
+        let path = output.unwrap_or_else(|| { eprintln!("emit requires --output FILE (image with embedded source map)"); std::process::exit(2) });
+        match capsule_compiler::emit(&options) {
+            Ok(bytes) => {
+                if let Err(error) = std::fs::write(&path, bytes) {
+                    eprintln!("cannot write {}: {error}", path.display()); std::process::exit(2);
+                }
+                return;
+            }
+            Err(report) => report,
+        }
+    } else { check(&options) };
     for refusal in &report.refusals {
         println!("{}", refusal.json())
     }

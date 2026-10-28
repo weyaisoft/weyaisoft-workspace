@@ -1,5 +1,6 @@
 <!-- trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 -->
-# Capsule compiler: S3 stage eight
+# Capsule compiler: S3 checks and app-image emission
+<!-- trace: ARC-0011 IMP-0009 REQ-0023 BRN-0022 BRN-0024 BRN-0028 -->
 
 This stage ports parse, schema checking, reference resolution, types, static logic,
 text, family binding, catalogue evolution, ownership and access policy, and test/trace
@@ -225,7 +226,47 @@ confidential outcomes and paths, and the consistency of opaque outcome markers.
 `C_REMAINING_CHECKS_UNIMPLEMENTED` at `remaining` and exits 1. The diagnostic names
 the one unported check: confidentiality.
 
+## App image and source map
+
+`capc emit --output target/app-image.json [--schemas DIR] [FILE ...]` checks the same
+snapshot as `check`, then writes canonical UTF-8 JSON with one closing line feed.
+The source map is embedded: compiled ports, settings and layers, graph nodes,
+wires, edges, states, transitions and text entries carry their source pointers.
+Declarations remain exactly as written. Residual capsule references are walked by
+their declared value types and pinned; ordinary data that happens to look like an
+id remains data. Family intent and description are expanded without replacing a
+member's title. Renderer ids come from the type; capabilities are empty as the
+image contract requires until IMP-0026 supplies them.
+
+Settings carry the six ordered layer descriptors and lock/scope closures, rather
+than a stored resolved-value cache. The shared/personal/override stores remain
+runtime inputs. Programs receive deterministic topological evaluation orders
+(stateful inputs break current-evaluation dependencies); scripts retain all flow
+edges, catch filters, data wires and cleanup entries; machines retain states,
+actions in run order, priority-sorted transitions, guards and owned nodes.
+Text tables include locale and package declarations. Catalogue versions and the
+digest of the image's declared-value schema dependencies identify the contract.
+Schema, catalogue, type and package references use names, never list positions.
+Canonical ordering uses UTF-16 keys and ECMAScript number spellings. Exact decimals
+stay strings, and secret declarations retain handles, never secret values.
+
+Emission requires the complete checker to accept. A refusal exits 1 with the usual
+diagnostics and leaves the output absent or unchanged. An argument or output I/O
+error exits 2. Parent directories must already exist. The library's `emit` function
+returns the same bytes; sessions retain an emission snapshot only when requested.
+Queued change sets are checked proposals; emission describes the loaded declarations,
+and does not apply or save those proposals.
+
+On this base, confidentiality still produces `C_REMAINING_CHECKS_UNIMPLEMENTED`,
+so **no valid corpus example can yet emit end to end**. Direct phase tests build
+worlds without bypassing the CLI gate: alerts/errors, programs/loops/families,
+machines, packages and secret handles. They check the image schema, source targets,
+typed pins, locks, reference digest parity, repeat determinism and reversed document
+loading. CLI tests verify refusals preserve an existing file. Once confidentiality
+lands, the existing emit command can proceed after its check succeeds.
+
 ## Differential results and regressions
+
 
 `cargo test --offline` runs native unit tests and the differential
 integration test. Node executes the reference checker only in the test harness.
@@ -361,5 +402,5 @@ definition changed. Semantic questions remain for their own stages.
 
 Confidentiality remains unported.
 Those checks must reach corpus parity before the complete compiler can accept a
-world. `capc` cannot yet replace `validate.mjs`. Runtime execution, saving changes, images and type
+world. `capc` cannot yet replace `validate.mjs`. Runtime execution, saving changes and type
 generation are outside this stage.

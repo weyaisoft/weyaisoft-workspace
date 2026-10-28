@@ -1,0 +1,1061 @@
+// trace: BRN-0025 REQ-0024 ARC-0011 IMP-0009 TST-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 REQ-0023
+//! The app image is derived from one checked snapshot; no runtime settings cache or secret values are stored here.
+use super::{policy, types, World};
+use crate::{
+    canonical::{json as canonical, sha256, text_order},
+    entries, integer, list, s,
+    schema::Schemas,
+    Diagnostic, Phase,
+};
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
+fn error(code: &'static str, cap: &str, path: &str, message: impl Into<String>) -> Diagnostic {
+    let mut e = Diagnostic::new(Phase::Emit, code, cap, path, message);
+    e.fix =
+        "Provide a complete, unambiguous checked snapshot and its installed image schema.".into();
+    e
+}
+fn esc(key: &str) -> String {
+    key.replace('~', "~0").replace('/', "~1")
+}
+fn source(kind: &str, id: &str, path: &str) -> Value {
+    let mut v = json!({"path":path});
+    v[kind] = json!(id);
+    v
+}
+fn below(src: &Value, path: &str) -> Value {
+    let mut v = src.clone();
+    v["path"] = json!(format!("{}{path}", s(&src["path"])));
+    v
+}
+fn pin(w: &World, id: &str) -> Result<Value, Diagnostic> {
+    let c = w.get("capsule", id).ok_or_else(|| {
+        error(
+            "E_EMIT_PIN",
+            id,
+            "$",
+            format!("cannot pin unknown capsule {id}"),
+        )
+    })?;
+    Ok(json!({"capsule":id,"revision":c["revision"]}))
+}
+fn port_pin(w: &World, v: &Value) -> Result<Value, Diagnostic> {
+    let mut p = pin(w, s(&v["capsule"]))?;
+    p["port"] = v["port"].clone();
+    Ok(p)
+}
+fn node(w: &World, id: &str, src: Value) -> Result<Value, Diagnostic> {
+    let mut p = pin(w, id)?;
+    p["source"] = src;
+    Ok(p)
+}
+fn expanded_text(w: &World, c: &Value, seen: &mut BTreeSet<String>) -> Result<Value, Diagnostic> {
+    let mut text = c["text"].clone();
+    if let Some(parent) = c["family"]["of"].as_str() {
+        if !seen.insert(parent.into()) {
+            return Err(error(
+                "E_EMIT_FAMILY",
+                s(&c["id"]),
+                "/family",
+                "family expansion contains a cycle",
+            ));
+        }
+        let family = w.get("capsule", parent).ok_or_else(|| {
+            error(
+                "E_EMIT_FAMILY",
+                s(&c["id"]),
+                "/family",
+                "family is unavailable",
+            )
+        })?;
+        let inherited = expanded_text(w, family, seen)?;
+        for field in ["intent", "description"] {
+            if inherited[field].is_string() {
+                text[field] = inherited[field].clone();
+            }
+        }
+        seen.remove(parent);
+    }
+    Ok(text)
+}
+fn order_strings(values: &mut [Value]) {
+    values.sort_by(|a, b| text_order(s(a), s(b)));
+}
+
+fn typed(
+    w: &World,
+    vt: &Value,
+    v: &Value,
+    at: &str,
+    refs: &mut BTreeMap<String, String>,
+    kinds: &mut BTreeSet<String>,
+) {
+    if v.is_null() || !vt.is_object() {
+        return;
+    }
+    let kind = s(&vt["kind"]);
+    kinds.insert(kind.into());
+    match kind {
+        "ref" if vt["to"] == "capsule" && v.is_string() => {
+            refs.insert(at.into(), s(v).into());
+        }
+        "optional" => typed(w, &vt["of"], v, at, refs, kinds),
+        "list" => {
+            for (i, x) in list(v).iter().enumerate() {
+                typed(w, &vt["item"], x, &format!("{at}/{i}"), refs, kinds)
+            }
+        }
+        "map" | "object" => {
+            for (key, x) in entries(v) {
+                let t = if kind == "map" {
+                    &vt["value"]
+                } else {
+                    &vt["fields"][key]
+                };
+                typed(w, t, x, &format!("{at}/{}", esc(key)), refs, kinds)
+            }
+        }
+        "union" => typed(
+            w,
+            &vt["cases"][s(&v["case"])],
+            &v["value"],
+            &format!("{at}/value"),
+            refs,
+            kinds,
+        ),
+        "interval" => {
+            for key in ["lo", "hi", "best"] {
+                typed(w, &vt["of"], &v[key], &format!("{at}/{key}"), refs, kinds)
+            }
+        }
+        "menu" => menu_refs(&v["items"], &format!("{at}/items"), refs),
+        "keymap" => {
+            for (i, b) in list(&v["bindings"]).iter().enumerate() {
+                let target = &b["target"];
+                let at = format!("{at}/bindings/{i}/target");
+                for key in ["capsule", "menu"] {
+                    if let Some(id) = target[key].as_str() {
+                        refs.insert(format!("{at}/{key}"), id.into());
+                    }
+                }
+                if target["kind"] == "setting" && target.get("value").is_some() {
+                    if let Some(d) = w.get("setting", s(&target["setting"])) {
+                        typed(
+                            w,
+                            &d["value_type"],
+                            &target["value"],
+                            &format!("{at}/value"),
+                            refs,
+                            kinds,
+                        )
+                    }
+                }
+            }
+        }
+        _ => {}
+    }
+}
+fn menu_refs(rows: &Value, at: &str, refs: &mut BTreeMap<String, String>) {
+    for (i, item) in list(rows).iter().enumerate() {
+        let at = format!("{at}/{i}");
+        if item["kind"] == "menu" {
+            refs.insert(format!("{at}/menu"), s(&item["menu"]).into());
+        } else if item["kind"] == "submenu" {
+            menu_refs(&item["items"], &format!("{at}/items"), refs)
+        }
+    }
+}
+fn residual(
+    w: &World,
+    c: &Value,
+    schemas: &Schemas,
+    kinds: &mut BTreeSet<String>,
+) -> BTreeMap<String, String> {
+    let rules = &schemas.docs["urn:capsuleer:app-image:1"]["$defs"]["ResidualReferences"]["const"];
+    let mut refs = BTreeMap::new();
+    let o = &c["logic"]["op"];
+    for rule in list(&rules["op_params"]) {
+        let param = s(&rule["param"]);
+        if list(&rule["ops"]).contains(&o["name"])
+            && o[param].is_string()
+            && (rule.get("when_on").is_none() || list(&rule["when_on"]).contains(&o["on"]))
+        {
+            refs.insert(
+                format!("/declaration/logic/op/{param}"),
+                s(&o[param]).into(),
+            );
+        }
+    }
+    for (i, b) in list(&c["bindings"]).iter().enumerate() {
+        if list(&rules["binding_kinds"]).contains(&b["source"]["kind"]) {
+            refs.insert(
+                format!("/declaration/bindings/{i}/source/ref"),
+                s(&b["source"]["ref"]).into(),
+            );
+        }
+    }
+    for (key, v) in entries(&c["values"]) {
+        if let Some(d) = w.get("setting", key) {
+            typed(
+                w,
+                &d["value_type"],
+                v,
+                &format!("/declaration/values/{}", esc(key)),
+                &mut refs,
+                kinds,
+            )
+        }
+    }
+    for (key, f) in entries(&c["state_fields"]) {
+        typed(
+            w,
+            &f["value_type"],
+            &f["default"],
+            &format!("/declaration/state_fields/{}/default", esc(key)),
+            &mut refs,
+            kinds,
+        )
+    }
+    if o.get("value").is_some() {
+        typed(
+            w,
+            &o["value_type"],
+            &o["value"],
+            "/declaration/logic/op/value",
+            &mut refs,
+            kinds,
+        )
+    }
+    refs
+}
+fn digest(schemas: &Schemas, kinds: &BTreeSet<String>) -> Result<String, Diagnostic> {
+    let mut pending = vec!["urn:capsuleer:app-image:1".to_string()];
+    // The same schema ids used by the shared typed-value checker; these are also its literal schema lookups.
+    for kind in kinds {
+        if let Some(id) = value_schema(kind) {
+            pending.push(id.into());
+        }
+    }
+    fn refs(v: &Value, pending: &mut Vec<String>) {
+        match v {
+            Value::Array(a) => {
+                for v in a {
+                    refs(v, pending)
+                }
+            }
+            Value::Object(o) => {
+                if let Some(r) = o.get("$ref").and_then(Value::as_str) {
+                    let uri = r.split('#').next().unwrap();
+                    if !uri.is_empty() {
+                        pending.push(uri.into());
+                    }
+                }
+                for v in o.values() {
+                    refs(v, pending)
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut reached = BTreeSet::new();
+    while let Some(id) = pending.pop() {
+        if !reached.insert(id.clone()) {
+            continue;
+        }
+        let doc = schemas.docs.get(&id).ok_or_else(|| {
+            error(
+                "E_EMIT_SCHEMA",
+                "",
+                "$.built_against.schema_index",
+                format!("image depends on missing schema {id}"),
+            )
+        })?;
+        refs(doc, &mut pending);
+    }
+    let mut ids = reached.into_iter().map(Value::String).collect::<Vec<_>>();
+    order_strings(&mut ids);
+    Ok(sha256(canonical(&json!(ids)).as_bytes()))
+}
+fn value_schema(kind: &str) -> Option<&'static str> {
+    match kind {
+        "menu" => Some("urn:capsuleer:menu:1"),
+        "keymap" => Some("urn:capsuleer:keymap:1"),
+        "style" => Some("urn:capsuleer:design:1"),
+        _ => None,
+    }
+}
+fn wires(w: &World, c: &Value) -> Result<Value, Diagnostic> {
+    let id = s(&c["id"]);
+    let mut rows = vec![];
+    for (i, wire) in list(&c["wires"]).iter().enumerate() {
+        rows.push(json!({"from":port_pin(w,&wire["from"])? ,"to":port_pin(w,&wire["to"])? ,"source":source("capsule",id,&format!("/wires/{i}"))}));
+    }
+    rows.sort_by(|a, b| {
+        text_order(s(&a["to"]["capsule"]), s(&b["to"]["capsule"]))
+            .then_with(|| text_order(s(&a["to"]["port"]), s(&b["to"]["port"])))
+    });
+    Ok(json!(rows))
+}
+fn owned(w: &World, id: &str) -> Vec<String> {
+    w.table("capsule")
+        .iter()
+        .filter(|(_, e)| types::container(w, &e.value).is_some_and(|c| s(&c["id"]) == id))
+        .map(|(id, _)| id.clone())
+        .collect()
+}
+fn program(w: &World, c: &Value) -> Result<Value, Diagnostic> {
+    let id = s(&c["id"]);
+    let mut nodes = owned(w, id).into_iter().collect::<BTreeSet<_>>();
+    for wire in list(&c["wires"]) {
+        for end in ["from", "to"] {
+            let x = s(&wire[end]["capsule"]);
+            if x != id {
+                nodes.insert(x.into());
+            }
+        }
+    }
+    let mut incoming = nodes
+        .iter()
+        .map(|n| (n.clone(), BTreeSet::new()))
+        .collect::<BTreeMap<_, _>>();
+    for wire in list(&c["wires"]) {
+        let from = s(&wire["from"]["capsule"]);
+        let to = s(&wire["to"]["capsule"]);
+        // Stateful destinations consume their previous state; their update does not order this evaluation.
+        let stateful = w.get("capsule", to).is_some_and(|c| {
+            w.get("op", s(&w.op(c)["name"]))
+                .is_some_and(|o| o["stateful"] == true)
+        });
+        if from != id && to != id && !stateful {
+            incoming.get_mut(to).unwrap().insert(from.to_string());
+        }
+    }
+    let mut order = vec![];
+    while !incoming.is_empty() {
+        let next = incoming
+            .iter()
+            .filter(|(_, i)| i.is_empty())
+            .map(|(id, _)| id)
+            .min_by(|a, b| text_order(a, b))
+            .cloned()
+            .ok_or_else(|| {
+                error(
+                    "E_EMIT_ORDER",
+                    id,
+                    "/wires",
+                    "program has no acyclic evaluation order",
+                )
+            })?;
+        incoming.remove(&next);
+        for edges in incoming.values_mut() {
+            edges.remove(&next);
+        }
+        order.push(node(w, &next, source("capsule", &next, ""))?);
+    }
+    let mut out = json!({"revision":c["revision"],"order":order,"wires":wires(w,c)?,"source":source("capsule",id,"")});
+    if c["verdict"].is_object() {
+        let mut p = port_pin(w, &c["verdict"])?;
+        p["source"] = source("capsule", id, "/verdict");
+        out["verdict"] = p;
+    }
+    Ok(out)
+}
+fn script(w: &World, c: &Value) -> Result<Value, Diagnostic> {
+    let id = s(&c["id"]);
+    let mut steps = owned(w, id);
+    steps.sort_by(|a, b| text_order(a, b));
+    let steps = steps
+        .iter()
+        .map(|n| node(w, n, source("capsule", n, "")))
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut edges = vec![];
+    for (i, e) in list(&c["flow"]).iter().enumerate() {
+        let mut out = json!({"from":pin(w,s(&e["from"]))?,"exit":e["exit"],"to":pin(w,s(&e["to"]))?,"source":source("capsule",id,&format!("/flow/{i}"))});
+        if e["codes"].is_array() {
+            let mut codes = list(&e["codes"]).to_vec();
+            order_strings(&mut codes);
+            out["codes"] = json!(codes);
+        }
+        edges.push(out);
+    }
+    edges.sort_by(|a, b| {
+        text_order(s(&a["from"]["capsule"]), s(&b["from"]["capsule"]))
+            .then_with(|| text_order(s(&a["exit"]), s(&b["exit"])))
+            .then_with(|| text_order(s(&a["to"]["capsule"]), s(&b["to"]["capsule"])))
+            .then_with(|| text_order(&canonical(&a["codes"]), &canonical(&b["codes"])))
+    });
+    let mut out = json!({"revision":c["revision"],"steps":steps,"edges":edges,"wires":wires(w,c)?,"source":source("capsule",id,"")});
+    if let Some(end) = c["finally"].as_str() {
+        out["finally"] = node(w, end, source("capsule", id, "/finally"))?;
+    }
+    Ok(out)
+}
+fn machine(w: &World, c: &Value) -> Result<Value, Diagnostic> {
+    let id = s(&c["id"]);
+    let m = &c["machine"];
+    let mut states = json!({});
+    for (i, state) in list(&m["states"]).iter().enumerate() {
+        let mut out = json!({"source":source("capsule",id,&format!("/machine/states/{i}"))});
+        for phase in ["entry", "exit"] {
+            out[phase] = json!(list(&state[phase])
+                .iter()
+                .enumerate()
+                .map(|(j, n)| node(
+                    w,
+                    s(n),
+                    source("capsule", id, &format!("/machine/states/{i}/{phase}/{j}"))
+                ))
+                .collect::<Result<Vec<_>, _>>()?);
+        }
+        states[s(&state["name"])] = out;
+    }
+    let mut transitions = vec![];
+    for (i, t) in list(&m["transitions"]).iter().enumerate() {
+        let mut out = t.clone();
+        out["priority"] = json!(integer(&t["priority"]).unwrap_or(0.0));
+        out["source"] = source("capsule", id, &format!("/machine/transitions/{i}"));
+        if t["guard"].is_object() {
+            out["guard"] = port_pin(w, &t["guard"])?;
+        }
+        transitions.push(out);
+    }
+    transitions.sort_by(|a, b| {
+        text_order(s(&a["from"]), s(&b["from"]))
+            .then_with(|| text_order(s(&a["event"]), s(&b["event"])))
+            .then_with(|| {
+                integer(&b["priority"])
+                    .unwrap()
+                    .partial_cmp(&integer(&a["priority"]).unwrap())
+                    .unwrap()
+            })
+            .then_with(|| text_order(s(&a["to"]), s(&b["to"])))
+    });
+    let mut nodes = w
+        .table("capsule")
+        .iter()
+        .filter(|(_, e)| s(&e.value["home"]["capsule"]) == id)
+        .map(|(id, _)| id.clone())
+        .collect::<Vec<_>>();
+    nodes.sort_by(|a, b| text_order(a, b));
+    Ok(
+        json!({"revision":c["revision"],"initial":m["initial"],"max_steps_per_event":m["max_steps_per_event"],"states":states,"transitions":transitions,"nodes":nodes.iter().map(|n|node(w,n,source("capsule",n,""))).collect::<Result<Vec<_>,_>>()?,"wires":wires(w,c)?,"source":source("capsule",id,"/machine")}),
+    )
+}
+pub(super) fn build(
+    w: &World,
+    documents: &[(String, Value)],
+    schemas: &Schemas,
+) -> Result<Value, Vec<Diagnostic>> {
+    build_inner(w, documents, schemas).map_err(|e| vec![e])
+}
+fn build_inner(
+    w: &World,
+    documents: &[(String, Value)],
+    schemas: &Schemas,
+) -> Result<Value, Diagnostic> {
+    if !schemas.docs.contains_key("urn:capsuleer:app-image:1") {
+        return Err(error(
+            "E_EMIT_SCHEMA",
+            "",
+            "$",
+            "the installed app-image schema is missing",
+        ));
+    }
+    let mut setting_sources = BTreeMap::new();
+    let mut type_sources = BTreeMap::new();
+    let mut op_sources = BTreeMap::new();
+    let mut text = json!({});
+    let mut core = 0.0f64;
+    let mut catalogue = 0.0f64;
+    for (_, doc) in documents {
+        let tag = s(&doc["schema"]);
+        if tag == "capsuleer/core@1" {
+            core = core.max(integer(&doc["version"]).unwrap_or(0.0));
+        }
+        if tag == "capsuleer/setting-catalogue@1" {
+            catalogue = catalogue.max(integer(&doc["version"]).unwrap_or(0.0));
+        }
+        for (field, table) in [
+            ("settings", &mut setting_sources),
+            ("types", &mut type_sources),
+            ("ops", &mut op_sources),
+        ] {
+            for item in list(&doc[field]) {
+                let name = s(&item[if field == "ops" { "name" } else { "id" }]);
+                let src = if tag == "capsuleer/package@1" {
+                    source(
+                        "package",
+                        s(&doc["name"]),
+                        &format!("/{field}/{}", esc(name)),
+                    )
+                } else {
+                    source(
+                        "catalogue",
+                        if tag == "capsuleer/setting-catalogue@1" {
+                            "settings"
+                        } else {
+                            "core"
+                        },
+                        &format!("/{field}/{}", esc(name)),
+                    )
+                };
+                table.insert(name.to_string(), src);
+            }
+        }
+        if tag == "capsuleer/capsule-type@1" {
+            type_sources.insert(s(&doc["id"]).into(), source("type", s(&doc["id"]), ""));
+        }
+        let (locale, values, src) = if tag == "capsuleer/text@1" {
+            (
+                s(&doc["locale"]),
+                &doc["entries"],
+                source("text", s(&doc["locale"]), "/entries"),
+            )
+        } else if tag == "capsuleer/package@1" {
+            (
+                "en-GB",
+                &doc["text"],
+                source("package", s(&doc["name"]), "/text"),
+            )
+        } else {
+            continue;
+        };
+        if !text[locale].is_object() {
+            text[locale] = json!({});
+        }
+        for (key, v) in entries(values) {
+            text[locale][key] = json!({"text":v,"source":below(&src,&format!("/{}",esc(key)))});
+        }
+    }
+    let mut errors = vec![];
+    let ports = types::check(w, schemas, &mut errors);
+    if let Some(e) = errors.into_iter().next() {
+        return Err(error("E_EMIT_PORTS", &e.capsule, &e.path, e.message));
+    }
+    let mut image = json!({"schema":"capsuleer/app-image@1","format_version":1,"built_against":{"core":core,"setting_catalogue":catalogue,"schema_index":""},"capsules":{},"programs":{},"scripts":{},"machines":{},"text":text});
+    let mut kinds = BTreeSet::new();
+    for (id, entry) in w.table("capsule") {
+        let c = &entry.value;
+        let tid = s(&c["type"]["id"]);
+        let t = w
+            .get("type", tid)
+            .ok_or_else(|| error("E_EMIT_TYPE", id, "/type", "capsule type is unavailable"))?;
+        let type_src = type_sources
+            .get(tid)
+            .cloned()
+            .unwrap_or_else(|| source("type", tid, ""));
+        let mut out = json!({"declaration":c,"renderer":t["renderer"],"text":expanded_text(w,c,&mut BTreeSet::new())?,"ports":[],"settings":{},"capabilities":[],"source":source("capsule",id,"")});
+        if let Some(home) = c["home"]["capsule"].as_str() {
+            let mut p = pin(w, home)?;
+            p["host"] = c["home"]["host"].clone();
+            out["home"] = p;
+        }
+        if let Some(family) = c["family"]["of"].as_str() {
+            let mut provides = vec![];
+            for field in ["intent", "description"] {
+                if out["text"][field].is_string() {
+                    provides.push(format!("/text/{field}"));
+                }
+            }
+            provides.sort_by(|a, b| text_order(a, b));
+            out["family"] =
+                json!({"of":pin(w,family)?,"binding":c["family"]["binding"],"provides":provides});
+        }
+        let refs = residual(w, c, schemas, &mut kinds);
+        let mut pins = json!({});
+        for (at, target) in refs {
+            pins[at] = pin(w, &target)?;
+        }
+        if !pins.as_object().unwrap().is_empty() {
+            out["pins"] = pins;
+        }
+        let mut resolved = ports.get(id).cloned().unwrap_or_default();
+        for p in &mut resolved {
+            let declared = list(&c["ports"])
+                .iter()
+                .position(|d| d["name"] == p["name"]);
+            let type_port = list(&t["ports"]).iter().find(|d| d["name"] == p["name"]);
+            p["source"] = if let Some(i) = declared {
+                source("capsule", id, &format!("/ports/{i}"))
+            } else if type_port.is_some() {
+                below(&type_src, &format!("/ports/{}", esc(s(&p["name"]))))
+            } else {
+                op_sources
+                    .get(s(&w.op(c)["name"]))
+                    .cloned()
+                    .unwrap_or_else(|| source("capsule", id, "/logic/op"))
+            };
+            for flag in ["required", "many"] {
+                if p[flag].is_null() {
+                    p.as_object_mut().unwrap().remove(flag);
+                }
+            }
+        }
+        resolved.sort_by(|a, b| {
+            text_order(s(&a["direction"]), s(&b["direction"]))
+                .then_with(|| text_order(s(&a["name"]), s(&b["name"])))
+        });
+        out["ports"] = json!(resolved);
+        for (key, e) in w.table("setting") {
+            let pol = policy(t, key);
+            let own = c["values"].get(key);
+            let td = t["defaults"].get(key);
+            if pol == "on" && own.is_none() && td.is_none() {
+                continue;
+            }
+            let ds = setting_sources.get(key).cloned().ok_or_else(|| {
+                error(
+                    "E_EMIT_SOURCE",
+                    id,
+                    &format!("/settings/{key}"),
+                    "setting has no source document",
+                )
+            })?;
+            let policy_key = if t["policy"].get(key).is_some() {
+                key.clone()
+            } else {
+                let group = format!("group:{}", key.split('.').next().unwrap());
+                if t["policy"].get(&group).is_some() {
+                    group
+                } else {
+                    "*".into()
+                }
+            };
+            let ps = if t["policy"].get(&policy_key).is_some() {
+                below(&type_src, &format!("/policy/{}", esc(&policy_key)))
+            } else {
+                below(&type_src, "/policy")
+            };
+            let mut setting = json!({"policy":pol,"source":ps});
+            if pol != "off" {
+                let mut layers = json!({"catalogue_default":{"value":e.value["default"],"source":below(&ds,"/default")},"type_default":{"empty":true},"own":{"empty":true}});
+                if let Some(v) = td {
+                    layers["type_default"] = json!({"value":v,"source":below(&type_src,&format!("/defaults/{}",esc(key)))});
+                }
+                if let Some(v) = own {
+                    layers["own"] = json!({"value":v,"source":source("capsule",id,&format!("/values/{}",esc(key)))});
+                }
+                let ss = below(&ds, "/scopes");
+                let shared = list(&e.value["scopes"])
+                    .iter()
+                    .find(|v| ["system", "shared", "locale"].contains(&s(v)));
+                layers["shared"] = if let Some(v) = shared {
+                    json!({"store":v,"source":ss})
+                } else {
+                    json!({"closed":"scope","source":ss})
+                };
+                layers["personal"] = if list(&e.value["scopes"]).iter().any(|v| v == "personal") {
+                    json!({"store":"personal","source":ss})
+                } else {
+                    json!({"closed":"scope","source":ss})
+                };
+                layers["global_override"] = json!({"store":"override","source":ss});
+                if pol == "locked" {
+                    for layer in ["own", "shared", "personal", "global_override"] {
+                        layers[layer] = json!({"closed":"locked","source":ps});
+                    }
+                }
+                for v in layers.as_object().unwrap().values() {
+                    if let Some(value) = v.get("value") {
+                        typed(
+                            w,
+                            &e.value["value_type"],
+                            value,
+                            "",
+                            &mut BTreeMap::new(),
+                            &mut kinds,
+                        );
+                    }
+                }
+                setting["layers"] = layers;
+            }
+            out["settings"][key] = setting;
+        }
+        image["capsules"][id] = out;
+        match s(&w.op(c)["name"]) {
+            "program" => image["programs"][id] = program(w, c)?,
+            "script" => image["scripts"][id] = script(w, c)?,
+            "state_machine" => image["machines"][id] = machine(w, c)?,
+            _ => {}
+        }
+    }
+    image["built_against"]["schema_index"] = json!(digest(schemas, &kinds)?);
+    let schema = &schemas.docs["urn:capsuleer:app-image:1"];
+    let errors = schemas.check(schema, &image, "$", schema, "");
+    if let Some(e) = errors.first() {
+        return Err(error(
+            "E_EMIT_SCHEMA",
+            &e.capsule,
+            &e.path,
+            format!("emitted image violates its schema: {}", e.message),
+        ));
+    }
+    Ok(image)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::{Path, PathBuf};
+    fn root() -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas")
+    }
+    fn documents(names: &[&str]) -> Vec<(String, Value)> {
+        let mut paths = [
+            "catalogue/settings.json",
+            "catalogue/setting-ledger.json",
+            "catalogue/core.json",
+            "catalogue/text.en-GB.json",
+        ]
+        .iter()
+        .map(|p| root().join(p))
+        .collect::<Vec<_>>();
+        paths.extend(
+            std::fs::read_dir(root().join("themes"))
+                .unwrap()
+                .map(|e| e.unwrap().path())
+                .filter(|p| p.extension().is_some_and(|e| e == "json")),
+        );
+        paths.extend(
+            names
+                .iter()
+                .map(|p| root().join("examples/valid").join(format!("{p}.json"))),
+        );
+        paths
+            .into_iter()
+            .map(|p| {
+                (
+                    p.display().to_string(),
+                    serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap(),
+                )
+            })
+            .collect()
+    }
+    fn world(docs: &[(String, Value)]) -> World {
+        let mut w = World::default();
+        for kind in [
+            "setting",
+            "unit",
+            "type",
+            "op",
+            "trigger",
+            "event",
+            "effect",
+            "error",
+            "capsule",
+            "renderer",
+            "log level",
+        ] {
+            w.tables.insert(kind, BTreeMap::new());
+        }
+        let mut errors = vec![];
+        for (p, v) in docs {
+            w.add(v, p, &mut errors);
+        }
+        assert!(errors.is_empty(), "{errors:?}");
+        w
+    }
+    fn schemas() -> Schemas {
+        let mut errors = vec![];
+        let s = Schemas::load(&root(), &mut errors);
+        assert!(errors.is_empty(), "{errors:?}");
+        s
+    }
+    fn named<'a>(mut v: &'a Value, pointer: &str) -> Option<&'a Value> {
+        for key in pointer
+            .split('/')
+            .skip(1)
+            .map(|s| s.replace("~1", "/").replace("~0", "~"))
+        {
+            v = if v.is_array() {
+                v.as_array()?
+                    .iter()
+                    .find(|x| x["id"] == key || x["name"] == key)?
+            } else {
+                v.get(&key)?
+            };
+        }
+        Some(v)
+    }
+    fn verify_sources(image: &Value, w: &World, docs: &[(String, Value)]) {
+        fn visit(v: &Value, w: &World, docs: &[(String, Value)]) {
+            if let Some(src) = v.get("source").filter(|s| s["path"].is_string()) {
+                let path = s(&src["path"]);
+                let found = if let Some(id) = src["capsule"].as_str() {
+                    w.get("capsule", id).and_then(|c| c.pointer(path))
+                } else if let Some(id) = src["type"].as_str() {
+                    w.get("type", id).and_then(|c| named(c, path))
+                } else {
+                    docs.iter().find_map(|(_, d)| {
+                        let tag = s(&d["schema"]);
+                        let matches = if let Some(cat) = src["catalogue"].as_str() {
+                            tag == if cat == "core" {
+                                "capsuleer/core@1"
+                            } else {
+                                "capsuleer/setting-catalogue@1"
+                            }
+                        } else if let Some(package) = src["package"].as_str() {
+                            tag == "capsuleer/package@1" && d["name"] == package
+                        } else {
+                            tag == "capsuleer/text@1" && d["locale"] == src["text"]
+                        };
+                        if !matches {
+                            return None;
+                        }
+                        if src["text"].is_string() {
+                            d.pointer(path)
+                        } else {
+                            named(d, path)
+                        }
+                    })
+                };
+                assert!(found.is_some(), "source does not exist: {src}");
+            }
+            match v {
+                Value::Object(o) => {
+                    for (key, v) in o {
+                        if key != "source" {
+                            visit(v, w, docs)
+                        }
+                    }
+                }
+                Value::Array(a) => {
+                    for v in a {
+                        visit(v, w, docs)
+                    }
+                }
+                _ => {}
+            }
+        }
+        visit(image, w, docs)
+    }
+    #[test]
+    fn image_schema_sources_graphs_and_families() {
+        let schemas = schemas();
+        for (fixture, names) in [
+            (
+                "alerts-and-errors",
+                vec!["logic-script", "error-handling", "text.en-GB"],
+            ),
+            (
+                "damp-and-loop",
+                vec![
+                    "program-damp",
+                    "rule-gate",
+                    "rule-minimum",
+                    "cell-family",
+                    "cell-humidity",
+                    "loop-exits-effects",
+                    "text.en-GB",
+                ],
+            ),
+            ("machines", vec!["state-machines"]),
+        ] {
+            let docs = documents(&names);
+            let w = world(&docs);
+            let image = build(&w, &docs, &schemas).unwrap_or_else(|e| panic!("{fixture}: {e:?}"));
+            verify_sources(&image, &w, &docs);
+            let expected: Value = serde_json::from_str(
+                &std::fs::read_to_string(
+                    root().join(format!("examples/app-image/valid/{fixture}.json")),
+                )
+                .unwrap(),
+            )
+            .unwrap();
+            assert_eq!(
+                canonical(&image["built_against"]),
+                canonical(&expected["built_against"]),
+                "{fixture}: schema dependency digest"
+            );
+            assert_eq!(
+                image["capsules"].as_object().unwrap().len(),
+                expected["capsules"].as_object().unwrap().len()
+            );
+            for (id, entry) in entries(&image["capsules"]) {
+                assert_eq!(entry["declaration"], w.table("capsule")[id].value);
+                assert!(entry["capabilities"].as_array().unwrap().is_empty());
+                if entry["family"].is_object() {
+                    for p in list(&entry["family"]["provides"]) {
+                        assert_eq!(
+                            entry.pointer(s(p)),
+                            w.get("capsule", s(&entry["family"]["of"]["capsule"]))
+                                .unwrap()
+                                .pointer(s(p))
+                        );
+                    }
+                }
+            }
+            for section in ["programs", "scripts", "machines"] {
+                assert_eq!(
+                    image[section].as_object().unwrap().len(),
+                    expected[section].as_object().unwrap().len()
+                );
+                for (id, e) in entries(&expected[section]) {
+                    for field in if section == "programs" {
+                        vec!["order"]
+                    } else if section == "scripts" {
+                        vec!["steps"]
+                    } else {
+                        vec!["nodes"]
+                    } {
+                        assert_eq!(
+                            list(&image[section][id][field])
+                                .iter()
+                                .map(|x| &x["capsule"])
+                                .collect::<Vec<_>>(),
+                            list(&e[field])
+                                .iter()
+                                .map(|x| &x["capsule"])
+                                .collect::<Vec<_>>(),
+                            "{fixture}: {id}.{field}"
+                        );
+                    }
+                }
+            }
+            let mut reversed = docs.clone();
+            reversed.reverse();
+            let other = build(&world(&reversed), &reversed, &schemas).unwrap();
+            assert_eq!(
+                canonical(&image),
+                canonical(&other),
+                "{fixture}: document order"
+            );
+            assert_eq!(
+                canonical(&image),
+                canonical(&build(&w, &docs, &schemas).unwrap()),
+                "{fixture}: repeated emission"
+            );
+        }
+    }
+    #[test]
+    fn typed_pins_locks_packages_and_secret_handles() {
+        let docs = documents(&["secrets", "package-acme", "text.en-GB"]);
+        let mut w = world(&docs);
+        let schemas = schemas();
+        // A small declared typed payload distinguishes actual references from strings that look like them.
+        let target = w.table("capsule").keys().next().unwrap().clone();
+        let value = json!({"link":target,"prose":target,"map":{"a/b~c":target}});
+        let vt = json!({"kind":"object","fields":{"link":{"kind":"ref","to":"capsule"},"prose":{"kind":"text"},"map":{"kind":"map","value":{"kind":"optional","of":{"kind":"ref","to":"capsule"}}}}});
+        let mut found = BTreeMap::new();
+        typed(
+            &w,
+            &vt,
+            &value,
+            "/declaration/logic/op/value",
+            &mut found,
+            &mut BTreeSet::new(),
+        );
+        assert_eq!(found.len(), 2);
+        assert!(found.contains_key("/declaration/logic/op/value/map/a~1b~0c"));
+        assert!(!found.contains_key("/declaration/logic/op/value/prose"));
+        let image = build(&w, &docs, &schemas).unwrap();
+        verify_sources(&image, &w, &docs);
+        let secrets = w
+            .table("capsule")
+            .iter()
+            .filter(|(_, e)| w.op(&e.value)["name"] == "secret")
+            .collect::<Vec<_>>();
+        assert!(!secrets.is_empty());
+        for (id, e) in secrets {
+            assert_eq!(image["capsules"][id]["declaration"], e.value);
+            assert!(image["capsules"][id]["declaration"]["logic"]["op"]["handle"].is_string());
+            assert!(image["capsules"][id]["declaration"]["logic"]["op"]
+                .get("value")
+                .is_none());
+        }
+        let (id, e) = w.table("capsule").iter().next().unwrap();
+        let id = id.clone();
+        let tid = s(&e.value["type"]["id"]).to_string();
+        w.tables
+            .get_mut("type")
+            .unwrap()
+            .get_mut(&tid)
+            .unwrap()
+            .value["policy"]["layout.width"] = json!("locked");
+        // Its source type is the original declaration amended alongside the world.
+        let mut docs = docs;
+        for (_, d) in &mut docs {
+            for t in d["types"].as_array_mut().into_iter().flatten() {
+                if t["id"] == tid {
+                    t["policy"]["layout.width"] = json!("locked");
+                }
+            }
+        }
+        let image = build(&w, &docs, &schemas).unwrap();
+        let setting = &image["capsules"][id]["settings"]["layout.width"];
+        for layer in ["own", "shared", "personal", "global_override"] {
+            assert_eq!(setting["layers"][layer]["closed"], "locked");
+        }
+    }
+    #[test]
+    fn digest_tracks_declared_value_schemas() {
+        let schemas = schemas();
+        let bare = digest(&schemas, &BTreeSet::new()).unwrap();
+        let menu = digest(&schemas, &BTreeSet::from(["menu".into()])).unwrap();
+        assert_ne!(bare, menu);
+        let mut changed = schemas.clone();
+        changed
+            .docs
+            .insert("urn:unused:9".into(), json!({"$id":"urn:unused:9"}));
+        assert_eq!(bare, digest(&changed, &BTreeSet::new()).unwrap());
+        changed.docs.remove("urn:capsuleer:menu:1");
+        assert_eq!(
+            digest(&changed, &BTreeSet::from(["menu".into()]))
+                .unwrap_err()
+                .code,
+            "E_EMIT_SCHEMA"
+        );
+    }
+    #[test]
+    fn family_expansion_follows_members_without_losing_their_titles() {
+        let mut w = World::default();
+        w.tables.insert("capsule", BTreeMap::new());
+        for c in [
+            json!({"id":"cells","text":{"title_key":"cells.title","intent":"Reads measurements.","description":"Presents one measured value."}}),
+            json!({"id":"cells.a","family":{"of":"cells"},"text":{"title_key":"cells.a.title"}}),
+            json!({"id":"cells.a.b","family":{"of":"cells.a"},"text":{"title_key":"cells.a.b.title"}}),
+        ] {
+            w.tables.get_mut("capsule").unwrap().insert(
+                s(&c["id"]).into(),
+                super::super::Entry {
+                    value: c,
+                    path: "fixture".into(),
+                },
+            );
+        }
+        let result = expanded_text(
+            &w,
+            w.get("capsule", "cells.a.b").unwrap(),
+            &mut BTreeSet::new(),
+        )
+        .unwrap();
+        assert_eq!(result["title_key"], "cells.a.b.title");
+        assert_eq!(result["intent"], "Reads measurements.");
+        assert_eq!(result["description"], "Presents one measured value.");
+    }
+    #[test]
+    fn value_schema_dependencies_match_reference() {
+        let mut command = std::process::Command::new("node");
+        command.current_dir(root().parent().unwrap()).args(["--input-type=module","-e",r#"
+import {newWorld,meaning} from './capsuleer-schemas/validate.mjs'
+const probe=(kind,value)=>{const get=Map.prototype.get, ids=new Set();try{Map.prototype.get=function(key){const v=get.call(this,key);if(typeof v?.$id==='string'&&key.startsWith('urn:capsuleer:'))ids.add(v.$id);return v};const w=newWorld();w.settings.set('content.probe',{id:'content.probe',group:'content',value_type:{kind},default:value});meaning(w);return ids}finally{Map.prototype.get=get}}
+const baseline=probe('bool',false), samples={menu:{items:[]},keymap:{bindings:[]},style:{base:{text_colour:'#123456'}}}, table={}
+for(const [kind,value] of Object.entries(samples))table[kind]=[...probe(kind,value)].filter(id=>!baseline.has(id)).sort()
+process.stdout.write(JSON.stringify(table))
+"#]);
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            command.creation_flags(0x08000000);
+        }
+        let out = command.output().unwrap();
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let expected: Value = serde_json::from_slice(&out.stdout).unwrap();
+        let actual = json!({"menu":[value_schema("menu").unwrap()],"keymap":[value_schema("keymap").unwrap()],"style":[value_schema("style").unwrap()]});
+        assert_eq!(expected, actual);
+    }
+}
