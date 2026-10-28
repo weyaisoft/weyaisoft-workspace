@@ -347,7 +347,8 @@ impl Schemas {
     ) -> Vec<Diagnostic> {
         self.check_patterns(schema, value, path, base, cap, &mut None)
     }
-    pub(crate) fn check_image(&self, schema: &Value, value: &Value) -> Vec<Diagnostic> {
+    /// As check, for a whole app image against the image schema, with the image cache (public for the image tests).
+    pub fn check_image(&self, schema: &Value, value: &Value) -> Vec<Diagnostic> {
         self.check_patterns(
             schema,
             value,

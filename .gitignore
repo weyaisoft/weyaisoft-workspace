@@ -92,3 +92,4 @@ $RECYCLE.BIN/
 # unslop voice samples and contribution bundles (private; never committed)
 .unslop/
 /.cargo-home/
+fork/capsule-store/target/

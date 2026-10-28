@@ -370,6 +370,103 @@ schemas the output is byte for byte what `node capsuleer-schemas/matrix.mjs` wri
 `tests/matrix.rs` checks the committed folder and a changed copy. `matrix.mjs` and its
 CI step stay until a later ticket retires them.
 
+## Ported schema tests
+
+The three JavaScript suites that still use validate.mjs (`capsuleer-schemas/app-image.test.mjs`,
+`renderer-props.test.mjs` and `matrix.test.mjs`) have cargo ports in `tests/`. They use the same fixtures, with
+compiler coverage and helper-only coverage distinguished below. A world a test edits is given to
+`Session::from_documents` as documents, and each probe is a
+world the compiler checks. Images and contracts are checked by `Schemas::check_image` and `Schemas::check`, and values
+by the compiler's value checker (a probe setting and capsule, as the JS suite does). Matrices come from
+`Session::matrix`. The JS suites, validate.mjs and their CI steps stay until a later ticket retires them.
+
+| JS check | Rust test |
+|---|---|
+| app-image: image `Port` slots and `secret`, `DeclarationFields` names exactly the capsule fields, declaration `$ref` | `app_image::the_image_schema_carries_every_capsule_field` |
+| app-image: a future capsule field is refused today, carried once the capsule schema has it, flagged until listed | `app_image::a_future_capsule_field_is_carried_once_the_capsule_schema_has_it` |
+| app-image: KIND_SCHEMAS (keymap, menu and style values checked against keymap, menu and design) | `emit::tests::value_schema_dependencies_match_reference` (unit test; runs validate.mjs) |
+| app-image: each valid image is valid, canonical, its world is valid, and built_against, pins, capsules, declarations, renderers, port order and flags, sections, wires, flow, transitions, sources and families hold | `app_image::each_valid_image_holds_exactly_its_world` |
+| app-image: deletion probes observe only references `ResidualReferences` lists | `app_image::deletion_probes_observe_only_listed_residual_references` |
+| app-image: schema_index ignores unused schemas, follows a capsule, menu or keymap major version, ignores type-shaped data | `app_image::the_schema_index_follows_the_schemas_an_image_uses` |
+| app-image: prose needs no pin; a typed setting value, a keymap target setting a capsule-typed setting and a ref in a list of records are refused without their pin and pass once pinned | `app_image::residual_references_need_pins_by_declared_type` |
+| app-image: each refused image fails for its reason (not the unedited image) and passes once fixed | `app_image::each_refused_image_fails_for_its_stated_reason` |
+| renderer-props: the table is a const; both tables and their defaults are valid; one contract per catalogue renderer at its version; synthetic contracts | `renderer_props::the_contract_tables_cover_the_catalogue_renderers`: compiler schema checks; helper-only table/catalogue comparisons and default-to-value-type wiring |
+| renderer-props: every example capsule's props pass its renderer's contract | `renderer_props::every_example_capsule_passes_its_renderers_contract`: helper-only contract enforcement on compiler-emitted declarations |
+| renderer-props: valid props resolve with defaults; refused props fail for their reason | `renderer_props::props_examples_pass_or_fail_for_their_stated_reason`: helper-only unknown/required prop checks and default resolution; values checked by compiler setting probes |
+| renderer-props: refused contracts fail for their flaw and pass once fixed | `renderer_props::refused_contracts_fail_only_for_their_flaw`: compiler schema checks; helper-only default-to-value-type wiring and closest-branch selection |
+| matrix: deterministic, current, every type, event, op and effect, no unwitnessed op, empty action columns, stale bytes refused | `matrix_views::generation_is_deterministic_and_complete`, `matrix::the_committed_matrix_is_current` |
+| matrix: each op form fed an event receives it, emit doesn't, machines receive exactly their transitions' events, gaps | `matrix_views::every_op_form_the_checker_feeds_an_event_receives_it` |
+| matrix: a transition makes a machine a receiver, probes keep a type default's dependencies, a version-2 script type is listed, a gap doesn't fail `--check` | `matrix_views::an_edited_world_lists_what_the_checker_accepts` |
+| matrix: the menu-default world is valid, a failed setup is refused, a version-2 pairing passes | `matrix_views::edited_worlds_check_as_the_matrix_probes_need` |
+| matrix: port groups, and wire probes accepted or refused for joining different types | `matrix_views::port_groups_pair_only_what_the_checker_accepts` |
+| matrix: containment probes, an event/trigger pairing, an unknown event | `matrix_views::containment_and_event_pairings_agree_with_the_checker` |
+| matrix: a schema change updates the matrix; an action with no help fails `--check` | `matrix_views::a_schema_change_updates_the_matrix_and_a_contract_error_fails_check` |
+| matrix: an event no type can raise is a contract error | `matrix_views::an_event_no_type_can_raise_is_a_contract_error` |
+
+Each refusal assertion uses the same edited input as the JS test, with its expectation derived from that input, and
+each has a control that isn't refused: the unedited image, the fixed image or contract, the same renderer's valid
+props, or the probe the JS test accepts. An image's pins are checked against what its own declarations need: each
+declaration that differs from its world is put back into the world, and the compiler's emission of that world gives
+the declaration's residual references and their targets' revisions (its emitter is the one implementation of
+residual references). The helper therefore reports a missing pin for an edited declaration, as in the JS test;
+this is not a compiler refusal of the supplied image.
+
+Where the compiler words a reason differently, the tests assert its wording:
+
+- "matches 0 of oneOf" (or anyOf) for "matches none of oneOf".
+- "unknown field default" for `unknown field "default"`.
+- "does not match <pattern>" for `"Logic Graph" does not match` (renderer-id-shape): the pattern, not the value.
+- "value is not a declared choice" for `"loud" is not one of plain, strong` (value-out-of-range).
+- The world refused for the missing `matrix_probe.extra_menu`, for validate.mjs's "invalid matrix probe setup": the
+  compiler checks the world before it probes.
+
+The compiler reports a failed `oneOf` at the union, without the closest branch's failure that validate.mjs names
+beside it. For `setting-missing-layer`, `no-props-unstated`, `required-with-default` and `unknown-value-type` the
+tests ask the compiler's checker for that branch's failures (`support::closest_errors`) and assert the JS reason
+there. Only `confidential-ports.json` is byte for byte the compiler's emission; the other committed images are
+trimmed, so each is checked as an image of its world. The matrix tests that only read the matrix read the committed
+files, which `matrix::the_committed_matrix_is_current` and the generation test show capc generates.
+
+Gaps, where the compiler doesn't do what the JS check checks:
+
+- Renderer-contract enforcement is helper-only. `renderer-props.test.mjs`'s `checkProps` assertions for every
+  example capsule and the valid/refused props fixtures are ported through `renderer_props::check_props`, which
+  creates unknown-prop and missing-required-prop errors and resolves omitted optional inputs itself. This includes
+  `table-columns-prop.json`, `chart-series-prop.json`, `setting-field-setting-prop.json`,
+  `missing-required-prop.json`, and the resolved/default comparisons in `sample-label-all.json` and
+  `sample-label-defaults.json`. Passing these tests does not establish that `capc check` enforces contracts:
+  QA's direct check accepted the props from `table-columns-prop.json` on a valid `rooms.main` replacement.
+- Renderer value/default validation is composed coverage. For `renderer-props.test.mjs`'s valid contract
+  tables, supplied prop values (`wrong-value-type.json`, `value-out-of-range.json`) and refused contract
+  `default-wrong-type.json`, `check_props`/`check_contracts` select the contract's value type and value/default;
+  `support::value_errors` then asks the compiler to check a synthetic setting. The value diagnostic comes from
+  the compiler, but applying that value type to a renderer prop or default is helper-only. Contract table/catalogue
+  membership and version comparisons in the JS table assertions are also test assertions, not compiler enforcement.
+- Image-side pin checking (app-image.test.mjs `pinErrors`, used by the valid images, the residual reference cases
+  and `missing-residual-pin`): the compiler has no check of a given image's pins against a world. The tests compose
+  one from emission, as above. `app_image::pin_errors` creates missing, wrong-revision and extra-pin errors itself.
+- Closest-branch details for app-image.test.mjs's `setting-missing-layer` and renderer-props.test.mjs's
+  `no-props-unstated`, `required-with-default` and `unknown-value-type`: `support::closest_errors` selects the
+  branch in the helper. Individual branch failures are compiler diagnostics; selecting and adding those details
+  to the aggregate refusal is helper-only.
+- A new keymap major version leaving an image without keymap values unchanged: every world carries core's
+  `keymaps.default` bindings, so no valid world lacks a keymap value. The rule is covered by
+  `emit::tests::digest_tracks_declared_value_schemas` on kind sets, and the menu case is tested both ways.
+- The KIND_SCHEMAS harness checks (sample line endings, restoring `Map.prototype.get` after a throw) test the JS
+  observer itself; there is nothing in the compiler to port.
+
+The remaining `tests/support` helpers load or edit fixtures, construct worlds/probes, format actual compiler
+diagnostics, or compare JSON. `canonical` is a test-side serializer for fixture/output comparisons, not a compiler
+API. Matrix probes use `Session::check_documents`; matrix contract refusals come from `Matrix::contract_errors`
+and stale-file checks from `Matrix::differences`. Their `status` helper concatenates those compiler results and
+does not invent refusal reasons. These ports add no renderer enforcement to the compiler.
+
+Two compiler changes serve the tests: `Schemas` is exported (the same line ticket 457 adds for the runtime), and
+`Schemas::check_image` is public, because checking whole images with its pattern cache takes the refused-image test
+from 57 to 9 seconds in a debug build. On linux-host the ports add about 64 seconds to `cargo test --offline`:
+`app_image` 20.7 (the edited residual reference cases each emit their world), `renderer_props` 6.6 and
+`matrix_views` 37.0, most of it four matrix generations of about 16 seconds each.
+
 ## Differential results and regressions
 
 `cargo test --offline` runs native unit tests and the differential
