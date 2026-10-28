@@ -9438,8 +9438,7 @@ files:
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010
-    REQ-0010 BRN-0011 REQ-0011).
+  reason: Ticket 292 - document finite-double overflow refusal and retained zero/subnormal underflow behaviour.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -9691,7 +9690,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
       and regenerated digests preserve main's trace and test schema dependencies.
-  reviewed_sha256: 8fcfcd24b534741c750d567be9138281cb114241964f66468cb111f4dc50e3a6
+  reviewed_sha256: 79113386600ac3a4f8243950a1c201c9c27ac360c4d5aa25528f27554935742b
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -19634,7 +19633,7 @@ files:
 - path: capsuleer-schemas/examples/invalid/expect.json
   role: support
   mode: manifest
-  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  reason: JSON cannot hold comments; ticket 292 adds the two signed number-overflow parse refusals.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -19860,7 +19859,7 @@ files:
     reviewed_revision: 1
     review_note: Reviewed the shared parse contract regressions for the compiler spike (ticket 114 round
       2).
-  reviewed_sha256: 76be809f397e34e7c870345575e4467340af6bdbe6a7ada5350923a7a51829af
+  reviewed_sha256: 00e83ad06a6a37ca3c5f05246426a4be05e38d3ae985a23f81101a253ab2ad99
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -39134,6 +39133,168 @@ files:
     reviewed_revision: 2
     review_note: Reviewed the shared parse contract and its stable refusal code (ticket 114 round 2).
   reviewed_sha256: 794fccdf5105806812853bfe3ed04672a4b74240c132dd9f31c95c35c2781346
+- path: capsuleer-schemas/examples/invalid/parse-number-overflow-negative.json
+  role: test
+  mode: manifest
+  reason: Ticket 292 - negative finite-double overflow refusal; JSON has no comments.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  reviewed_sha256: bf7b7ed13a804c47fe8c7bbed08a2b8a54b6ad927248ea07064ae88cf5d4e767
+- path: capsuleer-schemas/examples/invalid/parse-number-overflow-positive.json
+  role: test
+  mode: manifest
+  reason: Ticket 292 - positive finite-double overflow refusal; JSON has no comments.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 292 - reject overflowing number literals at parse with the shared code and message.
+  reviewed_sha256: f165a83158f4a9c06d78fc9ba2ede2dc17e608bd1ca0a74bc4010f0f8c9eec1a
 - path: capsuleer-schemas/examples/invalid/parse-surrogate.json
   role: test
   mode: manifest
@@ -58386,8 +58547,7 @@ files:
 - path: capsuleer-schemas/validate.mjs
   role: support
   mode: inline
-  reason: Schema checking and regressions; ticket 81 round 2 distinguishes typed state defaults from document
-    text references and checks both load and change-set validation.
+  reason: Ticket 292 - scan JSON number literals outside strings for finite-double overflow before decoding.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -58629,7 +58789,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
       regressions (ticket 114 round 2).
-  reviewed_sha256: adc83c9c577314afdf9eb263f98acefa42448582444f74dd4631d9f218b5d420
+  reviewed_sha256: 6fa5586086c2beaad01506fb16acb4427ad84bca617645ee5d653f89fe94d0c3
 - path: changelog.yaml
   role: support
   mode: inline
@@ -58651,7 +58811,7 @@ files:
 - path: crates/capsule-compiler/Cargo.toml
   role: implementation
   mode: inline
-  reason: Mapped from its trace comment (BRN-0025 REQ-0024 ARC-0009 IMP-0007).
+  reason: Ticket 292 - enable accurate float decoding for JavaScript-compatible finite boundary rounding.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -58733,12 +58893,11 @@ files:
     reviewed_revision: 1
     review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
       reviewed against revision 1.
-  reviewed_sha256: 969058e6ea7c46df7cde3a78e40e17ee7f5d87bdac1963be2a43f544c0687b46
+  reviewed_sha256: e9eb6e59595a51d31f22eb909d08fd097577cd0fc3bd207417e9fa0eef61f988
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
-  reason: Ticket 272 - document text coverage, remaining checks and the measured native bottleneck addressed
-    by isolated corpus workers with ordered results.
+  reason: Ticket 292 - document shared finite-double overflow refusal and retained underflow behaviour.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -58824,7 +58983,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 426503d1c74a59c4805e1cb3d2171d77da39950193d03f5445de035e3360d647
+  reviewed_sha256: f4d314d0680e29f453dc46349cb5d2207ce5c86cfddaa2e9ae5eaac00a09c9b7
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -58918,7 +59077,7 @@ files:
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
-  reason: Ticket 272 - run text after logic and name the remaining unported checks explicitly.
+  reason: Ticket 292 - shared finite-double parse refusal, boundary rounding and underflow regressions.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59004,7 +59163,19 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 690baca16404d63fcd0aa785774dd388f925ab265443d3078578afd3b05df058
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 292 - stored number range, finite boundary rounding, underflow and numeric strings.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 292 - shared parse contract and JavaScript-compatible numeric decoding.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 292 - shared parse contract and JavaScript-compatible numeric decoding.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 292 - shared parse contract and JavaScript-compatible numeric decoding.
+  reviewed_sha256: 4c85828c799ed48c79433a1a5457abb410c501d420c6353a713cb26a18223156
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -59628,8 +59799,8 @@ files:
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
-  reason: Tickets 250 and 272 - preserve every index and text probe while running independent corpus trials
-    in a bounded native worker pool, with immediate failure and deterministic result order.
+  reason: Ticket 292 - compare overflow codes and messages, finite boundary rounding, underflow, duplicate
+    properties and numeric strings alongside all existing phase probes.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59731,7 +59902,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 9cabc74d146ddb3eaeffd3d874ae8052f7428e31216715c8b7d5d234d4ba8bc0
+  reviewed_sha256: c9d7a4b801b97af13313fc16791be3c39f7565ceb9ea06da02d2aaea57413d12
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
