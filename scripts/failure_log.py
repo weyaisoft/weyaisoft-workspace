@@ -5,9 +5,14 @@
 Usage: python -B scripts/failure_log.py
 
 The log must match templates/schemas/failure-log.schema.json, with unique ids and real dates. A closed entry must
-name a test that exists: its file in the repository and its name in that file. Stops at the first problem.
-Requires scripts/requirements.txt.
+name a test that exists: its file in the repository and a test declared in it, read by the file's language:
+- Python (.py): a unittest method, `test_name` or `Class.test_name`.
+- Rust (.rs): a `#[test]` function by its name, not one marked `#[ignore]`.
+- JavaScript or TypeScript (.js .mjs .cjs .jsx .ts .tsx): a `test(...)` or `it(...)` call by its title.
+A name that appears only in a comment, a string or an ordinary function doesn't count, and any other kind of file
+is refused. Stops at the first problem. Requires scripts/requirements.txt.
 """
+import ast
 from datetime import date
 from pathlib import Path
 import re
@@ -16,6 +21,50 @@ import sys
 from validate_traceability import TraceError, load_yaml, require, safe_path, schema_check
 
 LOG = "packages/cas/failures.yaml"
+# Rust comments and string literals are blanked before attributes and functions are read.
+RUST_HIDDEN = re.compile(r"""\br(#*)".*?"\1|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\\n])'|//[^\n]*|/\*.*?\*/""", re.S)
+RUST_FN = re.compile(r"((?:#\[[^\]]*\]\s*)+)(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+([A-Za-z_]\w*)\s*[(<]")
+JS_TOKEN = re.compile(r"""//[^\n]*|/\*.*?\*/|`(?:\\.|[^`\\])*`|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|[A-Za-z_$][\w$]*|\S""", re.S)
+JS_SUFFIXES = {".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx"}
+
+
+def python_tests(text):
+    names = set()
+    for node in ast.walk(ast.parse(text)):
+        if isinstance(node, ast.ClassDef):
+            for item in node.body:
+                if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name.startswith("test"):
+                    names |= {item.name, f"{node.name}.{item.name}"}
+    return names
+
+
+def rust_tests(text):
+    text = RUST_HIDDEN.sub(" ", text)
+    return {name for attributes, name in RUST_FN.findall(text)
+            if re.search(r"#\[test\]", attributes) and not re.search(r"#\[ignore\b", attributes)}
+
+
+def js_tests(text):
+    tokens = [token for token in JS_TOKEN.findall(text) if not token.startswith(("//", "/*"))]
+    names = set()
+    for i, token in enumerate(tokens[:-2]):
+        title = tokens[i + 2]
+        # test('title', ...) or it("title", ...), not value.test(...), test.skip(...) or a title with ${...} in it.
+        if token in ("test", "it") and (i == 0 or tokens[i - 1] != ".") and tokens[i + 1] == "(" \
+                and title[0] in "'\"`" and "${" not in title:
+            names.add(re.sub(r"\\(.)", r"\1", title[1:-1]))
+    return names
+
+
+def declared_tests(path):
+    text = path.read_text(encoding="utf-8")
+    if path.suffix == ".py":
+        return python_tests(text)
+    if path.suffix == ".rs":
+        return rust_tests(text)
+    if path.suffix in JS_SUFFIXES:
+        return js_tests(text)
+    raise TraceError("it isn't a test file this check can read (Python, Rust, JavaScript or TypeScript)")
 
 
 def check(root, text):
@@ -43,8 +92,11 @@ def check(root, text):
                 source = safe_path(root, test["file"])
             except TraceError as exc:
                 raise TraceError(f"{label}: its test file isn't in the repository: {exc}") from None
-            found = re.search(rf"(?<!\w){re.escape(test['name'])}(?!\w)", source.read_text(encoding="utf-8", errors="replace"))
-            require(found, f"{label}: test {test['name']} isn't in {test['file']}")
+            try:
+                names = declared_tests(source)
+            except (TraceError, SyntaxError, UnicodeDecodeError) as exc:
+                raise TraceError(f"{label}: can't read the tests in {test['file']}: {exc}") from None
+            require(test["name"] in names, f"{label}: {test['file']} declares no test {test['name']}")
     return len(data["failures"]), closed
 
 

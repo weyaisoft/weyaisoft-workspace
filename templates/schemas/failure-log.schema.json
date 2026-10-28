@@ -73,7 +73,7 @@
           ]
         },
         "test": {
-          "description": "The test that proves the fix: its repository file and its name in that file.",
+          "description": "The test that proves the fix: its repository file and the test declared there (a unittest method, a Rust #[test] function or a test()/it() title).",
           "type": "object",
           "additionalProperties": false,
           "required": [

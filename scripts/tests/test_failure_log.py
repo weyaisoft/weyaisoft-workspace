@@ -1,9 +1,11 @@
 # trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0027 ARC-0009 TST-0010
 """scripts/failure_log.py: the schema, unique ids, real dates and closed entries' tests."""
 import io
+import json
 from contextlib import redirect_stdout
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,6 +33,48 @@ CLOSED = f"""\
 """
 
 
+PY_FIXTURE = '''\
+# test_in_comment
+"""test_in_docstring"""
+import unittest
+NAME = "test_in_string"
+def test_module_level(): pass
+class Cases(unittest.TestCase):
+    def test_real(self): pass
+    async def test_async(self): pass
+    def helper(self): pass
+'''
+RS_FIXTURE = '''\
+// #[test] fn in_comment() {}
+/* #[test]
+fn in_block() {} */
+const S: &str = "#[test] fn in_string() {}";
+const R: &str = r#"#[test] fn in_raw_string() {}"#;
+const Q: char = '"';
+#[test]
+#[ignore]
+fn ignored_test() {}
+/// Proves the fix.
+#[test]
+fn real_test() {}
+#[cfg(test)]
+#[test]
+fn generic_test<'a>() {}
+fn not_a_test() {}
+'''
+JS_FIXTURE = '''\
+// test('in a comment', () => {})
+/* it('in a comment', () => {}) */
+const s = "test('in a string', () => {})"
+pattern.test('called on a value')
+test.skip('skipped', () => {})
+test(`built ${name}`, () => {})
+test('a real test', () => {})
+it("another real one", () => {})
+test('quote\\'s here', () => {})
+'''
+
+
 def log(*entries):
     return "schema_version: 1\nfailures:\n" + "".join(entries) if entries else "schema_version: 1\nfailures: []\n"
 
@@ -47,12 +91,48 @@ class FailureLogTests(unittest.TestCase):
         self.assertIn("closed, each closed one naming an existing test", out.getvalue())
 
     def test_a_closed_entry_naming_a_missing_test_is_refused(self):
+        # test_x appears in this file only inside strings, which must not count as a test.
         for file, name, message in (("scripts/tests/test_no_such_file.py", "test_a_valid_log_passes", "isn't in the repository"),
-                                    (THIS, "test_" + "that_was_never_written", "isn't in " + THIS),
+                                    (THIS, "test_" + "that_was_never_written", THIS + " declares no test"),
+                                    (THIS, "test_x", THIS + " declares no test"),
                                     ("../outside.py", "test_x", "isn't in the repository")):
             with self.subTest(file=file, name=name):
                 entry = CLOSED.replace(THIS, file).replace("test_a_valid_log_passes", name)
                 with self.assertRaisesRegex(TraceError, "FAIL-0002: .*" + message):
+                    failure_log.check(ROOT, log(entry))
+
+    def test_only_declared_tests_count_in_each_supported_language(self):
+        (ROOT / "temp").mkdir(exist_ok=True)
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory(prefix="failure-log-", dir=ROOT / "temp")))
+        fixtures = {
+            "case.py": PY_FIXTURE, "case.rs": RS_FIXTURE, "case.test.ts": JS_FIXTURE, "notes.md": "test_real\n",
+            "broken.py": "class Broken(:\n",
+        }
+        for name, text in fixtures.items():
+            (folder / name).write_text(text, encoding="utf-8")
+        cases = {
+            "case.py": (["test_real", "Cases.test_real", "Cases.test_async"],
+                        ["test_in_comment", "test_in_string", "test_in_docstring", "test_module_level", "helper",
+                         "Other.test_real"]),
+            "case.rs": (["real_test", "generic_test"],
+                        ["in_comment", "in_block", "in_string", "in_raw_string", "ignored_test", "not_a_test"]),
+            "case.test.ts": (["a real test", "another real one", "quote's here"],
+                             ["in a comment", "in a string", "called on a value", "skipped", "built ${name}"]),
+        }
+        for file, (declared, absent) in cases.items():
+            path = (folder / file).relative_to(ROOT).as_posix()
+            for name in declared + absent:
+                with self.subTest(file=file, name=name):
+                    entry = CLOSED.replace(THIS, path).replace("name: test_a_valid_log_passes", f"name: {json.dumps(name)}")
+                    if name in declared:
+                        self.assertEqual(failure_log.check(ROOT, log(entry)), (1, 1))
+                    else:
+                        with self.assertRaisesRegex(TraceError, "declares no test"):
+                            failure_log.check(ROOT, log(entry))
+        for file, message in (("notes.md", "isn't a test file this check can read"), ("broken.py", "can't read the tests")):
+            with self.subTest(file=file):
+                entry = CLOSED.replace(THIS, (folder / file).relative_to(ROOT).as_posix())
+                with self.assertRaisesRegex(TraceError, message):
                     failure_log.check(ROOT, log(entry))
 
     def test_malformed_entries_are_refused(self):

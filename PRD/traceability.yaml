@@ -7845,7 +7845,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
       entry.
-  reviewed_sha256: e1bbc9fc6cf498a16493cc0df99802c9fe75161e4716b7f7d9c15af9d761fb73
+  reviewed_sha256: 1294ba1f7207451304a7271b565ddf94242f9231ded28b7be44c4436fc61d215
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -69932,7 +69932,7 @@ files:
   - id: IMP-0013
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 55c9af53ef8d5a77006380760eaa01bae7941b465d425e7944565ca33d3d4342
+  reviewed_sha256: 7c4b71663260452e81a88f25007420061808f0f78004eb0fbed203e2619e5287
 - path: scripts/git_hooks.py
   role: implementation
   mode: inline
@@ -70623,7 +70623,7 @@ files:
   - id: TST-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 7035143c71d2764c28e824f993927541ad9fbb4f5b5d8350c0d5ef112cf3f6f4
+  reviewed_sha256: b4b0fe228fb2950cce5689fedcc7e28a3a19b21347dea7e5bee55ae14d6b3b36
 - path: scripts/tests/test_git_hooks.py
   role: test
   mode: inline
@@ -71111,7 +71111,7 @@ files:
   - id: IMP-0013
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 2395dfb78f04da8af151303131cb7950368c49c45511d2538085e88bbeb4358d
+  reviewed_sha256: 3448a2b5135492dfc3520cb2d44c0239c3174ed501805c3bbc145e134829665e
 - path: templates/schemas/planning.schema.json
   role: support
   mode: manifest

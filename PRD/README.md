@@ -215,8 +215,10 @@ When building CAS turns up a schema gap or a compiler fault, add an entry to `fa
 ```
 
 To close it, set `status: closed` and add `test: {file: <repository path>, name: <test name>}` for the test that
-proves the fix. The check refuses a closed entry whose file is missing or doesn't contain that name, an open entry
-with a test, duplicate ids, impossible dates and anything else the schema doesn't allow.
+proves the fix. The name is a unittest method (`test_name` or `Class.test_name`) in a `.py` file, a `#[test]`
+function not marked `#[ignore]` in a `.rs` file, or a `test(...)`/`it(...)` title in a JavaScript or TypeScript
+file; a name only in a comment or string doesn't count, and other files are refused. The check also refuses an
+open entry with a test, duplicate ids, impossible dates and anything else the schema doesn't allow.
 
 Register the file map's merge driver once per clone as well. `.gitattributes` already sends `PRD/traceability.yaml`
 to it, and the clone's config applies to every worktree, seat checkouts included. Give the environment's Python by
