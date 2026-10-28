@@ -1,0 +1,29 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.settings",
+  "type": {
+    "id": "page",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.settings.title",
+    "intent": "Configure the capsule workspace.",
+    "description": "Settings is the page for workspace preferences."
+  },
+  "home": {
+    "capsule": "cas.app",
+    "host": "contents"
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1793225742201
+  }
+}

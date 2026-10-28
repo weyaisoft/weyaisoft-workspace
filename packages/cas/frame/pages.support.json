@@ -1,0 +1,29 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.support",
+  "type": {
+    "id": "page",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.help.title",
+    "intent": "Find guidance for using CAS.",
+    "description": "Help is the page for guidance about capsules, navigation and the workspace."
+  },
+  "home": {
+    "capsule": "cas.app",
+    "host": "contents"
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1793225742201
+  }
+}

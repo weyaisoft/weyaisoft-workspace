@@ -9719,7 +9719,247 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Documents the injected update workload and frame gate.
-  reviewed_sha256: f465d338dad08d061cf80009e80f9a8fb683a755a97aa769f2890f70285930ed
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: efe4134a6e61c4f57e74e6da38a34760af8947c0c2f83ab6143013896ca0573b
+- path: app/cas-image.json
+  role: support
+  mode: generated
+  reason: Unedited capc output for the checked CAS frame and the compiler baseline.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  generated_from:
+  - packages/cas/emit.mjs
+  - crates/capsule-compiler/src/emit.rs
+  - crates/capsule-compiler/src/lib.rs
+  - capsuleer-schemas/catalogue/core.json
+  - capsuleer-schemas/catalogue/setting-ledger.json
+  - capsuleer-schemas/catalogue/settings.json
+  - capsuleer-schemas/catalogue/text.en-GB.json
+  - capsuleer-schemas/themes/dark.json
+  - capsuleer-schemas/examples/valid/bar-left.json
+  - capsuleer-schemas/examples/valid/cell-family.json
+  - capsuleer-schemas/examples/valid/cell-humidity.json
+  - capsuleer-schemas/examples/valid/change-set-revision-base.json
+  - capsuleer-schemas/examples/valid/change-set-script.json
+  - capsuleer-schemas/examples/valid/change-set-title.json
+  - capsuleer-schemas/examples/valid/change-set-trace-snapshot.json
+  - capsuleer-schemas/examples/valid/data-value-types.json
+  - capsuleer-schemas/examples/valid/error-handling.json
+  - capsuleer-schemas/examples/valid/keymap-tables.json
+  - capsuleer-schemas/examples/valid/logic-cache.json
+  - capsuleer-schemas/examples/valid/logic-script.json
+  - capsuleer-schemas/examples/valid/logic-use-component.json
+  - capsuleer-schemas/examples/valid/logic-variables-select.json
+  - capsuleer-schemas/examples/valid/loop-exits-effects.json
+  - capsuleer-schemas/examples/valid/matrix-port-witnesses.json
+  - capsuleer-schemas/examples/valid/menu-layout.json
+  - capsuleer-schemas/examples/valid/menu-place.json
+  - capsuleer-schemas/examples/valid/menu-tables.json
+  - capsuleer-schemas/examples/valid/migration-catalogue-2.json
+  - capsuleer-schemas/examples/valid/new-type-ops.json
+  - capsuleer-schemas/examples/valid/observability.json
+  - capsuleer-schemas/examples/valid/observe-review-regressions.json
+  - capsuleer-schemas/examples/valid/package-acme.json
+  - capsuleer-schemas/examples/valid/page-rooms.json
+  - capsuleer-schemas/examples/valid/panel-header.json
+  - capsuleer-schemas/examples/valid/program-damp.json
+  - capsuleer-schemas/examples/valid/rule-gate.json
+  - capsuleer-schemas/examples/valid/rule-minimum.json
+  - capsuleer-schemas/examples/valid/run-rules.json
+  - capsuleer-schemas/examples/valid/script-tests.json
+  - capsuleer-schemas/examples/valid/secret-setting-value.json
+  - capsuleer-schemas/examples/valid/secret-trace.json
+  - capsuleer-schemas/examples/valid/secret-uses-trace.json
+  - capsuleer-schemas/examples/valid/secret-uses.json
+  - capsuleer-schemas/examples/valid/secrets.json
+  - capsuleer-schemas/examples/valid/setting-field-family.json
+  - capsuleer-schemas/examples/valid/setting-field-width.json
+  - capsuleer-schemas/examples/valid/state-and-time.json
+  - capsuleer-schemas/examples/valid/state-machines.json
+  - capsuleer-schemas/examples/valid/tab-family.json
+  - capsuleer-schemas/examples/valid/tab-lounge.json
+  - capsuleer-schemas/examples/valid/table-rooms.json
+  - capsuleer-schemas/examples/valid/test-new-script.json
+  - capsuleer-schemas/examples/valid/text.en-GB.json
+  - capsuleer-schemas/examples/valid/trace-record.json
+  - capsuleer-schemas/examples/valid/type-op-ports.json
+  - capsuleer-schemas/examples/valid/unique-record-data.json
+  - capsuleer-schemas/examples/valid/use-type-op.json
+  - capsuleer-schemas/examples/valid/value-override-opacity.json
+  - capsuleer-schemas/examples/valid/value-personal-width.json
+  - capsuleer-schemas/examples/valid/value-system-limit.json
+  - capsuleer-schemas/examples/valid/value-types-canonical.json
+  - capsuleer-schemas/schemas/app-image.schema.json
+  - capsuleer-schemas/schemas/capsule-type.schema.json
+  - capsuleer-schemas/schemas/capsule.schema.json
+  - capsuleer-schemas/schemas/change-set.schema.json
+  - capsuleer-schemas/schemas/core.schema.json
+  - capsuleer-schemas/schemas/design.schema.json
+  - capsuleer-schemas/schemas/index.json
+  - capsuleer-schemas/schemas/keymap.schema.json
+  - capsuleer-schemas/schemas/menu.schema.json
+  - capsuleer-schemas/schemas/migration.schema.json
+  - capsuleer-schemas/schemas/package.schema.json
+  - capsuleer-schemas/schemas/renderer-contracts.json
+  - capsuleer-schemas/schemas/renderer-props.schema.json
+  - capsuleer-schemas/schemas/schema-index.schema.json
+  - capsuleer-schemas/schemas/setting-catalogue.schema.json
+  - capsuleer-schemas/schemas/setting-definition.schema.json
+  - capsuleer-schemas/schemas/setting-ledger.schema.json
+  - capsuleer-schemas/schemas/setting-value.schema.json
+  - capsuleer-schemas/schemas/test.schema.json
+  - capsuleer-schemas/schemas/text.schema.json
+  - capsuleer-schemas/schemas/theme.schema.json
+  - capsuleer-schemas/schemas/trace.schema.json
+  - capsuleer-schemas/schemas/value-types.schema.json
+  - packages/cas/frame/app.json
+  - packages/cas/frame/bar.bottom.json
+  - packages/cas/frame/bar.right.json
+  - packages/cas/frame/dock.activity.json
+  - packages/cas/frame/dock.json
+  - packages/cas/frame/dock.notes.json
+  - packages/cas/frame/dock.reference.json
+  - packages/cas/frame/header.help.json
+  - packages/cas/frame/header.home.json
+  - packages/cas/frame/header.json
+  - packages/cas/frame/header.settings.json
+  - packages/cas/frame/header.title.json
+  - packages/cas/frame/navigation.help.json
+  - packages/cas/frame/navigation.home.json
+  - packages/cas/frame/navigation.json
+  - packages/cas/frame/navigation.settings.json
+  - packages/cas/frame/pages.support.json
+  - packages/cas/frame/pages.support.text.json
+  - packages/cas/frame/pages.home.json
+  - packages/cas/frame/pages.home.text.json
+  - packages/cas/frame/pages.settings.json
+  - packages/cas/frame/pages.settings.text.json
+  - packages/cas/frame/text.en-GB.json
+  reviewed_sha256: a537e14c075f98bd9c3be669906772e99231010fe6d6e4afbe93452961157f54
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -10662,6 +10902,222 @@ files:
     reviewed_revision: 4
     review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
   reviewed_sha256: 43c3a011197aa5d97ea94898c32ec8354f978c070678aa3ea2de07e3a5c6ace3
+- path: app/screenshots/cas-frame-1440x900.png
+  role: test
+  mode: generated
+  reason: Headless Chrome capture of the default CAS Home view at the named viewport.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  generated_from:
+  - app/cas-image.json
+  - app/src/App.tsx
+  - app/src/renderers.tsx
+  - app/src/image.ts
+  - app/src/style.css
+  reviewed_sha256: 8b3b57b58b977d1da0963ce7bd8c1e494d3d5ac33e962bc92aee9201bbb97645
+- path: app/screenshots/cas-frame-375x812.png
+  role: test
+  mode: generated
+  reason: Headless Chrome capture of the default CAS Home view at the named viewport.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  generated_from:
+  - app/cas-image.json
+  - app/src/App.tsx
+  - app/src/renderers.tsx
+  - app/src/image.ts
+  - app/src/style.css
+  reviewed_sha256: 11e257a8724e455b39322e40dedf53896eddd2ac0a43adcbebba95c54eff2b9b
 - path: app/src/App.test.tsx
   role: test
   mode: inline
@@ -10886,7 +11342,40 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
       image.
-  reviewed_sha256: 9d085f80ad0557f2c3fe935e975a91ac0153e81baee6fe1b046f03b55db324eb
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: eaf795d2889db417efb724a98910dbe8fd07d22fb44ca65eca03745a1ef94a2b
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -69819,6 +70308,108 @@ files:
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
   reviewed_sha256: 9fc37c6d9a4eafaf7ef887084b32273755067fb7144c2808a008ff76d5920db8
+- path: packages/cas/emit.mjs
+  role: support
+  mode: inline
+  reason: Reproduce capc emission from the sorted CAS capsule and base-locale documents.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: b5d84f583bfb6b047f192495461f888eb0eea08cf96a3e04c48e070df18db41f
 - path: packages/cas/failures.yaml
   role: support
   mode: inline
@@ -69908,6 +70499,2352 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: 5ecd20d5e286194894b8141fdc824ecde7c124a67f4ba8f6df25fcc0f73f1114
+- path: packages/cas/frame/app.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: 70d7e95d187d918e84e4919b620007e44b22834217a7534ec7fcac7cf75d623a
+- path: packages/cas/frame/bar.bottom.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: 516437840fa43bdfe444930e00b6bd27a64e7d89097a97e619432bc4e20ed33c
+- path: packages/cas/frame/bar.right.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: 145bed05afb6e35eeecbf3749059a54c8923e0c3b4640ba421544b0db963eb11
+- path: packages/cas/frame/dock.activity.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: 72d234e8880b7f324e9828ef1379923e1e63b65b19c998d0b65b5bb7f83bd4f0
+- path: packages/cas/frame/dock.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: 18d65ef9194cd0433e7bc6a37ff034e1cc12226816efd78b80ff6e9d697aa680
+- path: packages/cas/frame/dock.notes.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: 3f321cdb4f563339cc2ba28b78edf1c7a5e0682f4afcb6717947522d5af80e44
+- path: packages/cas/frame/dock.reference.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: 2becbf8ce9b1eeabcb5b50bbe864de492acee7baa393de73bc2540e9c4752f2c
+- path: packages/cas/frame/header.help.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: 39ef79dcc297d0951f658dd15e2091382a346f5cddaa8fca9910b845b854ec95
+- path: packages/cas/frame/header.home.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: 50558f648a0b4a1cb1bee66098f5433a5e977cadc82d6ac79a56ae0da66b9da4
+- path: packages/cas/frame/header.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: 16a201c2c6da3ee7430526cbe9f1fd392841b1327759f37aaa984d6bb3cf5190
+- path: packages/cas/frame/header.settings.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: ea2e8fd5e5c1c18a8912fdc123f22833c87ed1c1503183d1dc118b31b9d552a2
+- path: packages/cas/frame/header.title.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: 59c81a9aa5188f485866792ccbdfacb25e79b2815ae16b9249e3cab386031b44
+- path: packages/cas/frame/navigation.help.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: 93fb7794730238d648025b8110dba7fbdcbab5e0200f087c707b195ed91a32af
+- path: packages/cas/frame/navigation.home.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: 6f688473900325772d19766c172c8d3cbbfb3ee515ea379948a7d95a000e5748
+- path: packages/cas/frame/navigation.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: ddf05fe0c7a20d1d423c609f2bb39fe2c7a0ac956474c77df9803dd058ef6bf9
+- path: packages/cas/frame/navigation.settings.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: d8594b3e7f7f26fc46d1698c4eb442d475abf9f0b04708ab6e294bb7e73ab11f
+- path: packages/cas/frame/pages.support.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: 4ffb077d49a1dfff03befb842762ae14718f53b93f238ea1e781b8c3fcd33d2e
+- path: packages/cas/frame/pages.support.text.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: e583927357d1a66d7058b7f00253c68a70eff89b5abe220d15acd920f8c36223
+- path: packages/cas/frame/pages.home.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: 63b9b2e8b6b9083c8ecb9d7c24492cabcdb2483e9536df7e6217aeac8fdd0422
+- path: packages/cas/frame/pages.home.text.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: 4011fa1be808c9cce266e48fc5061561a8f353a1246641fbdd2c1e02f81397bf
+- path: packages/cas/frame/pages.settings.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: c13597043cc143d8db958e07ad10e973043a0708c84ef5b0de5f189e13464ad7
+- path: packages/cas/frame/pages.settings.text.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: af209d06818baa5f75f476331bfeafe1b2af73e99f9f29aa57c0191df4853057
+- path: packages/cas/frame/text.en-GB.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  reviewed_sha256: 847967eaa7892b39c9085b4a1ac93b52e22ce0269b593f9d21e2bec618c7086e
 - path: patterns.yaml
   role: support
   mode: inline

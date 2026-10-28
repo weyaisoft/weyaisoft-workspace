@@ -1,0 +1,32 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.dock.reference",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.dock.reference.title",
+    "intent": "Keep reference material within reach.",
+    "description": "Reference is a workspace tool in the three-child dock."
+  },
+  "home": {
+    "capsule": "cas.dock",
+    "host": "tabs"
+  },
+  "values": {
+    "placement.order": 2
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1793225742201
+  }
+}

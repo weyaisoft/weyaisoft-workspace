@@ -1,0 +1,27 @@
+{
+  "schema": "capsuleer/text@1",
+  "locale": "en-GB",
+  "entries": {
+    "cas.app.title": "CAS",
+    "cas.header.title": "Capsuleer",
+    "cas.navigation.title": "Navigation",
+    "cas.pages.home.title": "Home",
+    "cas.pages.home.text.title": "Home is the starting point for your workspace. Use the header tabs or navigation to find Settings and Help.",
+    "cas.pages.settings.title": "Settings",
+    "cas.pages.settings.text.title": "Settings is where you configure the workspace and the capsules you use.",
+    "cas.pages.help.title": "Help",
+    "cas.pages.help.text.title": "Help explains capsules, navigation and how to use the workspace.",
+    "cas.bar.right.title": "Workspace",
+    "cas.dock.title": "Tools",
+    "cas.dock.notes.title": "Notes",
+    "cas.dock.activity.title": "Activity",
+    "cas.dock.reference.title": "Reference",
+    "cas.bar.bottom.title": "Workspace status",
+    "cas.header.home.title": "Home",
+    "cas.header.settings.title": "Settings",
+    "cas.header.help.title": "Help",
+    "cas.navigation.home.title": "Home",
+    "cas.navigation.settings.title": "Settings",
+    "cas.navigation.help.title": "Help"
+  }
+}

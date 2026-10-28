@@ -123,7 +123,8 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, registry = r
   return <Draw id={root} ancestors={[]} />
 }
 
-const defaultImage = new URL('../demo-image.json', import.meta.url).href
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0028 ARC-0015 IMP-0014 TST-0012
+const defaultImage = new URL('../cas-image.json', import.meta.url).href
 export function App() {
   const query = useMemo(() => new URLSearchParams(window.location.search), [])
   const [loaded, setLoaded] = useState<{ image?: AppImage; error?: string }>({})

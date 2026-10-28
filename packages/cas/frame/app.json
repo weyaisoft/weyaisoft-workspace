@@ -1,0 +1,25 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.app",
+  "type": {
+    "id": "app",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.app.title",
+    "intent": "The capsule application shell.",
+    "description": "The CAS frame holds navigation, pages, edge bars and the workspace dock."
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1793225742201
+  }
+}

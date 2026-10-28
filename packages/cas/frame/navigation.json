@@ -1,0 +1,35 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.navigation",
+  "type": {
+    "id": "bar",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.navigation.title",
+    "intent": "Find the three CAS pages.",
+    "description": "The left bar lists Home, Settings and Help."
+  },
+  "home": {
+    "capsule": "cas.app",
+    "host": "contents"
+  },
+  "values": {
+    "layout.edge_order": 4,
+    "layout.thickness": 224,
+    "behaviour.opens": "selection",
+    "placement.phone": "bottom"
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1793225742201
+  }
+}

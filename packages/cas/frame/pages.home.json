@@ -1,0 +1,29 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.home",
+  "type": {
+    "id": "page",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.home.title",
+    "intent": "The starting page for the workspace.",
+    "description": "Home introduces the shell and its navigation."
+  },
+  "home": {
+    "capsule": "cas.app",
+    "host": "contents"
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1793225742201
+  }
+}
