@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 23
+revision: 24
 document: architecture
 status: draft
 title: Architecture
@@ -543,19 +543,24 @@ items:
     summary: The runtime stays on the CPU so replays match exactly (BRN-0037, decision gpu_use).
   evidence: []
 - id: ARC-0014
-  revision: 3
+  revision: 4
   kind: product_component
   title: The capsule store - a Fork database whose one write path is the change set
   description: CAS's world lives in one Fork capsule-store database - schemas, types and catalogues, capsules,
     the text table, setting values by scope, global overrides and each person's state (placements, folds,
-    layouts). Its only write is a change-set reducer that runs the compiler, built into the module, on the world
-    plus the change set and commits everything or refuses with every reason; the Fork's single writer per
-    database suits this rate of writing. A new type revision reaches every capsule of that type at the next
-    compile, and a running app image keeps the revisions it was built on until it restarts (BRN-0007). Clients
-    read by subscription into a local cache and compile the image from it. ARC-0007 later adds agents'
-    worldlines to this store. Needs spike S4 before acceptance - the compiler inside a Fork module within the
-    module's size and reducer time limits, on a representative world generated at the size CAS is planned to
-    reach, with the module's actual size and reducer time limits recorded.
+    layouts). Its only write is a change-set reducer that commits everything or refuses with every reason, with
+    the same verdict as checking the whole world plus the change set. Following the Fork's database guide
+    (decision stack_on_the_fork), that reducer stays short. The client sends only the changed values and has
+    already checked them against its cache with the compiler built for WebAssembly. The reducer, with the
+    compiler built into the module, checks only what the change set can affect - the changed capsules, what
+    refers to them, and world-wide rules through summary tables it keeps up to date in the same transaction.
+    Slow work - emitting app images and a periodic full check as an audit - runs in a scheduled reducer after
+    the commit. A new type revision reaches every capsule of that type at the next compile, and a running app
+    image keeps the revisions it was built on until it restarts (BRN-0007). Clients read by subscription into a
+    local cache and compile the image from it. ARC-0007 later adds agents' worldlines to this store. Needs spike
+    S4 before acceptance - the compiler inside a Fork module within the module's size and reducer time limits,
+    on a representative world generated at the size CAS is planned to reach, with the module's actual size, the
+    incremental check's time per change set and the reducer limits recorded.
   status: draft
   origin_ids:
   - BRN-0007
@@ -604,6 +609,8 @@ items:
     summary: Store schemas, types and catalogues, with type propagation and image pinning, and define S4's fixture (plan audit).
   - revision: 3
     summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 4
+    summary: Keep the change-set reducer short, per the Fork's database guide - clients pre-check with the wasm compiler, the reducer checks only what the change set affects with the same verdict as a full check, and image emission and a full audit run after the commit (owner's question of 2026-10-28).
   evidence: []
 - id: ARC-0015
   revision: 6
@@ -688,8 +695,8 @@ items:
     review_note: Reviewed ARC-0013 revision 4 in the plan audit; no further change needed here.
   - id: ARC-0014
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0014 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - the store's reducer now checks only what a change set affects, with the same verdict as a full check, and emits images after the commit; its one write path and all-or-nothing contract are unchanged, so no change needed here.
   history:
   - revision: 1
     summary: Draft CAS as a capsule package for owner to approve with the CAS plan.
@@ -1029,8 +1036,8 @@ items:
     review_note: Reviewed ARC-0013 revision 4 in the plan audit; no further change needed here.
   - id: ARC-0014
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0014 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - the store's reducer now checks only what a change set affects, with the same verdict as a full check, and emits images after the commit; its one write path and all-or-nothing contract are unchanged, so no change needed here.
   history:
   - revision: 1
     summary: Design signals, tokens, histories and rollback; owner approved it on 2026-10-27.
@@ -1101,8 +1108,8 @@ items:
     review_note: Reviewed ARC-0013 revision 4 in the plan audit; no further change needed here.
   - id: ARC-0014
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0014 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - the store's reducer now checks only what a change set affects, with the same verdict as a full check, and emits images after the commit; its one write path and all-or-nothing contract are unchanged, so no change needed here.
   - id: ARC-0021
     relation: depends_on
     reviewed_revision: 3
