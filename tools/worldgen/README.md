@@ -74,3 +74,21 @@ to 4.254 s at 10,000. The 2,000-capsule ten-replacement trial took 0.853 s. Emit
 at 500 and 2,000, and keep large-image emission as an explicit capacity test: it dominates native cost.
 Thirty completed trials were kept across the supervisor restart; the three 10,000-capsule emits finished
 afterward, using the same executable and byte-identical regenerated inputs.
+
+<!-- trace: ARC-0011 IMP-0009 BRN-0022 BRN-0028 -->
+## Image size and capacity experiments
+
+[The image report](image-size-b72eb04.md) breaks down the 2,000 and 10,000-capsule images,
+compares default pooling, absolute and relative body tokens, and per-app reachability, and measures gzip
+and Brotli. It retains the native check/emit observations through 100,000 capsules and fits memory
+crossings for the requested budgets. The simulated memory savings and native-to-Fork limitations are
+explicit; these are measurements for a format decision, with no compiler or contract change.
+
+`image-size.mjs image.json output.json` analyzes an existing canonical image. `image-size.test.mjs`
+checks body round trips and pooling, literal-data preservation, app closure and byte reconciliation.
+`capacity.py output-directory` reuses `time.py`'s hidden-process memory sampler, taking one run per
+workload and size, saving each result and doubling beyond 50,000 while its conservative forecast fits
+free memory. Use `--resume` only with the same compiler, commit, seed and host. `image-report.py`
+regenerates the report from the tracked raw JSON without running the compiler. See the report for
+commands, exact inputs, compression settings and the synthetic workload's limitations. Use real app
+fixtures before deciding on a token format: unique generated text prevents exact body sharing here.
