@@ -108,8 +108,8 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   const doc = root.ownerDocument, state: InputSnapshot = { raised: [], clashes: [], errors: [] }
   const maps = new Map<string, Binding[]>(), reported = new Set<string>()
   let history: { key: string; time: number }[] = [], progress = new Map<string, Set<number>>()
-  // A preview belongs to the capsule the wheel turned over; keys a binding took are held back until they're let go.
-  let preview: { use: Use; steps: number; over?: string } | undefined
+  // A preview follows its binding's scope; keys a binding took are held back until they're let go.
+  let preview: { use: Use; steps: number } | undefined
   const consumed = new Set<string>()
   let press: { pointer: number; capsule: string; timer: ReturnType<typeof setTimeout> } | undefined
   let suppressClick = false
@@ -228,7 +228,6 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     const id = owner(leaving ? event.relatedTarget : event.target)
     if (state.hovered !== id) {
       state.hovered = id
-      if (preview && preview.over !== id) cancelPreview()
       if (press && press.capsule !== id) cancelPress()
       rescope()
     }
@@ -296,8 +295,8 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     if (uses.length > 1) { cancelPreview(); clash(uses); return }
     const use = uses[0], step = Math.sign(delta), trigger = use.binding.trigger
     if (trigger.kind === 'hold_wheel' && trigger.preview) {
-      if (preview && (identity(preview.use) !== identity(use) || preview.use.capsule !== use.capsule || preview.over !== state.hovered)) cancelPreview()
-      preview = { use, steps: (preview?.steps ?? 0) + step, over: state.hovered }
+      if (preview && (identity(preview.use) !== identity(use) || preview.use.capsule !== use.capsule)) cancelPreview()
+      preview = { use, steps: (preview?.steps ?? 0) + step }
       state.preview = record(use, { direction: preview.steps >= 0 ? 'forward' : 'back', steps: Math.abs(preview.steps) })
     } else fire(uses, { direction: step > 0 ? 'forward' : 'back', steps: 1 })
   }

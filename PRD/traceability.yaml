@@ -10610,8 +10610,8 @@ files:
 - path: app/src/keys.test.tsx
   role: test
   mode: inline
-  reason: Ticket 581 round 4 - Verify key routing and cancellation of focused long presses on document
-    exit or window blur, including a fresh gesture after cancellation.
+  reason: Ticket 581 round 6 - Verify preview counts across pointer moves for global, focused and hovered
+    bindings, alongside key routing and long-press cancellation regressions.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -10725,12 +10725,12 @@ files:
     reviewed_revision: 4
     review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
       kind, clashes, dispatch records and cleanup.
-  reviewed_sha256: 3b091ad0a5ab29689e280a0e396ad67f29a5ac47f2c9b39ca1a20c7a7b868402
+  reviewed_sha256: 0fcaab27cfa12a4a3ed32eb0602b48a5aca23bd4fb3450fc2679d3968a1ed659
 - path: app/src/keys.ts
   role: implementation
   mode: inline
-  reason: Ticket 581 round 4 - Keep image-driven key routing and cancel pending long presses when pointerout
-    or pointerleave reports a document exit; window blur also cancels them.
+  reason: Ticket 581 round 6 - Keep wheel previews while their binding remains active in scope; global
+    previews retain their count when the pointer crosses capsules.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -10832,7 +10832,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
       dispatch point.
-  reviewed_sha256: e1f245bccbc515f87d18ef8ea38130291227922cc8842a081d915454125bff26
+  reviewed_sha256: f7cab7619707fda0d0cf35d478395854a5c94f140805cd30366bd502b5bfd34d
 - path: app/src/main.tsx
   role: implementation
   mode: inline

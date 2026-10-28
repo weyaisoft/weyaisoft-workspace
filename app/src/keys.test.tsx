@@ -173,9 +173,27 @@ test('a key a binding took stays held back from the browser while it repeats, an
   expect(input().raised).toHaveLength(2)
 })
 
-test('a wheel preview or built-in hovered sequence belongs to its capsule, so moving to another cancels it', () => {
+test.each([undefined, 'a'])('a global wheel preview keeps its count across hovered capsules with focus %s', focused => {
   const { at } = draw(image(capsule('a'), capsule('b'),
-    keymap('keymaps.default', { trigger: { kind: 'hold_wheel', hold: ['ctrl', 'alt'], preview: true }, target: act_('switch_layout'), scope: 'global' },
+    keymap('keymaps.default', { trigger: { kind: 'hold_wheel', hold: ['ctrl', 'alt'], preview: true }, target: act_('switch_layout'), scope: 'global' })))
+  if (focused) act(() => at(focused).focus())
+  const turn = (id: string) => fireEvent.wheel(at(id), { deltaY: 100, ctrlKey: true, altKey: true })
+  fireEvent.pointerOver(at('a')); turn('a'); turn('a')
+  expect(input().preview).toMatchObject({ capsule: focused ?? 'app', steps: 2 })
+  fireEvent.pointerOut(at('a'), { relatedTarget: at('b') }); fireEvent.pointerOver(at('b'))
+  expect(input().preview).toMatchObject({ capsule: focused ?? 'app', steps: 2 })
+  turn('b')
+  expect(input().preview).toMatchObject({ capsule: focused ?? 'app', steps: 3 })
+  expect(input().raised).toEqual([])
+  fireEvent.keyUp(document.body, { key: 'Alt', ctrlKey: true })
+  expect(input().preview).toBeUndefined()
+  expect(input().raised).toEqual([expect.objectContaining({ capsule: focused ?? 'app', scope: 'global',
+    target: act_('switch_layout'), direction: 'forward', steps: 3 })])
+})
+
+test('a built-in hovered wheel preview or sequence belongs to its hovered capsule', () => {
+  const { at } = draw(image(capsule('a'), capsule('b'),
+    keymap('keymaps.default', { trigger: { kind: 'hold_wheel', hold: ['ctrl', 'alt'], preview: true }, target: act_('switch_layout'), scope: 'hovered' },
       { trigger: { kind: 'sequence', steps: [{ key: 'h' }, { key: 'j' }] }, target: act_('help'), scope: 'hovered' })))
   const turn = (id: string) => fireEvent.wheel(at(id), { deltaY: 100, ctrlKey: true, altKey: true })
   const release = () => fireEvent.keyUp(document.body, { key: 'Alt', ctrlKey: true })
@@ -191,6 +209,25 @@ test('a wheel preview or built-in hovered sequence belongs to its capsule, so mo
   expect(input().raised).toHaveLength(1)
   press('h'); press('j')
   expect(input().raised[1]).toMatchObject({ capsule: 'b', target: act_('help') })
+})
+
+test.each(['focused', 'hovered'])('a %s wheel preview stays active while the pointer moves within its using capsule', scope => {
+  const frame = own(capsule('frame', 'frame'), 'interaction.keymap', 'keys.frame')
+  const { at } = draw(image(frame, capsule('inner', 'text', 'frame', 'children'), capsule('other'),
+    keymap('keys.frame', { trigger: { kind: 'hold_wheel', hold: ['ctrl', 'alt'], preview: true }, target: act_('switch_layout'), scope })))
+  act(() => at('frame').focus())
+  const turn = (id: string) => fireEvent.wheel(at(id), { deltaY: 100, ctrlKey: true, altKey: true })
+  fireEvent.pointerOver(at('frame')); turn('frame')
+  fireEvent.pointerOver(at('inner')); turn('inner')
+  expect(input().preview).toMatchObject({ capsule: 'frame', steps: 2 })
+  fireEvent.keyUp(document.body, { key: 'Alt', ctrlKey: true })
+  expect(input().raised).toEqual([expect.objectContaining({ capsule: 'frame', scope, steps: 2 })])
+  turn('inner')
+  if (scope === 'focused') act(() => at('other').focus())
+  else fireEvent.pointerOver(at('other'))
+  expect(input().preview).toBeUndefined()
+  fireEvent.keyUp(document.body, { key: 'Alt', ctrlKey: true })
+  expect(input().raised).toHaveLength(1)
 })
 
 test('held keys with a click raise only with exactly those keys, and record the pointer', () => {
