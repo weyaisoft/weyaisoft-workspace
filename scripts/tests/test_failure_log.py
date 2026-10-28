@@ -37,12 +37,24 @@ PY_FIXTURE = '''\
 # test_in_comment
 """test_in_docstring"""
 import unittest
+import unittest as unit
+from unittest import TestCase as BaseCase
 NAME = "test_in_string"
 def test_module_level(): pass
+class Helper:
+    def test_not_registered(self): pass
 class Cases(unittest.TestCase):
     def test_real(self): pass
     async def test_async(self): pass
     def helper(self): pass
+class Alias(unit.TestCase):
+    def test_alias(self): pass
+class Imported(BaseCase):
+    def test_imported(self): pass
+class Child(Imported):
+    def test_child(self): pass
+class NotACase(Helper):
+    def test_still_not_registered(self): pass
 '''
 RS_FIXTURE = '''\
 // #[test] fn in_comment() {}
@@ -111,9 +123,11 @@ class FailureLogTests(unittest.TestCase):
         for name, text in fixtures.items():
             (folder / name).write_text(text, encoding="utf-8")
         cases = {
-            "case.py": (["test_real", "Cases.test_real", "Cases.test_async"],
+            "case.py": (["test_real", "Cases.test_real", "Cases.test_async", "Alias.test_alias",
+                         "Imported.test_imported", "Child.test_imported", "Child.test_child"],
                         ["test_in_comment", "test_in_string", "test_in_docstring", "test_module_level", "helper",
-                         "Other.test_real"]),
+                         "Other.test_real", "test_not_registered", "Helper.test_not_registered",
+                         "NotACase.test_still_not_registered"]),
             "case.rs": (["real_test", "generic_test"],
                         ["in_comment", "in_block", "in_string", "in_raw_string", "ignored_test", "not_a_test"]),
             "case.test.ts": (["a real test", "another real one", "quote's here"],

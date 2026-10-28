@@ -29,12 +29,33 @@ JS_SUFFIXES = {".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx"}
 
 
 def python_tests(text):
+    tree = ast.parse(text)
+    modules, bases = set(), set()
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            modules.update(alias.asname or alias.name for alias in node.names if alias.name == "unittest")
+        elif isinstance(node, ast.ImportFrom) and node.module == "unittest" and node.level == 0:
+            bases.update(alias.asname or alias.name for alias in node.names if alias.name == "TestCase")
+    classes = {}
     names = set()
-    for node in ast.walk(ast.parse(text)):
-        if isinstance(node, ast.ClassDef):
-            for item in node.body:
-                if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name.startswith("test"):
-                    names |= {item.name, f"{node.name}.{item.name}"}
+    for node in tree.body:
+        if not isinstance(node, ast.ClassDef):
+            continue
+        parents = [base.id for base in node.bases if isinstance(base, ast.Name) and base.id in classes]
+        is_case = any(isinstance(base, ast.Name) and base.id in bases or
+                      isinstance(base, ast.Attribute) and base.attr == "TestCase" and
+                      isinstance(base.value, ast.Name) and base.value.id in modules for base in node.bases)
+        if not is_case and not parents:
+            continue
+        methods = set().union(*(classes[parent] for parent in parents))
+        for item in node.body:
+            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                methods.discard(item.name)
+                if item.name.startswith("test"):
+                    methods.add(item.name)
+        classes[node.name] = methods
+        for name in methods:
+            names |= {name, f"{node.name}.{name}"}
     return names
 
 
