@@ -128,6 +128,29 @@ The repository fail-fast Python suite passed all 106 tests. All 24 profile rows
 and nine ordinary timing rows were reconciled against the raw JSON, including
 the growth ratios and memory unit conversions.
 
+## Round 2: schema-index timer and main integration
+
+The review found overlapping timers when `structure` dispatched a schema-index
+document to `index`. The structure timer now starts after that early return;
+`index` retains its own timer for direct callers. A CLI regression keeps both
+runs in custom-input mode and verifies that one additional accepted index input
+adds exactly one schema record. It reproduced two records before the fix and
+passes after it. Keeping custom-input mode constant matters because any input
+disables the baseline change-set trials and their capsule shape-check timers.
+
+Main at `e690e12e90e7e2aada807888c93d1934fbcc2bac` was integrated, retaining
+both tickets' trace mappings and evidence. The full offline workspace suite
+passed on that combined code, including the new profiler regression. The
+differential passed twice with zero disagreements, in 44.56 s and 42.79 s,
+within the 50 s budget.
+
+The original profiles and 500-to-50,000 scaling observations above are retained.
+Those worlds have no schema-index input document: their startup index is checked
+directly, and their generated inputs are packages. The nested dispatch timer was
+therefore absent from those profiles. This round changes timer placement only;
+the child-index implementation and ordinary timing path are unchanged. The
+scaling benchmarks were not repeated in this round.
+
 ## Reproduction and interpretation
 
 Build offline with `cargo build --release --offline -p capsule-compiler --bin capc`.

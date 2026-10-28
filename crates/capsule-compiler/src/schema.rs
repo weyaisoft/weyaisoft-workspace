@@ -322,10 +322,10 @@ impl Schemas {
         })
     }
     pub fn structure(&self, doc: &Value, path: &str) -> Vec<Diagnostic> {
-        let _profile = crate::Profile::new("schema");
         if s(&doc["schema"]) == "capsuleer/schema-index@1" {
             return self.index(doc, path);
         }
+        let _profile = crate::Profile::new("schema");
         let schema = s(&doc["schema"]);
         if let Some(d) = self.document_schema(doc) {
             self.check(d, doc, path, d, s(&doc["id"]))

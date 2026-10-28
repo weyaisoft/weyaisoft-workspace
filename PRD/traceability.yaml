@@ -62020,7 +62020,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 067904fcedda3301e7453eadc8d034b2b5d2704999f929a321f98ab32c2e1904
+  reviewed_sha256: 21bd8d995a6f9f6a1d0c8d6181263a9c3a1d58476d51a995f44e2260421c4f9d
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -62697,6 +62697,124 @@ files:
     review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
       compilation, layer contracts and deterministic schema-checked output.
   reviewed_sha256: b1ef9dadaa27513792a184e8217eaf64c7e2980666d5f7b44ce1f28b260f3464
+- path: crates/capsule-compiler/tests/profile.rs
+  role: test
+  mode: inline
+  reason: Ticket 446 round 2 checks that schema-index dispatch emits exactly one schema profile record.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: ARC-0014
+    reviewed_revision: 3
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  reviewed_sha256: 3af378e8a140e7223d90aefacafd719321528b677539ef921b24847cecca10a7
 - path: crates/capsule-types/Cargo.toml
   role: implementation
   mode: inline
@@ -66656,7 +66774,121 @@ files:
     reviewed_revision: 4
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
       S4.
-  reviewed_sha256: 004e160820e78552bb847d274b772ba985984aa1abb32f0e1261120c58ec80d4
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 423 links image section, format simulation and capacity evidence.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 423 links image section, format simulation and capacity evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 423 reviews image origins when linking the format experiment.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 423 reviews image origins when linking the format experiment.
+  reviewed_sha256: 0e6fa03f0705357a0647a3d67546e010073b59b415d2fc1eca28a33cd89a823e
+- path: tools/worldgen/capacity.py
+  role: implementation
+  mode: inline
+  reason: Measure serial native capacity with the existing Windows sampler.
+  references:
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: ARC-0014
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  reviewed_sha256: e1b9505585a1f76a51836d7c94e4ba6968ce128a9fae797534a4db7d833ff1c9
 - path: tools/worldgen/check-scaling-84132ae.json
   role: support
   mode: generated
@@ -66801,7 +67033,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
-  reviewed_sha256: 8339651e8c40a57ac710eea968867a18f22f3bdea1ff6c52b547533bc7f8433c
+  reviewed_sha256: 300a7a0cf095920463d0bbc621b8545153fe559cc0810e7915cb6cff9214c706
 - path: tools/worldgen/generate.mjs
   role: implementation
   mode: inline
@@ -66904,6 +67136,754 @@ files:
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
       S4.
   reviewed_sha256: 0916c574f75ac85426a869ca25d42890500a1586467c4fa614adfb11a3fd9509
+- path: tools/worldgen/image-capacity-b72eb04.json
+  role: support
+  mode: generated
+  reason: Ticket 423 measured evidence, retained with input hashes and compiler provenance.
+  generated_from:
+  - tools/worldgen/capacity.py
+  - tools/worldgen/generate.mjs
+  references:
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: ARC-0014
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  reviewed_sha256: 46f8594f6c77e43ea8e4328c5df9e9574f34551648e96ad35977f62edf74e043
+- path: tools/worldgen/image-report.py
+  role: implementation
+  mode: inline
+  reason: Render the tracked image and memory evidence into a reproducible report.
+  references:
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: ARC-0014
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  reviewed_sha256: 60ab93b114ffed181f8dbecb6fb74d81e3662f2801f2b61341c43069b357a282
+- path: tools/worldgen/image-size-b72eb04-10000.json
+  role: support
+  mode: generated
+  reason: Ticket 423 measured evidence, retained with input hashes and compiler provenance.
+  generated_from:
+  - tools/worldgen/image-size.mjs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: ARC-0014
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  reviewed_sha256: 0845cbac46e3df463a414b119c277737f8670c74bd92171ec92a89ecccf62c2a
+- path: tools/worldgen/image-size-b72eb04-2000.json
+  role: support
+  mode: generated
+  reason: Ticket 423 measured evidence, retained with input hashes and compiler provenance.
+  generated_from:
+  - tools/worldgen/image-size.mjs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: ARC-0014
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  reviewed_sha256: 32f7cc2f59616963ef30296e991393a91a27534e1f34d7094df5010851447677
+- path: tools/worldgen/image-size-b72eb04.md
+  role: support
+  mode: inline
+  reason: Generated report with reviewed methods, estimates and synthetic-workload limits.
+  generated_from:
+  - tools/worldgen/image-report.py
+  - tools/worldgen/image-capacity-b72eb04.json
+  - tools/worldgen/image-size-b72eb04-2000.json
+  - tools/worldgen/image-size-b72eb04-10000.json
+  references:
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: ARC-0014
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  reviewed_sha256: ab2b756d287565dd4cf8d227d23790482fffc6c1190b14ae061a762772cf1797
+- path: tools/worldgen/image-size.mjs
+  role: implementation
+  mode: inline
+  reason: Measure image bytes and reversible format simulations without changing the contract.
+  references:
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: ARC-0014
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  reviewed_sha256: 41c2d9dda5bc6ae1e27d16add009b132433eee44897b9f1afefd0e978235933f
+- path: tools/worldgen/image-size.test.mjs
+  role: test
+  mode: inline
+  reason: Verify body round trips, reference handling and exact byte accounting.
+  references:
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: ARC-0014
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
+      no contract change.
+  reviewed_sha256: 83695c6101babcde74254e01c5e2d8f2abaeba9611e290109dac45ffd830d3e6
 - path: tools/worldgen/results-5bfe832.md
   role: support
   mode: inline
