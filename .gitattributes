@@ -5,3 +5,4 @@ PRD/traceability.yaml merge=tracemap
 .githooks/* text eol=lf
 *.bundle binary
 vendor/** -text
+fork/vendor/** -text

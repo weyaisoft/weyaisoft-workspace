@@ -1,0 +1,17 @@
+# trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 ARC-0014 IMP-0010 REQ-0025
+# The capsule store's Fork module (ARC-0014), its own workspace so the compiler's workspace and CI stay lean.
+# Builds offline from fork/vendor (fork/.cargo/config.toml), against Fork build 94 (SpacetimeDB 3cf2191).
+[package]
+name = "capsule-store"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+spacetimedb = { git = "file:///D:/Projects/Fork", rev = "3cf21913b0bf2e222318a066b4eb4c950ef3357e" }
+capsule-compiler = { path = "../../crates/capsule-compiler" }
+
+[workspace]

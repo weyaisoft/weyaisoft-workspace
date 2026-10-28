@@ -7211,7 +7211,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Ticket 500 - maps the trace map to merge=tracemap (revision 2).
-  reviewed_sha256: fb0008a40efde63743b66e37e46efdb2859001e3abaf68ceef51bacf6e71649a
+  reviewed_sha256: 4656ff679a0125cbaa7c6b83e90af2fa3f3595b851543931544342aafc48cd4f
 - path: .githooks/pre-commit
   role: implementation
   mode: inline
@@ -7269,7 +7269,8 @@ files:
 - path: .github/workflows/traceability.yml
   role: support
   mode: inline
-  reason: Authored repository infrastructure under the traceability requirement.
+  reason: Required check with unconditional validation/Python gates, path-filtered PR Cargo/Node steps
+    and lock/toolchain-keyed caches; main pushes and CI configuration changes run every step.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -7417,7 +7418,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed offline Rust build and corpus differential enforcement in the Traceability job
       (ticket 161).
-  reviewed_sha256: c16235da2eb10d00c531bbbd77329b1a1b1dfe3a0eeb3b28ddf30115cccd6ca1
+  reviewed_sha256: 3f038cab6995e9083163b3369dbd1a2f4225b69bed403a929b56d650984d0549
 - path: .gitignore
   role: support
   mode: inline
@@ -7435,7 +7436,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 4f4ef4e740aab99e2b225cefca8f29195b40ce78c5267c5650ea9456487d5a55
+  reviewed_sha256: 61cda0efd3423bda63aaf070a71f9a6641ef3ff46b115fa521584c3c70b7080b
 - path: AGENTS.md
   role: support
   mode: inline
@@ -7685,8 +7686,8 @@ files:
 - path: PRD/README.md
   role: support
   mode: inline
-  reason: Authored repository infrastructure, merge-driver registration by the lead and byte-preserving
-    newline behaviour for trace-map merges on Windows and Linux.
+  reason: Repository infrastructure, PR CI routing and unconditional main-push checks; merge-driver registration
+    by the lead and byte-preserving trace-map merges on Windows and Linux.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -7724,7 +7725,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Ticket 500 - setup commands beside core.hooksPath (revision 2).
-  reviewed_sha256: 767d6edfc659a22b1987f23f2d6f1e249532be3c03b6791f1f44961e5d8cc5df
+  reviewed_sha256: 48b1691e8fafca88fa9dbea6ef8d34eac1be049496c6c796f8f8c41c3a6cb78c
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -65419,6 +65420,367 @@ files:
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
   reviewed_sha256: 31dc7c9386f5effffa3fd8749d041cb751b42f8f5d51acbe8d8d81ee5af77ba7
+- path: fork/.cargo/config.toml
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016
+    BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 ARC-0014
+    IMP-0010 REQ-0025).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: 54513125b250f86c05c54a247113c7620028548bee999c28510ed3c37fd4362f
+- path: fork/capsule-store/Cargo.lock
+  role: implementation
+  mode: manifest
+  reason: Cargo lock file for the Fork module; generated by cargo and pins fork/vendor.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: 06fc1369039f9add626851fbb98eddbdf106a6e5994184db934272d8299f5d26
+- path: fork/capsule-store/Cargo.toml
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016
+    BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 ARC-0014
+    IMP-0010 REQ-0025).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: 3ff54a95d5ce4e8e788d054aaae022cf76fd434ba079b86ec22572955e838e29
+- path: fork/capsule-store/src/lib.rs
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016
+    BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 ARC-0014
+    IMP-0010 REQ-0025).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: 77a625214c5f43121160897e2a48ce9bf1d3bf3ab613f986908fa36a6762be60
+- path: fork/vendor
+  role: support
+  mode: vendored
+  reason: Crates vendored for offline builds of the Fork module fork/capsule-store; editing them breaks
+    their checksums.
+  provenance:
+    source: https://crates.io and the Fork repo at commit 3cf21913b0bf2e222318a066b4eb4c950ef3357e
+    lock_file: fork/capsule-store/Cargo.lock
+  licence: fork/vendor/LICENSES.md
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
+      the capsule-store module (spike S4).
+  reviewed_sha256: 16c87d2a38e17d5e1d9e27c406d792dc66ef06ddcf576e23d10031dc0426d0d2
 - path: memory.yaml
   role: support
   mode: inline
@@ -65544,6 +65906,25 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: 3d0e82d57c25171422eb5a49c106d2bd3160a26a76962421838ccc4809357ba6
+- path: scripts/ci_paths.py
+  role: implementation
+  mode: inline
+  reason: Classifies the PR-base Git diff, including CI configuration and filter changes; main pushes
+    bypass filtering. Preserves deleted/renamed source paths and fails on comparison errors.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - preserve required traceability checks while reducing duplicate CI work.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - records validation and Python checks remain unconditional.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - PR merge results are compared against the PR base without remote queries.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - standard-library diff helper controls existing Cargo/Node workflow steps.
+  reviewed_sha256: cc4628cb68e2874c3ab518532856bb0bea7a51fbbffa93b3a02d1afa32a532ca
 - path: scripts/git_hooks.py
   role: implementation
   mode: inline
@@ -65829,6 +66210,28 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 6022e84d81ae9ae4f736151e2ff074465105b7343b12f9aeb27629eb8180ec15
+- path: scripts/tests/test_ci_paths.py
+  role: test
+  mode: inline
+  reason: CI routing tests cover records, source and CI configuration changes, unfiltered main pushes,
+    real Git renames/deletions, comparison failure, hidden processes and unconditional workflow gates.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - prove compiled checks are skipped only outside their documented paths.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - required validation/Python gates remain unconditional and fail-fast.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - real Git diffs preserve changed paths including renamed/deleted code.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - exercise the workflow helper without Actions or account access.
+  - id: TST-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - routing regressions retain validation coverage and the required job name.
+  reviewed_sha256: 131e046b33abf7dbf6f7a0ebd45ddb231947182cefd8054aaeb209a546d2eaaa
 - path: scripts/tests/test_git_hooks.py
   role: test
   mode: inline
