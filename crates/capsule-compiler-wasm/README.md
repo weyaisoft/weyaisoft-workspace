@@ -47,5 +47,6 @@ the library still compiles its path API for wasm, where std reports those calls 
   capsules, then times check and emit at 500, 2,000 and 10,000 capsules (three runs, median, with the wasm module's
   size and peak linear memory). It writes `results.md`, including what the Fork's reducer limits (about 60 s of CPU
   and 1 GiB per call) mean for each size. Worlds come from `tools/worldgen/generate.mjs` as it is.
-- `--native-only` times native capc alone, for a host without the wasm target. The `results.md` here is that run on
-  linux-host, which has no wasm32 target; the run with wasm on the lead's PC replaces it.
+- `--native-only` times native capc alone, for a host without the wasm target.
+- [`results.md`](results.md) holds QA's full run on the lead's PC (commit beb1478): parity, the timings beside
+  native's, the module's size and SHA-256, and what the Fork's limits mean for each size.

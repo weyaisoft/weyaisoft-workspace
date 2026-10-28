@@ -60000,7 +60000,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
       behind a C ABI, with native parity tests and the Node harness timing it against native capc.
-  reviewed_sha256: cc5a2e31dd783ab90c4d784c3499206a53fc1c8738115f2ec8a502cd904da8f3
+  reviewed_sha256: a149054cb059455b4b7e17d454bf4cf0543d01512a4c673a6f8bdd57898201ee
 - path: crates/capsule-compiler-wasm/harness.mjs
   role: test
   mode: inline
@@ -60210,7 +60210,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
       behind a C ABI, with native parity tests and the Node harness timing it against native capc.
-  reviewed_sha256: 19c1cb308c623a13920c7e8f16069beaf3cc6c6335e469a7685b2de6b45943f1
+  reviewed_sha256: 548f928a775f8c7f2fd98f803df23d3b1c9019780df1495b1acfd74e46c47aca
 - path: crates/capsule-compiler-wasm/src/lib.rs
   role: implementation
   mode: inline
