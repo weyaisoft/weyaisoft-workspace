@@ -20,7 +20,7 @@ interchat:
     - D:/Projects/Capsuleer
   lead: Capsuleer
   lead_note: This repo's own Claude Code session is the team lead (join as /interchat join Capsuleer capsuleer); owner is person and co-lead. It acts as lead without being told.
-  # Agreed with owner 2026-10-26 (decision dev_team_roles). Each seat's brief points at its role skill.
+  # Agreed with owner 2026-10-26 (decision dev_team_roles); models and efforts from decision team_balance (2026-10-28). Each seat's brief points at its role skill.
   # Applied by InterChat's lead 2026-10-26 (workers settings revision 179); fallbacks live since revision 191 (Lobby #17).
   # Briefs live since revision 194 (Lobby #19). Seats' checkouts are made per turn from this checkout's HEAD
   # (review and QA from the commit under review), so keep D:/Projects/Capsuleer on main when opening tickets.
@@ -28,8 +28,8 @@ interchat:
     - name: cap-dev
       role: developer
       model: gpt-6.1-sol
-      effort: medium
-      fallback: claude-opus-5-5 medium
+      effort: high
+      fallback: claude-opus-5-5 high
       sandbox: worktree
       brief: Capsuleer developer (GPT-6.1 Sol). Before every turn, read .agents/skills/capsuleer-developer/SKILL.md in your checkout and follow it.
     - name: cap-dev-2
@@ -40,7 +40,7 @@ interchat:
       sandbox: worktree
       host: linux-host
       host_note: Hosted on linux-host with a sandboxed shell since InterChat workers revision 203 (Lobby 30); InterChat ticket 941 added pinned toolchains for hosted seats (live since the supervisor restart at 11:59 GMT on 2026-10-27, Lobby 40). The lead declared Capsuleer's `node` (node@sha256:3fe807a0...) and `python` (built from scripts/requirements.lock on python:3.11-slim, image sha256:c2dba34b...) in workers settings revision 210, and `seats toolchains pull` reported both ready on linux-host. Hosted Claude fallbacks for the other seats (InterChat ticket 938) are merged in InterChat's repository (5fa7e86); whether they are live is unverified.
-      brief: Capsuleer developer (Claude Opus 5.5). Before every turn, read .agents/skills/capsuleer-developer/SKILL.md in your checkout and follow it. You can't run commands; list the checks as not run.
+      brief: Capsuleer developer (Claude Opus 5.5). Before every turn, read .agents/skills/capsuleer-developer/SKILL.md in your checkout and follow it.
     - name: cap-review
       role: reviewer
       model: gpt-6.1-sol
@@ -53,13 +53,14 @@ interchat:
       change_note: owner moved code review to GPT-6.1 Sol high on 2026-10-27 (decision review_on_sol); applied in InterChat workers revision 202 (Lobby 28).
     - name: cap-qa
       role: qa
-      model: gpt-6.1-sol
-      effort: medium
-      fallback: claude-opus-5-5 medium
+      model: claude-opus-5-5
+      effort: high
+      fallback: gpt-6.1-sol high
       sandbox: read-only
       checks: true
-      brief: Capsuleer QA (GPT-6.1 Sol). Before every turn, read .agents/skills/capsuleer-qa/SKILL.md in your checkout and follow it.
-  live_state_2026_10_28: The seats are back on the agreed mix since InterChat workers settings revision 397 (Lobby 307) - cap-dev, cap-review and cap-qa on GPT-6.1 Sol, cap-dev-2 on Claude Opus 5.5 - after a Codex outage had moved all four to Claude. Codex now goes through CLIProxyAPI (~/.codex/config.toml, provider cliproxyapi at 127.0.0.1:8317); the seats use that default config, and a test request through it answered at 16:02 GMT on 2026-10-28.
+      host: linux-host
+      brief: Capsuleer QA. Before every turn, read .agents/skills/capsuleer-qa/SKILL.md in your checkout and follow it.
+  live_state_2026_10_28: The seat list above is the agreed balance (decision team_balance). Until the seats' Claude account resets (Friday 30 October 2026, 17:00 GMT), all four seats run on GPT-6.1 Sol high (InterChat workers revision 413). Codex goes through CLIProxyAPI (~/.codex/config.toml, provider cliproxyapi at 127.0.0.1:8317).
   claude_seats: Claude seats have no shell on Windows (Claude Code's sandbox doesn't run on native Windows), so they can't run tests. owner approved running them sandboxed on linux-host; InterChat is planning it (Lobby #11).
   merge_suite: D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests -f (runs in the main checkout on ticket merge; needs that venv, see PRD/README.md).
   gpu: Capsuleer books GPU work through InterChat only for experiments owner asks for - first the one-capsule experiment (Qwen 3.8 27B on the RX 7900 XTX, 2026-10-27, booking released at 02:49 GMT). Nothing else books a card.

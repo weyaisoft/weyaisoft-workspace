@@ -352,3 +352,13 @@ decisions:
     decision: The budget is under 50 s for cargo test -p capsule-compiler --offline --test differential -- --nocapture --test-threads=1 run on its own on the lead's PC, best of two runs. Full-suite timings are reported but don't block. A ticket that adds more than about 10% to the isolated time still says why.
     consequences:
       - differential_budget's 50 s limit and 10% rule stand; only how it is measured changes.
+  - id: team_balance
+    date: "2026-10-28"
+    title: A balanced team - one developer on each model, review on Sol, QA on Opus, every seat on high
+    status: accepted
+    context: On 2026-10-28 a Codex outage moved seats onto Claude until all four shared one Claude login, which hit its weekly limit; the lead then restored the old line-up, which put a developer and QA back on medium. owner set the balance directly ("1 dev sol 1 dev opus, review sol, qa opus") and said no seat runs on medium.
+    decision: cap-dev is a developer on GPT-6.1 Sol, cap-dev-2 a developer on Claude Opus 5.5, cap-review the reviewer on GPT-6.1 Sol, and cap-qa QA on Claude Opus 5.5. Every seat runs at high effort, and each falls back to the other model at high. This supersedes the seat models and efforts in dev_team_roles and review_on_sol; their other parts stand.
+    consequences:
+      - Each provider carries two seats, so one account's limit or outage leaves half the team working (pattern one_provider_down_not_whole_team).
+      - Every ticket gets one check from each model family after implement, whichever developer built it.
+      - The seats' Claude account (the same one on linux-host and this PC) is at its weekly limit until Friday 30 October 2026, 17:00 GMT (resetsAt 1793379600, Lobby 1523 and 1524), so all four seats run on Sol high until then (InterChat workers revision 413); InterChat applies this balance after the reset (Lobby 1396). Seats can't use the CLI proxy for Claude without a change to InterChat's supervisor, which strips ANTHROPIC_BASE_URL (Lobby 1523).
