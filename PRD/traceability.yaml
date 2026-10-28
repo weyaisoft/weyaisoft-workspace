@@ -62921,6 +62921,112 @@ files:
     reviewed_revision: 4
     review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
   reviewed_sha256: a850cdf7609e1f1e6e14459c5959add8077a59c4ff8181043b31e42a0fb9b986
+- path: crates/capsule-runtime/README.md
+  role: support
+  mode: inline
+  reason: Ticket 457 - records that the runtime landed through ticket 457 from ticket 379's signed-off
+    commit bfdd143.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  reviewed_sha256: 9ae555d98a8129faa80235f3ec122962e3132a369b82c651eb4599e269d76d2a
 - path: crates/capsule-runtime/src/digest.rs
   role: implementation
   mode: inline
