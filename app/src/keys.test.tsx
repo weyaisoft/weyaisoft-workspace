@@ -224,12 +224,56 @@ test('one dispatch point records declared targets as copies and runs nothing', (
   expect(typeof window.capsuleBoxes).toBe('function')
 })
 
+test('a started sequence survives focus and pointer moves while its binding stays active, and only then', () => {
+  const frame = own(capsule('frame', 'frame'), 'interaction.keymap', 'keys.frame')
+  const { at } = draw(image(frame, capsule('inner', 'text', 'frame', 'children'), capsule('other'),
+    keymap('keys.frame', { trigger: { kind: 'sequence', steps: [{ key: 'g' }, { key: 'r' }] }, target: act_('zoom'), scope: 'global' },
+      { trigger: { kind: 'sequence', steps: [{ key: 'h' }, { key: 'j' }, { key: 'k' }] }, target: act_('help'), scope: 'hovered' })))
+  const raised = () => input().raised.map(r => r.target.action)
+  press('g'); fireEvent.pointerOver(at('other')); act(() => at('other').focus()); press('r')
+  expect(raised()).toEqual(['zoom'])
+  fireEvent.pointerOver(at('frame'))
+  press('h'); fireEvent.pointerOver(at('inner')); press('j'); fireEvent.pointerOver(at('frame')); press('k')
+  expect(raised()).toEqual(['zoom', 'help'])
+  press('h'); fireEvent.pointerOver(at('other')); press('j'); fireEvent.pointerOver(at('frame')); press('k')
+  expect(raised()).toEqual(['zoom', 'help'])
+  // A step that only completes a binding which wasn't active for the earlier steps raises nothing.
+  fireEvent.pointerOver(at('other')); press('h'); press('j'); fireEvent.pointerOver(at('frame')); press('k')
+  expect(raised()).toEqual(['zoom', 'help'])
+})
+
+test('bindings, targets and keymaps are checked against the keymap schema, and malformed ones are skipped', () => {
+  const good = { trigger: chord('w'), target: act_('pin'), scope: 'focused' }
+  const bad = [
+    { trigger: chord('a'), target: { kind: 'action' }, scope: 'focused' },
+    { ...good, enabled: 'false' },
+    { ...good, target: { kind: 'setting', setting: 'content.table.page_size', do: 'grow' } },
+    { ...good, target: { kind: 'capsule', capsule: 'x', do: 'focus', extra: 1 } },
+    { ...good, label_key: 'Not A Key' },
+    { ...good, trigger: { kind: 'chord', chord: { key: 'w', modifiers: ['ctrl', 'ctrl'] } } },
+    { ...good, trigger: { kind: 'sequence', steps: [{ key: 'g' }] } },
+    { ...good, target: { kind: 'setting', setting: 'x', do: 'step', step: '1.5x' } },
+  ]
+  const odd = own(capsule('keys.odd', 'keymap', ''), 'content.keymap.bindings', { bindings: [good], extra: true })
+  const { at } = draw(image(own(capsule('t'), 'interaction.keymap', 'keys.t'), own(capsule('u'), 'interaction.keymap', 'keys.odd'), odd,
+    keymap('keys.t', ...bad, good, { ...good, trigger: chord('s'), target: { kind: 'setting', setting: 'x', do: 'step', step: '2.5' }, enabled: true })))
+  expect(input().errors).toEqual([...bad.map((_, i) => ({ capsule: 't', keymap: 'keys.t', message: `Key binding ${i + 1} does not match the keymap schema.` })),
+    { capsule: 'u', keymap: 'keys.odd', message: 'The keymap does not match the keymap schema.' }])
+  act(() => at('t').focus())
+  for (const key of ['a', 'w', 's']) press(key)
+  expect(input().raised.map(r => r.trigger)).toEqual([chord('w'), chord('s')])
+  act(() => at('u').focus())
+  press('w')
+  expect(input().raised).toHaveLength(2)
+})
+
 test('unknown keymaps and malformed bindings are reported, and unmounting removes the controller', () => {
   const { at, unmount } = draw(image(own(capsule('t'), 'interaction.keymap', 'keys.none'), own(capsule('u'), 'interaction.keymap', 'keys.bad'),
     keymap('keys.bad', { trigger: { kind: 'long_press', ms: 50 }, target: act_('pin'), scope: 'focused' },
       { trigger: chord('q'), target: act_('pin'), scope: 'everywhere' }, { trigger: chord('w'), target: act_('pin'), scope: 'focused' })))
   expect(input().errors).toEqual([{ capsule: 't', keymap: 'keys.none', message: 'Missing compiled keymap or bindings.' },
-    { capsule: 'u', keymap: 'keys.bad', message: 'Unsupported or incomplete key binding.' }])
+    { capsule: 'u', keymap: 'keys.bad', message: 'Key binding 1 does not match the keymap schema.' },
+    { capsule: 'u', keymap: 'keys.bad', message: 'Key binding 2 does not match the keymap schema.' }])
   act(() => at('u').focus())
   press('w')
   const snapshot = window.capsuleInput!

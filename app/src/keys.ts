@@ -1,6 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
 import { object, setting, type AppImage, type Fields } from './image'
 import keymapSchema from '../../capsuleer-schemas/schemas/keymap.schema.json'
+import valueTypesSchema from '../../capsuleer-schemas/schemas/value-types.schema.json'
 
 type Modifier = 'ctrl' | 'alt' | 'shift' | 'meta'
 type Chord = { key: string; modifiers?: Modifier[] }
@@ -26,19 +27,56 @@ const keyPattern = new RegExp(keymapSchema.$defs.Key.pattern)
 const mods = (event: KeyboardEvent | MouseEvent) => modifiers.filter(m => event[`${m}Key` as 'altKey'])
 const held = (hold: Modifier[], event: KeyboardEvent | MouseEvent) => [...hold].sort().join('+') === mods(event).join('+')
 const chordKey = (chord: Chord) => [...(chord.modifiers ?? []).slice().sort(), chord.key].join('+')
-function validTrigger(value: Fields): boolean {
-  const hold = (v: unknown) => Array.isArray(v) && v.length > 0 && v.every(m => modifiers.includes(m))
-  const chord = (v: unknown) => object(v) && typeof v.key === 'string' && keyPattern.test(v.key) &&
-    (v.modifiers === undefined || (Array.isArray(v.modifiers) && v.modifiers.every(m => modifiers.includes(m))))
-  switch (value.kind) {
-    case 'chord': return chord(value.chord)
-    case 'sequence': return Array.isArray(value.steps) && value.steps.length >= 2 && value.steps.length <= 3 && value.steps.every(chord)
-    case 'hold_click': return hold(value.hold) && ['left', 'middle', 'right'].includes(String(value.button))
-    case 'hold_wheel': return hold(value.hold) && (value.preview === undefined || typeof value.preview === 'boolean')
-    case 'long_press': return typeof value.ms === 'number' && Number.isInteger(value.ms) && value.ms >= 200 && value.ms <= 3000
-    default: return false
+
+// Bindings are checked against keymap.schema.json itself, read as data. Only the keywords its definitions use are
+// understood; any other keyword throws, so a schema change is refused rather than half-checked.
+type Schema = Record<string, unknown>
+const schemas: Record<string, Schema> = { [keymapSchema.$id]: keymapSchema, [valueTypesSchema.$id]: valueTypesSchema }
+function resolve(ref: string, doc: Schema): [Schema, Schema] {
+  const [id, pointer] = ref.split('#'), target = id ? schemas[id] : doc
+  const found = target && pointer?.startsWith('/$defs/') ? (target.$defs as Record<string, Schema>)[pointer.slice(7)] : undefined
+  if (!found) throw Error(`Unsupported schema reference ${ref}.`)
+  return [found, target]
+}
+function typed(type: unknown, value: unknown): boolean {
+  switch (type) {
+    case 'object': return object(value)
+    case 'array': return Array.isArray(value)
+    case 'string': return typeof value === 'string'
+    case 'integer': return Number.isInteger(value)
+    case 'boolean': return typeof value === 'boolean'
+    default: throw Error(`Unsupported schema type ${String(type)}.`)
   }
 }
+function valid(schema: Schema, value: unknown, doc: Schema): boolean {
+  return Object.entries(schema).every(([keyword, rule]) => {
+    const text = typeof value === 'string', list = Array.isArray(value) ? value : undefined
+    switch (keyword) {
+      case 'description': case 'title': return true
+      case '$ref': { const [next, nextDoc] = resolve(String(rule), doc); return valid(next, value, nextDoc) }
+      case 'type': return typed(rule, value)
+      case 'enum': return (rule as unknown[]).includes(value)
+      case 'const': return value === rule
+      case 'pattern': return !text || new RegExp(String(rule), 'u').test(value)
+      case 'maxLength': return !text || [...value].length <= Number(rule)
+      case 'minimum': return typeof value !== 'number' || value >= Number(rule)
+      case 'maximum': return typeof value !== 'number' || value <= Number(rule)
+      case 'minItems': return !list || list.length >= Number(rule)
+      case 'maxItems': return !list || list.length <= Number(rule)
+      case 'uniqueItems': return !list || !rule || new Set(list.map(item => JSON.stringify(item))).size === list.length
+      case 'items': return !list || list.every(item => valid(rule as Schema, item, doc))
+      case 'required': return !object(value) || (rule as string[]).every(name => Object.hasOwn(value, name))
+      case 'properties': return !object(value) || Object.entries(rule as Record<string, Schema>)
+        .every(([name, sub]) => !Object.hasOwn(value, name) || valid(sub, value[name], doc))
+      case 'additionalProperties':
+        if (rule !== false) throw Error('Unsupported schema keyword additionalProperties.')
+        return !object(value) || Object.keys(value).every(name => Object.hasOwn((schema.properties ?? {}) as Schema, name))
+      case 'oneOf': return (rule as Schema[]).filter(branch => valid(branch, value, doc)).length === 1
+      default: throw Error(`Unsupported schema keyword ${keyword}.`)
+    }
+  })
+}
+const defs = keymapSchema.$defs as unknown as Record<string, Schema>
 // The key the user sees comes first. Shifted or Alt-composed characters fall back to the physical key.
 function key(event: KeyboardEvent): string | undefined {
   const names: Record<string, string> = { ' ': 'space', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
@@ -69,7 +107,7 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   if (!root) return () => {}
   const doc = root.ownerDocument, state: InputSnapshot = { raised: [], clashes: [], errors: [] }
   const maps = new Map<string, Binding[]>(), reported = new Set<string>()
-  let history: { key: string; time: number }[] = []
+  let history: { key: string; time: number }[] = [], progress = new Map<string, number>()
   let preview: { use: Use; steps: number } | undefined
   let press: { pointer: number; capsule: string; timer: ReturnType<typeof setTimeout> } | undefined
   let suppressClick = false
@@ -87,6 +125,7 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   }
   const withinApp = (target: EventTarget | null) => target === doc || target === doc.body || target === doc.documentElement || !!owner(target)
   const inScope = (ancestor: string, descendant?: string) => !!descendant && !!elements.get(ancestor)?.contains(elements.get(descendant) ?? null)
+  const identity = (use: Use) => `${use.keymap}/${use.index}/${use.owner}`
   const depth = (id: string) => { let n = 0; for (let e = elements.get(id); e; e = e.parentElement ?? undefined) n++; return n }
   const error = (capsule: string, keymap: string, message: string) => {
     if (!state.errors.some(e => e.capsule === capsule && e.keymap === keymap && e.message === message)) state.errors.push({ capsule, keymap, message })
@@ -98,13 +137,17 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
       error(capsule, id, 'Missing compiled keymap or bindings.'); return []
     }
     const result: Binding[] = []
-    for (const binding of content.bindings) {
-      if (!object(binding) || !object(binding.trigger) || !object(binding.target) ||
-        !['global', 'focused', 'hovered'].includes(String(binding.scope)) ||
-        !validTrigger(binding.trigger) || !['action', 'setting', 'menu', 'capsule'].includes(String(binding.target.kind))) {
-        error(capsule, id, 'Unsupported or incomplete key binding.'); continue
+    try {
+      content.bindings.forEach((binding, index) => {
+        if (valid(defs.Binding, binding, keymapSchema)) result.push(binding as Binding)
+        else error(capsule, id, `Key binding ${index + 1} does not match the keymap schema.`)
+      })
+      // The keymap around its accepted bindings (other fields, binding count) must match too, or none of it is used.
+      if (!valid(defs.Keymap, { ...content, bindings: result }, keymapSchema)) {
+        error(capsule, id, 'The keymap does not match the keymap schema.'); result.length = 0
       }
-      result.push(binding as unknown as Binding)
+    } catch (failure) {
+      error(capsule, id, (failure as Error).message); result.length = 0
     }
     maps.set(id, result); return result
   }
@@ -161,16 +204,23 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   }
   const cancelPress = () => { if (press) clearTimeout(press.timer); press = undefined }
   const cancelPreview = () => { preview = undefined; delete state.preview }
+  // After focus or the pointer moves, a started sequence keeps its progress while its binding is still active.
+  function rescope() {
+    const live = new Set(active().map(identity))
+    for (const started of [...progress.keys()]) if (!live.has(started)) progress.delete(started)
+    if (!progress.size) history = []
+    if (preview && !live.has(identity(preview.use))) cancelPreview()
+  }
   function focus(event: FocusEvent) {
     const id = owner(event.target)
     if (id && event.target !== elements.get(id)) { elements.get(id)!.focus(); return }
-    if (state.focused !== id) { history = []; cancelPreview(); cancelPress() }
-    state.focused = id; scan()
+    if (state.focused !== id) { state.focused = id; cancelPreview(); cancelPress(); rescope() }
+    scan()
   }
   function hover(event: PointerEvent) {
     const id = owner(event.type === 'pointerout' ? event.relatedTarget : event.target)
-    if (state.hovered !== id) { history = []; if (preview?.use.binding.scope === 'hovered') cancelPreview() }
-    state.hovered = id; scan()
+    if (state.hovered !== id) { state.hovered = id; rescope() }
+    scan()
   }
   function keydown(event: KeyboardEvent) {
     if (!withinApp(event.target) || event.defaultPrevented || event.isComposing) return
@@ -186,6 +236,8 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
       if (trigger.kind !== 'chord' && trigger.kind !== 'sequence') continue
       const steps = trigger.kind === 'chord' ? [chordKey(trigger.chord)] : trigger.steps.map(chordKey)
       for (let n = Math.min(history.length, steps.length); n > 0; n--) {
+        // A later step only continues a binding that was active and waiting for exactly this step.
+        if (n > 1 && progress.get(identity(use)) !== n - 1) continue
         if (history.slice(-n).every((step, i) => step.key === steps[i])) {
           (n === steps.length ? complete : pending).push({ use, span: n }); break
         }
@@ -193,11 +245,13 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     }
     const ambiguous = pending.filter(p => complete.some(c => c.span === p.span))
     if (complete.length) {
-      event.preventDefault(); history = []
+      event.preventDefault(); history = []; progress.clear()
       fire([...complete, ...ambiguous].map(match => match.use)); return
     }
-    if (pending.length) { event.preventDefault(); return }
-    history = []
+    if (pending.length) {
+      event.preventDefault(); progress = new Map(pending.map(match => [identity(match.use), match.span])); return
+    }
+    history = []; progress.clear()
     if (name === 'tab' && !event.altKey && !event.ctrlKey && !event.metaKey) {
       const ordered = drawn(), index = ordered.indexOf(doc.activeElement as HTMLElement)
       if (ordered.length) {
@@ -261,10 +315,13 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     if (!withinApp(event.target)) return
     if (suppressClick || active().some(use => use.binding.trigger.kind === 'hold_click' && use.binding.trigger.button === 'right' && held(use.binding.trigger.hold, event))) event.preventDefault()
   }
-  function reset() { history = []; cancelPreview(); cancelPress(); state.focused = undefined; state.hovered = undefined; suppressClick = false }
+  function reset() {
+    history = []; progress.clear(); cancelPreview(); cancelPress()
+    state.focused = undefined; state.hovered = undefined; suppressClick = false
+  }
   function refocus() { state.focused = owner(doc.activeElement); scan() }
   function focusout(event: FocusEvent) {
-    if (!owner(event.relatedTarget)) { history = []; cancelPreview(); cancelPress(); state.focused = undefined }
+    if (!owner(event.relatedTarget) && state.focused) { state.focused = undefined; cancelPreview(); cancelPress(); rescope() }
   }
   const listeners: [string, EventListener][] = [
     ['focusin', focus as EventListener], ['focusout', focusout as EventListener], ['pointerover', hover as EventListener], ['pointerout', hover as EventListener],

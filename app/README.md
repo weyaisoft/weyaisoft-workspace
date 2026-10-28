@@ -78,8 +78,10 @@ adds the keymap its `interaction.keymap` resolves to (the fixed layers, as for e
 A reused keymap counts once, at the innermost capsule using it. Scopes follow the schema: global anywhere in the
 app, acting on the focused capsule or the app; focused while focus is in the using capsule or inside it; hovered
 while the pointer is over it. The built-in keymap's focused and hovered keys follow whichever capsule has focus
-or the pointer. A keymap that is missing, or a binding the schema does not allow, is listed under `errors` and
-not used.
+or the pointer. Each binding, and the keymap around its accepted bindings, is checked against
+`keymap.schema.json` itself (read as data, with its `value-types` references). A missing keymap, a binding that
+doesn't match, or a keymap whose other fields don't, is listed under `errors` and not used; a schema keyword the
+checker doesn't know is an error too, never skipped.
 
 Call `window.capsuleInput()` beside `window.capsuleBoxes()`. It returns a copy of:
 
@@ -97,8 +99,10 @@ whenever focus or the pointer changes; prefix clashes when the key is pressed.
 
 Triggers:
 - chord: the key as shown, or the physical key when Shift or Alt changes the character (Shift+1 is `1`).
-  Held keys raise once; only Tab repeats.
-- sequence: each step within one second of the first; a started sequence holds back the key's default.
+  Held keys raise once; only Tab repeats. A binding on Tab takes it over from focus movement.
+- sequence: each step within one second of the first; a started sequence holds back the key's default. Moving
+  focus or the pointer between steps keeps its progress while the binding is still active there, and drops it
+  otherwise.
 - hold + wheel: exactly the held modifiers. Each wheel event is one step, down forward and up back; either axis
   counts, since some browsers turn Shift + wheel sideways. With `preview`, `preview` shows the running total and
   one record is raised when a held key is let go; losing window focus or focus moving drops it.

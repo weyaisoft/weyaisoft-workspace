@@ -9584,7 +9584,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
       and unsupported triggers.
-  reviewed_sha256: a82ea1880954b588289a441a9a94bf6b7c5504ea6a8d2b6bae2178e28946c747
+  reviewed_sha256: 2a102f1537bd5698cb8e89a8c24733be8f6628039db64d14ce434a87f9ed515a
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -10605,7 +10605,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
       kind, clashes, dispatch records and cleanup.
-  reviewed_sha256: 428c384f4e2c9624c48bb64283f193706f96cc771342a894e5e057dfacefaad1
+  reviewed_sha256: 6f0e4a075493f9c3334993785753f28409d6db63216a637a48c150598b28b66b
 - path: app/src/keys.ts
   role: implementation
   mode: inline
@@ -10712,7 +10712,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
       dispatch point.
-  reviewed_sha256: 48581d169291467187289ee998b4f4a38d4cb930e4b515488b316b7184b5fc97
+  reviewed_sha256: eeb87b9cfdb05b3e16aaa5d87e13ce3f30767e8aeb03f9ac1b2903ec789e5801
 - path: app/src/main.tsx
   role: implementation
   mode: inline
