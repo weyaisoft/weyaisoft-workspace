@@ -2305,10 +2305,16 @@ mod tests {
                 c["logic"]["op"]["component"] = json!("relayuse.dag.l0");
             }
         }
+        // The trace's access names everything relayuse.report can reach: its members and every DAG level and use.
+        let access: Vec<String> = capsules
+            .iter()
+            .map(|c| s(&c["id"]).to_string())
+            .filter(|id| id == "relayuse.report" || id.starts_with("relayuse.report.") || id.starts_with("relayuse.dag."))
+            .collect();
         docs.push(("dag-depth.json".into(), json!({"schema": "capsuleer/setting-value@1", "capsule": "*", "setting": "logic.max_depth",
             "scope": "system", "value": 16, "revision": 1, "changed_ms": 0, "changed_by": "probe"})));
         docs.push(("dag-trace.json".into(), json!({"schema": "capsuleer/trace@1", "run_id": "relayuse.report.dag", "world_revision": 0,
-            "target": {"capsule": "relayuse.report", "revision": 1}, "access": ["relayuse.report", "relayuse.report.post_a"],
+            "target": {"capsule": "relayuse.report", "revision": 1}, "access": access,
             "steps": [{"capsule": "relayuse.report.post_a", "op": "effect", "outputs": {}, "exit": {"secret": true}, "error_code": {"secret": true},
                 "inputs": {"token": {"secret": true, "handle": {"capsule": "relayuse.report.key_a", "revision": 1},
                     "source": {"kind": "port", "capsule": "relayuse.report.post_a", "port": "token"}}}}]})));

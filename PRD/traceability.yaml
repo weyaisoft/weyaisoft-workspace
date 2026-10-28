@@ -61008,7 +61008,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
       remain refused.
-  reviewed_sha256: b446b29acbf87e43aeec144b8074aaa0df36c11dfe8e707cdca7b4bc9a368ad1
+  reviewed_sha256: f2381ec91046b9f5bc32c11cd495cb35461751f4464ffbabab6313ffef9b09f3
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
