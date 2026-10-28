@@ -15,6 +15,8 @@ mod logic;
 mod text;
 #[path = "evolution.rs"]
 mod evolution;
+#[path = "policy.rs"]
+mod access;
 #[derive(Default)]
 pub(crate) struct CheckCache {
     resolved: Option<(u64, Vec<Diagnostic>)>,
@@ -23,6 +25,7 @@ pub(crate) struct CheckCache {
     text: text::Cache,
     text_baseline: Option<text::State>,
     evolved: evolution::Cache,
+    policy: access::Cache,
 }
 
 #[derive(Clone, Debug)]
@@ -1246,13 +1249,13 @@ impl World {
     }
 }
 fn policy<'a>(t: &'a Value, setting: &str) -> &'a str {
-    s(t["policy"]
+    t["policy"]
         .get(setting)
         .or_else(|| {
             t["policy"].get(format!("group:{}", setting.split('.').next().unwrap()).as_str())
         })
         .or_else(|| t["policy"].get("*"))
-        .unwrap_or(&Value::Null))
+        .and_then(Value::as_str).unwrap_or("off")
 }
 fn issue(
     errors: &mut Vec<Diagnostic>,
@@ -1309,6 +1312,7 @@ pub fn check(
     let mut text_errors = vec![];
     let mut family_errors = vec![];
     let mut catalogue_errors = vec![];
+    let mut policy_errors = vec![];
     let mut w = World {
         revision,
         ..World::default()
@@ -1383,6 +1387,9 @@ pub fn check(
                 text::base(&w, &mut text_errors, &mut cache.text, unchanged);
                 if text_errors.is_empty() {
                     evolution::base(&w, &mut family_errors, &mut catalogue_errors, &mut cache.evolved, unchanged);
+                    if family_errors.is_empty() && catalogue_errors.is_empty() {
+                        access::base(&w, &mut policy_errors, &mut cache.policy, unchanged);
+                    }
                 }
             }
         }
@@ -1536,6 +1543,9 @@ pub fn check(
                     text::check(&trial, &mut text_errors);
                     if text_errors.is_empty() {
                         evolution::check(&trial, &mut family_errors, &mut catalogue_errors);
+                        if family_errors.is_empty() && catalogue_errors.is_empty() {
+                            access::check(&trial, &mut policy_errors);
+                        }
                     }
                 }
             }
@@ -1546,7 +1556,8 @@ pub fn check(
         else if !logic_errors.is_empty() { logic_errors }
         else if !text_errors.is_empty() { text_errors }
         else if !family_errors.is_empty() { family_errors }
-        else { catalogue_errors }
+        else if !catalogue_errors.is_empty() { catalogue_errors }
+        else { policy_errors }
     } else {
         errors
     }

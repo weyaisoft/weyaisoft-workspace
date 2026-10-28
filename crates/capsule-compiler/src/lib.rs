@@ -46,6 +46,7 @@ pub enum Phase {
     Text,
     Family,
     Catalogue,
+    Policy,
     Remaining,
 }
 impl Phase {
@@ -59,6 +60,7 @@ impl Phase {
             Self::Text => "text",
             Self::Family => "family",
             Self::Catalogue => "catalogue",
+            Self::Policy => "policy",
             Self::Remaining => "remaining",
         }
     }
@@ -133,6 +135,7 @@ fn stop(errors: Vec<Diagnostic>, documents: usize) -> Report {
             Phase::Text,
             Phase::Family,
             Phase::Catalogue,
+            Phase::Policy,
             Phase::Remaining,
         ]
         .into_iter()
@@ -432,7 +435,7 @@ impl Session {
             "C_REMAINING_CHECKS_UNIMPLEMENTED",
             "",
             "$",
-            "Unported checks remain: ownership and access policy; confidentiality; remaining test and trace acceptance.",
+            "Unported checks remain: confidentiality; remaining test and trace acceptance.",
         );
         refusal.fix="Use validate.mjs until these remaining checks are ported; capc cannot yet replace it.".into();
         stop(vec![refusal], count)
