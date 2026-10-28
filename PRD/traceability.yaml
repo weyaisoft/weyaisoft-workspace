@@ -9477,7 +9477,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: e3ae0dfbbcb6c7ce19007227eaff02c9eec10561167eef3e8e14a69fc2b21f68
+  reviewed_sha256: 5ec7147510120cc6ab6533eecd676d5176a522339709f1e57e8d2a3330d21ed2
 - path: app/README.md
   role: support
   mode: inline
@@ -9584,7 +9584,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
       and unsupported triggers.
-  reviewed_sha256: 2a102f1537bd5698cb8e89a8c24733be8f6628039db64d14ce434a87f9ed515a
+  reviewed_sha256: null
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -10047,7 +10047,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 3608d844a8fd0d1e3b4308c94b8b80ad216e544aeef8afb5e348bcb54e03037d
+  reviewed_sha256: 1890e62cbf67e368308c25a7411f55b25d0f7908cf667e9d018aff0b9e02fbbd
 - path: app/package.json
   role: implementation
   mode: manifest
@@ -10154,7 +10154,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
       JSON has no comments.
-  reviewed_sha256: c9343e5c77b063bf73550c520bdf4444fd889249002b07026a87acf7fe86817c
+  reviewed_sha256: 10adcf2eba1a4286bf8e130eaa97e3402bb7e0bfb388b07f192a3fd74a981a2d
 - path: app/src/App.test.tsx
   role: test
   mode: inline
@@ -11622,7 +11622,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: c872d5ca79c41d25c80c0e8b5c0ebf15adb1f1b3df021e64918977ae69fb855d
+  reviewed_sha256: d17e32e17716ca8ffe1c732e5f4a65b84386fb68989f339efb957e2602edc1ca
 - path: app/vite.config.ts
   role: implementation
   mode: inline
@@ -67925,7 +67925,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0a36a2f113944ce0651fd54ecb53d20f38969397ab7d390ee3e81e7197f28c78
+  reviewed_sha256: 5f57437c05a1a9bfe8037af7a9b73d892149948a052a9c290ccb2ce1e1921bbd
 - path: fork/.cargo/config.toml
   role: implementation
   mode: inline
@@ -69051,7 +69051,7 @@ files:
     reviewed_revision: 4
     review_note: npm packages (React 18, Vite 7, Vitest 3 and their dependencies) vendored for offline
       installs of the app the renderer engine is built in.
-  reviewed_sha256: a3605f823d76c7ec5ee9b9f8f0ff80a4be57762ceeceb1c6b02331792ff2e168
+  reviewed_sha256: bba9547be96ed74b375ddf75cbf5cbed80e63ceb01a359d1cbf49d991bb2e81f
 - path: fork/capsule-store/src/module.rs
   role: implementation
   mode: inline

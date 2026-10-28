@@ -159,6 +159,13 @@ outside this Windows seat's sandbox. No npm dependencies were added. Vitest stop
 React 18, Vite 7 and Vitest 3 follow the Fork's own React template (SpacetimeDB/templates/chat-react-ts at Fork
 build 94), so the Fork's TypeScript SDK can be added later without a React upgrade.
 
+## A real browser for checks
+
+`playwright-core` (no bundled browsers) drives a headless browser for the screen check. On Windows it uses the
+installed Google Chrome (`channel: 'chrome'`). On linux-host the seats' `node` toolchain is Microsoft's Playwright
+image (`mcr.microsoft.com/playwright:v1.64.1-noble`, pinned by digest), which carries Node 24 and the matching
+Chromium under `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`. Keep `playwright-core` at the image's version.
+
 ## Changing a dependency
 
 This needs the network, so it's the lead's job: change `package.json`, run `npm install`, then rebuild

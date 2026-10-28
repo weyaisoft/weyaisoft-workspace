@@ -365,8 +365,17 @@ decisions:
   - id: lead_fast_dev_terra
     date: "2026-10-28"
     title: The lead has a fast general-dev agent on GPT-6.1 Terra medium
-    status: accepted
+    status: superseded
     context: owner wants the lead to do the work he asks for directly rather than ticketing it, and asked for "a terra 6.1 in medium agent for fast general dev work".
     decision: agents.json gains a fast-dev role - GPT-6.1 Terra at medium in a worktree through the Codex launcher, falling back to Claude Opus 5.5 medium. The lead uses it for setup, scripts, small fixes and well-scoped edits it does directly; hard logic stays with complex-coding (Opus high) and product backlog stays with the team as tickets.
     consequences:
       - The lead reviews its output before anything is committed, and owner signs off what the lead implements.
+  - id: fast_dev_seat
+    date: "2026-10-28"
+    title: Fast general dev work is a Terra seat on the InterChat team, not a local agent
+    status: accepted
+    context: Supersedes lead_fast_dev_terra. owner wanted the Terra agent "on interchat as a team member"; the lead has no permission to run that work outside InterChat.
+    decision: The capsuleer team gains a seat, cap-fast - GPT-6.1 Terra at medium in a worktree with checks, developer role only, falling back to Opus 5.5 medium on linux-host (asked in Lobby 2339). The fast-dev role is removed from agents.json.
+    consequences:
+      - Work the lead does directly runs through InterChat - a ticket the lead offers to cap-fast with --seats - so it is reviewed and QA'd like the rest.
+      - Terra stays off review and QA verdicts (decision terra_browser_testing).
