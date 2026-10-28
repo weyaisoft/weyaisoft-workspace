@@ -149,7 +149,8 @@ def main(argv=None):
         subprocess.run(["git", "merge-file", "-L", "ours", "-L", "base", "-L", "theirs", str(ours), str(base),
                         str(theirs)], capture_output=True, creationflags=HIDDEN)
         return 1
-    with open(ours, "w", encoding="utf-8", newline="") as handle:
+    # Disable platform translation; chunks already carry their original line endings.
+    with open(ours, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(merged)
     for path in cleared:
         print(f"merge_trace_map: {path}: both sides changed reviewed_sha256, now null; run "

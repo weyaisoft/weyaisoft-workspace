@@ -26,18 +26,22 @@ SEAT_457 = "d232d40ef10b5e61a9d755287117207ae9efcc2d"
 
 
 def run_git(root, *args):
-    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8",
+    # The isolated hook environment cannot inherit the host's sandbox ownership exception.
+    return subprocess.run(["git", "-c", f"safe.directory={root.resolve().as_posix()}", "-C", str(root), *args],
+                          capture_output=True, text=True, encoding="utf-8",
                           creationflags=trace.HIDDEN)
 
 
 def use_driver(root):
     """Register the driver the way PRD/README.md does, with attributes kept out of the fixture's tracked files."""
     (root / ".git/info").mkdir(parents=True, exist_ok=True)
-    (root / ".git/info/attributes").write_text(f"{MAP} merge=tracemap\n", encoding="utf-8")
+    (root / ".git/info/attributes").write_text(f"{MAP} merge=tracemap\n", encoding="utf-8", newline="\n")
     driver = f'"{Path(sys.executable).as_posix()}" -B "{SCRIPT.as_posix()}" %O %A %B'
     for key, value in (("merge.tracemap.name", "trace map entry merge"), ("merge.tracemap.driver", driver)):
         result = run_git(root, "config", key, value)
         assert result.returncode == 0, result.stderr
+    assert (root / ".git/info/attributes").read_bytes() == f"{MAP} merge=tracemap\n".encode("utf-8")
+    assert b"\r\n" not in (root / ".git/config").read_bytes()
 
 
 def entries(text):
@@ -96,6 +100,7 @@ class MergeTraceMapTests(unittest.TestCase):
         added = theirs[start:theirs.find("\n- path: ", start) + 1 or len(theirs)]
         # Ours byte for byte plus theirs' new entry: nothing else moved or re-wrapped.
         self.assertEqual(merged.replace(added, "", 1), ours)
+        self.assertEqual((self.root / MAP).read_bytes(), merged.encode("utf-8"))
         trace.validate(self.root)
 
     def test_different_entries_changed_on_each_side_merge_cleanly(self):
@@ -191,12 +196,16 @@ class RealMergeTests(unittest.TestCase):
         work = tempfile.TemporaryDirectory(prefix="merge-trace-map-", dir=ROOT / "temp")
         self.addCleanup(work.cleanup)
         self.root = Path(work.name)
-        objects = run_git(ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()
+        source = run_git(ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir")
+        self.assertEqual(source.returncode, 0, source.stderr)
+        objects = source.stdout.strip()
         for args in (("init", "-q", "-b", "main"), ("config", "user.name", "Merge tests"),
                      ("config", "user.email", "merge-tests@example.invalid"), ("config", "core.autocrlf", "false")):
             self.assertEqual(run_git(self.root, *args).returncode, 0)
         # Borrow this clone's objects instead of copying them.
-        (self.root / ".git/objects/info/alternates").write_text(f"{objects}/objects\n", encoding="utf-8")
+        (self.root / ".git/objects/info/alternates").write_text(f"{objects}/objects\n", encoding="utf-8", newline="\n")
+        self.assertEqual((self.root / ".git/objects/info/alternates").read_bytes(),
+                         f"{objects}/objects\n".encode("utf-8"))
         use_driver(self.root)
 
     def show(self, revision):
@@ -204,7 +213,8 @@ class RealMergeTests(unittest.TestCase):
 
     def test_main_after_477_and_ticket_457_merge_cleanly_in_the_map(self):
         for args in (("update-ref", "refs/heads/main", MAIN_477), ("reset", "-q", "--hard", "main")):
-            self.assertEqual(run_git(self.root, *args).returncode, 0)
+            result = run_git(self.root, *args)
+            self.assertEqual(result.returncode, 0, result.stderr)
         merge = run_git(self.root, "merge", "--no-edit", SEAT_457)
         unmerged = run_git(self.root, "diff", "--name-only", "--diff-filter=U").stdout.splitlines()
         self.assertNotIn(MAP, unmerged, merge.stdout + merge.stderr)
@@ -222,6 +232,25 @@ class RealMergeTests(unittest.TestCase):
             else:  # lib.rs: both remapped it; 477's references stay and the hash waits for the refresh
                 self.assertEqual(path, "crates/capsule-compiler/src/lib.rs")
                 self.assertEqual(entry, {**ours[path], "reviewed_sha256": None})
+
+
+class DriverNewlineTests(unittest.TestCase):
+    def test_cli_preserves_untouched_lf_and_crlf_bytes(self):
+        (ROOT / "temp").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="merge-trace-newlines-", dir=ROOT / "temp") as directory:
+            paths = [Path(directory) / name for name in ("base", "ours", "theirs")]
+            for newline in ("\n", "\r\n"):
+                with self.subTest(newline=repr(newline)):
+                    original = "schema_version: 1\nfiles:\n- path: café.txt\n  reason: " + "keep this spacing " * 9 + "\n"
+                    added = "- path: next.txt\n  reason: Added on one side.\n"
+                    before = original.replace("\n", newline).encode("utf-8")
+                    expected = before + added.replace("\n", newline).encode("utf-8")
+                    for path, content in zip(paths, (before, before, expected)):
+                        path.write_bytes(content)
+                    result = subprocess.run([sys.executable, "-B", str(SCRIPT), *map(str, paths)],
+                                            capture_output=True, creationflags=trace.HIDDEN)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(paths[1].read_bytes(), expected)
 
 
 if __name__ == "__main__":

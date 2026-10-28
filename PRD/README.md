@@ -205,6 +205,9 @@ change, or a different `schema_version` or other top-level key is a real conflic
 conflict markers and the merge stops for you to resolve it. Without the registration Git falls back to its line
 merge. GitHub's own merges, its "Update branch" button included, never run merge drivers, so bring main into a
 branch locally with `git merge`.
+The driver preserves existing entry bytes, including their line endings; generated blocks use LF. Scratch merge
+tests write Git control files with explicit LF and check raw output bytes on Windows too. The lead registers the
+driver in the shared clone at sign-off; seats test it in scratch repositories without changing shared Git config.
 Fetch the base branch before comparing. Without `--base`, validation explicitly
 reports that it did not check history. The CI workflow supplies the PR base SHA
 (or previous main SHA on push), runs validation first, and stops on the first

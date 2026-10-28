@@ -7684,7 +7684,8 @@ files:
 - path: PRD/README.md
   role: support
   mode: inline
-  reason: Authored repository infrastructure under the traceability requirement.
+  reason: Authored repository infrastructure, merge-driver registration by the lead and byte-preserving
+    newline behaviour for trace-map merges on Windows and Linux.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -7722,7 +7723,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Ticket 500 - setup commands beside core.hooksPath (revision 2).
-  reviewed_sha256: 45e896c49a8d3e81d37c3863c859fb9b37486f03f2231093e16432e6203ca082
+  reviewed_sha256: 767d6edfc659a22b1987f23f2d6f1e249532be3c03b6791f1f44961e5d8cc5df
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -63979,7 +63980,8 @@ files:
 - path: scripts/merge_trace_map.py
   role: implementation
   mode: inline
-  reason: Git merge driver that merges PRD/traceability.yaml entry by entry, keyed by path.
+  reason: Git merge driver keyed by path, with explicit newline output that preserves untouched entry
+    bytes and avoids Windows text translation.
   references:
   - id: BRN-0004
     reviewed_revision: 1
@@ -63993,7 +63995,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Ticket 500 - records tooling beside map_new_files.py; leaves hashes to the refresh.
-  reviewed_sha256: 358bbf4ad08f5923c41839a5931978f982e58b3036949c889a0e8c4dcffd074b
+  reviewed_sha256: 64e8eb4abbc455302d5924f6d5790a4bbfd03f05858463c1a2c6aca7a5dafbc9
 - path: scripts/requirements.lock
   role: support
   mode: inline
@@ -64285,7 +64287,8 @@ files:
 - path: scripts/tests/test_merge_trace_map.py
   role: test
   mode: inline
-  reason: Real merges through the trace map merge driver in throwaway Git repositories.
+  reason: Real scratch-repository merges including the 477/457 history, LF-only Git control files and
+    byte-exact preservation of untouched LF and CRLF map entries.
   references:
   - id: BRN-0004
     reviewed_revision: 1
@@ -64302,7 +64305,7 @@ files:
   - id: TST-0004
     reviewed_revision: 3
     review_note: Ticket 500 - records-tooling acceptance tests; revision 3 doesn't name the driver yet.
-  reviewed_sha256: 9fef0f59c0bae5302969923571f424c49f2f779987eb1e1d486c10f8703793a6
+  reviewed_sha256: 5f8693ba7c109ffef10fe27c164fe8afffdc3db09999f4a7afe69174001aa636
 - path: scripts/tests/test_session_brief.py
   role: test
   mode: inline
