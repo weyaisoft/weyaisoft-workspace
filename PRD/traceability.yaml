@@ -70319,7 +70319,7 @@ files:
   - id: IMP-0013
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 3a07bfc5fd69d90dedf09c627a6ea36495c16bfc177bcaa5cea2ce7ca95be7a3
+  reviewed_sha256: f778a96add8f76897c5d03d0be105d9dd9839d638f9081e7d6349481fefb449b
 - path: scripts/git_hooks.py
   role: implementation
   mode: inline
@@ -71010,7 +71010,7 @@ files:
   - id: TST-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: f0f1dffff5b61f7a8b1a07dfba40ab481fec85a4bf0f343511931207eee81cfe
+  reviewed_sha256: db13be3b984f168430c2ba91cbbd11ac17b491943fd11213d56f7f492152744a
 - path: scripts/tests/test_git_hooks.py
   role: test
   mode: inline
