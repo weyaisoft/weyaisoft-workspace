@@ -9691,7 +9691,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
       and regenerated digests preserve main's trace and test schema dependencies.
-  reviewed_sha256: 6917521c585efaa039220b466d53a495da9dad3ba9710acc774d94941cebef29
+  reviewed_sha256: 8fcfcd24b534741c750d567be9138281cb114241964f66468cb111f4dc50e3a6
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -19860,7 +19860,7 @@ files:
     reviewed_revision: 1
     review_note: Reviewed the shared parse contract regressions for the compiler spike (ticket 114 round
       2).
-  reviewed_sha256: 8ee8b91c4d159776e137c4ef820f866cf83b8aa1cece7637d51c2f133d2109d0
+  reviewed_sha256: 76be809f397e34e7c870345575e4467340af6bdbe6a7ada5350923a7a51829af
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -42685,6 +42685,122 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 1.
   reviewed_sha256: bc8720e68b49afbafee90f18b8a7100c6c2b4a69725126f8080f1576e268a3bf
+- path: capsuleer-schemas/examples/invalid/schema-index-every-problem.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; a refused schema index with structural and file-system problems
+    together, which both checkers must list in one run (ticket 250).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 250 - the schema set's index is checked like every other document, with every
+      problem reported at once.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 250 - the validator refuses a broken index with every reason, and the rule has
+      a refused example.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 250 - schema revisions are listed in the index; its structure is now its own schema's.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 250 - the schema index part of the first delivery, now validated by a schema.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Ticket 250 - refused example for the index check; differential and self-test list all
+      ten problems.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Requirement implemented by IMP-0022; reviewed for ticket 250's index check, no change
+      needed.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Requirement implemented by IMP-0022; reviewed for ticket 250's index check, no change
+      needed.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Requirement implemented by IMP-0022; reviewed for ticket 250's index check, no change
+      needed.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Requirement implemented by IMP-0022; reviewed for ticket 250's index check, no change
+      needed.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Requirement implemented by IMP-0022 and verified by TST-0024; reviewed for ticket 250.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Requirement implemented by IMP-0022; reviewed for ticket 250's index check, no change
+      needed.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Requirement implemented by IMP-0022; reviewed for ticket 250's index check, no change
+      needed.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Requirement implemented by IMP-0022; reviewed for ticket 250's index check, no change
+      needed.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index check.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index check.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index check.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of ARC-0018, IMP-0022 and TST-0024; reviewed for ticket 250's index check.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of ARC-0018, IMP-0022 and TST-0024; reviewed for ticket 250's index check.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of ARC-0018, IMP-0022 and TST-0024; reviewed for ticket 250's index check.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index check.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index check.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index check.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index check.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0024; reviewed for ticket 250's index check.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index check.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index check.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index check.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index check.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of ARC-0018, IMP-0022 and TST-0024; reviewed for ticket 250's index check.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0024; reviewed for ticket 250's index check.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of ARC-0018, IMP-0022 and TST-0024; reviewed for ticket 250's index check.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of ARC-0018, IMP-0022 and TST-0024; reviewed for ticket 250's index check.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index check.
+  reviewed_sha256: 4440be2ada1392dd4e0f3eeabcc3b3c1ca706a02cbbf394e602eefa0e5b9b3d8
 - path: capsuleer-schemas/examples/invalid/schema-index-missing.json
   role: test
   mode: manifest
@@ -56061,7 +56177,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 8942a84e176e0e5ad746ccc664d277b3c023d346e8a34ec973d2631152af5e04
+  reviewed_sha256: 47b1c1fb7b09e6decad0a3f3d5bc5560741b9da12dae3ca50d92ad07c6343a57
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -57131,7 +57247,7 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 1.
-  reviewed_sha256: 29b2a16d4888279df8dc92ebb48d85ee5af8e8259217c36a96cbc65777e6df20
+  reviewed_sha256: 4a015bb38f4d167f1cb5acc2c8e729693b6c8f3c5932c789c5aaee19888f045d
 - path: capsuleer-schemas/schemas/keymap.schema.json
   role: support
   mode: manifest
@@ -57284,6 +57400,121 @@ files:
     review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of IMP-0022; reviewed
       against revision 1.
   reviewed_sha256: 2266e7db63b825736db91dff2f97f90d2afbf81e8c3080bbdf82c19ebf23b9be
+- path: capsuleer-schemas/schemas/schema-index.schema.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; the schema of schemas/index.json, listed in the index, which
+    validate.mjs and capc check the index against (ticket 250).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 250 - the schema set's index is checked like every other document, by a schema
+      of its own.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 250 - the index's fields, types and unknown fields are part of the schema contract
+      the validator enforces.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 250 - schema revisions are listed in the index; its structure is now its own schema's.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 250 - the schema index part of the first delivery, now validated by a schema.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Ticket 250 - the refused index example and the differential exercise this schema.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Requirement implemented by IMP-0022; reviewed for ticket 250's index schema, no change
+      needed.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Requirement implemented by IMP-0022; reviewed for ticket 250's index schema, no change
+      needed.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Requirement implemented by IMP-0022; reviewed for ticket 250's index schema, no change
+      needed.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Requirement implemented by IMP-0022; reviewed for ticket 250's index schema, no change
+      needed.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Requirement implemented by IMP-0022 and verified by TST-0024; reviewed for ticket 250.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Requirement implemented by IMP-0022; reviewed for ticket 250's index schema, no change
+      needed.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Requirement implemented by IMP-0022; reviewed for ticket 250's index schema, no change
+      needed.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Requirement implemented by IMP-0022; reviewed for ticket 250's index schema, no change
+      needed.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index schema.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index schema.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index schema.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of ARC-0018, IMP-0022 and TST-0024; reviewed for ticket 250's index schema.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of ARC-0018, IMP-0022 and TST-0024; reviewed for ticket 250's index schema.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of ARC-0018, IMP-0022 and TST-0024; reviewed for ticket 250's index schema.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index schema.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index schema.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index schema.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index schema.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0024; reviewed for ticket 250's index schema.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index schema.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index schema.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index schema.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index schema.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of ARC-0018, IMP-0022 and TST-0024; reviewed for ticket 250's index schema.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0024; reviewed for ticket 250's index schema.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of ARC-0018, IMP-0022 and TST-0024; reviewed for ticket 250's index schema.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of ARC-0018, IMP-0022 and TST-0024; reviewed for ticket 250's index schema.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0024; reviewed for ticket 250's index schema.
+  reviewed_sha256: 0ad6c6fc324a901ed7cb658cbef61ca7375866c34403ff392044cec1fbe2116f
 - path: capsuleer-schemas/schemas/setting-catalogue.schema.json
   role: support
   mode: manifest
@@ -58398,7 +58629,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
       regressions (ticket 114 round 2).
-  reviewed_sha256: 47d93cef30640a6918eb2ac1f12924a5f4763f0d7c47cc874c3a003cb0d278d2
+  reviewed_sha256: adc83c9c577314afdf9eb263f98acefa42448582444f74dd4631d9f218b5d420
 - path: changelog.yaml
   role: support
   mode: inline
@@ -59179,7 +59410,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 5ba4092f4d0eb0aa7540fb72b721d8b6cc56803fb75128fca9967ddf7bc21bc8
+  reviewed_sha256: 1acb91997ccd92997861066134820e36c9dd5bae1cf68bf5f896f5563b90f82d
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -59396,8 +59627,8 @@ files:
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
-  reason: Ticket 272 - independently project text verdicts, preserve earlier phase boundaries and exercise
-    missing keys, placeholders, duplicate locales and private trial updates.
+  reason: Tickets 250 and 272 - preserve schema-index diagnostics and prototype-field probes alongside
+    independent text verdicts, missing keys, placeholders, duplicate locales and private trial updates.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59499,7 +59730,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 9285e0c16eb7efe3abbd5e2e1f211a3fb25cc65c4f464c7f8a04cdf8a63ff967
+  reviewed_sha256: a2c29672b80a2e3c60c2285831add7abcd1b16e06750901f34301af40fd36590
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -59972,6 +60203,7 @@ files:
   - capsuleer-schemas/schemas/package.schema.json
   - capsuleer-schemas/schemas/renderer-contracts.json
   - capsuleer-schemas/schemas/renderer-props.schema.json
+  - capsuleer-schemas/schemas/schema-index.schema.json
   - capsuleer-schemas/schemas/setting-catalogue.schema.json
   - capsuleer-schemas/schemas/setting-definition.schema.json
   - capsuleer-schemas/schemas/setting-ledger.schema.json
@@ -60047,7 +60279,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
-  reviewed_sha256: 07f283b7bb44efa743b1b2468128d044178c876d85b96fcc340318c7f2394fb9
+  reviewed_sha256: a21ee41b05713444ea811e5be80e0fae01c1ba23ce1fc5bd06aa5d9d75573f33
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -60249,6 +60481,7 @@ files:
   - capsuleer-schemas/schemas/package.schema.json
   - capsuleer-schemas/schemas/renderer-contracts.json
   - capsuleer-schemas/schemas/renderer-props.schema.json
+  - capsuleer-schemas/schemas/schema-index.schema.json
   - capsuleer-schemas/schemas/setting-catalogue.schema.json
   - capsuleer-schemas/schemas/setting-definition.schema.json
   - capsuleer-schemas/schemas/setting-ledger.schema.json
@@ -60320,7 +60553,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
-  reviewed_sha256: b03327f258b3443c297c9d2aa8010b77f73ff1ea5d54f352425d4ba78fc4c6b9
+  reviewed_sha256: 0939cafc30aa0928362ccfc1112cf58375c939d501edf760426088666b307eaa
 - path: decisions.yaml
   role: support
   mode: inline

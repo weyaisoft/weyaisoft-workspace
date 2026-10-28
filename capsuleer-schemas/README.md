@@ -47,10 +47,14 @@ differential checks both sides of the depth boundary and valid surrogate pairs.
 
 ## The layers
 
-Start with `schemas/index.json` to find every schema by filename, `$id` and one-line purpose. The validator
-checks that this index names every schema exactly once, with the correct `$id`, and names no missing files.
-Only `schema` and `schemas` are allowed at the top level; entries allow only `file`, `$id` and `purpose`.
-The index is a manifest, so it does not list itself as a schema.
+Start with `schemas/index.json` to find every schema by filename, `$id` and one-line purpose. Its shape is
+defined by its own schema, `schemas/schema-index.schema.json` (`urn:capsuleer:schema-index:1`): only `schema`
+and `schemas` at the top level, and entries with exactly `file`, `$id` and a one-line `purpose` containing a
+letter or digit. That schema is listed in the index like every other; the index document itself is a manifest,
+not a schema, so it isn't listed. What a schema can't say is checked in code: that each listed file exists, is
+listed once and declares the entry's `$id`, and that every installed schema is listed. Both `validate.mjs` and
+capc check the index before anything else and report every problem it has in one run; a broken index stops the
+run before any example is checked.
 
 | File | What it defines |
 |---|---|
@@ -72,6 +76,7 @@ The index is a manifest, so it does not list itself as a schema.
 | `schemas/core.schema.json` | What the app ships: approved renderers, core units, core types, every op's signature, the events logic listens to, the effect actions scripts take, and built-in capsules such as the default menu (`catalogue/core.json`) |
 | `schemas/package.schema.json` | How another project ships capsules: data only, namespaced, with any units, events and effect actions of its own |
 | `schemas/migration.schema.json` | Moving stored data between versions: declarative steps, one version at a time |
+| `schemas/schema-index.schema.json` | The format of `schemas/index.json`: each installed schema's file, `$id` and one-line purpose |
 
 ## The First Capsule's seventeen groups
 
@@ -701,7 +706,7 @@ The valid examples must pass together. Each invalid example must be refused for 
 | Ops, events and effects | a port the op lacks, a compare of two different types, a trigger on an unknown event, an emit of an uncatalogued event, an effect step on an unknown action, an effect step lowering `moves_money`, a script over its `max_effects` |
 | Approval and supplied inputs | a request action without approval, a select without its then input, an effect without its amount parameter |
 | Type ports and joined loop exits | an unknown port on a package-defined logic type, a shared body/done effect exceeding its script's maximum |
-| Canonical types and schema index | value types differing in uniqueness, an index missing a schema, unknown index fields at the top level or in an entry |
+| Canonical types and schema index | value types differing in uniqueness, an index missing a schema, unknown index fields at the top level or in an entry, an index with every kind of problem at once (all ten are listed) |
 | Variables, reuse, cache | a cache with input and output of different types, a cache with no maximum age, two scripts setting one variable, a binding to a local variable, a use of itself, a use pinned past the component's revision |
 | Scripts | a loop with no maximum, an unreachable step, a flow that loops, an unapproved effect that moves money, a step outside a script, select inputs of different types |
 | App and groups | an app with a home, a host refusing a type placed inside a group |
@@ -715,7 +720,7 @@ The valid examples must pass together. Each invalid example must be refused for 
 | Hotkeys | keys reserved by the browser or system, the same keys twice in one keymap, the same keys app-wide in two keymaps, the wheel on something that can't step, toggling a non-on/off setting, a focused binding changing a setting that's off for the capsule |
 
 `node validate.mjs file.json ...` checks documents of your own against the catalogue, core types and examples.
-It also accepts a `capsuleer/schema-index@1` manifest to check against the installed schema files.
+It also accepts a `capsuleer/schema-index@1` manifest to check against the index schema and the installed schema files.
 The example run stops at the first failed check.
 
 ## Traces, logs and isolated tests
