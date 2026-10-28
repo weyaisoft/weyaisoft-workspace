@@ -266,10 +266,52 @@ class RepoTests(unittest.TestCase):
         with patch.dict(os.environ, env, clear=True), patch.object(gh, "run", observe):
             code, out = self.quiet(gh.pre_push, self.root, [f"refs/heads/main {head} refs/heads/main {'0' * 40}"])
         self.assertEqual(code, 0, out)
+        # This fixture has no origin/main, so Git can't say what changed and capc runs too.
         self.assertEqual(checks, [
             [sys.executable, "-B", "scripts/validate_traceability.py", "--base", "origin/main"],
+            [sys.executable, "-B", "scripts/failure_log.py"],
             [sys.executable, "-B", "-m", "unittest", "discover", "-s", "scripts/tests", "-f"],
+            [sys.executable, "-B", "scripts/cas_pipeline.py"],
         ])
+
+    # trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0027 ARC-0009 TST-0010
+    def test_pre_push_runs_capc_only_after_capsule_schema_or_compiler_changes_and_stops_at_its_refusal(self):
+        (self.root / "a.txt").write_text("a\n", encoding="utf-8")
+        self.git("add", "a.txt")
+        self.git("commit", "-qm", "Baseline")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        real_run = gh.run
+
+        def push(path, capc_code=0):
+            target = self.root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("{}\n", encoding="utf-8")
+            self.git("add", path)
+            self.git("commit", "-qm", path)
+            head = self.git("rev-parse", "HEAD").stdout.strip()
+            scripts = []
+
+            def observe(args, **kwargs):
+                if args[0] == "git":
+                    return real_run(args, **kwargs)
+                scripts.append(args[2])
+                code = capc_code if args[2] == "scripts/cas_pipeline.py" else 0
+                return subprocess.CompletedProcess(args, code, "capc: R_UNKNOWN_HOME in cas.app\n" if code else "", "")
+
+            with patch.object(gh, "run", observe):
+                code, out = self.quiet(gh.pre_push, self.root, [f"refs/heads/main {head} refs/heads/main {'0' * 40}"])
+            return code, out, scripts
+
+        code, out, scripts = push("packages/cas/failures.yaml")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("scripts/cas_pipeline.py", scripts)
+        self.assertIn("capc was not run", out)
+        code, out, scripts = push("packages/cas/frame.json")
+        self.assertEqual((code, scripts[-1]), (0, "scripts/cas_pipeline.py"), out)
+        code, out, _ = push("crates/capsule-compiler/src/new.rs", capc_code=1)
+        self.assertEqual(code, 1)
+        self.assertIn("CAS capsules failed, so nothing was pushed", out)
+        self.assertIn("R_UNKNOWN_HOME in cas.app", out)
 
     def test_shim_stops_without_the_validation_venv(self):
         self.git("config", "core.hooksPath", (ROOT / ".githooks").as_posix())
