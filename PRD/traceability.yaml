@@ -7430,7 +7430,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 584 - the failure-log check runs on every event; capc over CAS runs after the
       compiler builds, under the compiled filter.
-  reviewed_sha256: a9fbc37d519f218df2ec2649163f2e64cf9a48054ef1d03ca416bef76c5d8ccd
+  reviewed_sha256: bdfa3e3f78b2ea5ebe793801f821303b42965e0b61b74eaa28fd682f1b006ef1
 - path: .gitignore
   role: support
   mode: inline
@@ -9601,110 +9601,125 @@ files:
 - path: app/README.md
   role: support
   mode: inline
-  reason: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes and
-    unsupported triggers.
+  reason: Ticket 581 round 7 - Document focus and key scopes, hover recovery and preview cancellation;
+    retain ticket 593's screen and responsiveness checks.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: The screen check documents the fail-fast CAS workflow.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: The screen check documents the fail-fast CAS workflow.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Ticket 581 - Document focus order, keymap layering and scopes, dispatch records, clashes
-      and unsupported triggers.
-  reviewed_sha256: 3796e19f2ee03a095e8c2f9305d403217d084d9488005f54d00edcb98571d36a
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Documents the screen and responsiveness checks.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Documents the placed capsule screen check and fault injections.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Documents the injected update workload and frame gate.
+  reviewed_sha256: e650e863e6e65b5776d55ec6e47741c501b6b8536d61f0240b8ed47d0726a84c
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -10275,6 +10290,378 @@ files:
     review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
       JSON has no comments.
   reviewed_sha256: 10adcf2eba1a4286bf8e130eaa97e3402bb7e0bfb388b07f192a3fd74a981a2d
+- path: app/screen-check.mjs
+  role: test
+  mode: inline
+  reason: Headless screen and responsiveness acceptance check.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  reviewed_sha256: db5ffd9698509ad3c8de2492c85ddbf9db65cc18003d414797bf1b253024d0ee
+- path: app/screen-harness.html
+  role: test
+  mode: inline
+  reason: Entry point for the injected responsiveness workload.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  reviewed_sha256: 35d29d721a41c89760774f4ee0b976953335f0f665425fefa6dc0d32d7357121
+- path: app/screen-harness.tsx
+  role: test
+  mode: inline
+  reason: Renders and updates the responsiveness fixture.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  reviewed_sha256: c3509018864c6bf8b18a60c27bab3854f6beb81dc730459a71328027c18b9848
+- path: app/screen-timing.test.mjs
+  role: test
+  mode: inline
+  reason: Bounded responsiveness measurement and its stall regressions.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  reviewed_sha256: 43c3a011197aa5d97ea94898c32ec8354f978c070678aa3ea2de07e3a5c6ace3
 - path: app/src/App.test.tsx
   role: test
   mode: inline
@@ -10610,8 +10997,8 @@ files:
 - path: app/src/keys.test.tsx
   role: test
   mode: inline
-  reason: Ticket 581 round 6 - Verify preview counts across pointer moves for global, focused and hovered
-    bindings, alongside key routing and long-press cancellation regressions.
+  reason: Ticket 581 round 7 - Verify pointer movement restores hovered bindings after window refocus
+    and refreshes stale hover before routing wheel gestures, alongside scope and cancellation regressions.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -10725,12 +11112,12 @@ files:
     reviewed_revision: 4
     review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
       kind, clashes, dispatch records and cleanup.
-  reviewed_sha256: 0fcaab27cfa12a4a3ed32eb0602b48a5aca23bd4fb3450fc2679d3968a1ed659
+  reviewed_sha256: 1f5fc0ed9be985122d11fc6a004a63876724c9a3170309ad028b5ecead491ff9
 - path: app/src/keys.ts
   role: implementation
   mode: inline
-  reason: Ticket 581 round 6 - Keep wheel previews while their binding remains active in scope; global
-    previews retain their count when the pointer crosses capsules.
+  reason: Ticket 581 round 7 - Restore unset or stale hover scope from pointer movement after window refocus,
+    using the same scope transitions as pointerover.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -10832,7 +11219,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
       dispatch point.
-  reviewed_sha256: f7cab7619707fda0d0cf35d478395854a5c94f140805cd30366bd502b5bfd34d
+  reviewed_sha256: 83e18b2f6315630ae5afa325712a134ca847a47b2d1b4c407469d747a043b751
 - path: app/src/main.tsx
   role: implementation
   mode: inline

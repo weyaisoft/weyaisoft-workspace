@@ -319,8 +319,11 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     }
   }
   function pointermove(event: PointerEvent) {
+    const id = owner(event.target)
+    // Refocusing the window need not cross a boundary, so movement also restores or refreshes hover scope.
+    if (state.hovered !== id) hover(event)
     // The browser's own pan threshold ends a touch press with pointercancel; leaving the capsule ends any press.
-    if (press && (event.pointerId !== press.pointer || owner(event.target) !== press.capsule)) cancelPress()
+    if (press && (event.pointerId !== press.pointer || id !== press.capsule)) cancelPress()
   }
   function click(event: MouseEvent) {
     if (!withinApp(event.target) || event.defaultPrevented) return

@@ -115,6 +115,33 @@ test('global, focused and hovered scopes follow focus inside and the pointer ove
   expect(fired('h')).toEqual([])
 })
 
+test.each(['keymaps.default', 'keys.a'])('pointer movement restores %s hovered bindings after window refocus', keymapId => {
+  const { at } = draw(image(own(capsule('a'), 'interaction.keymap', keymapId),
+    keymap(keymapId, { trigger: { kind: 'hold_wheel', hold: ['ctrl'] }, target: act_('zoom'), scope: 'hovered' })))
+  fireEvent.pointerOver(at('a'))
+  expect(input().hovered).toBe('a')
+  act(() => { window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus')) })
+  expect(input().hovered).toBeUndefined()
+  fireEvent.pointerMove(at('a'))
+  expect(input().hovered).toBe('a')
+  expect(fireEvent.wheel(at('a'), { deltaY: 100, ctrlKey: true })).toBe(false)
+  expect(input().raised).toEqual([expect.objectContaining({ capsule: 'a', keymap: keymapId,
+    scope: 'hovered', target: act_('zoom'), direction: 'forward', steps: 1 })])
+})
+
+test('pointer movement refreshes stale hover scope before a wheel gesture', () => {
+  const { at } = draw(image(capsule('a'), capsule('b'),
+    keymap('keymaps.default', { trigger: { kind: 'hold_wheel', hold: ['ctrl'], preview: true }, target: act_('zoom'), scope: 'hovered' })))
+  const turn = (id: string) => fireEvent.wheel(at(id), { deltaY: 100, ctrlKey: true })
+  fireEvent.pointerOver(at('a')); turn('a'); turn('a')
+  expect(input().preview).toMatchObject({ capsule: 'a', steps: 2 })
+  fireEvent.pointerMove(at('b'))
+  expect(input().hovered).toBe('b')
+  expect(input().preview).toBeUndefined()
+  turn('b'); fireEvent.keyUp(document.body, { key: 'Control' })
+  expect(input().raised).toEqual([expect.objectContaining({ capsule: 'b', scope: 'hovered', steps: 1 })])
+})
+
 test('chords use the physical key for shifted characters and sequences need each step within a second', () => {
   let now = 1000
   vi.spyOn(Date, 'now').mockImplementation(() => now)

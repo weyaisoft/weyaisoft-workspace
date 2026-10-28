@@ -1,4 +1,4 @@
-<!-- trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012 -->
+<!-- trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0036 ARC-0012 IMP-0012 IMP-0013 TST-0011 TST-0020 -->
 # The CAS app
 
 The React and Vite app draws a compiled app image (ARC-0012, IMP-0012). Stage one loads a complete image once;
@@ -102,10 +102,11 @@ Triggers:
   Held keys raise once; only Tab repeats. A binding on Tab takes it over from focus movement.
 - sequence: each step within one second of the first; a started sequence holds back the key's default. Moving
   focus or the pointer between steps keeps its progress while the binding is still active there, and drops it
-  otherwise.
+  otherwise. Hovered sequences drop when the pointer leaves their capsule; global sequences survive pointer moves.
 - hold + wheel: exactly the held modifiers. Each wheel event is one step, down forward and up back; either axis
   counts, since some browsers turn Shift + wheel sideways. With `preview`, `preview` shows the running total and
   one record is raised when a held key is let go; losing window focus or focus moving drops it.
+  Hovered previews drop when the pointer leaves their capsule; global previews keep their count across pointer moves.
 - hold + click: exactly the held modifiers and the button, recording the page position.
 - long press: the primary button held on one capsule for `ms`. Releasing, a browser pointer cancel, or leaving
   the capsule ends it. The click that follows a long press is swallowed.
@@ -134,13 +135,26 @@ from the repository root. The committed image contains the default valid corpus,
 The renderer draws only the selected app's placed subtree; other compiled capsules remain available in the image.
 Do not hand-edit the generated image.
 
-For the lead's browser check, load the default image at widths 1440 and 375 px, check for console errors and
-horizontal overflow, and inspect `window.capsuleBoxes()` before and after scrolling/resizing. Compare ids with
-the drawn `data-capsule-id` elements and check the measured corners against their boxes. Seats verify the map's
-arithmetic with mocked rectangles; actual browser pixels, responsiveness and screenshots require this browser check.
-Then press Tab and Shift+Tab, check the outline on each focused capsule at both widths, and read
+## Screen check
+
+From `app/`, run `node screen-check.mjs` for the demo, or pass image JSON paths as arguments. The script builds
+and serves the app locally, then uses a hidden headless browser at 1440 and 375 px. It checks the selected app's
+placed subtree, capsule tags, box geometry, console errors and phone-width horizontal overflow. Add `--faults`
+to exercise the injected outside element, hidden capsule and overflow cases. It also runs a five-second frame
+gate on a 50-capsule fixture. The fixture injects React value updates at 10 Hz; it does not use live subscriptions.
+The result prints the host, browser version, build identifier, frame count and duration. Keyboard-only checks
+follow renderer stage two. The sample counts frames in the five seconds from the first callback, with a 15-second
+host deadline for a stalled page.
+Run `npm test -- screen-timing.test.mjs` for the timing regressions. The build replaces `app/dist/`.
+
+On 2026-10-28, `--faults` passed on windows-host (win32 x64), Chrome 156.0.8078.49: 600 frames in the
+257.9–5257.9 ms window,
+with at least 50 injected updates observed per fixture capsule. The built harness HTML SHA-256 was
+`090e93dc57e6d30be64ffda7848d310871abe35100ae5374eaa0a9ce47ceeaf7`.
+
+For keyboard checks, press Tab and Shift+Tab, check the focus outline at both widths, and read
 `window.capsuleInput()` after Escape, Ctrl+Shift+D and Ctrl+Alt + wheel (released). jsdom has no layout or
-PointerEvent, so seats test focus order, triggers and records with synthetic events.
+PointerEvent, so the unit tests cover focus order, triggers and records with synthetic events.
 
 ## Install, build and test (offline)
 

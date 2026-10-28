@@ -1,0 +1,253 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0036 ARC-0012 IMP-0013 TST-0011 TST-0020
+// Run from app/: node screen-check.mjs [--faults] [image.json ...]
+import { readFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import os from 'node:os'
+import { performance } from 'node:perf_hooks'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { chromium } from 'playwright-core'
+import { build, preview } from 'vite'
+
+export function measureFrames() {
+  return new Promise(resolve => {
+    let start, frames = 0
+    function frame(now) {
+      void window.screenFrameHeartbeat()
+      if (start === undefined) start = now
+      if (now < start + 5000) { frames++; requestAnimationFrame(frame) }
+      else resolve({ frames, start, end: start + 5000 })
+    }
+    requestAnimationFrame(frame)
+  })
+}
+
+export function checkFrameResult(result) {
+  if (!Number.isInteger(result.frames) || result.frames < 200)
+    throw Error(`1440px fixture: only ${result.frames} frames in five seconds`)
+}
+
+export async function withDeadline(operation, lastFrame, milliseconds = 15000) {
+  let timer
+  try {
+    return await Promise.race([operation, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(Error(`responsiveness: page stalled (no frames for ${Math.round(performance.now() - lastFrame())} ms)`)), milliseconds)
+    })])
+  } finally { clearTimeout(timer) }
+}
+
+async function run() {
+const args = process.argv.slice(2), faults = args.includes('--faults')
+const images = args.filter(arg => arg !== '--faults')
+if (!images.length) images.push('demo-image.json')
+const defaults = Object.fromEntries(JSON.parse(await readFile('../capsuleer-schemas/catalogue/settings.json', 'utf8')).settings.map(s => [s.id, s.default]))
+const core = JSON.parse(await readFile('../capsuleer-schemas/catalogue/core.json', 'utf8'))
+await build({ configFile: 'vite.config.ts', configLoader: 'runner', build: { rollupOptions: { input: { main: 'index.html', harness: 'screen-harness.html' } } } })
+const server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', preview: { host: '127.0.0.1', port: 0 } })
+let browser
+try {
+  const origin = `http://127.0.0.1:${server.httpServer.address().port}`
+  browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' ? { channel: 'chrome' } : {}) })
+  async function open(width, height) {
+    const page = await browser.newPage({ viewport: { width, height } })
+    const errors = []
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+    page.on('pageerror', error => errors.push(error.message))
+    await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+    return { page, errors }
+  }
+  async function inspect(page, image, width, errors) {
+    const problem = await page.evaluate(({ image, width, defaults, core }) => {
+      const setting = (capsule, id) => {
+        const entry = capsule.settings?.[id]
+        if (entry?.policy === 'off') return undefined
+        let value = defaults[id]
+        for (const layer of ['catalogue_default', 'type_default', 'own']) if (Object.hasOwn(entry?.layers?.[layer] ?? {}, 'value')) value = entry.layers[layer].value
+        return value
+      }
+      const placement = capsule => {
+        const target = setting(capsule, 'placement.target')
+        let parent = capsule.home?.capsule, host = capsule.home?.host
+        if (target !== 'home' && target !== undefined) {
+          if (typeof target !== 'string' || !/^[^/]+\/[^/]+$/.test(target)) throw Error('invalid placement target')
+          ;[parent, host] = target.split('/')
+        }
+        return parent && host ? { parent, host, order: Number(setting(capsule, 'placement.order') ?? 0) } : undefined
+      }
+      const hostsFor = capsule => {
+        const type = core.types.find(type => type.id === capsule.declaration.type.id)
+        if (type) return (type.hosts ?? []).map(host => host.name)
+        return ({ app: ['contents'], page: ['main'], bar: ['body'], frame: ['children'], group: ['members'], dock: ['tabs'], table: ['toolbar', 'filters'], chart: ['toolbar'], logic_graph: ['nodes', 'steps'] })[capsule.renderer] ?? []
+      }
+      const capsules = image.capsules, roots = Object.keys(capsules).filter(id => capsules[id].renderer === 'app' && !capsules[id].home).sort()
+      const root = roots[0], children = new Map()
+      if (!root) return 'no root app'
+      for (const [id, capsule] of Object.entries(capsules)) {
+        if (setting(capsule, 'placement.shown') === false) continue
+        const where = placement(capsule)
+        if (!where) continue
+        if (!capsules[where.parent] || !hostsFor(capsules[where.parent]).includes(where.host)) return `${id}: invalid placement`
+        const key = `${where.parent}/${where.host}`, list = children.get(key) ?? []
+        list.push({ id, order: where.order }); children.set(key, list)
+      }
+      const expected = new Set()
+      function visit(id, compact = false) {
+        if (expected.has(id)) throw Error(`${id}: repeated placement or cycle`)
+        expected.add(id)
+        if (compact) return
+        for (const [key, items] of children) if (key.startsWith(`${id}/`)) {
+          items.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id, 'en'))
+          const pages = items.filter(item => capsules[item.id].renderer === 'page')
+          const selected = pages[0]?.id
+          const visible = capsules[id].renderer === 'app' ? items.filter(item => capsules[item.id].renderer !== 'page' || item.id === selected) : items
+          visible.forEach((item, index) => visit(item.id, capsules[id].renderer === 'dock' && index !== 0))
+        }
+      }
+      if (setting(capsules[root], 'placement.shown') !== false) visit(root)
+      const drawn = [...document.querySelectorAll('[data-capsule-id]')]
+      if (width === 375 && document.documentElement.scrollWidth > document.documentElement.clientWidth) return `app: horizontal overflow (${document.documentElement.scrollWidth}px)`
+      const clippedAway = element => {
+        let rect = element.getBoundingClientRect()
+        let left = rect.left, right = rect.right, top = rect.top, bottom = rect.bottom, opacity = 1
+        for (let current = element; current; current = current.parentElement) {
+          const style = getComputedStyle(current)
+          opacity *= Number(style.opacity)
+          if (style.display === 'none' || style.visibility !== 'visible' || opacity === 0) return true
+          rect = current.getBoundingClientRect()
+          const inset = /^inset\(([^)]*)\)$/.exec(style.clipPath)
+          if (inset) {
+            const parts = inset[1].split(/\s+round\s+/)[0].trim().split(/\s+/)
+            const sides = parts.length === 1 ? [parts[0], parts[0], parts[0], parts[0]] :
+              parts.length === 2 ? [parts[0], parts[1], parts[0], parts[1]] :
+              parts.length === 3 ? [parts[0], parts[1], parts[2], parts[1]] : parts
+            const px = (value, size) => value.endsWith('%') ? parseFloat(value) * size / 100 : parseFloat(value)
+            top = Math.max(top, rect.top + px(sides[0], rect.height))
+            right = Math.min(right, rect.right - px(sides[1], rect.width))
+            bottom = Math.min(bottom, rect.bottom - px(sides[2], rect.height))
+            left = Math.max(left, rect.left + px(sides[3], rect.width))
+          }
+          const legacy = /^rect\(([^)]+)\)$/.exec(style.clip)
+          if (legacy) {
+            const sides = legacy[1].split(/[,\s]+/)
+            const px = (value, fallback) => value === 'auto' ? fallback : parseFloat(value)
+            top = Math.max(top, rect.top + px(sides[0], 0))
+            right = Math.min(right, rect.left + px(sides[1], rect.width))
+            bottom = Math.min(bottom, rect.top + px(sides[2], rect.height))
+            left = Math.max(left, rect.left + px(sides[3], 0))
+          }
+          if (right <= left || bottom <= top) return true
+          if (current.id === 'root') break
+        }
+        return false
+      }
+      for (const id of expected) {
+        const matches = drawn.filter(element => element.getAttribute('data-capsule-id') === id)
+        if (matches.length !== 1) return `${id}: expected once, found ${matches.length}`
+        const element = matches[0], rect = element.getBoundingClientRect()
+        if (!rect.width || !rect.height || rect.right <= 0 || rect.left >= innerWidth ||
+            rect.bottom + scrollY <= 0 || rect.top + scrollY >= document.documentElement.scrollHeight || clippedAway(element)) return `${id}: not visible`
+        if (matches[0].getAttribute('data-renderer') !== capsules[id].renderer) return `${id}: wrong renderer`
+        scrollTo({ left: scrollX, top: scrollY + rect.top + rect.height / 2 - innerHeight / 2, behavior: 'instant' })
+        const visibleRect = element.getBoundingClientRect()
+        const hit = document.elementFromPoint(visibleRect.left + visibleRect.width / 2, visibleRect.top + visibleRect.height / 2)
+        if (!hit || (hit !== element && !element.contains(hit))) return `${id}: not visible at its centre`
+      }
+      scrollTo(0, 0)
+      for (const element of drawn) if (!expected.has(element.getAttribute('data-capsule-id'))) return `${element.getAttribute('data-capsule-id')}: unexpected capsule`
+      const nonempty = rect => rect.width > 0 && rect.height > 0
+      for (const element of document.querySelectorAll('body *')) {
+        if (element === document.getElementById('root') || element.tagName === 'SCRIPT') continue
+        const style = getComputedStyle(element)
+        if (style.display === 'none' || style.visibility !== 'visible' || element.closest('[data-capsule-id]')) continue
+        const range = document.createRange()
+        range.selectNodeContents(element)
+        if (nonempty(element.getBoundingClientRect()) || [...range.getClientRects()].some(nonempty)) return `${element.tagName}: visible element outside a capsule`
+      }
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const parent = node.parentElement
+        if (!node.textContent.trim() || !parent || parent.closest('[data-capsule-id], script, style')) continue
+        const style = getComputedStyle(parent)
+        if (style.display === 'none' || style.visibility !== 'visible') continue
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        if ([...range.getClientRects()].some(nonempty)) return `${parent.tagName}: visible text outside a capsule`
+      }
+      if (document.querySelector('[role="alert"]')) return `${document.querySelector('[role="alert"]').closest('[data-capsule-id]')?.getAttribute('data-capsule-id') ?? 'app'}: renderer error`
+      if (typeof window.capsuleBoxes !== 'function') return 'capsuleBoxes unavailable'
+      const boxes = window.capsuleBoxes()
+      if (boxes.length !== drawn.length) return `capsuleBoxes count ${boxes.length}, expected ${drawn.length}`
+      for (const element of drawn) {
+        const id = element.getAttribute('data-capsule-id'), matching = boxes.filter(box => box.id === id), rect = element.getBoundingClientRect()
+        if (matching.length !== 1) return `${id}: missing or duplicate box`
+        const b = matching[0].box
+        if (![b.x, b.y, b.width, b.height].every(Number.isFinite) || Math.abs(b.x - rect.left - scrollX) > 0.1 || Math.abs(b.y - rect.top - scrollY) > 0.1 || Math.abs(b.width - rect.width) > 0.1 || Math.abs(b.height - rect.height) > 0.1) return `${id}: incorrect geometry`
+      }
+      return null
+    }, { image, width, defaults, core })
+    if (errors.length) throw Error(`${width}px: console error: ${errors[0]}`)
+    if (problem) throw Error(`${width}px: ${problem}`)
+  }
+  for (const file of images) {
+    const image = JSON.parse(await readFile(file, 'utf8'))
+    for (const [width, height] of [[1440, 900], [375, 812]]) {
+      const { page, errors } = await open(width, height)
+      await page.route(`${origin}/__screen_image__.json`, route => route.fulfill({ json: image }))
+      await page.goto(`${origin}/?image=/__screen_image__.json`)
+      await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+      await inspect(page, image, width, errors)
+      console.log(`${file}: ${width}px passed`)
+      if (faults) {
+        for (const fault of ['outside', 'zero-height', 'bare-text', 'hidden', 'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay', ...(width === 375 ? ['overflow'] : [])]) {
+          await page.evaluate(fault => {
+            if (fault === 'outside') { const e = document.createElement('div'); e.textContent = 'intruder'; e.id = 'injected'; document.body.append(e) }
+            if (fault === 'zero-height') { const e = document.createElement('div'); e.style.height = '0'; e.textContent = 'intruder'; document.body.append(e) }
+            if (fault === 'bare-text') document.getElementById('root').append(document.createTextNode('intruder'))
+            if (fault === 'hidden') document.querySelector('[data-capsule-id]').style.display = 'none'
+            if (fault === 'invisible-ancestor') document.querySelector('[data-host]').style.visibility = 'hidden'
+            if (fault === 'transparent') document.querySelector('[data-capsule-id]').style.opacity = '0'
+            if (fault === 'transparent-ancestor') document.querySelector('[data-host]').style.opacity = '0'
+            if (fault === 'off-screen') document.querySelector('[data-capsule-id]').style.transform = 'translateX(-100000px)'
+            if (fault === 'clipped') document.querySelector('[data-capsule-id]').style.clipPath = 'inset(50%)'
+            if (fault === 'overlay') { const e = document.createElement('div'); e.style.cssText = 'position:fixed;inset:0;z-index:99999;background:white'; document.body.append(e) }
+            if (fault === 'overflow') { const element = document.querySelector('[data-capsule-id]'); element.style.maxWidth = 'none'; element.style.width = '1000px' }
+          }, fault)
+          let reason = ''
+          try { await inspect(page, image, width, errors) } catch (error) { reason = error.message }
+          const expected = { outside: 'visible element outside a capsule', 'zero-height': 'visible element outside a capsule', 'bare-text': 'visible text outside a capsule', hidden: 'not visible', 'invisible-ancestor': 'not visible', transparent: 'not visible', 'transparent-ancestor': 'not visible', 'off-screen': 'not visible', clipped: 'not visible', overlay: 'not visible', overflow: 'horizontal overflow' }[fault]
+          if (!reason.includes(expected)) throw Error(`${width}px: failed to catch ${fault} injection: ${reason || 'no error'}`)
+          console.log(`${width}px: caught ${fault} injection`)
+          await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+        }
+      }
+      await page.close()
+    }
+  }
+  const { page, errors } = await open(1440, 900)
+  await page.goto(`${origin}/screen-harness.html`)
+  await page.waitForFunction(() => document.querySelectorAll('[data-capsule-id]').length === 51)
+  await page.waitForFunction(() => Array.from({ length: 50 }, (_, i) =>
+    Number(document.querySelector(`[data-capsule-id="fixture.value${i}"] .capsule-heading`)?.textContent.trim()) > 0).every(Boolean))
+  const values = () => page.evaluate(() => Array.from({ length: 50 }, (_, i) => Number(document.querySelector(`[data-capsule-id="fixture.value${i}"] .capsule-heading`).textContent.trim())))
+  const before = await values()
+  let lastFrame = performance.now()
+  await page.exposeFunction('screenFrameHeartbeat', () => { lastFrame = performance.now() })
+  const result = await withDeadline(page.evaluate(measureFrames), () => lastFrame)
+  checkFrameResult(result)
+  if (errors.length) throw Error(`1440px fixture: console error: ${errors[0]}`)
+  const after = await values()
+  const updates = after.map((value, index) => value - before[index])
+  const buildId = createHash('sha256').update(await readFile('dist/screen-harness.html')).digest('hex')
+  console.log(`responsiveness: ${result.frames} frames in window ${result.start.toFixed(1)}–${result.end.toFixed(1)}ms; host ${os.hostname()} (${os.platform()} ${os.arch()}); browser ${browser.version()}; build screen-harness.html sha256 ${buildId}; 50 capsules, injected React value updates at 10 Hz (updates per capsule: ${updates.join(',')})`)
+  if (updates.some(count => !Number.isFinite(count) || count < 49)) throw Error('1440px fixture: injected updates did not keep pace')
+  await page.close()
+} catch (error) {
+  console.error(`screen-check: ${error.message}`)
+  process.exitCode = 1
+} finally {
+  await browser?.close()
+  await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
+}
+}
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) await run()
