@@ -41,7 +41,15 @@ A JSON string or property name containing an unpaired UTF-16 surrogate escape
 is refused with `P_JSON_SURROGATE`. A high surrogate (`\uD800`–`\uDBFF`)
 must be immediately followed by a low surrogate (`\uDC00`–`\uDFFF`);
 paired escapes and ordinary Unicode text are accepted. An escaped backslash
-followed by `ud800` is literal text. Other malformed JSON uses `P_JSON`.
+followed by `ud800` is literal text.
+
+A JSON number literal that overflows a finite double, such as `1e400` or `-1e400`,
+is refused at parse with `P_JSON_NUMBER_RANGE` and the message
+`JSON number exceeds finite double range`. This applies even to a value overwritten
+by a later duplicate property. Digits inside strings and property names remain text.
+Finite boundary values are accepted; numbers that underflow to zero (`1e-400`)
+or a subnormal (`5e-324`) retain their existing behaviour.
+Other malformed JSON uses `P_JSON`.
 The parse refusals have fixtures in `examples/invalid/parse-*.json`; the compiler
 differential checks both sides of the depth boundary and valid surrogate pairs.
 
@@ -845,10 +853,15 @@ and wherever its handle is passed on, it may reach only those actions.
 
 A secret-typed value is secret by its type, so the confidentiality dataflow above applies: its records are
 redacted, and an effect step consuming it has its outcome redacted. A redacted record of a secret port carries
-`handle` (`SecretHandle` in the trace schema): the secret capsule it carried and that capsule's revision. It names
-one only where exactly one secret can arrive at the port, so the wiring alone decides it. Where several could (a
-`select` between two secrets, say), which one arrived would show what chose it, so the handle is withheld. Records
-keep that and nothing else. A token, the fingerprint of a capsule's canonical
+`handle` (`SecretHandle` in the trace schema): the secret capsule it carried and that capsule's revision. One rule
+covers every field of the record that could name or tell apart which secret arrived: the handle (whether it's
+there, its capsule, its revision) and the source (its kind, capsule and port). The rest can't: `secret` is true on
+every such record, a redacted record has no value, and the step, op and port are the step's own. Each field is
+accepted only where the wiring alone fixes it, as exactly one secret can arrive at the port: then the handle names
+that secret at its revision, and the source names the record's own port or that secret's output. Where several
+could (a `select` between two secrets, say), which one arrived would show what chose it, so the record has no handle
+and its source is its own port. validate.mjs (`secretRecord`) and capc's types phase (`secret_record`) apply the same
+rule to today's traces. Records keep that and nothing else. A token, the fingerprint of a capsule's canonical
 resolved state, can only hold the handle too, since no field holds a value. The capability matrix records the
 secret type and the actions' parameters only. Encryption at rest and unwrapping in effect handlers come with
 connectors (REQ-0052).

@@ -25,11 +25,12 @@ import assert from 'node:assert/strict'
 // trace: TST-0008 BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0012 BRN-0038 REQ-0051 BRN-0039
 
 const ROOT = dirname(fileURLToPath(import.meta.url))
-// Parse contract shared with capc: count containers, and reject unpaired UTF-16 escapes before decoding.
+// Parse contract shared with capc: container depth, UTF-16 escapes and finite double literals.
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 TST-0007
 function parseJson(text) {
   const refuse = (code, message) => { throw Object.assign(new SyntaxError(message), { code }) }
   const hex = at => /^[0-9a-fA-F]{4}$/.test(text.slice(at, at + 4)) ? parseInt(text.slice(at, at + 4), 16) : null
+  const number = /-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/y
   let depth = 0, string = false
   for (let i = 0; i < text.length; i++) {
     const c = text[i]
@@ -51,6 +52,14 @@ function parseJson(text) {
     else if (c === '{' || c === '[') {
       if (++depth > 64) refuse('P_JSON_DEPTH', 'JSON nesting exceeds 64 container levels')
     } else if (c === '}' || c === ']') depth = Math.max(0, depth - 1)
+    else if ((c === '-' || /[0-9]/.test(c)) && (i === 0 || /[\x20\t\r\n[:,]/.test(text[i - 1]))) {
+      number.lastIndex = i
+      const token = number.exec(text)
+      if (token && (number.lastIndex === text.length || /[\x20\t\r\n,\]}]/.test(text[number.lastIndex]))) {
+        if (!Number.isFinite(Number(token[0]))) refuse('P_JSON_NUMBER_RANGE', 'JSON number exceeds finite double range')
+        i = number.lastIndex - 1
+      }
+    }
   }
   try { return JSON.parse(text) }
   catch (error) { error.code = 'P_JSON'; throw error }
@@ -690,6 +699,28 @@ function secretFlow(world, portsOf, container) {
     }
   }
   return (id, name) => carried.get(key(id, name)) ?? new Set()
+}
+// What a record of a port may say about which secret arrived there: the one rule for every field that could name or
+// tell secrets apart. Those are handle (whether it's there, its capsule, its revision) and source (its kind, capsule
+// and port). The rest can't: secret is true on every record of a secret, a redacted record has no value, and the step,
+// op and port names are the step's own. Each is accepted only where the wiring alone fixes it, as one secret alone can
+// arrive: then the handle names that secret at its revision and the source names the record's own port or that
+// secret's output. Anywhere else the record has no handle and its source is its own port. capc's types phase mirrors
+// it (secret_record). Returns problems for the port; revisionOf gives a capsule's revision today.
+// trace: BRN-0038 REQ-0051 ARC-0018 IMP-0022 TST-0036
+function secretRecord(record, port, id, name, arriving, revisionOf, older) {
+  const at = `${id}.${name}`, { handle, source } = record
+  if (port.value_type.kind !== 'secret') return handle ? [`trace names a secret handle at ${at}, which carries no secret`] : []
+  const only = arriving.size === 1 ? [...arriving][0] : undefined, problems = []
+  if (handle && !only) problems.push(`trace must not name the secret handle at ${at}: ${arriving.size} secrets could arrive there, and naming the one that did would show what chose it`)
+  else if (handle && handle.capsule !== only) problems.push(`trace names ${handle.capsule} as the secret at ${at}; only ${only} can arrive there`)
+  else if (handle && (handle.revision > revisionOf(only) || (!older && handle.revision !== revisionOf(only))))
+    problems.push(`trace names revision ${handle.revision} of secret ${only}, which is at revision ${revisionOf(only)}`)
+  else if (!handle && only && record.secret) problems.push(`trace must name the secret handle recorded at ${at}`)
+  const own = source.capsule === id && source.port === name, fromOnly = only && source.capsule === only && source.port === 'out'
+  if (source.kind !== 'port' || !(own || fromOnly))
+    problems.push(`trace names ${source.capsule}.${source.port ?? source.setting} as the source at ${at}; only ${only ? `its own port or ${only}.out` : 'its own port'} is fixed by the wiring`)
+  return problems
 }
 // What a component could reach, whatever a run takes: it, everything homed under it, and every component it calls.
 // Tests' and traces' steps belong to it.
@@ -1674,16 +1705,10 @@ function meaning(world, resolvedPorts) {
           else if (!record.secret) E(L, `trace must redact ${c.id}.${name}, whose port has since changed`)
           continue
         }
-        // A secret's record keeps its handle: the secret capsule it carried and that capsule's revision, nothing else.
-        // It names one only where exactly one secret can arrive, so the wiring alone decides it. Where several could,
-        // which one arrived would show whatever chose it (a select's when, say), so the handle is withheld.
-        const handle = record.handle, holder = handle && world.capsules.get(handle.capsule), arriving = carries(c.id, name)
-        if (p.value_type.kind !== 'secret') { if (handle) E(L, `trace names a secret handle at ${c.id}.${name}, which carries no secret`) }
-        else if (handle && !arriving.has(handle.capsule)) E(L, `trace names ${handle.capsule} as the secret at ${c.id}.${name}, which can't carry it`)
-        else if (handle && arriving.size > 1) E(L, `trace must not name the secret handle at ${c.id}.${name}: ${arriving.size} secrets could arrive there, and naming the one that did would show what chose it`)
-        else if (record.secret && !handle && arriving.size === 1) E(L, `trace must name the secret handle recorded at ${c.id}.${name}`)
-        else if (holder && (handle.revision > holder.revision || (!older && handle.revision !== holder.revision)))
-          E(L, `trace names revision ${handle.revision} of secret ${handle.capsule}, which is at revision ${holder.revision}`)
+        // A secret's record keeps only what the wiring fixes about which secret arrived (secretRecord). capc's types
+        // phase checks today's traces the same way; an older trace's problems stay with its acceptance.
+        for (const problem of secretRecord(record, p, c.id, name, carries(c.id, name), id => world.capsules.get(id)?.revision, older))
+          E(older ? L : `${L} ${c.id}.${name}`, problem)
         const secret = origin.secret || confidential.port(c.id, name) || (source.kind === 'setting' ? confidential.setting(source.setting) : confidential.port(source.capsule, source.port))
         if (secret && !record.secret) {
           E(L, 'trace must redact a secret or derived value')
@@ -2498,11 +2523,24 @@ if (args.length) {
       const wires = p.capsules.get('vault.report').wires
       wires.find(w => w.to.port === 'else').from.capsule = other.id
       wires.push({ from: { capsule: flag.id, port: 'out' }, to: { capsule: 'vault.report.relay', port: 'when' } })
+      run.access.push('vault.report.relay', other.id, flag.id)
       mutate(run.steps[2].inputs.token)
       p.traces.push({ doc: run, label: 'secret-trace.json' })
     })
     assert(chosen(() => {}).some(e => e.includes('trace must not name the secret handle at vault.report.post.token: 2 secrets could arrive there')), 'a chosen secret')
-    assert(!chosen(r => delete r.handle).some(e => e.includes('secret handle')), 'withheld, the record names none')
+    // Every field that could tell the two apart is withheld (round 4: the class, not the field). The withheld record
+    // has no handle and names its own port as its source; each variant differs from it in one field and is refused.
+    const withheld = r => { delete r.handle; r.source = { kind: 'port', capsule: 'vault.report.post', port: 'token' } }
+    const fieldErrors = vary => chosen(r => { withheld(r); vary?.(r) }).filter(e => e.includes('at vault.report.post.token') || e.includes('mismatched type'))
+    assert.deepEqual(fieldErrors(), [], 'withheld, the record says nothing about which secret arrived')
+    for (const [field, variants] of Object.entries({
+      handle: [r => { r.handle = { capsule: 'vault.report.token', revision: 1 } }],
+      'handle.capsule': ['vault.report.token', 'vault.report.other'].map(capsule => r => { r.handle = { capsule, revision: 1 } }),
+      'handle.revision': [1, 2].map(revision => r => { r.handle = { capsule: 'vault.report.token', revision } }),
+      'source.capsule': ['vault.report.token', 'vault.report.other'].map(capsule => r => { r.source.capsule = capsule; r.source.port = 'out' }),
+      'source.port': ['then', 'else'].map(port => r => { r.source.capsule = 'vault.report.relay'; r.source.port = port }),
+      'source.kind': [r => { r.source = { kind: 'setting', capsule: 'vault.report.post', setting: 'text.name' } }],
+    })) for (const vary of variants) assert(fieldErrors(vary).length, `${field} would tell the secrets apart`)
     // No setting holds a secret, so a secret port bound to one is refused (review of ticket 282).
     assert(secretErrors(p => {
       p.traces = p.traces.filter(t => t.doc.run_id !== 'vault.report.run')
@@ -2512,7 +2550,10 @@ if (args.length) {
     // A trace names the secret it carried and that secret's revision, and names a handle only on a secret's port.
     const traced = mutate => secretErrors(p => mutate(trace(p).steps[2].inputs.token))
     assert(traced(r => delete r.handle).some(e => e.includes('trace must name the secret handle recorded at vault.report.post.token')))
-    assert(traced(r => { r.handle.capsule = 'vault.report.post' }).some(e => e.includes("trace names vault.report.post as the secret at vault.report.post.token, which can't carry it")))
+    assert(traced(r => { r.handle.capsule = 'vault.report.post' }).some(e => e.includes('trace names vault.report.post as the secret at vault.report.post.token; only vault.report.token can arrive there')))
+    // With one secret, the source may name the record's own port or that secret's output, and nothing else.
+    assert(!traced(r => { r.source = { kind: 'port', capsule: 'vault.report.post', port: 'token' } }).some(e => e.includes('at vault.report.post.token')), 'its own port')
+    assert(traced(r => { r.source = { kind: 'port', capsule: 'vault.report.token', port: 'in' } }).length, 'a port the wiring does not fix')
     assert(traced(r => { r.handle.revision = 2 }).some(e => e.includes('trace names revision 2 of secret vault.report.token, which is at revision 1')))
     assert(secretErrors(p => { p.traces.find(t => t.doc.run_id === 'observability.run').doc.steps[1].outputs.out.handle = { capsule: 'vault.report.token', revision: 1 } })
       .some(e => e.includes('trace names a secret handle at observability.program.private.out, which carries no secret')))

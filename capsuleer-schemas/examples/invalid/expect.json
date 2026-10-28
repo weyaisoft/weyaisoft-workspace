@@ -334,6 +334,8 @@
  "state-field-self-trigger.json": "script directly re-triggers itself",
  "state-all-writes-self-trigger.json": "script directly re-triggers itself",
  "parse-depth.json": "P_JSON_DEPTH",
+ "parse-number-overflow-negative.json": "P_JSON_NUMBER_RANGE",
+ "parse-number-overflow-positive.json": "P_JSON_NUMBER_RANGE",
  "parse-surrogate.json": "P_JSON_SURROGATE",
  "trace-snapshot-misstated.json": "target revision must match an available snapshot",
  "test-error-exit-unexpected.json": "expected exit of observability.script.open differs from its effect stub",

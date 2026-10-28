@@ -310,6 +310,32 @@ try {
     for (let i = 0; i < levels - 1; i++) value = mixed && i % 2 ? `{"item":${value}}` : `[${value}]`
     return `{"schema":"capsuleer/setting-value@1","capsule":"rooms.main","setting":"layout.width","scope":"shared","value":${value},"revision":1,"changed_ms":0,"changed_by":"probe"}`
   }
+  const numberRangeMessage = 'JSON number exceeds finite double range'
+  for (const [name, content, overflow] of [
+    ['positive', nested(1).replace('"value":0', '"value":1e400'), true],
+    ['negative', nested(1).replace('"value":0', '"value":-1e400'), true],
+    ['root', '1e309', true],
+    ['array', nested(1).replace('"value":0', '"value":[-1e309]'), true],
+    ['integer', nested(1).replace('"value":0', '"value":' + '9'.repeat(400)), true],
+    ['duplicate-property', nested(1).replace('"value":0', '"value":1e400,"value":0'), true],
+    ['finite', nested(1).replace('"value":0',
+      '"value":[1.7976931348623157e308,1.7976931348623158e308,-1.7976931348623158e308,1e-400,-1e-400,5e-324,0e400]'), false],
+    ['strings', '{"schema":"capsuleer/text@1","locale":"en-GB","entries":{"1e400":"-1e400 \\"1e309\\""}}', false],
+  ]) {
+    const path = join(temporary, 'number-range-' + name + '.json')
+    if (overflow) assert.throws(() => parseJson(content),
+      error => error.code === 'P_JSON_NUMBER_RANGE' && error.message === numberRangeMessage)
+    else assert.deepEqual(parseJson(content), JSON.parse(content))
+    writeFileSync(path, content)
+    const result = await native([path])
+    compare('number-range-' + name, reference([...files, path]), result)
+    assert.equal(result.parse, !overflow)
+    if (overflow) {
+      assert.deepEqual(result.errors.map(e => [e.phase, e.code, e.message]),
+        [['parse', 'P_JSON_NUMBER_RANGE', numberRangeMessage]])
+    }
+  }
+  console.log('PASS finite-double parse range: shared codes/messages, finite boundary rounding, underflow and numeric strings')
   for (const [name, content, code] of [
     ['depth-64', nested(64), null],
     ['depth-65', nested(65), 'P_JSON_DEPTH'],
@@ -420,6 +446,53 @@ try {
     assert.equal(expected.types, accepted, `a secret port bound to ${name} is ${accepted ? 'accepted' : 'refused'} by its types`)
   }
   console.log('PASS secret port bindings: settings, event payloads and other purposes refused; a secret input of its component accepted')
+  // A trace record of a secret says only what the wiring fixes about which secret arrived (secretRecord and
+  // secret_record, round 4). Two secrets reach the post through a select on a secret flag: the record is accepted
+  // withheld (no handle, its own port as source) and each variant differing from it in one field is refused. With one
+  // secret (the valid report), the handle is required and its capsule, revision and source are checked.
+  const pick = JSON.parse(JSON.stringify({ ...report, name: 'secretpick', effects: [] }).replaceAll('vault.report', 'secretpick.run').replaceAll('"vault"', '"secretpick"'))
+  pick.capsules = pick.capsules.filter(c => c.type.id !== 'test')
+  const pickToken = pick.capsules.find(c => c.id === 'secretpick.run.token')
+  const pickOther = { ...structuredClone(pickToken), id: 'secretpick.run.other', text: { ...pickToken.text, title_key: 'capsule.secretpick.run.other.title' } }
+  pickOther.logic.op.handle = 'secretpick.other_token'
+  const rule = (id, op, ports, extra = {}) => ({ ...structuredClone(pickToken), id, type: { id: 'rule', version: 1 }, logic: { op }, ports,
+    text: { ...pickToken.text, title_key: `capsule.${id}.title` }, ...extra })
+  pick.capsules.push(pickOther,
+    rule('secretpick.run.flag', { name: 'const', value_type: { kind: 'bool' }, value: true }, [{ name: 'out', direction: 'out', value_type: { kind: 'bool' } }], { secret: true }),
+    rule('secretpick.run.relay', { name: 'select' }, ['then', 'else', 'out'].map(name => ({ name, direction: name === 'out' ? 'out' : 'in', value_type: statusKey }))))
+  Object.assign(pick.text, { 'capsule.secretpick.run.other.title': 'Other token', 'capsule.secretpick.run.flag.title': 'Token choice', 'capsule.secretpick.run.relay.title': 'Chosen token' })
+  const wire = (from, fromPort, to, toPort) => ({ from: { capsule: `secretpick.run.${from}`, port: fromPort }, to: { capsule: `secretpick.run.${to}`, port: toPort } })
+  pick.capsules.find(c => c.id === 'secretpick.run').wires = [wire('token', 'out', 'relay', 'then'), wire('other', 'out', 'relay', 'else'), wire('flag', 'out', 'relay', 'when'), wire('relay', 'out', 'post', 'token')]
+  const pickPath = join(temporary, 'secret-record-package.json')
+  writeFileSync(pickPath, JSON.stringify(pick))
+  const recordTrace = (run, target, members, record) => ({ schema: 'capsuleer/trace@1', run_id: run, world_revision: 0, target: { capsule: target, revision: 1 },
+    access: [target, ...members.map(m => `${target}.${m}`)], steps: [{ capsule: `${target}.post`, op: 'effect', inputs: { token: record }, outputs: {}, exit: { secret: true }, error_code: { secret: true } }] })
+  const withheld = { secret: true, source: { kind: 'port', capsule: 'secretpick.run.post', port: 'token' } }
+  const two = Object.entries({
+    withheld,
+    handle: { ...withheld, handle: { capsule: 'secretpick.run.token', revision: 1 } },
+    'handle.capsule': { ...withheld, handle: { capsule: 'secretpick.run.other', revision: 1 } },
+    'handle.revision': { ...withheld, handle: { capsule: 'secretpick.run.token', revision: 2 } },
+    'source.capsule': { ...withheld, source: { kind: 'port', capsule: 'secretpick.run.other', port: 'out' } },
+    'source.port': { ...withheld, source: { kind: 'port', capsule: 'secretpick.run.relay', port: 'else' } },
+    'source.kind': { ...withheld, source: { kind: 'setting', capsule: 'secretpick.run.post', setting: 'text.name' } },
+  }).map(([field, record]) => [`two-${field}`, 'secretpick.run', ['start', 'token', 'other', 'flag', 'relay', 'post', 'end'], record, field === 'withheld', [pickPath]])
+  const single = { secret: true, handle: { capsule: 'vault.report.token', revision: 1 }, source: { kind: 'port', capsule: 'vault.report.token', port: 'out' } }
+  const one = Object.entries({
+    named: [single, true],
+    'own-source': [{ ...single, source: { kind: 'port', capsule: 'vault.report.post', port: 'token' } }, true],
+    'no-handle': [{ secret: true, source: single.source }, false],
+    'handle.capsule': [{ ...single, handle: { capsule: 'vault.report.post', revision: 1 } }, false],
+    'handle.revision': [{ ...single, handle: { capsule: 'vault.report.token', revision: 2 } }, false],
+  }).map(([field, [record, accepted]]) => [`one-${field}`, 'vault.report', ['start', 'token', 'post', 'end'], record, accepted, []])
+  for (const [name, target, members, record, accepted, extra] of [...two, ...one]) {
+    const path = join(temporary, `secret-record-${name}.json`)
+    writeFileSync(path, JSON.stringify(recordTrace(`probe.${name.replaceAll('.', '_')}`, target, members, record)))
+    const expected = reference([...files, ...extra, path]), result = await native([...extra, path])
+    compare(`secret-record-${name}`, expected, result)
+    assert.equal(expected.types, accepted, `secret record ${name} is ${accepted ? 'accepted' : 'refused'} by its types`)
+  }
+  console.log(`PASS secret trace records: ${two.length + one.length} records; with two secrets only the withheld record, with one the named handle or own source`)
 
   const seed = files.map(path => JSON.parse(readFileSync(path, 'utf8'))).flatMap(d => d.schema === 'capsuleer/capsule@1' ? [d] : d.capsules ?? [])[0]
   assert(seed, 'a capsule fixture is required for entry diagnostics')
