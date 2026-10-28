@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
+"""Select Cargo/Node CI checks from the event and PR diff; print a GitHub step output.
+
+Usage: python -B scripts/ci_paths.py --base BASE [--head HEAD] [--event pull_request|push]
+Pushes always select every check. For PRs, Git failures fail rather than skip checks.
+"""
+import argparse
+from pathlib import Path
+import subprocess
+import sys
+
+PREFIXES = ("crates/", "vendor/", ".cargo/", "capsuleer-schemas/", "tools/", ".github/")
+FULL_RUN_FILES = {"scripts/ci_paths.py", "scripts/tests/test_ci_paths.py"}
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
+def needs_compiled_checks(paths):
+    return any(path in FULL_RUN_FILES or path.startswith(PREFIXES)
+               or ("/" not in path and path.startswith("Cargo.")) for path in paths)
+
+
+def changed_paths(base, head="HEAD", root=None):
+    # Disable rename detection so moving code into a records path still checks the
+    # removed source. NUL delimiters preserve spaces, tabs and newlines in names.
+    result = subprocess.run(["git", "diff", "--no-ext-diff", "--no-renames", "--name-only", "-z", base, head, "--"],
+                            cwd=root, capture_output=True, check=True, creationflags=HIDDEN)
+    return [name.decode("utf-8", errors="surrogateescape") for name in result.stdout.split(b"\0") if name]
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base", required=True)
+    parser.add_argument("--head", default="HEAD")
+    parser.add_argument("--event", choices=("pull_request", "push"), default="pull_request")
+    args = parser.parse_args(argv)
+    # Main pushes must check the combined tree even if their diff is records-only.
+    if args.event == "push":
+        print("compiled=true")
+        return 0
+    try:
+        paths = changed_paths(args.base, args.head, Path.cwd())
+    except (OSError, subprocess.CalledProcessError) as exc:
+        print(f"ci_paths: Git comparison failed: {exc}", file=sys.stderr)
+        return 1
+    print(f"compiled={'true' if needs_compiled_checks(paths) else 'false'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

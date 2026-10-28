@@ -209,10 +209,25 @@ The driver preserves existing entry bytes, including their line endings; generat
 tests write Git control files with explicit LF and check raw output bytes on Windows too. The lead registers the
 driver in the shared clone at sign-off; seats test it in scratch repositories without changing shared Git config.
 Fetch the base branch before comparing. Without `--base`, validation explicitly
-reports that it did not check history. The CI workflow supplies the PR base SHA
-(or previous main SHA on push), runs validation first, and stops on the first
+reports that it did not check history. The CI workflow supplies the PR base SHA,
+runs validation before the test suites, and stops on the first
 failing check. Update the direct requirements and lock together when changing
 dependencies, then verify them in a clean environment.
+
+`Traceability` runs on PR updates and pushes to main. Validation and the Python suite always run.
+On PRs, Cargo and Node run only when the diff from the PR base touches `crates/`, `vendor/`,
+root `Cargo.*` files, `.cargo/`, `capsuleer-schemas/`, `tools/`, `.github/`,
+`scripts/ci_paths.py` or `scripts/tests/test_ci_paths.py`. Deleted paths count,
+including a source renamed outside these directories; a failed diff fails the job.
+The pip cache follows `scripts/requirements.lock`. The Cargo target cache follows
+the runner OS, full Rust compiler identity and `Cargo.lock`, with a new entry per
+revision and reuse of compatible entries. Pushes to main run every step without
+consulting the path filter, and validate revisions against the previous main SHA.
+Per the lead's round-two update, main no longer requires PR branches to be up to
+date before merging (`strict=false`); full push checks catch failures caused by
+combining merges. Workflow and filter changes also run every PR step so changes
+to the CI routing exercise the Cargo cache and toolchain setup. The lead checks
+the next live Actions run; local tests cannot establish cache reuse or minutes saved.
 
 The CI job is named `Traceability`. It becomes a merge gate only after GitHub
 branch protection or a ruleset requires that check. Local checks and workflow
