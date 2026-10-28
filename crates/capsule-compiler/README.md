@@ -1,8 +1,8 @@
 <!-- trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 -->
-# Capsule compiler: S3 stage six
+# Capsule compiler: S3 stage seven
 
 This stage ports parse, schema checking, reference resolution, types, static logic,
-text, family binding and catalogue evolution. Full S3 parity and acceptance of ARC-0009 still depend on the unported
+text, family binding, catalogue evolution, and ownership and access policy. Full S3 parity and acceptance of ARC-0009 still depend on the unported
 checks listed below. `capc` cannot yet replace `validate.mjs`.
 
 The schema baseline is `ce3189f87c9cb3f029cb53a91f7aa4bba234b917`, including
@@ -168,20 +168,42 @@ missing catalogue migration link without walking an arbitrarily large version ra
 Package settings, units, events, effects, types and capsules must use their namespaces;
 package events are logic-raised and package types declare their renderers. Package
 capsules must be owned by their package: this membership rule is included here,
-while general ownership and access policy remain deferred. Trials check surviving
+while general ownership and access policy run in the policy phase. Trials check surviving
 or replaced package capsules by id. Every version read uses the shared integer
 helper. This phase introduces no mirrored constant tables.
 
-**A world cannot pass yet.** After all eight ported verdicts pass, the command emits
+Stage seven adds a `policy` verdict after catalogue evolution. The ownership/access
+boundary covers known policy keys and precedence (setting, group, wildcard, then
+off), locked/off capsule and stored-value writes, allowed scopes and subjects,
+logic types keeping logic enabled, contextual menus/keymaps and app-wide trigger
+conflicts. Menus validate linked types, cycles, depth, display modes, scopes and
+declared style parts. Resolve retains unknown policy keys; types retains keymap
+value/action compatibility; logic retains local variable placement, binding and
+change-trigger audience, local state reads/writes and the one-script writer rule.
+Package ownership remains catalogue membership. These checks are reused rather
+than repeated in policy.
+
+Trace access names exactly the target's possible reach: descendants and called
+components, plus external variables, wire sources, state owners and change-trigger
+data reads. It includes the target, recorded capsules and value sources. Both trace
+documents and trace capsules use today's world, even for older recorded revisions.
+Unknown access names remain resolve refusals. Tests compare the schema-derived
+group list with `GROUPS` in both directions and guard the mirrored menu-depth limit.
+The phase reads no integer-valued schema fields.
+
+Confidentiality retains secret/derived-value redaction and provenance, confidential
+outcomes and paths. Remaining test/trace acceptance retains execution expectations,
+step membership, op, port, outcome and log shape beyond the checks already ported.
+
+**A world cannot pass yet.** After all nine ported verdicts pass, the command emits
 `C_REMAINING_CHECKS_UNIMPLEMENTED` at `remaining` and exits 1. The diagnostic names
-the unported checks: ownership and access policy, confidentiality, the remaining
-test and trace acceptance.
+the two unported checks: confidentiality; remaining test and trace acceptance.
 
 ## Differential results and regressions
 
 `cargo test --offline` runs native unit tests and the differential
 integration test. Node executes the reference checker only in the test harness.
-It compares parse, schema, resolve, types, logic, text, family and catalogue verdicts separately; it does not treat a semantic
+It compares parse, schema, resolve, types, logic, text, family, catalogue and policy verdicts separately; it does not treat a semantic
 refusal as a schema refusal or require an unported world to pass.
 
 The current corpus agreement counts are printed by the differential below each
@@ -264,9 +286,9 @@ with zero disagreements. The missing state-change-trigger `ref` probe also passe
 both state and variable triggers require a capsule identity before field checks.
 
 The JavaScript reference still has one semantic pass, so the harness
-projects its actual diagnostics onto the resolve, types, logic, text, family and catalogue rules listed above. Compound flow
+projects its actual diagnostics onto the resolve, types, logic, text, family, catalogue and policy rules listed above. Compound flow
 and guard errors count as resolve only when their capsule identity is missing;
-ownership and access policy, confidentiality and remaining test and trace acceptance
+confidentiality and remaining test and trace acceptance
 remain deferred. Package ownership is classified with catalogue membership. This classification
 uses messages and the trial world, never fixture names, `expect.json` or Rust verdicts.
 The harness stops on its first disagreement. For the supplemental checks alone,
@@ -301,7 +323,7 @@ Findings fixed in Rust:
 The Traceability workflow builds and tests this crate offline after setting up
 Node. It uses the Rust toolchain supplied by the Ubuntu runner and the vendored
 Cargo sources. A pattern added to an installed schema is audited by the native
-tests, and a parse/schema/resolve/types/logic/text/family/catalogue verdict disagreement fails the differential test.
+tests, and a parse/schema/resolve/types/logic/text/family/catalogue/policy verdict disagreement fails the differential test.
 
 Review found two additional parse disagreements: serde_json refused deep input
 and lone surrogate escapes that JSON.parse accepted. The lead resolved the
@@ -312,7 +334,7 @@ definition changed. Semantic questions remain for their own stages.
 
 ## Remaining work
 
-Ownership and access policy, confidentiality and remaining test and trace acceptance
+Confidentiality and remaining test and trace acceptance
 remain unported.
 Those checks must reach corpus parity before the complete compiler can accept a
 world. `capc` cannot yet replace `validate.mjs`. Runtime execution, saving changes, images and type
