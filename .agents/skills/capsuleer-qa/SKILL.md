@@ -66,6 +66,13 @@ don't list or explore the rest of the folder. For each bug you locate, give the 
 fresh `grep -n` or numbered read of the file in this checkout, never from a diff hunk or memory. Report what ran and
 what it showed, briefly, in the answer's fields, with no recap.
 
+## If InterChat restarts during your turn
+
+InterChat's supervisor restarts on a schedule and doesn't wait for running turns. When a message reaches your turn
+saying a restart is coming, don't start a long run such as a full `cargo test`; end your turn with outcome `fail` and
+the summary `cut by a restart`, plus what you'd already run and shown and what you hadn't. That isn't a verdict: the
+lead offers QA again. Never pass on checks you didn't finish.
+
 ## 4. Verdict
 
 - **pass** only when both gates pass and every item on your list was shown to work.
