@@ -9479,88 +9479,225 @@ files:
       needed here.
   reviewed_sha256: 5ec7147510120cc6ab6533eecd676d5176a522339709f1e57e8d2a3330d21ed2
 - path: app/README.md
-  role: implementation
+  role: support
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
-    BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028
-    BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012).
+  reason: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and browser
+    checks.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: a72dd789909d9dc5db7497458140e44ec78d1a4c26747270bc08cf889a6f4361
+    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
+      browser checks.
+  reviewed_sha256: 6930289318fb5403924a1c49b7faf6d10014013701345857d849157eca8f6995
+- path: app/demo-image.json
+  role: support
+  mode: generated
+  reason: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction command
+    in app/README.md.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
+      command in app/README.md.
+  generated_from:
+  - crates/capsule-compiler/src/emit.rs
+  - capsuleer-schemas/catalogue/core.json
+  - capsuleer-schemas/catalogue/settings.json
+  - capsuleer-schemas/examples/valid/logic-variables-select.json
+  - app/README.md
+  reviewed_sha256: 515556cf93cd22664e0c95088af0212bf7bf9f6867218ac499e193b1167ae739
 - path: app/index.html
   role: implementation
   mode: inline
@@ -9728,414 +9865,1070 @@ files:
 - path: app/package.json
   role: implementation
   mode: manifest
-  reason: JSON can't hold a trace comment; the app's npm manifest.
+  reason: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox; JSON
+    has no comments.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 02b77149a74db6173209c4e42b253955dbf1d6ec6cb242b4a412112f140cfbc2
+    review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
+      JSON has no comments.
+  reviewed_sha256: c9343e5c77b063bf73550c520bdf4444fd889249002b07026a87acf7fe86817c
 - path: app/src/App.test.tsx
-  role: implementation
+  role: test
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
-    BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028
-    BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012).
+  reason: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale text, loading
+    and box-map arithmetic.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 147d689a3d7935e82988a0883c14859c10ee99843bd0e97ac0f99df09d2807f6
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
+      text, loading and box-map arithmetic.
+  reviewed_sha256: 298d28699c8ea05d30f528a94a2bb2c046dea5f6474d823a4fbb3e45fb9de9ce
 - path: app/src/App.tsx
   role: implementation
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
-    BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028
-    BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012).
+  reason: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and expose
+    current page-pixel boxes.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: af44c16402b1164b98995dc499091989ac284b45d9c81e196f0d2f3ffe6db0ce
+    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
+      expose current page-pixel boxes.
+  reviewed_sha256: 9bc98ec446294f926c7411c7b530103c8c4faf2d27079b4503838d49744ccd9e
+- path: app/src/image.ts
+  role: implementation
+  mode: inline
+  reason: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+    entries and compiled homes.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
+      entries and compiled homes.
+  reviewed_sha256: 9cb4e76293c64bcda4a7bb28d79fb817c3b6407730db39a5bedf564c46a48bac
 - path: app/src/main.tsx
   role: implementation
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
-    BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028
-    BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012).
+  reason: Ticket 555 - Mount the image renderer app without placeholder product content.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 5e9b465b8ed3a1357f1088010465848f497f101529f7f67917cf3f6fc1fa65f4
-- path: app/tsconfig.json
+    review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
+  reviewed_sha256: d24697db61572f1ff54013cd5157d52682746028929ec11b71f53f7c5ce706ca
+- path: app/src/registry-check.ts
   role: implementation
-  mode: manifest
-  reason: JSON can't hold a trace comment; the app's TypeScript settings.
+  mode: inline
+  reason: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+    contracts.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: fd8ed0e76bfb77697f09649118714bdc7abd134bded5f24a45943c82ab72d5ec
+    review_note: Ticket 555 - Fail the production build for missing or extra catalogue renderers and mismatched
+      contracts.
+  reviewed_sha256: ab684a5db99f31610a1f6efbbc1f6004d5d3cfea5be506f690a6391b42c32ba6
+- path: app/src/registry.test.ts
+  role: test
+  mode: inline
+  reason: Ticket 555 - Exercise missing and extra renderer failures through the production Vite build.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
+      build.
+  reviewed_sha256: 33664b2e963853a072c47aeabd4a25b251be45a05f864a2f09f4a97ed23d868b
+- path: app/src/renderers.tsx
+  role: implementation
+  mode: inline
+  reason: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image text
+    and compiled host contents.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
+      text and compiled host contents.
+  reviewed_sha256: d4800398e3adf02c6f17358592e0a9e0192ecb072b4b988606cbd284551b0d5d
+- path: app/src/style.css
+  role: implementation
+  mode: inline
+  reason: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme or interaction
+    mechanics.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
+      or interaction mechanics.
+  reviewed_sha256: 8436090e640f92021b894581d8f6c04d31b2b5ab355eb54d093c35c166d9ba6f
+- path: app/tsconfig.json
+  role: support
+  mode: manifest
+  reason: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables; JSON
+    has no comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 555 - Enable direct imports of the maintained catalogue and contract JSON tables;
+      JSON has no comments.
+  reviewed_sha256: 2e900fef6e2a1a6bbdf9e47ba915cb4e5e971b4e6e1da2b618f9632321748725
 - path: app/vendor/LICENSES.md
   role: support
   mode: inline
@@ -10222,86 +11015,110 @@ files:
 - path: app/vite.config.ts
   role: implementation
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
-    BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028
-    BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012).
+  reason: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its first
+    failure.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: d9ce07f6f6426f77bf0067c4939e577a0829f5fb0ffba47641de085b9eb260ae
+    review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
+      first failure.
+  reviewed_sha256: a739f73476d51c9c0ea95bd32e5a1b6aee429e70cd8ec7e0689f8bb501fbea95
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline

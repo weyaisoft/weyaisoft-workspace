@@ -1,0 +1,16 @@
+/* trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012 */
+:root { font-family: system-ui, sans-serif; color: #1f2937; background: #f5f6f8; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+[data-capsule-id] { min-width: 0; max-width: 100%; padding: 12px; border: 1px solid #d5dbe3; border-radius: 6px; background: #fff; overflow-wrap: anywhere; }
+[data-renderer="app"] { min-height: 100dvh; border: 0; border-radius: 0; padding: clamp(8px, 2vw, 24px); background: #f5f6f8; }
+.capsule-heading { font-weight: 600; line-height: 1.5; }
+[data-renderer="app"] > .capsule-heading { font-size: 1.5rem; margin-bottom: 16px; }
+.capsule-host { display: grid; gap: 12px; margin-top: 8px; min-width: 0; }
+.host-nodes, .host-steps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); align-items: start; }
+.host-tabs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
+.host-toolbar, .host-filters { display: flex; flex-wrap: wrap; }
+.node-ports { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; color: #526174; }
+.capsule-error { color: #991b1b; background: #fff1f2; padding: 8px; margin: 0; }
+.chart-space { width: 100%; border-bottom: 1px solid #d5dbe3; }
+@media (max-width: 699px) { .capsule-host { gap: 8px; } [data-capsule-id] { padding: 8px; } }

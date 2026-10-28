@@ -1,9 +1,197 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
-import { render } from '@testing-library/react'
-import { expect, test } from 'vitest'
-import { App } from './App'
+// trace: BRN-0026 TST-0011 TST-0020
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+import { App, ImageView } from './App'
+import { readImage, rendererContracts, resolveProps, type AppImage, type Capsule } from './image'
+import { renderers, type RendererView } from './renderers'
+import demo from '../demo-image.json'
+import synthetic from '../../capsuleer-schemas/examples/renderer-props/synthetic-contracts.json'
+import defaultsCase from '../../capsuleer-schemas/examples/renderer-props/valid/sample-label-defaults.json'
 
-test('the placeholder app renders nothing', () => {
-  const { container } = render(<App />)
-  expect(container.innerHTML).toBe('')
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); window.history.replaceState(null, '', '/') })
+function capsule(id: string, renderer = 'text', parent = 'app', host = 'contents'): Capsule {
+  const type = renderer === 'frame' ? 'panel' : renderer === 'logic_node' ? 'rule' : renderer === 'logic_graph' ? 'program' : renderer
+  return { declaration: { id, revision: 1, type: { id: type, version: 1 } }, renderer,
+    text: { title_key: `capsule.${id}.title` }, ports: [], settings: {},
+    ...(parent ? { home: { capsule: parent, revision: 1, host } } : {}) }
+}
+function image(...entries: Capsule[]): AppImage {
+  const root = capsule('app', 'app', '')
+  return { schema: 'capsuleer/app-image@1', format_version: 1, built_against: demo.built_against,
+    capsules: Object.fromEntries([root, ...entries].map(c => [c.declaration.id, c])),
+    text: { 'en-GB': Object.fromEntries([root, ...entries].map(c => [c.text.title_key, { text: c.declaration.id === 'app' ? 'My app' : `Title ${c.declaration.id}` }])) } }
+}
+function own(c: Capsule, key: string, value: unknown) { c.settings[key] = { policy: 'on', layers: { own: { value } } }; return c }
+function element(container: HTMLElement, id: string): HTMLElement { return container.querySelector(`[data-capsule-id="${id}"]`)! }
+function quietErrors() { return vi.spyOn(console, 'error').mockImplementation(() => {}) }
+
+test('the emitted demo renders its app and placed descendants without errors or invented capsules', () => {
+  const errors = vi.spyOn(console, 'error')
+  const compiled = readImage(demo)
+  const { container } = render(<ImageView image={compiled} />)
+  const ids = [...container.querySelectorAll('[data-capsule-id]')].map(e => e.getAttribute('data-capsule-id')!)
+  expect(ids).toContain('climate.app')
+  expect(ids).toContain('climate.guard')
+  expect(ids.length).toBeGreaterThan(2)
+  expect(new Set(ids).size).toBe(ids.length)
+  expect(ids.every(id => Object.hasOwn(compiled.capsules, id))).toBe(true)
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(errors).not.toHaveBeenCalled()
+})
+
+test('every catalogue renderer draws through its own registry component', () => {
+  const entries = Object.keys(renderers).filter(id => id !== 'app').map(id => capsule(id, id))
+  const { container } = render(<ImageView image={image(...entries)} />)
+  for (const id of Object.keys(renderers)) expect(element(container, id)?.dataset.renderer).toBe(id)
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('placement moves, visibility, order and hosts determine the nested tree', () => {
+  const group = capsule('group', 'group'), frame = capsule('frame', 'frame')
+  const moved = own(capsule('moved', 'text', 'group', 'members'), 'placement.target', 'frame/children')
+  const hidden = own(capsule('hidden'), 'placement.shown', false)
+  const last = own(capsule('last', 'text', 'frame', 'children'), 'placement.order', 9)
+  const { container } = render(<ImageView image={image(group, frame, moved, hidden, last, capsule('unplaced', 'text', ''))} />)
+  expect(element(container, 'hidden')).toBeNull()
+  expect(element(container, 'unplaced')).toBeNull()
+  expect(element(container, 'group').contains(element(container, 'moved'))).toBe(false)
+  expect(element(container, 'frame').contains(element(container, 'moved'))).toBe(true)
+  expect([...element(container, 'frame').querySelectorAll('[data-capsule-id]')].map(e => e.getAttribute('data-capsule-id'))).toEqual(['moved', 'last'])
+})
+
+test('a page selection shows only that page, while dock siblings remain labelled compact capsules', () => {
+  const fixture = image(capsule('a', 'page'), capsule('b', 'page'), capsule('dock', 'dock', 'b', 'main'),
+    capsule('first', 'frame', 'dock', 'tabs'), capsule('second', 'frame', 'dock', 'tabs'),
+    capsule('first_body', 'text', 'first', 'children'), capsule('second_body', 'text', 'second', 'children'))
+  const { container } = render(<ImageView image={fixture} pageId="b" />)
+  expect(element(container, 'a')).toBeNull()
+  expect(element(container, 'b')).not.toBeNull()
+  expect(element(container, 'first_body')).not.toBeNull()
+  expect(element(container, 'second_body')).toBeNull()
+  expect(element(container, 'second').dataset.form).toBe('compact')
+})
+
+test('a renderer exception stays at that capsule and its siblings still draw', () => {
+  quietErrors()
+  const registry = { ...renderers, text: (v: RendererView) => {
+    if (v.title === 'Title broken') throw Error('Renderer failed here.')
+    return <p>{v.title}</p>
+  } }
+  const { container } = render(<ImageView image={image(capsule('broken'), capsule('sibling'))} registry={registry} />)
+  expect(within(element(container, 'broken')).getByRole('alert').textContent).toBe('Renderer failed here.')
+  expect(within(element(container, 'sibling')).getByText('Title sibling')).not.toBeNull()
+})
+
+test('missing required inputs are contained and optional inputs take contract defaults', () => {
+  quietErrors()
+  const contract = synthetic.renderers.sample_label
+  const bad = capsule('bad'), good = capsule('good')
+  good.declaration.content = { props: defaultsCase.props }
+  const read = vi.fn((v: RendererView) => <p>{String(v.inputs.size)}</p>)
+  const { container } = render(<ImageView image={image(bad, good)} registry={{ ...renderers, text: read }}
+    contracts={{ ...rendererContracts, text: contract }} />)
+  expect(within(element(container, 'bad')).getByRole('alert').textContent).toContain('missing required input key')
+  expect(within(element(container, 'good')).getByText('14')).not.toBeNull()
+  expect(read.mock.calls[0][0].inputs).toEqual(defaultsCase.resolved)
+  expect(Object.isFrozen(read.mock.calls[0][0].inputs)).toBe(true)
+})
+
+test('the contract reader refuses undeclared and mistyped inputs, with no undeclared field reads', () => {
+  const forbidden = { get surprise() { throw Error('An undeclared value was read.') } }
+  expect(() => resolveProps('text', rendererContracts.text, forbidden)).toThrow('unknown input surprise')
+  const contract = synthetic.renderers.sample_label
+  expect(resolveProps('sample_label', contract, defaultsCase.props)).toEqual(defaultsCase.resolved)
+  expect(() => resolveProps('sample_label', contract, { ...defaultsCase.props, size: 73 })).toThrow('invalid input size')
+  expect(() => resolveProps('sample_label', contract, null)).toThrow('must be an object')
+})
+
+test('null props are refused inside their capsule, and inherited ops use the type', () => {
+  quietErrors()
+  const bad = capsule('bad'); bad.declaration.content = { props: null as unknown as Record<string, unknown> }
+  const variable = capsule('variable', 'logic_node'); variable.declaration.type.id = 'variable'
+  const { container } = render(<ImageView image={image(bad, variable)} />)
+  expect(within(element(container, 'bad')).getByRole('alert').textContent).toContain('props must be an object')
+  expect(within(element(container, 'variable')).getByText('variable')).not.toBeNull()
+})
+
+test('text uses the selected locale, and a missing key errors locally without displaying the raw key', () => {
+  quietErrors()
+  const fixture = image(capsule('missing'), capsule('translated'))
+  fixture.text.fr = { 'capsule.app.title': { text: 'Mon application' }, 'capsule.translated.title': { text: 'Traduit' } }
+  const { container } = render(<ImageView image={fixture} locale="fr" />)
+  expect(screen.getByText('Mon application')).not.toBeNull()
+  expect(screen.getByText('Traduit')).not.toBeNull()
+  expect(within(element(container, 'missing')).getByRole('alert').textContent).toBe('Missing text in fr.')
+  expect(container.textContent).not.toContain('capsule.missing.title')
+  expect(container.textContent).not.toContain('Title missing')
+})
+
+test('bad placement and missing compiled inputs leave siblings working', () => {
+  quietErrors()
+  const bad = own(capsule('bad'), 'placement.target', 'unknown/host')
+  const incomplete = capsule('incomplete'); delete (incomplete as Partial<Capsule>).ports
+  const { container } = render(<ImageView image={image(bad, incomplete, capsule('good'))} />)
+  expect(within(element(container, 'bad')).getByRole('alert').textContent).toContain('unknown capsule or host')
+  expect(within(element(container, 'incomplete')).getByRole('alert').textContent).toContain('ports have not arrived')
+  expect(screen.getByText('Title good')).not.toBeNull()
+})
+
+test('box map measures current page pixels, includes errors, and cleans up removed capsules', () => {
+  quietErrors()
+  const fixture = image(capsule('child'))
+  delete fixture.text['en-GB']['capsule.child.title']
+  const view = render(<ImageView image={fixture} />)
+  const child = element(view.container, 'child')
+  const rect = vi.spyOn(child, 'getBoundingClientRect').mockReturnValue({ left: 10, top: 20, width: 100, height: 40 } as DOMRect)
+  vi.stubGlobal('scrollX', 3); vi.stubGlobal('scrollY', 7)
+  expect(window.capsuleBoxes!().find(b => b.id === 'child')).toEqual({ id: 'child', box: { x: 13, y: 27, width: 100, height: 40 },
+    centre: { x: 63, y: 47 }, corners: { topLeft: { x: 13, y: 27 }, topRight: { x: 113, y: 27 }, bottomRight: { x: 113, y: 67 }, bottomLeft: { x: 13, y: 67 } } })
+  rect.mockReturnValue({ left: 20, top: 30, width: 50, height: 20 } as DOMRect)
+  expect(window.capsuleBoxes!().find(b => b.id === 'child')!.box.x).toBe(23)
+  view.rerender(<ImageView image={image()} />)
+  expect(window.capsuleBoxes!().map(b => b.id)).toEqual(['app'])
+  view.unmount(); expect(window.capsuleBoxes).toBeUndefined()
+})
+
+test('a placement cycle is contained before it can draw a capsule twice', () => {
+  quietErrors()
+  const fixture = image(capsule('frame', 'frame'), capsule('sibling'))
+  own(fixture.capsules.app, 'placement.target', 'frame/children')
+  const { container } = render(<ImageView image={fixture} />)
+  expect(within(element(container, 'frame')).getByRole('alert').textContent).toContain('cycle')
+  expect(screen.getByText('Title sibling')).not.toBeNull()
+  expect(container.querySelectorAll('[data-capsule-id="app"]').length).toBe(1)
+})
+
+test('raw worlds and incompatible image versions are refused', () => {
+  expect(() => readImage({ schema: 'capsuleer/package@1' })).toThrow('compiled app image')
+  expect(() => readImage({ ...demo, format_version: 2 })).toThrow('compiled app image')
+  expect(() => readImage({ ...demo, built_against: { ...demo.built_against, core: -1 } })).toThrow('catalogue versions differ')
+})
+
+test('non-Error exceptions still have an in-place reason and disabled chart settings do not emit invalid CSS', () => {
+  const errors = quietErrors()
+  const chart = capsule('chart', 'chart'); chart.settings['content.chart.height'] = { policy: 'off' }
+  const { container } = render(<ImageView image={image(chart)} />)
+  expect(element(container, 'chart').querySelector<HTMLElement>('.chart-space')!.style.minHeight).toBe('')
+  expect(errors).not.toHaveBeenCalled()
+  cleanup()
+  render(<ImageView image={image(capsule('broken'))} registry={{ ...renderers, text: () => { throw 'plain failure' } }} />)
+  expect(screen.getByRole('alert').textContent).toBe('plain failure')
+})
+
+test('the loader fetches the requested image URL and reports HTTP failures', async () => {
+  window.history.replaceState(null, '', '/?image=/saved-image.json')
+  const fetcher = vi.fn().mockResolvedValue({ ok: false, status: 404 })
+  vi.stubGlobal('fetch', fetcher)
+  render(<App />)
+  await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('HTTP 404'))
+  expect(fetcher.mock.calls[0][0]).toBe('/saved-image.json')
+})
+
+test('the loader accepts a compiled image supplied at load time', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => demo }))
+  render(<App />)
+  await waitFor(() => expect(screen.getByText(demo.text['en-GB']['capsule.climate.app.title'].text)).not.toBeNull())
 })
