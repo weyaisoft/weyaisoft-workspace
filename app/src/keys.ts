@@ -107,7 +107,7 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   if (!root) return () => {}
   const doc = root.ownerDocument, state: InputSnapshot = { raised: [], clashes: [], errors: [] }
   const maps = new Map<string, Binding[]>(), reported = new Set<string>()
-  let history: { key: string; time: number }[] = [], progress = new Map<string, number>()
+  let history: { key: string; time: number }[] = [], progress = new Map<string, Set<number>>()
   let preview: { use: Use; steps: number } | undefined
   let press: { pointer: number; capsule: string; timer: ReturnType<typeof setTimeout> } | undefined
   let suppressClick = false
@@ -230,26 +230,28 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     if (event.repeat && name !== 'tab') return
     const now = Date.now(), token = chordKey({ key: name, modifiers: mods(event) })
     history = [...history.filter(step => now - step.time <= 1000), { key: token, time: now }].slice(-3)
-    const complete: { use: Use; span: number }[] = [], pending: { use: Use; span: number }[] = []
+    const complete: { use: Use; span: number }[] = [], pending: { use: Use; spans: Set<number> }[] = []
     for (const use of active()) {
       const trigger = use.binding.trigger
       if (trigger.kind !== 'chord' && trigger.kind !== 'sequence') continue
       const steps = trigger.kind === 'chord' ? [chordKey(trigger.chord)] : trigger.steps.map(chordKey)
-      for (let n = Math.min(history.length, steps.length); n > 0; n--) {
-        // A later step only continues a binding that was active and waiting for exactly this step.
-        if (n > 1 && progress.get(identity(use)) !== n - 1) continue
-        if (history.slice(-n).every((step, i) => step.key === steps[i])) {
-          (n === steps.length ? complete : pending).push({ use, span: n }); break
-        }
-      }
+      // Every prefix this key extends stays viable (g, g, g keeps both starts of g → g → r). A later step only
+      // continues a prefix the binding had, while active, before this key.
+      const spans = new Set<number>()
+      for (let n = Math.min(history.length, steps.length); n > 0; n--)
+        if ((n === 1 || progress.get(identity(use))?.has(n - 1)) && history.slice(-n).every((step, i) => step.key === steps[i]))
+          spans.add(n)
+      if (spans.has(steps.length)) complete.push({ use, span: steps.length })
+      spans.delete(steps.length)
+      if (spans.size) pending.push({ use, spans })
     }
-    const ambiguous = pending.filter(p => complete.some(c => c.span === p.span))
+    const ambiguous = pending.filter(p => complete.some(c => p.spans.has(c.span)))
     if (complete.length) {
       event.preventDefault(); history = []; progress.clear()
       fire([...complete, ...ambiguous].map(match => match.use)); return
     }
     if (pending.length) {
-      event.preventDefault(); progress = new Map(pending.map(match => [identity(match.use), match.span])); return
+      event.preventDefault(); progress = new Map(pending.map(match => [identity(match.use), match.spans])); return
     }
     history = []; progress.clear()
     if (name === 'tab' && !event.altKey && !event.ctrlKey && !event.metaKey) {

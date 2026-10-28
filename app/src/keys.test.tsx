@@ -242,6 +242,22 @@ test('a started sequence survives focus and pointer moves while its binding stay
   expect(raised()).toEqual(['zoom', 'help'])
 })
 
+test('overlapping sequence starts stay viable, so g, g, g, r completes g → g → r once', () => {
+  const { at } = draw(image(own(capsule('t'), 'interaction.keymap', 'keys.t'), capsule('u'),
+    keymap('keys.t', { trigger: { kind: 'sequence', steps: [{ key: 'g' }, { key: 'g' }, { key: 'r' }] }, target: act_('zoom'), scope: 'global' },
+      { trigger: { kind: 'sequence', steps: [{ key: 'a' }, { key: 'b' }, { key: 'a' }] }, target: act_('pin'), scope: 'focused' })))
+  for (const key of ['g', 'g', 'g', 'r']) press(key)
+  expect(input().raised.map(r => r.target.action)).toEqual(['zoom'])
+  press('g'); press('g'); press('r'); press('r')
+  expect(input().raised.map(r => r.target.action)).toEqual(['zoom', 'zoom'])
+  // The overlapping start still needs its binding in scope for every step.
+  act(() => at('t').focus())
+  for (const key of ['a', 'b', 'a', 'b', 'a']) press(key)
+  expect(input().raised.map(r => r.target.action)).toEqual(['zoom', 'zoom', 'pin'])
+  press('a'); press('b'); act(() => at('u').focus()); act(() => at('t').focus()); press('a')
+  expect(input().raised).toHaveLength(3)
+})
+
 test('bindings, targets and keymaps are checked against the keymap schema, and malformed ones are skipped', () => {
   const good = { trigger: chord('w'), target: act_('pin'), scope: 'focused' }
   const bad = [
