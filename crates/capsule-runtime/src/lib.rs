@@ -109,7 +109,7 @@ impl Image {
         let json: Json = serde_json::from_slice(bytes).map_err(|e| Refusal::new("R_JSON", e.to_string()))?;
         // The image is host data too: the whole of it is checked against the app-image schema by the shared checker,
         // so every constraint that schema and those it references state applies before anything reads it.
-        if let Some(e) = digest::check("urn:capsuleer:app-image:1", "", &json).map_err(|e| Refusal::new("R_SHAPE", e))?.first() {
+        if let Some(e) = digest::check_image(&json).map_err(|e| Refusal::new("R_SHAPE", e))?.first() {
             return Err(Refusal::new("R_SHAPE", format!("not an app image: {} {}", e.path, e.message)));
         }
         static CATALOGUES: std::sync::OnceLock<(Json, Json)> = std::sync::OnceLock::new();
