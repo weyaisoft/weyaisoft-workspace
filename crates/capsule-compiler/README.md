@@ -351,6 +351,25 @@ check the image schema, source targets, typed pins, locks, reference digest pari
 repeat determinism and reversed document loading. CLI tests verify refusals preserve
 an existing file.
 
+## Capability matrix
+<!-- trace: BRN-0017 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0050 ARC-0023 IMP-0028 -->
+
+To regenerate `capsuleer-schemas/matrix/` (`types.json`, `contains.json`, `drives.json`
+and `report.json`) after a schema or catalogue change, run `capc matrix`. To refuse
+when the committed files differ, run `capc matrix --check`; each file that differs is
+named on stderr, and exit code 1 means refused. `--schemas DIR` picks another schemas
+root, and `--output DIR` another matrix folder (by default the root's `matrix`). The
+complete checker must accept the baseline first; otherwise it refuses with the usual
+diagnostics.
+
+A contract error (a catalogued event no type can raise, or an action with no help)
+refuses both commands. Discovery gaps are counted and listed in `report.json`. Ports
+come from the types phase. Each capability probe (can a type emit an event, can a
+script type hear it) checks a trial world with every compiler phase. For the current
+schemas the output is byte for byte what `node capsuleer-schemas/matrix.mjs` writes;
+`tests/matrix.rs` checks the committed folder and a changed copy. `matrix.mjs` and its
+CI step stay until a later ticket retires them.
+
 ## Differential results and regressions
 
 `cargo test --offline` runs native unit tests and the differential

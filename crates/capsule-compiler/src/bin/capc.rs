@@ -24,14 +24,18 @@ fn main() {
     }
     let batch = command.as_deref() == Some("check-batch");
     let emit = command.as_deref() == Some("emit");
+    // trace: BRN-0017 BRN-0023 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0050 ARC-0023 IMP-0028
+    let matrix = command.as_deref() == Some("matrix");
+    let mut matrix_check = false;
     let mut output = None;
-    if command.as_deref() != Some("check") && !batch && !emit {
-        eprintln!("Usage: capc check [--schemas DIR] [--world-revision N] [--corpus-entry FILE] [FILE ...]\n       capc emit --output FILE [--schemas DIR] [--world-revision N] [FILE ...]\n       capc check-batch [--schemas DIR] (JSON [inputs, world_revision] lines on stdin)");
+    if command.as_deref() != Some("check") && !batch && !emit && !matrix {
+        eprintln!("Usage: capc check [--schemas DIR] [--world-revision N] [--corpus-entry FILE] [FILE ...]\n       capc emit --output FILE [--schemas DIR] [--world-revision N] [FILE ...]\n       capc check-batch [--schemas DIR] (JSON [inputs, world_revision] lines on stdin)\n       capc matrix [--check] [--schemas DIR] [--output DIR] (DIR defaults to the schemas' matrix folder)");
         std::process::exit(2)
     }
     while let Some(arg) = args.next() {
         match arg.as_str() {
-            "--output" if emit => output = Some(std::path::PathBuf::from(argument(&mut args, "--output"))),
+            "--output" if emit || matrix => output = Some(std::path::PathBuf::from(argument(&mut args, "--output"))),
+            "--check" if matrix => matrix_check = true,
             "--schemas" => options.root = argument(&mut args, "--schemas").into(),
             "--world-revision" => {
                 let value = argument(&mut args, "--world-revision");
@@ -55,6 +59,42 @@ fn main() {
             }
             _ => options.inputs.push(arg.into()),
         }
+    }
+    if matrix {
+        if !options.inputs.is_empty() || options.corpus_entry.is_some() || options.world_revision != 0 {
+            eprintln!("matrix generates from the schemas' baseline; it takes no inputs or world revision");
+            std::process::exit(2);
+        }
+        let directory = output.unwrap_or_else(|| options.root.join("matrix"));
+        let generated = match capsule_compiler::matrix(&options) {
+            Ok(generated) => generated,
+            Err(report) => {
+                for refusal in &report.refusals {
+                    println!("{}", refusal.json())
+                }
+                eprintln!("unchecked phases: {}", report.skipped.join(", "));
+                std::process::exit(1)
+            }
+        };
+        let mut errors = generated.contract_errors.clone();
+        if matrix_check {
+            errors.extend(generated.differences(&directory));
+        }
+        if !errors.is_empty() {
+            for error in errors {
+                eprintln!("{error}")
+            }
+            std::process::exit(1)
+        }
+        if !matrix_check {
+            let written = std::fs::create_dir_all(&directory).and_then(|_| generated.files.iter().try_for_each(|(name, text)| std::fs::write(directory.join(name), text)));
+            if let Err(error) = written {
+                eprintln!("cannot write {}: {error}", directory.display());
+                std::process::exit(2)
+            }
+        }
+        println!("PASS matrix {}; {} discovery gaps (report.json)", if matrix_check { "current" } else { "generated" }, generated.discovery_gaps);
+        return;
     }
     if batch {
         if !options.inputs.is_empty() || options.corpus_entry.is_some() || options.world_revision != 0 {
