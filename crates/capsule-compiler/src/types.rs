@@ -74,6 +74,10 @@ pub(super) fn value(
 pub(crate) struct Cache {
     previous: Option<(u64, Vec<Diagnostic>, Arc<Typed>)>,
 }
+impl Cache {
+    pub(super) fn accepted(revision: u64, typed: Arc<Typed>) -> Self { Self { previous: Some((revision, vec![], typed)) } }
+    pub(super) fn saved(&self, revision: u64) -> Option<&Arc<Typed>> { self.previous.as_ref().filter(|(r,e,_)| *r == revision && e.is_empty()).map(|(_,_,t)| t) }
+}
 pub(super) fn base(
     w: &World,
     schemas: &Schemas,
@@ -1160,6 +1164,7 @@ pub(super) struct Typed {
     pub(super) ports: Ports,
     pub(super) flow: Provenance,
 }
+checkpoint_struct!(Typed { ports, flow });
 pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) -> Ports {
     typed(w, schemas, errors).ports
 }

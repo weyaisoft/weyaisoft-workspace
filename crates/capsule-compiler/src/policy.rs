@@ -35,6 +35,7 @@ fn issue(
 pub(super) struct Cache {
     previous: Option<(u64, Vec<Diagnostic>)>,
 }
+impl Cache { pub(super) fn accepted(revision: u64) -> Self { Self { previous: Some((revision, vec![])) } } }
 pub(super) fn base(w: &World, errors: &mut Vec<Diagnostic>, cache: &mut Cache, unchanged: bool) {
     if let Some((_, e)) = cache
         .previous

@@ -6,9 +6,9 @@ Usage: python -B scripts/failure_log.py
 
 The log must match templates/schemas/failure-log.schema.json, with unique ids and real dates. A closed entry must
 name a test that exists: its file in the repository and a test declared in it, read by the file's language:
-- Python (.py): a unittest method, `test_name` or `Class.test_name`.
+- Python (.py): a unittest.TestCase method, `test_name` or `Class.test_name`.
 - Rust (.rs): a `#[test]` function by its name, not one marked `#[ignore]`.
-- JavaScript or TypeScript (.js .mjs .cjs .jsx .ts .tsx): a `test(...)` or `it(...)` call by its title.
+- Vitest in JavaScript or TypeScript (.js .mjs .cjs .jsx .ts .tsx): a `test(...)` or `it(...)` call by its title.
 A name that appears only in a comment, a string or an ordinary function doesn't count, and any other kind of file
 is refused. Stops at the first problem. Requires scripts/requirements.txt.
 """
@@ -22,7 +22,7 @@ from validate_traceability import TraceError, load_yaml, require, safe_path, sch
 
 LOG = "packages/cas/failures.yaml"
 # Rust comments and string literals are blanked before attributes and functions are read.
-RUST_HIDDEN = re.compile(r"""\bb?r(#*)".*?"\1|(?:\bb)?"(?:\\.|[^"\\])*"|(?:\bb)?'(?:\\.|[^'\\\n])'|//[^\n]*|/\*.*?\*/""", re.S)
+RUST_HIDDEN = re.compile(r"""\bb?r(#*)".*?"\1|(?:\bb)?"(?:\\.|[^"\\])*"|(?:\bb)?'(?:\\.|[^'\\\n])'|//[^\n]*|/\*""", re.S)
 RUST_FN = re.compile(r"((?:#\[[^\]]*\]\s*)+)(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+([A-Za-z_]\w*)\s*[(<]")
 JS_TOKEN = re.compile(r"""//[^\n]*|/\*.*?\*/|`(?:\\.|[^`\\])*`|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|[A-Za-z_$][\w$]*|\S""", re.S)
 JS_SUFFIXES = {".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx"}
@@ -60,7 +60,25 @@ def python_tests(text):
 
 
 def rust_tests(text):
-    text = RUST_HIDDEN.sub(" ", text)
+    parts = []
+    pos = 0
+    while match := RUST_HIDDEN.search(text, pos):
+        parts.append(text[pos:match.start()])
+        pos = match.end()
+        if match.group() == "/*":
+            depth = 1
+            while depth and pos < len(text):
+                if text.startswith("/*", pos):
+                    depth += 1
+                    pos += 2
+                elif text.startswith("*/", pos):
+                    depth -= 1
+                    pos += 2
+                else:
+                    pos += 1
+        parts.append(" ")
+    parts.append(text[pos:])
+    text = "".join(parts)
     return {name for attributes, name in RUST_FN.findall(text)
             if re.search(r"#\[test\]", attributes) and not re.search(r"#\[ignore\b", attributes)}
 

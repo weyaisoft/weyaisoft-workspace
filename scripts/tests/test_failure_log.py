@@ -60,6 +60,11 @@ RS_FIXTURE = '''\
 // #[test] fn in_comment() {}
 /* #[test]
 fn in_block() {} */
+/* outer /* inner */ #[test] fn in_nested_block() {} */
+/* outer /* inner */ still outer */
+#[test] fn after_nested_block() {}
+const MARKER: &str = "/*";
+#[test] fn after_string_marker() {}
 const S: &str = "#[test] fn in_string() {}";
 const R: &str = r#"#[test] fn in_raw_string() {}"#;
 const Q: char = '"';
@@ -103,8 +108,11 @@ const E: &str = r##"#[test] fn inside_multi_hash_raw_string() {}"##;
 const F: &[u8] = b"#[test] fn inside_byte_string() {}";
 const G: u8 = b'"';
 #[test] fn after_byte_char() {}
+const H: &[u8] = br##"/* #[test] fn inside_raw_comment_markers() {} */"##;
+/* outer /* inner */ #[test] fn inside_nested_comment() {} */
+#[test] fn after_combined_cases() {}
 '''
-        self.assertEqual(failure_log.rust_tests(source), {"after_raw_byte_string", "after_byte_char"})
+        self.assertEqual(failure_log.rust_tests(source), {"after_raw_byte_string", "after_byte_char", "after_combined_cases"})
 
     def test_a_valid_log_passes(self):
         self.assertEqual(failure_log.check(ROOT, log()), (0, 0))
@@ -142,8 +150,8 @@ const G: u8 = b'"';
                         ["test_in_comment", "test_in_string", "test_in_docstring", "test_module_level", "helper",
                          "Other.test_real", "test_not_registered", "Helper.test_not_registered",
                          "NotACase.test_still_not_registered"]),
-            "case.rs": (["real_test", "generic_test"],
-                        ["in_comment", "in_block", "in_string", "in_raw_string", "ignored_test", "not_a_test"]),
+            "case.rs": (["real_test", "generic_test", "after_nested_block", "after_string_marker"],
+                        ["in_comment", "in_block", "in_nested_block", "in_string", "in_raw_string", "ignored_test", "not_a_test"]),
             "case.test.ts": (["a real test", "another real one", "quote's here"],
                              ["in a comment", "in a string", "called on a value", "skipped", "built ${name}"]),
         }
