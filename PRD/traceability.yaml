@@ -60000,7 +60000,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
       behind a C ABI, with native parity tests and the Node harness timing it against native capc.
-  reviewed_sha256: f2d07a2128a1db1268dd0e4836c8b3842ddc31b103be5db38bcedb287448a483
+  reviewed_sha256: 05cfd58b95d2b64eff6c70a1b412548999ac56379d5e4427944d2cf90aca3918
 - path: crates/capsule-compiler-wasm/harness.mjs
   role: test
   mode: inline
@@ -63875,7 +63875,7 @@ files:
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 7f2eb85e885ae0052ae0671a1e5d5b178b47a597dead12573546f4a31e0cdb6d
+  reviewed_sha256: 3d0e82d57c25171422eb5a49c106d2bd3160a26a76962421838ccc4809357ba6
 - path: scripts/git_hooks.py
   role: implementation
   mode: inline
@@ -64141,7 +64141,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: d5ecc12d74332c3c580fc6953de2f6d1f63b0e2f701a1c6c8d383f938c55718e
+  reviewed_sha256: 6022e84d81ae9ae4f736151e2ff074465105b7343b12f9aeb27629eb8180ec15
 - path: scripts/tests/test_git_hooks.py
   role: test
   mode: inline

@@ -31,6 +31,9 @@ class BuildWasmTests(unittest.TestCase):
         (sysroot, probe), (cargo, run) = calls
         self.assertEqual(sysroot, ["rustc", "--print", "sysroot"])
         self.assertEqual(cargo, [*build_wasm.COMMAND, "--target-dir", "out"])
+        # The module's symbol names (its name section) differ between checkouts, so this build alone strips them.
+        self.assertEqual(cargo[:10], ["cargo", "build", "-p", "capsule-compiler-wasm", "--target", "wasm32-unknown-unknown",
+                                      "--release", "--offline", "--config", 'profile.release.strip="symbols"'])
         self.assertEqual(run["env"]["CARGO_ENCODED_RUSTFLAGS"].split("\x1f"),
                          [f"--remap-path-prefix={Path('/checkout/a b')}=.", "--remap-path-prefix=/opt/toolchain dir=/rustc"])
         self.assertNotIn("RUSTFLAGS", run["env"])

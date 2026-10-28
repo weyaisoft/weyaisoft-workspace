@@ -27,8 +27,11 @@ paths in the panic locations the module keeps:
 The script runs that same command with `--remap-path-prefix=<checkout>=.` and
 `--remap-path-prefix=<rustc --print sysroot>=/rustc` as the build's rustflags. With `--target` given, cargo applies
 them to the wasm target only, so native builds keep their cache. `CARGO_HOME` doesn't leak, because the build reads
-only the vendored crates. A tracked `.cargo/config.toml` can't do this: cargo config can't name each checkout's own
-path, and cargo's `trim-paths` profile setting is still unstable in cargo 1.96.
+only the vendored crates. The remaps alone still leave the module's name section, whose symbol names carry hashes
+that differ between checkouts, so the script also passes `--config profile.release.strip="symbols"`, which removes
+it. That setting applies to this build only; native capc keeps its symbols. A tracked `.cargo/config.toml` can't do
+this: cargo config can't name each checkout's own path, and cargo's `trim-paths` profile setting is still unstable
+in cargo 1.96.
 
 ## Entry points
 

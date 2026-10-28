@@ -14,8 +14,10 @@ paths in the panic locations it keeps: the checkout's, because cargo compiles th
 
 They are passed as CARGO_ENCODED_RUSTFLAGS (RUSTFLAGS's form that keeps a path with spaces whole) and replace any
 rustflags from the environment. With --target given, cargo applies them to the wasm target only, so native builds
-keep their cache. The module is target/wasm32-unknown-unknown/release/capsule_compiler_wasm.wasm. Every child
-process starts hidden.
+keep their cache. The remaps alone still leave the module's name section, whose symbol names carry hashes that
+differ between checkouts, so the build also passes `--config profile.release.strip="symbols"`, which drops it. That
+setting applies to this build only; native capc keeps its symbols. The module is
+target/wasm32-unknown-unknown/release/capsule_compiler_wasm.wasm. Every child process starts hidden.
 """
 import os
 from pathlib import Path
@@ -24,7 +26,8 @@ import sys
 
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)  # never open a console window on Windows
 ROOT = Path(__file__).resolve().parents[1]
-COMMAND = ["cargo", "build", "-p", "capsule-compiler-wasm", "--target", "wasm32-unknown-unknown", "--release", "--offline"]
+COMMAND = ["cargo", "build", "-p", "capsule-compiler-wasm", "--target", "wasm32-unknown-unknown", "--release", "--offline",
+           "--config", 'profile.release.strip="symbols"']
 
 
 def rustflags(root, sysroot):
