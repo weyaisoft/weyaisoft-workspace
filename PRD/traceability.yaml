@@ -60629,7 +60629,23 @@ files:
     reviewed_revision: 2
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
-  reviewed_sha256: ae24d49031b300af362ffaa633f4de54b9e57059ea3b4f6a0c83690b46d4f7b2
+  - id: ARC-0014
+    reviewed_revision: 3
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  reviewed_sha256: 845149878074bce88e106a23fdfa48b742146156d894ad93b2e561683761c49f
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -61260,7 +61276,27 @@ files:
     reviewed_revision: 2
     review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
       capsule ownership; general ownership, confidentiality and acceptance stay deferred.
-  reviewed_sha256: 723b428c70651eefb0a423dbca3ee21393da300d92e318ef1c4605a0725bc5ec
+  - id: ARC-0014
+    reviewed_revision: 3
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  reviewed_sha256: 5ce0c0b42bcbcaa425ede38ce08418271eda04575a9a1167d3494f99a955c9d3
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
@@ -61383,7 +61419,23 @@ files:
     reviewed_revision: 2
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
-  reviewed_sha256: 80369e68f4d6c14329f5ab0451036c38ac8bf3edc6ca905ec2a4886ce4a7a2ac
+  - id: ARC-0014
+    reviewed_revision: 3
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  reviewed_sha256: 0e660c5518cac9cdcedbf944af09e8f048cfd8fd95e64131aa6666995f1d36ad
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -61811,7 +61863,23 @@ files:
     reviewed_revision: 2
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
-  reviewed_sha256: fdea868abf4f0162d00fcc49da66850de0379e0b4a2fe425a9b09429ae1467e0
+  - id: ARC-0014
+    reviewed_revision: 3
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  reviewed_sha256: 3017c3bc1f4c5f8331b0f95c621bc0aace6a54d3ae17723b95569d77994cec65
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -61936,7 +62004,23 @@ files:
     reviewed_revision: 2
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
-  reviewed_sha256: 7e3608aecff170ee4c2ca8cb6de7cdefa7f3aca44bca8a4922bb723005aa47b8
+  - id: ARC-0014
+    reviewed_revision: 3
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  reviewed_sha256: 21bd8d995a6f9f6a1d0c8d6181263a9c3a1d58476d51a995f44e2260421c4f9d
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -62613,6 +62697,124 @@ files:
     review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
       compilation, layer contracts and deterministic schema-checked output.
   reviewed_sha256: b1ef9dadaa27513792a184e8217eaf64c7e2980666d5f7b44ce1f28b260f3464
+- path: crates/capsule-compiler/tests/profile.rs
+  role: test
+  mode: inline
+  reason: Ticket 446 round 2 checks that schema-index dispatch emits exactly one schema profile record.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: ARC-0014
+    reviewed_revision: 3
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
+      mode constant.
+  reviewed_sha256: 3af378e8a140e7223d90aefacafd719321528b677539ef921b24847cecca10a7
 - path: crates/capsule-types/Cargo.toml
   role: implementation
   mode: inline
@@ -66687,6 +66889,151 @@ files:
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
   reviewed_sha256: e1b9505585a1f76a51836d7c94e4ba6968ce128a9fae797534a4db7d833ff1c9
+- path: tools/worldgen/check-scaling-84132ae.json
+  role: support
+  mode: generated
+  reason: Ticket 446 native phase profiles and check scaling evidence, with compiler and input hashes.
+  generated_from:
+  - tools/worldgen/generate.mjs
+  - tools/worldgen/time.py
+  - crates/capsule-compiler/src/lib.rs
+  - crates/capsule-compiler/src/resolve.rs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: ARC-0014
+    reviewed_revision: 3
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  reviewed_sha256: 2f7414cf9e18a56af5d2569cc94ac8d4937f51c3586ed8a0f9a8d47357510c62
+- path: tools/worldgen/check-scaling-84132ae.md
+  role: support
+  mode: inline
+  reason: Ticket 446 native phase profiles and check scaling evidence, with compiler and input hashes.
+  generated_from:
+  - tools/worldgen/check-scaling-84132ae.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: ARC-0014
+    reviewed_revision: 3
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+  reviewed_sha256: 300a7a0cf095920463d0bbc621b8545153fe559cc0810e7915cb6cff9214c706
 - path: tools/worldgen/generate.mjs
   role: implementation
   mode: inline

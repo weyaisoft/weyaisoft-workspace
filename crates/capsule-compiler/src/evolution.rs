@@ -1,5 +1,6 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
 //! Family binding and catalogue evolution after text. Name resolution stays in resolve.
+// trace: ARC-0014 IMP-0010 REQ-0025 BRN-0023 BRN-0039
 use super::{nearest, Entry, World};
 use crate::{integer, list, s, Diagnostic, Phase};
 use std::collections::{BTreeMap, BTreeSet};
@@ -56,6 +57,7 @@ pub(super) fn base(
     evolution.extend(c);
 }
 pub(super) fn check(w: &World, family: &mut Vec<Diagnostic>, evolution: &mut Vec<Diagnostic>) {
+    let profile = crate::Profile::new("family");
     for (id, entry) in w.table("capsule") {
         let c = &entry.value;
         if !c["family"].is_object() {
@@ -99,7 +101,8 @@ pub(super) fn check(w: &World, family: &mut Vec<Diagnostic>, evolution: &mut Vec
             family.last_mut().unwrap().nearest = vec![s(&t["family"]["binds_to"]).into()];
         }
     }
-    catalogue_check(w, evolution);
+    drop(profile);
+    crate::profiled("catalogue", || catalogue_check(w, evolution));
 }
 fn catalogue_check(w: &World, errors: &mut Vec<Diagnostic>) {
     let ledger: Option<BTreeSet<&str>> = w
