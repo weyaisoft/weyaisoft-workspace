@@ -24,7 +24,7 @@ def save(path, data):
     temporary.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')
     temporary.replace(path)
     lines = ['<!-- trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0007 REQ-0011 REQ-0012 REQ-0014 REQ-0024 REQ-0025 ARC-0009 ARC-0014 IMP-0010 TST-0007 -->',
-             '# Held-world change-set checking at 85b8afc', '',
+             f"# Held-world change-set checking at {data['base_commit'][:7]}", '',
              f"Base commit `{data['base_commit']}`, seed `cas-s4`; host `{data['host']}`, `{data['platform']}`. Started `{data['utc_started']}`. "
              'Source hashes and each observation are retained in the adjacent JSON. Before means the full trial reference path in the same release executable; '
              'after means the selective path. Both share snapshot plumbing, baseline caches and identical validation functions. The full reference retains the original whole-world phase traversal. '
@@ -61,7 +61,7 @@ def save(path, data):
               'It intentionally includes support nodes and can include data/prose lookalikes; it does not interpret those as semantic references or alter diagnostics. '
               'Shared structural hubs can make the closure large. Replacements changing only revision and text reuse resolve/types/logic results and check the touched prose and affected text-key readers. '
               'Revision conflicts and stored-trace revisions are still checked independently. Invalid baselines and non-change-set extra documents use full checking. Full checking remains available for trial equivalence and no-input audits.', '',
-              'Reproduce with `python -B tools/worldgen/time-changes.py tools/worldgen/incremental-85b8afc.json` in the documented validation environment. '
+              'Reproduce with `python -B tools/worldgen/time-changes.py tools/worldgen/incremental-recheck.json` in the documented validation environment, choosing an unused output name. '
               'The script invokes the ignored release Cargo timing test, starts children hidden, stops on failures and atomically saves each completed trial. '
               'The script refuses to overwrite an existing result. Native timings do not establish Fork CPU or module-memory compliance; the synthetic generator repeats fixed component profiles.', '']
     path.with_suffix('.md').write_text('\n'.join(lines), encoding='utf-8')
@@ -77,7 +77,7 @@ def main():
     path.parent.mkdir(parents=True, exist_ok=True)
     flags = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
     git = lambda *a: subprocess.check_output(['git', *a], cwd=ROOT, text=True, creationflags=flags).strip()
-    sources = [*sorted((ROOT / 'crates/capsule-compiler/src').glob('*.rs')), ROOT / 'crates/capsule-compiler/tests/incremental.rs', ROOT / 'tools/worldgen/generate.mjs']
+    sources = [*sorted((ROOT / 'crates/capsule-compiler/src').glob('*.rs')), ROOT / 'crates/capsule-compiler/tests/incremental.rs', ROOT / 'tools/worldgen/generate.mjs', Path(__file__).resolve()]
     data = {'base_commit': git('rev-parse', 'HEAD'), 'utc_started': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
             'host': platform.node(), 'platform': platform.platform(), 'source_sha256': {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}, 'measurements': []}
     save(path, data)

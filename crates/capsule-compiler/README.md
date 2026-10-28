@@ -660,11 +660,12 @@ make the affected closure large, so this is not a claim that every edit is cheap
 change sets each at 500 and 2,000 capsules, including accepted new puts and deletes,
 phase refusals, malformed envelopes, shared text changes and inherited ops. It
 compares complete reports, diagnostic order and the held baseline after a fresh
-full audit. [Release timings](../../tools/worldgen/incremental-85b8afc.md) compare
+full audit. [Release timings](../../tools/worldgen/incremental-e994c31.md) compare
 the same generator's change-ten trial against held 2,000/10,000/50,000 worlds, with
 three runs per mode. Run the adjacent `time-changes.py` using the validation Python
 to reproduce them. It preserves each completed trial in tracked JSON; its Cargo
-timing test is ignored during normal suites.
+timing test is ignored during normal suites. The [pre-merge measurements](../../tools/worldgen/incremental-85b8afc.md)
+and failed prototype remain available alongside the merged-checkout results.
 
 ## Remaining work
 
