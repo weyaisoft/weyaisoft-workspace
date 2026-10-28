@@ -4,6 +4,7 @@
 //! computed (`secret_flow` and its per-component summaries), and redaction of trace outcomes, paths and values. Today's
 //! trace records' secret metadata stays with types (`secret_record`); older traces' records are judged here by the
 //! same helper.
+// trace: ARC-0014 IMP-0010 REQ-0025 BRN-0023 BRN-0039
 use super::{nearest, types, World, EVENT_WAITS};
 use crate::{entries, integer, list, s, Diagnostic, Phase};
 use serde_json::Value;
@@ -768,6 +769,62 @@ pub(super) fn trace(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
+    fn put(w: &mut World, kind: &'static str, value: Value) {
+        let id = s(&value[if kind == "op" { "name" } else { "id" }]).to_string();
+        w.tables.get_mut(kind).unwrap().insert(id.clone(), super::super::Entry { value, path: id });
+    }
+    #[test]
+    fn rebuilt_labels_match_full_labels_and_report_nodes_changed_from_afar() {
+        let mut w = World::default();
+        for kind in ["capsule", "type", "op", "setting", "event"] {
+            w.tables.insert(kind, BTreeMap::new());
+        }
+        put(&mut w, "type", json!({"id":"plain"}));
+        for name in ["emit", "trigger"] {
+            put(&mut w, "op", json!({"name":name,"ports_from":{"source":"event"}}));
+        }
+        put(&mut w, "op", json!({"name":"script"}));
+        put(&mut w, "capsule", json!({"id":"s","type":{"id":"plain"},"logic":{"op":{"name":"script"}}}));
+        put(&mut w, "capsule", json!({"id":"t","type":{"id":"plain"},"home":{"capsule":"s"},"logic":{"op":{"name":"trigger","on":"event","ref":"ev"}}}));
+        put(&mut w, "capsule", json!({"id":"e","type":{"id":"plain"},"logic":{"op":{"name":"emit","event":"ev"}}}));
+        put(&mut w, "capsule", json!({"id":"q","type":{"id":"plain"},"logic":{"op":{"name":"emit","event":"other"}}}));
+        let ports: types::Ports = BTreeMap::from([
+            ("e".into(), vec![json!({"name":"when","direction":"in","value_type":{"kind":"bool"}})]),
+            ("t".into(), vec![json!({"name":"out","direction":"out","value_type":{"kind":"bool"}})]),
+        ]);
+        let base = LabelBase::new(&w, &ports);
+        assert!(!labels(&w, &ports).reached("t"));
+        // A capsule that didn't change: the summary's labels, and no node reported.
+        let (same, nodes) = base.trial(&w, &ports, &BTreeSet::from(["q".to_string()]));
+        assert!(nodes.is_empty() && !same.reached("t"));
+        // A secret emitter hides the trigger's pc through its event. The trigger read nothing that changed, so its own
+        // contribution isn't rebuilt, but its node is reported, for the checks that asked about it.
+        let mut secret = w.clone();
+        secret.tables.get_mut("capsule").unwrap().get_mut("e").unwrap().value["secret"] = json!(true);
+        assert!(!base.readers.get("e").into_iter().flatten().any(|r| r == "t"));
+        let (rebuilt, nodes) = base.trial(&secret, &ports, &BTreeSet::from(["e".to_string()]));
+        let full = labels(&secret, &ports);
+        assert!(full.reached("t") && rebuilt.reached("t"));
+        assert!(nodes.contains(&token(&key(pc("t")))));
+        for node in full.index.keys() {
+            assert_eq!(rebuilt.hidden(*node), full.hidden(*node), "{node:?}");
+        }
+        // Removing the mark again un-hides it: removed contributions are taken out, not only new ones added.
+        let secret_base = LabelBase::new(&secret, &ports);
+        let (cleared, nodes) = secret_base.trial(&w, &ports, &BTreeSet::from(["e".to_string()]));
+        assert!(!cleared.reached("t") && nodes.contains(&token(&key(pc("t")))));
+        // A new capsule's nodes are numbered after the summary's, and its labels reported like any other.
+        let mut added = w.clone();
+        put(&mut added, "capsule", json!({"id":"n","type":{"id":"plain"},"secret":true,"logic":{"op":{"name":"emit","event":"ev"}}}));
+        let ports_added: types::Ports = ports.clone().into_iter().chain([("n".to_string(), vec![json!({"name":"when","direction":"in","value_type":{"kind":"bool"}})])]).collect();
+        let (fresh, nodes) = base.trial(&added, &ports_added, &BTreeSet::from(["n".to_string()]));
+        let full = labels(&added, &ports_added);
+        for node in full.index.keys() {
+            assert_eq!(fresh.hidden(*node), full.hidden(*node), "{node:?}");
+        }
+        assert!(fresh.reached("t") && nodes.contains(&token(&key(pc("t")))) && nodes.contains(&token(&key(capsule("n")))));
+    }
     #[test]
     fn mirrored_reference_constants() {
         // Each constant equals validate.mjs's in both directions: a text built from the native value must occur in the

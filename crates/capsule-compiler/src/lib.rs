@@ -8,7 +8,8 @@ mod pattern;
 mod resolve;
 mod schema;
 mod canonical;
-pub use schema::DOCUMENT_TYPES;
+// The native schema checker, shared with the runtime for the structured values a host gives it.
+pub use schema::{Schemas, DOCUMENT_TYPES};
 use serde_json::{json, Value};
 use std::{
     collections::BTreeSet,
@@ -559,6 +560,12 @@ impl Session {
         let result = self.check_documents(inputs, revision);
         self.checks_cache.full = false;
         result
+    }
+    /// How often each incremental world-wide path was taken in this session, for tests and profiling: `summary` (or
+    /// `summary.refused`) when the held world was summarised; per trial `prose`, `units` or `full`; and per phase run
+    /// by units, its name when its shortcut held or `<phase>.full` when it fell back.
+    pub fn shortcuts(&self) -> std::collections::BTreeMap<String, usize> {
+        self.checks_cache.shortcuts.iter().map(|(k, v)| (k.to_string(), *v)).collect()
     }
     pub fn check_full(&mut self, inputs: &[PathBuf], revision: u64) -> Report {
         self.checks_cache.full = true;

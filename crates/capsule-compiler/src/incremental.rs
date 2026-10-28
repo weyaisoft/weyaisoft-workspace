@@ -39,8 +39,9 @@ impl Readers {
 /// What a session keeps of its held world for the world-wide phases, at its world revision.
 pub(super) struct Summary {
     pub(super) revision: u64,
-    /// Capsule ids package documents declare: the only capsules the catalogue phase reads.
-    packaged: BTreeSet<String>,
+    /// Capsule ids package documents declare, with the packages declaring each: the only capsules the catalogue phase
+    /// reads.
+    packaged: BTreeMap<String, BTreeSet<usize>>,
     policy: Readers,
     /// The keymap each capsule uses, and how many capsules use each, for the app-wide binding check.
     keymaps: BTreeMap<String, String>,
@@ -169,6 +170,9 @@ impl<'a> Trial<'a> {
         let touched = touched.iter().map(|id| id.to_string()).collect();
         Trial { summary, w, typed, prose, touched, changed, labels: OnceCell::new() }
     }
+    pub(super) fn prose(&self) -> bool {
+        self.prose
+    }
     /// Family reads a capsule and its type; the catalogue reads only package members. So only touched capsules can
     /// raise anything.
     pub(super) fn evolution(&self) -> bool {
@@ -181,8 +185,8 @@ impl<'a> Trial<'a> {
                 evolution::family_unit(self.w, id, e, &mut errors);
             }
         }
-        let members = self.touched.intersection(&self.summary.packaged).cloned().collect();
-        evolution::package_members(self.w, &members, &mut errors);
+        let packages = self.touched.iter().flat_map(|id| self.summary.packaged.get(id).into_iter().flatten().copied()).collect();
+        evolution::package_members(self.w, &packages, &self.touched, &mut errors);
         errors.is_empty()
     }
     /// Policy: the changed capsules' and their readers' checks, then the app-wide bindings of every keymap now used.

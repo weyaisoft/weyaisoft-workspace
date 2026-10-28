@@ -110,14 +110,21 @@ pub(super) fn family_unit(w: &World, id: &str, entry: &Entry, family: &mut Vec<D
         }
     }
 }
-/// The capsule ids package documents declare as members.
-pub(super) fn packaged(w: &World) -> std::collections::BTreeSet<String> {
-    w.packages.iter().flat_map(|p| list(&p.value["capsules"]).iter().map(|c| s(&c["id"]).to_string())).collect()
+/// The capsule ids package documents declare as members, each with the packages (by position) that declare it.
+pub(super) fn packaged(w: &World) -> BTreeMap<String, BTreeSet<usize>> {
+    let mut packaged: BTreeMap<String, BTreeSet<usize>> = BTreeMap::new();
+    for (i, p) in w.packages.iter().enumerate() {
+        for c in list(&p.value["capsules"]) {
+            packaged.entry(s(&c["id"]).to_string()).or_default().insert(i);
+        }
+    }
+    packaged
 }
-/// The package membership checks of these capsules only, in package and declaration order. Everything else the
-/// catalogue phase checks reads no capsule.
-pub(super) fn package_members(w: &World, ids: &std::collections::BTreeSet<String>, errors: &mut Vec<Diagnostic>) {
-    for entry in &w.packages {
+/// The package membership checks of these capsules in these packages only, in package and declaration order.
+/// Everything else the catalogue phase checks reads no capsule.
+pub(super) fn package_members(w: &World, packages: &BTreeSet<usize>, ids: &BTreeSet<String>, errors: &mut Vec<Diagnostic>) {
+    for &i in packages {
+        let entry = &w.packages[i];
         let name = s(&entry.value["name"]);
         for declared in list(&entry.value["capsules"]) {
             if ids.contains(s(&declared["id"])) {

@@ -53,6 +53,11 @@ fn generated_change_sets_match_full_reports_in_order() {
         }
         for phase in ["schema", "resolve", "types", "logic", "text"] { assert!(phases.contains(phase), "no {phase} probe at N={size}: {phases:?}"); }
         assert!(accepted > 0);
+        // The generated trials reach the world-wide phases through both stage-two paths, and every phase's units.
+        let shortcuts = session.shortcuts();
+        for path in ["summary", "prose", "units", "evolution", "policy", "acceptance", "confidentiality"] {
+            assert!(shortcuts.contains_key(path), "no {path} path at N={size}: {shortcuts:?}");
+        }
         assert_eq!(report(session.check_full_documents(&[], 0)), baseline, "trials must leave the held world untouched, including a fresh full audit");
         eprintln!("N={size}: {} ordered report agreements; {accepted} accepted", trials.len());
     }
@@ -173,10 +178,108 @@ fn shortcut_boundaries_preserve_full_refusals() {
     }
 }
 
+/// An installed example capsule, as written; every generated world holds the examples under their own ids.
+fn example(id: &str) -> Value {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas");
+    json_paths(&root.join("examples/valid")).into_iter().chain([root.join("catalogue/core.json")])
+        .map(|p| serde_json::from_slice::<Value>(&fs::read(p).unwrap()).unwrap())
+        .flat_map(|d| if d["schema"] == "capsuleer/capsule@1" { vec![d] } else { d["capsules"].as_array().cloned().unwrap_or_default() })
+        .find(|c| c["id"] == id).unwrap_or_else(|| panic!("no example capsule {id}"))
+}
+/// A put replacing an example capsule at its next revision, after `edit`.
+fn replace(id: &str, edit: impl FnOnce(&mut Value)) -> Value {
+    let mut c = example(id);
+    let stored = c["revision"].clone();
+    c["revision"] = json!(stored.as_i64().unwrap() + 1);
+    edit(&mut c);
+    json!({"capsule": c, "replaces_revision": stored})
+}
+fn change(puts: Vec<Value>, revision: u64) -> String {
+    json!({"schema":"capsuleer/change-set@1","id":"stage_two.aim","made_by":{"kind":"agent","id":"worldgen"},
+        "intent":"Aim at one world-wide shortcut.","base_world_revision":revision,"check_only":true,"put":puts,"delete":[],"text":{}}).to_string()
+}
+
+// Stage two: each world-wide shortcut, on the side of its condition where it holds and just outside it, where the phase
+// raises something and falls back to the full check. Each case must give the full check's report exactly and take the
+// path named: `prose` skips every phase; `units` reruns units, each phase either holding (its name) or falling back
+// (`<phase>.full`).
+#[test]
+fn world_wide_shortcuts_match_full_reports() {
+    const ALL: &[&str] = &["units", "evolution", "policy", "acceptance", "confidentiality"];
+    let node = json!({"schema":"capsuleer/capsule@1","id":"observability.data_program.extra","type":{"id":"rule","version":1},"revision":1,
+        "owner":{"kind":"package","id":"observability"},"home":{"capsule":"observability.data_program","host":"nodes"},
+        "logic":{"op":{"name":"const","value_type":{"kind":"bool"},"value":true}},
+        "origin":example("observability.data_program.value")["origin"],"text":example("observability.data_program.value")["text"]});
+    let prose = || replace("observability.program", |c| c["text"]["description"] = json!("Explains the unchanged program more plainly."));
+    let menu = || replace("menus.layout", |c| c["values"]["content.menu.items"]["items"].as_array_mut().unwrap().swap(0, 1));
+    let cases: Vec<(&str, Vec<Value>, Option<&str>, &[&str])> = vec![
+        ("prose only: every phase skipped", vec![prose()], None, &["prose"]),
+        ("prose beside a semantic edit: units", vec![prose(), menu()], None, ALL),
+        ("family member edited, binding kept", vec![replace("cells.humidity", |c| c["secret"] = json!(false))], None, ALL),
+        ("family binding of the wrong kind", vec![replace("cells.humidity", |c| c["family"]["binding"] = json!({"kind":"setting","key":"rooms.main/layout.width"}))],
+            Some("F_BINDING_KIND"), &["units", "evolution.full"]),
+        ("package member owned elsewhere", vec![replace("observability.data_program.value", |c| c["owner"] = json!({"kind":"package","id":"alerts"}))],
+            Some("E_PACKAGE_OWNER"), &["units", "evolution.full"]),
+        ("menu readers rechecked and accepted", vec![menu()], None, ALL),
+        ("menu readers refused", vec![replace("menus.layout", |c| c["values"]["content.menu.items"]["items"][0]["show"] = json!("picker"))],
+            Some("A_MENU_SETTING_SHOW"), &["units", "evolution", "policy.full"]),
+        ("a used keymap's global binding conflicts", vec![replace("keymaps.tables", |c| c["values"]["content.keymap.bindings"]["bindings"].as_array_mut().unwrap()
+            .push(json!({"trigger":{"kind":"hold_wheel","hold":["alt","ctrl"]},"target":{"kind":"action","action":"switch_layout"},"scope":"global","label_key":"keys.switch_layout"})))],
+            Some("A_GLOBAL_BINDING"), &["units", "evolution", "policy.full"]),
+        ("stored value's capsule edited", vec![replace("rooms.main", |c| c["secret"] = json!(false))], None, ALL),
+        ("new node outside a trace's access", vec![json!({"capsule": node.clone(), "replaces_revision": null})],
+            Some("A_ACCESS_MISSING"), &["units", "evolution", "policy.full"]),
+        ("new node inside a trace's access", vec![json!({"capsule": node.clone(), "replaces_revision": null}), replace("observability.data_trace", |c| {
+            c["trace"]["access"].as_array_mut().unwrap().push(json!("observability.data_program.extra"));
+            c["trace"]["world_revision"] = json!(1);
+        })], None, ALL),
+        ("test and trace readers rechecked and accepted", vec![replace("observability.data_program.value", |c| c["logic"]["op"]["value"]["lookup_key"] = json!("other.data"))], None, ALL),
+        ("test without an expectation", vec![replace("observability.data_test", |c| c["test"]["expect"] = json!({"outputs": {}}))],
+            Some("X_TEST_EXPECTATION"), &["units", "evolution", "policy", "acceptance.full"]),
+        ("labels change and stay redacted", vec![replace("observability.data_program", |c| c["ports"][0]["secret"] = json!(true))], None, ALL),
+        ("labels change a trace must redact", vec![replace("observability.data_program.value", |c| c["secret"] = json!(true))],
+            Some("C_TRACE_VALUE"), &["units", "evolution", "policy", "acceptance", "confidentiality.full"]),
+    ];
+    for size in [500, 2000] {
+        let (_output, options) = generated(size);
+        let mut session = Session::with_world(&options);
+        let baseline = report(session.check_documents(&[], 0));
+        assert_eq!(baseline["accepted"], true, "{baseline}");
+        assert_eq!(session.shortcuts().get("summary"), Some(&1), "the held world is summarised once");
+        for (name, puts, code, paths) in &cases {
+            let text = change(puts.clone(), 0);
+            let before = session.shortcuts();
+            let incremental = report(session.check_documents(&[("aim", &text)], 0));
+            let after = session.shortcuts();
+            let full = report(session.check_full_documents(&[("aim", &text)], 0));
+            assert_eq!(incremental, full, "N={size}, {name}");
+            let codes: Vec<&str> = full["refusals"].as_array().unwrap().iter().map(|d| d["code"].as_str().unwrap()).collect();
+            match code {
+                Some(code) => assert!(codes.contains(code), "N={size}, {name}: {codes:?}"),
+                None => assert_eq!(full["accepted"], true, "N={size}, {name}: {codes:?}"),
+            }
+            let mut taken: Vec<&str> = after.iter().filter(|(k, n)| before.get(*k) != Some(n)).map(|(k, _)| k.as_str()).collect();
+            let mut expected = paths.to_vec();
+            taken.sort();
+            expected.sort();
+            assert_eq!(taken, expected, "N={size}, {name}");
+        }
+        // Another world revision has its own summary; returning rebuilds the first, and the held world is untouched.
+        assert_eq!(report(session.check_documents(&[], 1)), report(session.check_full_documents(&[], 1)));
+        let text = change(vec![menu()], 1);
+        assert_eq!(report(session.check_documents(&[("aim", &text)], 1)), report(session.check_full_documents(&[("aim", &text)], 1)));
+        assert_eq!(report(session.check_documents(&[], 0)), baseline);
+        assert_eq!(session.shortcuts().get("summary"), Some(&3), "a summary per revision change");
+        assert_eq!(report(session.check_full_documents(&[], 0)), baseline);
+    }
+}
+
 // Run via time-changes.py so each completed trial is retained with its profile.
 #[test]
 #[ignore]
 fn held_baseline_phase_timings() {
+    // Profile records are what time-changes.py reads; set here too, for hosts whose cargo doesn't pass the environment on.
+    std::env::set_var("CAPC_PROFILE", "1");
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     for size in [2000, 10000, 50000] {
         let directory = root.join("target").join(format!("held-timing-{size}"));
@@ -192,13 +295,23 @@ fn held_baseline_phase_timings() {
         let warm = session.check_documents(&[], 0);
         assert!(warm.accepted(), "{}", report(warm));
         let change = fs::read_to_string(directory.join("change-ten.json")).unwrap();
+        // change-ten changes only revisions and prose. The semantic mode gives each of its capsules a field the
+        // world-wide phases read (secret: false, which changes no verdict), so every phase reruns its units.
+        let mut semantic: Value = serde_json::from_str(&change).unwrap();
+        for put in semantic["put"].as_array_mut().unwrap() {
+            put["capsule"]["secret"] = json!(false);
+        }
+        let semantic = semantic.to_string();
         let mut expected = None;
-        for mode in ["full", "incremental"] {
+        for mode in ["full", "incremental", "semantic"] {
             for run in 1..=3 {
                 eprintln!("incremental-run\t{size}\t{mode}\t{run}\tbegin");
                 let start = std::time::Instant::now();
-                let result = if mode == "full" { session.check_full_documents(&[("change-ten", &change)], 0) }
-                    else { session.check_documents(&[("change-ten", &change)], 0) };
+                let result = match mode {
+                    "full" => session.check_full_documents(&[("change-ten", &change)], 0),
+                    "incremental" => session.check_documents(&[("change-ten", &change)], 0),
+                    _ => session.check_documents(&[("change-ten", &semantic)], 0),
+                };
                 let elapsed = start.elapsed().as_secs_f64();
                 assert!(result.accepted(), "{}", report(result));
                 let actual = report(result);

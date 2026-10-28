@@ -48,6 +48,8 @@ pub(crate) struct CheckCache {
     acceptance: acceptance::Cache,
     confidentiality: confidentiality::Cache,
     summary: Option<incremental::Summary>,
+    /// How often each stage-two path was taken (see Session::shortcuts).
+    pub(crate) shortcuts: BTreeMap<&'static str, usize>,
     capture_emit: bool,
     emit_world: Option<(World, Vec<(String, Value)>)>,
 }
@@ -1629,6 +1631,7 @@ pub fn check(
         }
         if cache.summary.as_ref().is_none_or(|summary| summary.revision != revision) {
             cache.summary = base_typed.as_ref().and_then(|typed| crate::profiled("summary", || incremental::summarise(&w, revision, typed, schemas)));
+            *cache.shortcuts.entry(if cache.summary.is_some() { "summary" } else { "summary.refused" }).or_default() += 1;
         }
     }
     for change in &w.changes {
@@ -1841,25 +1844,38 @@ pub fn check(
                 trial.selected = None;
                 // Stage two: with an accepted, summarised baseline and nothing raised so far, each world-wide phase
                 // reruns only what the change set can change; anything it raises sends that phase to the full check.
-                let quick = changed.as_ref().filter(|_| incremental)
+                let stage_two = changed.as_ref().filter(|_| incremental)
                     .zip(cache.summary.as_ref().filter(|summary| summary.revision == revision))
                     .map(|(changed, summary)| incremental::Trial::new(summary, &trial, &typed, same_semantics, &touched, changed));
-                let quick = quick.as_ref();
-                if !crate::profiled("family", || quick.is_some_and(|q| q.evolution())) {
+                let quick = stage_two.as_ref();
+                // Which way each phase went: its shortcut held, or it fell back to the full phase.
+                let mut taken = vec![if quick.is_some_and(|q| q.prose()) { "prose" } else if quick.is_some() { "units" } else { "full" }];
+                let mut went = |phase: &'static str, fallback: &'static str, held: bool| {
+                    if quick.is_some_and(|q| !q.prose()) { taken.push(if held { phase } else { fallback }); }
+                    held
+                };
+                let held = crate::profiled("family", || quick.is_some_and(|q| q.evolution()));
+                if !went("evolution", "evolution.full", held) {
                     evolution::check(&trial, &mut family_errors, &mut catalogue_errors);
                 }
                 if family_errors.is_empty() && catalogue_errors.is_empty() {
-                    crate::profiled("trial.policy", || if !quick.is_some_and(|q| q.policy()) { access::check(&trial, &mut policy_errors) });
+                    crate::profiled("trial.policy", || if !went("policy", "policy.full", quick.is_some_and(|q| q.policy())) {
+                        access::check(&trial, &mut policy_errors)
+                    });
                     if policy_errors.is_empty() {
-                        crate::profiled("trial.acceptance", || if !quick.is_some_and(|q| q.acceptance(schemas)) {
+                        crate::profiled("trial.acceptance", || if !went("acceptance", "acceptance.full", quick.is_some_and(|q| q.acceptance(schemas))) {
                             acceptance::check(&trial, schemas, ports, &labels, &mut acceptance_errors)
                         });
                         if acceptance_errors.is_empty() {
-                            crate::profiled("trial.confidentiality", || if !quick.is_some_and(|q| q.confidentiality()) {
+                            crate::profiled("trial.confidentiality", || if !went("confidentiality", "confidentiality.full", quick.is_some_and(|q| q.confidentiality())) {
                                 confidentiality::check(&trial, &typed, &labels, &mut confidentiality_errors)
                             });
                         }
                     }
+                }
+                drop(stage_two);
+                for way in taken {
+                    *cache.shortcuts.entry(way).or_default() += 1;
                 }
             }
         }
