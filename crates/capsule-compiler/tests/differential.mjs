@@ -321,6 +321,36 @@ responses = createInterface({ input: worker.stdout })[Symbol.asyncIterator]()
 const workerExit = once(worker, 'exit')
 const corpusWorkers = []
 let completed = false
+function startWorkers() {
+  if (corpusWorkers.length) return
+  for (let i = 0; i < Math.min(8, availableParallelism()); i++) {
+    const process = spawn(binary, ['check-batch', '--schemas', root], { cwd: root, windowsHide: true, stdio: ['pipe', 'pipe', 'inherit'] })
+    process.on('error', error => { throw error })
+    corpusWorkers.push({ process, responses: createInterface({ input: process.stdout })[Symbol.asyncIterator](), exit: once(process, 'exit') })
+  }
+}
+async function runTrials(jobs) {
+  startWorkers()
+  let nextTrial = 0, nextResult = 0, stopped = false
+  const results = new Map()
+  await Promise.all(corpusWorkers.map(async channel => {
+    try {
+      while (!stopped && nextTrial < jobs.length) {
+        const i = nextTrial++, result = await jobs[i](channel)
+        if (stopped) return
+        // Compare arrivals immediately, but count and print in source order.
+        assertAgreement(result.label, result.expected, result.actual)
+        results.set(i, result)
+        while (results.has(nextResult)) {
+          const result = results.get(nextResult)
+          results.delete(nextResult++)
+          compare(result.label, result.expected, result.actual)
+        }
+      }
+    } catch (error) { stopped = true; throw error }
+  }))
+  assert.equal(nextResult, jobs.length, 'every queued trial was compared exactly once')
+}
 try {
   const files = [...BASE, ...VALID]
   const nested = (levels, mixed = false) => {
@@ -444,6 +474,7 @@ try {
   // of the same purpose (ticket 282 review). Each probe is the valid status report with the token bound, not wired.
   const report = JSON.parse(readFileSync(join(root, 'examples/valid/secrets.json'), 'utf8'))
   const statusKey = { kind: 'secret', purpose: 'status_api' }
+  const secretTrials = []
   for (const [name, inputs, source, accepted] of [
     ['setting', [], { kind: 'setting', ref: 'text.name' }, false],
     ['event', [], { kind: 'context', ref: 'event.who' }, false],
@@ -459,11 +490,14 @@ try {
     probe.capsules.find(c => c.id === `${pkg}.run.post`).bindings = [{ port: 'token', source }]
     const path = join(temporary, `secret-binding-${name}.json`)
     writeFileSync(path, JSON.stringify(probe))
-    const expected = reference([...files, path]), result = await native([path])
-    compare(`secret-binding-${name}`, expected, result)
-    assert.equal(expected.types, accepted, `a secret port bound to ${name} is ${accepted ? 'accepted' : 'refused'} by its types`)
+    secretTrials.push(async channel => {
+      const pending = native([path], channel.process, channel.responses)
+      const expected = reference([...files, path]), result = await pending
+      assert.equal(expected.types, accepted, `a secret port bound to ${name} is ${accepted ? 'accepted' : 'refused'} by its types`)
+      return { label: `secret-binding-${name}`, expected, actual: result }
+    })
   }
-  console.log('PASS secret port bindings: settings, event payloads and other purposes refused; a secret input of its component accepted')
+
   // A trace record of a secret says only what the wiring fixes about which secret arrived (secretRecord and
   // secret_record, round 4). Two secrets reach the post through a select on a secret flag: the record is accepted
   // withheld (no handle, its own port as source) and each variant differing from it in one field is refused. With one
@@ -506,11 +540,14 @@ try {
   for (const [name, target, members, record, accepted, extra] of [...two, ...one]) {
     const path = join(temporary, `secret-record-${name}.json`)
     writeFileSync(path, JSON.stringify(recordTrace(`probe.${name.replaceAll('.', '_')}`, target, members, record)))
-    const expected = reference([...files, ...extra, path]), result = await native([...extra, path])
-    compare(`secret-record-${name}`, expected, result)
-    assert.equal(expected.types, accepted, `secret record ${name} is ${accepted ? 'accepted' : 'refused'} by its types`)
+    secretTrials.push(async channel => {
+      const pending = native([...extra, path], channel.process, channel.responses)
+      const expected = reference([...files, ...extra, path]), result = await pending
+      assert.equal(expected.types, accepted, `secret record ${name} is ${accepted ? 'accepted' : 'refused'} by its types`)
+      return { label: `secret-record-${name}`, expected, actual: result }
+    })
   }
-  console.log(`PASS secret trace records: ${two.length + one.length} records; with two secrets only the withheld record, with one the named handle or own source`)
+
   // Round 5: the same fields against every other path a record can take. On today's traces both checkers run the rule
   // before anything else, so each varied field is refused whatever else the record gets wrong. On older traces capc
   // ports one rule (round 6): a record whose port or source doesn't resolve, at a step a secret can reach, is refused
@@ -546,14 +583,20 @@ try {
       trace.steps[0] = { ...trace.steps[0], capsule: step, inputs: {}, [group]: { [port]: record } }
       const path = join(temporary, `secret-path-${pathName}-${field}.json`), revision = older ? 1 : 0
       writeFileSync(path, JSON.stringify(trace))
-      const expected = reference([...files, pickPath, path], revision), result = await native(['--world-revision', String(revision), pickPath, path])
-      compare(`secret-path-${pathName}-${field}`, expected, result)
-      if ((!older && vary) || unresolved) assert.equal(expected.types, false, `${pathName}: ${field} is refused by both checkers' types`)
-      if (unresolved) assert(expected.errors.types.some(e => e.includes('provenance that no longer resolves, at a step a secret can reach')), `${pathName}: ${field} is refused as unresolved provenance`)
-      if (noSecret && !vary) assert.equal(expected.types, true, `${pathName}: a renamed port no secret reaches is accepted redacted`)
+      secretTrials.push(async channel => {
+        const pending = native(['--world-revision', String(revision), pickPath, path], channel.process, channel.responses)
+        const expected = reference([...files, pickPath, path], revision), result = await pending
+        if ((!older && vary) || unresolved) assert.equal(expected.types, false, `${pathName}: ${field} is refused by both checkers' types`)
+        if (unresolved) assert(expected.errors.types.some(e => e.includes('provenance that no longer resolves, at a step a secret can reach')), `${pathName}: ${field} is refused as unresolved provenance`)
+        if (noSecret && !vary) assert.equal(expected.types, true, `${pathName}: a renamed port no secret reaches is accepted redacted`)
+        return { label: `secret-path-${pathName}-${field}`, expected, actual: result }
+      })
       pathCases++
     }
   }
+  await runTrials(secretTrials)
+  console.log('PASS secret port bindings: settings, event payloads and other purposes refused; a secret input of its component accepted')
+  console.log(`PASS secret trace records: ${two.length + one.length} records; with two secrets only the withheld record, with one the named handle or own source`)
   console.log(`PASS secret record paths: ${pathCases} records, each identifying field on every path a record can take; unresolved provenance near a secret refused on older traces`)
 
   const seed = files.map(path => JSON.parse(readFileSync(path, 'utf8'))).flatMap(d => d.schema === 'capsuleer/capsule@1' ? [d] : d.capsules ?? [])[0]
@@ -603,6 +646,7 @@ try {
     assert(value, 'a baseline capsule must exercise this resolve channel')
     const copy = structuredClone(value); delete copy.label; return copy
   }
+  const trialJobs = []
   const op = c => c.logic?.op ?? { name: world.types.get(c.type.id)?.logic?.op }
   for (const [name, predicate, edit, code, valid, floatField] of [
     ['wire-port', c => c.wires?.length, c => { c.wires[0].to.port = 'phaseprobe_absent' }, 'L_WIRE_PORT', false],
@@ -628,15 +672,19 @@ try {
     const path = join(temporary, 'logic-' + name + '.json')
     assert.deepEqual(structure(parseJson(source), name), [])
     writeFileSync(path, source)
-    const pending = native([path]), expected = reference([...files, path]), actual = await pending
-    assert.equal(expected.types, true, name); assert.equal(expected.logic, valid, name)
-    compare('logic-' + name, expected, actual)
-    if (code) {
-      const refusal = actual.errors.find(e => e.code === code && e.capsule === capsule.id)
-      assert(refusal, name)
-      if (['L_WIRE_PORT', 'L_FLOW_EXIT'].includes(code)) assert(refusal.nearest.length, name)
-    }
+    trialJobs.push(async channel => {
+      const pending = native([path], channel.process, channel.responses), expected = reference([...files, path]), actual = await pending
+      assert.equal(expected.types, true, name); assert.equal(expected.logic, valid, name)
+
+      if (code) {
+        const refusal = actual.errors.find(e => e.code === code && e.capsule === capsule.id)
+        assert(refusal, name)
+        if (['L_WIRE_PORT', 'L_FLOW_EXIT'].includes(code)) assert(refusal.nearest.length, name)
+      }
+      return { label: 'logic-' + name, expected, actual }
+    })
   }
+  await runTrials(trialJobs.splice(0))
   assert.equal((await native([])).logic, true, 'failed graph trials leave the baseline unchanged')
   const change = capsule => ({ schema: 'capsuleer/change-set@1', id: 'resolveprobe.edit',
     made_by: { kind: 'person', id: 'probe' }, intent: 'Check compiler reference resolution.',
@@ -681,16 +729,20 @@ try {
     const doc = change(capsule), path = join(temporary, `resolve-${name}.json`)
     assert.deepEqual(structure(doc, name), [])
     writeFileSync(path, JSON.stringify(doc))
-    const pending = native([path]), expected = reference([...files, path]), actual = await pending
-    compare(`resolve-${name}`, expected, actual)
-    assert.equal(expected.resolve, false)
-    const field = typeof suffix === 'function' ? suffix(capsule) : suffix
-    const diagnostic = actual.errors.find(e => e.code === code && e.capsule === capsule.id && e.path.endsWith(field))
-    assert(diagnostic, `coded field diagnostic for ${name}`)
-    // Where the reference gives suggestions, require the same ordered candidates.
-    const nearest = expected.errors.resolve.map(e => /\(nearest: ([^)]+)\)/.exec(e)).find(Boolean)
-    if (nearest) assert.deepEqual(diagnostic.nearest, nearest[1].split(', '), name)
+    trialJobs.push(async channel => {
+      const pending = native([path], channel.process, channel.responses), expected = reference([...files, path]), actual = await pending
+
+      assert.equal(expected.resolve, false)
+      const field = typeof suffix === 'function' ? suffix(capsule) : suffix
+      const diagnostic = actual.errors.find(e => e.code === code && e.capsule === capsule.id && e.path.endsWith(field))
+      assert(diagnostic, `coded field diagnostic for ${name}`)
+      // Where the reference gives suggestions, require the same ordered candidates.
+      const nearest = expected.errors.resolve.map(e => /\(nearest: ([^)]+)\)/.exec(e)).find(Boolean)
+      if (nearest) assert.deepEqual(diagnostic.nearest, nearest[1].split(', '), name)
+      return { label: `resolve-${name}`, expected, actual }
+    })
   }
+  await runTrials(trialJobs.splice(0))
   const revisionCapsule = sample(c => c.revision === 1)
   for (const [name, edit, code] of [
     ['revision-public', d => {}, null],
@@ -704,11 +756,15 @@ try {
     const path = join(temporary, `${name}.json`)
     // Exercise integer numeric aliases at every revision site as well.
     writeFileSync(path, JSON.stringify(doc).replace(/("(?:revision|replaces_revision|base_world_revision)":)(\d+)/g, '$1$2.0'))
-    const pending = native([path]), expected = reference([...files, path]), actual = await pending
-    compare(name, expected, actual)
-    if (code) assert(actual.errors.some(e => e.code === code), name)
-    else assert.equal(actual.resolve, true)
+    trialJobs.push(async channel => {
+      const pending = native([path], channel.process, channel.responses), expected = reference([...files, path]), actual = await pending
+
+      if (code) assert(actual.errors.some(e => e.code === code), name)
+      else assert.equal(actual.resolve, true)
+      return { label: name, expected, actual }
+    })
   }
+  await runTrials(trialJobs.splice(0))
   const matchedWorld = change(revisionCapsule); matchedWorld.base_world_revision = 7
   const worldPath = join(temporary, 'world-revision-matched.json')
   writeFileSync(worldPath, JSON.stringify(matchedWorld))
@@ -788,14 +844,18 @@ try {
     assert.deepEqual(structure(parseJson(source), 'numeric bounds'), [])
     const path = join(temporary, 'types-bounds-' + spelling + '-' + valid + '.json')
     writeFileSync(path, source)
-    const pending = native([path]), expected = reference([...files, path]), actual = await pending
-    assert.equal(expected.resolve, true); assert.equal(expected.types, valid)
-    compare('types-bounds-' + spelling + '-' + valid, expected, actual)
-    if (!valid) for (const capsule of capsules) {
-      assert(expected.errors.types.some(e => e.includes('capsule ' + capsule.id + ' (')), capsule.id)
-      assert(actual.errors.some(e => e.code === 'T_VALUE' && e.capsule === capsule.id && e.path.endsWith('.logic.op.value')), capsule.id)
-    }
+    trialJobs.push(async channel => {
+      const pending = native([path], channel.process, channel.responses), expected = reference([...files, path]), actual = await pending
+      assert.equal(expected.resolve, true); assert.equal(expected.types, valid)
+
+      if (!valid) for (const capsule of capsules) {
+        assert(expected.errors.types.some(e => e.includes('capsule ' + capsule.id + ' (')), capsule.id)
+        assert(actual.errors.some(e => e.code === 'T_VALUE' && e.capsule === capsule.id && e.path.endsWith('.logic.op.value')), capsule.id)
+      }
+      return { label: 'types-bounds-' + spelling + '-' + valid, expected, actual }
+    })
   }
+  await runTrials(trialJobs.splice(0))
   const uriType = { kind: 'text', format: 'uri', max_bytes: 256 }
   const formatCases = [
     ['uri', uriType, 'https://example.com', true],
@@ -826,14 +886,18 @@ try {
     const path = join(temporary, 'types-formats-' + valid + '.json')
     assert.deepEqual(structure(doc, 'value formats'), [])
     writeFileSync(path, JSON.stringify(doc))
-    const pending = native([path]), expected = reference([...files, path]), actual = await pending
-    assert.equal(expected.resolve, true); assert.equal(expected.types, valid)
-    compare('types-formats-' + valid, expected, actual)
-    if (!valid) for (const capsule of capsules) {
-      assert(expected.errors.types.some(e => e.includes('capsule ' + capsule.id + ' (')), capsule.id)
-      assert(actual.errors.some(e => e.code === 'T_VALUE' && e.capsule === capsule.id && e.path.endsWith('.logic.op.value')), capsule.id)
-    }
+    trialJobs.push(async channel => {
+      const pending = native([path], channel.process, channel.responses), expected = reference([...files, path]), actual = await pending
+      assert.equal(expected.resolve, true); assert.equal(expected.types, valid)
+
+      if (!valid) for (const capsule of capsules) {
+        assert(expected.errors.types.some(e => e.includes('capsule ' + capsule.id + ' (')), capsule.id)
+        assert(actual.errors.some(e => e.code === 'T_VALUE' && e.capsule === capsule.id && e.path.endsWith('.logic.op.value')), capsule.id)
+      }
+      return { label: 'types-formats-' + valid, expected, actual }
+    })
   }
+  await runTrials(trialJobs.splice(0))
   for (const [name, valueType, value, valid] of [
     ['integer-alias', { kind: 'int', min: 0, max: 10 }, 1.0, true],
     ['fractional-integer', { kind: 'int', min: 0, max: 10 }, 1.5, false],
@@ -852,11 +916,15 @@ try {
     const path = join(temporary, `types-${name}.json`)
     assert.deepEqual(structure(doc, name), [])
     writeFileSync(path, JSON.stringify(doc))
-    const pending = native([path]), expected = reference([...files, path]), actual = await pending
-    assert.equal(expected.resolve, true, name); assert.equal(expected.types, valid, name)
-    compare(`types-${name}`, expected, actual)
-    if (!valid) assert(actual.errors.some(e => ['T_VALUE', 'T_KEYMAP'].includes(e.code) && e.capsule === capsule.id && e.path.includes('.logic.op.value')))
+    trialJobs.push(async channel => {
+      const pending = native([path], channel.process, channel.responses), expected = reference([...files, path]), actual = await pending
+      assert.equal(expected.resolve, true, name); assert.equal(expected.types, valid, name)
+
+      if (!valid) assert(actual.errors.some(e => ['T_VALUE', 'T_KEYMAP'].includes(e.code) && e.capsule === capsule.id && e.path.includes('.logic.op.value')))
+      return { label: `types-${name}`, expected, actual }
+    })
   }
+  await runTrials(trialJobs.splice(0))
   console.log('PASS types: public/refused stored values, exact decimal boundaries, numeric aliases and calendar dates')
 
   const textSeed = () => sample(c => op(c).name === 'const' && !c.family)
@@ -886,16 +954,20 @@ try {
     const path = join(temporary, 'text-capsules-' + valid + '.json')
     assert.deepEqual(structure(doc, 'text capsule controls'), [])
     writeFileSync(path, JSON.stringify(doc))
-    const pending = native([path]), expected = reference([...files, path]), actual = await pending
-    assert.equal(expected.logic, true); assert.equal(expected.text, valid)
-    compare('text-capsules-' + valid, expected, actual)
-    for (const [i, [name, edit, code]] of cases.entries()) if (code) {
-      const refusal = actual.errors.find(e => e.code === code && e.capsule === capsules[i].id)
-      assert(refusal, name)
-      assert(refusal.path.includes('.put[' + i + '].capsule.'), name)
-      if (code === 'TXT_MISSING_KEY') assert(refusal.nearest.length, name)
-    }
+    trialJobs.push(async channel => {
+      const pending = native([path], channel.process, channel.responses), expected = reference([...files, path]), actual = await pending
+      assert.equal(expected.logic, true); assert.equal(expected.text, valid)
+
+      for (const [i, [name, edit, code]] of cases.entries()) if (code) {
+        const refusal = actual.errors.find(e => e.code === code && e.capsule === capsules[i].id)
+        assert(refusal, name)
+        assert(refusal.path.includes('.put[' + i + '].capsule.'), name)
+        if (code === 'TXT_MISSING_KEY') assert(refusal.nearest.length, name)
+      }
+      return { label: 'text-capsules-' + valid, expected, actual }
+    })
   }
+  await runTrials(trialJobs.splice(0))
   const title = textSeed().text.title_key
   for (const [name, doc, valid, code] of [
     ['duplicate', { schema: 'capsuleer/text@1', locale: 'en-GB', entries: { [title]: 'Duplicate title' } }, false, 'TXT_DUPLICATE_KEY'],
@@ -909,11 +981,15 @@ try {
     const path = join(temporary, 'text-' + name + '.json')
     assert.deepEqual(structure(doc, name), [])
     writeFileSync(path, JSON.stringify(doc))
-    const pending = native([path]), expected = reference([...files, path]), actual = await pending
-    assert.equal(expected.logic, true, name); assert.equal(expected.text, valid, name)
-    compare('text-' + name, expected, actual)
-    if (code) assert(actual.errors.some(e => e.code === code), name)
+    trialJobs.push(async channel => {
+      const pending = native([path], channel.process, channel.responses), expected = reference([...files, path]), actual = await pending
+      assert.equal(expected.logic, true, name); assert.equal(expected.text, valid, name)
+
+      if (code) assert(actual.errors.some(e => e.code === code), name)
+      return { label: 'text-' + name, expected, actual }
+    })
   }
+  await runTrials(trialJobs.splice(0))
   assert.equal((await native([])).text, true, 'text trials leave the baseline unchanged')
   console.log('PASS text: references, placeholders, duplicate locales, typed data and trial updates')
 
@@ -932,14 +1008,18 @@ try {
     assert.deepEqual(structure(doc, 'family controls'), [])
     const path = join(temporary, 'family-' + valid + '.json')
     writeFileSync(path, JSON.stringify(doc))
-    const pending = native([path]), expected = reference([...files, path]), actual = await pending
-    assert.equal(expected.text, true); assert.equal(expected.family, valid)
-    compare('family-' + valid, expected, actual)
-    if (!valid) for (const code of ['F_TYPE', 'F_BINDING_KIND']) {
-      const e = actual.errors.find(e => e.code === code)
-      assert(e && e.capsule && e.path.includes('.put[') && e.nearest.length)
-    }
+    trialJobs.push(async channel => {
+      const pending = native([path], channel.process, channel.responses), expected = reference([...files, path]), actual = await pending
+      assert.equal(expected.text, true); assert.equal(expected.family, valid)
+
+      if (!valid) for (const code of ['F_TYPE', 'F_BINDING_KIND']) {
+        const e = actual.errors.find(e => e.code === code)
+        assert(e && e.capsule && e.path.includes('.put[') && e.nearest.length)
+      }
+      return { label: 'family-' + valid, expected, actual }
+    })
   }
+  await runTrials(trialJobs.splice(0))
   const owned = sample(c => c.owner.kind === 'package')
   owned.owner.id = 'evolutionprobe'
   const evolutionPaths = [], evolutionCodes = new Set()
@@ -995,40 +1075,21 @@ try {
     compare(`valid/${basename(file)}`, baselineReference, baseline)
   }
   assert.deepEqual((await native([])).errors, baseline.errors)
-  // Native checks dominate runtime. Each process owns its immutable session and private trials.
-  // Bound concurrency, validate each result as soon as it arrives, and print/count in corpus order.
-  for (let i = 0; i < Math.min(8, availableParallelism()); i++) {
-    const process = spawn(binary, ['check-batch', '--schemas', root], { cwd: root, windowsHide: true, stdio: ['pipe', 'pipe', 'inherit'] })
-    process.on('error', error => { throw error })
-    corpusWorkers.push({ process, responses: createInterface({ input: process.stdout })[Symbol.asyncIterator](), exit: once(process, 'exit') })
-  }
-  let nextTrial = 0, nextResult = 0, stopped = false
-  const results = new Map()
-  await Promise.all(corpusWorkers.map(async channel => {
-    try {
-      while (!stopped && nextTrial < invalid.length) {
-        const i = nextTrial++, path = invalid[i]
-        const parse = !syntaxErrors.some(e => matches(e, paths[i]))
-        const schema = parse ? !schemaErrors.some(e => matches(e, paths[i])) : null
-        // Never combine unrelated changes. The reference independently evaluates the same world.
-        const pending = schema ? native([paths[i]], channel.process, channel.responses) : null
-        const expected = reference([...files, path])
-        const actual = schema ? await pending : { parse, schema, resolve: null, types: null, logic: null, text: null, family: null, catalogue: null,
-          errors: [...syntaxErrors, ...schemaErrors].filter(e => matches(e, paths[i])) }
-        const label = `invalid/${basename(path)}`
-        assertAgreement(label, expected, actual)
-        results.set(i, { label, expected, actual })
-        while (results.has(nextResult)) {
-          const result = results.get(nextResult)
-          results.delete(nextResult++)
-          compare(result.label, result.expected, result.actual)
-        }
-      }
-    } catch (error) { stopped = true; throw error }
+  // Reuse the same private sessions for the corpus after all supplemental probes.
+  await runTrials(invalid.map((path, i) => async channel => {
+    const parse = !syntaxErrors.some(e => matches(e, paths[i]))
+    const schema = parse ? !schemaErrors.some(e => matches(e, paths[i])) : null
+    // Never combine unrelated changes. The reference independently evaluates the same world.
+    const pending = schema ? native([paths[i]], channel.process, channel.responses) : null
+    const expected = reference([...files, path])
+    const actual = schema ? await pending : { parse, schema, resolve: null, types: null, logic: null, text: null, family: null, catalogue: null,
+      errors: [...syntaxErrors, ...schemaErrors].filter(e => matches(e, paths[i])) }
+    const label = `invalid/${basename(path)}`
+    return { label, expected, actual }
   }))
-  for (const channel of corpusWorkers) assert.deepEqual((await native([], channel.process, channel.responses)).errors, baseline.errors, 'each worker retains its baseline after failed trials')
   assert.deepEqual((await native([])).errors, baseline.errors, 'failed trials do not mutate the baseline')
   }
+  for (const channel of corpusWorkers) assert.deepEqual((await native([], channel.process, channel.responses)).errors, baseline.errors, 'each worker retains its baseline after probes and failed trials')
   completed = true
 } finally {
   // A rejected in-flight comparison stops every worker before another batch can begin.

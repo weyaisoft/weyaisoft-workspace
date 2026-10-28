@@ -203,8 +203,11 @@ suggestions, independent failures in one phase, trial isolation and revision ali
 
 Parse and schema corpus checks are batched because those phases have no cross-document
 dependencies. The harness keeps one `capc check-batch --schemas DIR` process for
-supplemental trials and up to eight independent corpus workers, bounded by available
-CPU parallelism. Each stdin line is JSON `[inputs, world_revision]`,
+sequential repeat and isolation controls, and up to eight independent workers,
+bounded by available CPU parallelism. The pool runs secret probes and the other
+independent supplemental groups, then reuses its sessions for the corpus. Every
+probe still checks its own world; scheduling does not combine or remove cases.
+Each stdin line is JSON `[inputs, world_revision]`,
 where inputs is an array of paths; each stdout line is a report with `refusals`,
 `skipped` and `documents`. Exit 0 means the stream was processed; each report still
 refuses at the first failing phase, or with the named remaining-checks stop. Malformed requests
@@ -215,11 +218,24 @@ The native types phase reuses unchanged baseline diagnostics and memoizes identi
 descriptor/value checks within one world, rebasing refusal paths for each caller.
 Trials receive separate caches. The reference likewise clones a loaded baseline and reuses its unchanged diagnostics
 when only change sets are queued; every trial still runs through `checkChangeSet`.
-The native/reference pair for one trial can run concurrently. Each corpus worker
+The native/reference pair for one trial can run concurrently. Each pooled worker
 handles one trial at a time and takes another when it finishes. Refusals are compared
-immediately; results are counted and printed in corpus order. A disagreement stops
+immediately; results are counted and printed in source order. A disagreement stops
 all workers and prevents further trials. Every worker checks its baseline again
 after the corpus to verify trial isolation. All valid examples share the checked baseline.
+
+The differential budget is **under 40 seconds locally**, checked twice under
+`cargo test --offline`. Ticket 324's unmodified baseline at `a0a1672` took 55.06
+seconds on this PC. Node's CPU profile recorded 35.94 seconds idle, 4.60 seconds
+in synchronous child processes, 4.25 seconds in structured cloning and 2.29 seconds
+in the reference's `meaning`. Native waits dominated; scheduling independent
+supplemental trials through the existing pool avoids changing compiler checks.
+With that scheduling, two Cargo runs completed the differential in **34.96 and
+35.11 seconds**, with zero disagreements (total Cargo times: 43.62 seconds with
+compilation, then 37.82 seconds). Before and after, corpus agreements were
+394/390/359/316/187/96/85/85 and supplemental agreements were
+204/186/160/122/46/41/38/37, in parse/schema/resolve/types/logic/text/family/catalogue
+order. All 51 valid and 343 refused corpus entries remain covered.
 
 Round three's local profile of the sequential harness took 63.14 seconds. Native
 batch checks used 54.59 seconds and reference verdicts used 10.84 seconds; those

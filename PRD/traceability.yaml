@@ -59895,8 +59895,8 @@ files:
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
-  reason: Tickets 292 and 298 - document finite-double parsing, family and catalogue coverage, package
-    membership ownership and the three remaining deferred checks.
+  reason: Ticket 324 - document pooled supplemental trials, preserved coverage, profiling evidence and
+    the twice-measured local differential budget under 40 seconds.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59982,7 +59982,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: f660b5149bce08db8c43149d85fa1f02a29f57e215e218f940fe3e342f6f910b
+  reviewed_sha256: 19fbb55b4443a7e5dd888f7db6ecfee4b2456cbec5c521b927e6b1f7c2ceb19d
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -60905,8 +60905,8 @@ files:
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
-  reason: Tickets 292 and 298 - preserve number-range codes, messages and boundary probes alongside family
-    and catalogue verdicts, package contracts, numeric aliases and trial isolation.
+  reason: Ticket 324 - reuse the bounded worker pool for independent supplemental groups and corpus trials,
+    preserving all cases, ordered results, immediate disagreement handling and baseline isolation.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -61008,7 +61008,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: d9488c58c6d83e739611d3e39088251acb1bf7ddb6e5cd55aba7822f8146da92
+  reviewed_sha256: b1b8859900e8892799924ad498d51c49018c5198bedfd2e37ddf330e118de523
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
