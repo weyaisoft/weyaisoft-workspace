@@ -185,10 +185,21 @@ git config core.hooksPath .githooks
 `pre-commit` refuses staged lines or files that look like secrets. `pre-push` runs the two checks above when the
 pushed commit is the clean checked-out HEAD. Both use this environment's Python and stop if it is missing.
 Fetch the base branch before comparing. Without `--base`, validation explicitly
-reports that it did not check history. The CI workflow supplies the PR base SHA
-(or previous main SHA on push), runs validation first, and stops on the first
+reports that it did not check history. The CI workflow supplies the PR base SHA,
+runs validation before the test suites, and stops on the first
 failing check. Update the direct requirements and lock together when changing
 dependencies, then verify them in a clean environment.
+
+`Traceability` runs on PR updates. Validation and the Python suite always run.
+Cargo and Node run only when the diff from the PR base touches `crates/`, `vendor/`,
+root `Cargo.*` files, `.cargo/`, `capsuleer-schemas/` or `tools/`. Deleted paths count,
+including a source renamed outside these directories; a failed diff fails the job.
+The pip cache follows `scripts/requirements.lock`. The Cargo target cache follows
+the runner OS, full Rust compiler identity and `Cargo.lock`, with a new entry per
+revision and reuse of compatible entries. The duplicate main-push run is removed:
+local protection records require the PR's `Traceability` check, and no other
+workflow in this checkout depends on the push run. Live protection settings and
+the first Actions run still need the lead's check when account access resumes.
 
 The CI job is named `Traceability`. It becomes a merge gate only after GitHub
 branch protection or a ruleset requires that check. Local checks and workflow

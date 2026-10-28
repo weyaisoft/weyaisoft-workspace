@@ -7257,7 +7257,8 @@ files:
 - path: .github/workflows/traceability.yml
   role: support
   mode: inline
-  reason: Authored repository infrastructure under the traceability requirement.
+  reason: Required PR check with unconditional validation/Python gates, path-filtered Cargo/Node steps
+    and lock/toolchain-keyed caches; avoids the duplicate protected-main push run.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -7405,7 +7406,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed offline Rust build and corpus differential enforcement in the Traceability job
       (ticket 161).
-  reviewed_sha256: c16235da2eb10d00c531bbbd77329b1a1b1dfe3a0eeb3b28ddf30115cccd6ca1
+  reviewed_sha256: e435eb969d174b2fa8be9c7c263f37efbc7de3e44eac2c45bcb44ab7414e49e2
 - path: .gitignore
   role: support
   mode: inline
@@ -7672,7 +7673,8 @@ files:
 - path: PRD/README.md
   role: support
   mode: inline
-  reason: Authored repository infrastructure under the traceability requirement.
+  reason: Repository infrastructure and documented CI routing/cache boundaries, including the recorded
+    PR protection basis for removing duplicate main-push checks and unavailable live verification.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -7698,7 +7700,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: b6b6ef154920658f40155d495694257b9215fd2176c496911ce4644fc01a1c0b
+  reviewed_sha256: 90aa07f5a2da8af7b9c9248c21fade0af19eb842eba422afed978b224e7d2275
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -63876,6 +63878,25 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: 3d0e82d57c25171422eb5a49c106d2bd3160a26a76962421838ccc4809357ba6
+- path: scripts/ci_paths.py
+  role: implementation
+  mode: inline
+  reason: Classifies the PR-base Git diff for compiled CI checks, preserving deleted/renamed source paths
+    and failing the step if comparison fails.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - preserve required traceability checks while reducing duplicate CI work.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - records validation and Python checks remain unconditional.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - PR merge results are compared against the PR base without remote queries.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - standard-library diff helper controls existing Cargo/Node workflow steps.
+  reviewed_sha256: 791cf08e9dad0a5dcfbc6b4f93d001161cca37a50693c4c3e68f7d8203e82995
 - path: scripts/git_hooks.py
   role: implementation
   mode: inline
@@ -64142,6 +64163,28 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 6022e84d81ae9ae4f736151e2ff074465105b7343b12f9aeb27629eb8180ec15
+- path: scripts/tests/test_ci_paths.py
+  role: test
+  mode: inline
+  reason: CI routing tests cover records, crate, schema and mixed changes, real Git renames/deletions,
+    comparison failure, hidden processes and preservation of unconditional required workflow gates.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - prove compiled checks are skipped only outside their documented paths.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - required validation/Python gates remain unconditional and fail-fast.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - real Git diffs preserve changed paths including renamed/deleted code.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - exercise the workflow helper without Actions or account access.
+  - id: TST-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - routing regressions retain validation coverage and the required job name.
+  reviewed_sha256: bbca8b52552234fd4c7079bda2700ea9d89a034a9b81d1138e4c1b779fef1363
 - path: scripts/tests/test_git_hooks.py
   role: test
   mode: inline
