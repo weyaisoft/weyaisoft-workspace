@@ -222,16 +222,20 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     if (state.focused !== id) { state.focused = id; cancelPreview(); cancelPress(); rescope() }
     scan()
   }
-  function hover(event: PointerEvent) {
-    const leaving = event.type === 'pointerout' || event.type === 'pointerleave'
-    if (leaving && event.relatedTarget === null) cancelPress()
-    const id = owner(leaving ? event.relatedTarget : event.target)
+  function updateHover(target: EventTarget | null) {
+    const id = owner(target)
     if (state.hovered !== id) {
       state.hovered = id
       if (press && press.capsule !== id) cancelPress()
       rescope()
+      scan()
     }
-    scan()
+    return id
+  }
+  function hover(event: PointerEvent) {
+    const leaving = event.type === 'pointerout' || event.type === 'pointerleave'
+    updateHover(leaving ? event.relatedTarget : event.target)
+    if (leaving && event.relatedTarget === null) cancelPress()
   }
   function keydown(event: KeyboardEvent) {
     if (!withinApp(event.target) || event.defaultPrevented || event.isComposing) return
@@ -286,6 +290,7 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
       dispatch(pending.use, { direction: pending.steps > 0 ? 'forward' : 'back', steps: Math.abs(pending.steps) })
   }
   function wheel(event: WheelEvent) {
+    updateHover(event.target)
     // Some browsers turn Shift + wheel into a sideways scroll, so either axis counts as the notch.
     const delta = event.deltaY || event.deltaX
     if (!withinApp(event.target) || event.defaultPrevented || !delta) return
@@ -301,8 +306,8 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     } else fire(uses, { direction: step > 0 ? 'forward' : 'back', steps: 1 })
   }
   function pointerdown(event: PointerEvent) {
+    const id = updateHover(event.target)
     cancelPress(); suppressClick = false
-    const id = owner(event.target)
     if (!id || event.button !== 0) return
     elements.get(id)!.focus()
     const uses = active().filter(use => use.binding.trigger.kind === 'long_press')
@@ -319,13 +324,16 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     }
   }
   function pointermove(event: PointerEvent) {
-    const id = owner(event.target)
-    // Refocusing the window need not cross a boundary, so movement also restores or refreshes hover scope.
-    if (state.hovered !== id) hover(event)
+    const id = updateHover(event.target)
     // The browser's own pan threshold ends a touch press with pointercancel; leaving the capsule ends any press.
     if (press && (event.pointerId !== press.pointer || id !== press.capsule)) cancelPress()
   }
+  function pointerup(event: PointerEvent) {
+    updateHover(event.target)
+    cancelPress()
+  }
   function click(event: MouseEvent) {
+    updateHover(event.target)
     if (!withinApp(event.target) || event.defaultPrevented) return
     if (suppressClick) { event.preventDefault(); suppressClick = false; return }
     const button = ['left', 'middle', 'right'][event.button]
@@ -333,6 +341,7 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     if (uses.length) { event.preventDefault(); fire(uses, { pointer: { x: event.pageX, y: event.pageY } }) }
   }
   function contextmenu(event: MouseEvent) {
+    updateHover(event.target)
     if (!withinApp(event.target)) return
     if (suppressClick || active().some(use => use.binding.trigger.kind === 'hold_click' && use.binding.trigger.button === 'right' && held(use.binding.trigger.hold, event))) event.preventDefault()
   }
@@ -349,7 +358,7 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     ['pointerleave', hover as EventListener],
     ['keydown', keydown as EventListener], ['keyup', keyup as EventListener], ['wheel', wheel as EventListener],
     ['pointerdown', pointerdown as EventListener], ['pointermove', pointermove as EventListener],
-    ['pointerup', cancelPress], ['pointercancel', cancelPress], ['lostpointercapture', cancelPress],
+    ['pointerup', pointerup as EventListener], ['pointercancel', cancelPress], ['lostpointercapture', cancelPress],
     ['click', click as EventListener], ['auxclick', click as EventListener], ['contextmenu', contextmenu as EventListener],
   ]
   for (const [name, listener] of listeners) doc.addEventListener(name, listener, { capture: true, passive: false })

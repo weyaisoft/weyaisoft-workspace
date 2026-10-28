@@ -129,6 +129,50 @@ test.each(['keymaps.default', 'keys.a'])('pointer movement restores %s hovered b
     scope: 'hovered', target: act_('zoom'), direction: 'forward', steps: 1 })])
 })
 
+test('stationary hovered wheel and click bindings recover after window refocus', () => {
+  const { at } = draw(image(own(capsule('a'), 'interaction.keymap', 'keys.a'),
+    keymap('keys.a', { trigger: { kind: 'hold_wheel', hold: ['ctrl'] }, target: act_('zoom'), scope: 'hovered' },
+      { trigger: { kind: 'hold_click', hold: ['alt'], button: 'left' }, target: act_('pin'), scope: 'hovered' })))
+  const refocus = () => act(() => { window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus')) })
+  fireEvent.pointerOver(at('a')); refocus()
+  const wheel = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 100, ctrlKey: true })
+  fireEvent(at('a'), wheel)
+  expect(wheel.defaultPrevented).toBe(true)
+  expect(input().raised).toEqual([expect.objectContaining({ capsule: 'a', target: act_('zoom'), steps: 1 })])
+  refocus()
+  expect(fireEvent.click(at('a'), { altKey: true })).toBe(false)
+  expect(input().raised).toEqual([expect.objectContaining({ capsule: 'a', target: act_('zoom') }),
+    expect.objectContaining({ capsule: 'a', target: act_('pin') })])
+})
+
+test('a wheel over a gap clears stale hover and raises no hovered binding after refocus', () => {
+  const { at } = draw(image(capsule('a'), capsule('b'),
+    keymap('keymaps.default', { trigger: { kind: 'hold_wheel', hold: ['ctrl'] }, target: act_('zoom'), scope: 'hovered' })))
+  fireEvent.pointerOver(at('a'))
+  act(() => { window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus')) })
+  expect(fireEvent.wheel(document.body, { deltaY: 100, ctrlKey: true })).toBe(true)
+  expect(input().raised).toEqual([])
+  // A gap must also clear an existing capsule hover without needing a boundary event.
+  fireEvent.pointerOver(at('a'))
+  expect(fireEvent.wheel(document.body, { deltaY: 100, ctrlKey: true })).toBe(true)
+  expect(input().hovered).toBeUndefined()
+  expect(input().raised).toEqual([])
+})
+
+test.each(['wheel', 'pointerdown', 'pointerup', 'click', 'auxclick', 'contextmenu', 'pointermove', 'pointerover'])(
+  '%s refreshes hover from its target capsule or gap without intervening movement', type => {
+    const { at } = draw(image(capsule('a'), capsule('b')))
+    fireEvent.pointerOver(at('a'))
+    act(() => { window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus')) })
+    const event = () => type.startsWith('pointer') ? new PointerEvent(type, { bubbles: true, button: 0 }) :
+      type === 'wheel' ? new WheelEvent(type, { bubbles: true, deltaY: 100 }) : new MouseEvent(type, { bubbles: true })
+    fireEvent(at('b').querySelector('.capsule-heading')!, event())
+    expect(input().hovered).toBe('b')
+    fireEvent(document.body, event())
+    expect(input().hovered).toBeUndefined()
+    expect(input().raised).toEqual([])
+  })
+
 test('pointer movement refreshes stale hover scope before a wheel gesture', () => {
   const { at } = draw(image(capsule('a'), capsule('b'),
     keymap('keymaps.default', { trigger: { kind: 'hold_wheel', hold: ['ctrl'], preview: true }, target: act_('zoom'), scope: 'hovered' })))
