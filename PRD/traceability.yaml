@@ -9693,7 +9693,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
       and regenerated digests preserve main's trace and test schema dependencies.
-  reviewed_sha256: 586e163a661a3e747f5ee98ffec4569c06f70164c5e0e67def6ef4102a3a632a
+  reviewed_sha256: b0d212057085876b55cf01d32db529dd81aa6fb052cafd84fe9a229417050522
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -19862,7 +19862,7 @@ files:
     reviewed_revision: 1
     review_note: Reviewed the shared parse contract regressions for the compiler spike (ticket 114 round
       2).
-  reviewed_sha256: 11e0f6349658a037ec4c085c70832a556f396e0d30cbbbe71eba0ba0502941fc
+  reviewed_sha256: c8f9b033b2b475f9cb0d363b4d48aa9ee87b06b557fdd70e66bc135e8705c295
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -43948,6 +43948,88 @@ files:
     reviewed_revision: 1
     review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
   reviewed_sha256: 81d91b961d9790d8f42ca671e6a2c06500b0883c9cb9938c4d92bb3659892d00
+- path: capsuleer-schemas/examples/invalid/secret-use-crossed.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; refused leak path per use - one use's secret wired to the other
+    use's effect, which it doesn't list (ticket 326).
+  references:
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 326 - a secret's provenance is tracked per use of a component.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 326 - a secret reaches only the effects it lists, judged per use.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Ticket 326 - the per-use refused leak path.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 326's per-use examples.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 326's per-use examples.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 326's per-use examples.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 326's per-use examples.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 326's per-use examples.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  reviewed_sha256: 2f930ec0561489da48bf063f27447ac9ca8ade692a488c170ecd38704db52642
 - path: capsuleer-schemas/examples/invalid/select-missing-input.json
   role: test
   mode: manifest
@@ -54617,6 +54699,170 @@ files:
     reviewed_revision: 1
     review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
   reviewed_sha256: b5871d11f72f7be234cdc9f7048a2d06e1ff60dbb2c3c5392ebddf583ae4f62a
+- path: capsuleer-schemas/examples/valid/secret-uses-trace.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; a trace naming at an effect the one secret its use can carry
+    there (ticket 326).
+  references:
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 326 - a secret's provenance is tracked per use of a component.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 326 - records name a secret only where the wiring fixes it, judged per use.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Ticket 326 - a trace of a run using a secret per use shows only its handle.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 326's per-use examples.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 326's per-use examples.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 326's per-use examples.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 326's per-use examples.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 326's per-use examples.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  reviewed_sha256: e6826c10e7cbbc34a678329b2b60d20cfd2e4959ad549dd69af0ac225daa6be2
+- path: capsuleer-schemas/examples/valid/secret-uses.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; two uses of one secret-passing program, each carrying its own
+    secret to the effect that secret lists (ticket 326).
+  references:
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 326 - a secret's provenance is tracked per use of a component.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 326 - a secret reaches only the effects it lists, judged per use.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Ticket 326 - the valid per-use secret-to-effect wiring.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 326's per-use examples.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 326's per-use examples.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 326's per-use examples.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 326's per-use examples.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 326's per-use examples.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
+  reviewed_sha256: d178c23b47f275dea2d12ed6e0a2a45ced5fa0be30439a0b7ead263aa44e16c2
 - path: capsuleer-schemas/examples/valid/secrets.json
   role: test
   mode: manifest
@@ -56865,7 +57111,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 52599d898a3a3d3991bd5a4c3b994a912401a177c06e7bdcf1bcd4cec9a1ba01
+  reviewed_sha256: da2c6ad200809de8c0f8341f0ec637b9257196a5f3dfb1aadd830dfbbb2e6027
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -57086,7 +57332,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 576059071127560f93e40feebf526908f3ae0861f3b59dbb8efadc4c07ce59e3
+  reviewed_sha256: 3b98924d8b3c928d6f7ba6774bcd3b2ce6dffbd4bab21aeab916a90bf7a3aaf7
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -59541,7 +59787,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 282 - the opaque secret type, pass-on rule, secret provenance to listed effects,
       trace handles and the secrets self-tests.
-  reviewed_sha256: 52bcd43f7fda541430abdf09e73580806799d8cea6c39c106ad5572dd0990915
+  reviewed_sha256: 203b0914d60b58927d77c1f302428638a2d623c744dd3994baec35dae49eb645
 - path: changelog.yaml
   role: support
   mode: inline
@@ -60762,7 +61008,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
       remain refused.
-  reviewed_sha256: f61ccbbff7786d19cb0bb01307286914770857482286d6f2f9acde42206a487e
+  reviewed_sha256: f2381ec91046b9f5bc32c11cd495cb35461751f4464ffbabab6313ffef9b09f3
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline

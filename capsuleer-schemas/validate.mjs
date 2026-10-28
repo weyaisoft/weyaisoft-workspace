@@ -668,35 +668,74 @@ function machineDecision(c, port, fired, pc) {
 // Which secret capsules' handles each port can carry. A handle travels only between secret-typed ports: along wires,
 // through an op that passes it on (from its secret inputs to its secret outputs), into a used component's interface
 // inputs and back out of its outputs, from a component's interface input to the members bound to it, and from a
-// return step to its script's outputs. Returns (capsule, port) => the set of secret capsule ids.
+// return step to its script's outputs. Provenance is tracked per use of a component (ticket 326): each component has
+// a summary, computed once and reused at every use, of which of its secret inputs reach which of its secret outputs
+// inside it (its nested uses routed by their own summaries). A handle at a use's input leaves that use's outputs by
+// the summary, so it comes back only through the use it went in by; it also enters the component, whose ports carry
+// what every use sends in. A handle arriving at a component's outputs any other way (one that started inside it, or
+// came in by a wire rather than a use) leaves through every use. A walk remembers the component it last entered
+// through a use, and only that component's outputs hold back. A component reached again while its own summary is
+// being computed (one using itself, refused elsewhere) sends every input to every output. Work is one walk per
+// component input for the summaries and one per secret for the result, each over ports times the components they
+// can have entered: polynomial, whatever the number of uses or the depth. Returns (capsule, port) => the set of
+// secret capsule ids. capc's types phase mirrors it (secret_flow).
 // trace: BRN-0038 REQ-0051 ARC-0018 IMP-0022 TST-0036
 function secretFlow(world, portsOf, container) {
-  const key = (id, name) => JSON.stringify([id, name]), edges = new Map(), seeds = []
-  const connect = (from, to) => { if (!edges.has(from)) edges.set(from, new Set()); edges.get(from).add(to) }
+  const key = (id, name) => JSON.stringify([id, name]), seeds = []
+  const edges = new Map(), callee = new Map(), uses = new Map(), sides = new Map()
+  const connect = (from, to) => { if (!edges.has(from)) edges.set(from, []); edges.get(from).push(to) }
   const secrets = c => c ? portsOf(c).filter(p => p.value_type?.kind === 'secret') : []
   for (const c of world.capsules.values()) {
     const o = effectiveOp(world, c), owner = container(c.id), ports = secrets(c)
-    for (const w of c.wires ?? []) connect(key(w.from.capsule, w.from.port), key(w.to.capsule, w.to.port))
+    for (const w of c.wires ?? []) connect(key(w.from.capsule, w.from.port), [w.to.capsule, w.to.port])
     for (const b of c.bindings ?? []) if (b.source.kind === 'context' && owner && !b.source.ref.startsWith('event.'))
-      connect(key(owner.id, b.source.ref), key(c.id, b.port))
+      connect(key(owner.id, b.source.ref), [c.id, b.port])
     if (!o) continue
     if (o.name === 'secret') seeds.push(c.id)
     const from = world.ops.get(o.name)?.ports_from?.source, component = world.capsules.get(o.component)
-    if (component) for (const p of secrets(component))
-      p.direction === 'in' ? connect(key(c.id, p.name), key(component.id, p.name)) : connect(key(component.id, p.name), key(c.id, p.name))
-    else if (from === 'script_outputs' && owner) for (const p of ports) connect(key(c.id, p.name), key(owner.id, p.name))
+    if (component) {
+      callee.set(c.id, component.id)
+      if (!uses.has(component.id)) {
+        const side = direction => new Set(secrets(component).filter(p => p.direction === direction).map(p => p.name))
+        uses.set(component.id, [])
+        sides.set(component.id, { in: side('in'), out: side('out') })
+      }
+      uses.get(component.id).push(c.id)
+    } else if (from === 'script_outputs' && owner) for (const p of ports) connect(key(c.id, p.name), [owner.id, p.name])
     else if (from !== 'interface') for (const a of ports) if (a.direction === 'in')
-      for (const b of ports) if (b.direction === 'out') connect(key(c.id, a.name), key(c.id, b.name))
+      for (const b of ports) if (b.direction === 'out') connect(key(c.id, a.name), [c.id, b.name])
+  }
+  const summaries = new Map()
+  const summary = id => {
+    if (!summaries.has(id)) {
+      const { in: inputs, out: outputs } = sides.get(id)
+      summaries.set(id, new Map([...inputs].map(i => [i, outputs])))
+      summaries.set(id, new Map([...inputs].map(i => [i, new Set([...walk(id, i, id, false)].filter(([at, port]) => at === id && outputs.has(port)).map(([, port]) => port))])))
+    }
+    return summaries.get(id)
+  }
+  // Walks from a port with the component it last entered; inner also enters used components, which a summary doesn't.
+  const walk = (id, name, entered, inner) => {
+    const pending = [[id, name, entered]], seen = new Map()
+    while (pending.length) {
+      const state = pending.pop(), [at, port, last] = state, k = JSON.stringify(state)
+      if (seen.has(k)) continue
+      seen.set(k, state)
+      for (const [to, toPort] of edges.get(key(at, port)) ?? []) pending.push([to, toPort, last])
+      const component = callee.get(at)
+      if (component && sides.get(component).in.has(port)) {
+        for (const output of summary(component).get(port)) pending.push([at, output, last])
+        if (inner) pending.push([component, port, component])
+      }
+      if (last !== at && sides.get(at)?.out.has(port)) for (const use of uses.get(at)) pending.push([use, port, last])
+    }
+    return seen.values()
   }
   const carried = new Map()
-  for (const id of seeds) {
-    const pending = [key(id, 'out')], seen = new Set(pending)
-    while (pending.length) {
-      const at = pending.pop()
-      if (!carried.has(at)) carried.set(at, new Set())
-      carried.get(at).add(id)
-      for (const next of edges.get(at) ?? []) if (!seen.has(next)) { seen.add(next); pending.push(next) }
-    }
+  for (const seed of seeds) for (const [id, name] of walk(seed, 'out', null, true)) {
+    const k = key(id, name)
+    if (!carried.has(k)) carried.set(k, new Set())
+    carried.get(k).add(seed)
   }
   return (id, name) => carried.get(key(id, name)) ?? new Set()
 }
@@ -2622,6 +2661,59 @@ if (args.length) {
     assert(traced(r => { r.handle.revision = 2 }).some(e => e.includes('trace names revision 2 of secret vault.report.token, which is at revision 1')))
     assert(secretErrors(p => { p.traces.find(t => t.doc.run_id === 'observability.run').doc.steps[1].outputs.out.handle = { capsule: 'vault.report.token', revision: 1 } })
       .some(e => e.includes('trace names a secret handle at observability.program.private.out, which carries no secret')))
+    // Per use (ticket 326): the two uses of relayuse.pass each get back only the secret they sent in, so each reaches
+    // its own effect. Each leak path is still refused per use: one use's secret at the other's effect, a use's secret at
+    // an effect it doesn't list, and a secret started inside the component, which leaves through every use.
+    const relayErrors = mutate => secretErrors(mutate).filter(e => e.includes('relayuse.'))
+    assert.deepEqual(relayErrors(() => {}), [], 'each use carries its own secret to its own effect')
+    const crossed = relayErrors(p => { const [, a, , b] = p.capsules.get('relayuse.report').wires; [a.to.capsule, b.to.capsule] = [b.to.capsule, a.to.capsule] })
+    assert(crossed.some(e => e.includes('secret relayuse.report.key_a reaches effect action relayuse.post_b')), "one use's secret at the other use's effect")
+    assert(crossed.some(e => e.includes('secret relayuse.report.key_b reaches effect action relayuse.post_a')), 'and the other way round')
+    const unlisted = relayErrors(p => { p.capsules.get('relayuse.report.post_a').logic.op.action = 'vault.post_status' })
+    assert(unlisted.some(e => e.includes('secret relayuse.report.key_a reaches effect action vault.post_status')), "a use's secret at an effect it doesn't list")
+    assert(!unlisted.some(e => e.includes('relayuse.report.key_b reaches')), "the other use's secret doesn't reach it")
+    assert(relayErrors(p => {
+      const own = { ...structuredClone(p.capsules.get('relayuse.report.key_a')), id: 'relayuse.pass.own', home: { capsule: 'relayuse.pass', host: 'nodes' } }
+      own.logic.op.handle = 'relayuse.own_token'
+      p.capsules.set(own.id, own)
+      p.capsules.get('relayuse.pass').wires = [{ from: { capsule: own.id, port: 'out' }, to: { capsule: 'relayuse.pass', port: 'passed' } }]
+    }).some(e => e.includes('secret relayuse.pass.own reaches effect action relayuse.post_b')), 'a secret started inside a component leaves through every use')
+    // A trace record is judged per use too: at the first post only the first use's secret can arrive, so the record
+    // names it, and naming the other use's secret or withholding the handle is refused.
+    const relayTrace = record => secretErrors(p => p.traces.push({ label: 'relay-trace', doc: { schema: 'capsuleer/trace@1', run_id: 'relayuse.report.probe',
+      world_revision: 0, target: { capsule: 'relayuse.report', revision: 1 }, access: [...accessOf(p, 'relayuse.report')],
+      steps: [{ capsule: 'relayuse.report.post_a', op: 'effect', inputs: { token: record }, outputs: {}, exit: { secret: true }, error_code: { secret: true } }] } }))
+      .filter(e => e.includes('relay-trace'))
+    const ownPort = { kind: 'port', capsule: 'relayuse.report.post_a', port: 'token' }
+    assert.deepEqual(relayTrace({ secret: true, handle: { capsule: 'relayuse.report.key_a', revision: 1 }, source: ownPort }), [], "the use's own secret is named")
+    assert(relayTrace({ secret: true, handle: { capsule: 'relayuse.report.key_b', revision: 1 }, source: ownPort })
+      .some(e => e.includes('trace names relayuse.report.key_b as the secret at relayuse.report.post_a.token; only relayuse.report.key_a can arrive there')))
+    assert(relayTrace({ secret: true, source: ownPort }).some(e => e.includes('trace must name the secret handle recorded at relayuse.report.post_a.token')))
+    // A shared component DAG (review of ticket 326 round 1): 12 levels of programs, each using the next four times in a
+    // chain, so 4^11 call paths reach the leaf, and both of relayuse.report's uses go through it. Each level is
+    // summarised once, so the check stays quick and each use still gets back only its own secret.
+    const dag = structuredClone(world), pass = dag.capsules.get('relayuse.pass'), useA = dag.capsules.get('relayuse.report.use_a')
+    const hop = (from, fromPort, to, toPort) => ({ from: { capsule: from, port: fromPort }, to: { capsule: to, port: toPort } })
+    for (let level = 0; level < 12; level++) {
+      const id = `relayuse.dag.l${level}`, uses = level < 11 ? [1, 2, 3, 4].map(j => `${id}.u${j}`) : []
+      const chain = [[id, 'key'], ...uses.flatMap(u => [[u, 'key'], [u, 'passed']]), [id, 'passed']]
+      dag.capsules.set(id, { ...structuredClone(pass), id, wires: chain.filter((_, i) => i % 2 === 0).map(([a, p], i) => hop(a, p, ...chain[2 * i + 1])) })
+      for (const u of uses) dag.capsules.set(u, { ...structuredClone(useA), id: u, home: { capsule: id, host: 'nodes' }, logic: { op: { name: 'use', component: `relayuse.dag.l${level + 1}`, revision: 1 } } })
+    }
+    for (const id of ['relayuse.report.use_a', 'relayuse.report.use_b']) dag.capsules.get(id).logic.op.component = 'relayuse.dag.l0'
+    dag.traces = dag.traces.filter(t => t.doc.run_id !== 'relayuse.report.run')
+    dag.values.push({ label: 'dag-depth', doc: { schema: 'capsuleer/setting-value@1', capsule: '*', setting: 'logic.max_depth', scope: 'system', value: 16, revision: 1, changed_ms: 0, changed_by: 'probe' } })
+    const dagStarted = performance.now(), dagErrors = meaning(dag).filter(e => e.includes('relayuse.')), dagMs = performance.now() - dagStarted
+    assert.deepEqual(dagErrors, [], 'a shared 12-level DAG keeps each use to its own secret')
+    assert(dagMs < 10000, `a shared 12-level DAG is checked in ${Math.round(dagMs)} ms`)
+    const dagCrossed = structuredClone(dag), [, toA, , toB] = dagCrossed.capsules.get('relayuse.report').wires;
+    [toA.to.capsule, toB.to.capsule] = [toB.to.capsule, toA.to.capsule]
+    assert(meaning(dagCrossed).some(e => e.includes('secret relayuse.report.key_a reaches effect action relayuse.post_b')), 'crossed through the DAG')
+    dag.traces.push({ label: 'dag-trace', doc: { schema: 'capsuleer/trace@1', run_id: 'relayuse.report.dag', world_revision: 0, target: { capsule: 'relayuse.report', revision: 1 },
+      access: [...accessOf(dag, 'relayuse.report')], steps: [{ capsule: 'relayuse.report.post_a', op: 'effect', outputs: {}, exit: { secret: true }, error_code: { secret: true },
+        inputs: { token: { secret: true, handle: { capsule: 'relayuse.report.key_a', revision: 1 }, source: ownPort } } }] } })
+    assert.deepEqual(meaning(dag).filter(e => e.includes('dag-trace')), [], "through the DAG, the first use's secret is still named at its effect")
+    console.log(`PASS shared component DAG: 12 levels, four uses per level, each use kept to its own secret; checked in ${Math.round(dagMs)} ms`)
     // A token fingerprints a capsule's canonical resolved state. A secret capsule's names its handle, and no field
     // anywhere can hold the value, so neither can a token.
     const declared = read(join(ROOT, 'examples/valid/secrets.json')).capsules.find(c => c.id === 'vault.report.token')
@@ -2633,7 +2725,7 @@ if (args.length) {
       assert(structure(holder, where).length, `no ${where} can hold a secret`)
     }
   }
-  console.log('PASS secrets: logic-omitted, unknown and non-taking effects, pass-through and stateful ops, effects reached through a relay, trace handles and handle-only tokens')
+  console.log('PASS secrets: logic-omitted, unknown and non-taking effects, pass-through and stateful ops, effects reached through a relay, provenance per use of a component, trace handles and handle-only tokens')
   // Exercise the dataflow fallback even if a later schema adds another binding kind.
   const futureBinding = structuredClone(world)
   futureBinding.capsules.get('reviewchecks.secret_program.input').bindings[0].source = { kind: 'future_source', ref: 'future.input' }
