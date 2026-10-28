@@ -17,6 +17,7 @@ FULL_RUN_FILES = {"scripts/ci_paths.py", "scripts/tests/test_ci_paths.py",
                   "scripts/cas_pipeline.py", "scripts/tests/test_cas_pipeline.py"}
 CAS_PREFIX = "packages/cas/"
 CAS_RECORDS = {"packages/cas/failures.yaml"}
+APP_FULL_RUN_FILES = {".github/workflows/traceability.yml", "scripts/ci_paths.py", "scripts/tests/test_ci_paths.py"}
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
@@ -24,6 +25,11 @@ def needs_compiled_checks(paths):
     return any(path in FULL_RUN_FILES or path.startswith(PREFIXES)
                or (path.startswith(CAS_PREFIX) and path not in CAS_RECORDS)
                or ("/" not in path and path.startswith("Cargo.")) for path in paths)
+
+
+# trace: BRN-0007 REQ-0023 REQ-0027 REQ-0036 ARC-0012 IMP-0013 TST-0011
+def needs_app_checks(paths):
+    return any(path.startswith("app/") or path in APP_FULL_RUN_FILES for path in paths)
 
 
 def changed_paths(base, head="HEAD", root=None):
@@ -43,6 +49,7 @@ def main(argv=None):
     # Main pushes must check the combined tree even if their diff is records-only.
     if args.event == "push":
         print("compiled=true")
+        print("app=true")
         return 0
     try:
         paths = changed_paths(args.base, args.head, Path.cwd())
@@ -50,6 +57,7 @@ def main(argv=None):
         print(f"ci_paths: Git comparison failed: {exc}", file=sys.stderr)
         return 1
     print(f"compiled={'true' if needs_compiled_checks(paths) else 'false'}")
+    print(f"app={'true' if needs_app_checks(paths) else 'false'}")
     return 0
 
 

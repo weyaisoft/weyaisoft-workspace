@@ -7430,7 +7430,16 @@ files:
     reviewed_revision: 4
     review_note: Ticket 584 - the failure-log check runs on every event; capc over CAS runs after the
       compiler builds, under the compiled filter.
-  reviewed_sha256: bdfa3e3f78b2ea5ebe793801f821303b42965e0b61b74eaa28fd682f1b006ef1
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  reviewed_sha256: 94ce5fa9a5a5772e7b8b66f5f897d6cd8ba35a156708afec1dde1ab052e8e6f7
 - path: .gitignore
   role: support
   mode: inline
@@ -7845,7 +7854,16 @@ files:
     reviewed_revision: 4
     review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
       entry.
-  reviewed_sha256: 1294ba1f7207451304a7271b565ddf94242f9231ded28b7be44c4436fc61d215
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  reviewed_sha256: 3a389672ab6e826497a69df621486a410c9307cc3c2b9a29dacc94dc6a629545
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -10382,7 +10400,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Screen check verifies placed capsules and injected update responsiveness.
-  reviewed_sha256: db5ffd9698509ad3c8de2492c85ddbf9db65cc18003d414797bf1b253024d0ee
+  reviewed_sha256: 33c41539fd14561e50e95aa4a228e9f609ddf2d054b594c6465b18970db6a6a0
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -70230,7 +70248,16 @@ files:
     reviewed_revision: 4
     review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
       log stays records-only.
-  reviewed_sha256: 2452f0e89f780005a51a6b4bbaff0c49f1c4d2c866b65afe374a030d56d42c23
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  reviewed_sha256: 43ce28ee6b47e24269e142332a71f0ffa0d9325c49ffd8b2868888e7c58a79e7
 - path: scripts/failure_log.py
   role: implementation
   mode: inline
@@ -70924,7 +70951,22 @@ files:
     reviewed_revision: 4
     review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
       both CI steps are placed and gated.
-  reviewed_sha256: 3e945f981cc791186eaee9516173d1860ba8cba39e0f930d9d01bfd3f2cea17c
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  reviewed_sha256: 0b5189fc4b066d77bd534240b22484bb6beb96df68f950653eb77d116c360ef5
 - path: scripts/tests/test_failure_log.py
   role: test
   mode: inline

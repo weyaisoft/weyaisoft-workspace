@@ -47,7 +47,7 @@ const server = await preview({ configFile: 'vite.config.ts', configLoader: 'runn
 let browser
 try {
   const origin = `http://127.0.0.1:${server.httpServer.address().port}`
-  browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' ? { channel: 'chrome' } : {}) })
+  browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
   async function open(width, height) {
     const page = await browser.newPage({ viewport: { width, height } })
     const errors = []
