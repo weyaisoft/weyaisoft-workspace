@@ -4,12 +4,14 @@
 // trace: TST-0007 BRN-0022 BRN-0024 BRN-0028
 mod pattern;
 // trace: ARC-0011 IMP-0009 REQ-0023
+// trace: IMP-0008 REQ-0025 REQ-0026
 mod resolve;
 mod schema;
 mod canonical;
 pub use schema::DOCUMENT_TYPES;
 use serde_json::{json, Value};
 use std::{
+    collections::BTreeSet,
     fs,
     path::{Path, PathBuf},
 };
@@ -130,8 +132,13 @@ impl Default for Options {
         }
     }
 }
+/// A report for checking that stopped at the first refusing phase; every later phase is unchecked.
 fn stop(errors: Vec<Diagnostic>, documents: usize) -> Report {
     let phase = errors.iter().map(|d| d.phase).min();
+    stop_after(errors, documents, phase)
+}
+/// A report whose phases after `last` went unchecked (none when `last` is None).
+fn stop_after(errors: Vec<Diagnostic>, documents: usize, phase: Option<Phase>) -> Report {
     Report {
         skipped: [
             Phase::Schema,
@@ -406,8 +413,11 @@ impl Session {
             if let Some(index) = index {
                 errors.extend(schemas.index(&index, "schemas/index.json"));
             }
+            let ops = catalogue_ops(&documents);
             for (path, doc) in &documents {
-                errors.extend(schemas.structure(doc, path));
+                let mut shape = schemas.structure(doc, path);
+                schemas.suggest_ops(doc, path, &ops, &mut shape);
+                errors.extend(shape);
             }
         }
         Self {
@@ -432,10 +442,19 @@ impl Session {
             errors.retain(|e| e.phase == Phase::Parse);
             return stop(errors, count);
         }
+        // A change set whose envelope is sound is checked as one unit even when a put's capsule fails its shape: the
+        // shape is refused and the sound puts still go through every later check (validate.mjs's checkChangeSet). A
+        // malformed envelope, or any other document that fails its shape, stops here.
+        let mut fatal = !errors.is_empty();
+        let ops = catalogue_ops(&documents);
         for (path, doc) in &documents[baseline_count..] {
-            errors.extend(self.schemas.structure(doc, path));
+            let mut shape = self.schemas.structure(doc, path);
+            self.schemas.suggest_ops(doc, path, &ops, &mut shape);
+            fatal |= !shape.is_empty()
+                && !(s(&doc["schema"]) == "capsuleer/change-set@1" && self.schemas.envelope_sound(doc, path));
+            errors.extend(shape);
         }
-        if !errors.is_empty() {
+        if fatal {
             return stop(errors, count);
         }
         errors.extend(resolve::check(
@@ -446,7 +465,17 @@ impl Session {
             &self.schemas,
             &mut self.checks_cache,
         ));
-        // Every phase has run; a world none of them refuses is accepted.
-        stop(errors, count)
+        // Every phase ran up to the first semantic phase that refused, beside any put's shape refusals; a world none
+        // of them refuses is accepted.
+        let last = errors.iter().map(|d| d.phase).filter(|p| *p > Phase::Schema).max();
+        stop_after(errors, count, last)
     }
+}
+/// The op names the loaded core catalogues sign.
+fn catalogue_ops(documents: &[(String, Value)]) -> BTreeSet<&str> {
+    documents
+        .iter()
+        .filter(|(_, doc)| s(&doc["schema"]) == "capsuleer/core@1")
+        .flat_map(|(_, doc)| list(&doc["ops"]).iter().map(|o| s(&o["name"])))
+        .collect()
 }

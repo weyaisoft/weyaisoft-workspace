@@ -3,6 +3,7 @@
 // trace: TST-0007 BRN-0022 BRN-0024 BRN-0028
 //! Name lookup and private trial worlds. Value/port compatibility and execution graphs belong to later phases.
 // trace: ARC-0011 IMP-0009 REQ-0023
+// trace: IMP-0008 REQ-0025 REQ-0026
 use crate::{entries, integer, list, s, schema::Schemas, Diagnostic, Phase};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -1299,7 +1300,7 @@ fn issue(
     d.fix = fix.into();
     errors.push(d);
 }
-fn nearest<'a>(name: &str, names: impl Iterator<Item = &'a str>) -> Vec<String> {
+pub(crate) fn nearest<'a>(name: &str, names: impl Iterator<Item = &'a str>) -> Vec<String> {
     let a: Vec<_> = name.encode_utf16().collect();
     let mut ranked: Vec<_> = names
         .collect::<BTreeSet<_>>()
@@ -1456,7 +1457,17 @@ pub fn check(
         let mut trial = w.clone();
         trial.revision = revision + 1;
         let mut touched = BTreeSet::new();
-        for (i, entry) in list(&d["put"]).iter().enumerate() {
+        // Only sound puts reach the trial: one whose capsule isn't a capsule, or fails its shape, is refused by
+        // schema checking and the rest of the change set is still checked (validate.mjs's checkChangeSet).
+        let sound: Vec<(usize, &Value)> = list(&d["put"])
+            .iter()
+            .enumerate()
+            .filter(|(i, entry)| {
+                entry["capsule"]["schema"] == "capsuleer/capsule@1"
+                    && schemas.structure(&entry["capsule"], &format!("{path}.put[{i}].capsule")).is_empty()
+            })
+            .collect();
+        for &(i, entry) in &sound {
             let c = &entry["capsule"];
             let id = s(&c["id"]);
             let p = format!("{path}.put[{i}]");
@@ -1554,7 +1565,7 @@ pub fn check(
             }
             trial.tables.get_mut("capsule").unwrap().remove(id);
         }
-        trial.text.apply(d, path, &touched);
+        trial.text.apply(d, &sound, path, &touched);
         for (i, entry) in list(&d["delete"]).iter().enumerate() {
             let id = s(&entry["id"]);
             for c in trial.table("capsule").values() {

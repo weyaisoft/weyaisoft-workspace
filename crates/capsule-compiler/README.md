@@ -1,6 +1,7 @@
 <!-- trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 ARC-0011 IMP-0009 TST-0007 -->
 # Capsule compiler: S3 checks and app-image emission
 <!-- trace: ARC-0011 IMP-0009 REQ-0023 BRN-0022 BRN-0024 BRN-0028 -->
+<!-- trace: IMP-0008 REQ-0025 REQ-0026 -->
 
 This stage ports parse, schema checking, reference resolution, types, static logic,
 text, family binding, catalogue evolution, ownership and access policy, test/trace
@@ -87,6 +88,21 @@ including integer aliases such as `1.0`. Supplying extra CLI documents drops the
 baseline's example change sets, as the reference command does; they are not changes
 already applied to the stored world.
 
+A change set is checked as one unit, as validate.mjs's `checkChangeSet` checks it, and
+refused with every reason the phases reach. Ticket 179 had already ported the change-set
+inputs and their private trial worlds: the envelope's shape, the base world revision,
+each capsule touched once, replaced and deleted revisions, revision increments,
+references a delete leaves dangling, traces stored only at the revision the change set
+produces, and the proposed world through every check. Ticket 373 adds the reference's
+split between the envelope and its puts. A malformed envelope is still refused outright.
+When only a put's capsule fails its shape (the envelope checked with each capsule taken
+as an object), that shape is refused and the sound puts are still checked: they alone
+enter the trial world, its text keys and the revision and touch checks. The report then
+holds the schema refusals beside the first refusing semantic phase's, and lists as
+unchecked only the phases after that one (none when the sound puts pass). The delete check
+also counts state-machine actions and guards as uses, which validate.mjs's delete list
+doesn't; such a delete is refused at resolve either way, by the trial's unknown capsule.
+
 Ordinary JSON equality preserves every object field, ignores object key order,
 keeps array order and uses JavaScript's numeric equality for `1`, `1.0`,
 `1e0` and signed zero. Types applies value-type descriptor defaulting separately.
@@ -105,7 +121,26 @@ id; nested capsule errors retain their id and field path. Resolve codes distingu
 unknown names, hosts, state fields and groups, duplicate declarations, target kinds,
 home/family constraints and revision conflicts. Each has a suggested fix. Unknown
 names carry up to three candidates ranked by UTF-16 edit distance and lexical tie
-order, matching JavaScript. Emit suggestions include only logic-raised events.
+order, matching JavaScript, drawn from the catalogue and schema index in force for
+that world, through one ranking helper (`nearest`). Refusals carrying catalogue
+suggestions: `R_UNKNOWN_NAME` for every name resolve looks up (ops, events, effect
+actions, types, settings, triggers, errors, renderers, log levels, capsules), with emit suggestions
+only among logic-raised events; the confidentiality phase's `C_SECRET_EFFECT` (the
+actions the secret lists); and, added by ticket 373, `T_UNIT` (the declared units),
+`S_DOCUMENT` (the world document tags of the installed schema index) and the schema
+refusal of a misspelt logic op (`S_ALTERNATIVE` on a capsule's op object, `S_ENUM` on
+an op name): the loaded core catalogue's ops that the installed capsule schema allows,
+or in a core catalogue every op the schema allows, since its signatures are what is
+checked. The places come from the schemas, by walking a document alongside its schema to
+every value typed as the capsule schema's `Op` or `OpName`: a capsule's logic op and its
+trace's step ops, wherever the capsule sits (alone, in a change set's puts, in a core
+catalogue's or a package's capsules); a type's logic op, alone or in a core catalogue's
+or a package's types; a core op signature's name; and a trace's step ops. A unit test
+lists those places from the installed schemas and fails when one is added untested. The
+differential
+checks that every suggestion list validate.mjs gives is one capc gives in the same
+phase; capc also suggests where validate.mjs gives none (unknown ops, types, units and
+document tags).
 Refusals exit with status 1;
 argument errors use 2. The command writes no files and starts no child processes.
 
@@ -325,6 +360,13 @@ verdicts separately, and the whole verdict; it does not treat a semantic refusal
 reference diagnostic that no phase claims makes the whole verdicts disagree, so capc can't accept a world
 validate.mjs refuses.
 
+Ticket 373 adds two comparisons. When only change sets fail their shape, the reference's
+reasons beyond the shape errors give the semantic verdicts, and capc's refusals beyond
+the schema phase give its own. Five probes put a shape-failing put beside a sound put
+that is stale, of an unknown type or unit, or sound, plus one with a malformed envelope.
+Every nearest-name list validate.mjs gives in the refusing phase must be one of capc's in
+that phase: 15 corpus and 3 supplemental lists agree.
+
 The current corpus agreement counts are printed by the differential below each
 run's source fingerprint. Parse failures skip schema checking, and schema failures
 skip resolve. A refused example can pass the ported phases when its problem belongs
@@ -365,8 +407,8 @@ immediately; results are counted and printed in source order. A disagreement sto
 all workers and prevents further trials. Every worker checks its baseline again
 after the corpus to verify trial isolation. All valid examples share the checked baseline.
 
-The differential budget is **under 40 seconds locally**, checked twice under
-`cargo test --offline`. Ticket 324's unmodified baseline at `a0a1672` took 55.06
+The differential budget is **under 50 seconds on this PC** (the lead's decision
+differential_budget), checked twice under `cargo test --offline`. Ticket 324's unmodified baseline at `a0a1672` took 55.06
 seconds on this PC. Node's CPU profile recorded 35.94 seconds idle, 4.60 seconds
 in synchronous child processes, 4.25 seconds in structured cloning and 2.29 seconds
 in the reference's `meaning`. Native waits dominated; scheduling independent
@@ -547,9 +589,5 @@ directory and the same seed using the command in `tools/worldgen/README.md`.
 
 ## Remaining work
 
-Every check `validate.mjs` makes of a world is ported, at corpus parity. What still
-separates `capc` from replacing `validate.mjs` is IMP-0008's work: checking each change
-set as one unit, drawing nearest-name suggestions from the catalogue's ops, events,
-effects, types and schema index, and then retiring `validate.mjs` and moving its examples
-to the compiler's tests. Runtime execution, saving changes and type generation are
-outside this stage.
+Retiring `validate.mjs`: moving its examples to the compiler's tests and making `capc`
+the store's checker (IMP-0008's last step).

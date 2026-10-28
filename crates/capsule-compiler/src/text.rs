@@ -1,5 +1,6 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
 //! Base-locale references and capsule intent/description checks.
+// trace: IMP-0008 REQ-0025 REQ-0026
 use super::{nearest, World};
 use crate::{entries, list, pattern::whitespace, s, Diagnostic, Phase};
 use serde_json::Value;
@@ -173,10 +174,12 @@ impl State {
             }
         }
     }
-    pub(super) fn apply(&mut self, doc: &Value, path: &str, touched: &BTreeSet<&str>) {
+    /// A change set's text in its trial world: the touched capsules' keys go, the sound puts' keys come in, and its
+    /// text entries replace the trial's.
+    pub(super) fn apply(&mut self, doc: &Value, puts: &[(usize, &Value)], path: &str, touched: &BTreeSet<&str>) {
         self.keys
             .retain(|reference| !touched.contains(reference.capsule.as_str()));
-        for (i, entry) in list(&doc["put"]).iter().enumerate() {
+        for &(i, entry) in puts {
             self.collect(&entry["capsule"], &format!("{path}.put[{i}].capsule"), "");
         }
         // Trial text replaces entries; declarations refuse duplicates.
@@ -423,8 +426,10 @@ mod tests {
         state.add(&deleted, "$.deleted");
         c["text"]["title_key"] = json!("new");
         let mut trial = state.clone();
+        let change = json!({"put":[{"capsule":c}],"text":{"en-GB":{"key":"updated","new":"New title"}}});
         trial.apply(
-            &json!({"put":[{"capsule":c}],"text":{"en-GB":{"key":"updated","new":"New title"}}}),
+            &change,
+            &[(0, &change["put"][0])],
             "$.change",
             &BTreeSet::from(["sample", "deleted"]),
         );
