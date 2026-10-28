@@ -335,3 +335,12 @@ decisions:
     consequences:
       - crates/capsule-compiler/README.md states the 50 s budget (ticket 373).
       - Seats on linux-host report their own before-and-after timings; QA and the lead time it on this PC.
+  - id: independent_subagent_signoff
+    date: "2026-10-28"
+    title: An independent sub-agent may sign off when no one on the team can
+    status: accepted
+    context: InterChat refuses a sign-off from anyone who implemented any round of a ticket. On ticket 457 the lead handed back an empty round 5 (InterChat's advised workaround for a QA turn cut by a restart), which blocked the lead's own sign-off; cap-review and cap-qa had reviewed and tested it, and owner is the only other lead. owner - "the identity check is there to prevent agents checking their own work and thats the only reason so in an instance where none of your team can possibly sign it off then a internal sub agent should be permitted."
+    decision: When no lead or seat on the team may sign off a ticket, the lead runs an internal sub-agent that did no part of the ticket, from an agents.json role (review), on the sign-off checks, and files its verdict as the sign-off, naming the run and model. The lead still runs any live or staging check the sub-agent can't.
+    consequences:
+      - InterChat must accept such a sign-off (asked in Lobby 233). InterChat 1471 (delegating sign-off to an eligible seat) covers the cases where a seat is free.
+      - Never take an implement round as lead, even an empty one; it blocks the lead's sign-off.
