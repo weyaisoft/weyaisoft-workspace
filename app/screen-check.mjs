@@ -3,9 +3,40 @@
 import { readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import os from 'node:os'
+import { performance } from 'node:perf_hooks'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 
+export function measureFrames() {
+  return new Promise(resolve => {
+    let start, frames = 0
+    function frame(now) {
+      void window.screenFrameHeartbeat()
+      if (start === undefined) start = now
+      if (now < start + 5000) { frames++; requestAnimationFrame(frame) }
+      else resolve({ frames, start, end: start + 5000 })
+    }
+    requestAnimationFrame(frame)
+  })
+}
+
+export function checkFrameResult(result) {
+  if (!Number.isInteger(result.frames) || result.frames < 200)
+    throw Error(`1440px fixture: only ${result.frames} frames in five seconds`)
+}
+
+export async function withDeadline(operation, lastFrame, milliseconds = 15000) {
+  let timer
+  try {
+    return await Promise.race([operation, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(Error(`responsiveness: page stalled (no frames for ${Math.round(performance.now() - lastFrame())} ms)`)), milliseconds)
+    })])
+  } finally { clearTimeout(timer) }
+}
+
+async function run() {
 const args = process.argv.slice(2), faults = args.includes('--faults')
 const images = args.filter(arg => arg !== '--faults')
 if (!images.length) images.push('demo-image.json')
@@ -130,20 +161,20 @@ try {
   const { page, errors } = await open(1440, 900)
   await page.goto(`${origin}/screen-harness.html`)
   await page.waitForFunction(() => document.querySelectorAll('[data-capsule-id]').length === 51)
+  await page.waitForFunction(() => Array.from({ length: 50 }, (_, i) =>
+    Number(document.querySelector(`[data-capsule-id="fixture.value${i}"] .capsule-heading`)?.textContent.trim()) > 0).every(Boolean))
   const values = () => page.evaluate(() => Array.from({ length: 50 }, (_, i) => Number(document.querySelector(`[data-capsule-id="fixture.value${i}"] .capsule-heading`).textContent.trim())))
   const before = await values()
-  const result = await page.evaluate(() => new Promise(resolve => {
-    let frames = 0; const start = performance.now()
-    function frame(now) { frames++; if (now - start >= 5000) resolve({ frames, duration: now - start }); else requestAnimationFrame(frame) }
-    requestAnimationFrame(frame)
-  }))
+  let lastFrame = performance.now()
+  await page.exposeFunction('screenFrameHeartbeat', () => { lastFrame = performance.now() })
+  const result = await withDeadline(page.evaluate(measureFrames), () => lastFrame)
+  checkFrameResult(result)
   if (errors.length) throw Error(`1440px fixture: console error: ${errors[0]}`)
   const after = await values()
   const updates = after.map((value, index) => value - before[index])
   const buildId = createHash('sha256').update(await readFile('dist/screen-harness.html')).digest('hex')
-  console.log(`responsiveness: ${result.frames} frames in ${result.duration.toFixed(1)}ms; host ${os.hostname()} (${os.platform()} ${os.arch()}); browser ${browser.version()}; build screen-harness.html sha256 ${buildId}; 50 capsules, injected React value updates at 10 Hz (${Math.min(...updates)} minimum observed)`)
+  console.log(`responsiveness: ${result.frames} frames in window ${result.start.toFixed(1)}–${result.end.toFixed(1)}ms; host ${os.hostname()} (${os.platform()} ${os.arch()}); browser ${browser.version()}; build screen-harness.html sha256 ${buildId}; 50 capsules, injected React value updates at 10 Hz (updates per capsule: ${updates.join(',')})`)
   if (updates.some(count => !Number.isFinite(count) || count < 49)) throw Error('1440px fixture: injected updates did not keep pace')
-  if (result.frames < 200) throw Error(`1440px fixture: only ${result.frames} frames`)
   await page.close()
 } catch (error) {
   console.error(`screen-check: ${error.message}`)
@@ -152,3 +183,6 @@ try {
   await browser?.close()
   await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
 }
+}
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) await run()

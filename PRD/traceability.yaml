@@ -9548,6 +9548,9 @@ files:
     reviewed_revision: 1
     review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
       default corpus emission.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: The screen check documents the fail-fast CAS workflow.
   - id: BRN-0027
     reviewed_revision: 1
     review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
@@ -9572,6 +9575,9 @@ files:
     reviewed_revision: 2
     review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
       default corpus emission.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: The screen check documents the fail-fast CAS workflow.
   - id: REQ-0036
     reviewed_revision: 2
     review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
@@ -9584,7 +9590,16 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
       default corpus emission.
-  reviewed_sha256: b61ad59dff4d908bc114408d62bffc66b02488ddfea2500ef3dc7e40dcfb6700
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Documents the screen and responsiveness checks.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Documents the placed capsule screen check and fault injections.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Documents the injected update workload and frame gate.
+  reviewed_sha256: f465d338dad08d061cf80009e80f9a8fb683a755a97aa769f2890f70285930ed
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -10247,7 +10262,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Screen check verifies placed capsules and injected update responsiveness.
-  reviewed_sha256: 33b52cba57a82af40a5e4f54d615dc7eb6e9c99804177db7a31ccc1b51552d4b
+  reviewed_sha256: 04dda71b31e3c6e4bf22f6a30c0ec12356af60fd8811939303429f3483aa9398
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -10434,6 +10449,99 @@ files:
     reviewed_revision: 4
     review_note: Screen check verifies placed capsules and injected update responsiveness.
   reviewed_sha256: c3509018864c6bf8b18a60c27bab3854f6beb81dc730459a71328027c18b9848
+- path: app/screen-timing.test.mjs
+  role: test
+  mode: inline
+  reason: Bounded responsiveness measurement and its stall regressions.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+  reviewed_sha256: 8420144ac1550f7f828d5093786f39fae542179adb3a4ad6750280e732fe3730
 - path: app/src/App.test.tsx
   role: test
   mode: inline

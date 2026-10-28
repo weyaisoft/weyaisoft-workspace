@@ -1,4 +1,4 @@
-<!-- trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012 -->
+<!-- trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0036 ARC-0012 IMP-0012 IMP-0013 TST-0011 TST-0020 -->
 # The CAS app
 
 The React and Vite app draws a compiled app image (ARC-0012, IMP-0012). Stage one loads a complete image once;
@@ -87,9 +87,12 @@ placed subtree, capsule tags, box geometry, console errors and phone-width horiz
 to exercise the injected outside element, hidden capsule and overflow cases. It also runs a five-second frame
 gate on a 50-capsule fixture. The fixture injects React value updates at 10 Hz; it does not use live subscriptions.
 The result prints the host, browser version, build identifier, frame count and duration. Keyboard-only checks
-follow renderer stage two. The build replaces `app/dist/`.
+follow renderer stage two. The sample counts frames in the five seconds from the first callback, with a 15-second
+host deadline for a stalled page.
+Run `npm test -- screen-timing.test.mjs` for the timing regressions. The build replaces `app/dist/`.
 
-On 2026-10-28, `--faults` passed on windows-host (win32 x64), Chrome 156.0.8078.49: 601 frames in 5001.2 ms,
+On 2026-10-28, `--faults` passed on windows-host (win32 x64), Chrome 156.0.8078.49: 600 frames in the
+257.9–5257.9 ms window,
 with at least 50 injected updates observed per fixture capsule. The built harness HTML SHA-256 was
 `090e93dc57e6d30be64ffda7848d310871abe35100ae5374eaa0a9ce47ceeaf7`.
 
