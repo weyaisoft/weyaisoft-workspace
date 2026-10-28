@@ -3224,7 +3224,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: c3c853755fcdff0a2b038ea726754404c348c2b9729dc1cf7a9d82ea60ff6b57
+  reviewed_sha256: ebd0cfe5432ee0915bfedd52388c7d887fb8585c91a9b449b5bd213149dfb435
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -58807,7 +58807,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: e644cc3b5d2fdb877349132f5102ab3b2a23dd5eed8d0f5a529032f4a8a7d0e6
+  reviewed_sha256: 6a98ced0831b81489393a6565cd3cfeddce42aac7f0f00bc907996fda749aac9
 - path: crates/capsule-compiler/Cargo.toml
   role: implementation
   mode: inline
@@ -60761,7 +60761,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: fc40fe9ba65c01630ef0603e2298d8f671ec9d87770f3c521dc7268b528ecbc2
+  reviewed_sha256: 1d095a584a08fa1134d879835c5c82495024210f2111d0c8e337831bd13e40b6
 - path: patterns.yaml
   role: support
   mode: inline
@@ -60779,7 +60779,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c461f879fe861ae6222abdbf9e817957c7f356c87991d7591c905fadeb2f8ebd
+  reviewed_sha256: 9dcf1bf6fe1d20643184eb5726232dc73ce4b9a7bd8c572e94c21dde17e3f94f
 - path: scripts/README.md
   role: support
   mode: inline
