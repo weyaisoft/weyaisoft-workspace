@@ -113,6 +113,13 @@ active_tasks:
       - 2026-10-28 - ticket 258 (logic phase) passed review in round 1, the first scouted ticket to do so; its round 2 was a README fix and a merge of main. Runs on ticket 272 (text phase) took 27.0 s and 162,909 tokens, and on the secret-type draft 30.9 s and 218,764 tokens. Every named function and file was present. The 272 run's caution that the README lists family binding and catalogue evolution as unported corrected the ticket's done line.
       - 2026-10-28 - tickets 272, 292 and 298 passed review in round 1; 272's later rounds followed a sign-off fail and a QA fail, and 298's second round was a merge of main. The run on ticket 298 (family binding and catalogue evolution) took 26.3 s and 115,793 tokens, and every named function and fixture was present. Ticket 282 (secret type) failed review in rounds 1 to 4 on information-flow design (a secret bound from a text setting, then a secret's identity leaking through trace fields and older-trace paths), which hints can't carry.
     blockers: []
+  - id: store_checks_only_what_changes
+    outcome: The capsule store follows the Fork's database guide (decision stack_on_the_fork, Fork wiki/web/low-latency-apps.md rules 4 and 5). Clients check a draft change set locally with the wasm compiler. The store's reducer checks only what the change set can affect, using summary tables kept in the same transaction. Emitting the image and a periodic full check run in a scheduled reducer after the commit. ARC-0014's draft text ("runs the compiler on the world plus the change set") is revised to match, and an incremental change-set checking ticket follows ticket 446.
+    status: open
+    acceptance_check: ARC-0014 revised with its 32 dependent links reviewed and the validator passing; the incremental check gives the same verdicts and diagnostics as a full check on generated worlds and random change sets.
+    evidence:
+      - 2026-10-28 - owner asked why the database checks the whole world on every change set when a local cache can push only the changed values. The lead read back this design to him the same day. A full check at 10,000 capsules took about 6 s before ticket 446 (tools/worldgen/image-size-b72eb04.md), and every write to the store would queue behind it.
+    blockers: []
   - id: parked_proposals_2026_10_28
     outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or tickets.
     status: open

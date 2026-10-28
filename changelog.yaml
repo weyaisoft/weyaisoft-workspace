@@ -843,3 +843,56 @@ entries:
       - The skill-creator validator passed all three skills. Behaviour is unverified until the first scheduled restart after InterChat 1324 is live.
     evidence:
       - .agents/skills/capsuleer-developer/SKILL.md
+  - date: "2026-10-28"
+    task_id: ticket_373_change_set_unit
+    summary: The compiler checks a change set as one unit and suggests catalogue names
+    status: verified
+    changes:
+      - capc checks a change set's sound puts alongside its shape refusals, as validate.mjs's checkChangeSet does, and R_UNKNOWN_NAME carries a suggestion for every name resolve looks up. Merged as PR 92 (5d12d3b) by ticket merge.
+    verification:
+      - Review, QA and the lead's sign-off passed before ticket merge; the detailed results are in the ticket's InterChat record.
+    evidence:
+      - crates/capsule-compiler/README.md
+  - date: "2026-10-28"
+    task_id: ticket_395_fast_emit
+    summary: Emitting the app image costs about as much as checking
+    status: verified
+    changes:
+      - Emit caches the image schema's compiled patterns per image instead of recompiling them per value. Merged as PR 96 (b72eb04) by ticket merge.
+    verification:
+      - Native release emit fell from 32.747 s to 2.032 s at 2,000 capsules and from 173.589 s to 16.550 s at 10,000 (medians; tools/worldgen/results-5bfe832.md before, crates/capsule-compiler-wasm/results.md after).
+    evidence:
+      - tools/worldgen/results-5bfe832.md
+      - crates/capsule-compiler-wasm/results.md
+  - date: "2026-10-28"
+    task_id: ticket_426_compiler_wasm
+    summary: The compiler runs as WebAssembly at about native speed
+    status: verified
+    changes:
+      - crates/capsule-compiler-wasm exposes check and emit through a plain C ABI with an alloc/free pair, built for wasm32-unknown-unknown with no new crates, plus a Node harness that compares its verdicts and image bytes with native capc. Merged as PR 98 (84132ae) by ticket merge.
+    verification:
+      - Wasm verdicts and image bytes matched native for the valid corpus and the 500- and 2,000-capsule worlds. Medians on this PC - check 0.515 s and emit 1.990 s at 2,000 capsules; check 4.327 s and emit 21.336 s at 10,000, emit peaking at 861.6 MiB (84.1% of a Fork reducer call's 1 GiB). The module is 1,478,837 bytes. linux-host lacks the wasm32 target, so QA took the timings here.
+    evidence:
+      - crates/capsule-compiler-wasm/results.md
+    remaining_work:
+      - The wasm build embeds build paths, so it isn't byte-reproducible across checkouts.
+  - date: "2026-10-28"
+    task_id: ticket_423_image_size
+    summary: What fills the app image, and how many capsules fit in memory
+    status: verified
+    changes:
+      - tools/worldgen gains image-size and capacity tools and a tracked report. Merged as PR 99 (e690e12) by ticket merge, with an Override line because Codex's state block still read "running" after its receipt for the same commit.
+    verification:
+      - At 10,000 capsules the source map is 53.7% of the image. Pooled type defaults save 2.6%, and token-keyed sharing saves nothing on generated worlds, whose bodies are all distinct. The largest per-app image is about 640 KB. Check uses about 26.9 KB and emit about 111.5 KB per capsule, so check fits 1 GiB up to about 39,280 capsules and emit fits 512 MiB up to about 4,695 and 1 GiB up to about 9,510. Check time grew faster than linearly (35.5 s at 20,000; the lead measured 40.8 s), which led to ticket 446.
+    evidence:
+      - tools/worldgen/image-size-b72eb04.md
+  - date: "2026-10-28"
+    task_id: ticket_446_check_scaling
+    summary: Checking a world grows close to linearly with its size
+    status: verified
+    changes:
+      - The component-child index is built once per checked snapshot instead of rescanning every capsule on each reachability walk; a change-set trial rebuilds it after its puts and deletes. Opt-in phase profiling (CAPC_PROFILE). Round 2 fixed a double-counted schema timer. Merged as PR 100 (0d0f48c) by ticket merge.
+    verification:
+      - QA's fresh release checks took 5.858 s at 20,000 capsules and 16.368 s at 50,000 (targets 10 s and 30 s; 35.5 s and 199.9 s before). The lead's own check at 20,000 took 5.30 s and 5.20 s. The differential passed in 37.63 s and 46.05 s with zero disagreements.
+    evidence:
+      - tools/worldgen/check-scaling-84132ae.md
