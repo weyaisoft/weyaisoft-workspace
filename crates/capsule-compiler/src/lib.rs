@@ -3,8 +3,10 @@
 //! Native checks through text. Remaining semantic checks have a distinct refusal.
 // trace: TST-0007 BRN-0022 BRN-0024 BRN-0028
 mod pattern;
+// trace: ARC-0011 IMP-0009 REQ-0023
 mod resolve;
 mod schema;
+mod canonical;
 pub use schema::DOCUMENT_TYPES;
 use serde_json::{json, Value};
 use std::{
@@ -49,6 +51,7 @@ pub enum Phase {
     Policy,
     Acceptance,
     Remaining,
+    Emit,
 }
 impl Phase {
     pub fn name(self) -> &'static str {
@@ -64,6 +67,7 @@ impl Phase {
             Self::Policy => "policy",
             Self::Acceptance => "acceptance",
             Self::Remaining => "remaining",
+            Self::Emit => "emit",
         }
     }
 }
@@ -140,6 +144,7 @@ fn stop(errors: Vec<Diagnostic>, documents: usize) -> Report {
             Phase::Policy,
             Phase::Acceptance,
             Phase::Remaining,
+            Phase::Emit,
         ]
         .into_iter()
         .filter(|p| phase.is_some_and(|f| *p > f))
@@ -336,6 +341,11 @@ pub fn check(options: &Options) -> Report {
     Session::new(options).check(&options.inputs, options.world_revision)
 }
 
+/// Emit only after the complete checker accepts. The image includes its source map.
+pub fn emit(options: &Options) -> Result<Vec<u8>, Report> {
+    Session::new(options).emit(&options.inputs, options.world_revision)
+}
+
 /// Check independent worlds against one immutable, parsed and schema-checked baseline.
 /// Files and schemas are a snapshot for this batch; trial worlds never share mutations.
 pub struct Session {
@@ -345,6 +355,13 @@ pub struct Session {
     checks_cache: resolve::CheckCache,
 }
 impl Session {
+    pub fn emit(&mut self, inputs: &[PathBuf], revision: u64) -> Result<Vec<u8>, Report> {
+        self.checks_cache.capture_image(true);
+        let report = self.check(inputs, revision);
+        self.checks_cache.capture_image(false);
+        if !report.accepted() { return Err(report); }
+        self.checks_cache.image(&self.schemas).map_err(|errors| stop(errors, report.documents))
+    }
     pub fn new(options: &Options) -> Self {
         let mut errors = vec![];
         let schemas = schema::Schemas::load(&options.root, &mut errors);
