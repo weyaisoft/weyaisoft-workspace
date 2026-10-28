@@ -4367,6 +4367,39 @@ pub mod renderer_props {
     );
 }
 
+/// Types from schema-index.schema.json (urn:capsuleer:schema-index:1).
+pub mod schema_index {
+
+    /// The shape of schemas/index.json, the list of every installed schema file with its $id and purpose. The checkers add what a schema can't say: that each listed file exists, is listed once and has that $id, and that every installed schema is listed.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct SchemaIndex {
+        #[serde(rename = "schema")]
+        pub schema: SchemaIndexSchema,
+        /// Every installed schema file, this one included.
+        #[serde(rename = "schemas")]
+        pub schemas: Vec<Entry>,
+    }
+
+    json_const!(
+        SchemaIndexSchema = r#""capsuleer/schema-index@1""#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Entry {
+        /// The schema's file name in schemas/.
+        #[serde(rename = "file")]
+        pub file: String,
+        /// The $id the file declares.
+        #[serde(rename = "$id")]
+        pub _id: String,
+        /// One line saying what the schema describes; blank text, with no letter or digit, is refused.
+        #[serde(rename = "purpose")]
+        pub purpose: String,
+    }
+}
+
 /// Types from setting-catalogue.schema.json (urn:capsuleer:setting-catalogue:1).
 pub mod setting_catalogue {
 
@@ -5303,6 +5336,8 @@ pub enum Document {
     Package(Box<package::Package>),
     /// `capsuleer/renderer-contracts@1`
     RendererProps(Box<renderer_props::RendererProps>),
+    /// `capsuleer/schema-index@1`
+    SchemaIndex(Box<schema_index::SchemaIndex>),
     /// `capsuleer/setting-catalogue@1`
     SettingCatalogue(Box<setting_catalogue::SettingCatalogue>),
     /// `capsuleer/setting-ledger@1`
@@ -5317,7 +5352,7 @@ pub enum Document {
 
 impl Document {
     /// The `schema` value of every document kind, in index order.
-    pub const SCHEMAS: &'static [&'static str] = &["capsuleer/trace@1", "capsuleer/app-image@1", "capsuleer/change-set@1", "capsuleer/capsule-type@1", "capsuleer/capsule@1", "capsuleer/core@1", "capsuleer/migration@1", "capsuleer/package@1", "capsuleer/renderer-contracts@1", "capsuleer/setting-catalogue@1", "capsuleer/setting-ledger@1", "capsuleer/setting-value@1", "capsuleer/text@1", "capsuleer/theme@1"];
+    pub const SCHEMAS: &'static [&'static str] = &["capsuleer/trace@1", "capsuleer/app-image@1", "capsuleer/change-set@1", "capsuleer/capsule-type@1", "capsuleer/capsule@1", "capsuleer/core@1", "capsuleer/migration@1", "capsuleer/package@1", "capsuleer/renderer-contracts@1", "capsuleer/schema-index@1", "capsuleer/setting-catalogue@1", "capsuleer/setting-ledger@1", "capsuleer/setting-value@1", "capsuleer/text@1", "capsuleer/theme@1"];
 
     /// Reads a document from JSON text: its `schema` field picks the type, and the rest must match that type.
     pub fn parse(json: &str) -> Result<Self, String> {
@@ -5341,6 +5376,7 @@ impl Document {
             "capsuleer/migration@1" => serde_json::from_value::<migration::Migration>(value).map(|d| Self::Migration(Box::new(d))),
             "capsuleer/package@1" => serde_json::from_value::<package::Package>(value).map(|d| Self::Package(Box::new(d))),
             "capsuleer/renderer-contracts@1" => serde_json::from_value::<renderer_props::RendererProps>(value).map(|d| Self::RendererProps(Box::new(d))),
+            "capsuleer/schema-index@1" => serde_json::from_value::<schema_index::SchemaIndex>(value).map(|d| Self::SchemaIndex(Box::new(d))),
             "capsuleer/setting-catalogue@1" => serde_json::from_value::<setting_catalogue::SettingCatalogue>(value).map(|d| Self::SettingCatalogue(Box::new(d))),
             "capsuleer/setting-ledger@1" => serde_json::from_value::<setting_ledger::SettingLedger>(value).map(|d| Self::SettingLedger(Box::new(d))),
             "capsuleer/setting-value@1" => serde_json::from_value::<setting_value::SettingValue>(value).map(|d| Self::SettingValue(Box::new(d))),

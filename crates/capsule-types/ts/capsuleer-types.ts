@@ -2654,6 +2654,40 @@ export namespace renderer_props {
 }
 
 /**
+ * Types from schema-index.schema.json (urn:capsuleer:schema-index:1).
+ */
+export namespace schema_index {
+
+  /**
+   * The shape of schemas/index.json, the list of every installed schema file with its $id and purpose. The checkers add what a schema can't say: that each listed file exists, is listed once and has that $id, and that every installed schema is listed.
+   */
+  export interface SchemaIndex {
+    schema: SchemaIndexSchema;
+    /**
+     * Every installed schema file, this one included.
+     */
+    schemas: Array<Entry>;
+  }
+
+  export type SchemaIndexSchema = "capsuleer/schema-index@1";
+
+  export interface Entry {
+    /**
+     * The schema's file name in schemas/.
+     */
+    file: string;
+    /**
+     * The $id the file declares.
+     */
+    $id: string;
+    /**
+     * One line saying what the schema describes; blank text, with no letter or digit, is refused.
+     */
+    purpose: string;
+  }
+}
+
+/**
  * Types from setting-catalogue.schema.json (urn:capsuleer:setting-catalogue:1).
  */
 export namespace setting_catalogue {
@@ -3232,4 +3266,4 @@ export namespace value_types {
 }
 
 /** Every world document that names its schema, chosen by its `schema` field. */
-export type Document = trace.Trace | app_image.AppImage | change_set.ChangeSet | capsule_type.CapsuleType | capsule.Capsule | core_schema.Core | migration.Migration | package.Package | renderer_props.RendererProps | setting_catalogue.SettingCatalogue | setting_ledger.SettingLedger | setting_value.SettingValue | text.Text | theme.Theme;
+export type Document = trace.Trace | app_image.AppImage | change_set.ChangeSet | capsule_type.CapsuleType | capsule.Capsule | core_schema.Core | migration.Migration | package.Package | renderer_props.RendererProps | schema_index.SchemaIndex | setting_catalogue.SettingCatalogue | setting_ledger.SettingLedger | setting_value.SettingValue | text.Text | theme.Theme;

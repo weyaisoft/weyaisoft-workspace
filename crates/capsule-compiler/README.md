@@ -1,10 +1,9 @@
 <!-- trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 -->
-# Capsule compiler: S3 stage four
+# Capsule compiler: S3 stage five
 
-This stage ports parse, schema checking, reference resolution, types and static logic.
-Text, confidentiality, access policy and remaining test/trace acceptance stay unported.
-Full S3 parity and acceptance of ARC-0009 still depend on those
-stages; `validate.mjs` remains the complete checker.
+This stage ports parse, schema checking, reference resolution, types, static logic
+and text. Full S3 parity and acceptance of ARC-0009 still depend on the unported
+checks listed below. `capc` cannot yet replace `validate.mjs`.
 
 The schema baseline is `ce3189f87c9cb3f029cb53a91f7aa4bba234b917`, including
 ticket 103's trace documents, logging and test capsules.
@@ -82,7 +81,7 @@ already applied to the stored world.
 
 Ordinary JSON equality preserves every object field, ignores object key order,
 keeps array order and uses JavaScript's numeric equality for `1`, `1.0`,
-`1e0` and signed zero. Value-type descriptor defaulting belongs to later phases.
+`1e0` and signed zero. Types applies value-type descriptor defaulting separately.
 The native regex subset covers the installed schema patterns; unsupported
 keywords or regex syntax are refused explicitly. This is not a general
 ECMAScript regex engine. Parser and schema parity are established for the
@@ -135,15 +134,26 @@ Integer limits use the shared JavaScript-compatible reader; the copied branch-ex
 table has a two-way reference check. Unchanged baseline diagnostics are cached
 separately from each trial world.
 
-**A world cannot pass yet.** After all five ported phases pass, the command emits
-`C_PHASE_UNIMPLEMENTED` at text and exits 1. It reports skipped later phases
-on stderr. This limitation is distinct from a schema refusal.
+Text resolves referenced keys against the base-locale (`en-GB`) catalogue, including
+menus, settings, logs and errors. It checks duplicate declarations per locale;
+change-set text updates replace entries in private trial worlds. Collection follows
+the reference's capsule and trace boundaries: typed payloads remain ordinary data,
+core op parameter descriptions are excluded, and traces contribute step logs only.
+Non-family capsules require intent and description; those fields reject placeholder
+prose and repeated intent/title or intent/description text. These checks do not apply
+to catalogue prose generally. Missing keys include nearest-name suggestions. Tests
+compare the copied key lists, base locale and placeholder rules with the reference.
+
+**A world cannot pass yet.** After all six ported phases pass, the command emits
+`C_REMAINING_CHECKS_UNIMPLEMENTED` at `remaining` and exits 1. The diagnostic names
+the unported checks: ownership and access policy, confidentiality, the remaining
+test and trace acceptance, family binding rules and catalogue evolution rules.
 
 ## Differential results and regressions
 
 `cargo test --offline` runs native unit tests and the differential
 integration test. Node executes the reference checker only in the test harness.
-It compares parse, schema, resolve, types and logic verdicts separately; it does not treat a semantic
+It compares parse, schema, resolve, types, logic and text verdicts separately; it does not treat a semantic
 refusal as a schema refusal or require an unported world to pass.
 
 The current corpus agreement counts are printed by the differential below each
@@ -151,7 +161,7 @@ run's source fingerprint. Parse failures skip schema checking, and schema failur
 skip resolve. A refused example can pass the ported phases when its problem belongs
 to a later phase.
 At the recorded baseline the complete run has **382 parse, 380 schema, 350 resolve,
-307 types and 184 logic agreements, zero disagreements**, covering 49 valid and 333 refused examples.
+307 types, 184 logic and 93 text agreements, zero disagreements**, covering 49 valid and 333 refused examples.
 The focused dispatch check can be run with `--document-types-only` in place of
 `--probes-only` in the command below.
 The test prints supplemental agreement counts for each phase. Probes verify the 64/65-level boundary for
@@ -162,11 +172,12 @@ deterministic diagnostics, CLI argument refusals, reference channels, ordered na
 suggestions, independent failures in one phase, trial isolation and revision aliases.
 
 Parse and schema corpus checks are batched because those phases have no cross-document
-dependencies. The harness keeps one `capc check-batch --schemas DIR` process for the
-corpus and supplemental trials. Each stdin line is JSON `[inputs, world_revision]`,
+dependencies. The harness keeps one `capc check-batch --schemas DIR` process for
+supplemental trials and up to eight independent corpus workers, bounded by available
+CPU parallelism. Each stdin line is JSON `[inputs, world_revision]`,
 where inputs is an array of paths; each stdout line is a report with `refusals`,
 `skipped` and `documents`. Exit 0 means the stream was processed; each report still
-refuses at the first failing phase, or at the unported text phase. Malformed requests
+refuses at the first failing phase, or with the named remaining-checks stop. Malformed requests
 exit 2. Schemas and the parsed, schema-checked baseline are an immutable session
 snapshot. Each trial gets independent documents and resolve worlds; failed edits
 cannot affect later requests. Restart the session to pick up baseline or schema edits.
@@ -174,9 +185,32 @@ The native types phase reuses unchanged baseline diagnostics and memoizes identi
 descriptor/value checks within one world, rebasing refusal paths for each caller.
 Trials receive separate caches. The reference likewise clones a loaded baseline and reuses its unchanged diagnostics
 when only change sets are queued; every trial still runs through `checkChangeSet`.
-The native/reference pair for one trial can run concurrently; its verdict is compared
-before requesting the next trial. All valid examples
-share the checked baseline.
+The native/reference pair for one trial can run concurrently. Each corpus worker
+handles one trial at a time and takes another when it finishes. Refusals are compared
+immediately; results are counted and printed in corpus order. A disagreement stops
+all workers and prevents further trials. Every worker checks its baseline again
+after the corpus to verify trial isolation. All valid examples share the checked baseline.
+
+Round three's local profile of the sequential harness took 63.14 seconds. Native
+batch checks used 54.59 seconds and reference verdicts used 10.84 seconds; those
+times overlap. Node's CPU profile recorded 45.27 seconds idle, so the corpus now
+runs across independent native sessions. The profile groups complete trial-check
+time by the first refusing phase, rather than measuring phases in isolation:
+
+| First refusal | Native seconds | Reference seconds |
+| --- | ---: | ---: |
+| Parse | 0.197 | 0.004 |
+| Schema | 1.644 | 0.026 |
+| Resolve | 7.283 | 2.408 |
+| Types | 17.437 | 3.828 |
+| Logic | 14.234 | 2.583 |
+| Text | 2.220 | 0.341 |
+| Remaining checks | 11.574 | 1.649 |
+
+On the same machine, the queued worker run completed the differential in 35.11
+seconds (`cargo test --offline`: 38.31 seconds). Corpus agreements remained
+383/381/350/307/184/93 and supplemental agreements 114/102/77/39/28/23 in
+parse/schema/resolve/types/logic/text order, with zero disagreements.
 
 An earlier types-stage Windows run of `cargo test --offline` took 57.003 seconds, including a
 52.24-second differential: 382 parse, 380 schema, 350 resolve and 307 types corpus agreements,
@@ -184,9 +218,10 @@ with zero disagreements. The missing state-change-trigger `ref` probe also passe
 both state and variable triggers require a capsule identity before field checks.
 
 The JavaScript reference still has one semantic pass, so the harness
-projects its actual diagnostics onto the resolve, types and static logic rules listed above. Compound flow
+projects its actual diagnostics onto the resolve, types, static logic and text rules listed above. Compound flow
 and guard errors count as resolve only when their capsule identity is missing;
-ownership/access policy, confidentiality, remaining test/trace acceptance and text remain deferred. This classification
+ownership and access policy, confidentiality, remaining test and trace acceptance,
+family binding rules and catalogue evolution rules remain deferred. This classification
 uses messages and the trial world, never fixture names, `expect.json` or Rust verdicts.
 The harness stops on its first disagreement. For the supplemental checks alone,
 run `node crates/capsule-compiler/tests/differential.mjs target/debug/capc.exe capsuleer-schemas --probes-only`
@@ -220,7 +255,7 @@ Findings fixed in Rust:
 The Traceability workflow builds and tests this crate offline after setting up
 Node. It uses the Rust toolchain supplied by the Ubuntu runner and the vendored
 Cargo sources. A pattern added to an installed schema is audited by the native
-tests, and a parse/schema/resolve/types/logic verdict disagreement fails the differential test.
+tests, and a parse/schema/resolve/types/logic/text verdict disagreement fails the differential test.
 
 Review found two additional parse disagreements: serde_json refused deep input
 and lone surrogate escapes that JSON.parse accepted. The lead resolved the
@@ -231,9 +266,8 @@ definition changed. Semantic questions remain for their own stages.
 
 ## Remaining work
 
-Ownership/access policy, confidentiality, remaining test/trace acceptance, family
+Ownership and access policy, confidentiality, remaining test and trace acceptance, family
 binding rules and catalogue evolution rules remain unported.
-Text needs reference collection, duplicates and resolution.
 Those checks must reach corpus parity before the complete compiler can accept a
-world or replace JavaScript. Runtime execution, saving changes, images and type
+world. `capc` cannot yet replace `validate.mjs`. Runtime execution, saving changes, images and type
 generation are outside this stage.

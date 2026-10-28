@@ -15,6 +15,7 @@
     { "file": "package.schema.json", "$id": "urn:capsuleer:package:1", "purpose": "Namespaced data-only packages, their required renderers, events and effect actions." },
     { "file": "renderer-contracts.json", "$id": "urn:capsuleer:renderer-contracts:1", "purpose": "Each catalogue renderer's input contract for content.props, looked up by renderer id." },
     { "file": "renderer-props.schema.json", "$id": "urn:capsuleer:renderer-props:1", "purpose": "The format of the renderer contract table: each input's name, value type, required and default." },
+    { "file": "schema-index.schema.json", "$id": "urn:capsuleer:schema-index:1", "purpose": "The format of this index: each installed schema's file, $id and purpose." },
     { "file": "setting-catalogue.schema.json", "$id": "urn:capsuleer:setting-catalogue:1", "purpose": "The versioned catalogue of setting definitions." },
     { "file": "setting-definition.schema.json", "$id": "urn:capsuleer:setting-definition:1", "purpose": "A setting's value type, default, scopes, labels and dependencies." },
     { "file": "setting-ledger.schema.json", "$id": "urn:capsuleer:setting-ledger:1", "purpose": "The permanent ledger of shipped setting identifiers." },

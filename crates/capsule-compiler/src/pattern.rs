@@ -2,6 +2,12 @@
 //! The regular-expression subset used by the schema data. Unsupported syntax is an error.
 use std::collections::BTreeSet;
 
+pub(crate) fn whitespace(c: char) -> bool {
+    matches!(c, '\u{0009}'..='\u{000d}' | ' ' | '\u{00a0}' |
+        '\u{1680}' | '\u{2000}'..='\u{200a}' | '\u{2028}' | '\u{2029}' |
+        '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}')
+}
+
 #[derive(Clone, Debug)]
 enum ClassItem {
     Range(char, char),
@@ -15,10 +21,7 @@ impl ClassItem {
             Self::Range(a, b) => *a <= c && c <= *b,
             // ECMAScript WhiteSpace and LineTerminator, not Rust's Unicode White_Space.
             Self::Space(neg) => {
-                matches!(c, '\u{0009}'..='\u{000d}' | ' ' | '\u{00a0}' |
-                '\u{1680}' | '\u{2000}'..='\u{200a}' | '\u{2028}' | '\u{2029}' |
-                '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}')
-                    != *neg
+                whitespace(c) != *neg
             }
             Self::Digit(neg) => c.is_ascii_digit() != *neg,
             Self::Word(neg) => (c.is_ascii_alphanumeric() || c == '_') != *neg,
