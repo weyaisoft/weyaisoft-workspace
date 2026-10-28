@@ -39,7 +39,7 @@ pub const INDEX_SCHEMA: &str = "urn:capsuleer:schema-index:1";
 struct ImageCache {
     referenced_values: bool,
     compiled: Option<Arc<CompiledPatterns>>,
-    prepared_values: BTreeMap<(String, String), bool>,
+    prepared_values: BTreeMap<String, BTreeMap<String, bool>>,
     patterns: BTreeMap<String, (Result<pattern::Pattern, String>, BTreeMap<String, bool>)>,
     valid_objects: BTreeMap<(usize, usize), BTreeSet<String>>,
 }
@@ -50,10 +50,10 @@ fn matches(pattern: &str, text: &str, cache: &mut PatternCache) -> Result<bool, 
         return pattern::matches(pattern, text);
     };
     if let Some(compiled) = cache.compiled.as_ref().and_then(|p| p.get(pattern)) {
-        let key = (pattern.to_string(), text.to_string());
-        if let Some(result) = cache.prepared_values.get(&key) { return Ok(*result); }
+        // Looked up by borrowed text, so a repeated match allocates nothing.
+        if let Some(result) = cache.prepared_values.get(pattern).and_then(|texts| texts.get(text)) { return Ok(*result); }
         let result = compiled.as_ref().map(|p| p.matches(text)).map_err(Clone::clone)?;
-        cache.prepared_values.insert(key, result);
+        cache.prepared_values.entry(pattern.to_string()).or_default().insert(text.to_string(), result);
         return Ok(result);
     }
     if !cache.patterns.contains_key(pattern) {
@@ -402,7 +402,8 @@ impl Schemas {
         });
         self.check_patterns(schema, value, path, base, cap, &mut cache)
     }
-    pub(crate) fn check_image(&self, schema: &Value, value: &Value) -> Vec<Diagnostic> {
+    /// As check, for a whole app image against the image schema, with the image cache (public for the image tests).
+    pub fn check_image(&self, schema: &Value, value: &Value) -> Vec<Diagnostic> {
         self.check_patterns(
             schema,
             value,

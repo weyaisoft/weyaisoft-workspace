@@ -1073,6 +1073,8 @@ fn warm_schema_checks_still_refuse_bad_values_and_images() {
     let good = json!({"base":{"text_colour":"#123456"}});
     let bad = json!({"base":{"text_colour":"banana"}});
     let first = Value::parse(&vt, &bad).unwrap_err();
+    // The image checker keeps what it accepted: warm it with the valid image, whose parts the malformed one shares.
+    assert!(Image::load(&serde_json::to_vec(&fixture()).unwrap()).is_ok());
     for _ in 0..3 {
         assert!(Value::parse(&vt, &good).is_ok());
         assert_eq!(Value::parse(&vt, &bad).unwrap_err(), first);

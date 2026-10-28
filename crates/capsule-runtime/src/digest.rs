@@ -40,12 +40,23 @@ pub(crate) fn schemas() -> Result<&'static Schemas, String> {
         .map_err(Clone::clone)
 }
 
-/// One checker borrowing the immutable embedded rules for this process.
-pub(crate) fn check(id: &str, pointer: &str, value: &Json) -> Result<Vec<capsule_compiler::Diagnostic>, String> {
+/// An app image against the app-image schema, by one checker kept for this process. It also remembers which parts of
+/// images it accepted (by their exact JSON and rule), so an image loaded again is checked quickly; what it keeps
+/// grows only with the distinct images a process loads. A refusal is never remembered.
+pub(crate) fn check_image(image: &Json) -> Result<Vec<capsule_compiler::Diagnostic>, String> {
+    const APP_IMAGE: &str = "urn:capsuleer:app-image:1";
     type Check = dyn Fn(&str, &str, &Json) -> Option<Vec<capsule_compiler::Diagnostic>> + Send + Sync;
     static CHECK: OnceLock<Result<Box<Check>, String>> = OnceLock::new();
     let checker = CHECK.get_or_init(|| Ok(Box::new(schemas()?.prepared_checker()))).as_ref().map_err(Clone::clone)?;
-    checker(id, pointer, value).ok_or_else(|| format!("this runtime ships no schema definition {id}#{pointer}"))
+    checker(APP_IMAGE, "", image).ok_or_else(|| "this runtime ships no app-image schema".to_string())
+}
+/// A host value against a definition of a shipped schema, with the rules' compiled patterns and nothing kept from
+/// one call to the next: host inputs vary without end, so their results aren't remembered.
+pub(crate) fn check(id: &str, pointer: &str, value: &Json) -> Result<Vec<capsule_compiler::Diagnostic>, String> {
+    let schemas = schemas()?;
+    let base = schemas.docs.get(id).ok_or_else(|| format!("this runtime ships no schema {id}"))?;
+    let schema = base.pointer(pointer).ok_or_else(|| format!("this runtime ships no schema definition {id}#{pointer}"))?;
+    Ok(schemas.check(schema, value, "$", base, ""))
 }
 
 fn entries(v: &Json) -> impl Iterator<Item = (&String, &Json)> {
