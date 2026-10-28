@@ -60537,7 +60537,8 @@ files:
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
-  reason: Ticket 395 - document byte-preserving emission optimizations, native scaling and stage profiles.
+  reason: Tickets 395 and 475 - emission evidence and the soundness boundaries, full-refusal fallback
+    and regression coverage of incremental change-set checking.
   references:
   - id: TST-0007
     reviewed_revision: 4
@@ -60699,7 +60700,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the section documents.
-  reviewed_sha256: e233ecd9629563d37bad9183f340847eb212e22d64300cd6d9f800b125684338
+  reviewed_sha256: c4d085cd1f095e2f299bf4e322baf1f406caf29159869d16577f4543711b8344
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -61387,7 +61388,8 @@ files:
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
-  reason: Ticket 355 - expose canonical image bytes through an emit API gated by the complete checker.
+  reason: Tickets 355 and 475 - complete-check image emission and explicit propagation of schema refusals
+    to disable incremental trial shortcuts while preserving sound-put checking.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -61552,7 +61554,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the library generates.
-  reviewed_sha256: 3f43c7a97ae6af1ed5fa5b4ca4cc99e342f485da13f0a7bdf2efdc778d3010b7
+  reviewed_sha256: e1bf606bc49beb866956abb56c440a3eb07f615f33242391d21ec3b98a8b75ae
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -61659,13 +61661,45 @@ files:
     reviewed_revision: 2
     review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
       confidentiality and trace acceptance remain deferred.
-  reviewed_sha256: 742d9ca09d0b69034ef1f676fb2b6a4bd73450db9842b20c2a838d5db228eec5
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  reviewed_sha256: 70f06250b7629c495fe82abf1a11d23dc1f0ae7544440be3f6208fd1afcc91dc
 - path: crates/capsule-compiler/src/matrix.rs
   role: implementation
   mode: inline
-  reason: Ticket 477 - the capability matrix generated from the checked world, matrix.mjs's output ported
-    to capc, with each capability probe checked by the compiler's own phases.
+  reason: Tickets 477 and 475 - preserve matrix capability probes through the shared checker, declaring
+    their already-validated document shapes at the incremental checking boundary.
   references:
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 475 round 2 - preserve diagnostic completeness at the shared checking boundary.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 475 round 2 - matrix probes retain the complete compiler verdict.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 475 round 2 - explicit shape status guards incremental trial reuse.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 475 round 2 - preserve the shared full-check caller while adding refusal fallback.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 477 - the matrix's three views and report come from the schema set and catalogue.
@@ -61757,7 +61791,7 @@ files:
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix this module generates.
-  reviewed_sha256: 38f22322bf2490c0f90fb452b740e8121409e456fa635a9b860fcadc55214fd0
+  reviewed_sha256: d3e3057c91e9d0955a3c73d178264179fd297a4d92f008e8ff879a4a695bed1d
 - path: crates/capsule-compiler/src/pattern.rs
   role: implementation
   mode: inline
@@ -61954,8 +61988,8 @@ files:
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
-  reason: Ticket 355 - retain a candidate snapshot only for emission requests and build the image after
-    the complete Session checker accepts.
+  reason: Tickets 355 and 475 - checked emission snapshots and conservative incremental trials that collect
+    every refusal through a full per-capsule fallback whenever any shortcut is unsound.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -62094,7 +62128,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 53940a60aeb04474946411a3847312281a42f43db07fe880b0370327ed79a200
+  reviewed_sha256: c3988069e86cbc9a88d9ab659fc89323433a9499be7df7c3ec5e475985fd1f32
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -62354,12 +62388,28 @@ files:
     reviewed_revision: 2
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
-  reviewed_sha256: b8ea59e1ec884ff9ef2ed9296bfde5f599e76b4be2b37cd82fe8fda0ac609353
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  reviewed_sha256: ba1adf0d0ea7c51dbe0fdff9fb36a81975ff73a45ca1668ea47de9fa6d799157
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
-  reason: Tickets 326 and 339 - retain per-use secret provenance and share the typed-value validator and
-    its trial cache with older-trace acceptance, preserving internal pattern errors.
+  reason: Tickets 326, 339 and 475 - cached typed values and secret provenance; keep the existing diagnostic
+    regression wired to the explicit shape-soundness input of the shared checker.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -62473,7 +62523,19 @@ files:
     reviewed_revision: 2
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
-  reviewed_sha256: 1e9aa69e020d08758c1aa78c5c4e44b1357ebbf0a85a82517330502a4c9fb5b8
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases and full-check equivalence.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases and full-check equivalence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases and full-check equivalence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases and full-check equivalence.
+  reviewed_sha256: 08c4b7e961b9434b7b5566b723c2e534e2d3f9bc842a889a7dd6b228679286f7
 - path: crates/capsule-compiler/tests/app_image.rs
   role: test
   mode: inline
@@ -63353,6 +63415,125 @@ files:
     review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
       compilation, layer contracts and deterministic schema-checked output.
   reviewed_sha256: b1ef9dadaa27513792a184e8217eaf64c7e2980666d5f7b44ce1f28b260f3464
+- path: crates/capsule-compiler/tests/incremental.rs
+  role: test
+  mode: inline
+  reason: Ticket 475 - generated equivalence and targeted shortcut-boundary checks, including the four-diagnostic
+    revision regression, invalid baselines, mixed shape refusals and cache revisions.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  reviewed_sha256: 06b1bff9a80c33292911ddb0fad838f48250bfd072b970e55a090e9568df6ed5
 - path: crates/capsule-compiler/tests/matrix.rs
   role: test
   mode: inline
@@ -69275,6 +69456,125 @@ files:
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
   reviewed_sha256: e1b9505585a1f76a51836d7c94e4ba6968ce128a9fae797534a4db7d833ff1c9
+- path: tools/worldgen/change-sets.mjs
+  role: implementation
+  mode: inline
+  reason: Ticket 475 - generated accepted and refused change sets, pairing every probe kind with a prose-only
+    put to exercise incremental shortcut boundaries and full diagnostic fallback.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  reviewed_sha256: 8d92c5f0ba41f9f0ef33e28ca0029c6f465bb9099c6ee7377a54e8a03c329bee
 - path: tools/worldgen/check-scaling-84132ae.json
   role: support
   mode: generated
@@ -70272,6 +70572,488 @@ files:
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
   reviewed_sha256: 83695c6101babcde74254e01c5e2d8f2abaeba9611e290109dac45ffd830d3e6
+- path: tools/worldgen/incremental-85b8afc-weak.json
+  role: support
+  mode: generated
+  reason: Ticket 475 - preserved failed undirected-closure experiment.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  reviewed_sha256: 3e13b81bf27e131d6ac6e3086d13ac04d6dc928cb5756c8b8ef098a2bab7372c
+  generated_from:
+  - tools/worldgen/time-changes.py
+  - crates/capsule-compiler/tests/incremental.rs
+  - tools/worldgen/generate.mjs
+- path: tools/worldgen/incremental-85b8afc-weak.md
+  role: support
+  mode: inline
+  reason: Ticket 475 - preserved failed undirected-closure experiment.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  reviewed_sha256: ee094252df17c332959e7cdcd37d71c22a2032fc3a2a19dc859cbe6ca22ca3e0
+- path: tools/worldgen/incremental-85b8afc.json
+  role: support
+  mode: generated
+  reason: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world timing;
+    stage-two rules remain full checks.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  reviewed_sha256: 411678b303a0f7840bd6892210be3841ff2f23d3277065ca4b41aa5558d56f96
+  generated_from:
+  - tools/worldgen/time-changes.py
+  - crates/capsule-compiler/tests/incremental.rs
+  - tools/worldgen/generate.mjs
+- path: tools/worldgen/incremental-85b8afc.md
+  role: support
+  mode: inline
+  reason: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world timing;
+    stage-two rules remain full checks.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  reviewed_sha256: d4fabf532cd3552a03d325c9dc37c885ba010f70f2b52f2514b80649dddc2cd9
 - path: tools/worldgen/results-5bfe832.md
   role: support
   mode: inline
@@ -70480,6 +71262,365 @@ files:
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
       S4.
   reviewed_sha256: 1fcd284b31b9bc0db6577fa673952bd8b9862d921d36fead5165897ba5e24f02
+- path: tools/worldgen/incremental-e994c31.json
+  role: support
+  mode: generated
+  reason: Ticket 475 - release timings repeated after merging main, with original observations retained.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  reviewed_sha256: 722b77a54d295abefd684628b9d4c31be3cf4387d0e1e7b7b4ea42b798355542
+  generated_from:
+  - tools/worldgen/time-changes.py
+  - crates/capsule-compiler/tests/incremental.rs
+  - tools/worldgen/generate.mjs
+- path: tools/worldgen/incremental-e994c31.md
+  role: support
+  mode: inline
+  reason: Ticket 475 - release timings repeated after merging main, with original observations retained.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  reviewed_sha256: 2d77423d5b57bb3b107516bc3e1173ad95b99a6ad7f97425eedc3e9fd19eb5e2
+- path: tools/worldgen/time-changes.py
+  role: implementation
+  mode: inline
+  reason: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world timing;
+    stage-two rules remain full checks.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
+      timing; stage-two rules remain full checks.
+  reviewed_sha256: fc8877a96e64f55d79a39ef2bf7015f6982bbe27dc4af079a4594c58d083627c
 - path: tools/worldgen/time.py
   role: implementation
   mode: inline
