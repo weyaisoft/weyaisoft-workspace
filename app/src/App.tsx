@@ -133,7 +133,7 @@ export function App() {
       try {
         const response = await fetch(query.get('image') ?? defaultImage, { signal: controller.signal })
         if (!response.ok) throw Error(`Cannot load app image: HTTP ${response.status}.`)
-        const image = readImage(await response.json())
+        const image = await readImage(await response.json())
         if (!controller.signal.aborted) setLoaded({ image })
       } catch (error) { if (!controller.signal.aborted) setLoaded({ error: (error as Error).message }) }
     }

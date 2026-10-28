@@ -9481,223 +9481,334 @@ files:
 - path: app/README.md
   role: support
   mode: inline
-  reason: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and browser
-    checks.
+  reason: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and reproducible
+    demo emission.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Ticket 555 - Document stage-one image loading, placement, input boundaries, box map and
-      browser checks.
-  reviewed_sha256: 6930289318fb5403924a1c49b7faf6d10014013701345857d849157eca8f6995
+    review_note: Ticket 555 round 2 - Document dependency digest checks, package setting limitations and
+      reproducible demo emission.
+  reviewed_sha256: e31832113760d9c27e26ea2632f70cca51c32937d5347b24b1751a6fb72814f5
 - path: app/demo-image.json
   role: support
   mode: generated
-  reason: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction command
-    in app/README.md.
+  reason: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+    types.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Ticket 555 - Unedited capc emit output from the default valid example world; reproduction
-      command in app/README.md.
+    review_note: Ticket 555 round 2 - Unedited capc output for the selected climate world with known setting
+      types.
   generated_from:
   - crates/capsule-compiler/src/emit.rs
   - capsuleer-schemas/catalogue/core.json
   - capsuleer-schemas/catalogue/settings.json
   - capsuleer-schemas/examples/valid/logic-variables-select.json
   - app/README.md
-  reviewed_sha256: 515556cf93cd22664e0c95088af0212bf7bf9f6867218ac499e193b1167ae739
+  - app/emit-demo.mjs
+  - capsuleer-schemas/catalogue/text.en-GB.json
+  - capsuleer-schemas/examples/valid/text.en-GB.json
+  - capsuleer-schemas/themes/dark.json
+  reviewed_sha256: a11d0ae3c9efba9c21a518d176177ceeaedf2a154f61b0c20c10580b1500edec
+- path: app/emit-demo.mjs
+  role: support
+  mode: inline
+  reason: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types the
+    reader ships.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 555 round 2 - Reproduce the capc demo with a selected baseline whose setting types
+      the reader ships.
+  reviewed_sha256: 0625eb717f692e5b33ccbaa6a09f0d022ce821dfc81036e9749c7e1601cff56a
 - path: app/index.html
   role: implementation
   mode: inline
@@ -9972,336 +10083,335 @@ files:
 - path: app/src/App.test.tsx
   role: test
   mode: inline
-  reason: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale text, loading
-    and box-map arithmetic.
+  reason: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement, text
+    and box-map checks.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: BRN-0026
     reviewed_revision: 1
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: TST-0011
     reviewed_revision: 4
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
   - id: TST-0020
     reviewed_revision: 4
-    review_note: Ticket 555 - Test compiled-only drawing, placement, capsule failures, inputs, locale
-      text, loading and box-map arithmetic.
-  reviewed_sha256: 298d28699c8ea05d30f528a94a2bb2c046dea5f6474d823a4fbb3e45fb9de9ce
+    review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
+      text and box-map checks.
+  reviewed_sha256: 7ad6567fde735363b240cb161497ef15fdd27be6a6fe40c04adefe5ebf2e7b0f
 - path: app/src/App.tsx
   role: implementation
   mode: inline
-  reason: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and expose
-    current page-pixel boxes.
+  reason: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled image.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Ticket 555 - Load compiled images, draw placed capsules within their own boundaries and
-      expose current page-pixel boxes.
-  reviewed_sha256: 9bc98ec446294f926c7411c7b530103c8c4faf2d27079b4503838d49744ccd9e
+    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
+      image.
+  reviewed_sha256: 9d085f80ad0557f2c3fe935e975a91ac0153e81baee6fe1b046f03b55db324eb
 - path: app/src/image.ts
   role: implementation
   mode: inline
-  reason: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-    entries and compiled homes.
+  reason: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the image
+    boundary.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Ticket 555 - Read the image envelope, fixed settings and renderer inputs; use named catalogue
-      entries and compiled homes.
-  reviewed_sha256: 9cb4e76293c64bcda4a7bb28d79fb817c3b6407730db39a5bedf564c46a48bac
+    review_note: Ticket 555 round 2 - Refuse missing, malformed or mismatched used-schema digests at the
+      image boundary.
+  reviewed_sha256: 66da1e4934d0a0e28b69f19e7a2677d685fee3950d047abd63fa4ed24dda3d5b
 - path: app/src/main.tsx
   role: implementation
   mode: inline
@@ -10715,6 +10825,232 @@ files:
     review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
       text and compiled host contents.
   reviewed_sha256: d4800398e3adf02c6f17358592e0a9e0192ecb072b4b988606cbd284551b0d5d
+- path: app/src/schema-digest.test.ts
+  role: test
+  mode: inline
+  reason: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes and
+    dependency boundaries.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Ticket 555 round 2 - Match reference digests and test typed values, schema version changes
+      and dependency boundaries.
+  reviewed_sha256: 5b54f44ae4283bdf60d5009758af01cf19acdc58a36a50815260aaa8cc856b48
+- path: app/src/schema-digest.ts
+  role: implementation
+  mode: inline
+  reason: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and indexed
+    transitive schema references.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 555 round 2 - Derive the image dependency digest from declared typed values and
+      indexed transitive schema references.
+  reviewed_sha256: 604560b0f0f327f2abf79ad010245d628e1aa688ed4101f78ce6c8006c6aef3f
 - path: app/src/style.css
   role: implementation
   mode: inline

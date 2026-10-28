@@ -34,18 +34,24 @@ export function object(value: unknown): value is Fields {
 
 // This reader checks the image envelope. Per-capsule inputs are checked inside that capsule's boundary.
 // capc remains the compiler and schema validator; loading a raw world here is never supported.
-export function readImage(value: unknown): AppImage {
+export async function readImage(value: unknown): Promise<AppImage> {
   if (!object(value) || value.schema !== 'capsuleer/app-image@1' || value.format_version !== 1)
     throw Error('Expected a compiled app image in format 1.')
   const against = value.built_against
   if (!object(against) || against.core !== core.version || against.setting_catalogue !== catalogue.version)
     throw Error('The image and renderer catalogue versions differ. Recompile the image.')
+  if (typeof against.schema_index !== 'string' || !/^[a-f0-9]{64}$/.test(against.schema_index))
+    throw Error('The image has no valid schema digest. Recompile the image.')
   if (!object(value.capsules) || !object(value.text)) throw Error('The image has no capsule or text table.')
   for (const [id, entry] of Object.entries(value.capsules)) {
     if (!object(entry) || !object(entry.declaration) || entry.declaration.id !== id)
       throw Error(`Invalid compiled capsule entry: ${id}.`)
   }
-  return value as unknown as AppImage
+  const image = value as unknown as AppImage
+  const { schemaDigest } = await import('./schema-digest')
+  if (against.schema_index !== await schemaDigest(image))
+    throw Error('The image and renderer schema digests differ. Recompile the image.')
+  return image
 }
 
 export function text(image: AppImage, locale: string, key: string): string {

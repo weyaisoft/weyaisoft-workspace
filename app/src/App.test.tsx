@@ -1,7 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
 // trace: BRN-0026 TST-0011 TST-0020
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'
 import { readImage, rendererContracts, resolveProps, type AppImage, type Capsule } from './image'
 import { renderers, type RendererView } from './renderers'
@@ -9,6 +9,8 @@ import demo from '../demo-image.json'
 import synthetic from '../../capsuleer-schemas/examples/renderer-props/synthetic-contracts.json'
 import defaultsCase from '../../capsuleer-schemas/examples/renderer-props/valid/sample-label-defaults.json'
 
+// jsdom has Crypto but no SubtleCrypto. Use the host's real SHA-256 implementation.
+beforeEach(async () => vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto))
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); window.history.replaceState(null, '', '/') })
 function capsule(id: string, renderer = 'text', parent = 'app', host = 'contents'): Capsule {
   const type = renderer === 'frame' ? 'panel' : renderer === 'logic_node' ? 'rule' : renderer === 'logic_graph' ? 'program' : renderer
@@ -26,9 +28,9 @@ function own(c: Capsule, key: string, value: unknown) { c.settings[key] = { poli
 function element(container: HTMLElement, id: string): HTMLElement { return container.querySelector(`[data-capsule-id="${id}"]`)! }
 function quietErrors() { return vi.spyOn(console, 'error').mockImplementation(() => {}) }
 
-test('the emitted demo renders its app and placed descendants without errors or invented capsules', () => {
+test('the emitted demo renders its app and placed descendants without errors or invented capsules', async () => {
   const errors = vi.spyOn(console, 'error')
-  const compiled = readImage(demo)
+  const compiled = await readImage(demo)
   const { container } = render(<ImageView image={compiled} />)
   const ids = [...container.querySelectorAll('[data-capsule-id]')].map(e => e.getAttribute('data-capsule-id')!)
   expect(ids).toContain('climate.app')
@@ -164,10 +166,23 @@ test('a placement cycle is contained before it can draw a capsule twice', () => 
   expect(container.querySelectorAll('[data-capsule-id="app"]').length).toBe(1)
 })
 
-test('raw worlds and incompatible image versions are refused', () => {
-  expect(() => readImage({ schema: 'capsuleer/package@1' })).toThrow('compiled app image')
-  expect(() => readImage({ ...demo, format_version: 2 })).toThrow('compiled app image')
-  expect(() => readImage({ ...demo, built_against: { ...demo.built_against, core: -1 } })).toThrow('catalogue versions differ')
+test('raw worlds and incompatible image versions are refused', async () => {
+  await expect(readImage({ schema: 'capsuleer/package@1' })).rejects.toThrow('compiled app image')
+  await expect(readImage({ ...demo, format_version: 2 })).rejects.toThrow('compiled app image')
+  await expect(readImage({ ...demo, built_against: { ...demo.built_against, core: -1 } })).rejects.toThrow('catalogue versions differ')
+})
+
+test.each([undefined, null, '', 'not-a-digest', 'A'.repeat(64), 123])('missing or malformed schema digest %s is refused', async schema_index => {
+  await expect(readImage({ ...demo, built_against: { ...demo.built_against, schema_index } })).rejects.toThrow('valid schema digest')
+})
+
+test('a mismatched schema digest is refused by the loader before any capsule draws', async () => {
+  const incompatible = { ...demo, built_against: { ...demo.built_against, schema_index: '0'.repeat(64) } }
+  await expect(readImage(incompatible)).rejects.toThrow('schema digests differ')
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => incompatible }))
+  const { container } = render(<App />)
+  await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('schema digests differ'))
+  expect(container.querySelector('[data-capsule-id]')).toBeNull()
 })
 
 test('non-Error exceptions still have an in-place reason and disabled chart settings do not emit invalid CSS', () => {

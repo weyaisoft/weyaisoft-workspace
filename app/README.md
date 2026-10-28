@@ -9,8 +9,16 @@ it does not read a raw world, evaluate logic or connect to the store.
 Run `npm run dev` from `app/`, then open the URL Vite prints. The default image is `demo-image.json`.
 To use another emitted file, put it under `app/` and open `/?image=/your-image.json`. A same-origin URL or a
 URL whose server permits browser CORS also works; URL-encode it as the `image` query parameter. Fetch and format
-errors appear as load errors. The reader refuses unknown image formats and mismatched core/setting catalogue
-versions; `capc emit` remains responsible for schema and semantic validation.
+errors appear as load errors. The reader refuses unknown image formats, mismatched core/setting catalogue
+versions, and missing, malformed or incompatible schema digests before drawing any capsules. It hashes the sorted
+ids of its own indexed schemas reached from the image schema, the schemas used by declared typed values
+(keymap, menu and style), and their transitive `$ref` dependencies. Unused schemas and type-shaped ordinary data
+do not enter the digest. SHA-256 uses Web Crypto; serve the app on localhost or HTTPS. `capc emit` remains
+responsible for schema and semantic validation.
+
+Stage one ships the core setting catalogue. An image using a package-defined setting is refused because the
+image format does not carry that setting's value type; the reader cannot determine its schema dependencies
+without the installed package definitions. Package-definition loading belongs to later integration.
 
 `?locale=en-GB` selects the image's locale table (the default is `en-GB`). There is no fallback to another locale
 or to raw key text. Missing text is an error inside the capsule that requested it.
@@ -60,11 +68,15 @@ host wrappers and renderer markup belong to their enclosing capsule. The functio
 From the repository root:
 
 ```text
-cargo run --offline -p capsule-compiler --bin capc -- emit --output app/demo-image.json
+node app/emit-demo.mjs
 ```
 
-With no additional inputs, capc loads the catalogue, themes and valid examples under `capsuleer-schemas/`.
-The committed image is that compiler output, including the climate app from `examples/valid/logic-variables-select.json`.
+The committed image is the compiler output for the climate app from `examples/valid/logic-variables-select.json`,
+with the core/setting catalogues and their locale text. Its settings all have definitions in the shipped catalogue.
+The script copies the schemas, catalogues, themes and selected example/text into a temporary schemas root under
+`app/node_modules/.cache/`, runs `cargo run --offline -p capsule-compiler --bin capc -- emit --schemas <selected-root>
+--output <app>/demo-image.json`, and removes that temporary root. This is necessary because capc loads every
+valid example in its schemas root even when positional inputs are supplied.
 The renderer draws only that app's placed subtree; other compiled capsules remain available in the image.
 Do not hand-edit the generated image.
 
