@@ -751,3 +751,45 @@ entries:
     remaining_work:
       - Per-use secret provenance - Codex's P2 on ff7526a, two uses of one component sharing secret provenance (fails closed).
       - The differential rose from 41.25 s to 56.56 s on the lead's PC with 282's probes; a ticket brings it back under 40 s.
+  - date: "2026-10-28"
+    task_id: ticket_324_differential_speed
+    summary: The differential back under 40 s after the secret-type probes
+    status: verified
+    changes:
+      - Supplemental probes now share the corpus worker pool, reported in source order, with first-disagreement stopping and cleanup kept; no compiler source changed. Merged as PR 84 (e9579e1) by ticket merge in one round.
+    verification:
+      - QA on 09fa772 - two cargo test runs, differential 35.05 s and 34.90 s (55.06 s before), zero disagreements and per-phase counts identical to the base. The lead's run on the same commit took 39.42 s on a busier PC. CI passed.
+    evidence:
+      - crates/capsule-compiler/tests/differential.mjs
+  - date: "2026-10-28"
+    task_id: ticket_326_secret_per_use
+    summary: Secret provenance tracked per use of a component
+    status: verified
+    changes:
+      - Both checkers summarise each component's secret flow once and route each use's secrets back through that use only, so two uses of one component can carry different secrets to different permitted effects; crossed wiring is still refused. Round 2 replaced a walk over every call path, which grew exponentially, with the summaries; round 3 fixed a test trace that ticket 332's access rule refused once merged. Merged as PR 85 (0351f26) by ticket merge. Closes Codex's P2 on PR 79.
+    verification:
+      - QA on ad5e22b - cargo test (differential 38.72 s, zero disagreements, the shared 12-level DAG regression in both checkers; the reference took 17 ms), validate.mjs, matrix --check and the trace check passed. The lead re-ran the trace check, the Python suite, validate.mjs and the matrix check. CI passed.
+    evidence:
+      - capsuleer-schemas/examples/invalid/secret-use-crossed.json
+  - date: "2026-10-28"
+    task_id: ticket_332_access_policy
+    summary: Compiler stage seven - ownership and access policy
+    status: verified
+    changes:
+      - capc checks policy keys and precedence, locked or off writes and scopes, logic enablement, menus and keymaps, local variable and state audience, package ownership and static trace access, as validate.mjs does. The ticket's scope audit split the remaining checks between access, confidentiality and test and trace acceptance. Merged as PR 86 (e8acd89) by ticket merge in one round.
+    verification:
+      - QA on 164749f - cargo test (differential 37.08 s, zero disagreements across nine verdicts, 38 compiler tests) and CLI refusals checked. The lead re-ran the trace check, the Python suite and validate.mjs. CI passed; Codex reviewed with no findings.
+    evidence:
+      - crates/capsule-compiler/src/policy.rs
+  - date: "2026-10-28"
+    task_id: ticket_339_test_trace_acceptance
+    summary: Compiler stage eight - test and trace acceptance
+    status: verified
+    changes:
+      - capc checks test controls and stub coverage, verdict and exit expectations, stub-result agreement, trace membership, ops and logs, and the older-trace shape relaxations, reusing the earlier phases' checks. Only confidentiality stays behind the remaining-checks stop. Round 2 merged main after ticket 326. Merged as PR 87 (889a8a0) by ticket merge.
+    verification:
+      - QA on 57edaa3 (merged with main) - cargo test (differential 34.66 s, zero disagreements across ten verdicts, 42 compiler tests). The lead re-ran the trace check, the Python suite and validate.mjs. CI passed; Codex reviewed 57edaa3 with no major issues.
+    evidence:
+      - crates/capsule-compiler/src/acceptance.rs
+    remaining_work:
+      - Confidentiality (ticket 353), then change sets and catalogue suggestions (IMP-0008) and the app image (IMP-0009).
