@@ -956,3 +956,41 @@ entries:
       - A records-only run took 34 s against about 15 minutes before. PR 110's round-2 run (40705373332) ran every step, including the cargo cache (cold, saved at the end). 14 routing tests and 130 Python tests passed in QA.
     remaining_work:
       - A cache hit on a later run is unverified.
+  - date: "2026-10-28"
+    task_id: ticket_475_517_incremental_check
+    summary: Checking a change set costs about what it touches, not the whole world
+    status: verified
+    changes:
+      - Stage one (ticket 475) - an equivalence harness and incremental checking for the per-capsule phases. Merged as PR 106 (565a048).
+      - Stage two (ticket 517) - the world-wide phases (family, catalogue, policy, acceptance, confidentiality). Merged as PR 112 (4fc6193) after a merge round with stage one.
+    verification:
+      - QA on 517's final commit d8c0316 - equivalence against full checks at 500 and 2,000 capsules, change-ten median 0.178 s at 50,000 capsules (16.4 s for a full check after ticket 446), isolated differential 32.72 s and 32.34 s with zero disagreements, full cargo suite and 130 Python tests.
+  - date: "2026-10-28"
+    task_id: ticket_526_runtime_schema_checks
+    summary: The runtime builds its schema checks once, so its tests and evaluation are fast
+    status: verified
+    changes:
+      - Compiled schema checks are shared and the image-value cache is bounded. Merged as PR 114 (13071ae) after three rounds - review found unbounded memory retention, then QA found the timing gate missed under load.
+    verification:
+      - QA on 666e46a - the serial runtime suite in 8.955 s and 8.067 s, timed on its own (about 200 s before), 25 programs evaluated in 0.000445 s in release, memory-retention and diagnostic-equivalence regressions passed.
+  - date: "2026-10-28"
+    task_id: ticket_555_renderer_stage_one
+    summary: The first thing on screen - the renderer draws a compiled app image in the browser
+    status: verified
+    changes:
+      - app/ draws an app image capc emitted - one component per catalogue renderer (the build fails on a missing or extra one), contract inputs, per-capsule error boundaries, locale text, a schema-digest check and window.capsuleBoxes(). Merged as PR 118 (b1daee6) after three rounds.
+    verification:
+      - 51 Vitest tests and the byte-identical demo re-emit (QA). The lead checked the climate demo in a real browser at 1440x900 and 375x812 - all 8 capsules tagged and drawn, nothing outside a capsule, no overflow at 375 px, a clean console and a box map with real geometry.
+  - date: "2026-10-28"
+    task_id: ticket_550_spike_s4
+    summary: Spike S4 - the compiler runs inside the Fork store module, but re-checking the whole world per call doesn't scale
+    status: verified
+    changes:
+      - fork/capsule-store holds a world in tables, with a change-set reducer that commits all or nothing and refuses with capc's exact report; a native harness and a host probe the lead runs. Merged as PR 117 (139515e).
+    verification:
+      - The lead's host run on Fork build 94 - 0.94-1.07 s per change set at 2,000 capsules (59.1 MiB) and 4.39-5.15 s at 10,000 (259.2 MiB); at 50,000 the full world check ran out of reducer fuel (402 "Module energy budget exhausted"). Native - 18.0 s per call at 50,000 capsules with a 1.9 GB peak.
+    evidence:
+      - fork/capsule-store/results.md
+      - fork/capsule-store/results-host-build94.json
+    remaining_work:
+      - The store must keep the checked state between calls (ticket 579) before ARC-0014 is accepted.
