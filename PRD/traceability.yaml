@@ -9693,7 +9693,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
       and regenerated digests preserve main's trace and test schema dependencies.
-  reviewed_sha256: ddb70205d8be457d09f2dbfed45b9d880b11c48fa1b0a1363483f73695a9d60d
+  reviewed_sha256: b0d212057085876b55cf01d32db529dd81aa6fb052cafd84fe9a229417050522
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -59787,7 +59787,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 282 - the opaque secret type, pass-on rule, secret provenance to listed effects,
       trace handles and the secrets self-tests.
-  reviewed_sha256: ebc82d93ad1750db66c8ead404810b64a5e23eec23685c8d8b5329786364fb38
+  reviewed_sha256: 203b0914d60b58927d77c1f302428638a2d623c744dd3994baec35dae49eb645
 - path: changelog.yaml
   role: support
   mode: inline
@@ -60901,7 +60901,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
       remain refused.
-  reviewed_sha256: d3a2f703e835ee50d9338f6f10b2baf3da2cae19d3178e257905945d0a27775a
+  reviewed_sha256: b446b29acbf87e43aeec144b8074aaa0df36c11dfe8e707cdca7b4bc9a368ad1
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline

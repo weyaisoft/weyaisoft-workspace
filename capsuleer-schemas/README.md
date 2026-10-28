@@ -855,8 +855,11 @@ and wherever its handle is passed on, it may reach only those actions.
 
 Which secrets a port can carry is tracked per use of a component. A handle sent into a component through one use
 comes back out only through that use, so two uses of the same secret-passing component each carry their own secret
-to their own effect. Inside the component, its ports carry what every use sends in. A secret that starts inside the
-component comes back out through every use, as does one that reaches its outputs without entering through a use.
+to their own effect. Each component is summarised once (which of its secret inputs reach which of its secret outputs,
+its own uses routed by their summaries), and every use is routed by that summary, so the work grows with the world's
+ports and components, not with the number of call paths through shared components. Inside the component, its ports
+carry what every use sends in. A secret that starts inside the component comes back out through every use, as does
+one that reaches its outputs without entering through a use.
 The effect check and the trace rule below both read this one provenance (`secretFlow` in validate.mjs, `secret_flow`
 in capc's types phase), so both judge each use on its own.
 
