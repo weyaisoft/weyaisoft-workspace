@@ -108,7 +108,9 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   const doc = root.ownerDocument, state: InputSnapshot = { raised: [], clashes: [], errors: [] }
   const maps = new Map<string, Binding[]>(), reported = new Set<string>()
   let history: { key: string; time: number }[] = [], progress = new Map<string, Set<number>>()
-  let preview: { use: Use; steps: number } | undefined
+  // A preview belongs to the capsule the wheel turned over; keys a binding took are held back until they're let go.
+  let preview: { use: Use; steps: number; over?: string } | undefined
+  const consumed = new Set<string>()
   let press: { pointer: number; capsule: string; timer: ReturnType<typeof setTimeout> } | undefined
   let suppressClick = false
   const drawn = () => [...root.querySelectorAll<HTMLElement>('[data-capsule-id]')].concat(root)
@@ -125,7 +127,10 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   }
   const withinApp = (target: EventTarget | null) => target === doc || target === doc.body || target === doc.documentElement || !!owner(target)
   const inScope = (ancestor: string, descendant?: string) => !!descendant && !!elements.get(ancestor)?.contains(elements.get(descendant) ?? null)
-  const identity = (use: Use) => `${use.keymap}/${use.index}/${use.owner}`
+  // A built-in focused or hovered binding acts on whichever capsule has focus or the pointer, so that capsule is part
+  // of its identity: progress made over one capsule never completes over another.
+  const identity = (use: Use) => `${use.keymap}/${use.index}/${use.owner}` +
+    (use.binding.scope !== 'global' && use.capsule !== use.owner ? `/${use.capsule}` : '')
   const depth = (id: string) => { let n = 0; for (let e = elements.get(id); e; e = e.parentElement ?? undefined) n++; return n }
   const error = (capsule: string, keymap: string, message: string) => {
     if (!state.errors.some(e => e.capsule === capsule && e.keymap === keymap && e.message === message)) state.errors.push({ capsule, keymap, message })
@@ -221,14 +226,22 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     const leaving = event.type === 'pointerout' || event.type === 'pointerleave'
     if (leaving && event.relatedTarget === null) cancelPress()
     const id = owner(leaving ? event.relatedTarget : event.target)
-    if (state.hovered !== id) { state.hovered = id; rescope() }
+    if (state.hovered !== id) {
+      state.hovered = id
+      if (preview && preview.over !== id) cancelPreview()
+      if (press && press.capsule !== id) cancelPress()
+      rescope()
+    }
     scan()
   }
   function keydown(event: KeyboardEvent) {
     if (!withinApp(event.target) || event.defaultPrevented || event.isComposing) return
     const name = key(event)
     if (!name) return
-    // A held key raises its binding once. Only Tab repeats, to keep moving focus.
+    // A held key raises its binding once, and its repeats stay held back from the browser. Only an unbound Tab
+    // repeats, to keep moving focus.
+    const physical = event.code || name
+    if (event.repeat && consumed.has(physical)) { event.preventDefault(); return }
     if (event.repeat && name !== 'tab') return
     const now = Date.now(), token = chordKey({ key: name, modifiers: mods(event) })
     history = [...history.filter(step => now - step.time <= 1000), { key: token, time: now }].slice(-3)
@@ -249,11 +262,12 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     }
     const ambiguous = pending.filter(p => complete.some(c => p.spans.has(c.span)))
     if (complete.length) {
-      event.preventDefault(); history = []; progress.clear()
+      event.preventDefault(); consumed.add(physical); history = []; progress.clear()
       fire([...complete, ...ambiguous].map(match => match.use)); return
     }
     if (pending.length) {
-      event.preventDefault(); progress = new Map(pending.map(match => [identity(match.use), match.spans])); return
+      event.preventDefault(); consumed.add(physical)
+      progress = new Map(pending.map(match => [identity(match.use), match.spans])); return
     }
     history = []; progress.clear()
     if (name === 'tab' && !event.altKey && !event.ctrlKey && !event.metaKey) {
@@ -265,6 +279,7 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     }
   }
   function keyup(event: KeyboardEvent) {
+    consumed.delete(event.code || key(event) || '')
     if (!preview || preview.use.binding.trigger.kind !== 'hold_wheel') return
     if (preview.use.binding.trigger.hold.every(m => event[`${m}Key` as 'altKey'])) return
     const pending = preview; cancelPreview()
@@ -281,8 +296,8 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     if (uses.length > 1) { cancelPreview(); clash(uses); return }
     const use = uses[0], step = Math.sign(delta), trigger = use.binding.trigger
     if (trigger.kind === 'hold_wheel' && trigger.preview) {
-      if (preview && (preview.use.keymap !== use.keymap || preview.use.index !== use.index || preview.use.capsule !== use.capsule)) cancelPreview()
-      preview = { use, steps: (preview?.steps ?? 0) + step }
+      if (preview && (identity(preview.use) !== identity(use) || preview.use.capsule !== use.capsule || preview.over !== state.hovered)) cancelPreview()
+      preview = { use, steps: (preview?.steps ?? 0) + step, over: state.hovered }
       state.preview = record(use, { direction: preview.steps >= 0 ? 'forward' : 'back', steps: Math.abs(preview.steps) })
     } else fire(uses, { direction: step > 0 ? 'forward' : 'back', steps: 1 })
   }
@@ -320,7 +335,7 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     if (suppressClick || active().some(use => use.binding.trigger.kind === 'hold_click' && use.binding.trigger.button === 'right' && held(use.binding.trigger.hold, event))) event.preventDefault()
   }
   function reset() {
-    history = []; progress.clear(); cancelPreview(); cancelPress()
+    history = []; progress.clear(); consumed.clear(); cancelPreview(); cancelPress()
     state.focused = undefined; state.hovered = undefined; suppressClick = false
   }
   function refocus() { state.focused = owner(doc.activeElement); scan() }

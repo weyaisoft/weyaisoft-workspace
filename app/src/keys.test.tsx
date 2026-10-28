@@ -155,6 +155,44 @@ test('held wheel steps each notch, and with preview acts once when the held keys
   expect(input().raised).toHaveLength(3)
 })
 
+test('a key a binding took stays held back from the browser while it repeats, and raises once', () => {
+  const { at } = draw(image(own(capsule('t'), 'interaction.keymap', 'keys.t'),
+    keymap('keys.t', { trigger: chord('space'), target: act_('activate'), scope: 'focused' })))
+  act(() => at('t').focus())
+  const down = (init: KeyboardEventInit = {}) => {
+    const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: ' ', code: 'Space', ...init })
+    at('t').dispatchEvent(event); return event
+  }
+  expect(down().defaultPrevented).toBe(true)
+  expect(down({ repeat: true }).defaultPrevented).toBe(true)
+  expect(down({ repeat: true }).defaultPrevented).toBe(true)
+  expect(input().raised).toEqual([expect.objectContaining({ capsule: 't', target: act_('activate') })])
+  fireEvent.keyUp(at('t'), { key: ' ', code: 'Space' })
+  expect(down({ repeat: true }).defaultPrevented).toBe(false)
+  expect(down().defaultPrevented).toBe(true)
+  expect(input().raised).toHaveLength(2)
+})
+
+test('a wheel preview or built-in hovered sequence belongs to its capsule, so moving to another cancels it', () => {
+  const { at } = draw(image(capsule('a'), capsule('b'),
+    keymap('keymaps.default', { trigger: { kind: 'hold_wheel', hold: ['ctrl', 'alt'], preview: true }, target: act_('switch_layout'), scope: 'global' },
+      { trigger: { kind: 'sequence', steps: [{ key: 'h' }, { key: 'j' }] }, target: act_('help'), scope: 'hovered' })))
+  const turn = (id: string) => fireEvent.wheel(at(id), { deltaY: 100, ctrlKey: true, altKey: true })
+  const release = () => fireEvent.keyUp(document.body, { key: 'Alt', ctrlKey: true })
+  fireEvent.pointerOver(at('a')); turn('a')
+  expect(input().preview).toMatchObject({ target: act_('switch_layout'), steps: 1 })
+  fireEvent.pointerOver(at('b'))
+  expect(input().preview).toBeUndefined()
+  release()
+  expect(input().raised).toEqual([])
+  turn('b'); fireEvent.pointerOver(at('b')); turn('b'); release()
+  expect(input().raised).toEqual([expect.objectContaining({ target: act_('switch_layout'), direction: 'forward', steps: 2 })])
+  fireEvent.pointerOver(at('a')); press('h'); fireEvent.pointerOver(at('b')); press('j')
+  expect(input().raised).toHaveLength(1)
+  press('h'); press('j')
+  expect(input().raised[1]).toMatchObject({ capsule: 'b', target: act_('help') })
+})
+
 test('held keys with a click raise only with exactly those keys, and record the pointer', () => {
   const { at } = draw(image(own(capsule('t'), 'interaction.keymap', 'keys.t'),
     keymap('keys.t', { trigger: { kind: 'hold_click', hold: ['alt'], button: 'left' }, target: act_('move'), scope: 'hovered' },
