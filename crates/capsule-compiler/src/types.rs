@@ -1,5 +1,6 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
 //! Stored values and catalogue-derived port signatures. Execution, access and wires stay in logic.
+// trace: ARC-0014 IMP-0010 BRN-0023 BRN-0039
 // trace: IMP-0008 REQ-0025 REQ-0026
 use super::{nearest, World, EVENT_WAITS, LIST_CALLS};
 use crate::{
@@ -1163,6 +1164,9 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
     typed(w, schemas, errors).ports
 }
 pub(super) fn typed(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) -> Typed {
+    trial(w, schemas, errors, None)
+}
+pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, baseline: Option<&Typed>) -> Typed {
     let mut values = ValueCache::new();
     for (id, e) in w.table("setting") {
         let d = &e.value;
@@ -1277,11 +1281,12 @@ pub(super) fn typed(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
             units(w, r, "", &e.path, errors);
         }
     }
-    let mut all = BTreeMap::new();
-    for (id, e) in w.table("capsule") {
+    let mut all = baseline.map(|b| b.ports.clone()).unwrap_or_default();
+    all.retain(|id, _| w.get("capsule", id).is_some());
+    for (id, e) in w.capsules() {
         all.insert(id.clone(), ports(w, schemas, &e.value, &e.path, errors));
     }
-    for (id, e) in w.table("capsule") {
+    for (id, e) in w.capsules() {
         let c = &e.value;
         let path = &e.path;
         let o = w.op(c);
@@ -1619,7 +1624,7 @@ pub(super) fn typed(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
             );
         }
     }
-    for (id, e) in w.table("capsule") {
+    for (id, e) in w.capsules() {
         let t = &e.value["test"];
         if !t.is_object() {
             continue;
@@ -1758,14 +1763,15 @@ pub(super) fn typed(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
             }
         }
     }
-    let flow = secret_flow(w, &all);
+    let mut flow = baseline.map(|b| b.flow.clone()).unwrap_or_default();
+    flow.retain(|(id,_),_| w.get("capsule", id).is_some() && w.selected.as_ref().is_some_and(|ids| !ids.contains(id)));
+    flow.extend(secret_flow(w, &all));
     for (trace, path, cap) in w
         .traces
         .iter()
         .map(|e| (&e.value, e.path.clone(), String::new()))
         .chain(
-            w.table("capsule")
-                .iter()
+            w.capsules()
                 .filter(|(_, e)| e.value["trace"].is_object())
                 .map(|(id, e)| (&e.value["trace"], format!("{}.trace", e.path), id.clone())),
         )
@@ -1874,7 +1880,7 @@ fn secret_flow(w: &World, all: &BTreeMap<String, Vec<Value>>) -> Provenance {
     };
     let mut flow = Flow::default();
     let mut seeds = vec![];
-    for (id, e) in w.table("capsule") {
+    for (id, e) in w.capsules() {
         let c = &e.value;
         let o = w.op(c);
         let owner = container(w, c);

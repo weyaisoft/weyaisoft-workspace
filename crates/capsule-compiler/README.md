@@ -603,6 +603,50 @@ records; sum repeated parse/schema records by phase. Timers exclude file reads,
 schema loading/auditing, report assembly and teardown. Leave the variable unset
 for ordinary timings. Wasm builds do not read the environment or use a clock.
 
+## Incremental change-set checks, stage one
+
+`Session::with_world(&options)` holds the world documents in `options.inputs`
+beside the installed baseline. Run a complete accepted check once, then submit
+independent change sets through `check` or `check_documents`. The session's world
+and catalogues are immutable; making a new committed baseline needs a new session.
+`check_full` and `check_full_documents` retain full trial traversal for equivalence
+tests. With no extra documents they also bypass cached phase results for a full
+baseline audit. Refused baselines and extra documents other than change sets use
+full checking.
+
+Shape checks cover the envelope and each put, as before. Resolve, types, logic and
+text select the touched capsules and their dependency closure. Reader edges watch
+capsule-valued strings in declarations and inherited type/catalogue defaults;
+homes, wires, calls and writers keep structural components together. This is a
+conservative invalidation index, not a second reference validator: literals that
+look like capsule ids can add work, while name checks and suggestions still use
+the complete world tables. Effective operations still come from `World::op`.
+
+Replacements changing only revision and text reuse baseline resolve/types/logic
+results. Revision conflicts and stored-trace revisions are checked separately;
+the prose checks include touched capsules and readers of changed base-locale text
+keys. Other edits recompute selected ports and secret provenance and merge them
+with the baseline maps, preserving the complete view needed by later phases.
+Baseline results are reused only when all phases accepted that immutable world.
+
+Stage one still copies snapshot indexes, document/text bookkeeping and port maps;
+it rebuilds the private trial's child index. Global catalogue value/type checks and
+standalone traces remain in resolve/types because changed capsule targets can
+alter their diagnostics. Text-key ledger maintenance scans the shared references.
+Family, catalogue, policy, acceptance and confidentiality still check the whole
+trial world, unchanged; these are stage-two work. A shared structural hub can
+make the affected closure large, so this is not a claim that every edit is cheap.
+
+`cargo test --offline -p capsule-compiler --test incremental` compares 204 generated
+change sets each at 500 and 2,000 capsules, including accepted new puts and deletes,
+phase refusals, malformed envelopes, shared text changes and inherited ops. It
+compares complete reports, diagnostic order and the held baseline after a fresh
+full audit. [Release timings](../../tools/worldgen/incremental-85b8afc.md) compare
+the same generator's change-ten trial against held 2,000/10,000/50,000 worlds, with
+three runs per mode. Run the adjacent `time-changes.py` using the validation Python
+to reproduce them. It preserves each completed trial in tracked JSON; its Cargo
+timing test is ignored during normal suites.
+
 ## Remaining work
 
 Retiring `validate.mjs`: moving its examples to the compiler's tests and making `capc`
