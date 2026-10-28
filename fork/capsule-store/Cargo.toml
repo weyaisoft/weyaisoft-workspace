@@ -8,10 +8,11 @@ edition = "2021"
 publish = false
 
 [lib]
-crate-type = ["cdylib"]
+crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 spacetimedb = { git = "file:///D:/Projects/Fork", rev = "3cf21913b0bf2e222318a066b4eb4c950ef3357e" }
 capsule-compiler = { path = "../../crates/capsule-compiler" }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 
 [workspace]
