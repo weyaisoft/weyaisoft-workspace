@@ -207,6 +207,8 @@ patterns:
       - 2026-10-28 - ticket 258's sign-off was refused ten times because Codex answered a re-request with a receipt, not a state block, and the bus then read only state blocks (#1243). An Override line naming the receipt got it through; InterChat #1245 now reads clean receipts.
 
       - 2026-10-28 - ticket 298's sign-off (PR 81, head a9819d0) was refused three times between 01:50 and 01:53, just after its check finished, and passed at 01:53:48 with an Override line. InterChat (Lobby 99) confirmed the receipt was read as clean; the bus's view was most likely behind on the check or the review state. InterChat #1278 makes the refusal name the failing condition; until then, wait a minute after the check turns green before signing off.
+      - 2026-10-28 - ticket 423's sign-off (PR 99) was refused ten times as "review state unknown". Codex had posted a clean receipt for 4c5b478, but marking the draft ready started a second run on the same commit, and its state block stayed at "running". An Override line naming the receipt got it through.
+      - 2026-10-28 - after a GitHub update-branch, the new merge head (PR 94, 989b45b) has no Codex state until someone comments "@codex review"; ticket merge refuses until it does.
   - id: close_the_leak_class
     name: When review finds an information leak, close every field and every acceptance path at once
     context: Security and confidentiality fixes reviewed round by round, such as secret handles in traces.
@@ -214,6 +216,13 @@ patterns:
     examples:
       - 2026-10-28 - ticket 282 (secret type) failed review four times on one leak - the chosen secret's identity - through the handle, then source.capsule, then an older-trace path that skipped the new rule. The lead's round-4 and round-5 additions asked for the field class and then the path class.
       - 2026-10-28 - ticket 379 (runtime stage one) took rounds 3 to 6 to close host-input validation - per value kind, then per file, until the lead asked for one boundary every public entry point goes through. For inputs, close the class at the boundary - list every entry point and route each through one check - not file by file.
+  - id: seats_see_only_the_ticket
+    name: Anything a seat needs goes in the ticket, and report-only notes say so
+    context: Seats read the ticket text and nothing else - not InterChat mail, not another stage's message thread.
+    approach: Put every number, table and instruction a stage needs into the ticket with ticket amend before the stage starts. When a note is for the record only, label it "report only, not a requirement", or a later stage will treat it as one.
+    examples:
+      - 2026-10-28 - on ticket 426 the developer couldn't see QA's wasm timings in mail, so the lead amended the ticket with QA's full table.
+      - 2026-10-28 - on ticket 353 the lead's report-only note was read by QA as a requirement; a lead decision in the ticket cleared it.
   - id: restarts_cut_long_turns
     name: Size implement turns so a restart's 5-minute warning can wrap them up
     context: InterChat's worker supervisor restarts with a 5-minute warning and doesn't wait for running seat turns (owner's decision, 2026-10-28).
