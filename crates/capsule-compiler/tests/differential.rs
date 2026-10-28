@@ -19,6 +19,6 @@ fn differential_corpus() {
         .expect("Node is required for the reference checker");
     assert!(
         result.success(),
-        "parse/schema/resolve/types/logic differential failed; see the phase report above"
+        "parse/schema/resolve/types/logic/text differential failed; see the phase report above"
     );
 }
