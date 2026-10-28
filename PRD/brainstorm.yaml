@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0030 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 DOC-0001
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0030 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 DOC-0001
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0001
-revision: 27
+revision: 28
 document: brainstorm
 status: draft
 title: Brainstorm
@@ -880,3 +880,53 @@ items:
   - path: PRD/experiments/clef-decisions.md
     check: Ran 47 typed decisions with fixed right answers through Clef-flash, Clef 27B and Sol (low); kit and answers in PRD/experiments/clef-decisions.zip.
     result: pass
+- id: BRN-0041
+  revision: 1
+  kind: product_idea
+  title: File operations for apps built with Capsuleer - per-item grants, content as handles, previewed writes
+  description: owner asked what happens when an app built with Capsuleer needs file operations, then asked the lead
+    to decide (wwud). The platform gives every app one safe way. Files are touched only through platform
+    effects (pick, read, save, list in a granted folder) that an app declares and the checkers permission like any
+    effect; access is granted per file or folder by the person picking it, never ambient disk access. A read yields a
+    file capsule holding a handle to the content, stored once by hash beside the capsule store, with name, type and
+    size; logic turns content into data only through explicit, checked parse ops, as secrets are handles that logic
+    can't read (BRN-0038). Writing is an outside action previewed before it commits, on the same path as other outside
+    effects (BRN-0035). A read is recorded with the run (hash and handle) so replays stay exact. A granted folder is a
+    group capsule (BRN-0016). Out of scope until a real app needs them - sync, watching files and background access.
+    First use - people opening and saving their own files in an app; importing and exporting capsule worlds use
+    the same effects. Not in CAS's first release (REQ-0022); it comes in the release after CAS, beside connectors
+    (REQ-0052). Target - Chromium browsers on Windows, whose file pickers give per-item access that lasts while the
+    app is open. A short spike settles where content is stored, within the Fork's limits, before requirements.
+  status: accepted
+  origin_ids:
+  - BRN-0011
+  - BRN-0012
+  - BRN-0013
+  - BRN-0016
+  - BRN-0022
+  - BRN-0024
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
+  - BRN-0038
+  - BRN-0041
+  links:
+  - id: BRN-0038
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against secrets as handles, the model file content follows.
+  - id: BRN-0016
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against group capsules, which a granted folder becomes.
+  - id: BRN-0035
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against semantic commands, whose preview-before-Enter path file writes use.
+  history:
+  - revision: 1
+    summary: Record the files design as accepted; owner asked what happens when an app needs file operations and asked the lead to decide (wwud), on 2026-10-28.
+  evidence: []

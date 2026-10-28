@@ -8095,9 +8095,12 @@ files:
   - id: BRN-0040
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
+  - id: BRN-0041
+    reviewed_revision: 1
+    review_note: The document now holds this item; reviewed when it was added.
   - id: DOC-0001
-    reviewed_revision: 27
-    review_note: Reviewed BRN-0040, the Clef decision-model test and decision-capsule idea.
+    reviewed_revision: 28
+    review_note: Reviewed BRN-0041, file operations for apps built with Capsuleer.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -8210,7 +8213,7 @@ files:
   - id: BRN-0022
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: f79bdad88761f1e8b4b84ad0107dfa79b809885e0a0d70425fc9ec7f2c74f5be
+  reviewed_sha256: 6d5bbe2ca7f011f6add9ae203f099258309301a2e8ae60ba6ce15144e816f13d
 - path: PRD/experiments/clef-decisions.md
   role: support
   mode: inline
@@ -59556,7 +59559,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 32e1ee46fa0c07831c1ddd1a1d3589f044da6d7fc250ecf4a4fe73c79b32227e
+  reviewed_sha256: f3f2bd847eb11df7b2ce8c3e5922289b4cea629cb492d298cb1212dd383d53b7
 - path: crates/capsule-compiler/Cargo.toml
   role: implementation
   mode: inline
@@ -61600,7 +61603,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b4b99107f38b233a6b651be8a9da5c2fcfa234bda2c051dd01b975571229470c
+  reviewed_sha256: 1e9fcb476ab345d8b350942ec3763e221128ae722ba7d8254d9e9eb38127e1fd
 - path: memory.yaml
   role: support
   mode: inline
@@ -61618,7 +61621,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 97daa7b7012ec7fc9df9bbafc4f07e0cae2001442a283bf68fc8582eae5856f0
+  reviewed_sha256: 926a3e1861cfaafacad0af079c4e5be3d7372a4a268d5d4562a87072eeed2ceb
 - path: patterns.yaml
   role: support
   mode: inline
