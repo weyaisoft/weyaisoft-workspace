@@ -60645,7 +60645,34 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 845149878074bce88e106a23fdfa48b742146156d894ad93b2e561683761c49f
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Ticket 477 - how to regenerate and check the capability matrix with capc matrix.
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Ticket 477 - how to regenerate and check the capability matrix with capc matrix.
+  - id: IMP-0028
+    reviewed_revision: 3
+    review_note: Ticket 477 - how to regenerate and check the capability matrix with capc matrix.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 477 - an origin of the capability matrix the section documents.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the section documents.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the section documents.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the section documents.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the section documents.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the section documents.
+  reviewed_sha256: 6d007de9142826bb9d0defea44a9ac92adc7f8f9ea04890f5c18cdf0dea02ed9
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -60860,7 +60887,40 @@ files:
     reviewed_revision: 1
     review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
       semantic phases exist.
-  reviewed_sha256: 5e1b15a42bb9dd8096531772bd13bc46c3434d08b559590dcbab3dd9dae8bf79
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Ticket 477 - capc matrix writes the four matrix files, and --check refuses each differing
+      file by name.
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Ticket 477 - capc matrix writes the four matrix files, and --check refuses each differing
+      file by name.
+  - id: IMP-0028
+    reviewed_revision: 3
+    review_note: Ticket 477 - capc matrix writes the four matrix files, and --check refuses each differing
+      file by name.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 477 - an origin of the capability matrix the command writes.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the command writes.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the command writes.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the command writes.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the command writes.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the command writes.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the command writes.
+  reviewed_sha256: 01c944735ae017bd99b427fe68651648868eeb0286bd19148a1547231d952939
 - path: crates/capsule-compiler/src/canonical.rs
   role: implementation
   mode: inline
@@ -61060,7 +61120,7 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Ticket 353 - origin of TST-0007; reviewed for the confidentiality phase.
-  reviewed_sha256: cebf28f7904cde53169e4f4aa44766794cf50c115f9fafa7a5af99ddeb92d12a
+  reviewed_sha256: 79754229937cced37a71b9a1152f993abafb89a1866d135c4b9f31808683078d
 - path: crates/capsule-compiler/src/emit.rs
   role: implementation
   mode: inline
@@ -61435,7 +61495,37 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 0e660c5518cac9cdcedbf944af09e8f048cfd8fd95e64131aa6666995f1d36ad
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Ticket 477 - the library's matrix entry point, generated after the complete checker accepts,
+      and the comparison --check uses.
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Ticket 477 - the library's matrix entry point, generated after the complete checker accepts,
+      and the comparison --check uses.
+  - id: IMP-0028
+    reviewed_revision: 3
+    review_note: Ticket 477 - the library's matrix entry point, generated after the complete checker accepts,
+      and the comparison --check uses.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 477 - an origin of the capability matrix the library generates.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the library generates.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the library generates.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the library generates.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the library generates.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the library generates.
+  reviewed_sha256: 4bf1c9beb31754ee052d6505ab7996e8db292b468738f93b54a148d6a7f7732e
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -61543,6 +61633,104 @@ files:
     review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
       confidentiality and trace acceptance remain deferred.
   reviewed_sha256: 742d9ca09d0b69034ef1f676fb2b6a4bd73450db9842b20c2a838d5db228eec5
+- path: crates/capsule-compiler/src/matrix.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 477 - the capability matrix generated from the checked world, matrix.mjs's output ported
+    to capc, with each capability probe checked by the compiler's own phases.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 477 - the matrix's three views and report come from the schema set and catalogue.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Ticket 477 - types, contains and drives views and the report; contract errors fail, discovery
+      gaps are reported.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 477 - capability probes are checked as trial worlds by the compiler's phases.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 477 - capability probes are checked as trial worlds by the compiler's phases.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 477 - the compiler takes over matrix generation from the JavaScript checker.
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Ticket 477 - pairings come from the checker's own rules, written as canonical JSON.
+  - id: IMP-0008
+    reviewed_revision: 4
+    review_note: Ticket 477 - generation moves to the compiler before validate.mjs is retired.
+  - id: IMP-0028
+    reviewed_revision: 3
+    review_note: Ticket 477 - generates the views and dead-end report; action columns stay for IMP-0026.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this module generates.
+  reviewed_sha256: 38f22322bf2490c0f90fb452b740e8121409e456fa635a9b860fcadc55214fd0
 - path: crates/capsule-compiler/src/pattern.rs
   role: implementation
   mode: inline
@@ -61879,7 +62067,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 3017c3bc1f4c5f8331b0f95c621bc0aace6a54d3ae17723b95569d77994cec65
+  reviewed_sha256: 53940a60aeb04474946411a3847312281a42f43db07fe880b0370327ed79a200
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -62258,7 +62446,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
-  reviewed_sha256: 6d7fe386b5a91d69a49938df7c58b25fdc71b231acf11b798df9abfa29b177ea
+  reviewed_sha256: 1e9aa69e020d08758c1aa78c5c4e44b1357ebbf0a85a82517330502a4c9fb5b8
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
@@ -62697,6 +62885,110 @@ files:
     review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
       compilation, layer contracts and deterministic schema-checked output.
   reviewed_sha256: b1ef9dadaa27513792a184e8217eaf64c7e2980666d5f7b44ce1f28b260f3464
+- path: crates/capsule-compiler/tests/matrix.rs
+  role: test
+  mode: inline
+  reason: Ticket 477 - capc matrix passes against the committed matrix and refuses a changed committed
+    file by name.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 477 - the committed matrix regenerates byte for byte from the schemas.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Ticket 477 - the committed matrix is current, and a changed file is refused by name.
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Ticket 477 - the matrix written beside the catalogue is checked against what capc generates.
+  - id: IMP-0028
+    reviewed_revision: 3
+    review_note: Ticket 477 - the check that the committed matrix matches what the schemas produce.
+  - id: TST-0035
+    reviewed_revision: 3
+    review_note: Ticket 477 - the byte-for-byte regeneration part, through capc; sampled pairings and
+      planted errors stay with matrix.mjs's tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix this test checks.
+  reviewed_sha256: 074308afb012cc49769ef028a3059ceab2965bea582df2285270ad6237c66ab2
 - path: crates/capsule-compiler/tests/profile.rs
   role: test
   mode: inline
