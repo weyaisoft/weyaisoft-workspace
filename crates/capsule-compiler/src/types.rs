@@ -138,7 +138,7 @@ fn decimal(v: &Value) -> Result<Option<i128>, String> {
         Some((whole * 1_000_000_000 + fraction) * if negative { -1 } else { 1 })
     })())
 }
-fn normalise(vt: &Value) -> Value {
+pub(super) fn normalise(vt: &Value) -> Value {
     let mut v = vt.clone();
     match s(&vt["kind"]) {
         "list" => {
