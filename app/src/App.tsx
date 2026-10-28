@@ -2,6 +2,7 @@
 import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
 import { renderers, type Renderer } from './renderers'
+import { attachKeys } from './keys'
 import './style.css'
 
 type Point = { x: number; y: number }
@@ -73,13 +74,14 @@ interface ImageViewProps {
 export function ImageView({ image, locale = 'en-GB', appId, pageId, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
   const layout = useMemo(() => scene(image), [image])
   const elements = useRef(new Map<string, HTMLElement>())
+  const roots = Object.entries(image.capsules).filter(([, c]) => c.renderer === 'app' && !c.home).map(([id]) => id).sort()
+  const root = appId ?? roots[0]
   useEffect(() => {
     const measure = () => measureCapsules(elements.current)
     window.capsuleBoxes = measure
-    return () => { if (window.capsuleBoxes === measure) delete window.capsuleBoxes }
-  }, [image])
-  const roots = Object.entries(image.capsules).filter(([, c]) => c.renderer === 'app' && !c.home).map(([id]) => id).sort()
-  const root = appId ?? roots[0]
+    const detach = attachKeys(image, elements.current, root)
+    return () => { detach(); if (window.capsuleBoxes === measure) delete window.capsuleBoxes }
+  }, [image, root, locale, pageId, registry, contracts])
   if (!root || !roots.includes(root)) return <p role="alert">The image has no matching app capsule.</p>
   if (setting(image.capsules[root], 'placement.shown') === false) return null
 
@@ -116,6 +118,7 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, registry = r
   function Draw({ id, ancestors, compact = false }: { id: string; ancestors: string[]; compact?: boolean }) {
     const capsule = image.capsules[id]
     return <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={compact ? 'compact' : 'full'}
+      tabIndex={0} aria-label={image.text[locale]?.[capsule.text?.title_key]?.text}
       ref={element => { if (element) elements.current.set(id, element); else elements.current.delete(id) }}>
       <CapsuleBoundary key={locale} reset={capsule}><Content id={id} ancestors={ancestors} compact={compact} /></CapsuleBoundary>
     </section>
