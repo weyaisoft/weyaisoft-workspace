@@ -860,8 +860,13 @@ every such record, a redacted record has no value, and the step, op and port are
 accepted only where the wiring alone fixes it, as exactly one secret can arrive at the port: then the handle names
 that secret at its revision, and the source names the record's own port or that secret's output. Where several
 could (a `select` between two secrets, say), which one arrived would show what chose it, so the record has no handle
-and its source is its own port. validate.mjs (`secretRecord`) and capc's types phase (`secret_record`) apply the same
-rule to today's traces. Records keep that and nothing else. A token, the fingerprint of a capsule's canonical
+and its source is its own port. The rule runs first, on every record of every step, before and apart from every other
+trace check and relaxation, so no path that accepts or skips a record bypasses it: today's traces, older traces whose
+shape holds or whose exits changed, older records whose port was renamed or whose source no longer resolves, and
+records refused for another reason. Where an older record's port or source no longer resolves, its provenance is
+unknown and it fails closed: no handle, and its own port as source (`old_traces_fail_closed`). validate.mjs
+(`secretRecord`) and capc's types phase (`secret_record`) apply the same rule to today's traces; older traces stay
+with trace acceptance, which capc hasn't ported. Records keep that and nothing else. A token, the fingerprint of a capsule's canonical
 resolved state, can only hold the handle too, since no field holds a value. The capability matrix records the
 secret type and the actions' parameters only. Encryption at rest and unwrapping in effect handlers come with
 connectors (REQ-0052).

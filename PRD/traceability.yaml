@@ -9690,7 +9690,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
       and regenerated digests preserve main's trace and test schema dependencies.
-  reviewed_sha256: 76fba4055a4f19309d894ac1249b3d73c922b6ff60ed299c1712568cb01fc75a
+  reviewed_sha256: 57f904ea7153cdc46fab254274ba85ade6cc875fd697480441f25b0487349dd6
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -59538,7 +59538,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 282 - the opaque secret type, pass-on rule, secret provenance to listed effects,
       trace handles and the secrets self-tests.
-  reviewed_sha256: f4a994405ac63844bb99e4903e189422e77e9a23348677e138f15f790f5d1e67
+  reviewed_sha256: 61491d459c6bd3b6fffa0a0d899909b9837f787a4bd1c12826adbde41d6d9a58
 - path: changelog.yaml
   role: support
   mode: inline
@@ -60544,7 +60544,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
       remain refused.
-  reviewed_sha256: 79bf64b0a57f2eb182fba1e6b91e11ac8c8e88e55ba7e179362a86bf32c0197e
+  reviewed_sha256: ff2f724625e90d590c8b56f393ac8ad587da7bfc4af4d0f08faec3ef58d9d9a1
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
@@ -60651,7 +60651,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 867f82a30544b50415f2264c3016e6c8bbded0aff4c053e5c814c77fced5df99
+  reviewed_sha256: c66ba58600b4ba9f05cb0b3bbd5af5aa609c4d701e46e12715b44671c7922a42
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline

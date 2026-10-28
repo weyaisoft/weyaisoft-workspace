@@ -493,6 +493,43 @@ try {
     assert.equal(expected.types, accepted, `secret record ${name} is ${accepted ? 'accepted' : 'refused'} by its types`)
   }
   console.log(`PASS secret trace records: ${two.length + one.length} records; with two secrets only the withheld record, with one the named handle or own source`)
+  // Round 5: the same fields against every other path a record can take. On today's traces both checkers run the rule
+  // before anything else, so each varied field is refused whatever else the record gets wrong. capc doesn't check older
+  // traces (trace acceptance isn't ported), so there the two must simply agree; validate.mjs's self-test shows its rule
+  // refusing each field on those paths.
+  const recordPaths = {
+    'current-port-undeclared': { port: 'retired' },
+    'current-source-undeclared': { sourcePort: 'retired' },
+    'step-outside-target': { step: 'vault.report.post' },
+    'older-shape-holds': { older: true },
+    'older-port-renamed': { older: true, port: 'retired' },
+    'older-source-undeclared': { older: true, sourcePort: 'retired' },
+  }
+  const recordFields = {
+    handle: r => { r.handle = { capsule: 'secretpick.run.token', revision: 1 } },
+    'handle.capsule': r => { r.handle = { capsule: 'secretpick.run.other', revision: 1 } },
+    'handle.revision': r => { r.handle = { capsule: 'secretpick.run.token', revision: 2 } },
+    'source.kind': r => { r.source = { kind: 'setting', capsule: r.source.capsule, setting: 'text.name' } },
+    'source.capsule': r => { r.source.capsule = 'secretpick.run.token' },
+    'source.port': r => { r.source.port = 'out' },
+  }
+  let pathCases = 0
+  for (const [pathName, { older, port = 'token', sourcePort, step = 'secretpick.run.post' }] of Object.entries(recordPaths)) {
+    for (const [field, vary] of [['withheld'], ...Object.entries(recordFields)]) {
+      const record = { secret: true, source: { kind: 'port', capsule: step, port } }
+      vary?.(record)
+      if (sourcePort && record.source.kind === 'port') record.source.port = sourcePort
+      const trace = recordTrace(`probe.${pathName}.${field.replaceAll('.', '_')}`, 'secretpick.run', ['start', 'token', 'other', 'flag', 'relay', 'post', 'end'], record)
+      trace.steps[0] = { ...trace.steps[0], capsule: step, inputs: { [port]: record } }
+      const path = join(temporary, `secret-path-${pathName}-${field}.json`), revision = older ? 1 : 0
+      writeFileSync(path, JSON.stringify(trace))
+      const expected = reference([...files, pickPath, path], revision), result = await native(['--world-revision', String(revision), pickPath, path])
+      compare(`secret-path-${pathName}-${field}`, expected, result)
+      if (!older && vary) assert.equal(expected.types, false, `${pathName}: ${field} is refused by both checkers' types`)
+      pathCases++
+    }
+  }
+  console.log(`PASS secret record paths: ${pathCases} records, each identifying field on every path a record can take`)
 
   const seed = files.map(path => JSON.parse(readFileSync(path, 'utf8'))).flatMap(d => d.schema === 'capsuleer/capsule@1' ? [d] : d.capsules ?? [])[0]
   assert(seed, 'a capsule fixture is required for entry diagnostics')

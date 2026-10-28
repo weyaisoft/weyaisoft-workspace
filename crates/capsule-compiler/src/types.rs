@@ -1770,15 +1770,25 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
             for (group, dir) in [("inputs", "in"), ("outputs", "out")] {
                 for (name, record) in entries(&step[group]) {
                     let source = &record["source"];
+                    let p = ps
+                        .iter()
+                        .find(|p| s(&p["name"]) == name && s(&p["direction"]) == dir);
+                    let at = format!("{path}.steps[{i}].{group}.{name}");
+                    // The secret-metadata rule runs on every record before any other check, as in validate.mjs.
+                    let step_id = s(&step["capsule"]);
+                    let arriving = flow
+                        .get(&(step_id.to_string(), name.to_string()))
+                        .cloned()
+                        .unwrap_or_default();
+                    for problem in secret_record(w, record, p, step_id, name, &arriving) {
+                        issue(errors, "T_SECRET_RECORD", &cap, &at, problem);
+                    }
                     let Some(origin) = w.get("capsule", s(&source["capsule"])) else {
                         continue;
                     };
                     if !list(&trace["access"]).contains(&source["capsule"]) {
                         continue;
                     }
-                    let p = ps
-                        .iter()
-                        .find(|p| s(&p["name"]) == name && s(&p["direction"]) == dir);
                     let source_type = if source["kind"] == "setting" {
                         w.get("setting", s(&source["setting"]))
                             .map(|d| d["value_type"].clone())
@@ -1787,7 +1797,6 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
                             .and_then(|ps| ps.iter().find(|p| p["name"] == source["port"]))
                             .map(|p| p["value_type"].clone())
                     };
-                    let at = format!("{path}.steps[{i}].{group}.{name}");
                     if p.is_none()
                         || source_type.is_none()
                         || !same_type(&p.unwrap()["value_type"], &source_type.unwrap())
@@ -1801,14 +1810,6 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
                         );
                     } else {
                         let p = p.unwrap();
-                        let step_id = s(&step["capsule"]);
-                        let arriving = flow
-                            .get(&(step_id.to_string(), name.to_string()))
-                            .cloned()
-                            .unwrap_or_default();
-                        for problem in secret_record(w, record, p, step_id, name, &arriving) {
-                            issue(errors, "T_SECRET_RECORD", &cap, &at, problem);
-                        }
                         if record["secret"] != true
                             && (origin["secret"] != true || p["value_type"]["kind"] == "secret")
                         {
@@ -1911,13 +1912,14 @@ fn secret_flow(w: &World, all: &BTreeMap<String, Vec<Value>>) -> BTreeMap<PortKe
 /// What a record of a port may say about which secret arrived there: validate.mjs's secretRecord, the one rule for
 /// every field that could name or tell secrets apart (handle: whether it's there, its capsule and revision; source:
 /// its kind, capsule and port). Each is accepted only where the wiring alone fixes it, as one secret alone can arrive.
-fn secret_record(w: &World, record: &Value, port: &Value, id: &str, name: &str, arriving: &BTreeSet<String>) -> Vec<String> {
+/// A port that doesn't resolve fails closed, as if any secret could arrive.
+fn secret_record(w: &World, record: &Value, port: Option<&Value>, id: &str, name: &str, arriving: &BTreeSet<String>) -> Vec<String> {
     let at = format!("{id}.{name}");
     let handle = &record["handle"];
-    if port["value_type"]["kind"] != "secret" {
+    if port.is_some_and(|port| port["value_type"]["kind"] != "secret") {
         return if handle.is_null() { vec![] } else { vec![format!("trace names a secret handle at {at}, which carries no secret")] };
     }
-    let only = (arriving.len() == 1).then(|| arriving.iter().next().unwrap().as_str());
+    let only = (port.is_some() && arriving.len() == 1).then(|| arriving.iter().next().unwrap().as_str());
     let mut problems = vec![];
     match (handle.is_null(), only) {
         (false, Some(only)) if s(&handle["capsule"]) == only => {

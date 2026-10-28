@@ -705,14 +705,18 @@ function secretFlow(world, portsOf, container) {
 // and port). The rest can't: secret is true on every record of a secret, a redacted record has no value, and the step,
 // op and port names are the step's own. Each is accepted only where the wiring alone fixes it, as one secret alone can
 // arrive: then the handle names that secret at its revision and the source names the record's own port or that
-// secret's output. Anywhere else the record has no handle and its source is its own port. capc's types phase mirrors
-// it (secret_record). Returns problems for the port; revisionOf gives a capsule's revision today.
+// secret's output. Anywhere else the record has no handle and its source is its own port. A port left undefined is
+// provenance that doesn't resolve (an older trace's port or source that no longer holds): it fails closed, as if it
+// could carry any secret (old_traces_fail_closed). capc's types phase mirrors it (secret_record). Returns problems for
+// the port; revisionOf gives a capsule's revision today.
 // trace: BRN-0038 REQ-0051 ARC-0018 IMP-0022 TST-0036
 function secretRecord(record, port, id, name, arriving, revisionOf, older) {
   const at = `${id}.${name}`, { handle, source } = record
-  if (port.value_type.kind !== 'secret') return handle ? [`trace names a secret handle at ${at}, which carries no secret`] : []
-  const only = arriving.size === 1 ? [...arriving][0] : undefined, problems = []
-  if (handle && !only) problems.push(`trace must not name the secret handle at ${at}: ${arriving.size} secrets could arrive there, and naming the one that did would show what chose it`)
+  if (port && port.value_type.kind !== 'secret') return handle ? [`trace names a secret handle at ${at}, which carries no secret`] : []
+  const only = port && arriving.size === 1 ? [...arriving][0] : undefined, problems = []
+  const why = port ? `${arriving.size} secrets could arrive there, and naming the one that did would show what chose it`
+    : 'its provenance no longer resolves, so it names no secret'
+  if (handle && !only) problems.push(`trace must not name the secret handle at ${at}: ${why}`)
   else if (handle && handle.capsule !== only) problems.push(`trace names ${handle.capsule} as the secret at ${at}; only ${only} can arrive there`)
   else if (handle && (handle.revision > revisionOf(only) || (!older && handle.revision !== revisionOf(only))))
     problems.push(`trace names revision ${handle.revision} of secret ${only}, which is at revision ${revisionOf(only)}`)
@@ -1648,9 +1652,24 @@ function meaning(world, resolvedPorts) {
   // same type, or an exit no longer declared, is accepted only redacted, since nothing today says it was public.
   const redacted = outcome => outcome !== null && typeof outcome === 'object'
   for (const { doc: trace, label } of recordedTraces(world)) {
-    const L = `trace ${trace.run_id} (${label})`
+    const L = `trace ${trace.run_id} (${label})`, older = trace.world_revision < world.revision
+    // What a record says about which secret arrived is checked first, on every record of every step, apart from every
+    // other check and relaxation below (secretRecord), so no path that accepts or skips a record can bypass it. A record
+    // whose port or source no longer resolves on an older trace has unresolved provenance and fails closed. capc's types
+    // phase checks today's traces the same way; an older trace's problems stay with its acceptance.
+    for (const step of trace.steps) {
+      const c = world.capsules.get(step.capsule)
+      if (c) for (const [group, direction] of [['inputs', 'in'], ['outputs', 'out']]) for (const [name, record] of Object.entries(step[group])) {
+        const p = portsOf(c).find(x => x.name === name && x.direction === direction), source = record.source
+        const sourceType = source.kind === 'setting' ? world.settings.get(source.setting)?.value_type
+          : portsOf({ id: source.capsule }).find(x => x.name === source.port)?.value_type
+        const resolved = p && (!older || (sourceType && sameType(sourceType, p.value_type)))
+        for (const problem of secretRecord(record, resolved ? p : undefined, c.id, name, carries(c.id, name), id => world.capsules.get(id)?.revision, older))
+          E(older ? L : `${L} ${c.id}.${name}`, problem)
+      }
+    }
     if (trace.world_revision > world.revision) { E(L, 'trace world_revision is newer than the loaded snapshot'); continue }
-    const older = trace.world_revision < world.revision, target = targetOf(trace.target, L, !older)
+    const target = targetOf(trace.target, L, !older)
     if (!target) continue
     const nodes = componentNodes(target.id), access = new Set(trace.access), decided = new Set()
     if (!access.has(target.id)) E(L, 'trace access must include its target')
@@ -1705,10 +1724,6 @@ function meaning(world, resolvedPorts) {
           else if (!record.secret) E(L, `trace must redact ${c.id}.${name}, whose port has since changed`)
           continue
         }
-        // A secret's record keeps only what the wiring fixes about which secret arrived (secretRecord). capc's types
-        // phase checks today's traces the same way; an older trace's problems stay with its acceptance.
-        for (const problem of secretRecord(record, p, c.id, name, carries(c.id, name), id => world.capsules.get(id)?.revision, older))
-          E(older ? L : `${L} ${c.id}.${name}`, problem)
         const secret = origin.secret || confidential.port(c.id, name) || (source.kind === 'setting' ? confidential.setting(source.setting) : confidential.port(source.capsule, source.port))
         if (secret && !record.secret) {
           E(L, 'trace must redact a secret or derived value')
@@ -2524,7 +2539,7 @@ if (args.length) {
       wires.find(w => w.to.port === 'else').from.capsule = other.id
       wires.push({ from: { capsule: flag.id, port: 'out' }, to: { capsule: 'vault.report.relay', port: 'when' } })
       run.access.push('vault.report.relay', other.id, flag.id)
-      mutate(run.steps[2].inputs.token)
+      mutate(run.steps[2].inputs.token, run, p)
       p.traces.push({ doc: run, label: 'secret-trace.json' })
     })
     assert(chosen(() => {}).some(e => e.includes('trace must not name the secret handle at vault.report.post.token: 2 secrets could arrive there')), 'a chosen secret')
@@ -2541,6 +2556,40 @@ if (args.length) {
       'source.port': ['then', 'else'].map(port => r => { r.source.capsule = 'vault.report.relay'; r.source.port = port }),
       'source.kind': [r => { r.source = { kind: 'setting', capsule: 'vault.report.post', setting: 'text.name' } }],
     })) for (const vary of variants) assert(fieldErrors(vary).length, `${field} would tell the secrets apart`)
+    // Every path a record can take (round 5), each field against each: the rule runs first, apart from any relaxation.
+    // A path places the withheld record: at post's token on today's trace or an older one (the world at revision 1,
+    // the trace at 0) whose shape holds; under a port post no longer has (renamed, on an older trace, or undeclared on
+    // today's); with a source port that no longer resolves; or on a step outside the target. Unresolved provenance
+    // fails closed, so its withheld record names only its own port and no handle.
+    const ruled = /secret handle at|as the secret at|as the source at|of secret /
+    const paths = {
+      current: {},
+      'older, shape holds': { older: true },
+      'older, port renamed': { older: true, port: 'retired' },
+      'older, source port undeclared': { older: true, sourcePort: 'retired' },
+      'current, port undeclared': { port: 'retired' },
+      'step outside its target': { step: 'vault.report_test' },
+    }
+    const onPath = ({ older, port = 'token', sourcePort, step = 'vault.report.post' }, vary) => chosen((r, run, p) => {
+      withheld(r); r.source = { kind: 'port', capsule: step, port }; vary?.(r)
+      if (sourcePort && r.source.kind === 'port') r.source.port = sourcePort
+      delete run.steps[2].inputs.token
+      run.steps[2].inputs[port] = r
+      run.steps[2].capsule = step
+      if (older) { p.revision = 1; run.world_revision = 0 }
+    }).filter(e => ruled.test(e))
+    const fields = {
+      handle: r => { r.handle = { capsule: 'vault.report.token', revision: 1 } },
+      'handle.capsule': r => { r.handle = { capsule: 'vault.report.other', revision: 1 } },
+      'handle.revision': r => { r.handle = { capsule: 'vault.report.token', revision: 2 } },
+      'source.kind': r => { r.source = { kind: 'setting', capsule: r.source.capsule, setting: 'text.name' } },
+      'source.capsule': r => { r.source.capsule = 'vault.report.token' },
+      'source.port': r => { r.source.port = 'out' },
+    }
+    for (const [name, path] of Object.entries(paths)) {
+      if (!path.sourcePort) assert.deepEqual(onPath(path), [], `${name}: the withheld record says nothing`)
+      for (const [field, vary] of Object.entries(fields)) assert(onPath(path, vary).length, `${name}: ${field} is refused`)
+    }
     // No setting holds a secret, so a secret port bound to one is refused (review of ticket 282).
     assert(secretErrors(p => {
       p.traces = p.traces.filter(t => t.doc.run_id !== 'vault.report.run')
