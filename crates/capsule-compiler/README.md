@@ -1,10 +1,11 @@
 <!-- trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 -->
-# Capsule compiler: S3 stage eight
+# Capsule compiler: S3 stage nine
 
 This stage ports parse, schema checking, reference resolution, types, static logic,
-text, family binding, catalogue evolution, ownership and access policy, and test/trace
-acceptance. Full S3 parity and acceptance of ARC-0009 still depend on the unported
-checks listed below. `capc` cannot yet replace `validate.mjs`.
+text, family binding, catalogue evolution, ownership and access policy, test/trace
+acceptance and confidentiality. `capc` now makes every check `validate.mjs` makes of a
+world: it accepts the valid corpus world with exit 0 and refuses every refused example.
+What still separates it from replacing `validate.mjs` is listed under Remaining work.
 
 The schema baseline is `ce3189f87c9cb3f029cb53a91f7aa4bba234b917`, including
 ticket 103's trace documents, logging and test capsules.
@@ -74,8 +75,8 @@ snapshot newer than the loaded one. A trace at the loaded revision names its exa
 target revision; an older one may name any revision up to the current one. A change
 set's trial world is the revision it produces, so its stored traces are older there,
 and a trace it stores must record that produced revision (ticket 188). Port-dependent checks,
-including trace value sources, remain with types; access permissions,
-confidentiality remains deferred; the acceptance phase checks execution expectations.
+including trace value sources, remain with types; access permissions belong to policy,
+execution expectations to acceptance, and redaction and secret provenance to confidentiality.
 
 Each change set checks a private copy of the same base world. Resolve checks world,
 replacement, stored and delete revisions, repeated touches and surviving uses of
@@ -218,19 +219,49 @@ corpus entry and supplemental probe is retained; six focused acceptance probes
 exercise missing stubs, duplicate bindings, empty expectations, changed ops and
 older outcome shapes.
 
-Confidentiality remains responsible for secret/derived-value redaction and provenance,
-confidential outcomes and paths, and the consistency of opaque outcome markers.
+Stage nine adds a `confidentiality` verdict after acceptance, the last check; the
+remaining-checks stop is gone, and a world no phase refuses is accepted (exit 0,
+`PASS N documents`). It ports, from ticket 332's audit:
 
-**A world cannot pass yet.** After all ten ported verdicts pass, the command emits
-`C_REMAINING_CHECKS_UNIMPLEMENTED` at `remaining` and exits 1. The diagnostic names
-the one unported check: confidentiality.
+- The program-counter label (`confidentiality` and `machineDecision` in validate.mjs): one
+  monotone dataflow over ports, state, settings, events, each step's pc, decision and
+  term, and one decision node per state machine, so its work grows with edges, not paths.
+- Secret effect reachability (`C_SECRET_EFFECT`): a handle reaches only the effects its
+  secret lists, judged per use from the types phase's `secret_flow` and its
+  per-component summaries (ticket 326), not by walking call paths.
+- Trace redaction: steps reached through a redacted outcome, and confidential decisions
+  recorded twice (`C_TRACE_PATH`); outcomes redacted whole and confidential outcomes
+  redacted (`C_TRACE_OUTCOME`); secret or derived values redacted (`C_TRACE_VALUE`).
+  Logs are trace steps and get the same checks.
+- Older traces' secret records (`C_SECRET_RECORD`), through types' `secret_record`
+  with the older-trace revision relaxation (a handle may name an earlier revision,
+  never a later one).
+
+Already ported before this stage and reused: today's trace records' secret metadata
+(`T_SECRET_RECORD`) and unresolved provenance near a secret (`T_SECRET_UNRESOLVED`) in
+types; older outcome and port shapes in acceptance. One helper (`Labels::must_redact`)
+decides whether a record must be redacted for both phases, so an older record that had
+to be redacted is refused for that, not as a changed port shape. Mirrored constants
+(the press gesture, the change event and the component kinds) have a two-way parity
+test; `EVENT_WAITS` is shared with types. Revision reads use the shared integer helper.
+
+The stage-nine differential compares eleven phase verdicts and the whole verdict
+(`accepted`: validate.mjs reports nothing, capc refuses nothing), with zero
+disagreements: 397 corpus entries (53 valid, 344 refused) and 226 supplemental cases.
+Eight focused probes cover half and open outcomes, a decision recorded twice, an older
+trace naming a later secret revision (and its accepted control), and derived values
+recorded open today and on older traces, one with an ill-typed value. On this
+linux-host host the differential took 62.4 seconds, against 59.7 seconds for main's
+unchanged differential on the same host, so the phase adds about 3 seconds.
 
 ## Differential results and regressions
 
 `cargo test --offline` runs native unit tests and the differential
 integration test. Node executes the reference checker only in the test harness.
-It compares parse, schema, resolve, types, logic, text, family, catalogue, policy and acceptance verdicts separately; it does not treat a semantic
-refusal as a schema refusal or require an unported world to pass.
+It compares parse, schema, resolve, types, logic, text, family, catalogue, policy, acceptance and confidentiality
+verdicts separately, and the whole verdict; it does not treat a semantic refusal as a schema refusal. A
+reference diagnostic that no phase claims makes the whole verdicts disagree, so capc can't accept a world
+validate.mjs refuses.
 
 The current corpus agreement counts are printed by the differential below each
 run's source fingerprint. Parse failures skip schema checking, and schema failures
@@ -258,7 +289,7 @@ probe still checks its own world; scheduling does not combine or remove cases.
 Each stdin line is JSON `[inputs, world_revision]`,
 where inputs is an array of paths; each stdout line is a report with `refusals`,
 `skipped` and `documents`. Exit 0 means the stream was processed; each report still
-refuses at the first failing phase, or with the named remaining-checks stop. Malformed requests
+refuses at the first failing phase, or has no refusals when the world is accepted. Malformed requests
 exit 2. Schemas and the parsed, schema-checked baseline are an immutable session
 snapshot. Each trial gets independent documents and resolve worlds; failed edits
 cannot affect later requests. Restart the session to pick up baseline or schema edits.
@@ -299,7 +330,7 @@ time by the first refusing phase, rather than measuring phases in isolation:
 | Types | 17.437 | 3.828 |
 | Logic | 14.234 | 2.583 |
 | Text | 2.220 | 0.341 |
-| Remaining checks | 11.574 | 1.649 |
+| Remaining checks (since ported) | 11.574 | 1.649 |
 
 On the same machine, the queued worker run completed the differential in 35.11
 seconds (`cargo test --offline`: 38.31 seconds). Corpus agreements remained
@@ -312,9 +343,9 @@ with zero disagreements. The missing state-change-trigger `ref` probe also passe
 both state and variable triggers require a capsule identity before field checks.
 
 The JavaScript reference still has one semantic pass, so the harness
-projects its actual diagnostics onto the resolve, types, logic, text, family, catalogue, policy and acceptance rules listed above. Compound flow
-and guard errors count as resolve only when their capsule identity is missing;
-confidentiality remains deferred. Package ownership is classified with catalogue membership. This classification
+projects its actual diagnostics onto the resolve, types, logic, text, family, catalogue, policy, acceptance and
+confidentiality rules listed above. Compound flow and guard errors count as resolve only when their capsule identity
+is missing. Package ownership is classified with catalogue membership. This classification
 uses messages and the trial world, never fixture names, `expect.json` or Rust verdicts.
 The harness stops on its first disagreement. For the supplemental checks alone,
 run `node crates/capsule-compiler/tests/differential.mjs target/debug/capc.exe capsuleer-schemas --probes-only`
@@ -348,7 +379,7 @@ Findings fixed in Rust:
 The Traceability workflow builds and tests this crate offline after setting up
 Node. It uses the Rust toolchain supplied by the Ubuntu runner and the vendored
 Cargo sources. A pattern added to an installed schema is audited by the native
-tests, and a parse/schema/resolve/types/logic/text/family/catalogue/policy/acceptance verdict disagreement fails the differential test.
+tests, and a disagreement in any phase verdict or the whole verdict fails the differential test.
 
 Review found two additional parse disagreements: serde_json refused deep input
 and lone surrogate escapes that JSON.parse accepted. The lead resolved the
@@ -359,7 +390,9 @@ definition changed. Semantic questions remain for their own stages.
 
 ## Remaining work
 
-Confidentiality remains unported.
-Those checks must reach corpus parity before the complete compiler can accept a
-world. `capc` cannot yet replace `validate.mjs`. Runtime execution, saving changes, images and type
-generation are outside this stage.
+Every check `validate.mjs` makes of a world is ported, at corpus parity. What still
+separates `capc` from replacing `validate.mjs` is IMP-0008's work: checking each change
+set as one unit, drawing nearest-name suggestions from the catalogue's ops, events,
+effects, types and schema index, and then retiring `validate.mjs` and moving its examples
+to the compiler's tests. Runtime execution, saving changes, images and type generation
+are outside this stage.

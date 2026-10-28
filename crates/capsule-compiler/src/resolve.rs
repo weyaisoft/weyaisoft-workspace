@@ -19,6 +19,8 @@ mod evolution;
 mod access;
 #[path = "acceptance.rs"]
 mod acceptance;
+#[path = "confidentiality.rs"]
+mod confidentiality;
 #[derive(Default)]
 pub(crate) struct CheckCache {
     resolved: Option<(u64, Vec<Diagnostic>)>,
@@ -29,6 +31,7 @@ pub(crate) struct CheckCache {
     evolved: evolution::Cache,
     policy: access::Cache,
     acceptance: acceptance::Cache,
+    confidentiality: confidentiality::Cache,
 }
 
 #[derive(Clone, Debug)]
@@ -1321,6 +1324,7 @@ pub fn check(
     let mut catalogue_errors = vec![];
     let mut policy_errors = vec![];
     let mut acceptance_errors = vec![];
+    let mut confidentiality_errors = vec![];
     let mut w = World {
         revision,
         ..World::default()
@@ -1399,6 +1403,9 @@ pub fn check(
                         access::base(&w, &mut policy_errors, &mut cache.policy, unchanged);
                         if policy_errors.is_empty() {
                             acceptance::base(&w, schemas, &ports, &mut acceptance_errors, &mut cache.acceptance, unchanged);
+                            if acceptance_errors.is_empty() {
+                                confidentiality::base(&w, &ports, &mut confidentiality_errors, &mut cache.confidentiality, unchanged);
+                            }
                         }
                     }
                 }
@@ -1558,6 +1565,9 @@ pub fn check(
                             access::check(&trial, &mut policy_errors);
                             if policy_errors.is_empty() {
                                 acceptance::check(&trial, schemas, &ports, &mut acceptance_errors);
+                                if acceptance_errors.is_empty() {
+                                    confidentiality::check(&trial, &ports, &mut confidentiality_errors);
+                                }
                             }
                         }
                     }
@@ -1572,7 +1582,8 @@ pub fn check(
         else if !family_errors.is_empty() { family_errors }
         else if !catalogue_errors.is_empty() { catalogue_errors }
         else if !policy_errors.is_empty() { policy_errors }
-        else { acceptance_errors }
+        else if !acceptance_errors.is_empty() { acceptance_errors }
+        else { confidentiality_errors }
     } else {
         errors
     }

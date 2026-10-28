@@ -1,6 +1,6 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014
-//! Native checks through text. Remaining semantic checks have a distinct refusal.
+//! Native checks for every rule validate.mjs makes of a world, through confidentiality; a world passing them all is accepted.
 // trace: TST-0007 BRN-0022 BRN-0024 BRN-0028
 mod pattern;
 mod resolve;
@@ -48,7 +48,7 @@ pub enum Phase {
     Catalogue,
     Policy,
     Acceptance,
-    Remaining,
+    Confidentiality,
 }
 impl Phase {
     pub fn name(self) -> &'static str {
@@ -63,7 +63,7 @@ impl Phase {
             Self::Catalogue => "catalogue",
             Self::Policy => "policy",
             Self::Acceptance => "acceptance",
-            Self::Remaining => "remaining",
+            Self::Confidentiality => "confidentiality",
         }
     }
 }
@@ -139,7 +139,7 @@ fn stop(errors: Vec<Diagnostic>, documents: usize) -> Report {
             Phase::Catalogue,
             Phase::Policy,
             Phase::Acceptance,
-            Phase::Remaining,
+            Phase::Confidentiality,
         ]
         .into_iter()
         .filter(|p| phase.is_some_and(|f| *p > f))
@@ -429,18 +429,7 @@ impl Session {
             &self.schemas,
             &mut self.checks_cache,
         ));
-        if !errors.is_empty() {
-            return stop(errors, count);
-        }
-        // A resolved world is not a checked world. Never accept while later phases are missing.
-        let mut refusal = Diagnostic::new(
-            Phase::Remaining,
-            "C_REMAINING_CHECKS_UNIMPLEMENTED",
-            "",
-            "$",
-            "Unported checks remain: confidentiality.",
-        );
-        refusal.fix="Use validate.mjs until these remaining checks are ported; capc cannot yet replace it.".into();
-        stop(vec![refusal], count)
+        // Every phase has run; a world none of them refuses is accepted.
+        stop(errors, count)
     }
 }

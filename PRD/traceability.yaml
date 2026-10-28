@@ -59982,7 +59982,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 079bfadbd814f6b432e8a0ab4d7bd2c8c0f761ce70bcaa516ebabf6f6b9c0cfe
+  reviewed_sha256: 409bf07117c3e29bb13da8a687b043609282472e26f7b76f812fd86d4995f118
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -60089,7 +60089,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
       ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
-  reviewed_sha256: 065782a2ba4e5eca35c81fda93038f8c5498904379d06d236c03b3a65717cac4
+  reviewed_sha256: aa4c4748695b5c43e047fcda2c93e088ef7e19d50eebf91e0a787ef8887f77cc
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -60180,6 +60180,95 @@ files:
     review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
       semantic phases exist.
   reviewed_sha256: 6f9f5679c2304ca5b4353c5b9372dae2ece8cf07ae6ff1a51d25c2b8e42a0b98
+- path: crates/capsule-compiler/src/confidentiality.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 353 - the last unported check, confidentiality - program-counter labels, per-use secret
+    effect reachability, trace redaction and older traces' secret records.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 353 - ported the program-counter dataflow, secret effect reachability from types'
+      per-use summaries, trace path, outcome and value redaction and older secret records.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 353 - ported the program-counter dataflow, secret effect reachability from types'
+      per-use summaries, trace path, outcome and value redaction and older secret records.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 353 - ported the program-counter dataflow, secret effect reachability from types'
+      per-use summaries, trace path, outcome and value redaction and older secret records.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 353 - ported the program-counter dataflow, secret effect reachability from types'
+      per-use summaries, trace path, outcome and value redaction and older secret records.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 353 - origin of REQ-0024; reviewed for the confidentiality phase.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 353 - origin of REQ-0024; reviewed for the confidentiality phase.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 353 - origin of REQ-0024; reviewed for the confidentiality phase.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 353 - origin of REQ-0024; reviewed for the confidentiality phase.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 353 - origin of REQ-0024; reviewed for the confidentiality phase.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 353 - origin of REQ-0024; reviewed for the confidentiality phase.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 353 - origin of REQ-0024; reviewed for the confidentiality phase.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 353 - origin of REQ-0024; reviewed for the confidentiality phase.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 353 - origin of REQ-0024; reviewed for the confidentiality phase.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 353 - origin of REQ-0024; reviewed for the confidentiality phase.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 353 - the program-counter label (trace_confidentiality_pc_label); reviewed for
+      the confidentiality phase.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 353 - secrets as handles and per-use effect reachability; reviewed for the confidentiality
+      phase.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 353 - origin of IMP-0007; reviewed for the confidentiality phase.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 353 - origin of IMP-0007; reviewed for the confidentiality phase.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 353 - origin of IMP-0007; reviewed for the confidentiality phase.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 353 - origin of IMP-0007; reviewed for the confidentiality phase.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 353 - origin of IMP-0007; reviewed for the confidentiality phase.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 353 - the differential compares the confidentiality and whole verdicts; reviewed
+      for the confidentiality phase.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 353 - origin of TST-0007; reviewed for the confidentiality phase.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 353 - origin of TST-0007; reviewed for the confidentiality phase.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 353 - origin of TST-0007; reviewed for the confidentiality phase.
+  reviewed_sha256: e56a370af5cbafc56aad2ce53fdfae52340c189dc010dd63eaaaf9dea3e92612
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -60387,7 +60476,7 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Ticket 292 - shared parse contract and JavaScript-compatible numeric decoding.
-  reviewed_sha256: 396a5fb96d87779e58c1c7b399a2a7e730412b054801dbb22771c9e2a9d04922
+  reviewed_sha256: 21713ad9ca8ad61a358bbb9ac17318dd30862f3c678a707546145d7fb964108e
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -60794,7 +60883,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 5bf7c04b5a418b813bb27f943b2f05481c7c23af450a9570fffd2218ff44ced1
+  reviewed_sha256: 31ef42556709f1d4559b5028d91cbac409a0e641f39ca1dab38d50dce38f03c5
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -61115,7 +61204,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
       remain refused.
-  reviewed_sha256: 23301027101004c30a5cc6f0b0e13ff9220c23700cad21daa818a676260f7664
+  reviewed_sha256: 168514d0a622d1cd8fa05c4501d2cfb9343222f6bb883826aa8bdaddfcf52880
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
@@ -61222,7 +61311,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: a0357d66ce56595f0ebfc1c2a016b8d0a2a321006c5e4ea78a953278c8d3f044
+  reviewed_sha256: 06a0651a373a9293a38ec7564a5c5a2cac596c89efc7cea53dc96342333a5a15
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -61328,7 +61417,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 425a69348c38e3114ef9e967bf7ddcc17f725051e4c081b45c94f783d3a67d36
+  reviewed_sha256: 3e22a133fb0079b6f5365b16f16dbed6e00639bd257c4580aeca338c1a21ca3a
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline

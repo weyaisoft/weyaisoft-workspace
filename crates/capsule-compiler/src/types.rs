@@ -1800,7 +1800,7 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
                         .get(&(step_id.to_string(), name.to_string()))
                         .cloned()
                         .unwrap_or_default();
-                    for problem in secret_record(w, record, p, step_id, name, &arriving) {
+                    for problem in secret_record(w, record, p, step_id, name, &arriving, false) {
                         issue(errors, "T_SECRET_RECORD", &cap, &at, problem);
                     }
                     let Some(origin) = w.get("capsule", s(&source["capsule"])) else {
@@ -1843,7 +1843,7 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
     }
     all
 }
-type PortKey = (String, String);
+pub(super) type PortKey = (String, String);
 /// Which secret capsules' handles each port can carry: validate.mjs's secretFlow. A handle travels only between
 /// secret-typed ports: along wires, through an op that passes it on, into a used component's interface inputs and back
 /// out of its outputs, from a component's interface input to the members bound to it, and from a return step to its
@@ -1852,7 +1852,7 @@ type PortKey = (String, String);
 /// leaves that use's outputs by the summary and also enters the component; a component's outputs reached any other way
 /// leave through every use, except the component a walk last entered. A component met again while its own summary is
 /// being computed sends every input to every output. Polynomial in ports and components, whatever the uses or depth.
-fn secret_flow(w: &World, all: &BTreeMap<String, Vec<Value>>) -> BTreeMap<PortKey, BTreeSet<String>> {
+pub(super) fn secret_flow(w: &World, all: &BTreeMap<String, Vec<Value>>) -> BTreeMap<PortKey, BTreeSet<String>> {
     let key = |id: &str, name: &str| (id.to_string(), name.to_string());
     let secrets = |id: &str| -> Vec<&Value> {
         all.get(id)
@@ -1985,7 +1985,9 @@ impl Flow {
 /// every field that could name or tell secrets apart (handle: whether it's there, its capsule and revision; source:
 /// its kind, capsule and port). Each is accepted only where the wiring alone fixes it, as one secret alone can arrive.
 /// A port that doesn't resolve fails closed, as if any secret could arrive.
-fn secret_record(w: &World, record: &Value, port: Option<&Value>, id: &str, name: &str, arriving: &BTreeSet<String>) -> Vec<String> {
+/// On an older trace (`older`) a handle may name an earlier revision of its secret, never a later one; confidentiality
+/// applies it to older traces' records, this phase to today's.
+pub(super) fn secret_record(w: &World, record: &Value, port: Option<&Value>, id: &str, name: &str, arriving: &BTreeSet<String>, older: bool) -> Vec<String> {
     let at = format!("{id}.{name}");
     let handle = &record["handle"];
     if port.is_some_and(|port| port["value_type"]["kind"] != "secret") {
@@ -1996,7 +1998,9 @@ fn secret_record(w: &World, record: &Value, port: Option<&Value>, id: &str, name
     match (handle.is_null(), only) {
         (false, Some(only)) if s(&handle["capsule"]) == only => {
             let current = w.get("capsule", only).and_then(|c| integer(&c["revision"]));
-            if integer(&handle["revision"]) != current {
+            let named = integer(&handle["revision"]);
+            let wrong = if older { named.zip(current).is_some_and(|(n, c)| n > c) } else { named != current };
+            if wrong {
                 problems.push(format!("trace names a revision of secret {only} it isn't at"));
             }
         }
@@ -2321,9 +2325,9 @@ mod tests {
         let started = std::time::Instant::now();
         let diagnostics = super::super::check(&docs, docs.len(), false, 0, &schemas, &mut super::super::CheckCache::default());
         let elapsed = started.elapsed();
+        // Every phase runs, confidentiality included, so this also times its walks over the DAG.
         let refused: Vec<_> = diagnostics
             .iter()
-            .filter(|d| d.code != "C_REMAINING_CHECKS_UNIMPLEMENTED")
             .map(|d| (d.code, d.path.clone(), d.message.clone()))
             .collect();
         assert!(refused.is_empty(), "{refused:?}");

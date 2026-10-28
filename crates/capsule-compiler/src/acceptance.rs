@@ -1,6 +1,6 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
 //! Declaration-only test expectations and trace acceptance, without executing effects.
-use super::{logic, nearest, types, World};
+use super::{confidentiality, logic, nearest, types, World};
 use crate::{entries, integer, list, s, schema::Schemas, Diagnostic, Phase};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -290,6 +290,7 @@ fn trace(
     path: &str,
     errors: &mut Vec<Diagnostic>,
     values: &mut types::ValueCache,
+    labels: Option<&confidentiality::Labels>,
 ) {
     let nodes = w.component_nodes(s(&t["target"]["capsule"]));
     let older = integer(&t["world_revision"]).is_some_and(|r| r < w.revision as f64);
@@ -387,8 +388,10 @@ fn trace(
                 if record["secret"] == true {
                     continue;
                 }
+                // A record that had to be redacted is confidentiality's to refuse, whatever its value.
+                let redact = labels.is_some_and(|l| l.must_redact(origin, node, name, source));
                 let mut value_errors = vec![];
-                if shape && origin["secret"] != true && p.unwrap()["value_type"]["kind"] != "secret"
+                if shape && !redact && origin["secret"] != true && p.unwrap()["value_type"]["kind"] != "secret"
                 {
                     types::value(
                         w,
@@ -433,6 +436,12 @@ pub(super) fn check(
         }
     }
     let mut values = BTreeMap::new();
+    // Older traces' open records need the confidentiality labels; today's never reach that check.
+    let older = |t: &Value| integer(&t["world_revision"]).is_some_and(|r| r < w.revision as f64);
+    let labels = (w.traces.iter().any(|e| older(&e.value))
+        || w.table("capsule").values().any(|e| e.value["trace"].is_object() && older(&e.value["trace"])))
+    .then(|| confidentiality::labels(w, ports));
+    let labels = labels.as_ref();
     for e in &w.traces {
         trace(
             w,
@@ -443,6 +452,7 @@ pub(super) fn check(
             &e.path,
             errors,
             &mut values,
+            labels,
         );
     }
     for (id, e) in w.table("capsule") {
@@ -456,6 +466,7 @@ pub(super) fn check(
                 &format!("{}.trace", e.path),
                 errors,
                 &mut values,
+                labels,
             );
         }
     }
@@ -581,6 +592,7 @@ mod tests {
             "trace.trace",
             &mut e,
             &mut cache,
+            None,
         );
         assert!(e.is_empty());
         doc["steps"][0]["exit"] = json!("absent");
@@ -593,6 +605,7 @@ mod tests {
             "trace.trace",
             &mut e,
             &mut cache,
+            None,
         );
         assert!(e
             .iter()
@@ -608,6 +621,7 @@ mod tests {
             "trace.trace",
             &mut e,
             &mut cache,
+            None,
         );
         assert_eq!(e[0].code, "X_TRACE_OLD_SHAPE");
         doc["steps"][0]["exit"] = json!({"secret":true});
@@ -622,6 +636,7 @@ mod tests {
             "trace.trace",
             &mut e,
             &mut cache,
+            None,
         );
         assert!(e.is_empty());
         doc["steps"][0]["inputs"] =
@@ -635,6 +650,7 @@ mod tests {
             "trace.trace",
             &mut e,
             &mut cache,
+            None,
         );
         assert_eq!(e[0].code, "X_TRACE_OLD_SHAPE");
         doc["steps"][0]["inputs"]["renamed"]["secret"] = json!(true);
@@ -652,6 +668,7 @@ mod tests {
             "trace.trace",
             &mut e,
             &mut cache,
+            None,
         );
         assert!(e.is_empty());
         doc["steps"][0]["inputs"] = json!({"in":{"source":{"kind":"port","capsule":"step","port":"in"},"value":"not a bool"}});
@@ -664,6 +681,7 @@ mod tests {
             "trace.trace",
             &mut e,
             &mut cache,
+            None,
         );
         assert_eq!(e[0].code, "X_TRACE_OLD_SHAPE");
         doc["steps"][0]["inputs"] = json!({});
@@ -679,6 +697,7 @@ mod tests {
             "trace.trace",
             &mut e,
             &mut cache,
+            None,
         );
         assert!(e.iter().any(|e| e.code == "X_TRACE_OP"));
         assert!(e.iter().any(|e| e.code == "X_TRACE_LOG"));
@@ -699,6 +718,7 @@ mod tests {
             "trace.trace",
             &mut e,
             &mut cache,
+            None,
         );
         assert_eq!(e[0].code, "X_TRACE_MEMBER");
     }
