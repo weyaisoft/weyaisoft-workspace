@@ -7269,7 +7269,8 @@ files:
 - path: .github/workflows/traceability.yml
   role: support
   mode: inline
-  reason: Authored repository infrastructure under the traceability requirement.
+  reason: Required check with unconditional validation/Python gates, path-filtered PR Cargo/Node steps
+    and lock/toolchain-keyed caches; main pushes and CI configuration changes run every step.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -7417,7 +7418,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed offline Rust build and corpus differential enforcement in the Traceability job
       (ticket 161).
-  reviewed_sha256: c16235da2eb10d00c531bbbd77329b1a1b1dfe3a0eeb3b28ddf30115cccd6ca1
+  reviewed_sha256: 3f038cab6995e9083163b3369dbd1a2f4225b69bed403a929b56d650984d0549
 - path: .gitignore
   role: support
   mode: inline
@@ -7685,8 +7686,8 @@ files:
 - path: PRD/README.md
   role: support
   mode: inline
-  reason: Authored repository infrastructure, merge-driver registration by the lead and byte-preserving
-    newline behaviour for trace-map merges on Windows and Linux.
+  reason: Repository infrastructure, PR CI routing and unconditional main-push checks; merge-driver registration
+    by the lead and byte-preserving trace-map merges on Windows and Linux.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -7724,7 +7725,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Ticket 500 - setup commands beside core.hooksPath (revision 2).
-  reviewed_sha256: 767d6edfc659a22b1987f23f2d6f1e249532be3c03b6791f1f44961e5d8cc5df
+  reviewed_sha256: 48b1691e8fafca88fa9dbea6ef8d34eac1be049496c6c796f8f8c41c3a6cb78c
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -65747,6 +65748,25 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: 3d0e82d57c25171422eb5a49c106d2bd3160a26a76962421838ccc4809357ba6
+- path: scripts/ci_paths.py
+  role: implementation
+  mode: inline
+  reason: Classifies the PR-base Git diff, including CI configuration and filter changes; main pushes
+    bypass filtering. Preserves deleted/renamed source paths and fails on comparison errors.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - preserve required traceability checks while reducing duplicate CI work.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - records validation and Python checks remain unconditional.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - PR merge results are compared against the PR base without remote queries.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - standard-library diff helper controls existing Cargo/Node workflow steps.
+  reviewed_sha256: cc4628cb68e2874c3ab518532856bb0bea7a51fbbffa93b3a02d1afa32a532ca
 - path: scripts/git_hooks.py
   role: implementation
   mode: inline
@@ -66032,6 +66052,28 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 6022e84d81ae9ae4f736151e2ff074465105b7343b12f9aeb27629eb8180ec15
+- path: scripts/tests/test_ci_paths.py
+  role: test
+  mode: inline
+  reason: CI routing tests cover records, source and CI configuration changes, unfiltered main pushes,
+    real Git renames/deletions, comparison failure, hidden processes and unconditional workflow gates.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - prove compiled checks are skipped only outside their documented paths.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - required validation/Python gates remain unconditional and fail-fast.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - real Git diffs preserve changed paths including renamed/deleted code.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - exercise the workflow helper without Actions or account access.
+  - id: TST-0001
+    reviewed_revision: 1
+    review_note: Ticket 512 - routing regressions retain validation coverage and the required job name.
+  reviewed_sha256: 131e046b33abf7dbf6f7a0ebd45ddb231947182cefd8054aaeb209a546d2eaaa
 - path: scripts/tests/test_git_hooks.py
   role: test
   mode: inline
