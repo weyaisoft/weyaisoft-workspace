@@ -7199,7 +7199,19 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: 0047f78757345fd5697ed7d945bf14f9598921460d49062c916794532bd6a6f6
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Ticket 500 - sends PRD/traceability.yaml to the tracemap merge driver (revision 1).
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Ticket 500 - file-map merges go through the documented driver (revision 1).
+  - id: ARC-0004
+    reviewed_revision: 2
+    review_note: Ticket 500 - the attribute that selects scripts/merge_trace_map.py (revision 2).
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Ticket 500 - maps the trace map to merge=tracemap (revision 2).
+  reviewed_sha256: fb0008a40efde63743b66e37e46efdb2859001e3abaf68ceef51bacf6e71649a
 - path: .githooks/pre-commit
   role: implementation
   mode: inline
@@ -7698,7 +7710,19 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: b6b6ef154920658f40155d495694257b9215fd2176c496911ce4644fc01a1c0b
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Ticket 500 - documents the file map's merge driver (revision 1).
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Ticket 500 - registration, hash-only merges and GitHub's limits (revision 1).
+  - id: ARC-0004
+    reviewed_revision: 2
+    review_note: Ticket 500 - how scripts/merge_trace_map.py is registered and behaves (revision 2).
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Ticket 500 - setup commands beside core.hooksPath (revision 2).
+  reviewed_sha256: 45e896c49a8d3e81d37c3863c859fb9b37486f03f2231093e16432e6203ca082
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -63952,6 +63976,24 @@ files:
     reviewed_revision: 1
     review_note: Ticket 96 - the mapper follows the validator's vendored coverage rule (revision 1).
   reviewed_sha256: c5444826948cbb15ba421882abe8bf9cf7e86745606a0d4155cd08e31e06b885
+- path: scripts/merge_trace_map.py
+  role: implementation
+  mode: inline
+  reason: Git merge driver that merges PRD/traceability.yaml entry by entry, keyed by path.
+  references:
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Ticket 500 - keeps the file map true when parallel tickets merge (revision 1).
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Ticket 500 - a file-map merge stays checkable; real conflicts are marked per entry.
+  - id: ARC-0004
+    reviewed_revision: 2
+    review_note: Ticket 500 - reuses the validator's YAML loader and writes in the hash script's format.
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Ticket 500 - records tooling beside map_new_files.py; leaves hashes to the refresh.
+  reviewed_sha256: 358bbf4ad08f5923c41839a5931978f982e58b3036949c889a0e8c4dcffd074b
 - path: scripts/requirements.lock
   role: support
   mode: inline
@@ -64240,6 +64282,27 @@ files:
     reviewed_revision: 1
     review_note: Ticket 96 - regression test for the vendored mode against revision 1.
   reviewed_sha256: 759a3a81d98f12318ea3e6e05be3ca0383291ea1aefaf9c423fef089b0c7dec7
+- path: scripts/tests/test_merge_trace_map.py
+  role: test
+  mode: inline
+  reason: Real merges through the trace map merge driver in throwaway Git repositories.
+  references:
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Ticket 500 - checks the file map survives parallel tickets' merges (revision 1).
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Ticket 500 - clean, conflicting and hash-only merges, then validation (revision 1).
+  - id: ARC-0004
+    reviewed_revision: 2
+    review_note: Ticket 500 - drives the script through Git's merge driver interface (revision 2).
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Ticket 500 - covers the driver, including the real 477/457 merge (revision 2).
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: Ticket 500 - records-tooling acceptance tests; revision 3 doesn't name the driver yet.
+  reviewed_sha256: 9fef0f59c0bae5302969923571f424c49f2f779987eb1e1d486c10f8703793a6
 - path: scripts/tests/test_session_brief.py
   role: test
   mode: inline
