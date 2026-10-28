@@ -128,10 +128,16 @@ actions, types, settings, triggers, errors, renderers, log levels, capsules), wi
 only among logic-raised events; the confidentiality phase's `C_SECRET_EFFECT` (the
 actions the secret lists); and, added by ticket 373, `T_UNIT` (the declared units),
 `S_DOCUMENT` (the world document tags of the installed schema index) and the schema
-refusal of a misspelt logic op (`S_ALTERNATIVE` on a capsule's or a put's op, `S_ENUM`
-on a type's): the loaded core catalogue's ops that the installed capsule schema allows,
-wherever an op sits - capsules, types, a package's types and capsules, a change set's
-puts. The differential
+refusal of a misspelt logic op (`S_ALTERNATIVE` on a capsule's op object, `S_ENUM` on
+an op name): the loaded core catalogue's ops that the installed capsule schema allows,
+or in a core catalogue every op the schema allows, since its signatures are what is
+checked. The places come from the schemas, by walking a document alongside its schema to
+every value typed as the capsule schema's `Op` or `OpName`: a capsule's logic op and its
+trace's step ops, wherever the capsule sits (alone, in a change set's puts, in a core
+catalogue's or a package's capsules); a type's logic op, alone or in a core catalogue's
+or a package's types; a core op signature's name; and a trace's step ops. A unit test
+lists those places from the installed schemas and fails when one is added untested. The
+differential
 checks that every suggestion list validate.mjs gives is one capc gives in the same
 phase; capc also suggests where validate.mjs gives none (unknown ops, types, units and
 document tags).
