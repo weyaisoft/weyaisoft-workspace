@@ -62016,7 +62016,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 3192dda10911ef8634d5ffc9c8dbdd4d63f53157b58f3a7b11e06af20568af68
+  reviewed_sha256: b682136b4af1e1fa806e96fe1660d34be094948fd05059626c6f114fb9ace97e
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -68283,6 +68283,72 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 native call timing, per-phase heap and sampled RSS with retained observations.
   reviewed_sha256: d18d3f6ca8067ce1d738ad43ff259f4d57ee02a4594c2d097b76448281958eb2
+- path: fork/capsule-store/results-host-build94.json
+  role: support
+  mode: manifest
+  reason: Raw measurement record written by run-fork.py; JSON can't hold a trace comment.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: fda8fec3b6128250c4eec8ba764a2009f6fae04cfef7c348ce157e1c3bd39f12
 - path: fork/capsule-store/results-native-recheck.json
   role: support
   mode: generated
@@ -68620,7 +68686,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
       API gap.
-  reviewed_sha256: a5378f01038f45ee97b6f10b3df8fe11d85ae7d8b3ecda259216b64bbf376325
+  reviewed_sha256: a345cc39f37d4187047da427a52033fb1970aa2952916b76c87060dd94353639
 - path: fork/capsule-store/run-fork.py
   role: implementation
   mode: inline
@@ -69365,7 +69431,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 215e3e25591ba1007e8062b51fe2c5d8a7532ccc077b4a93296d3f0e1e8f0f04
+  reviewed_sha256: 9fc37c6d9a4eafaf7ef887084b32273755067fb7144c2808a008ff76d5920db8
 - path: packages/cas/failures.yaml
   role: support
   mode: inline
