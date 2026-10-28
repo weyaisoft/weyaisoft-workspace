@@ -8,7 +8,8 @@ type Trigger = { kind: 'chord'; chord: Chord } | { kind: 'sequence'; steps: Chor
   { kind: 'hold_wheel'; hold: Modifier[]; preview?: boolean } |
   { kind: 'hold_click'; hold: Modifier[]; button: 'left' | 'middle' | 'right' } | { kind: 'long_press'; ms: number }
 interface Binding { trigger: Trigger; target: Fields; scope: 'global' | 'focused' | 'hovered'; enabled?: boolean }
-interface Use { keymap: string; index: number; capsule: string; binding: Binding }
+// owner uses the keymap; capsule is the one the raised target is for (the focused one, for global keys).
+interface Use { keymap: string; index: number; owner: string; capsule: string; binding: Binding }
 export interface Raised {
   capsule: string; keymap: string; scope: Binding['scope']; trigger: Trigger; target: Fields
   direction?: 'back' | 'forward'; steps?: number; pointer?: { x: number; y: number }
@@ -23,6 +24,7 @@ declare global { interface Window { capsuleInput?: () => InputSnapshot } }
 const modifiers: Modifier[] = ['alt', 'ctrl', 'meta', 'shift']
 const keyPattern = new RegExp(keymapSchema.$defs.Key.pattern)
 const mods = (event: KeyboardEvent | MouseEvent) => modifiers.filter(m => event[`${m}Key` as 'altKey'])
+const held = (hold: Modifier[], event: KeyboardEvent | MouseEvent) => [...hold].sort().join('+') === mods(event).join('+')
 const chordKey = (chord: Chord) => [...(chord.modifiers ?? []).slice().sort(), chord.key].join('+')
 function validTrigger(value: Fields): boolean {
   const hold = (v: unknown) => Array.isArray(v) && v.length > 0 && v.every(m => modifiers.includes(m))
@@ -37,16 +39,19 @@ function validTrigger(value: Fields): boolean {
     default: return false
   }
 }
+// The key the user sees comes first. Shifted or Alt-composed characters fall back to the physical key.
 function key(event: KeyboardEvent): string | undefined {
   const names: Record<string, string> = { ' ': 'space', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
-    PageUp: 'page_up', PageDown: 'page_down', ContextMenu: 'context_menu', Escape: 'escape',
+    PageUp: 'page_up', PageDown: 'page_down', ContextMenu: 'context_menu',
     '-': 'minus', '=': 'equals', ',': 'comma', '.': 'period', '/': 'slash', '\\': 'backslash', ';': 'semicolon',
     "'": 'quote', '`': 'backquote', '[': 'bracket_left', ']': 'bracket_right' }
-  const punctuation: Record<string, string> = { Minus: 'minus', Equal: 'equals', Comma: 'comma', Period: 'period',
+  const codes: Record<string, string> = { Minus: 'minus', Equal: 'equals', Comma: 'comma', Period: 'period',
     Slash: 'slash', Backslash: 'backslash', Semicolon: 'semicolon', Quote: 'quote', Backquote: 'backquote',
-    BracketLeft: 'bracket_left', BracketRight: 'bracket_right' }
-  const value = punctuation[event.code] ?? names[event.key] ?? event.key.toLowerCase()
-  return keyPattern.test(value) ? value : undefined
+    BracketLeft: 'bracket_left', BracketRight: 'bracket_right', Space: 'space' }
+  const shown = names[event.key] ?? event.key.toLowerCase()
+  if (keyPattern.test(shown)) return shown
+  const physical = codes[event.code] ?? /^(?:Key([A-Z])|Digit([0-9]))$/.exec(event.code)?.slice(1).find(Boolean)?.toLowerCase()
+  return physical && keyPattern.test(physical) ? physical : undefined
 }
 function signature(trigger: Trigger): string {
   switch (trigger.kind) {
@@ -66,7 +71,7 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   const maps = new Map<string, Binding[]>(), reported = new Set<string>()
   let history: { key: string; time: number }[] = []
   let preview: { use: Use; steps: number } | undefined
-  let press: { pointer: number; x: number; y: number; timer: ReturnType<typeof setTimeout> } | undefined
+  let press: { pointer: number; capsule: string; timer: ReturnType<typeof setTimeout> } | undefined
   let suppressClick = false
   const drawn = () => [...root.querySelectorAll<HTMLElement>('[data-capsule-id]')].concat(root)
     .filter(e => elements.get(e.dataset.capsuleId!) === e && e.isConnected && !e.closest('[hidden], [inert]'))
@@ -105,17 +110,17 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   }
   function active(): Use[] {
     const uses: Use[] = []
-    const add = (id: string, capsule: string, builtin = false) => bindings(id, capsule).forEach((binding, index) => {
+    // The built-in keymap belongs to the app, so its focused and hovered keys follow whichever capsule has them.
+    const add = (id: string, owner: string, builtin = false) => bindings(id, owner).forEach((binding, index) => {
       if (binding.enabled === false) return
-      const source = binding.scope === 'global' ? state.focused ?? rootId :
-        builtin ? (binding.scope === 'focused' ? state.focused : state.hovered) : capsule
-      if (!source || (!builtin && binding.scope === 'focused' && !inScope(capsule, state.focused)) ||
-        (!builtin && binding.scope === 'hovered' && !inScope(capsule, state.hovered))) return
+      const scope = binding.scope, here = scope === 'focused' ? state.focused : state.hovered
+      const capsule = scope === 'global' ? state.focused ?? rootId : builtin ? here : owner
+      if (!capsule || (!builtin && scope !== 'global' && !inScope(owner, here))) return
       const existing = uses.findIndex(use => use.keymap === id && use.index === index)
-      const use = { keymap: id, index, capsule: source, binding }
-      // Reusing one keymap is one binding, with the closest scoped owner. Distinct bindings still clash.
+      const use = { keymap: id, index, owner, capsule, binding }
+      // Reusing one keymap is one binding, with the closest using capsule. Distinct bindings still clash.
       if (existing < 0) uses.push(use)
-      else if (depth(source) > depth(uses[existing].capsule)) uses[existing] = use
+      else if (depth(owner) > depth(uses[existing].owner)) uses[existing] = use
     })
     if (image.capsules['keymaps.default']) add('keymaps.default', rootId, true)
     for (const element of drawn()) {
@@ -125,11 +130,11 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     return uses
   }
   function clash(uses: Use[]) {
-    const identity = uses.map(use => `${use.keymap}/${use.index}/${use.capsule}`).sort().join('|')
+    const identity = uses.map(use => `${use.keymap}/${use.index}/${use.owner}`).sort().join('|')
     if (reported.has(identity)) return
     reported.add(identity)
     const detail = { keys: [...new Set(uses.map(use => signature(use.binding.trigger)))],
-      keymaps: [...new Set(uses.map(use => use.keymap))], capsules: [...new Set(uses.map(use => use.capsule))] }
+      keymaps: [...new Set(uses.map(use => use.keymap))], capsules: [...new Set(uses.map(use => use.owner))] }
     state.clashes.push(detail)
     root!.dispatchEvent(new CustomEvent('capsule-keymap-clash', { detail: structuredClone(detail), bubbles: true }))
   }
@@ -169,9 +174,10 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   }
   function keydown(event: KeyboardEvent) {
     if (!withinApp(event.target) || event.defaultPrevented || event.isComposing) return
-    if (event.repeat) { if (event.key === 'Tab') event.preventDefault(); return }
     const name = key(event)
     if (!name) return
+    // A held key raises its binding once. Only Tab repeats, to keep moving focus.
+    if (event.repeat && name !== 'tab') return
     const now = Date.now(), token = chordKey({ key: name, modifiers: mods(event) })
     history = [...history.filter(step => now - step.time <= 1000), { key: token, time: now }].slice(-3)
     const complete: { use: Use; span: number }[] = [], pending: { use: Use; span: number }[] = []
@@ -202,18 +208,20 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   }
   function keyup(event: KeyboardEvent) {
     if (!preview || preview.use.binding.trigger.kind !== 'hold_wheel') return
-    if (preview.use.binding.trigger.hold.every(m => mods(event).includes(m))) return
+    if (preview.use.binding.trigger.hold.every(m => event[`${m}Key` as 'altKey'])) return
     const pending = preview; cancelPreview()
     if (pending.steps && elements.get(pending.use.capsule)?.isConnected)
       dispatch(pending.use, { direction: pending.steps > 0 ? 'forward' : 'back', steps: Math.abs(pending.steps) })
   }
   function wheel(event: WheelEvent) {
-    if (!withinApp(event.target) || event.defaultPrevented || !event.deltaY) return
-    const uses = active().filter(use => use.binding.trigger.kind === 'hold_wheel' && use.binding.trigger.hold.every(m => mods(event).includes(m)))
+    // Some browsers turn Shift + wheel into a sideways scroll, so either axis counts as the notch.
+    const delta = event.deltaY || event.deltaX
+    if (!withinApp(event.target) || event.defaultPrevented || !delta) return
+    const uses = active().filter(use => use.binding.trigger.kind === 'hold_wheel' && held(use.binding.trigger.hold, event))
     if (!uses.length) return
     event.preventDefault()
     if (uses.length > 1) { cancelPreview(); clash(uses); return }
-    const use = uses[0], step = Math.sign(event.deltaY), trigger = use.binding.trigger
+    const use = uses[0], step = Math.sign(delta), trigger = use.binding.trigger
     if (trigger.kind === 'hold_wheel' && trigger.preview) {
       if (preview && (preview.use.keymap !== use.keymap || preview.use.index !== use.index || preview.use.capsule !== use.capsule)) cancelPreview()
       preview = { use, steps: (preview?.steps ?? 0) + step }
@@ -230,7 +238,7 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     const use = uses[0]
     if (use?.binding.trigger.kind === 'long_press') {
       const pointer = { x: event.pageX, y: event.pageY }
-      press = { pointer: event.pointerId, x: event.clientX, y: event.clientY, timer: setTimeout(() => {
+      press = { pointer: event.pointerId, capsule: id, timer: setTimeout(() => {
         press = undefined
         if (active().some(current => current.keymap === use.keymap && current.index === use.index && current.capsule === use.capsule)) {
           suppressClick = true; fire([use], { pointer })
@@ -239,18 +247,19 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     }
   }
   function pointermove(event: PointerEvent) {
-    if (press && (event.pointerId !== press.pointer || event.clientX !== press.x || event.clientY !== press.y)) cancelPress()
+    // The browser's own pan threshold ends a touch press with pointercancel; leaving the capsule ends any press.
+    if (press && (event.pointerId !== press.pointer || owner(event.target) !== press.capsule)) cancelPress()
   }
   function click(event: MouseEvent) {
     if (!withinApp(event.target) || event.defaultPrevented) return
     if (suppressClick) { event.preventDefault(); suppressClick = false; return }
     const button = ['left', 'middle', 'right'][event.button]
-    const uses = active().filter(use => use.binding.trigger.kind === 'hold_click' && use.binding.trigger.button === button && use.binding.trigger.hold.every(m => mods(event).includes(m)))
+    const uses = active().filter(use => use.binding.trigger.kind === 'hold_click' && use.binding.trigger.button === button && held(use.binding.trigger.hold, event))
     if (uses.length) { event.preventDefault(); fire(uses, { pointer: { x: event.pageX, y: event.pageY } }) }
   }
   function contextmenu(event: MouseEvent) {
     if (!withinApp(event.target)) return
-    if (suppressClick || active().some(use => use.binding.trigger.kind === 'hold_click' && use.binding.trigger.button === 'right' && use.binding.trigger.hold.every(m => mods(event).includes(m)))) event.preventDefault()
+    if (suppressClick || active().some(use => use.binding.trigger.kind === 'hold_click' && use.binding.trigger.button === 'right' && held(use.binding.trigger.hold, event))) event.preventDefault()
   }
   function reset() { history = []; cancelPreview(); cancelPress(); state.focused = undefined; state.hovered = undefined; suppressClick = false }
   function refocus() { state.focused = owner(doc.activeElement); scan() }

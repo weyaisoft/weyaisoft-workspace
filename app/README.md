@@ -36,7 +36,8 @@ Settings resolve the image's fixed catalogue, type and own layers, respecting th
 Shared, personal and override descriptors are not invented values; subscription-backed layers come later.
 The components draw static labels and host contents, plus declared ports for logic nodes and explicitly labelled
 menu items. Table/chart data sources and control kinds are undecided in the current contracts; this stage does
-not fabricate rows, series, values or actions. Logic, generic interaction mechanics and theme tokens remain later work.
+not fabricate rows, series, values or actions. Focus and keys are below; logic, menus, pop-outs, drag and drop,
+resize and theme tokens remain later work.
 
 ## Registry and input contracts
 
@@ -65,6 +66,56 @@ outer elements afresh, including capsule errors and compact dock labels. Hidden/
 There is no polling or retained geometry. Every registered outer element has `data-capsule-id` and `data-renderer`;
 host wrappers and renderer markup belong to their enclosing capsule. The function is removed on unmount.
 
+## Focus and keys
+
+`src/keys.ts` attaches one controller to the drawn app. Every drawn capsule's outer element can take focus and
+nothing else is made focusable. Tab and Shift+Tab move through the drawn capsules in document order, which is
+placement order, wrapping at either end; capsules that are not displayed are skipped. Focus that lands inside a
+capsule's markup moves to the capsule. The focused capsule has a blue outline.
+
+Bindings come only from keymap capsules in the image: `keymaps.default` is always active, and each drawn capsule
+adds the keymap its `interaction.keymap` resolves to (the fixed layers, as for every setting; `off` adds none).
+A reused keymap counts once, at the innermost capsule using it. Scopes follow the schema: global anywhere in the
+app, acting on the focused capsule or the app; focused while focus is in the using capsule or inside it; hovered
+while the pointer is over it. The built-in keymap's focused and hovered keys follow whichever capsule has focus
+or the pointer. A keymap that is missing, or a binding the schema does not allow, is listed under `errors` and
+not used.
+
+Call `window.capsuleInput()` beside `window.capsuleBoxes()`. It returns a copy of:
+
+```text
+{ focused, hovered, raised: [{ capsule, keymap, scope, trigger, target, direction?, steps?, pointer? }],
+  preview?, clashes: [{ keys, keymaps, capsules }], errors: [{ capsule, keymap, message }] }
+```
+
+A bound key raises its declared target (action, setting, menu or capsule) through one dispatch point. It is
+appended to `raised` and sent as a bubbling `capsule-dispatch` event from the capsule; nothing else runs. Later
+stages connect logic there. Two active bindings with the same trigger, or a key that both completes one binding
+and starts a longer sequence, are a clash: they raise nothing and are listed once (also as a
+`capsule-keymap-clash` event), with the keys, the keymaps and the capsules using them. Static clashes are found
+whenever focus or the pointer changes; prefix clashes when the key is pressed.
+
+Triggers:
+- chord: the key as shown, or the physical key when Shift or Alt changes the character (Shift+1 is `1`).
+  Held keys raise once; only Tab repeats.
+- sequence: each step within one second of the first; a started sequence holds back the key's default.
+- hold + wheel: exactly the held modifiers. Each wheel event is one step, down forward and up back; either axis
+  counts, since some browsers turn Shift + wheel sideways. With `preview`, `preview` shows the running total and
+  one record is raised when a held key is let go; losing window focus or focus moving drops it.
+- hold + click: exactly the held modifiers and the button, recording the page position.
+- long press: the primary button held on one capsule for `ms`. Releasing, a browser pointer cancel, or leaving
+  the capsule ends it. The click that follows a long press is swallowed.
+
+Not supported yet:
+- keys the browser or operating system keep (Ctrl+W, Ctrl+T, Alt+F4, Ctrl+Alt+Delete and the like) never reach
+  the page; the validator refuses binding them.
+- precision touchpads send many small wheel events per gesture, so one swipe can be many steps.
+- right-button hold + click depends on the browser sending `auxclick` after a prevented context menu; macOS
+  Ctrl+click arrives as a right click.
+- a long press that starts on a touch screen may be taken over by the browser's own long-press menu or text
+  selection.
+- store-backed keymap layers (shared, personal, override) are descriptors in the image and are not read yet.
+
 ## Rebuild the demo
 
 From the repository root:
@@ -83,6 +134,9 @@ For the lead's browser check, load the default image at widths 1440 and 375 px, 
 horizontal overflow, and inspect `window.capsuleBoxes()` before and after scrolling/resizing. Compare ids with
 the drawn `data-capsule-id` elements and check the measured corners against their boxes. Seats verify the map's
 arithmetic with mocked rectangles; actual browser pixels, responsiveness and screenshots require this browser check.
+Then press Tab and Shift+Tab, check the outline on each focused capsule at both widths, and read
+`window.capsuleInput()` after Escape, Ctrl+Shift+D and Ctrl+Alt + wheel (released). jsdom has no layout or
+PointerEvent, so seats test focus order, triggers and records with synthetic events.
 
 ## Install, build and test (offline)
 
