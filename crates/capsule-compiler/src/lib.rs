@@ -384,6 +384,46 @@ pub fn emit(options: &Options) -> Result<Vec<u8>, Report> {
     Session::new(options).emit(&options.inputs, options.world_revision)
 }
 
+// trace: BRN-0017 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0050 ARC-0023 IMP-0028
+/// The capability matrix's four files as canonical JSON, with the contract errors that fail it and how many discovery
+/// gaps it reports (capsuleer-schemas/matrix, which matrix.mjs also writes).
+pub struct Matrix {
+    pub files: Vec<(&'static str, String)>,
+    pub contract_errors: Vec<String>,
+    pub discovery_gaps: usize,
+}
+impl Matrix {
+    /// Why a matrix directory isn't this matrix: a JSON file that isn't one of its files, or one of its files missing
+    /// or different, each named.
+    pub fn differences(&self, directory: &Path) -> Vec<String> {
+        let mut errors = vec![];
+        for path in json_files(directory) {
+            let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            if !self.files.iter().any(|(file, _)| *file == name) {
+                errors.push(format!("unexpected matrix file: {name}"));
+            }
+        }
+        for (name, text) in &self.files {
+            if fs::read(directory.join(name)).ok().as_deref() != Some(text.as_bytes()) {
+                errors.push(format!("matrix differs: {name}; run capc matrix"));
+            }
+        }
+        errors
+    }
+}
+/// The capability matrix of the schemas root's baseline, generated only after the complete checker accepts it.
+pub fn matrix(options: &Options) -> Result<Matrix, Report> {
+    let root = &options.root;
+    let mut sources: Vec<String> = ["catalogue/settings.json", "catalogue/setting-ledger.json", "catalogue/text.en-GB.json", "catalogue/core.json"]
+        .map(String::from)
+        .into();
+    for folder in ["themes", "examples/valid", "schemas"] {
+        sources.extend(json_files(&root.join(folder)).iter().filter_map(|p| p.file_name()).map(|n| format!("{folder}/{}", n.to_string_lossy())));
+    }
+    sources.sort_by(|a, b| canonical::text_order(a, b));
+    Session::new(options).matrix(sources)
+}
+
 /// Check independent worlds against one immutable, parsed and schema-checked baseline.
 /// Files and schemas are a snapshot for this batch; trial worlds never share mutations.
 pub struct Session {
@@ -414,6 +454,17 @@ impl Session {
         self.checks_cache.capture_image(false);
         if !report.accepted() { return Err(report); }
         self.checks_cache.image(&self.schemas).map_err(|errors| stop(errors, report.documents))
+    }
+    /// The capability matrix of this session's baseline, after the complete checker accepts it; `sources` are the
+    /// files it was read from, relative to the schemas root, as report.json lists them.
+    pub fn matrix(&mut self, sources: Vec<String>) -> Result<Matrix, Report> {
+        self.checks_cache.capture_image(true);
+        let report = self.check_parsed(vec![], 0);
+        self.checks_cache.capture_image(false);
+        if !report.accepted() {
+            return Err(report);
+        }
+        resolve::matrix(&mut self.checks_cache, &self.schemas, sources).map_err(|errors| stop(errors, report.documents))
     }
     /// As new, from documents instead of a schemas root, for a host without a file system (the compiler in
     /// WebAssembly): the schema set as (file name, JSON text), schemas/index.json's text, and the baseline documents as
