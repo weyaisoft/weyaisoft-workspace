@@ -86,9 +86,33 @@ fn at_named<'a>(doc: &'a Value, pointer: &str) -> Option<&'a Value> {
         _ => node.get(key),
     })
 }
-/// Pins the compiler gives each capsule, against an image's: each missing, wrong or extra pin, worded as
-/// app-image.test.mjs's pinErrors words it.
-fn pin_errors(image: &Value, compiled: &Value) -> Vec<String> {
+/// pinErrors: an image's pins against the pins its own declarations need. The compiler has no check of a given image's
+/// pins, so each declaration that differs from its capsule in the world `docs` is put back into that world, and the
+/// compiler's emission of the edited world gives each declaration's residual references with their targets' revisions
+/// (`original`, the emission of `docs`, serves when none differs). Each missing, wrong or extra pin is worded as
+/// app-image.test.mjs's pinErrors words it; an edited world the compiler refuses gives its refusals instead.
+fn pin_errors(image: &Value, docs: &[(String, Value)], original: &Value) -> Vec<String> {
+    let mut edited = docs.to_vec();
+    let mut changed = false;
+    for (id, entry) in image["capsules"].as_object().unwrap() {
+        let c = capsule_mut(&mut edited, id);
+        if *c != entry["declaration"] {
+            *c = entry["declaration"].clone();
+            changed = true;
+        }
+    }
+    let derived;
+    let compiled = if changed {
+        match emit(&edited) {
+            Ok(bytes) => {
+                derived = serde_json::from_slice::<Value>(&bytes).unwrap();
+                &derived
+            }
+            Err(report) => return reasons(&report),
+        }
+    } else {
+        original
+    };
     let mut errs = vec![];
     for (id, entry) in image["capsules"].as_object().unwrap() {
         let (want, have) = (&compiled["capsules"][id]["pins"], &entry["pins"]);
@@ -124,8 +148,10 @@ fn the_image_schema_carries_every_capsule_field() {
 fn a_future_capsule_field_is_carried_once_the_capsule_schema_has_it() {
     let (set, _) = schemas();
     let (_, mut image) = committed("damp-and-loop.json");
+    let unknown = |errs: Vec<String>| errs.iter().any(|e| e.ends_with("unknown field future_field"));
+    assert!(!unknown(image_errors(&schema_set(), &image)), "the unedited image has no future field to refuse");
     image["capsules"]["monitor.damp"]["declaration"]["future_field"] = json!({"level": "debug"});
-    assert!(!image_errors(&schema_set(), &image).is_empty(), "today's capsule schema refuses the unknown future field");
+    assert!(unknown(image_errors(&schema_set(), &image)), "today's capsule schema refuses the unknown future field");
     let grown: Vec<(String, String)> = set
         .into_iter()
         .map(|(n, t)| {
@@ -157,7 +183,7 @@ fn each_valid_image_holds_exactly_its_world() {
         assert_eq!(reasons(&check(&docs, &[])), Vec::<String>::new(), "{name}: its world is valid on its own");
         let compiled = compiled(&docs);
         assert_eq!(image["built_against"], compiled["built_against"], "{name} records the catalogue, core and schema index it was built against");
-        assert_eq!(pin_errors(&image, &compiled), Vec::<String>::new(), "{name} pins every residual capsule reference");
+        assert_eq!(pin_errors(&image, &docs, &compiled), Vec::<String>::new(), "{name} pins every residual capsule reference");
         let w = world_of(&docs);
         assert_eq!(keys(&image["capsules"]), w.capsules.keys().cloned().collect::<Vec<_>>(), "{name}: every capsule in the world, and only those");
         for (id, entry) in image["capsules"].as_object().unwrap() {
@@ -418,42 +444,43 @@ fn the_schema_index_follows_the_schemas_an_image_uses() {
     assert_eq!(digest(&menu_bump, &shaped), digest(&base, &shaped), "a record holding menu-shaped text adds no menu dependency");
 }
 
-/// The compiler's pins for one capsule of the damp-and-loop world with these declaration fields set.
-fn pins_with(image: &str, capsule: &str, fields: Value) -> Value {
-    let mut docs = world(files(image));
-    let c = capsule_mut(&mut docs, capsule);
-    for (k, v) in fields.as_object().unwrap() {
-        let mut keys = steps(k);
-        let last = keys.pop().unwrap();
-        let parent = keys.iter().fold(&mut *c, |node, key| &mut node[key.as_str()]);
-        parent[last.as_str()] = v.clone();
-    }
-    compiled(&docs)["capsules"][capsule]["pins"].clone()
-}
-
 #[test]
-fn residual_references_are_pinned_by_declared_type() {
+fn residual_references_need_pins_by_declared_type() {
+    // Each case edits a committed image's declaration, as app-image.test.mjs does, and its pins are checked against
+    // that edited declaration: refused without the pin, accepted once pinned.
+    let pins = |image: &Value, base: &str| {
+        let docs = world(files(base));
+        pin_errors(image, &docs, &compiled(&docs))
+    };
     // Text that happens to equal a capsule id is prose, not a reference, and needs no pin.
-    let before = compiled(&world(files("alerts-and-errors.json")))["capsules"]["alerts.on_alert.one"]["pins"].clone();
-    assert_eq!(pins_with("alerts-and-errors.json", "alerts.on_alert.one", json!({"/text/description": "errorcases.uncaught.wait"})), before, "a description equal to a capsule id needs no pin");
-    // A setting value typed as a ref to capsule is pinned.
-    let pins = pins_with("damp-and-loop.json", "monitor.damp.gate", json!({"/values": {"interaction.menu": "menus.default"}}));
-    assert_eq!(pins["/declaration/values/interaction.menu"], json!({"capsule": "menus.default", "revision": 1}), "a setting value typed as a ref to capsule needs a pin");
-    // A keymap target that sets a setting carries a value of that setting's type: setting interaction.menu names a
+    let mut prose = committed("alerts-and-errors.json").1;
+    prose["capsules"]["alerts.on_alert.one"]["declaration"]["text"]["description"] = json!("errorcases.uncaught.wait");
+    assert_eq!(pins(&prose, "alerts-and-errors.json"), Vec::<String>::new(), "a description equal to a capsule id needs no pin");
+    let damp = "damp-and-loop.json";
+    // A setting value typed as a ref to capsule needs a pin.
+    let mut typed = committed(damp).1;
+    typed["capsules"]["monitor.damp.gate"]["declaration"]["values"] = json!({"interaction.menu": "menus.default"});
+    assert_eq!(pins(&typed, damp), ["monitor.damp.gate: /declaration/values/interaction.menu names menus.default but has no pin"], "a setting value typed as a ref to capsule needs a pin");
+    typed["capsules"]["monitor.damp.gate"]["pins"] = json!({"/declaration/values/interaction.menu": {"capsule": "menus.default", "revision": 1}});
+    assert_eq!(pins(&typed, damp), Vec::<String>::new(), "and passes once pinned");
+    // A keymap target that sets a setting carries a value of that setting's type, so setting interaction.menu names a
     // capsule; a text setting set to a capsule-id-shaped string doesn't.
-    let keys = json!({"/state_fields": {"keys": {"lifetime": "session", "audience": "local", "value_type": {"kind": "keymap"}, "default": {"bindings": [
+    let mut keymap = committed(damp).1;
+    keymap["capsules"]["monitor.damp.gate"]["declaration"]["state_fields"] = json!({"keys": {"lifetime": "session", "audience": "local", "value_type": {"kind": "keymap"}, "default": {"bindings": [
         {"scope": "focused", "trigger": {"kind": "chord", "chord": {"key": "m"}}, "target": {"kind": "setting", "setting": "interaction.menu", "do": "set", "value": "menus.default"}},
-        {"scope": "focused", "trigger": {"kind": "chord", "chord": {"key": "n"}}, "target": {"kind": "setting", "setting": "text.name", "do": "set", "value": "menus.default"}}]}}}});
-    let pins = pins_with("damp-and-loop.json", "monitor.damp.gate", keys);
+        {"scope": "focused", "trigger": {"kind": "chord", "chord": {"key": "n"}}, "target": {"kind": "setting", "setting": "text.name", "do": "set", "value": "menus.default"}}]}}});
     let set = "/declaration/state_fields/keys/default/bindings/0/target/value";
-    assert_eq!(pins[set], json!({"capsule": "menus.default", "revision": 1}), "a keymap target setting a capsule-typed setting is pinned");
-    assert!(pins.get(set.replace("/0/", "/1/")).is_none(), "one setting text is not");
+    assert_eq!(pins(&keymap, damp), [format!("monitor.damp.gate: {set} names menus.default but has no pin")], "a keymap target setting a capsule-typed setting needs a pin; one setting text does not");
+    keymap["capsules"]["monitor.damp.gate"]["pins"] = json!({set: {"capsule": "menus.default", "revision": 1}});
+    assert_eq!(pins(&keymap, damp), Vec::<String>::new(), "and passes once pinned");
     // A reference nested in a list of records is found by the record field's type; a text field beside it is not.
-    let links = json!({"/state_fields": {"links": {"lifetime": "session", "audience": "local", "value_type": {"kind": "list", "max_items": 4, "item": {"kind": "object", "fields": {
-        "target": {"kind": "ref", "to": "capsule"}, "note": {"kind": "text", "max_bytes": 64, "format": "plain"}}}}, "default": [{"target": "menus.default", "note": "menus.default"}]}}});
-    let pins = pins_with("damp-and-loop.json", "monitor.damp.gate", links);
-    assert_eq!(pins["/declaration/state_fields/links/default/0/target"], json!({"capsule": "menus.default", "revision": 1}), "a capsule ref inside a record inside a list is pinned");
-    assert!(pins.get("/declaration/state_fields/links/default/0/note").is_none());
+    let mut nested = committed(damp).1;
+    nested["capsules"]["monitor.damp.gate"]["declaration"]["state_fields"] = json!({"links": {"lifetime": "session", "audience": "local", "value_type": {"kind": "list", "max_items": 4, "item": {"kind": "object", "fields": {
+        "target": {"kind": "ref", "to": "capsule"}, "note": {"kind": "text", "max_bytes": 64, "format": "plain"}}}}, "default": [{"target": "menus.default", "note": "menus.default"}]}});
+    let item = "/declaration/state_fields/links/default/0/target";
+    assert_eq!(pins(&nested, damp), [format!("monitor.damp.gate: {item} names menus.default but has no pin")], "a capsule ref inside a record inside a list needs a pin");
+    nested["capsules"]["monitor.damp.gate"]["pins"] = json!({item: {"capsule": "menus.default", "revision": 1}});
+    assert_eq!(pins(&nested, damp), Vec::<String>::new(), "and passes once pinned");
 }
 
 #[test]
@@ -461,16 +488,34 @@ fn each_refused_image_fails_for_its_stated_reason() {
     let refused = json_in("examples/app-image/invalid");
     assert!(refused.len() >= 5, "refused images exist");
     let set = schema_set();
-    let mut compiled_of: BTreeMap<String, Value> = BTreeMap::new();
+    let mut worlds: BTreeMap<String, (Vec<(String, Value)>, Value)> = BTreeMap::new();
     let mut wrong = vec![];
     for name in refused {
         let spec = read(format!("examples/app-image/invalid/{name}"));
         let base = spec["base"].as_str().unwrap();
-        let compiled = compiled_of.entry(base.into()).or_insert_with(|| compiled(&world(files(base)))).clone();
-        let mut copy = committed(base).1;
-        apply(&mut copy, &spec["changes"]);
-        let refusals = |image: &Value| [image_errors(&set, image), pin_errors(image, &compiled)].concat();
+        let (docs, compiled) = &*worlds.entry(base.into()).or_insert_with(|| {
+            let docs = world(files(base));
+            let compiled = compiled(&docs);
+            (docs, compiled)
+        });
+        // validate.mjs's checker names the closest branch of a failed oneOf beside the failure; the compiler's
+        // doesn't, so the test asks its checker for that branch's failures.
+        let refusals = |image: &Value| {
+            let mut errs = [image_errors(&set, image), pin_errors(image, docs, compiled)].concat();
+            for (pointer, definition) in UNIONS {
+                let label = format!("$.{}", steps(pointer).join("."));
+                if errs.iter().any(|e| *e == format!("{label}: matches 0 of oneOf")) {
+                    errs.extend(closest_errors(&set, IMAGE, definition, at(image, pointer).unwrap(), &label));
+                }
+            }
+            errs
+        };
         let expect = rust_reason(&name, spec["expect"].as_str().unwrap());
+        // The reason comes from the stated changes: the unedited image isn't refused with it.
+        let unedited = committed(base).1;
+        assert!(!refusals(&unedited).iter().any(|e| e.contains(&expect)), "{name}: the unedited {base} is already refused with {expect:?}");
+        let mut copy = unedited;
+        apply(&mut copy, &spec["changes"]);
         let errs = refusals(&copy);
         if !errs.iter().any(|e| e.contains(&expect)) {
             wrong.push(format!("{name} is refused with {expect:?}; got {errs:?}"));
@@ -482,13 +527,15 @@ fn each_refused_image_fails_for_its_stated_reason() {
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
+/// Unions a refused image's change can fail, by the pointer to the value and its definition in the image schema.
+const UNIONS: [(&str, &str); 1] = [("/capsules/menus.default/settings/appearance.show_title", "/$defs/Setting")];
 /// A refused image's stated reason, as the compiler's schema checker words it.
 fn rust_reason(name: &str, expect: &str) -> String {
     match name {
         // The checker names the pattern a value fails, not the value.
         "renderer-id-shape.json" => "capsules.monitor.damp.renderer: does not match".into(),
-        // A failed oneOf is reported as such, without the closest branch's failure (here, the missing personal layer).
-        "setting-missing-layer.json" => "capsules.menus.default.settings.appearance.show_title: matches 0 of oneOf".into(),
+        // The closest branch's failure, as the compiler's checker gives it for that branch.
+        "setting-missing-layer.json" => "capsules.menus.default.settings.appearance.show_title.layers: missing \"personal\"".into(),
         _ => expect.replace("matches none of", "matches 0 of"),
     }
 }

@@ -127,6 +127,16 @@ pub fn schema_errors(schemas: &Schemas, id: &str, pointer: &str, value: &Value, 
     let node = doc.pointer(pointer).unwrap_or_else(|| panic!("{id}#{pointer}"));
     schemas.check(node, value, label, doc, "").iter().map(|d| format!("{}: {}", d.path, d.message)).collect()
 }
+/// The closest branch's failures for a value that fails a `oneOf` or `anyOf`, which validate.mjs's checker names beside
+/// "matches none of oneOf": the value against each branch of the definition at `pointer` in schema `id`, by the
+/// compiler's schema checker, and the failures of the branch with the fewest (the first of equals), as `path: message`.
+pub fn closest_errors(schemas: &Schemas, id: &str, pointer: &str, value: &Value, label: &str) -> Vec<String> {
+    let doc = &schemas.docs[id];
+    let node = doc.pointer(pointer).unwrap_or_else(|| panic!("{id}#{pointer}"));
+    let branches = node.get("oneOf").or_else(|| node.get("anyOf")).and_then(Value::as_array).unwrap_or_else(|| panic!("{id}#{pointer} has no oneOf or anyOf"));
+    let failures = branches.iter().map(|b| schemas.check(b, value, label, doc, "").iter().map(|d| format!("{}: {}", d.path, d.message)).collect::<Vec<_>>());
+    failures.min_by_key(Vec::len).unwrap_or_default()
+}
 /// An app image against the image schema, by the compiler's image check: each failure as `path: message`.
 pub fn image_errors(schemas: &Schemas, image: &Value) -> Vec<String> {
     let schema = &schemas.docs["urn:capsuleer:app-image:1"];

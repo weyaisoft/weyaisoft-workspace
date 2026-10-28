@@ -17,15 +17,30 @@ fn obj(v: &Value) -> &Map<String, Value> {
 /// A contract (`/$defs/Contract`) or a whole table (``) against the format, then every optional input's default
 /// against its value type.
 fn check_contracts(node: &Value, pointer: &str, label: &str) -> Vec<String> {
-    let errs = schema_errors(&schema_set(), FORMAT, pointer, node, label);
-    if !errs.is_empty() {
-        return errs;
-    }
+    let set = schema_set();
+    let mut errs = schema_errors(&set, FORMAT, pointer, node, label);
     let contracts: Vec<(String, &Value)> = if pointer == "/$defs/Contract" {
         vec![(label.into(), node)]
     } else {
-        obj(&node["renderers"]).iter().map(|(id, c)| (format!("{label}.renderers.{id}"), c)).collect()
+        node["renderers"].as_object().into_iter().flatten().map(|(id, c)| (format!("{label}.renderers.{id}"), c)).collect()
     };
+    if !errs.is_empty() {
+        // validate.mjs's checker also names the closest branch of a failed oneOf (a contract's, or one input's); the
+        // compiler's doesn't, so the test asks its checker for that branch's failures.
+        let failed = |errs: &[String], at: &str| errs.iter().any(|e| *e == format!("{at}: matches 0 of oneOf"));
+        for (at, contract) in &contracts {
+            if failed(&errs, at) {
+                errs.extend(closest_errors(&set, FORMAT, "/$defs/Contract", contract, at));
+            }
+            for (name, input) in contract["props"].as_object().into_iter().flatten() {
+                let at = format!("{at}.props.{name}");
+                if failed(&errs, &at) {
+                    errs.extend(closest_errors(&set, FORMAT, "/$defs/Prop", input, &at));
+                }
+            }
+        }
+        return errs;
+    }
     let mut errs = vec![];
     for (at, contract) in contracts {
         for (name, input) in obj(&contract["props"]) {
@@ -111,13 +126,18 @@ fn props_examples_pass_or_fail_for_their_stated_reason() {
     }
     // Each refused example's reason, in the compiler's words where its value checker gives it.
     for (name, spec) in examples("invalid") {
-        let (errs, _) = check_props(spec["renderer"].as_str().unwrap(), &contract(&spec), &spec["props"]);
+        let renderer = spec["renderer"].as_str().unwrap();
+        let (errs, _) = check_props(renderer, &contract(&spec), &spec["props"]);
         let expect = match name.as_str() {
             "value-out-of-range.json" => "sample_label.tone: value is not a declared choice",
             "wrong-value-type.json" => "sample_label.size: expected a whole number",
             _ => spec["expect"].as_str().unwrap(),
         };
         assert!(errs.iter().any(|e| e.contains(expect)), "{name} is refused with {expect:?}; got {errs:?}");
+        // The reason comes from the example's props: the same renderer's valid example (or no props) isn't refused so.
+        let control = examples("valid").into_iter().find(|(_, v)| v["renderer"] == spec["renderer"] && v["table"] == spec["table"]).map_or(json!({}), |(_, v)| v["props"].clone());
+        let (control_errs, _) = check_props(renderer, &contract(&spec), &control);
+        assert!(!control_errs.iter().any(|e| e.contains(expect)), "{name}: {renderer} with {control} is also refused with {expect:?}");
     }
 }
 
@@ -126,12 +146,8 @@ fn refused_contracts_fail_only_for_their_flaw() {
     let mut wrong = vec![];
     for (name, spec) in examples("invalid-contracts") {
         let errs = check_contracts(&spec["contract"], "/$defs/Contract", &name);
-        // The compiler's checker words a failed oneOf as "matches 0 of oneOf", without the closest branch's failure.
-        let expect = match name.as_str() {
-            "no-props-unstated.json" => "no-props-unstated.json: matches 0 of oneOf".to_string(),
-            "required-with-default.json" | "unknown-value-type.json" => format!("{name}.props.key: matches 0 of oneOf"),
-            _ => spec["expect"].as_str().unwrap().replace("matches none of oneOf", "matches 0 of oneOf"),
-        };
+        // The compiler's checker words a failed oneOf as "matches 0 of oneOf", and names an unknown field unquoted.
+        let expect = spec["expect"].as_str().unwrap().replace("matches none of oneOf", "matches 0 of oneOf").replace("unknown field \"default\"", "unknown field default");
         if !errs.iter().any(|e| e.contains(&expect)) {
             wrong.push(format!("{name} is refused with {expect:?}; got {errs:?}"));
         }

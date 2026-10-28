@@ -60672,7 +60672,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the section documents.
-  reviewed_sha256: da9a726507c8f120f45637c24eed0313c213e8848bf6c9c9f14e80af5f65fb06
+  reviewed_sha256: c1e37dbc2d461339e33839a2cb6710f952dbf50a27640e6d8a6961b7f6a14315
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -62600,7 +62600,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 928aa7e7d8eddde526e8f373bb4566a1bdb854f8e28e7a5c1e4711d6ec8d95d9
+  reviewed_sha256: d75ff5cd3da9eea50a849aca613208b68f113d110c6e414afc542bc564068b26
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
@@ -62942,7 +62942,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 455180aa1cab6fcc487b69baa2a56cf050e0fbcedf2e09288bc64e2494726711
+  reviewed_sha256: a7e28d18b2c3203be75324945ba5d95b87ad37aca35a8a4428a75edf4f210581
 - path: crates/capsule-compiler/tests/renderer_props.rs
   role: test
   mode: inline
@@ -63041,7 +63041,7 @@ files:
   - id: TST-0009
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: bd3ed6eb5f96578e5bcf7f39085ad20a0a86f20f7d4c51d201b40454fcd393e5
+  reviewed_sha256: 1b4f6e48cf42fd43d8d1976a81e5760a10c65814f051d9deb1cd4d55ad524d73
 - path: crates/capsule-compiler/tests/support/mod.rs
   role: test
   mode: inline
@@ -63124,7 +63124,7 @@ files:
   - id: TST-0007
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 0249675dbaec37a92b7e392bb0399da84fad70f2e03840c25358836f553e9aa1
+  reviewed_sha256: 26cff3229431f10050ec6e31ac433857aef9ab087af6d3f439e7bbe1f391d34c
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
