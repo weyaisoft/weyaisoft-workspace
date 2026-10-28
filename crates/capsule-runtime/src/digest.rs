@@ -41,8 +41,8 @@ pub(crate) fn schemas() -> Result<&'static Schemas, String> {
 }
 
 /// An app image against the app-image schema, by one checker kept for this process. It also remembers which parts of
-/// images it accepted (by their exact JSON and rule), so an image loaded again is checked quickly; what it keeps
-/// grows only with the distinct images a process loads. A refusal is never remembered.
+/// images it accepted (by their exact JSON and rule), with a bounded value cache that is evicted when full.
+/// Compiled patterns stay shared even after eviction. A refusal is never remembered.
 pub(crate) fn check_image(image: &Json) -> Result<Vec<capsule_compiler::Diagnostic>, String> {
     const APP_IMAGE: &str = "urn:capsuleer:app-image:1";
     type Check = dyn Fn(&str, &str, &Json) -> Option<Vec<capsule_compiler::Diagnostic>> + Send + Sync;
