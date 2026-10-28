@@ -60012,7 +60012,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
-  reviewed_sha256: e6bc32eca3e76737a9ae14e92de0d4f0b0ac56b355c5848dc4259e36a4739ce6
+  reviewed_sha256: bec3486ccb53bf5069d9c7d3c3eb029bc6ba13a7affad1b76b13117a824694d7
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -60765,7 +60765,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
-  reviewed_sha256: 9cc0489af69ca1d0b331cd027c830a268be284c28dc40806a10cf919a7314d95
+  reviewed_sha256: 623566a589902cbe4bb1384d5475ddc656c6f89637b0fd7afe2a92e803608c9a
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -61312,7 +61312,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
-  reviewed_sha256: e885c34042f7fb234218b64ce90f000b673e3e0dd4d081fc32a4147b9eeb07c7
+  reviewed_sha256: 146cc37d7585d2d54f24a3112b6e8f601a4e1e9c0fe22205a34f737d6b8309d4
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -61681,7 +61681,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
-  reviewed_sha256: 6df478558dd548e8f2bbafcab7e9f9dfa039e7bbc4b850273a1df98d8c0c56da
+  reviewed_sha256: d5928b68ecd7180b55654d1a2e75fdcbd4851e24eb1321766868425a59435b8d
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline

@@ -98,7 +98,8 @@ split between the envelope and its puts. A malformed envelope is still refused o
 When only a put's capsule fails its shape (the envelope checked with each capsule taken
 as an object), that shape is refused and the sound puts are still checked: they alone
 enter the trial world, its text keys and the revision and touch checks. The report then
-holds the schema refusals beside the first refusing semantic phase's. The delete check
+holds the schema refusals beside the first refusing semantic phase's, and lists as
+unchecked only the phases after that one (none when the sound puts pass). The delete check
 also counts state-machine actions and guards as uses, which validate.mjs's delete list
 doesn't; such a delete is refused at resolve either way, by the trial's unknown capsule.
 
@@ -125,8 +126,12 @@ that world, through one ranking helper (`nearest`). Refusals carrying catalogue
 suggestions: `R_UNKNOWN_NAME` for every name resolve looks up (ops, events, effect
 actions, types, settings, triggers, errors, renderers, log levels, capsules), with emit suggestions
 only among logic-raised events; the confidentiality phase's `C_SECRET_EFFECT` (the
-actions the secret lists); and, added by ticket 373, `T_UNIT` (the declared units) and
-`S_DOCUMENT` (the world document tags of the installed schema index). The differential
+actions the secret lists); and, added by ticket 373, `T_UNIT` (the declared units),
+`S_DOCUMENT` (the world document tags of the installed schema index) and the schema
+refusal of a misspelt logic op (`S_ALTERNATIVE` on a capsule's or a put's op, `S_ENUM`
+on a type's): the loaded core catalogue's ops that the installed capsule schema allows,
+wherever an op sits - capsules, types, a package's types and capsules, a change set's
+puts. The differential
 checks that every suggestion list validate.mjs gives is one capc gives in the same
 phase; capc also suggests where validate.mjs gives none (unknown ops, types, units and
 document tags).

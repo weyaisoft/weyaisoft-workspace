@@ -190,6 +190,36 @@ impl Schemas {
         envelope["properties"]["put"]["items"]["properties"]["capsule"] = serde_json::json!({"type": "object"});
         self.check(&envelope, doc, path, &envelope, "").is_empty()
     }
+    /// A logic op name a document's shape refuses suggests the ops in force, nearest first: the catalogue's ops
+    /// (`catalogue`) that the installed capsule schema allows. Ops sit on a capsule, a type, a package's types and
+    /// capsules, and a change set's puts.
+    pub fn suggest_ops(&self, doc: &Value, path: &str, catalogue: &BTreeSet<&str>, errors: &mut [Diagnostic]) {
+        let allowed = list(&self.docs.get("urn:capsuleer:capsule:1").unwrap_or(&Value::Null)["$defs"]["OpName"]["enum"]);
+        let in_force: BTreeSet<&str> = allowed.iter().map(s).filter(|name| catalogue.contains(name)).collect();
+        let mut sites = vec![];
+        let items = |field: &'static str| list(&doc[field]).iter().enumerate().map(move |(i, x)| (format!(".{field}[{i}]"), x));
+        match s(&doc["schema"]) {
+            "capsuleer/capsule@1" => sites.push((String::new(), &doc["logic"]["op"]["name"])),
+            "capsuleer/capsule-type@1" => sites.push((String::new(), &doc["logic"]["op"])),
+            "capsuleer/package@1" => {
+                sites.extend(items("types").map(|(at, t)| (at, &t["logic"]["op"])));
+                sites.extend(items("capsules").map(|(at, c)| (at, &c["logic"]["op"]["name"])));
+            }
+            "capsuleer/change-set@1" => {
+                sites.extend(items("put").map(|(at, p)| (format!("{at}.capsule"), &p["capsule"]["logic"]["op"]["name"])))
+            }
+            _ => {}
+        }
+        for (at, name) in sites {
+            let Some(name) = name.as_str().filter(|name| !in_force.contains(name)) else {
+                continue;
+            };
+            let op = format!("{path}{at}.logic.op");
+            for d in errors.iter_mut().filter(|d| d.path == op || d.path == format!("{op}.name")) {
+                d.nearest = crate::resolve::nearest(name, in_force.iter().copied());
+            }
+        }
+    }
     pub fn structure(&self, doc: &Value, path: &str) -> Vec<Diagnostic> {
         if s(&doc["schema"]) == "capsuleer/schema-index@1" {
             return self.index(doc, path);
@@ -579,6 +609,19 @@ mod tests {
         assert_eq!(unknown[0].code, "S_DOCUMENT");
         assert_eq!(unknown[0].nearest[0], "capsuleer/capsule@1");
         assert!(unknown[0].nearest.iter().all(|tag| DOCUMENT_TYPES.contains(&tag.as_str())));
+        // A misspelt op fails the shape and suggests the ops in force: the catalogue's that the schema allows.
+        let catalogue = BTreeSet::from(["compare", "clamp", "const", "math"]);
+        for (doc, at) in [
+            (serde_json::json!({"schema": "capsuleer/capsule@1", "logic": {"op": {"name": "compar"}}}), "doc.logic.op"),
+            (serde_json::json!({"schema": "capsuleer/capsule-type@1", "logic": {"op": "compar"}}), "doc.logic.op"),
+            (serde_json::json!({"schema": "capsuleer/package@1", "types": [{"logic": {"op": "compar"}}]}), "doc.types[0].logic.op"),
+            (serde_json::json!({"schema": "capsuleer/package@1", "capsules": [{}, {"logic": {"op": {"name": "compar"}}}]}), "doc.capsules[1].logic.op"),
+        ] {
+            let mut errors = schemas.structure(&doc, "doc");
+            schemas.suggest_ops(&doc, "doc", &catalogue, &mut errors);
+            let op = errors.iter().find(|e| e.path == at || e.path == format!("{at}.name")).unwrap_or_else(|| panic!("{at}: {errors:?}"));
+            assert_eq!(op.nearest, ["compare", "clamp", "const"], "{at}");
+        }
         // A change set is one unit: a put whose capsule fails its shape leaves a sound envelope, a put without
         // replaces_revision doesn't.
         let mut change = serde_json::json!({"schema": "capsuleer/change-set@1", "id": "probe.edit",

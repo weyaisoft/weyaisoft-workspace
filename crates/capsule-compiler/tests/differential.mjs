@@ -319,7 +319,8 @@ async function native(args, batchWorker = worker, batchResponses = responses) {
     batchWorker.stdin.write(JSON.stringify([inputs, revision]) + '\n')
     const response = await batchResponses.next()
     assert(!response.done, 'batch worker must report every trial')
-    return verdict(JSON.parse(response.value).refusals)
+    const report = JSON.parse(response.value)
+    return { ...verdict(report.refusals), skipped: report.skipped }
   }
   const result = spawnSync(binary, ['check', '--schemas', root, ...args], { cwd: root, encoding: 'utf8', windowsHide: true })
   assert.ifError(result.error)
@@ -1242,6 +1243,10 @@ try {
   const unitSound = sample(c => c.ports?.some(p => p.value_type?.unit) && c.type.id === 'rule')
   const unitBroken = sample(c => c.id !== unitSound.id && c.type.id === 'rule')
   delete unitBroken.owner
+  // Its misspelt op fails the shape too, and suggests the catalogue's ops (only capc suggests here).
+  const brokenOp = unitBroken.logic.op.name
+  unitBroken.logic.op.name = brokenOp + 'x'
+  const later = ['schema', ...SEMANTIC, 'emit']
   for (const [name, edit, envelope, phase] of [
     ['sound', () => {}, () => {}, null],
     ['stale', p => { p.replaces_revision = 99 }, () => {}, 'resolve'],
@@ -1261,11 +1266,14 @@ try {
       assert.equal(expected.schema, false, name)
       if (phase) assert.equal(expected[phase], false, name)
       else assert(SEMANTIC.every(p => expected[p] === null), name)
+      assert(actual.errors.some(e => e.phase === 'schema' && e.path.endsWith('.put[0].capsule.logic.op') && e.nearest.includes(brokenOp)), name)
+      // Only the phases after the last one that ran are unchecked: none when the sound puts pass every phase.
+      assert.deepEqual(actual.skipped, name === 'sound' ? [] : later.slice(later.indexOf(phase ?? 'schema') + 1), name)
       return { label: 'change-set-unit-' + name, expected, actual }
     })
   }
   await runTrials(trialJobs.splice(0))
-  console.log('PASS change sets as one unit: a shape-failing put beside sound puts that are stale, of an unknown type or unit, or sound; a malformed envelope refused outright')
+  console.log('PASS change sets as one unit: a shape-failing put beside sound puts that are stale, of an unknown type or unit, or sound; a malformed envelope refused outright; its unknown op suggests catalogue ops; only phases after the last that ran are unchecked')
 
   if (!probesOnly) {
   // Parse and structure have no cross-document dependencies. Batch the corpus through the real command,
