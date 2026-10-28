@@ -1,0 +1,961 @@
+{
+  "base_commit": "565a0483364a60035e6a7131c4dfe887fbf74618",
+  "utc_started": "2026-10-28T16:55:01Z",
+  "host": "windows-host",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "rustc": "warn: could not canonicalize path C:\\Users\\owner\nrustc 1.96.0 (ac68faa20 2026-05-25)\nbinary: rustc\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\ncommit-date: 2026-05-25\nhost: x86_64-pc-windows-msvc\nrelease: 1.96.0\nLLVM version: 22.1.2",
+  "module_bytes": 1726775,
+  "module_sha256": "653216238e79af541956d54386ed200cc847ed8fe444e0429ec310e7228bb487",
+  "harness_sha256": "62915ccb713c6b7bba271aa1a5af4a87b068c7a7c7f41e66fcc2f94ad3672e2a",
+  "source_sha256": {
+    "fork/capsule-store/Cargo.toml": "c66a2cabea377a4d794884f3d102c422651d12466a34ff83daf23cf6bb9010a6",
+    "fork/capsule-store/Cargo.lock": "60a90d16865b874a6e42948ff3ef978828d76ae046b264d8f056a4e37996ff14",
+    "fork/capsule-store/build.rs": "6cef45f4541a643c5ef4552cc6c1bc519b47e912bfbe3194e2725eac69ce1574",
+    "fork/capsule-store/src/lib.rs": "b657be251df1a81eaebd5ad82a9fd8eded5112870e899505282319531d956158",
+    "fork/capsule-store/src/module.rs": "f001db4da197998ef2fe6658226fd473ceda05435c4b2c6a3ca1be1cfea0c9d3",
+    "fork/capsule-store/src/native.rs": "8751718612cb4e24ec9efbdca85425a73cd57a4056abf21e548b65b9f548c84f",
+    "fork/capsule-store/tests/spike.rs": "80f03f2680263b82e1f15a1d0e63ab207d5f9abf45ac907986a24fc9b158bae8",
+    "fork/capsule-store/measure.py": "6a3cb8f010839ae9cee783f034c0326c0381b0a8bc10349cc756417992aa2af5",
+    "tools/worldgen/generate.mjs": "b61fa6e281404641728c545e850d4e63d619e4a17736bc8f136987dbc26dfa78",
+    "crates/capsule-compiler/src/acceptance.rs": "eea2a45bb9abf44bb0a2b24bc280a96024b6aa052ccad34bdb2521df95af0dc4",
+    "crates/capsule-compiler/src/canonical.rs": "d94d9972ebad15b0c390738cd7cf621173fbc3596a34cd4b92b4ce683e0aa428",
+    "crates/capsule-compiler/src/confidentiality.rs": "f6137cf86dbc7ab0890e26cbaf3cb44568e1e28a35f334aef275213c3e7ce20c",
+    "crates/capsule-compiler/src/emit.rs": "5845313bdf42b4ccd404c9478e93bc40675ce04573e98fed636e4e4bec5b407f",
+    "crates/capsule-compiler/src/evolution.rs": "5b7e0843f262bbb14797b67f5526ed3780363927b22404dcc0964e8a0a9fc92c",
+    "crates/capsule-compiler/src/lib.rs": "9a6842f540cb8913c6cdb7e72c7b07363901cbb374cff4cbb8644ee50ae6a8bf",
+    "crates/capsule-compiler/src/logic.rs": "c7b373c22bdf6be2dacebab814afa1ef8ec346837ba4b4ee95aa46c770ffc492",
+    "crates/capsule-compiler/src/matrix.rs": "fa546a729e0042c8f448e2ba6de57366e315791a7e143946dc90da6ef558e097",
+    "crates/capsule-compiler/src/pattern.rs": "1889369791c1f567e1d9c745faf1d8d5158698ac7dea03b3e5f50d7ed26800e6",
+    "crates/capsule-compiler/src/policy.rs": "c6ec5601fc79590259566ae3b1bd5b9e8bcfd9edb96c0381f86e76d3369c3bd0",
+    "crates/capsule-compiler/src/resolve.rs": "56828d38c7d8244fbcd315e0c85db5a9dc05c724c8af5f284c4ee0789b790ad2",
+    "crates/capsule-compiler/src/schema.rs": "4dce942b9cc19b1d9fa126d7b2061e0343cf5bf1f5b7890ce3014ca4287f43b9",
+    "crates/capsule-compiler/src/text.rs": "962f12da8666d51df3f934c3ed06adb2287b46380214a1e772968c7c8c91cec9",
+    "crates/capsule-compiler/src/types.rs": "463e50b7676031ac47bd3fd8e0bbe608ccbf684f76b2a4a7b3f7856da9ced195"
+  },
+  "method": "Fresh native test process and table baseline per call; read/check/write spans use Instant; cleanup is included in whole-call wall time. Rust heap peaks count live requested allocations, including retained tables. RSS is sampled only between call markers at 1 ms; it includes allocator overhead and stacks and may miss shorter peaks. Neither native measure is Wasm linear memory or Fork fuel. Report equality and commit/refusal invariants run outside timing.",
+  "limits": {
+    "approx_cpu_seconds_per_reducer": 60,
+    "linear_memory_bytes_per_instance": 1073741824,
+    "module_size_cap": null,
+    "source": "Fork owner answer to shared item 1, as quoted in ticket 550"
+  },
+  "native": [
+    {
+      "accepted": true,
+      "report": {
+        "refusals": [],
+        "skipped": [],
+        "documents": 60
+      },
+      "wall_seconds": 0.7379055,
+      "cleanup_seconds": 0.03236430000000001,
+      "phases": {
+        "check": {
+          "seconds": 0.6745171,
+          "peak_live_heap_bytes": 79092665
+        },
+        "read": {
+          "seconds": 0.0309804,
+          "peak_live_heap_bytes": 19571131
+        },
+        "write": {
+          "seconds": 4.37e-05,
+          "peak_live_heap_bytes": 58453198
+        }
+      },
+      "peak_live_heap_bytes": 79092665,
+      "capsules": 2000,
+      "peak_resident_bytes_sampled": 100786176,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 2000,
+      "kind": "accepted",
+      "run": 1,
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "37159687a1e6ce9c89144b414d52fc3d2e5f8343d603cb234cf484da7833f1b2",
+        "package-0000.json": "02b160a8eaf4d62451c3ee2f5fc5b19dbd4055d264610279a08dcb27b3871bbd"
+      }
+    },
+    {
+      "accepted": true,
+      "report": {
+        "refusals": [],
+        "skipped": [],
+        "documents": 60
+      },
+      "wall_seconds": 0.7364276,
+      "cleanup_seconds": 0.029162699999999986,
+      "phases": {
+        "check": {
+          "seconds": 0.678995,
+          "peak_live_heap_bytes": 79092665
+        },
+        "read": {
+          "seconds": 0.0282279,
+          "peak_live_heap_bytes": 19571131
+        },
+        "write": {
+          "seconds": 4.2e-05,
+          "peak_live_heap_bytes": 58453198
+        }
+      },
+      "peak_live_heap_bytes": 79092665,
+      "capsules": 2000,
+      "peak_resident_bytes_sampled": 100786176,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 2000,
+      "kind": "accepted",
+      "run": 2,
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "37159687a1e6ce9c89144b414d52fc3d2e5f8343d603cb234cf484da7833f1b2",
+        "package-0000.json": "02b160a8eaf4d62451c3ee2f5fc5b19dbd4055d264610279a08dcb27b3871bbd"
+      }
+    },
+    {
+      "accepted": true,
+      "report": {
+        "refusals": [],
+        "skipped": [],
+        "documents": 60
+      },
+      "wall_seconds": 0.7838805,
+      "cleanup_seconds": 0.032488300000000025,
+      "phases": {
+        "check": {
+          "seconds": 0.7192835,
+          "peak_live_heap_bytes": 79092665
+        },
+        "read": {
+          "seconds": 0.032068,
+          "peak_live_heap_bytes": 19571131
+        },
+        "write": {
+          "seconds": 4.07e-05,
+          "peak_live_heap_bytes": 58453198
+        }
+      },
+      "peak_live_heap_bytes": 79092665,
+      "capsules": 2000,
+      "peak_resident_bytes_sampled": 99516416,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 2000,
+      "kind": "accepted",
+      "run": 3,
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "37159687a1e6ce9c89144b414d52fc3d2e5f8343d603cb234cf484da7833f1b2",
+        "package-0000.json": "02b160a8eaf4d62451c3ee2f5fc5b19dbd4055d264610279a08dcb27b3871bbd"
+      }
+    },
+    {
+      "accepted": false,
+      "report": {
+        "refusals": [
+          {
+            "phase": "resolve",
+            "code": "R_REPLACES_REVISION",
+            "capsule": "wgace7fc38_0.c1.climate.app",
+            "path": "change-ten.put[0].replaces_revision",
+            "message": "replaces revision 999, current revision 1",
+            "fix": "Use the stored capsule revision, or null for a new capsule.",
+            "nearest": []
+          }
+        ],
+        "skipped": [
+          "types",
+          "logic",
+          "text",
+          "family",
+          "catalogue",
+          "policy",
+          "acceptance",
+          "confidentiality",
+          "emit"
+        ],
+        "documents": 60
+      },
+      "wall_seconds": 0.8126009,
+      "cleanup_seconds": 0.034251199999999926,
+      "phases": {
+        "check": {
+          "seconds": 0.7447717,
+          "peak_live_heap_bytes": 77404167
+        },
+        "read": {
+          "seconds": 0.033578,
+          "peak_live_heap_bytes": 19571131
+        }
+      },
+      "peak_live_heap_bytes": 77404167,
+      "capsules": 2000,
+      "peak_resident_bytes_sampled": 98852864,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 2000,
+      "kind": "refused",
+      "run": 1,
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "37159687a1e6ce9c89144b414d52fc3d2e5f8343d603cb234cf484da7833f1b2",
+        "package-0000.json": "02b160a8eaf4d62451c3ee2f5fc5b19dbd4055d264610279a08dcb27b3871bbd"
+      }
+    },
+    {
+      "accepted": false,
+      "report": {
+        "refusals": [
+          {
+            "phase": "resolve",
+            "code": "R_REPLACES_REVISION",
+            "capsule": "wgace7fc38_0.c1.climate.app",
+            "path": "change-ten.put[0].replaces_revision",
+            "message": "replaces revision 999, current revision 1",
+            "fix": "Use the stored capsule revision, or null for a new capsule.",
+            "nearest": []
+          }
+        ],
+        "skipped": [
+          "types",
+          "logic",
+          "text",
+          "family",
+          "catalogue",
+          "policy",
+          "acceptance",
+          "confidentiality",
+          "emit"
+        ],
+        "documents": 60
+      },
+      "wall_seconds": 0.7756757,
+      "cleanup_seconds": 0.0395030999999999,
+      "phases": {
+        "check": {
+          "seconds": 0.7071454,
+          "peak_live_heap_bytes": 77404167
+        },
+        "read": {
+          "seconds": 0.0290272,
+          "peak_live_heap_bytes": 19571131
+        }
+      },
+      "peak_live_heap_bytes": 77404167,
+      "capsules": 2000,
+      "peak_resident_bytes_sampled": 98811904,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 2000,
+      "kind": "refused",
+      "run": 2,
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "37159687a1e6ce9c89144b414d52fc3d2e5f8343d603cb234cf484da7833f1b2",
+        "package-0000.json": "02b160a8eaf4d62451c3ee2f5fc5b19dbd4055d264610279a08dcb27b3871bbd"
+      }
+    },
+    {
+      "accepted": false,
+      "report": {
+        "refusals": [
+          {
+            "phase": "resolve",
+            "code": "R_REPLACES_REVISION",
+            "capsule": "wgace7fc38_0.c1.climate.app",
+            "path": "change-ten.put[0].replaces_revision",
+            "message": "replaces revision 999, current revision 1",
+            "fix": "Use the stored capsule revision, or null for a new capsule.",
+            "nearest": []
+          }
+        ],
+        "skipped": [
+          "types",
+          "logic",
+          "text",
+          "family",
+          "catalogue",
+          "policy",
+          "acceptance",
+          "confidentiality",
+          "emit"
+        ],
+        "documents": 60
+      },
+      "wall_seconds": 0.7825868,
+      "cleanup_seconds": 0.03267540000000002,
+      "phases": {
+        "check": {
+          "seconds": 0.7220849,
+          "peak_live_heap_bytes": 77404167
+        },
+        "read": {
+          "seconds": 0.0278265,
+          "peak_live_heap_bytes": 19571131
+        }
+      },
+      "peak_live_heap_bytes": 77404167,
+      "capsules": 2000,
+      "peak_resident_bytes_sampled": 98545664,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 2000,
+      "kind": "refused",
+      "run": 3,
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "37159687a1e6ce9c89144b414d52fc3d2e5f8343d603cb234cf484da7833f1b2",
+        "package-0000.json": "02b160a8eaf4d62451c3ee2f5fc5b19dbd4055d264610279a08dcb27b3871bbd"
+      }
+    },
+    {
+      "accepted": true,
+      "report": {
+        "refusals": [],
+        "skipped": [],
+        "documents": 62
+      },
+      "wall_seconds": 3.6313332000000003,
+      "cleanup_seconds": 0.14881140000000048,
+      "phases": {
+        "check": {
+          "seconds": 3.3409467,
+          "peak_live_heap_bytes": 357068357
+        },
+        "read": {
+          "seconds": 0.1415183,
+          "peak_live_heap_bytes": 89733349
+        },
+        "write": {
+          "seconds": 5.68e-05,
+          "peak_live_heap_bytes": 266926897
+        }
+      },
+      "peak_live_heap_bytes": 357068357,
+      "capsules": 10000,
+      "peak_resident_bytes_sampled": 415821824,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 10000,
+      "kind": "accepted",
+      "run": 1,
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "0546817a5537af4b6b06834d3f0d07bc418f94ec520972cde12900ad04d2071a",
+        "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+        "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+        "package-0002.json": "e3adbc300a5be7860769f046886e1da0afe0827d3fdc24adddabcd10e656628f"
+      }
+    },
+    {
+      "accepted": true,
+      "report": {
+        "refusals": [],
+        "skipped": [],
+        "documents": 62
+      },
+      "wall_seconds": 3.4120904,
+      "cleanup_seconds": 0.12964459999999978,
+      "phases": {
+        "check": {
+          "seconds": 3.1049292,
+          "peak_live_heap_bytes": 357068357
+        },
+        "read": {
+          "seconds": 0.1774507,
+          "peak_live_heap_bytes": 89733349
+        },
+        "write": {
+          "seconds": 6.59e-05,
+          "peak_live_heap_bytes": 266926897
+        }
+      },
+      "peak_live_heap_bytes": 357068357,
+      "capsules": 10000,
+      "peak_resident_bytes_sampled": 416157696,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 10000,
+      "kind": "accepted",
+      "run": 2,
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "0546817a5537af4b6b06834d3f0d07bc418f94ec520972cde12900ad04d2071a",
+        "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+        "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+        "package-0002.json": "e3adbc300a5be7860769f046886e1da0afe0827d3fdc24adddabcd10e656628f"
+      }
+    },
+    {
+      "accepted": true,
+      "report": {
+        "refusals": [],
+        "skipped": [],
+        "documents": 62
+      },
+      "wall_seconds": 3.6936989000000002,
+      "cleanup_seconds": 0.13033560000000044,
+      "phases": {
+        "check": {
+          "seconds": 3.3731683,
+          "peak_live_heap_bytes": 357068357
+        },
+        "read": {
+          "seconds": 0.1901458,
+          "peak_live_heap_bytes": 89733349
+        },
+        "write": {
+          "seconds": 4.92e-05,
+          "peak_live_heap_bytes": 266926897
+        }
+      },
+      "peak_live_heap_bytes": 357068357,
+      "capsules": 10000,
+      "peak_resident_bytes_sampled": 415559680,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 10000,
+      "kind": "accepted",
+      "run": 3,
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "0546817a5537af4b6b06834d3f0d07bc418f94ec520972cde12900ad04d2071a",
+        "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+        "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+        "package-0002.json": "e3adbc300a5be7860769f046886e1da0afe0827d3fdc24adddabcd10e656628f"
+      }
+    },
+    {
+      "accepted": false,
+      "report": {
+        "refusals": [
+          {
+            "phase": "resolve",
+            "code": "R_REPLACES_REVISION",
+            "capsule": "wgace7fc38_0.c1.climate.app",
+            "path": "change-ten.put[0].replaces_revision",
+            "message": "replaces revision 999, current revision 1",
+            "fix": "Use the stored capsule revision, or null for a new capsule.",
+            "nearest": []
+          }
+        ],
+        "skipped": [
+          "types",
+          "logic",
+          "text",
+          "family",
+          "catalogue",
+          "policy",
+          "acceptance",
+          "confidentiality",
+          "emit"
+        ],
+        "documents": 62
+      },
+      "wall_seconds": 3.3402079000000002,
+      "cleanup_seconds": 0.1326480000000001,
+      "phases": {
+        "check": {
+          "seconds": 3.0642105,
+          "peak_live_heap_bytes": 350245793
+        },
+        "read": {
+          "seconds": 0.1433494,
+          "peak_live_heap_bytes": 89733349
+        }
+      },
+      "peak_live_heap_bytes": 350245793,
+      "capsules": 10000,
+      "peak_resident_bytes_sampled": 409169920,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 10000,
+      "kind": "refused",
+      "run": 1,
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "0546817a5537af4b6b06834d3f0d07bc418f94ec520972cde12900ad04d2071a",
+        "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+        "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+        "package-0002.json": "e3adbc300a5be7860769f046886e1da0afe0827d3fdc24adddabcd10e656628f"
+      }
+    },
+    {
+      "accepted": false,
+      "report": {
+        "refusals": [
+          {
+            "phase": "resolve",
+            "code": "R_REPLACES_REVISION",
+            "capsule": "wgace7fc38_0.c1.climate.app",
+            "path": "change-ten.put[0].replaces_revision",
+            "message": "replaces revision 999, current revision 1",
+            "fix": "Use the stored capsule revision, or null for a new capsule.",
+            "nearest": []
+          }
+        ],
+        "skipped": [
+          "types",
+          "logic",
+          "text",
+          "family",
+          "catalogue",
+          "policy",
+          "acceptance",
+          "confidentiality",
+          "emit"
+        ],
+        "documents": 62
+      },
+      "wall_seconds": 3.5483741,
+      "cleanup_seconds": 0.15896830000000017,
+      "phases": {
+        "check": {
+          "seconds": 3.2212049,
+          "peak_live_heap_bytes": 350245793
+        },
+        "read": {
+          "seconds": 0.1682009,
+          "peak_live_heap_bytes": 89733349
+        }
+      },
+      "peak_live_heap_bytes": 350245793,
+      "capsules": 10000,
+      "peak_resident_bytes_sampled": 408920064,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 10000,
+      "kind": "refused",
+      "run": 2,
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "0546817a5537af4b6b06834d3f0d07bc418f94ec520972cde12900ad04d2071a",
+        "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+        "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+        "package-0002.json": "e3adbc300a5be7860769f046886e1da0afe0827d3fdc24adddabcd10e656628f"
+      }
+    },
+    {
+      "accepted": false,
+      "report": {
+        "refusals": [
+          {
+            "phase": "resolve",
+            "code": "R_REPLACES_REVISION",
+            "capsule": "wgace7fc38_0.c1.climate.app",
+            "path": "change-ten.put[0].replaces_revision",
+            "message": "replaces revision 999, current revision 1",
+            "fix": "Use the stored capsule revision, or null for a new capsule.",
+            "nearest": []
+          }
+        ],
+        "skipped": [
+          "types",
+          "logic",
+          "text",
+          "family",
+          "catalogue",
+          "policy",
+          "acceptance",
+          "confidentiality",
+          "emit"
+        ],
+        "documents": 62
+      },
+      "wall_seconds": 3.5441516,
+      "cleanup_seconds": 0.16584250000000011,
+      "phases": {
+        "check": {
+          "seconds": 3.2462205,
+          "peak_live_heap_bytes": 350245793
+        },
+        "read": {
+          "seconds": 0.1320886,
+          "peak_live_heap_bytes": 89733349
+        }
+      },
+      "peak_live_heap_bytes": 350245793,
+      "capsules": 10000,
+      "peak_resident_bytes_sampled": 408862720,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 10000,
+      "kind": "refused",
+      "run": 3,
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "0546817a5537af4b6b06834d3f0d07bc418f94ec520972cde12900ad04d2071a",
+        "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+        "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+        "package-0002.json": "e3adbc300a5be7860769f046886e1da0afe0827d3fdc24adddabcd10e656628f"
+      }
+    },
+    {
+      "accepted": true,
+      "report": {
+        "refusals": [],
+        "skipped": [],
+        "documents": 72
+      },
+      "wall_seconds": 21.2203765,
+      "cleanup_seconds": 1.0085686000000003,
+      "phases": {
+        "check": {
+          "seconds": 19.35614,
+          "peak_live_heap_bytes": 1767764495
+        },
+        "read": {
+          "seconds": 0.8556141,
+          "peak_live_heap_bytes": 440752120
+        },
+        "write": {
+          "seconds": 5.38e-05,
+          "peak_live_heap_bytes": 1308589247
+        }
+      },
+      "peak_live_heap_bytes": 1767764495,
+      "capsules": 50000,
+      "peak_resident_bytes_sampled": 2001018880,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 50000,
+      "kind": "accepted",
+      "run": 1,
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "40938880da06a10f137c52191869e0e25cca565424bb21dc9fba839ab9657778",
+        "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+        "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+        "package-0002.json": "a67eb546fcccab9911ee0aad81703954943c367ce797796164c23f82dbab19d3",
+        "package-0003.json": "f52f5b81d0e463de60c99a166e3de8a507b6b92dc7cc930039f35ecac6fcdeb1",
+        "package-0004.json": "d08319cdebd8db4e1078347eb1063d354b1fbdcc3c1f8f5855dc01f72b15e4b9",
+        "package-0005.json": "fe3fd5bfeaa90804214966614061b80a28077ac9a0da49a1e1427fe0f7c9cef0",
+        "package-0006.json": "209f845a84a56fed2b8554dcb07d4afe8081ce024f26280f069b1a972d2bc703",
+        "package-0007.json": "7cfe1777aee9b244e37f866a79809169c758f33fd1a99728e656f54fd0a22d08",
+        "package-0008.json": "3da91a7e0539b92dd656093117bbae3c30fc7d6f102da26acb65fc76470d1752",
+        "package-0009.json": "54b9a84d57e4e34f7995ab028b1b1a8515723adbef399ee28216700752231c04",
+        "package-0010.json": "c83b9dd89c8f60271ffd8c6051bfe238a50d958860840c9e4fa83bf715f47266",
+        "package-0011.json": "5c283eeefcc3957f9945f29725a88c79917ba00fe5988b5e81f389572bd728f8",
+        "package-0012.json": "9c85e107b9791d670c343880593c7d8d28e74a37adbe7f6c6cf0ffe122afa875"
+      }
+    },
+    {
+      "accepted": true,
+      "report": {
+        "refusals": [],
+        "skipped": [],
+        "documents": 72
+      },
+      "wall_seconds": 21.9786782,
+      "cleanup_seconds": 0.9965587000000014,
+      "phases": {
+        "check": {
+          "seconds": 20.0047536,
+          "peak_live_heap_bytes": 1767764495
+        },
+        "read": {
+          "seconds": 0.9773061,
+          "peak_live_heap_bytes": 440752120
+        },
+        "write": {
+          "seconds": 5.98e-05,
+          "peak_live_heap_bytes": 1308589247
+        }
+      },
+      "peak_live_heap_bytes": 1767764495,
+      "capsules": 50000,
+      "peak_resident_bytes_sampled": 2010238976,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 50000,
+      "kind": "accepted",
+      "run": 2,
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "40938880da06a10f137c52191869e0e25cca565424bb21dc9fba839ab9657778",
+        "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+        "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+        "package-0002.json": "a67eb546fcccab9911ee0aad81703954943c367ce797796164c23f82dbab19d3",
+        "package-0003.json": "f52f5b81d0e463de60c99a166e3de8a507b6b92dc7cc930039f35ecac6fcdeb1",
+        "package-0004.json": "d08319cdebd8db4e1078347eb1063d354b1fbdcc3c1f8f5855dc01f72b15e4b9",
+        "package-0005.json": "fe3fd5bfeaa90804214966614061b80a28077ac9a0da49a1e1427fe0f7c9cef0",
+        "package-0006.json": "209f845a84a56fed2b8554dcb07d4afe8081ce024f26280f069b1a972d2bc703",
+        "package-0007.json": "7cfe1777aee9b244e37f866a79809169c758f33fd1a99728e656f54fd0a22d08",
+        "package-0008.json": "3da91a7e0539b92dd656093117bbae3c30fc7d6f102da26acb65fc76470d1752",
+        "package-0009.json": "54b9a84d57e4e34f7995ab028b1b1a8515723adbef399ee28216700752231c04",
+        "package-0010.json": "c83b9dd89c8f60271ffd8c6051bfe238a50d958860840c9e4fa83bf715f47266",
+        "package-0011.json": "5c283eeefcc3957f9945f29725a88c79917ba00fe5988b5e81f389572bd728f8",
+        "package-0012.json": "9c85e107b9791d670c343880593c7d8d28e74a37adbe7f6c6cf0ffe122afa875"
+      }
+    },
+    {
+      "accepted": true,
+      "report": {
+        "refusals": [],
+        "skipped": [],
+        "documents": 72
+      },
+      "wall_seconds": 20.5742275,
+      "cleanup_seconds": 0.931802900000001,
+      "phases": {
+        "check": {
+          "seconds": 18.8206991,
+          "peak_live_heap_bytes": 1767764495
+        },
+        "read": {
+          "seconds": 0.8216721,
+          "peak_live_heap_bytes": 440752120
+        },
+        "write": {
+          "seconds": 5.34e-05,
+          "peak_live_heap_bytes": 1308589247
+        }
+      },
+      "peak_live_heap_bytes": 1767764495,
+      "capsules": 50000,
+      "peak_resident_bytes_sampled": 2002137088,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 50000,
+      "kind": "accepted",
+      "run": 3,
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "40938880da06a10f137c52191869e0e25cca565424bb21dc9fba839ab9657778",
+        "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+        "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+        "package-0002.json": "a67eb546fcccab9911ee0aad81703954943c367ce797796164c23f82dbab19d3",
+        "package-0003.json": "f52f5b81d0e463de60c99a166e3de8a507b6b92dc7cc930039f35ecac6fcdeb1",
+        "package-0004.json": "d08319cdebd8db4e1078347eb1063d354b1fbdcc3c1f8f5855dc01f72b15e4b9",
+        "package-0005.json": "fe3fd5bfeaa90804214966614061b80a28077ac9a0da49a1e1427fe0f7c9cef0",
+        "package-0006.json": "209f845a84a56fed2b8554dcb07d4afe8081ce024f26280f069b1a972d2bc703",
+        "package-0007.json": "7cfe1777aee9b244e37f866a79809169c758f33fd1a99728e656f54fd0a22d08",
+        "package-0008.json": "3da91a7e0539b92dd656093117bbae3c30fc7d6f102da26acb65fc76470d1752",
+        "package-0009.json": "54b9a84d57e4e34f7995ab028b1b1a8515723adbef399ee28216700752231c04",
+        "package-0010.json": "c83b9dd89c8f60271ffd8c6051bfe238a50d958860840c9e4fa83bf715f47266",
+        "package-0011.json": "5c283eeefcc3957f9945f29725a88c79917ba00fe5988b5e81f389572bd728f8",
+        "package-0012.json": "9c85e107b9791d670c343880593c7d8d28e74a37adbe7f6c6cf0ffe122afa875"
+      }
+    },
+    {
+      "accepted": false,
+      "report": {
+        "refusals": [
+          {
+            "phase": "resolve",
+            "code": "R_REPLACES_REVISION",
+            "capsule": "wgace7fc38_0.c1.climate.app",
+            "path": "change-ten.put[0].replaces_revision",
+            "message": "replaces revision 999, current revision 1",
+            "fix": "Use the stored capsule revision, or null for a new capsule.",
+            "nearest": []
+          }
+        ],
+        "skipped": [
+          "types",
+          "logic",
+          "text",
+          "family",
+          "catalogue",
+          "policy",
+          "acceptance",
+          "confidentiality",
+          "emit"
+        ],
+        "documents": 72
+      },
+      "wall_seconds": 18.3915489,
+      "cleanup_seconds": 0.806609599999998,
+      "phases": {
+        "check": {
+          "seconds": 16.8435051,
+          "peak_live_heap_bytes": 1713273323
+        },
+        "read": {
+          "seconds": 0.7414342,
+          "peak_live_heap_bytes": 440752120
+        }
+      },
+      "peak_live_heap_bytes": 1713273323,
+      "capsules": 50000,
+      "peak_resident_bytes_sampled": 1959243776,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 50000,
+      "kind": "refused",
+      "run": 1,
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "40938880da06a10f137c52191869e0e25cca565424bb21dc9fba839ab9657778",
+        "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+        "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+        "package-0002.json": "a67eb546fcccab9911ee0aad81703954943c367ce797796164c23f82dbab19d3",
+        "package-0003.json": "f52f5b81d0e463de60c99a166e3de8a507b6b92dc7cc930039f35ecac6fcdeb1",
+        "package-0004.json": "d08319cdebd8db4e1078347eb1063d354b1fbdcc3c1f8f5855dc01f72b15e4b9",
+        "package-0005.json": "fe3fd5bfeaa90804214966614061b80a28077ac9a0da49a1e1427fe0f7c9cef0",
+        "package-0006.json": "209f845a84a56fed2b8554dcb07d4afe8081ce024f26280f069b1a972d2bc703",
+        "package-0007.json": "7cfe1777aee9b244e37f866a79809169c758f33fd1a99728e656f54fd0a22d08",
+        "package-0008.json": "3da91a7e0539b92dd656093117bbae3c30fc7d6f102da26acb65fc76470d1752",
+        "package-0009.json": "54b9a84d57e4e34f7995ab028b1b1a8515723adbef399ee28216700752231c04",
+        "package-0010.json": "c83b9dd89c8f60271ffd8c6051bfe238a50d958860840c9e4fa83bf715f47266",
+        "package-0011.json": "5c283eeefcc3957f9945f29725a88c79917ba00fe5988b5e81f389572bd728f8",
+        "package-0012.json": "9c85e107b9791d670c343880593c7d8d28e74a37adbe7f6c6cf0ffe122afa875"
+      }
+    },
+    {
+      "accepted": false,
+      "report": {
+        "refusals": [
+          {
+            "phase": "resolve",
+            "code": "R_REPLACES_REVISION",
+            "capsule": "wgace7fc38_0.c1.climate.app",
+            "path": "change-ten.put[0].replaces_revision",
+            "message": "replaces revision 999, current revision 1",
+            "fix": "Use the stored capsule revision, or null for a new capsule.",
+            "nearest": []
+          }
+        ],
+        "skipped": [
+          "types",
+          "logic",
+          "text",
+          "family",
+          "catalogue",
+          "policy",
+          "acceptance",
+          "confidentiality",
+          "emit"
+        ],
+        "documents": 72
+      },
+      "wall_seconds": 19.9826803,
+      "cleanup_seconds": 0.9268371999999978,
+      "phases": {
+        "check": {
+          "seconds": 18.3285513,
+          "peak_live_heap_bytes": 1713273323
+        },
+        "read": {
+          "seconds": 0.7272918,
+          "peak_live_heap_bytes": 440752120
+        }
+      },
+      "peak_live_heap_bytes": 1713273323,
+      "capsules": 50000,
+      "peak_resident_bytes_sampled": 1959378944,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 50000,
+      "kind": "refused",
+      "run": 2,
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "40938880da06a10f137c52191869e0e25cca565424bb21dc9fba839ab9657778",
+        "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+        "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+        "package-0002.json": "a67eb546fcccab9911ee0aad81703954943c367ce797796164c23f82dbab19d3",
+        "package-0003.json": "f52f5b81d0e463de60c99a166e3de8a507b6b92dc7cc930039f35ecac6fcdeb1",
+        "package-0004.json": "d08319cdebd8db4e1078347eb1063d354b1fbdcc3c1f8f5855dc01f72b15e4b9",
+        "package-0005.json": "fe3fd5bfeaa90804214966614061b80a28077ac9a0da49a1e1427fe0f7c9cef0",
+        "package-0006.json": "209f845a84a56fed2b8554dcb07d4afe8081ce024f26280f069b1a972d2bc703",
+        "package-0007.json": "7cfe1777aee9b244e37f866a79809169c758f33fd1a99728e656f54fd0a22d08",
+        "package-0008.json": "3da91a7e0539b92dd656093117bbae3c30fc7d6f102da26acb65fc76470d1752",
+        "package-0009.json": "54b9a84d57e4e34f7995ab028b1b1a8515723adbef399ee28216700752231c04",
+        "package-0010.json": "c83b9dd89c8f60271ffd8c6051bfe238a50d958860840c9e4fa83bf715f47266",
+        "package-0011.json": "5c283eeefcc3957f9945f29725a88c79917ba00fe5988b5e81f389572bd728f8",
+        "package-0012.json": "9c85e107b9791d670c343880593c7d8d28e74a37adbe7f6c6cf0ffe122afa875"
+      }
+    },
+    {
+      "accepted": false,
+      "report": {
+        "refusals": [
+          {
+            "phase": "resolve",
+            "code": "R_REPLACES_REVISION",
+            "capsule": "wgace7fc38_0.c1.climate.app",
+            "path": "change-ten.put[0].replaces_revision",
+            "message": "replaces revision 999, current revision 1",
+            "fix": "Use the stored capsule revision, or null for a new capsule.",
+            "nearest": []
+          }
+        ],
+        "skipped": [
+          "types",
+          "logic",
+          "text",
+          "family",
+          "catalogue",
+          "policy",
+          "acceptance",
+          "confidentiality",
+          "emit"
+        ],
+        "documents": 72
+      },
+      "wall_seconds": 18.1642766,
+      "cleanup_seconds": 0.9537085000000012,
+      "phases": {
+        "check": {
+          "seconds": 16.4910864,
+          "peak_live_heap_bytes": 1713273323
+        },
+        "read": {
+          "seconds": 0.7194817,
+          "peak_live_heap_bytes": 440752120
+        }
+      },
+      "peak_live_heap_bytes": 1713273323,
+      "capsules": 50000,
+      "peak_resident_bytes_sampled": 1958715392,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 50000,
+      "kind": "refused",
+      "run": 3,
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "40938880da06a10f137c52191869e0e25cca565424bb21dc9fba839ab9657778",
+        "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+        "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+        "package-0002.json": "a67eb546fcccab9911ee0aad81703954943c367ce797796164c23f82dbab19d3",
+        "package-0003.json": "f52f5b81d0e463de60c99a166e3de8a507b6b92dc7cc930039f35ecac6fcdeb1",
+        "package-0004.json": "d08319cdebd8db4e1078347eb1063d354b1fbdcc3c1f8f5855dc01f72b15e4b9",
+        "package-0005.json": "fe3fd5bfeaa90804214966614061b80a28077ac9a0da49a1e1427fe0f7c9cef0",
+        "package-0006.json": "209f845a84a56fed2b8554dcb07d4afe8081ce024f26280f069b1a972d2bc703",
+        "package-0007.json": "7cfe1777aee9b244e37f866a79809169c758f33fd1a99728e656f54fd0a22d08",
+        "package-0008.json": "3da91a7e0539b92dd656093117bbae3c30fc7d6f102da26acb65fc76470d1752",
+        "package-0009.json": "54b9a84d57e4e34f7995ab028b1b1a8515723adbef399ee28216700752231c04",
+        "package-0010.json": "c83b9dd89c8f60271ffd8c6051bfe238a50d958860840c9e4fa83bf715f47266",
+        "package-0011.json": "5c283eeefcc3957f9945f29725a88c79917ba00fe5988b5e81f389572bd728f8",
+        "package-0012.json": "9c85e107b9791d670c343880593c7d8d28e74a37adbe7f6c6cf0ffe122afa875"
+      }
+    }
+  ],
+  "fork": [],
+  "fork_status": "not run; lead runs run-fork.py on build 94",
+  "native_complete": true,
+  "native_summary": [
+    {
+      "size": 2000,
+      "kind": "accepted",
+      "median_wall_seconds": 0.7379055,
+      "median_peak_resident_bytes_sampled": 100786176
+    },
+    {
+      "size": 2000,
+      "kind": "refused",
+      "median_wall_seconds": 0.7825868,
+      "median_peak_resident_bytes_sampled": 98811904
+    },
+    {
+      "size": 10000,
+      "kind": "accepted",
+      "median_wall_seconds": 3.6313332000000003,
+      "median_peak_resident_bytes_sampled": 415821824
+    },
+    {
+      "size": 10000,
+      "kind": "refused",
+      "median_wall_seconds": 3.5441516,
+      "median_peak_resident_bytes_sampled": 408920064
+    },
+    {
+      "size": 50000,
+      "kind": "accepted",
+      "median_wall_seconds": 21.2203765,
+      "median_peak_resident_bytes_sampled": 2002137088
+    },
+    {
+      "size": 50000,
+      "kind": "refused",
+      "median_wall_seconds": 18.3915489,
+      "median_peak_resident_bytes_sampled": 1959243776
+    }
+  ]
+}

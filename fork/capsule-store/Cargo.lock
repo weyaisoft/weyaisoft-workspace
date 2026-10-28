@@ -81,6 +81,7 @@ name = "capsule-store"
 version = "0.1.0"
 dependencies = [
  "capsule-compiler",
+ "serde_json",
  "spacetimedb",
 ]
 

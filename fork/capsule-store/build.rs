@@ -1,0 +1,32 @@
+// trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 ARC-0014 IMP-0010
+//! Embed the installed schema set; the module never reads a filesystem at run time.
+use std::{env, fs, path::{Path, PathBuf}};
+fn files(dir: &Path) -> Vec<PathBuf> {
+    let mut files: Vec<_> = fs::read_dir(dir).unwrap().map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|e| e == "json")).collect();
+    files.sort(); files
+}
+fn main() {
+    let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
+    let root = manifest.parent().unwrap().parent().unwrap();
+    let schemas = root.join("capsuleer-schemas");
+    let compiler_root = root.join("crates").join("capsule-compiler").join("../../capsuleer-schemas");
+    let mut out = String::from("pub const SCHEMAS: &[(&str, &str)] = &[\n");
+    for file in files(&schemas.join("schemas")) {
+        if file.file_name().unwrap() == "index.json" { continue; }
+        out.push_str(&format!("({:?}, include_str!({:?})),\n", file.file_name().unwrap().to_str().unwrap(), file));
+    }
+    out.push_str(&format!("];\npub const INDEX: &str = include_str!({:?});\n", schemas.join("schemas/index.json")));
+    out.push_str("pub const BASELINE: &[(&str, &str)] = &[\n");
+    let mut paths: Vec<_> = ["catalogue/settings.json", "catalogue/setting-ledger.json", "catalogue/text.en-GB.json", "catalogue/core.json"]
+        .iter().map(|p| schemas.join(p)).collect();
+    paths.extend(files(&schemas.join("themes")));
+    paths.extend(files(&schemas.join("examples/valid")));
+    for file in paths {
+        let name = compiler_root.join(file.strip_prefix(&schemas).unwrap()).display().to_string();
+        out.push_str(&format!("({name:?}, include_str!({file:?})),\n"));
+    }
+    out.push_str("];\n");
+    println!("cargo:rerun-if-changed={}", schemas.display());
+    fs::write(PathBuf::from(env::var("OUT_DIR").unwrap()).join("embedded.rs"), out).unwrap();
+}
