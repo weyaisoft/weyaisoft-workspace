@@ -94,6 +94,7 @@ patterns:
     approach: Before sending, list the concrete facts and match each to where it was seen in this session; recalculate ages and differences from those sources. Values on a neighbouring page or from memory are the usual source of a confident wrong fact.
     examples:
       - The Fork's low-latency guide (Updated 2026-10-26, commit 40ac463 the same day) was described to owner as "a week old"; the date was probably taken from the sibling App Hosting page (Updated 2026-10-20) (2026-10-26).
+      - 2026-10-28 - InterChat wrote the Claude reset as "Thursday 30 October" and the lead copied it into decision team_balance; 30 October 2026 is a Friday. Codex caught it on PR 116; the account's own resetsAt settled it. Check a weekday against its date before passing it on.
   - id: inherited_config_is_not_choice
     name: A model in a copied config isn't one owner chose
     context: Picking models for seats, roles, helper agents or fallbacks from agents.json or another repo's settings.

@@ -361,4 +361,4 @@ decisions:
     consequences:
       - Each provider carries two seats, so one account's limit or outage leaves half the team working (pattern one_provider_down_not_whole_team).
       - Every ticket gets one check from each model family after implement, whichever developer built it.
-      - Until the linux-host Claude login resets (Thursday 30 October 2026, 17:00 UK), all four seats run on Sol high (InterChat workers revision 409); InterChat applies this balance after the reset (Lobby 1396).
+      - The seats' Claude account (the same one on linux-host and this PC) is at its weekly limit until Friday 30 October 2026, 17:00 GMT (resetsAt 1793379600, Lobby 1523 and 1524), so all four seats run on Sol high until then (InterChat workers revision 413); InterChat applies this balance after the reset (Lobby 1396). Seats can't use the CLI proxy for Claude without a change to InterChat's supervisor, which strips ANTHROPIC_BASE_URL (Lobby 1523).

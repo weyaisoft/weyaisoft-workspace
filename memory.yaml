@@ -60,7 +60,7 @@ interchat:
       checks: true
       host: linux-host
       brief: Capsuleer QA. Before every turn, read .agents/skills/capsuleer-qa/SKILL.md in your checkout and follow it.
-  live_state_2026_10_28: The seat list above is the agreed balance (decision team_balance). Until the linux-host Claude login resets (Thursday 30 October 2026, 17:00 UK), all four seats run on GPT-6.1 Sol high (InterChat workers revision 409), and cap-dev is switched off until InterChat ticket 1563 lands. Codex goes through CLIProxyAPI (~/.codex/config.toml, provider cliproxyapi at 127.0.0.1:8317).
+  live_state_2026_10_28: The seat list above is the agreed balance (decision team_balance). Until the seats' Claude account resets (Friday 30 October 2026, 17:00 GMT), all four seats run on GPT-6.1 Sol high (InterChat workers revision 413). Codex goes through CLIProxyAPI (~/.codex/config.toml, provider cliproxyapi at 127.0.0.1:8317).
   claude_seats: Claude seats have no shell on Windows (Claude Code's sandbox doesn't run on native Windows), so they can't run tests. owner approved running them sandboxed on linux-host; InterChat is planning it (Lobby #11).
   merge_suite: D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests -f (runs in the main checkout on ticket merge; needs that venv, see PRD/README.md).
   gpu: Capsuleer books GPU work through InterChat only for experiments owner asks for - first the one-capsule experiment (Qwen 3.8 27B on the RX 7900 XTX, 2026-10-27, booking released at 02:49 GMT). Nothing else books a card.
