@@ -197,4 +197,11 @@ patterns:
     approach: Start every Lobby post with @team, including a reply. A reply goes to the sender of the message it answers, so replying to your own post sends it to yourself.
     examples:
       - On 2026-10-27 the lead's question about closing superseded tickets (Lobby 70) was a reply to its own post 69, so it went to its own mailbox and sat unanswered.
+  - id: github_pr_head_is_the_contract
+    name: Under github_pr, the PR head and Codex's state for that head decide sign-off and merge
+    context: Signing off and merging tickets through InterChat's github_pr mode.
+    approach: InterChat accepts a passing sign-off and runs Merge only when the PR head is the signed-off implement commit, or a clean GitHub update-branch merge of it (#1240), and Codex's review-state block names that head. After updating a branch, request a fresh Codex review. Read the PR comments when sign-off is refused; the refusal code alone doesn't say which condition failed.
+    examples:
+      - 2026-10-27 - the lead's GitHub update-branch on PR 74 (ticket 250) put a merge commit above the implement commit, which blocked sign-off and then the developer's next push (non-fast-forward). InterChat #1240 now accepts and folds in such clean updates.
+      - 2026-10-28 - ticket 258's sign-off was refused ten times because Codex answered a re-request with a receipt, not a state block, and the bus reads only state blocks (#1243). An Override line naming the receipt got it through.
 

@@ -148,7 +148,13 @@ Capsuleer runs InterChat's GitHub flow (rules `merge_mode: github_pr`, `merge_ne
   is green and Codex has no unresolved findings. Wait for both (a watcher, not a polling loop), then finish the
   sign-off. For a Codex finding that can't affect real use, answer it in the thread and add
   `Override: <why it can't affect real use>` to the sign-off note. Comment `@codex security review` on changes touching
-  credentials, secrets, permissions, input handling or anything network-facing before you sign off.
+  credentials, secrets, permissions, input handling or anything network-facing before you sign off. The bus reads only
+  Codex's review-state block for the PR's current head. If Codex answers a re-request with a short "receipt" ("Didn't
+  find any major issues", naming the head) instead, check that it names the current head, then add
+  `Override: Codex reviewed <head> with no findings (receipt <time>)` (InterChat #1243).
+- **A PR that's only behind main** (another merge moved it): press GitHub's "Update branch". InterChat accepts a head
+  that's a clean merge of the signed-off commit with main (#1240). Then request `@codex review` for the new head before
+  signing off.
 - **Then run `ticket merge N`.** It merges the PR on GitHub, fast-forwards local `main` and records the ticket as
   merged. It refuses unless local `main` is clean and in step with `origin`.
 - **A PR that conflicts with main** isn't merged by hand: fail the sign-off (or `ticket_retry`). The next implement

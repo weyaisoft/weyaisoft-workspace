@@ -3224,7 +3224,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: c3c853755fcdff0a2b038ea726754404c348c2b9729dc1cf7a9d82ea60ff6b57
+  reviewed_sha256: 7cb2ef361dd896a276eb3dad3d2193783d9e0b49aa671e841282a97a9aa6c9e0
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -58416,7 +58416,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: e644cc3b5d2fdb877349132f5102ab3b2a23dd5eed8d0f5a529032f4a8a7d0e6
+  reviewed_sha256: 159191e12b75a7d00fc417f050f1e28b5621dc1f0a6d1cf2e2f5b6d900ab5fbc
 - path: crates/capsule-compiler/Cargo.toml
   role: implementation
   mode: inline
@@ -60251,7 +60251,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: fc40fe9ba65c01630ef0603e2298d8f671ec9d87770f3c521dc7268b528ecbc2
+  reviewed_sha256: 1d095a584a08fa1134d879835c5c82495024210f2111d0c8e337831bd13e40b6
 - path: patterns.yaml
   role: support
   mode: inline
@@ -60269,7 +60269,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c461f879fe861ae6222abdbf9e817957c7f356c87991d7591c905fadeb2f8ebd
+  reviewed_sha256: f2a2c34b3f46d551557d5ba7b98a9a80558e86393562893f9d6d5f16cc6566c0
 - path: scripts/README.md
   role: support
   mode: inline

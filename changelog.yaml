@@ -679,3 +679,16 @@ entries:
       - Ticket 252 went through end to end - the host published PR 73 at implement, accepted the sign-off once CI and Codex were green, and ticket merge merged it on GitHub (2019fb2), fast-forwarded local main and recorded the ticket.
     evidence:
       - .claude/skills/capsuleer-lead/SKILL.md
+  - date: "2026-10-28"
+    task_id: ticket_258_logic_phase
+    summary: Compiler stage four - the logic phase
+    status: verified
+    changes:
+      - capc checks wires, flow, cycles, state machines and declared run budgets, with table parity and the shared integer reader. Worlds that pass logic stop at text. Merged as PR 76 (c8bd563) by ticket merge after two rounds; round 2 fixed stale README paragraphs and merged main.
+    verification:
+      - QA on 44b7c12 - the differential ran in 55.19 s with zero disagreements across parse, schema, resolve, types and logic; 26 compiler and 5 type tests passed. CI passed, and Codex reviewed 44b7c12 with no findings.
+    evidence:
+      - crates/capsule-compiler/src/logic.rs
+    remaining_work:
+      - The text phase (ticket 272).
+
