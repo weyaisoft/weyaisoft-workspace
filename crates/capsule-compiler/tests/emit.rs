@@ -36,12 +36,13 @@ fn refused_emission_preserves_output() {
     let report = run(Some(&bad));
     assert_eq!(report.status.code(), Some(1));
     assert_eq!(fs::read(&output).unwrap(), b"existing image\n");
-    // On this base confidentiality still stops the valid corpus before emit. Keep the test valid after it lands.
+    // Every check passes on the valid corpus since ticket 353, so a refusal now comes from emission itself: the image
+    // schema has no port `secret` flag for observability's confidential ports (E_EMIT_SCHEMA). Either way a refused
+    // emission leaves the existing output unchanged; a successful one writes a canonical image.
     let report = run(None);
     if report.status.code() == Some(1) {
-        assert!(String::from_utf8(report.stdout)
-            .unwrap()
-            .contains("C_REMAINING_CHECKS_UNIMPLEMENTED"));
+        let stdout = String::from_utf8(report.stdout).unwrap();
+        assert!(stdout.lines().all(|line| line.contains(r#""phase":"emit""#)), "{stdout}");
         assert_eq!(fs::read(&output).unwrap(), b"existing image\n");
     } else {
         assert!(

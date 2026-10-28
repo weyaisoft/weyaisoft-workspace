@@ -20,6 +20,8 @@ mod evolution;
 mod access;
 #[path = "acceptance.rs"]
 mod acceptance;
+#[path = "confidentiality.rs"]
+mod confidentiality;
 #[path = "emit.rs"]
 mod emit;
 #[derive(Default)]
@@ -32,6 +34,7 @@ pub(crate) struct CheckCache {
     evolved: evolution::Cache,
     policy: access::Cache,
     acceptance: acceptance::Cache,
+    confidentiality: confidentiality::Cache,
     capture_emit: bool,
     emit_world: Option<(World, Vec<(String, Value)>)>,
 }
@@ -1341,6 +1344,7 @@ pub fn check(
     let mut catalogue_errors = vec![];
     let mut policy_errors = vec![];
     let mut acceptance_errors = vec![];
+    let mut confidentiality_errors = vec![];
     let mut w = World {
         revision,
         ..World::default()
@@ -1408,7 +1412,10 @@ pub fn check(
         errors.extend(refusals);
     }
     if errors.is_empty() {
-        let ports = types::base(&w, schemas, &mut type_errors, &mut cache.typed, unchanged);
+        let typed = types::base(&w, schemas, &mut type_errors, &mut cache.typed, unchanged);
+        let ports = &typed.ports;
+        // Built once per world, when acceptance (for older traces) or confidentiality first needs them.
+        let labels = std::cell::OnceCell::new();
         if type_errors.is_empty() {
             logic::base(&w, schemas, &ports, &mut logic_errors, &mut cache.logic, unchanged);
             if logic_errors.is_empty() {
@@ -1418,7 +1425,10 @@ pub fn check(
                     if family_errors.is_empty() && catalogue_errors.is_empty() {
                         access::base(&w, &mut policy_errors, &mut cache.policy, unchanged);
                         if policy_errors.is_empty() {
-                            acceptance::base(&w, schemas, &ports, &mut acceptance_errors, &mut cache.acceptance, unchanged);
+                            acceptance::base(&w, schemas, ports, &labels, &mut acceptance_errors, &mut cache.acceptance, unchanged);
+                            if acceptance_errors.is_empty() {
+                                confidentiality::base(&w, &typed, &labels, &mut confidentiality_errors, &mut cache.confidentiality, unchanged);
+                            }
                         }
                     }
                 }
@@ -1567,9 +1577,11 @@ pub fn check(
         }
         trial.resolve(schemas, &mut errors);
         if errors.is_empty() {
-            let ports = types::check(&trial, schemas, &mut type_errors);
+            let typed = types::typed(&trial, schemas, &mut type_errors);
+            let ports = &typed.ports;
+            let labels = std::cell::OnceCell::new();
             if type_errors.is_empty() {
-                logic::check(&trial, schemas, &ports, &mut logic_errors);
+                logic::check(&trial, schemas, ports, &mut logic_errors);
                 if logic_errors.is_empty() {
                     text::check(&trial, &mut text_errors);
                     if text_errors.is_empty() {
@@ -1577,7 +1589,10 @@ pub fn check(
                         if family_errors.is_empty() && catalogue_errors.is_empty() {
                             access::check(&trial, &mut policy_errors);
                             if policy_errors.is_empty() {
-                                acceptance::check(&trial, schemas, &ports, &mut acceptance_errors);
+                                acceptance::check(&trial, schemas, ports, &labels, &mut acceptance_errors);
+                                if acceptance_errors.is_empty() {
+                                    confidentiality::check(&trial, &typed, &labels, &mut confidentiality_errors);
+                                }
                             }
                         }
                     }
@@ -1585,7 +1600,7 @@ pub fn check(
             }
         }
     }
-    if cache.capture_emit && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors].iter().all(|e| e.is_empty()) {
+    if cache.capture_emit && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty()) {
         cache.emit_world = Some((w, documents.to_vec()));
     }
     if errors.is_empty() {
@@ -1595,7 +1610,8 @@ pub fn check(
         else if !family_errors.is_empty() { family_errors }
         else if !catalogue_errors.is_empty() { catalogue_errors }
         else if !policy_errors.is_empty() { policy_errors }
-        else { acceptance_errors }
+        else if !acceptance_errors.is_empty() { acceptance_errors }
+        else { confidentiality_errors }
     } else {
         errors
     }
