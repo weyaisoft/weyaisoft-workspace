@@ -44,16 +44,17 @@ fn repeated_load_and_drop_does_not_retain_historical_images() {
     let load = |image: &Value| {
         drop(Image::load(&serde_json::to_vec(image).unwrap()).unwrap());
     };
-    image["text"]["en-GB"]["capsule.monitor.damp.title"]["text"] = json!("x".repeat(2 * 1024 * 1024));
+    image["text"]["en-GB"]["capsule.monitor.damp.title"]["text"] = json!("x".repeat(1024 * 1024));
     load(&image);
     let warm = LIVE.load(Ordering::Relaxed);
     for revision in 0..4 {
-        image["text"]["en-GB"]["capsule.monitor.damp.title"]["text"] = json!(format!("{revision:04}{}", "x".repeat(2 * 1024 * 1024 - 4)));
+        image["text"]["en-GB"]["capsule.monitor.damp.title"]["text"] = json!(format!("{revision:04}{}", "x".repeat(1024 * 1024 - 4)));
         load(&image);
         let live = LIVE.load(Ordering::Relaxed);
-        assert!(live <= warm + 5 * 1024 * 1024, "historical image data retained: warm={warm}, live={live}");
+        assert!(live <= warm + 3 * 1024 * 1024, "historical image data retained: warm={warm}, live={live}");
     }
     // Eviction must not turn a previously refused image into an accepted one.
+    image["text"]["en-GB"]["capsule.monitor.damp.title"]["text"] = json!("Monitor Damp");
     image["capsules"]["monitor.damp"]["renderer"] = json!("Not a renderer");
     for _ in 0..2 {
         assert_eq!(Image::load(&serde_json::to_vec(&image).unwrap()).err().unwrap().code, "R_SHAPE");

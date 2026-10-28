@@ -15,8 +15,11 @@ through the same admit boundary, with the compiler's schema checker:
   an image loaded again, or one sharing most of its parts, is checked quickly. It
   never remembers a refusal. A changed part is checked again, and the same part
   under another rule can't reuse the first rule's success. Rust's borrow keeps the
-  rules from changing under it. What it keeps grows only with the distinct images
-  a process loads.
+  rules from changing under it. After each check, retained string capacities plus
+  a 128-byte allowance per cache entry are counted. When that exceeds 4 MiB, all
+  cached values and pattern inputs are evicted; compiled patterns remain shared.
+  This bounds historical data between checks. It does not reject larger images
+  or limit the temporary memory needed to validate one image.
 - **Host values** (inputs, schema-owned structured values) are checked with the
   compiled patterns and a fresh cache per call (`Schemas::check`). Nothing is kept
   from one call to the next, since host inputs vary without end.
@@ -32,6 +35,12 @@ once, is refused again with the same reason. Keying the cache on the rule alone 
 deliberate break) makes it fail. The compiler's
 `prepared_patterns_keep_refusals_paths_and_changed_rules` compares complete
 diagnostics with the ordinary checker, and changes a rule after warming it.
+
+`repeated_load_and_drop_does_not_retain_historical_images` runs in its own test
+binary with a counting allocator. It loads and drops four image variants with
+distinct 1 MiB text values, checking live allocations after every replacement.
+It also checks repeated refusal after eviction. Disabling eviction makes this
+regression fail; with eviction enabled it passes.
 
 ### Measurements
 
