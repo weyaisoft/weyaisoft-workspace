@@ -59,7 +59,7 @@ interchat:
       sandbox: read-only
       checks: true
       brief: Capsuleer QA (GPT-6.1 Sol). Before every turn, read .agents/skills/capsuleer-qa/SKILL.md in your checkout and follow it.
-  live_state_2026_10_28: Codex has been rate-limited since the 14:05 supervisor restart on 2026-10-28, so InterChat runs every Capsuleer seat on Claude Opus 5.5 on linux-host with GPT-6.1 Sol as the fallback (cap-dev and cap-qa at medium, cap-dev-2 and cap-review at high), workers settings revision 361 (Lobby 305). The same revision dropped "You can't run commands" from cap-dev-2's brief (pattern seat_brief_tracks_its_host). The seat entries above give the usual setup.
+  live_state_2026_10_28: The seats are back on the agreed mix since InterChat workers settings revision 397 (Lobby 307) - cap-dev, cap-review and cap-qa on GPT-6.1 Sol, cap-dev-2 on Claude Opus 5.5 - after a Codex outage had moved all four to Claude. Codex now goes through CLIProxyAPI (~/.codex/config.toml, provider cliproxyapi at 127.0.0.1:8317); the seats use that default config, and a test request through it answered at 16:02 GMT on 2026-10-28.
   claude_seats: Claude seats have no shell on Windows (Claude Code's sandbox doesn't run on native Windows), so they can't run tests. owner approved running them sandboxed on linux-host; InterChat is planning it (Lobby #11).
   merge_suite: D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests -f (runs in the main checkout on ticket merge; needs that venv, see PRD/README.md).
   gpu: Capsuleer books GPU work through InterChat only for experiments owner asks for - first the one-capsule experiment (Qwen 3.8 27B on the RX 7900 XTX, 2026-10-27, booking released at 02:49 GMT). Nothing else books a card.
