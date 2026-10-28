@@ -9,10 +9,13 @@ const EVENT_WAITS: &[&str] = &["wait", "debounce", "throttle"];
 const LIST_CALLS: &[&str] = &["map", "filter", "reduce", "group"];
 #[path = "types.rs"]
 mod types;
+#[path = "logic.rs"]
+mod logic;
 #[derive(Default)]
 pub(crate) struct CheckCache {
     resolved: Option<(u64, Vec<Diagnostic>)>,
     typed: types::Cache,
+    logic: logic::Cache,
 }
 
 #[derive(Clone, Debug)]
@@ -45,7 +48,12 @@ impl World {
             .get("type", s(&c["type"]["id"]))
             .and_then(|t| t["logic"]["op"].as_str())
         {
-            json!({"name":name})
+            let mut op = json!({"name":name});
+            if let Some(max) = self.get("type", s(&c["type"]["id"]))
+                .and_then(|t| t["logic"].get("max_effects")) {
+                op["max_effects"] = max.clone();
+            }
+            op
         } else {
             Value::Null
         }
@@ -1272,6 +1280,7 @@ pub fn check(
 ) -> Vec<Diagnostic> {
     let mut errors = vec![];
     let mut type_errors = vec![];
+    let mut logic_errors = vec![];
     let mut w = World {
         revision,
         ..World::default()
@@ -1328,7 +1337,10 @@ pub fn check(
         errors.extend(refusals);
     }
     if errors.is_empty() {
-        types::base(&w, schemas, &mut type_errors, &mut cache.typed, unchanged);
+        let ports = types::base(&w, schemas, &mut type_errors, &mut cache.typed, unchanged);
+        if type_errors.is_empty() {
+            logic::base(&w, schemas, &ports, &mut logic_errors, &mut cache.logic, unchanged);
+        }
     }
     for change in &w.changes {
         let d = &change.value;
@@ -1471,11 +1483,14 @@ pub fn check(
         }
         trial.resolve(schemas, &mut errors);
         if errors.is_empty() {
-            types::check(&trial, schemas, &mut type_errors);
+            let ports = types::check(&trial, schemas, &mut type_errors);
+            if type_errors.is_empty() {
+                logic::check(&trial, schemas, &ports, &mut logic_errors);
+            }
         }
     }
     if errors.is_empty() {
-        type_errors
+        if type_errors.is_empty() { logic_errors } else { type_errors }
     } else {
         errors
     }
