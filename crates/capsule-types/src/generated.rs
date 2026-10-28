@@ -77,7 +77,7 @@ pub mod trace {
         TraceStepsItemInputsValueSecretSecret = r#"true"#
     );
 
-    /// On a redacted value of a port whose type is a secret: the secret capsule whose handle it carried and that capsule's revision. This is all a record keeps of a secret; its value is never recorded. Required on such a port's record and allowed on no other.
+    /// On a redacted value of a port whose type is a secret: the secret capsule whose handle it carried and that capsule's revision. This is all a record keeps of a secret; its value is never recorded. Required where exactly one secret capsule can arrive at the port, so the wiring alone decides it; withheld where several could, since which one arrived would show what chose it; allowed on no other port.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct SecretHandle {

@@ -844,9 +844,11 @@ is bound only to its component's secret input of the same purpose. Each action a
 and wherever its handle is passed on, it may reach only those actions.
 
 A secret-typed value is secret by its type, so the confidentiality dataflow above applies: its records are
-redacted, and an effect step consuming it has its outcome redacted. A redacted record of a secret port must carry
-`handle` (`SecretHandle` in the trace schema): the secret capsule it carried, which the port must be able to carry,
-and that capsule's revision. Records keep that and nothing else. A token, the fingerprint of a capsule's canonical
+redacted, and an effect step consuming it has its outcome redacted. A redacted record of a secret port carries
+`handle` (`SecretHandle` in the trace schema): the secret capsule it carried and that capsule's revision. It names
+one only where exactly one secret can arrive at the port, so the wiring alone decides it. Where several could (a
+`select` between two secrets, say), which one arrived would show what chose it, so the handle is withheld. Records
+keep that and nothing else. A token, the fingerprint of a capsule's canonical
 resolved state, can only hold the handle too, since no field holds a value. The capability matrix records the
 secret type and the actions' parameters only. Encryption at rest and unwrapping in effect handlers come with
 connectors (REQ-0052).

@@ -1675,10 +1675,13 @@ function meaning(world, resolvedPorts) {
           continue
         }
         // A secret's record keeps its handle: the secret capsule it carried and that capsule's revision, nothing else.
-        const handle = record.handle, holder = handle && world.capsules.get(handle.capsule)
+        // It names one only where exactly one secret can arrive, so the wiring alone decides it. Where several could,
+        // which one arrived would show whatever chose it (a select's when, say), so the handle is withheld.
+        const handle = record.handle, holder = handle && world.capsules.get(handle.capsule), arriving = carries(c.id, name)
         if (p.value_type.kind !== 'secret') { if (handle) E(L, `trace names a secret handle at ${c.id}.${name}, which carries no secret`) }
-        else if (record.secret && !handle) E(L, `trace must name the secret handle recorded at ${c.id}.${name}`)
-        else if (handle && !carries(c.id, name).has(handle.capsule)) E(L, `trace names ${handle.capsule} as the secret at ${c.id}.${name}, which can't carry it`)
+        else if (handle && !arriving.has(handle.capsule)) E(L, `trace names ${handle.capsule} as the secret at ${c.id}.${name}, which can't carry it`)
+        else if (handle && arriving.size > 1) E(L, `trace must not name the secret handle at ${c.id}.${name}: ${arriving.size} secrets could arrive there, and naming the one that did would show what chose it`)
+        else if (record.secret && !handle && arriving.size === 1) E(L, `trace must name the secret handle recorded at ${c.id}.${name}`)
         else if (holder && (handle.revision > holder.revision || (!older && handle.revision !== holder.revision)))
           E(L, `trace names revision ${handle.revision} of secret ${handle.capsule}, which is at revision ${holder.revision}`)
         const secret = origin.secret || confidential.port(c.id, name) || (source.kind === 'setting' ? confidential.setting(source.setting) : confidential.port(source.capsule, source.port))
@@ -2482,6 +2485,24 @@ if (args.length) {
       p.effects.set('vault.copy', { ...p.effects.get('vault.post_status'), id: 'vault.copy' })
       p.capsules.get('vault.report.post').logic.op.action = 'vault.copy'
     }).some(e => e.includes('secret vault.report.token reaches effect action vault.copy (token)')), 'through a pass-through op')
+    // A confidential flag choosing between two secrets (review of ticket 282 round 2): the record can't say which
+    // arrived, so it withholds the handle; where one secret alone can arrive, it names it.
+    const chosen = mutate => secretErrors(p => {
+      const run = structuredClone(trace(p))
+      relayed(p, { name: 'select' }, ['then', 'else'])
+      const other = { ...structuredClone(token(p)), id: 'vault.report.other' }
+      other.logic.op.handle = 'vault.other_token'
+      const flag = { ...structuredClone(token(p)), id: 'vault.report.flag', secret: true, type: { id: 'rule', version: 1 },
+        logic: { op: { name: 'const', value_type: { kind: 'bool' }, value: true } }, ports: [{ name: 'out', direction: 'out', value_type: { kind: 'bool' } }] }
+      p.capsules.set(other.id, other); p.capsules.set(flag.id, flag)
+      const wires = p.capsules.get('vault.report').wires
+      wires.find(w => w.to.port === 'else').from.capsule = other.id
+      wires.push({ from: { capsule: flag.id, port: 'out' }, to: { capsule: 'vault.report.relay', port: 'when' } })
+      mutate(run.steps[2].inputs.token)
+      p.traces.push({ doc: run, label: 'secret-trace.json' })
+    })
+    assert(chosen(() => {}).some(e => e.includes('trace must not name the secret handle at vault.report.post.token: 2 secrets could arrive there')), 'a chosen secret')
+    assert(!chosen(r => delete r.handle).some(e => e.includes('secret handle')), 'withheld, the record names none')
     // No setting holds a secret, so a secret port bound to one is refused (review of ticket 282).
     assert(secretErrors(p => {
       p.traces = p.traces.filter(t => t.doc.run_id !== 'vault.report.run')

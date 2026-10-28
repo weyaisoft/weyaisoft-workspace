@@ -9691,7 +9691,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
       and regenerated digests preserve main's trace and test schema dependencies.
-  reviewed_sha256: 9c90e70b2a37df8a55864b974fbfd671b6f04714d193a870d3dfa67489467fdc
+  reviewed_sha256: 6f70f3cd3ff4efc7ce36750bcf69a5d5bc272a987bf089ae7dce615696121a68
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -58979,7 +58979,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: b052a273dff3a9891218380ceea180cfbb18869966c537d549ab0f888778b2a4
+  reviewed_sha256: 0cee57f6af3f05327cddd58844c79e0b4dbad617e5e9fda5f485196aef03640c
 - path: capsuleer-schemas/schemas/value-types.schema.json
   role: support
   mode: manifest
@@ -59378,7 +59378,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 282 - the opaque secret type, pass-on rule, secret provenance to listed effects,
       trace handles and the secrets self-tests.
-  reviewed_sha256: bab020d3d81e9358964b2fb7ad3323f6fcd14e8b4c95755517a53233c1da8b79
+  reviewed_sha256: c63bffa1cf1f05dd408cb0a5db234641dd2d9c9f04afd6f00959855746667f4e
 - path: changelog.yaml
   role: support
   mode: inline
@@ -61029,7 +61029,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
-  reviewed_sha256: d4addd83dc3fa8e8d8e6d40ca70dc7b94fb9c0e1ed1670513a86c507d0643cc9
+  reviewed_sha256: 427e27348c7ac1aa14adcb38c951342103645a7841af8161ee2bfa6eaea81ab5
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -61303,7 +61303,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
-  reviewed_sha256: 0660d0cbcff83df0c635c7a434450e11e97d2499f9b847b77d28ed02434577f6
+  reviewed_sha256: cec08ef2a49e2da248d61f64724667df77ab8806e662183a0a7a054f6e966088
 - path: decisions.yaml
   role: support
   mode: inline
