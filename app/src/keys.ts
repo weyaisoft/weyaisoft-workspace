@@ -1,0 +1,280 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
+import { object, setting, type AppImage, type Fields } from './image'
+import keymapSchema from '../../capsuleer-schemas/schemas/keymap.schema.json'
+
+type Modifier = 'ctrl' | 'alt' | 'shift' | 'meta'
+type Chord = { key: string; modifiers?: Modifier[] }
+type Trigger = { kind: 'chord'; chord: Chord } | { kind: 'sequence'; steps: Chord[] } |
+  { kind: 'hold_wheel'; hold: Modifier[]; preview?: boolean } |
+  { kind: 'hold_click'; hold: Modifier[]; button: 'left' | 'middle' | 'right' } | { kind: 'long_press'; ms: number }
+interface Binding { trigger: Trigger; target: Fields; scope: 'global' | 'focused' | 'hovered'; enabled?: boolean }
+interface Use { keymap: string; index: number; capsule: string; binding: Binding }
+export interface Raised {
+  capsule: string; keymap: string; scope: Binding['scope']; trigger: Trigger; target: Fields
+  direction?: 'back' | 'forward'; steps?: number; pointer?: { x: number; y: number }
+}
+export interface InputSnapshot {
+  focused?: string; hovered?: string; raised: Raised[]; preview?: Raised
+  clashes: { keys: string[]; keymaps: string[]; capsules: string[] }[]
+  errors: { capsule: string; keymap: string; message: string }[]
+}
+declare global { interface Window { capsuleInput?: () => InputSnapshot } }
+
+const modifiers: Modifier[] = ['alt', 'ctrl', 'meta', 'shift']
+const keyPattern = new RegExp(keymapSchema.$defs.Key.pattern)
+const mods = (event: KeyboardEvent | MouseEvent) => modifiers.filter(m => event[`${m}Key` as 'altKey'])
+const chordKey = (chord: Chord) => [...(chord.modifiers ?? []).slice().sort(), chord.key].join('+')
+function validTrigger(value: Fields): boolean {
+  const hold = (v: unknown) => Array.isArray(v) && v.length > 0 && v.every(m => modifiers.includes(m))
+  const chord = (v: unknown) => object(v) && typeof v.key === 'string' && keyPattern.test(v.key) &&
+    (v.modifiers === undefined || (Array.isArray(v.modifiers) && v.modifiers.every(m => modifiers.includes(m))))
+  switch (value.kind) {
+    case 'chord': return chord(value.chord)
+    case 'sequence': return Array.isArray(value.steps) && value.steps.length >= 2 && value.steps.length <= 3 && value.steps.every(chord)
+    case 'hold_click': return hold(value.hold) && ['left', 'middle', 'right'].includes(String(value.button))
+    case 'hold_wheel': return hold(value.hold) && (value.preview === undefined || typeof value.preview === 'boolean')
+    case 'long_press': return typeof value.ms === 'number' && Number.isInteger(value.ms) && value.ms >= 200 && value.ms <= 3000
+    default: return false
+  }
+}
+function key(event: KeyboardEvent): string | undefined {
+  const names: Record<string, string> = { ' ': 'space', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+    PageUp: 'page_up', PageDown: 'page_down', ContextMenu: 'context_menu', Escape: 'escape',
+    '-': 'minus', '=': 'equals', ',': 'comma', '.': 'period', '/': 'slash', '\\': 'backslash', ';': 'semicolon',
+    "'": 'quote', '`': 'backquote', '[': 'bracket_left', ']': 'bracket_right' }
+  const punctuation: Record<string, string> = { Minus: 'minus', Equal: 'equals', Comma: 'comma', Period: 'period',
+    Slash: 'slash', Backslash: 'backslash', Semicolon: 'semicolon', Quote: 'quote', Backquote: 'backquote',
+    BracketLeft: 'bracket_left', BracketRight: 'bracket_right' }
+  const value = punctuation[event.code] ?? names[event.key] ?? event.key.toLowerCase()
+  return keyPattern.test(value) ? value : undefined
+}
+function signature(trigger: Trigger): string {
+  switch (trigger.kind) {
+    case 'chord': return chordKey(trigger.chord)
+    case 'sequence': return trigger.steps.map(chordKey).join(' → ')
+    case 'hold_click': return `${[...trigger.hold].sort().join('+')}+${trigger.button} click`
+    case 'hold_wheel': return `${[...trigger.hold].sort().join('+')}+wheel`
+    case 'long_press': return `long press (${trigger.ms} ms)`
+  }
+}
+
+// One controller owns the current rendered app. It records declared targets and never executes them.
+export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLElement>, rootId: string): () => void {
+  const root = elements.get(rootId)
+  if (!root) return () => {}
+  const doc = root.ownerDocument, state: InputSnapshot = { raised: [], clashes: [], errors: [] }
+  const maps = new Map<string, Binding[]>(), reported = new Set<string>()
+  let history: { key: string; time: number }[] = []
+  let preview: { use: Use; steps: number } | undefined
+  let press: { pointer: number; x: number; y: number; timer: ReturnType<typeof setTimeout> } | undefined
+  let suppressClick = false
+  const drawn = () => [...root.querySelectorAll<HTMLElement>('[data-capsule-id]')].concat(root)
+    .filter(e => elements.get(e.dataset.capsuleId!) === e && e.isConnected && !e.closest('[hidden], [inert]'))
+    .filter(e => { for (let p: HTMLElement | null = e; p; p = p.parentElement) {
+      const style = getComputedStyle(p); if (style.display === 'none' || style.visibility === 'hidden') return false
+      if (p === root) break
+    } return true })
+    .sort((a, b) => a === b ? 0 : a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
+  const owner = (node: EventTarget | null): string | undefined => {
+    const element = node instanceof Element ? node.closest<HTMLElement>('[data-capsule-id]') : null
+    const id = element?.dataset.capsuleId
+    return id && elements.get(id) === element && root.contains(element) ? id : undefined
+  }
+  const withinApp = (target: EventTarget | null) => target === doc || target === doc.body || target === doc.documentElement || !!owner(target)
+  const inScope = (ancestor: string, descendant?: string) => !!descendant && !!elements.get(ancestor)?.contains(elements.get(descendant) ?? null)
+  const depth = (id: string) => { let n = 0; for (let e = elements.get(id); e; e = e.parentElement ?? undefined) n++; return n }
+  const error = (capsule: string, keymap: string, message: string) => {
+    if (!state.errors.some(e => e.capsule === capsule && e.keymap === keymap && e.message === message)) state.errors.push({ capsule, keymap, message })
+  }
+  function bindings(id: string, capsule: string): Binding[] {
+    if (maps.has(id)) return maps.get(id)!
+    const map = image.capsules[id], content = map && setting(map, 'content.keymap.bindings')
+    if (!map || map.renderer !== 'keymap' || !object(content) || !Array.isArray(content.bindings)) {
+      error(capsule, id, 'Missing compiled keymap or bindings.'); return []
+    }
+    const result: Binding[] = []
+    for (const binding of content.bindings) {
+      if (!object(binding) || !object(binding.trigger) || !object(binding.target) ||
+        !['global', 'focused', 'hovered'].includes(String(binding.scope)) ||
+        !validTrigger(binding.trigger) || !['action', 'setting', 'menu', 'capsule'].includes(String(binding.target.kind))) {
+        error(capsule, id, 'Unsupported or incomplete key binding.'); continue
+      }
+      result.push(binding as unknown as Binding)
+    }
+    maps.set(id, result); return result
+  }
+  function active(): Use[] {
+    const uses: Use[] = []
+    const add = (id: string, capsule: string, builtin = false) => bindings(id, capsule).forEach((binding, index) => {
+      if (binding.enabled === false) return
+      const source = binding.scope === 'global' ? state.focused ?? rootId :
+        builtin ? (binding.scope === 'focused' ? state.focused : state.hovered) : capsule
+      if (!source || (!builtin && binding.scope === 'focused' && !inScope(capsule, state.focused)) ||
+        (!builtin && binding.scope === 'hovered' && !inScope(capsule, state.hovered))) return
+      const existing = uses.findIndex(use => use.keymap === id && use.index === index)
+      const use = { keymap: id, index, capsule: source, binding }
+      // Reusing one keymap is one binding, with the closest scoped owner. Distinct bindings still clash.
+      if (existing < 0) uses.push(use)
+      else if (depth(source) > depth(uses[existing].capsule)) uses[existing] = use
+    })
+    if (image.capsules['keymaps.default']) add('keymaps.default', rootId, true)
+    for (const element of drawn()) {
+      const id = element.dataset.capsuleId!, selected = setting(image.capsules[id], 'interaction.keymap')
+      if (typeof selected === 'string' && selected !== 'keymaps.default') add(selected, id)
+    }
+    return uses
+  }
+  function clash(uses: Use[]) {
+    const identity = uses.map(use => `${use.keymap}/${use.index}/${use.capsule}`).sort().join('|')
+    if (reported.has(identity)) return
+    reported.add(identity)
+    const detail = { keys: [...new Set(uses.map(use => signature(use.binding.trigger)))],
+      keymaps: [...new Set(uses.map(use => use.keymap))], capsules: [...new Set(uses.map(use => use.capsule))] }
+    state.clashes.push(detail)
+    root!.dispatchEvent(new CustomEvent('capsule-keymap-clash', { detail: structuredClone(detail), bubbles: true }))
+  }
+  function scan() {
+    const groups = new Map<string, Use[]>()
+    for (const use of active()) {
+      const trigger = signature(use.binding.trigger), group = groups.get(trigger) ?? []
+      group.push(use); groups.set(trigger, group)
+    }
+    for (const group of groups.values()) if (group.length > 1) clash(group)
+  }
+  const record = (use: Use, extra: Partial<Raised> = {}): Raised => structuredClone({ capsule: use.capsule,
+    keymap: use.keymap, scope: use.binding.scope, trigger: use.binding.trigger, target: use.binding.target, ...extra })
+  function dispatch(use: Use, extra: Partial<Raised> = {}) {
+    const raised = record(use, extra)
+    state.raised.push(raised)
+    elements.get(use.capsule)?.dispatchEvent(new CustomEvent('capsule-dispatch', { detail: structuredClone(raised), bubbles: true }))
+  }
+  function fire(uses: Use[], extra: Partial<Raised> = {}): boolean {
+    if (!uses.length) return false
+    if (uses.length > 1) clash(uses)
+    else dispatch(uses[0], extra)
+    return true
+  }
+  const cancelPress = () => { if (press) clearTimeout(press.timer); press = undefined }
+  const cancelPreview = () => { preview = undefined; delete state.preview }
+  function focus(event: FocusEvent) {
+    const id = owner(event.target)
+    if (id && event.target !== elements.get(id)) { elements.get(id)!.focus(); return }
+    if (state.focused !== id) { history = []; cancelPreview(); cancelPress() }
+    state.focused = id; scan()
+  }
+  function hover(event: PointerEvent) {
+    const id = owner(event.type === 'pointerout' ? event.relatedTarget : event.target)
+    if (state.hovered !== id) { history = []; if (preview?.use.binding.scope === 'hovered') cancelPreview() }
+    state.hovered = id; scan()
+  }
+  function keydown(event: KeyboardEvent) {
+    if (!withinApp(event.target) || event.defaultPrevented || event.isComposing) return
+    if (event.repeat) { if (event.key === 'Tab') event.preventDefault(); return }
+    const name = key(event)
+    if (!name) return
+    const now = Date.now(), token = chordKey({ key: name, modifiers: mods(event) })
+    history = [...history.filter(step => now - step.time <= 1000), { key: token, time: now }].slice(-3)
+    const complete: { use: Use; span: number }[] = [], pending: { use: Use; span: number }[] = []
+    for (const use of active()) {
+      const trigger = use.binding.trigger
+      if (trigger.kind !== 'chord' && trigger.kind !== 'sequence') continue
+      const steps = trigger.kind === 'chord' ? [chordKey(trigger.chord)] : trigger.steps.map(chordKey)
+      for (let n = Math.min(history.length, steps.length); n > 0; n--) {
+        if (history.slice(-n).every((step, i) => step.key === steps[i])) {
+          (n === steps.length ? complete : pending).push({ use, span: n }); break
+        }
+      }
+    }
+    const ambiguous = pending.filter(p => complete.some(c => c.span === p.span))
+    if (complete.length) {
+      event.preventDefault(); history = []
+      fire([...complete, ...ambiguous].map(match => match.use)); return
+    }
+    if (pending.length) { event.preventDefault(); return }
+    history = []
+    if (name === 'tab' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      const ordered = drawn(), index = ordered.indexOf(doc.activeElement as HTMLElement)
+      if (ordered.length) {
+        event.preventDefault()
+        ordered[(index < 0 ? (event.shiftKey ? ordered.length - 1 : 0) : (index + (event.shiftKey ? -1 : 1) + ordered.length) % ordered.length)].focus()
+      }
+    }
+  }
+  function keyup(event: KeyboardEvent) {
+    if (!preview || preview.use.binding.trigger.kind !== 'hold_wheel') return
+    if (preview.use.binding.trigger.hold.every(m => mods(event).includes(m))) return
+    const pending = preview; cancelPreview()
+    if (pending.steps && elements.get(pending.use.capsule)?.isConnected)
+      dispatch(pending.use, { direction: pending.steps > 0 ? 'forward' : 'back', steps: Math.abs(pending.steps) })
+  }
+  function wheel(event: WheelEvent) {
+    if (!withinApp(event.target) || event.defaultPrevented || !event.deltaY) return
+    const uses = active().filter(use => use.binding.trigger.kind === 'hold_wheel' && use.binding.trigger.hold.every(m => mods(event).includes(m)))
+    if (!uses.length) return
+    event.preventDefault()
+    if (uses.length > 1) { cancelPreview(); clash(uses); return }
+    const use = uses[0], step = Math.sign(event.deltaY), trigger = use.binding.trigger
+    if (trigger.kind === 'hold_wheel' && trigger.preview) {
+      if (preview && (preview.use.keymap !== use.keymap || preview.use.index !== use.index || preview.use.capsule !== use.capsule)) cancelPreview()
+      preview = { use, steps: (preview?.steps ?? 0) + step }
+      state.preview = record(use, { direction: preview.steps >= 0 ? 'forward' : 'back', steps: Math.abs(preview.steps) })
+    } else fire(uses, { direction: step > 0 ? 'forward' : 'back', steps: 1 })
+  }
+  function pointerdown(event: PointerEvent) {
+    cancelPress(); suppressClick = false
+    const id = owner(event.target)
+    if (!id || event.button !== 0) return
+    elements.get(id)!.focus()
+    const uses = active().filter(use => use.binding.trigger.kind === 'long_press')
+    if (uses.length > 1) { clash(uses); return }
+    const use = uses[0]
+    if (use?.binding.trigger.kind === 'long_press') {
+      const pointer = { x: event.pageX, y: event.pageY }
+      press = { pointer: event.pointerId, x: event.clientX, y: event.clientY, timer: setTimeout(() => {
+        press = undefined
+        if (active().some(current => current.keymap === use.keymap && current.index === use.index && current.capsule === use.capsule)) {
+          suppressClick = true; fire([use], { pointer })
+        }
+      }, use.binding.trigger.ms) }
+    }
+  }
+  function pointermove(event: PointerEvent) {
+    if (press && (event.pointerId !== press.pointer || event.clientX !== press.x || event.clientY !== press.y)) cancelPress()
+  }
+  function click(event: MouseEvent) {
+    if (!withinApp(event.target) || event.defaultPrevented) return
+    if (suppressClick) { event.preventDefault(); suppressClick = false; return }
+    const button = ['left', 'middle', 'right'][event.button]
+    const uses = active().filter(use => use.binding.trigger.kind === 'hold_click' && use.binding.trigger.button === button && use.binding.trigger.hold.every(m => mods(event).includes(m)))
+    if (uses.length) { event.preventDefault(); fire(uses, { pointer: { x: event.pageX, y: event.pageY } }) }
+  }
+  function contextmenu(event: MouseEvent) {
+    if (!withinApp(event.target)) return
+    if (suppressClick || active().some(use => use.binding.trigger.kind === 'hold_click' && use.binding.trigger.button === 'right' && use.binding.trigger.hold.every(m => mods(event).includes(m)))) event.preventDefault()
+  }
+  function reset() { history = []; cancelPreview(); cancelPress(); state.focused = undefined; state.hovered = undefined; suppressClick = false }
+  function refocus() { state.focused = owner(doc.activeElement); scan() }
+  function focusout(event: FocusEvent) {
+    if (!owner(event.relatedTarget)) { history = []; cancelPreview(); cancelPress(); state.focused = undefined }
+  }
+  const listeners: [string, EventListener][] = [
+    ['focusin', focus as EventListener], ['focusout', focusout as EventListener], ['pointerover', hover as EventListener], ['pointerout', hover as EventListener],
+    ['keydown', keydown as EventListener], ['keyup', keyup as EventListener], ['wheel', wheel as EventListener],
+    ['pointerdown', pointerdown as EventListener], ['pointermove', pointermove as EventListener],
+    ['pointerup', cancelPress], ['pointercancel', cancelPress], ['lostpointercapture', cancelPress],
+    ['click', click as EventListener], ['auxclick', click as EventListener], ['contextmenu', contextmenu as EventListener],
+  ]
+  for (const [name, listener] of listeners) doc.addEventListener(name, listener, { capture: true, passive: false })
+  window.addEventListener('blur', reset)
+  window.addEventListener('focus', refocus)
+  const snapshot = () => structuredClone(state)
+  window.capsuleInput = snapshot
+  state.focused = owner(doc.activeElement); scan()
+  return () => {
+    reset()
+    for (const [name, listener] of listeners) doc.removeEventListener(name, listener, true)
+    window.removeEventListener('blur', reset)
+    window.removeEventListener('focus', refocus)
+    if (window.capsuleInput === snapshot) delete window.capsuleInput
+  }
+}
