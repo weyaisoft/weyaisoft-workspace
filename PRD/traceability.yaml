@@ -9477,7 +9477,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 5ec7147510120cc6ab6533eecd676d5176a522339709f1e57e8d2a3330d21ed2
+  reviewed_sha256: e3ae0dfbbcb6c7ce19007227eaff02c9eec10561167eef3e8e14a69fc2b21f68
 - path: app/README.md
   role: support
   mode: inline
@@ -67724,7 +67724,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 03e466e9447636f247906fc4be90956825d33db01335480890dec05ce36ed6dc
+  reviewed_sha256: 0a36a2f113944ce0651fd54ecb53d20f38969397ab7d390ee3e81e7197f28c78
 - path: fork/.cargo/config.toml
   role: implementation
   mode: inline
