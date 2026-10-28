@@ -3,6 +3,10 @@
 //! Native checks for every rule validate.mjs makes of a world, through confidentiality; a world passing them all is accepted.
 // trace: TST-0007 BRN-0022 BRN-0024 BRN-0028
 mod pattern;
+// trace: ARC-0014 IMP-0010 REQ-0025 BRN-0023 BRN-0039
+#[macro_use]
+mod checkpoint;
+pub use checkpoint::StateBinding;
 // trace: ARC-0011 IMP-0009 REQ-0023
 // trace: IMP-0008 REQ-0025 REQ-0026
 mod resolve;
@@ -431,6 +435,15 @@ pub struct Session {
     documents: Vec<(String, Value)>,
     errors: Vec<Diagnostic>,
     checks_cache: resolve::CheckCache,
+    owner: std::sync::Arc<()>,
+    schema_index: Value,
+}
+/// An accepted, saving trial bound to the exact session generation that checked it.
+/// Its private state cannot be constructed by a caller or used after another advance.
+pub struct AcceptedChange {
+    owner: std::sync::Arc<()>,
+    trial: resolve::Accepted,
+    document: (String, Value),
 }
 /// A document read with the compiler's JSON checks, under the name its refusals use, or why it couldn't be.
 type Parsed = Result<(String, Value), Diagnostic>;
@@ -530,8 +543,8 @@ impl Session {
             }
         };
         if !errors.iter().any(|e| e.phase == Phase::Parse) {
-            if let Some(index) = index {
-                errors.extend(schemas.index(&index, "schemas/index.json"));
+            if let Some(index) = &index {
+                errors.extend(schemas.index(index, "schemas/index.json"));
             }
             let ops = catalogue_ops(documents.iter());
             for (path, doc) in &documents {
@@ -545,6 +558,8 @@ impl Session {
             documents,
             errors,
             checks_cache: resolve::CheckCache::default(),
+            owner: std::sync::Arc::new(()),
+            schema_index: index.unwrap_or(Value::Null),
         }
     }
     pub fn check(&mut self, inputs: &[PathBuf], revision: u64) -> Report {

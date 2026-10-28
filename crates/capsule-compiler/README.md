@@ -2,6 +2,7 @@
 # Capsule compiler: S3 checks and app-image emission
 <!-- trace: ARC-0011 IMP-0009 REQ-0023 BRN-0022 BRN-0024 BRN-0028 -->
 <!-- trace: IMP-0008 REQ-0025 REQ-0026 -->
+<!-- trace: ARC-0014 IMP-0010 BRN-0023 BRN-0039 -->
 
 This stage ports parse, schema checking, reference resolution, types, static logic,
 text, family binding, catalogue evolution, ownership and access policy, test/trace
@@ -889,6 +890,86 @@ checks the round-two tree (`39c99a4`) with local `origin/main` (`00488c5`) merge
 The compiler behavior is unchanged. All 27 release measurements matched the full
 report; at 50,000 capsules the whole-check medians were 0.163224 s for change-ten
 and 0.268657 s for its semantic variant.
+
+## Saving and advancing a checked session
+
+Ticket 579 adds a filesystem-free, host-owned checkpoint. Existing check methods
+still run independent trials. The new API separates checking from advancing:
+
+```rust,ignore
+let mut session = Session::from_documents(&schemas, index, &world);
+let checked = session.check_documents(&[], revision);
+assert!(checked.accepted());
+let binding = session.state_binding(revision);
+let bytes = session.save_state(revision)?;
+
+// expected comes from the host's trusted current revision/configuration record.
+// On an Err, rebuild from authoritative documents and run the full check above.
+let mut restored = Session::restore_state(&bytes, &expected)?;
+let (report, accepted) = restored.check_change_set("request", change_json, revision);
+if let Some(accepted) = accepted {
+    let next_revision = restored.advance(accepted)?;
+    let next_binding = restored.state_binding(next_revision);
+    let next_bytes = restored.save_state(next_revision)?;
+    // Commit world writes, next_revision, next_binding and next_bytes together.
+}
+```
+
+`StateBinding` has public revision, schema, catalogue and compiler fingerprint
+fields. Keep it in the host's checked-world record. Recompute it from trusted
+installed inputs whenever schemas or catalogues change; do not derive the expected
+binding from the archive being restored. A refusal identifies the differing world
+revision, schema set, catalogues or compiler version and requires a full-check
+fallback. The compiler fingerprint covers its source files, package version,
+manifest and dependency lockfile, with source line endings normalized. Schema
+binding covers loaded documents, file mappings and the schema index. Catalogue
+binding covers named core, package, type, setting and ledger declarations; package
+capsules and text remain world data. The host must associate revisions with the
+correct world and change them with every world write.
+
+The bytes contain the named documents, resolved world, dependency and component
+indexes, typed ports and provenance, text references, and world-wide phase
+summaries with their reader and confidentiality-label graphs. Accepted baseline
+phase results are represented by empty diagnostic lists. Unchecked or refused
+baselines cannot be saved. Independent refused trials and dry runs leave saved
+baseline bytes unchanged. A saving accepted check returns an opaque token tied
+to that session generation; another session or a later generation refuses it.
+Advancing consumes the checked trial, installs its new revision and invalidates
+older tokens. `world_documents()` exposes its materialized documents for a host's
+full audit or fallback.
+
+Restore checks the binding, format and checksum, reconstructs these results and
+prepares schema patterns once. It performs no world validation. The checksum
+detects damaged storage, not forgery: checkpoints are trusted cache data, never
+user-supplied compiler inputs. Store them with the same protection as the checked
+revision record. The schema and compiler compatibility checks do not authenticate
+world contents.
+
+Advance transfers reusable maps rather than copying them. It updates the named
+documents and source locations, rebuilds the text index, and refreshes affected
+summary units. Semantic changes also rebuild dependency and label graphs. These
+index operations still scale with world size; advance does not rerun the full
+checker. A summary that cannot establish acceptance for the next trial is dropped,
+so that trial uses the ordinary full phase fallback. Serializing and restoring
+the whole checkpoint also remain proportional to the saved state size. Store
+adoption and incremental storage of the checkpoint are separate work.
+
+`saved_restored_trials_and_accepted_chains_match_full_checks` compares complete
+ordered reports for 221 generated trials at each of 500 and 2,000 capsules, then
+advances, saves and restores twelve accepted semantic/prose edits per size. The
+other checkpoint tests cover environment mismatches, corruption, dry runs,
+refusals, stale tokens, inserts, text updates and deletion, with full audits after
+advances. No Wasm ABI change is needed: a Rust module can use the same public
+library API directly.
+
+The [initial measurements](../../tools/worldgen/state-579.md) retain the version
+that copied maps during advance. The [recheck](../../tools/worldgen/state-579-moved.md)
+measures map transfer. Both retain raw observations, source hashes and memory
+methods. Run `python -B tools/worldgen/time-state.py tools/worldgen/state-recheck.json`
+with the validation Python, choosing an unused output name. It builds once and
+runs three fresh release processes per size (2,000, 10,000 and 50,000), saves each
+completed phase, and checks a median first-check budget below 0.5 seconds at
+50,000. Native memory and time do not establish Fork fuel or linear-memory use.
 
 ## Remaining work
 

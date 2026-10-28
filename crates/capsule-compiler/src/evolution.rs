@@ -32,6 +32,7 @@ fn catalogue(
 pub(super) struct Cache {
     previous: Option<(u64, Vec<Diagnostic>, Vec<Diagnostic>)>,
 }
+impl Cache { pub(super) fn accepted(revision: u64) -> Self { Self { previous: Some((revision, vec![], vec![])) } } }
 pub(super) fn base(
     w: &World,
     family: &mut Vec<Diagnostic>,

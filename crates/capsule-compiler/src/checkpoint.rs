@@ -1,0 +1,298 @@
+// trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0007 REQ-0011 REQ-0012 REQ-0014 REQ-0024 REQ-0025 ARC-0009 ARC-0014 IMP-0010 TST-0007
+//! Host-owned checked state. The checksum detects damaged storage; it is not authentication.
+use serde_json::Value;
+use std::{collections::{BTreeMap, BTreeSet, HashMap}, hash::Hash, sync::Arc};
+
+pub(crate) trait Codec: Sized {
+    fn encode(&self, out: &mut Vec<u8>);
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String>;
+}
+pub(crate) struct Reader<'a>(pub(crate) &'a [u8]);
+impl<'a> Reader<'a> {
+    pub(crate) fn take(&mut self, count: usize) -> Result<&'a [u8], String> {
+        if count > self.0.len() { return Err("truncated checked state".into()); }
+        let (head, tail) = self.0.split_at(count); self.0 = tail; Ok(head)
+    }
+    fn count(&mut self) -> Result<usize, String> {
+        let count = usize::decode(self)?;
+        if count > self.0.len() { return Err("invalid checked-state length".into()); }
+        Ok(count)
+    }
+}
+macro_rules! checkpoint_struct {
+    ($name:ident { $($field:ident),* $(,)? }) => {
+        impl crate::checkpoint::Codec for $name {
+            fn encode(&self, out: &mut Vec<u8>) { $(crate::checkpoint::Codec::encode(&self.$field, out);)* }
+            fn decode(input: &mut crate::checkpoint::Reader<'_>) -> Result<Self, String> {
+                Ok(Self { $($field: crate::checkpoint::Codec::decode(input)?,)* })
+            }
+        }
+    };
+}
+macro_rules! checkpoint_tuple {
+    ($name:ident) => {
+        impl crate::checkpoint::Codec for $name {
+            fn encode(&self, out: &mut Vec<u8>) { crate::checkpoint::Codec::encode(&self.0, out); }
+            fn decode(input: &mut crate::checkpoint::Reader<'_>) -> Result<Self, String> { Ok(Self(crate::checkpoint::Codec::decode(input)?)) }
+        }
+    };
+}
+macro_rules! integer_codec {
+    ($($ty:ty),*) => { $(impl Codec for $ty {
+        fn encode(&self, out: &mut Vec<u8>) { out.extend_from_slice(&(*self as u64).to_le_bytes()); }
+        fn decode(input: &mut Reader<'_>) -> Result<Self, String> {
+            Self::try_from(u64::from_le_bytes(input.take(8)?.try_into().unwrap())).map_err(|_| "checked-state integer overflow".into())
+        }
+    })* };
+}
+integer_codec!(u64, u32, usize);
+impl Codec for bool {
+    fn encode(&self, out: &mut Vec<u8>) { out.push(u8::from(*self)); }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> { match input.take(1)?[0] { 0 => Ok(false), 1 => Ok(true), _ => Err("invalid checked-state flag".into()) } }
+}
+impl Codec for String {
+    fn encode(&self, out: &mut Vec<u8>) { self.len().encode(out); out.extend_from_slice(self.as_bytes()); }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> { let n = input.count()?; String::from_utf8(input.take(n)?.to_vec()).map_err(|_| "invalid checked-state UTF-8".into()) }
+}
+impl Codec for &'static str {
+    fn encode(&self, out: &mut Vec<u8>) { self.to_string().encode(out); }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> {
+        // Only table and confidentiality node tags are archived. Never leak an
+        // arbitrary restored string to manufacture a static lifetime.
+        let tag = String::decode(input)?;
+        Ok(match tag.as_str() {
+            "setting" => "setting", "unit" => "unit", "type" => "type", "op" => "op", "trigger" => "trigger",
+            "event" => "event", "effect" => "effect", "error" => "error", "capsule" => "capsule", "renderer" => "renderer",
+            "log level" => "log level", "port" => "port", "pc" => "pc", "decision" => "decision", "term" => "term", "state" => "state",
+            "fired_event" => "fired_event", "fired_state" => "fired_state", "fired_variable" => "fired_variable",
+            "machine" => "machine",
+            _ => return Err(format!("unknown checked-state tag {tag:?}")),
+        })
+    }
+}
+impl Codec for Value {
+    fn encode(&self, out: &mut Vec<u8>) {
+        let start = out.len(); 0usize.encode(out);
+        serde_json::to_writer(&mut *out, self).expect("JSON value serialises");
+        let size = (out.len() - start - 8) as u64;
+        out[start..start + 8].copy_from_slice(&size.to_le_bytes());
+    }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> { let n = input.count()?; serde_json::from_slice(input.take(n)?).map_err(|e| format!("invalid checked-state JSON: {e}")) }
+}
+impl<T: Codec> Codec for Vec<T> {
+    fn encode(&self, out: &mut Vec<u8>) { self.len().encode(out); for v in self { v.encode(out); } }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> { let n = input.count()?; (0..n).map(|_| T::decode(input)).collect() }
+}
+impl<T: Codec> Codec for Option<T> {
+    fn encode(&self, out: &mut Vec<u8>) { self.is_some().encode(out); if let Some(v) = self { v.encode(out); } }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> { if bool::decode(input)? { Ok(Some(T::decode(input)?)) } else { Ok(None) } }
+}
+impl<T: Codec> Codec for Arc<T> {
+    fn encode(&self, out: &mut Vec<u8>) { (**self).encode(out); }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> { Ok(Arc::new(T::decode(input)?)) }
+}
+impl<T: Codec + Ord> Codec for BTreeSet<T> {
+    fn encode(&self, out: &mut Vec<u8>) { self.len().encode(out); for v in self { v.encode(out); } }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> { Ok(Vec::<T>::decode(input)?.into_iter().collect()) }
+}
+impl<K: Codec + Ord, V: Codec> Codec for BTreeMap<K, V> {
+    fn encode(&self, out: &mut Vec<u8>) { self.len().encode(out); for (k,v) in self { k.encode(out); v.encode(out); } }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> { let n = input.count()?; (0..n).map(|_| Ok((K::decode(input)?, V::decode(input)?))).collect() }
+}
+impl<K: Codec + Ord + Eq + Hash, V: Codec> Codec for HashMap<K, V> {
+    fn encode(&self, out: &mut Vec<u8>) { let ordered: BTreeMap<_,_> = self.iter().collect(); ordered.len().encode(out); for (k,v) in ordered { k.encode(out); v.encode(out); } }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> { Ok(BTreeMap::<K,V>::decode(input)?.into_iter().collect()) }
+}
+impl<A: Codec, B: Codec> Codec for (A, B) {
+    fn encode(&self, out: &mut Vec<u8>) { self.0.encode(out); self.1.encode(out); }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> { Ok((A::decode(input)?, B::decode(input)?)) }
+}
+impl<A: Codec, B: Codec, C: Codec> Codec for (A, B, C) {
+    fn encode(&self, out: &mut Vec<u8>) { self.0.encode(out); self.1.encode(out); self.2.encode(out); }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> { Ok((A::decode(input)?, B::decode(input)?, C::decode(input)?)) }
+}
+impl Codec for crate::Diagnostic {
+    fn encode(&self, _: &mut Vec<u8>) { unreachable!("only accepted checked state is saved"); }
+    fn decode(_: &mut Reader<'_>) -> Result<Self, String> { Err("checked state contains refusals".into()) }
+}
+
+/// Compatibility metadata from a trusted world/catalogue revision record.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StateBinding {
+    pub world_revision: u64,
+    pub schemas: String,
+    pub catalogues: String,
+    pub compiler: String,
+}
+checkpoint_struct!(StateBinding { world_revision, schemas, catalogues, compiler });
+
+pub(crate) fn compiler() -> String {
+    use std::sync::OnceLock;
+    static HASH: OnceLock<String> = OnceLock::new();
+    HASH.get_or_init(|| {
+        let sources: &[&[u8]] = &[
+            include_bytes!("lib.rs"), include_bytes!("checkpoint.rs"), include_bytes!("resolve.rs"), include_bytes!("schema.rs"),
+            include_bytes!("types.rs"), include_bytes!("logic.rs"), include_bytes!("text.rs"), include_bytes!("incremental.rs"),
+            include_bytes!("evolution.rs"), include_bytes!("policy.rs"), include_bytes!("acceptance.rs"), include_bytes!("confidentiality.rs"),
+            include_bytes!("emit.rs"), include_bytes!("canonical.rs"), include_bytes!("pattern.rs"), include_bytes!("matrix.rs"),
+            include_bytes!("../Cargo.toml"), include_bytes!("../../../Cargo.lock"),
+        ];
+        let mut bytes = env!("CARGO_PKG_VERSION").as_bytes().to_vec();
+        for source in sources {
+            let normalized = String::from_utf8_lossy(source).replace("\r\n", "\n");
+            bytes.extend_from_slice(&crate::canonical::sha256(normalized.as_bytes()).into_bytes());
+        }
+        crate::canonical::sha256(&bytes)
+    }).clone()
+}
+
+impl crate::Session {
+    /// Compute the expected binding from trusted inputs. Keep it with the world's
+    /// revision/configuration record; do not extract an expected binding from an
+    /// untrusted state blob. Package capsules/text are world data, not catalogues.
+    pub fn state_binding(&self, world_revision: u64) -> StateBinding {
+        let catalogues: Vec<_> = self.documents.iter().filter_map(|(name, value)| {
+            let tag = crate::s(&value["schema"]);
+            if !["capsuleer/core@1", "capsuleer/package@1", "capsuleer/capsule-type@1", "capsuleer/setting-catalogue@1", "capsuleer/setting-ledger@1"].contains(&tag) { return None; }
+            let metadata: serde_json::Map<String,Value> = value.as_object().unwrap().iter()
+                .filter(|(key,_)| !["capsules", "text"].contains(&key.as_str())).map(|(k,v)| (k.clone(),v.clone())).collect();
+            Some((name, Value::Object(metadata)))
+        }).collect();
+        StateBinding { world_revision,
+            schemas: crate::canonical::sha256(crate::canonical::json(&serde_json::json!([self.schemas.docs, self.schemas.files, self.schema_index])).as_bytes()),
+            catalogues: crate::canonical::sha256(crate::canonical::json(&serde_json::json!(catalogues)).as_bytes()),
+            compiler: compiler() }
+    }
+    /// Save an accepted baseline and its reusable checking state, without I/O.
+    /// Independent refused trials do not change these bytes. The host owns and
+    /// protects this cache as it protects its database's checked revision record.
+    pub fn save_state(&self, revision: u64) -> Result<Vec<u8>, String> {
+        if !self.errors.is_empty() { return Err("baseline has parse/schema refusals; run a full check".into()); }
+        let mut out = b"CAPSTATE\x01".to_vec();
+        self.state_binding(revision).encode(&mut out);
+        self.schema_index.encode(&mut out); self.schemas.encode(&mut out); self.documents.encode(&mut out);
+        self.checks_cache.save(revision, &mut out)?;
+        let digest = crate::canonical::sha256(&out); out.extend_from_slice(digest.as_bytes());
+        Ok(out)
+    }
+    /// Restore only the exact expected revision and environment. On any error,
+    /// construct a fresh session from the authoritative world and run a full check.
+    pub fn restore_state(bytes: &[u8], expected: &StateBinding) -> Result<Self, String> {
+        if expected.compiler != compiler() { return Err("compiler version changed; run a full check".into()); }
+        let end = bytes.len().checked_sub(64).ok_or("truncated checked state")?;
+        if crate::canonical::sha256(&bytes[..end]).as_bytes() != &bytes[end..] { return Err("checked-state checksum differs; run a full check".into()); }
+        let mut input = Reader(&bytes[..end]);
+        if input.take(9)? != b"CAPSTATE\x01" { return Err("unsupported checked-state format".into()); }
+        let binding = StateBinding::decode(&mut input)?;
+        for (name, matches) in [("world revision", binding.world_revision == expected.world_revision),
+            ("schema set", binding.schemas == expected.schemas), ("catalogues", binding.catalogues == expected.catalogues),
+            ("compiler version", binding.compiler == expected.compiler)] {
+            if !matches { return Err(format!("{name} changed; run a full check")); }
+        }
+        let schema_index = Codec::decode(&mut input)?; let schemas = Codec::decode(&mut input)?;
+        let documents = Codec::decode(&mut input)?;
+        let checks_cache = crate::resolve::CheckCache::restore(&mut input, binding.world_revision)?;
+        if !input.0.is_empty() { return Err("trailing checked-state bytes".into()); }
+        let session = Self { schemas, documents, errors: vec![], checks_cache, owner: Arc::new(()), schema_index };
+        if session.state_binding(binding.world_revision) != binding { return Err("saved environment does not match its binding".into()); }
+        Ok(session)
+    }
+    /// Check one change set and retain its accepted trial for an explicit advance.
+    /// A dry run (`check_only`) returns no token. Refusals preserve the baseline.
+    pub fn check_change_set(&mut self, name: &str, text: &str, revision: u64) -> (crate::Report, Option<crate::AcceptedChange>) {
+        self.checks_cache.pending = None;
+        if self.checks_cache.revision().is_some_and(|r| r != revision) || revision == u64::MAX {
+            return (crate::stop(vec![crate::Diagnostic::new(crate::Phase::Resolve, "R_WORLD_REVISION", "", name,
+                "checked session is bound to another world revision")], self.documents.len() + 1), None);
+        }
+        let parsed = crate::parsed(name, text);
+        let document = match &parsed {
+            Ok(d) if d.1["schema"] == "capsuleer/change-set@1" => Some(d.clone()),
+            Ok(_) => return (crate::stop(vec![crate::Diagnostic::new(crate::Phase::Schema, "S_DOCUMENT", "", name, "expected one change set")], self.documents.len() + 1), None),
+            Err(_) => None,
+        };
+        self.checks_cache.capture_trial = true;
+        let report = self.check_parsed(vec![parsed], revision);
+        self.checks_cache.capture_trial = false;
+        let accepted = self.checks_cache.pending.take().filter(|_| report.accepted())
+            .zip(document.filter(|(_,v)| v["check_only"] != true))
+            .map(|(trial, document)| crate::AcceptedChange { owner: self.owner.clone(), trial, document });
+        (report, accepted)
+    }
+    /// Commit an accepted trial locally. The caller commits this state and its
+    /// database writes together. A token from another session/generation refuses.
+    pub fn advance(&mut self, change: crate::AcceptedChange) -> Result<u64, String> {
+        if !Arc::ptr_eq(&change.owner, &self.owner) { return Err("accepted change belongs to another session generation".into()); }
+        if self.checks_cache.revision() != Some(change.trial.base_revision()) { return Err("accepted change belongs to another world revision".into()); }
+        let (name, change_set) = change.document;
+        let mut replacements: BTreeMap<String, Value> = crate::list(&change_set["put"]).iter().map(|p| (crate::s(&p["capsule"]["id"]).to_string(), p["capsule"].clone())).collect();
+        let deleted: BTreeSet<&str> = crate::list(&change_set["delete"]).iter().map(|p| crate::s(&p["id"])).collect();
+        self.documents.retain_mut(|(_,doc)| {
+            if doc["schema"] == "capsuleer/change-set@1" { return false; }
+            if doc["schema"] == "capsuleer/capsule@1" {
+                let id = crate::s(&doc["id"]).to_string();
+                if deleted.contains(id.as_str()) { return false; }
+                if let Some(value) = replacements.remove(&id) { *doc = value; }
+            }
+            if let Some(capsules) = doc.get_mut("capsules").and_then(Value::as_array_mut) {
+                capsules.retain_mut(|capsule| {
+                    let id = crate::s(&capsule["id"]).to_string();
+                    if deleted.contains(id.as_str()) { return false; }
+                    if let Some(value) = replacements.remove(&id) { *capsule = value; }
+                    true
+                });
+            }
+            true
+        });
+        for (i, put) in crate::list(&change_set["put"]).iter().enumerate() {
+            let id = crate::s(&put["capsule"]["id"]);
+            if let Some(value) = replacements.remove(id) { self.documents.push((format!("{name}.put[{i}].capsule"), value)); }
+        }
+        for (locale, changes) in crate::entries(&change_set["text"]) {
+            let mut remaining: BTreeMap<_,_> = crate::entries(changes).map(|(k,v)| (k.clone(),v.clone())).collect();
+            for (_, doc) in &mut self.documents {
+                let field = if doc["schema"] == "capsuleer/text@1" && doc["locale"] == *locale { "entries" }
+                    else if doc["schema"] == "capsuleer/package@1" && locale == "en-GB" { "text" } else { continue };
+                if let Some(table) = doc.get_mut(field).and_then(Value::as_object_mut) {
+                    for (key, value) in table.iter_mut() { if let Some(new) = remaining.remove(key) { *value = new; } }
+                }
+            }
+            if !remaining.is_empty() { self.documents.push((format!("{name}.text.{locale}"), serde_json::json!({"schema":"capsuleer/text@1","locale":locale,"entries":remaining}))); }
+        }
+        let revision = self.checks_cache.advance(change.trial, &self.documents, &self.schemas);
+        self.owner = Arc::new(());
+        Ok(revision)
+    }
+    /// Current named documents, for a host's full-check fallback or audit.
+    pub fn world_documents(&self) -> Vec<(String, String)> { self.documents.iter().map(|(name,value)| (name.clone(),value.to_string())).collect() }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Options, Session};
+    #[test]
+    fn binding_changes_and_damaged_states_refuse_without_a_full_check() {
+        let mut session = Session::new(&Options::default());
+        assert!(session.save_state(0).is_err(), "unchecked state must not be saved");
+        assert!(session.check_documents(&[], 0).accepted());
+        let binding = session.state_binding(0);
+        let bytes = session.save_state(0).unwrap();
+        let restored = Session::restore_state(&bytes, &binding).unwrap();
+        assert_eq!(restored.save_state(0).unwrap(), bytes);
+        for (field, reason) in [("revision", "world revision"), ("schemas", "schema set"), ("catalogues", "catalogues"), ("compiler", "compiler version")] {
+            let mut changed = binding.clone();
+            match field { "revision" => changed.world_revision += 1, "schemas" => changed.schemas.push('x'), "catalogues" => changed.catalogues.push('x'), _ => changed.compiler.push('x') }
+            assert!(Session::restore_state(&bytes, &changed).err().unwrap().contains(reason));
+        }
+        let catalogue = session.documents.iter_mut().find(|(_, v)| v["schema"] == "capsuleer/core@1").unwrap();
+        catalogue.1["version"] = serde_json::json!(999);
+        assert!(Session::restore_state(&bytes, &session.state_binding(0)).err().unwrap().contains("catalogues"));
+        let mut session = restored;
+        session.schemas.docs.get_mut("urn:capsuleer:capsule:1").unwrap()["description"] = Value::String("A changed installed schema.".into());
+        assert!(Session::restore_state(&bytes, &session.state_binding(0)).err().unwrap().contains("schema set"));
+        for truncated in [&bytes[..0], &bytes[..20], &bytes[..bytes.len()-1]] { assert!(Session::restore_state(truncated, &binding).is_err()); }
+        let mut damaged = bytes.clone(); damaged[100] ^= 1;
+        assert!(Session::restore_state(&damaged, &binding).err().unwrap().contains("checksum"));
+    }
+}
