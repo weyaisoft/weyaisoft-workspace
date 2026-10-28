@@ -1,5 +1,6 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028 ARC-0011 IMP-0009
 // trace: IMP-0008 REQ-0025 REQ-0026
+// trace: ARC-0014 IMP-0010 BRN-0023 BRN-0039
 use crate::pattern;
 use crate::{entries, integer, list, s, Diagnostic, Phase};
 use serde_json::Value;
@@ -190,6 +191,7 @@ impl Schemas {
     /// The index's shape is its own schema's; only what needs the installed files or several entries is checked here.
     /// Every problem is reported, as validate.mjs's checkIndex does.
     pub fn index(&self, doc: &Value, path: &str) -> Vec<Diagnostic> {
+        let _profile = crate::Profile::new("schema");
         let mut e = match self.docs.get(INDEX_SCHEMA) {
             Some(schema) => self.check(schema, doc, path, schema, ""),
             None => vec![Diagnostic::new(
@@ -320,6 +322,7 @@ impl Schemas {
         })
     }
     pub fn structure(&self, doc: &Value, path: &str) -> Vec<Diagnostic> {
+        let _profile = crate::Profile::new("schema");
         if s(&doc["schema"]) == "capsuleer/schema-index@1" {
             return self.index(doc, path);
         }

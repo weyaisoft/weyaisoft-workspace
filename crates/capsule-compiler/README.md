@@ -587,6 +587,22 @@ Stage profiles are under `temp/emit395-profile-404/`; the tables and hashes abov
 retain the results in tracked documentation. Reproduce scaling with a fresh output
 directory and the same seed using the command in `tools/worldgen/README.md`.
 
+<!-- trace: ARC-0014 IMP-0010 BRN-0023 BRN-0039 -->
+## Full-world check scaling
+
+The component child index is built once per checked snapshot and shared by all
+test/trace reachability walks. A proposed change-set world gets a fresh index after
+its sound puts and deletes; the baseline keeps its own. This removes the repeated
+whole-world scans behind the quadratic growth measured in ticket 423.
+
+[Ticket 446's measurements](../../tools/worldgen/check-scaling-84132ae.md) retain
+the phase profiles and release check timings, with the seed and binary hashes.
+For native full-world profiles, set `CAPC_PROFILE=1` before running `capc check`.
+It writes `capc-profile`, the phase and elapsed seconds as tab-separated stderr
+records; sum repeated parse/schema records by phase. Timers exclude file reads,
+schema loading/auditing, report assembly and teardown. Leave the variable unset
+for ordinary timings. Wasm builds do not read the environment or use a clock.
+
 ## Remaining work
 
 Retiring `validate.mjs`: moving its examples to the compiler's tests and making `capc`

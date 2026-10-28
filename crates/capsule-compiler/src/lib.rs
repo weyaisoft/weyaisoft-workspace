@@ -208,6 +208,7 @@ fn json_number_end(bytes: &[u8], start: usize) -> Option<usize> {
 }
 // Apply the shared parse contract before serde_json's own syntax checks and recursion limit.
 fn parse_json(bytes: &[u8], path: &str) -> Result<Value, Diagnostic> {
+    let _profile = Profile::new("parse");
     let refuse =
         |code: &'static str, message: &str| Diagnostic::new(Phase::Parse, code, "", path, message);
     let hex = |at: usize| -> Option<u16> {
@@ -346,6 +347,35 @@ fn read_json(path: &Path) -> Result<Value, Diagnostic> {
 }
 pub fn check(options: &Options) -> Report {
     Session::new(options).check(&options.inputs, options.world_revision)
+}
+
+// trace: ARC-0014 IMP-0010 BRN-0023 BRN-0039
+// Native-only, opt-in phase measurements; no clock or environment access in Wasm.
+struct Profile {
+    #[cfg(not(target_arch = "wasm32"))]
+    start: Option<std::time::Instant>,
+    #[cfg(not(target_arch = "wasm32"))]
+    name: &'static str,
+}
+impl Profile {
+    fn new(name: &'static str) -> Self {
+        #[cfg(not(target_arch = "wasm32"))]
+        { Self { start: std::env::var_os("CAPC_PROFILE").map(|_| std::time::Instant::now()), name } }
+        #[cfg(target_arch = "wasm32")]
+        { let _ = name; Self {} }
+    }
+}
+impl Drop for Profile {
+    fn drop(&mut self) {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(start) = self.start {
+            eprintln!("capc-profile\t{}\t{:.9}", self.name, start.elapsed().as_secs_f64());
+        }
+    }
+}
+fn profiled<T>(name: &'static str, run: impl FnOnce() -> T) -> T {
+    let _profile = Profile::new(name);
+    run()
 }
 
 /// Emit only after the complete checker accepts. The image includes its source map.

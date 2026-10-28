@@ -2,6 +2,7 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014
 // trace: TST-0007 BRN-0022 BRN-0024 BRN-0028
 //! Name lookup and private trial worlds. Value/port compatibility and execution graphs belong to later phases.
+// trace: ARC-0014 IMP-0010 BRN-0023 BRN-0039
 // trace: ARC-0011 IMP-0009 REQ-0023
 // trace: IMP-0008 REQ-0025 REQ-0026
 use crate::{entries, integer, list, s, schema::Schemas, Diagnostic, Phase};
@@ -64,6 +65,8 @@ type Table = BTreeMap<String, Entry>;
 #[derive(Clone, Default)]
 struct World {
     tables: BTreeMap<&'static str, Table>,
+    // Prepared once for an immutable checked snapshot, never reused across edits.
+    component_children: Option<BTreeMap<String, Vec<String>>>,
     values: Vec<Entry>,
     migrations: Vec<Entry>,
     changes: Vec<Entry>,
@@ -106,6 +109,9 @@ impl World {
         path: String,
         errors: &mut Vec<Diagnostic>,
     ) {
+        if kind == "capsule" {
+            self.component_children = None;
+        }
         let id = s(&v[if ["op", "trigger"].contains(&kind) {
             "name"
         } else {
@@ -957,13 +963,28 @@ impl World {
         }
         Some(target)
     }
-    fn component_nodes(&self, root: &str) -> BTreeSet<String> {
-        let mut children: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    fn children(&self) -> BTreeMap<String, Vec<String>> {
+        let mut children: BTreeMap<String, Vec<String>> = BTreeMap::new();
         for (id, e) in self.table("capsule") {
             if let Some(home) = e.value["home"]["capsule"].as_str() {
-                children.entry(home).or_default().push(id);
+                children.entry(home.into()).or_default().push(id.clone());
             }
         }
+        children
+    }
+    fn prepare_components(&mut self) {
+        self.component_children = Some(self.children());
+    }
+    fn component_nodes(&self, root: &str) -> BTreeSet<String> {
+        // Ad-hoc worlds used by individual phase tests need no preparation. Full
+        // checks share the index across phases and all their test/trace roots.
+        let fallback;
+        let children = if let Some(children) = &self.component_children {
+            children
+        } else {
+            fallback = self.children();
+            &fallback
+        };
         let mut seen = BTreeSet::new();
         let mut pending = vec![root.to_owned()];
         while let Some(id) = pending.pop() {
@@ -971,7 +992,7 @@ impl World {
                 continue;
             }
             for child in children.get(id.as_str()).into_iter().flatten() {
-                pending.push((*child).to_owned());
+                pending.push(child.clone());
             }
             if let Some(c) = self.get("capsule", &id) {
                 if let Some(component) = self.op(c)["component"].as_str() {
@@ -1337,6 +1358,7 @@ pub fn check(
     schemas: &Schemas,
     cache: &mut CheckCache,
 ) -> Vec<Diagnostic> {
+    let profile = crate::Profile::new("resolve");
     let mut errors = vec![];
     let mut type_errors = vec![];
     let mut logic_errors = vec![];
@@ -1398,6 +1420,7 @@ pub fn check(
     let unchanged = documents[baseline_count..]
         .iter()
         .all(|(_, d)| s(&d["schema"]) == "capsuleer/change-set@1");
+    w.prepare_components();
     if let Some((_, refusals)) = cache
         .resolved
         .as_ref()
@@ -1412,23 +1435,24 @@ pub fn check(
         }
         errors.extend(refusals);
     }
+    drop(profile);
     if errors.is_empty() {
-        let typed = types::base(&w, schemas, &mut type_errors, &mut cache.typed, unchanged);
+        let typed = crate::profiled("types", || types::base(&w, schemas, &mut type_errors, &mut cache.typed, unchanged));
         let ports = &typed.ports;
         // Built once per world, when acceptance (for older traces) or confidentiality first needs them.
         let labels = std::cell::OnceCell::new();
         if type_errors.is_empty() {
-            logic::base(&w, schemas, &ports, &mut logic_errors, &mut cache.logic, unchanged);
+            crate::profiled("logic", || logic::base(&w, schemas, &ports, &mut logic_errors, &mut cache.logic, unchanged));
             if logic_errors.is_empty() {
-                text::base(&w, &mut text_errors, &mut cache.text, unchanged);
+                crate::profiled("text", || text::base(&w, &mut text_errors, &mut cache.text, unchanged));
                 if text_errors.is_empty() {
                     evolution::base(&w, &mut family_errors, &mut catalogue_errors, &mut cache.evolved, unchanged);
                     if family_errors.is_empty() && catalogue_errors.is_empty() {
-                        access::base(&w, &mut policy_errors, &mut cache.policy, unchanged);
+                        crate::profiled("policy", || access::base(&w, &mut policy_errors, &mut cache.policy, unchanged));
                         if policy_errors.is_empty() {
-                            acceptance::base(&w, schemas, ports, &labels, &mut acceptance_errors, &mut cache.acceptance, unchanged);
+                            crate::profiled("acceptance", || acceptance::base(&w, schemas, ports, &labels, &mut acceptance_errors, &mut cache.acceptance, unchanged));
                             if acceptance_errors.is_empty() {
-                                confidentiality::base(&w, &typed, &labels, &mut confidentiality_errors, &mut cache.confidentiality, unchanged);
+                                crate::profiled("confidentiality", || confidentiality::base(&w, &typed, &labels, &mut confidentiality_errors, &mut cache.confidentiality, unchanged));
                             }
                         }
                     }
@@ -1455,6 +1479,7 @@ pub fn check(
         // The proposed world is the revision this change set produces. Traces already stored are older than it; a trace
         // the change set stores records a run on that revision, never an earlier one.
         let mut trial = w.clone();
+        trial.component_children = None;
         trial.revision = revision + 1;
         let mut touched = BTreeSet::new();
         // Only sound puts reach the trial: one whose capsule isn't a capsule, or fails its shape, is refused by
@@ -1565,6 +1590,7 @@ pub fn check(
             }
             trial.tables.get_mut("capsule").unwrap().remove(id);
         }
+        trial.prepare_components();
         trial.text.apply(d, &sound, path, &touched);
         for (i, entry) in list(&d["delete"]).iter().enumerate() {
             let id = s(&entry["id"]);
@@ -1634,6 +1660,44 @@ fn revision_equal(a: &Value, b: &Value) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn indexed_component_reach_keeps_groups_calls_cycles_and_snapshot_isolation() {
+        let mut w = World::default();
+        w.tables.insert("capsule", Table::new());
+        w.tables.insert("type", Table::new());
+        let mut errors = vec![];
+        w.insert("type", &json!({"id":"component", "logic":{"op":"program"}}), "type".into(), &mut errors);
+        for c in [
+            json!({"id":"a", "type":{"id":"component"}}),
+            json!({"id":"a.group", "home":{"capsule":"a"}}),
+            json!({"id":"a.use", "home":{"capsule":"a.group"}, "logic":{"op":{"name":"use", "component":"b"}}}),
+            json!({"id":"b", "type":{"id":"component"}}),
+            json!({"id":"b.leaf", "home":{"capsule":"b"}}),
+            json!({"id":"b.use", "home":{"capsule":"b"}, "logic":{"op":{"name":"use", "component":"a"}}}),
+            json!({"id":"unrelated"}),
+        ] {
+            w.insert("capsule", &c, "capsule".into(), &mut errors);
+        }
+        assert!(errors.is_empty());
+        let expected = ["a", "a.group", "a.use", "b", "b.leaf", "b.use"]
+            .into_iter().map(String::from).collect::<BTreeSet<_>>();
+        assert_eq!(w.component_nodes("a"), expected);
+        w.prepare_components();
+        assert_eq!(w.component_nodes("a"), expected);
+        assert_eq!(w.component_nodes("missing"), BTreeSet::from(["missing".into()]));
+
+        // A private replacement/deletion changes reach without changing its base.
+        let mut trial = w.clone();
+        trial.component_children = None;
+        trial.tables.get_mut("capsule").unwrap().remove("a.group");
+        trial.tables.get_mut("capsule").unwrap().get_mut("b.leaf").unwrap().value["home"]["capsule"] = json!("unrelated");
+        trial.prepare_components();
+        assert_eq!(trial.component_nodes("a"), BTreeSet::from(["a".into()]));
+        assert!(trial.component_nodes("unrelated").contains("b.leaf"));
+        assert_eq!(w.component_nodes("a"), expected);
+        w.insert("capsule", &json!({"id":"a.new", "home":{"capsule":"a"}}), "new".into(), &mut errors);
+        assert!(w.component_nodes("a").contains("a.new"), "insertion invalidates the derived index");
+    }
     #[test]
     fn catalogue_references_and_independent_entries() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas");
