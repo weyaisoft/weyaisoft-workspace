@@ -126,6 +126,7 @@ app/vendor/npm holds the tarballs app/package-lock.json pins, fetched from https
 | pathval | 2.0.1 | MIT |
 | picocolors | 1.1.1 | ISC |
 | picomatch | 4.0.7 | MIT |
+| playwright-core | 1.64.1 | Apache-2.0 |
 | postcss | 8.5.32 | MIT |
 | pretty-format | 27.5.1 | MIT |
 | punycode | 2.3.1 | MIT |
