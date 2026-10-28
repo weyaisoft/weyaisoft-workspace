@@ -1068,6 +1068,24 @@ fn structured_values_meet_every_schema_constraint() {
 }
 
 #[test]
+fn warm_schema_checks_still_refuse_bad_values_and_images() {
+    let vt = json!({"kind":"style"});
+    let good = json!({"base":{"text_colour":"#123456"}});
+    let bad = json!({"base":{"text_colour":"banana"}});
+    let first = Value::parse(&vt, &bad).unwrap_err();
+    // The image checker keeps what it accepted: warm it with the valid image, whose parts the malformed one shares.
+    assert!(Image::load(&serde_json::to_vec(&fixture()).unwrap()).is_ok());
+    for _ in 0..3 {
+        assert!(Value::parse(&vt, &good).is_ok());
+        assert_eq!(Value::parse(&vt, &bad).unwrap_err(), first);
+        assert_eq!(Value::Data { kind:"style".into(), value:bad.clone() }.check(&vt).unwrap_err().code, "parse_failed");
+        let mut malformed = fixture();
+        malformed["capsules"]["monitor.damp"]["renderer"] = json!("Not a renderer");
+        assert_eq!(Image::load(&serde_json::to_vec(&malformed).unwrap()).err().unwrap().code, "R_SHAPE");
+    }
+}
+
+#[test]
 fn the_embedded_schema_loader_matches_the_directory_loader() {
     // The runtime loads the shipped schemas from bytes; the compiler loads them from the directory. Both give the same
     // set, so the runtime checks structured values against exactly the schemas the compiler does.

@@ -5,14 +5,21 @@ use capsule_runtime::{Image, Inputs, Session};
 
 #[test]
 fn evaluates_every_program_of_the_valid_corpus() {
+    let emission_started = std::time::Instant::now();
     let bytes = capsule_compiler::emit(&capsule_compiler::Options::default()).expect("the valid corpus emits");
+    println!("corpus emission: {:.6} s", emission_started.elapsed().as_secs_f64());
+    let load_started = std::time::Instant::now();
     let image = Image::load(&bytes).unwrap();
+    println!("corpus image load: {:.6} s", load_started.elapsed().as_secs_f64());
     let inputs = Inputs::new().at(1_793_059_200_000);
     let run = || {
         let mut session = Session::new(&image, "en-GB");
         image.programs().map(|id| session.evaluate(id, &inputs).unwrap()).collect::<Vec<_>>()
     };
-    let (first, second) = (run(), run());
+    let started = std::time::Instant::now();
+    let first = run();
+    println!("one corpus evaluation: {:.6} s (excludes image emission and loading)", started.elapsed().as_secs_f64());
+    let second = run();
     let json = |runs: &[capsule_runtime::Evaluation]| runs.iter().map(|e| serde_json::to_string(&e.to_json()).unwrap()).collect::<Vec<_>>();
     assert_eq!(json(&first), json(&second), "the same image and inputs give the same values");
     let (nodes, wires) = first.iter().fold((0, 0), |(n, w), e| (n + e.nodes, w + e.wires));

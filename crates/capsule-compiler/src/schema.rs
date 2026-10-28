@@ -1,18 +1,22 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028 ARC-0011 IMP-0009
 // trace: IMP-0008 REQ-0025 REQ-0026
 // trace: ARC-0014 IMP-0010 BRN-0023 BRN-0039
+// trace: ARC-0013 IMP-0011 BRN-0008 BRN-0009 BRN-0017 BRN-0020 BRN-0026
+// trace: REQ-0008 REQ-0009 REQ-0015 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041
 use crate::pattern;
 use crate::{entries, integer, list, s, Diagnostic, Phase};
 use serde_json::Value;
 use std::{
     collections::{BTreeMap, BTreeSet},
     path::Path,
+    sync::{Arc, Mutex},
 };
 
 #[derive(Clone, Default)]
 pub struct Schemas {
     pub docs: BTreeMap<String, Value>,
     pub files: BTreeMap<String, String>,
+    compiled_patterns: Option<Arc<CompiledPatterns>>,
 }
 pub const DOCUMENT_TYPES: &[&str] = &[
     "capsuleer/setting-catalogue@1",
@@ -30,18 +34,29 @@ pub const DOCUMENT_TYPES: &[&str] = &[
 ];
 /// The schema of schemas/index.json, listed in the index like every other schema.
 pub const INDEX_SCHEMA: &str = "urn:capsuleer:schema-index:1";
-// An image repeats source paths and flat records across capsules. This cache lives
-// for one image check; diagnostics always belong to the current path and capsule.
+// An image repeats values across capsules. A cache is local to one check, or
+// bounded when kept by a prepared checker; diagnostics keep their current path.
 #[derive(Default)]
 struct ImageCache {
+    referenced_values: bool,
+    compiled: Option<Arc<CompiledPatterns>>,
+    prepared_values: BTreeMap<String, BTreeMap<String, bool>>,
     patterns: BTreeMap<String, (Result<pattern::Pattern, String>, BTreeMap<String, bool>)>,
     valid_objects: BTreeMap<(usize, usize), BTreeSet<String>>,
 }
 type PatternCache = Option<ImageCache>;
+type CompiledPatterns = BTreeMap<String, Result<pattern::Pattern, String>>;
 fn matches(pattern: &str, text: &str, cache: &mut PatternCache) -> Result<bool, String> {
     let Some(cache) = cache else {
         return pattern::matches(pattern, text);
     };
+    if let Some(compiled) = cache.compiled.as_ref().and_then(|p| p.get(pattern)) {
+        // Looked up by borrowed text, so a repeated match allocates nothing.
+        if let Some(result) = cache.prepared_values.get(pattern).and_then(|texts| texts.get(text)) { return Ok(*result); }
+        let result = compiled.as_ref().map(|p| p.matches(text)).map_err(Clone::clone)?;
+        cache.prepared_values.entry(pattern.to_string()).or_default().insert(text.to_string(), result);
+        return Ok(result);
+    }
     if !cache.patterns.contains_key(pattern) {
         cache.patterns.insert(
             pattern.into(),
@@ -93,6 +108,66 @@ const KEYWORDS: &[&str] = &[
     "maxProperties",
 ];
 impl Schemas {
+    /// A checker bound to this immutable schema set. Successful referenced values
+    /// are reused by exact JSON and rule identity; refusals retain each call's path.
+    /// Retained value strings and entry allowances have a 4 MiB eviction budget;
+    /// oversized checks still run in full, then release their value cache. The
+    /// borrow prevents changing rules while their successes remain cached.
+    pub fn prepared_checker(&self) -> impl Fn(&str, &str, &Value) -> Option<Vec<Diagnostic>> + Send + Sync + '_ {
+        let cache = Mutex::new(Some(ImageCache {
+            referenced_values: true,
+            compiled: self.compiled_patterns.clone(),
+            ..ImageCache::default()
+        }));
+        move |id, pointer, value| {
+            let base = self.docs.get(id)?;
+            let schema = base.pointer(pointer)?;
+            let mut cache = cache.lock().unwrap_or_else(|e| e.into_inner());
+            let diagnostics = self.check_patterns(schema, value, "$", base, "", &mut cache);
+            let cached = cache.as_ref().unwrap();
+            // Account for entries as well as payloads, so tiny distinct values
+            // cannot accumulate indefinitely either. This controls reuse only,
+            // never whether an image is admitted or how much of it is checked.
+            let string_cost = |text: &String| text.capacity().saturating_add(128);
+            let objects = cached.valid_objects.values().flatten().map(string_cost);
+            let prepared = cached.prepared_values.iter().flat_map(|(pattern, values)| {
+                std::iter::once(string_cost(pattern)).chain(values.keys().map(string_cost))
+            });
+            let patterns = cached.patterns.iter().flat_map(|(pattern, (_, values))| {
+                std::iter::once(string_cost(pattern)).chain(values.keys().map(string_cost))
+            });
+            let retained = objects.chain(prepared).chain(patterns).fold(0usize, usize::saturating_add);
+            if retained > 4 * 1024 * 1024 {
+                *cache = Some(ImageCache {
+                    referenced_values: true,
+                    compiled: self.compiled_patterns.clone(),
+                    ..ImageCache::default()
+                });
+            }
+            Some(diagnostics)
+        }
+    }
+    /// Compile the shipped pattern rules once. Only pattern text is cached across
+    /// checks; values, successful records and diagnostics remain local to a call.
+    /// Mutating a schema later is safe: a new pattern uses the ordinary compiler.
+    pub fn prepare_patterns(&mut self) {
+        fn collect(node: &Value, patterns: &mut CompiledPatterns) {
+            if let Some(p) = node.get("pattern").and_then(Value::as_str) {
+                patterns.entry(p.into()).or_insert_with(|| pattern::Pattern::new(p).map_err(|e| format!("{p:?}: {e}")));
+            }
+            for (p, _) in entries(&node["patternProperties"]) {
+                patterns.entry(p.clone()).or_insert_with(|| pattern::Pattern::new(p).map_err(|e| format!("{p:?}: {e}")));
+            }
+            match node {
+                Value::Object(o) => { for child in o.values() { collect(child, patterns); } }
+                Value::Array(a) => { for child in a { collect(child, patterns); } }
+                _ => {}
+            }
+        }
+        let mut patterns = BTreeMap::new();
+        for doc in self.docs.values() { collect(doc, &mut patterns); }
+        self.compiled_patterns = Some(Arc::new(patterns));
+    }
     pub fn load(root: &Path, errors: &mut Vec<Diagnostic>) -> Self {
         let mut out = Self::default();
         for path in crate::json_files(&root.join("schemas")) {
@@ -345,9 +420,15 @@ impl Schemas {
         base: &Value,
         cap: &str,
     ) -> Vec<Diagnostic> {
-        self.check_patterns(schema, value, path, base, cap, &mut None)
+        let mut cache = self.compiled_patterns.as_ref().map(|compiled| ImageCache {
+            compiled: Some(compiled.clone()),
+            ..ImageCache::default()
+        });
+        self.check_patterns(schema, value, path, base, cap, &mut cache)
     }
-    /// As check, for a whole app image against the image schema, with the image cache (public for the image tests).
+    /// As check, for a whole app image, sharing referenced-value successes and
+    /// compiled patterns as the prepared checker does. This cache is local to
+    /// the call, so the compiler's image check retains no historical values.
     pub fn check_image(&self, schema: &Value, value: &Value) -> Vec<Diagnostic> {
         self.check_patterns(
             schema,
@@ -355,7 +436,11 @@ impl Schemas {
             "$",
             schema,
             "",
-            &mut Some(ImageCache::default()),
+            &mut Some(ImageCache {
+                referenced_values: true,
+                compiled: self.compiled_patterns.clone(),
+                ..ImageCache::default()
+            }),
         )
     }
     fn check_patterns(
@@ -385,21 +470,33 @@ impl Schemas {
         // entries. Cache successes only; refusals must retain their own location.
         let key = if patterns.is_some()
             && sc.get("$ref").is_some()
-            && v.as_object()
-                .is_some_and(|o| o.values().all(|v| !v.is_object() && !v.is_array()))
+            && (patterns.as_ref().is_some_and(|c| c.referenced_values)
+                || v.as_object().is_some_and(|o| o.values().all(|v| !v.is_object() && !v.is_array())))
         {
+            // A bare reference has exactly its target's rules. Sharing that
+            // identity avoids retaining and checking the same value once per
+            // reference site. References with sibling constraints stay distinct.
+            let identity = if patterns.as_ref().is_some_and(|c| c.referenced_values)
+                && sc.as_object().is_some_and(|o| o.len() == 1)
+            {
+                sc["$ref"].as_str().and_then(|reference| {
+                    let (uri, fragment) = reference.split_once('#').unwrap_or((reference, ""));
+                    let doc = if uri.is_empty() { Some(base) } else { self.docs.get(uri) }?;
+                    let target = if fragment.is_empty() { Some(doc) } else { doc.pointer(fragment) }?;
+                    Some((target, doc))
+                })
+            } else {
+                None
+            }.unwrap_or((sc, base));
             Some((
-                (sc as *const Value as usize, base as *const Value as usize),
+                (identity.0 as *const Value as usize, identity.1 as *const Value as usize),
                 v.to_string(),
             ))
         } else {
             None
         };
         if let (Some(cache), Some((schema, value))) = (patterns.as_ref(), key.as_ref()) {
-            if cache
-                .valid_objects
-                .get(schema)
-                .is_some_and(|values| values.contains(value))
+            if cache.valid_objects.get(schema).is_some_and(|values| values.contains(value))
             {
                 return;
             }
@@ -463,6 +560,11 @@ impl Schemas {
                 }
             } else {
                 add(e, "S_REF", format!("unknown schema {uri}"))
+            }
+            // A bare reference has no sibling rules to interpret. Prepared
+            // checks have already resolved and checked its target above.
+            if patterns.is_some() && sc.as_object().is_some_and(|o| o.len() == 1) {
+                return;
             }
         }
         if !sc["type"].is_null() {
@@ -707,6 +809,45 @@ mod tests {
     use std::fs;
 
     #[test]
+    fn prepared_patterns_keep_refusals_paths_and_changed_rules() {
+        let mut schemas = Schemas::default();
+        schemas.docs.insert("probe".into(), json!({"type":"object","properties":{"name":{"pattern":"^good$"}},"additionalProperties":false}));
+        schemas.prepare_patterns();
+        for _ in 0..3 {
+            for value in [json!({"name":"good"}), json!({"name":"bad"}), json!({"extra":true})] {
+                let sc = &schemas.docs["probe"];
+                let plain = Schemas::default();
+                let cached = schemas.check(sc, &value, "$.second", sc, "second");
+                let expected = plain.check(sc, &value, "$.second", sc, "second");
+                assert_eq!(cached.iter().map(Diagnostic::json).collect::<Vec<_>>(), expected.iter().map(Diagnostic::json).collect::<Vec<_>>());
+            }
+        }
+        // A different rule at the same address must not reuse a prior success.
+        schemas.docs.get_mut("probe").unwrap()["properties"]["name"]["pattern"] = json!("^other$");
+        let sc = &schemas.docs["probe"];
+        assert!(!schemas.check(sc, &json!({"name":"good"}), "$", sc, "").is_empty());
+        assert!(schemas.check(sc, &json!({"name":"other"}), "$", sc, "").is_empty());
+        schemas.docs.insert("refs".into(), json!({"$defs": {
+            "good":{"pattern":"^good$"}, "bad":{"pattern":"^bad$"},
+            "allow":{"$ref":"#/$defs/good"}, "deny":{"$ref":"#/$defs/bad"},
+            "alias":{"$ref":"#/$defs/good"},
+            "constrained":{"$ref":"#/$defs/good","minLength":5},
+            "nested":{"type":"object","properties":{"value":{"$ref":"#/$defs/good"}}}
+        }}));
+        let checker = schemas.prepared_checker();
+        for _ in 0..3 {
+            for (pointer, value) in [("/$defs/allow", json!("good")), ("/$defs/deny", json!("good")),
+                ("/$defs/alias", json!("good")), ("/$defs/constrained", json!("good")),
+                ("/$defs/nested", json!({"value":"good"})), ("/$defs/nested", json!({"value":"bad"}))] {
+                let base = &schemas.docs["refs"];
+                let expected = Schemas::default().check(base.pointer(pointer).unwrap(), &value, "$", base, "");
+                let cached = checker("refs", pointer, &value).unwrap();
+                assert_eq!(cached.iter().map(Diagnostic::json).collect::<Vec<_>>(), expected.iter().map(Diagnostic::json).collect::<Vec<_>>());
+            }
+        }
+    }
+
+    #[test]
     fn image_pattern_cache_preserves_diagnostics_and_schema_changes() {
         let schemas = Schemas::default();
         let input = json!([
@@ -752,6 +893,21 @@ mod tests {
             "deny":{"properties":{"field":{"pattern":"^good$"}}}
         },"items":{"allOf":[{"$ref":"#/$defs/allow"},{"$ref":"#/$defs/deny"}]}});
         assert_eq!(schemas.check_image(&different_rules, &records).len(), 2);
+        // Bare references can stop after their target; siblings and unresolved
+        // targets must still give every diagnostic at the current value's path.
+        for reference in [
+            json!({"$ref":"#/$defs/record"}),
+            json!({"$ref":"#/$defs/record","required":["extra"]}),
+            json!({"$ref":"#/$defs/missing"}),
+            json!({"$ref":"urn:missing"}),
+        ] {
+            let sc = json!({"$defs":{"record":{"properties":{"field":{"pattern":"^bad$"}}}},"items":reference});
+            for values in [records.clone(), json!([{"field":"good"},{"field":"good"}])] {
+                let plain = schemas.check(&sc, &values, "$", &sc, "");
+                let cached = schemas.check_image(&sc, &values);
+                assert_eq!(cached.iter().map(Diagnostic::json).collect::<Vec<_>>(), plain.iter().map(Diagnostic::json).collect::<Vec<_>>());
+            }
+        }
     }
 
     #[test]
