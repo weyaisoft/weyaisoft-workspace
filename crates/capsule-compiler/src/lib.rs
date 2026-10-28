@@ -361,13 +361,37 @@ pub struct Session {
     errors: Vec<Diagnostic>,
     checks_cache: resolve::CheckCache,
 }
+/// A document read with the compiler's JSON checks, under the name its refusals use, or why it couldn't be.
+type Parsed = Result<(String, Value), Diagnostic>;
+fn parsed(name: &str, text: &str) -> Parsed {
+    parse_json(text.as_bytes(), name).map(|v| (name.to_string(), v))
+}
+fn read_all(paths: &[PathBuf]) -> Vec<Parsed> {
+    paths.iter().map(|p| read_json(p).map(|v| (p.display().to_string(), v))).collect()
+}
 impl Session {
     pub fn emit(&mut self, inputs: &[PathBuf], revision: u64) -> Result<Vec<u8>, Report> {
+        self.emit_parsed(read_all(inputs), revision)
+    }
+    /// As emit, with each input given as (name, JSON text) instead of a path, for a host without a file system.
+    pub fn emit_documents(&mut self, inputs: &[(&str, &str)], revision: u64) -> Result<Vec<u8>, Report> {
+        self.emit_parsed(inputs.iter().map(|(name, text)| parsed(name, text)).collect(), revision)
+    }
+    fn emit_parsed(&mut self, inputs: Vec<Parsed>, revision: u64) -> Result<Vec<u8>, Report> {
         self.checks_cache.capture_image(true);
-        let report = self.check(inputs, revision);
+        let report = self.check_parsed(inputs, revision);
         self.checks_cache.capture_image(false);
         if !report.accepted() { return Err(report); }
         self.checks_cache.image(&self.schemas).map_err(|errors| stop(errors, report.documents))
+    }
+    /// As new, from documents instead of a schemas root, for a host without a file system (the compiler in
+    /// WebAssembly): the schema set as (file name, JSON text), schemas/index.json's text, and the baseline documents as
+    /// (name, JSON text) in the order new reads them - the four catalogue files, the themes, then the valid examples.
+    pub fn from_documents(schemas: &[(&str, &str)], index: &str, baseline: &[(&str, &str)]) -> Self {
+        let mut errors = vec![];
+        let schemas = schema::Schemas::from_documents(schemas, &mut errors);
+        let documents = baseline.iter().map(|(name, text)| parsed(name, text)).collect();
+        Self::assemble(schemas, documents, parse_json(index.as_bytes(), "schemas/index.json"), errors)
     }
     pub fn new(options: &Options) -> Self {
         let mut errors = vec![];
@@ -395,14 +419,19 @@ impl Session {
         if let Some(p) = &options.corpus_entry {
             paths.push(p.clone())
         }
+        let index = read_json(&options.root.join("schemas/index.json"));
+        Self::assemble(schemas, read_all(&paths), index, errors)
+    }
+    /// The shared start of new and from_documents: the baseline documents and the index, read, then checked.
+    fn assemble(schemas: schema::Schemas, read: Vec<Parsed>, index: Result<Value, Diagnostic>, mut errors: Vec<Diagnostic>) -> Self {
         let mut documents = vec![];
-        for p in paths {
-            match read_json(&p) {
-                Ok(v) => documents.push((p.display().to_string(), v)),
+        for document in read {
+            match document {
+                Ok(d) => documents.push(d),
                 Err(e) => errors.push(e),
             }
         }
-        let index = match read_json(&options.root.join("schemas/index.json")) {
+        let index = match index {
             Ok(v) => Some(v),
             Err(e) => {
                 errors.push(e);
@@ -428,12 +457,20 @@ impl Session {
         }
     }
     pub fn check(&mut self, inputs: &[PathBuf], revision: u64) -> Report {
+        self.check_parsed(read_all(inputs), revision)
+    }
+    /// As check, with each input given as (name, JSON text) instead of a path, for a host without a file system.
+    pub fn check_documents(&mut self, inputs: &[(&str, &str)], revision: u64) -> Report {
+        self.check_parsed(inputs.iter().map(|(name, text)| parsed(name, text)).collect(), revision)
+    }
+    fn check_parsed(&mut self, inputs: Vec<Parsed>, revision: u64) -> Report {
         let mut errors = self.errors.clone();
         let mut documents = self.documents.clone();
         let baseline_count = documents.len();
-        for p in inputs {
-            match read_json(p) {
-                Ok(v) => documents.push((p.display().to_string(), v)),
+        let any_inputs = !inputs.is_empty();
+        for input in inputs {
+            match input {
+                Ok(d) => documents.push(d),
                 Err(e) => errors.push(e),
             }
         }
@@ -460,7 +497,7 @@ impl Session {
         errors.extend(resolve::check(
             &documents,
             baseline_count,
-            !inputs.is_empty(),
+            any_inputs,
             revision,
             &self.schemas,
             &mut self.checks_cache,
