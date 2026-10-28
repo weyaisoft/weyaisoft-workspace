@@ -13,11 +13,12 @@ import { BASE, ROOT, canonical, newWorld, load, meaning, effectiveOp, checkChang
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
 const jsonIn = dir => readdirSync(dir).filter(f => f.endsWith('.json')).sort()
 const IMAGES = join(ROOT, 'examples/app-image')
-// Each valid image is built by hand from its world: the catalogue and core with these valid examples.
+// Each valid image is built from its world: the catalogue and core with these valid examples.
 const WORLDS = {
   'alerts-and-errors.json': ['logic-script', 'error-handling', 'text.en-GB'],
   'damp-and-loop.json': ['program-damp', 'rule-gate', 'rule-minimum', 'cell-family', 'cell-humidity', 'loop-exits-effects', 'text.en-GB'],
   'machines.json': ['state-machines'],
+  'confidential-ports.json': ['observability', 'table-rooms', 'text.en-GB', 'keymap-tables', 'menu-tables', 'page-rooms', 'menu-layout', 'menu-place'],
 }
 
 // validate.mjs's JSON Schema subset, the same keywords with the same meaning; it doesn't export its checker.
@@ -82,6 +83,10 @@ function check(s, v, path, base, errs) {
   if (s.not) { const e = []; check(s.not, v, path, base, e); if (!e.length) errs.push(`${path}: must not match`) }
 }
 const imageSchema = schemas.get('urn:capsuleer:app-image:1')
+// Every declared port field has a slot in the resolved image, with identical confidentiality semantics.
+const capsulePort = schemas.get('urn:capsuleer:capsule:1').$defs.Port
+assert.deepEqual(imageSchema.$defs.Port.properties.secret, capsulePort.properties.secret)
+assert.deepEqual(Object.keys(capsulePort.properties).filter(k => !Object.hasOwn(imageSchema.$defs.Port.properties, k)), [])
 const checkImage = (image, label) => { const errs = []; check(imageSchema, image, label, imageSchema, errs); return errs }
 
 // JSON Pointer (RFC 6901), for the refused images' changes and for checking sources.
@@ -313,13 +318,20 @@ for (const [validName, files] of Object.entries(WORLDS)) {
     assert.deepEqual([entry.declaration.revision, entry.declaration.type, entry.renderer], [c.revision, c.type, world.types.get(c.type.id).renderer], `${id} identity and renderer`)
     const names = entry.ports.map(p => `${p.direction} ${p.name}`)
     assert.deepEqual(names, [...names].sort(), `${id} ports in order`)
+    const declared = [...(world.types.get(c.type.id).ports ?? []), ...(c.ports ?? [])]
+    for (const port of entry.ports) {
+      const original = declared.find(p => p.name === port.name)
+      assert.equal(port.secret, original?.secret, `${id}.${port.name} keeps declared confidentiality`)
+      assert.equal(Object.hasOwn(port, 'secret'), Boolean(original && Object.hasOwn(original, 'secret')), `${id}.${port.name} keeps absent flags absent`)
+    }
   }
   const byOp = name => [...world.capsules.values()].filter(c => effectiveOp(world, c)?.name === name).map(c => c.id).sort()
   assert.deepEqual(Object.keys(image.programs).sort(), byOp('program'))
   assert.deepEqual(Object.keys(image.scripts).sort(), byOp('script'))
   for (const [id, program] of Object.entries(image.programs)) {
     const place = new Map(program.order.map((n, i) => [n.capsule, i]))
-    for (const w of program.wires) if (place.has(w.from.capsule)) assert(place.get(w.from.capsule) < place.get(w.to.capsule), `${id} evaluates ${w.from.capsule} before ${w.to.capsule}`)
+    // Interface wires cross the program boundary; only internal nodes appear in its evaluation order.
+    for (const w of program.wires) if (place.has(w.from.capsule) && place.has(w.to.capsule)) assert(place.get(w.from.capsule) < place.get(w.to.capsule), `${id} evaluates ${w.from.capsule} before ${w.to.capsule}`)
     const targets = program.wires.map(w => `${w.to.capsule} ${w.to.port}`)
     assert.deepEqual(targets, [...targets].sort(), `${id} wires in order`)
     assert.deepEqual(wireKeys(program.wires), wireKeys(world.capsules.get(id).wires ?? []), `${id} keeps every wire`)
@@ -361,7 +373,7 @@ for (const [validName, files] of Object.entries(WORLDS)) {
   // Every source points at a field that exists in the document it names.
   const docs = files.map(name => read(join(ROOT, 'examples/valid', `${name}.json`)))
   const packages = new Map(docs.filter(d => d.schema === 'capsuleer/package@1').map(d => [d.name, d]))
-  const textDocs = docs.filter(d => d.schema === 'capsuleer/text@1')
+  const textDocs = [...BASE.map(read), ...docs].filter(d => d.schema === 'capsuleer/text@1')
   const documentOf = s => s.capsule ? world.capsules.get(s.capsule) : s.type ? world.types.get(s.type)
     : s.catalogue ? { settings: settingsDoc, core }[s.catalogue] : s.package ? packages.get(s.package)
     : textDocs.find(d => d.locale === s.text && at(d, s.path) !== undefined)
@@ -522,3 +534,5 @@ for (const name of refused) {
   if (spec.fix) assert.deepEqual(refusals(apply(copy, spec.fix, name)), [], `${name} passes once fixed`)
 }
 console.log(`PASS app image: ${summary.join(', ')} and ${refused.length} refused images`)
+
+export { checkImage }

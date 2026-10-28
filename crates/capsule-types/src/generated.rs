@@ -587,6 +587,9 @@ pub mod app_image {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct Port {
+        /// Confidential port data is redacted in records and propagates through computation.
+        #[serde(rename = "secret", default, deserialize_with = "crate::present")]
+        pub secret: Option<bool>,
         #[serde(rename = "name")]
         pub name: super::value_types::Token,
         #[serde(rename = "direction")]

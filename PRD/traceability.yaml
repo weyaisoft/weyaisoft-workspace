@@ -9693,7 +9693,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
       and regenerated digests preserve main's trace and test schema dependencies.
-  reviewed_sha256: b0d212057085876b55cf01d32db529dd81aa6fb052cafd84fe9a229417050522
+  reviewed_sha256: 8adc78854a740fce79100a1e58cc2d6d6311a5fb4323de39f0938690fd364968
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -60435,7 +60435,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
       compilation, layer contracts and deterministic schema-checked output.
-  reviewed_sha256: e09747547f8062b33cf8d14638df00c7516d74e1f83401319b5cca49dc37b756
+  reviewed_sha256: 4d3ef252ea5334fc63a8877b1f258b2fc5c45bdd0275848970d24eed8b6affbd
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -62155,7 +62155,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
-  reviewed_sha256: 2aba3f9d5854ae28af1aee8410ddbc517308dd8e269020997471da36fa88b1b3
+  reviewed_sha256: 9f0b6f9da550e2c140296198dc14f43408e6dad7fccc6d1f445612d214dd5326
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -62429,7 +62429,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
-  reviewed_sha256: 996c77165e42f87b52063eba847dc577c1a0f433f5243116ff0fa2d64c8e611d
+  reviewed_sha256: b097697df9de4ab62b9d7a7c89406f5d863d2637845711dea453166457819f90
 - path: decisions.yaml
   role: support
   mode: inline
@@ -63999,7 +63999,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: d5638c966c4940dce2ac6270a8768fc65511a06d84ba0277ad8afb278167cb65
+  reviewed_sha256: 82f0ecfb227a3a6d4652f792d963720d6cd0c6f193e40dcf6b193a615e704e49
 - path: capsuleer-schemas/examples/app-image/.gitattributes
   role: support
   mode: inline
@@ -64351,6 +64351,87 @@ files:
     reviewed_revision: 4
     review_note: Ticket 117 - the image's own schema and examples; emitting images stays with the compiler.
   reviewed_sha256: 95f14338be69e078835f5f659b3485a2c0a69c70d9e002c016eb75fdbb89fcb4
+- path: capsuleer-schemas/examples/app-image/invalid/port-secret-type.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image mutation gives a confidential port a string flag.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 364 - image fixture checks preserve the typed port contract.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 364 - image fixture checks preserve the typed port contract.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 364 - image fixture checks preserve the typed port contract.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 364 - image fixture checks preserve the typed port contract.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 364 - confidential port shape and deterministic emission regressions.
+  reviewed_sha256: bd267ee51ed1926f47a3f1b80e87aab7b1a3dbad6a8b897218619f1e4fdc9e17
 - path: capsuleer-schemas/examples/app-image/invalid/positional-catalogue-source.json
   role: support
   mode: manifest
@@ -65006,6 +65087,88 @@ files:
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
   reviewed_sha256: 40494df615e50e58ea868c2fde02b9aef397eba007b52b4d01eba8775037f671
+- path: capsuleer-schemas/examples/app-image/valid/confidential-ports.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. Compiler-emitted confidential ports from observability and its table and
+    menu dependencies.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 364 - preserves declared port confidentiality in the app image.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 364 - image fixture checks preserve the typed port contract.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 364 - image fixture checks preserve the typed port contract.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 364 - image fixture checks preserve the typed port contract.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 364 - image fixture checks preserve the typed port contract.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 364 - confidential port shape and deterministic emission regressions.
+  reviewed_sha256: cb10e8058fa10f18fe76001296241e120abd8b3b4fdcd36c8f50fa58801e3974
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
@@ -65498,4 +65661,4 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: d2962b917d491010068f2586a1ac83d34919c679008f10d8c8eccd7a2da3f3ae
+  reviewed_sha256: 7ed05fb7dee52b16bf639062bc9528b05a33bfc2aef6013666a3f5e790b6a676

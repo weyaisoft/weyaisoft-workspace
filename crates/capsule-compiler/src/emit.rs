@@ -571,6 +571,17 @@ fn build_inner(
         }
         let mut resolved = ports.get(id).cloned().unwrap_or_default();
         for p in &mut resolved {
+            // Signatures supply types and directions; confidentiality remains the declaration's flag.
+            // The types phase concatenates type ports before capsule ports when matching declarations.
+            if let Some(d) = list(&t["ports"])
+                .iter()
+                .chain(list(&c["ports"]).iter())
+                .find(|d| d["name"] == p["name"])
+            {
+                if let Some(secret) = d.get("secret") {
+                    p["secret"] = secret.clone();
+                }
+            }
             let declared = list(&c["ports"])
                 .iter()
                 .position(|d| d["name"] == p["name"]);
@@ -924,6 +935,44 @@ mod tests {
                 canonical(&image),
                 canonical(&build(&w, &docs, &schemas).unwrap()),
                 "{fixture}: repeated emission"
+            );
+        }
+    }
+    #[test]
+    fn declared_port_confidentiality_survives_signature_resolution() {
+        let mut docs = documents(&["observability"]);
+        let package = docs.last_mut().unwrap();
+        let capsules = package.1["capsules"].as_array_mut().unwrap();
+        let program = capsules
+            .iter_mut()
+            .find(|c| c["id"] == "observability.program")
+            .unwrap();
+        program["ports"][0]["secret"] = json!(false);
+        let invert = capsules
+            .iter_mut()
+            .find(|c| c["id"] == "observability.program.invert")
+            .unwrap();
+        invert["ports"] = json!([
+            {"name":"in","direction":"in","value_type":{"kind":"bool"},"secret":false},
+            {"name":"out","direction":"out","value_type":{"kind":"bool"},"secret":true}
+        ]);
+        let image = build(&world(&docs), &docs, &schemas()).unwrap();
+        for (id, name, flag) in [
+            ("observability.program", "hidden", Some(true)),
+            ("observability.program", "value", Some(false)),
+            ("observability.program", "out", None),
+            ("observability.program.invert", "in", Some(false)),
+            ("observability.program.invert", "out", Some(true)),
+            ("observability.program.derived", "out", None),
+        ] {
+            let port = list(&image["capsules"][id]["ports"])
+                .iter()
+                .find(|p| p["name"] == name)
+                .unwrap();
+            assert_eq!(
+                port.get("secret").and_then(Value::as_bool),
+                flag,
+                "{id}.{name}"
             );
         }
     }
