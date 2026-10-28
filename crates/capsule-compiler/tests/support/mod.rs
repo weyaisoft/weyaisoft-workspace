@@ -1,8 +1,8 @@
-// trace: BRN-0007 REQ-0024 ARC-0009 IMP-0008 TST-0007
+// trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0007 REQ-0011 REQ-0012 REQ-0014 REQ-0023 REQ-0024 ARC-0011 IMP-0009 TST-0007
 //! Worlds for the ported schema tests: the schema set and chosen documents, given to a session as text, so a test can
 //! check, emit or build the matrix of a world it has edited, as validate.mjs's tests edit theirs.
 #![allow(dead_code)]
-use capsule_compiler::{Report, Session};
+use capsule_compiler::{Report, Schemas, Session};
 use serde_json::Value;
 use std::{fs, path::{Path, PathBuf}};
 
@@ -97,6 +97,81 @@ pub fn apply(doc: &mut Value, changes: &Value) {
             }
         }
     }
+}
+/// A capsule of a world to edit, written as its own document or in a catalogue's or package's list.
+pub fn capsule_mut<'a>(docs: &'a mut [(String, Value)], id: &str) -> &'a mut Value {
+    for (_, d) in docs.iter_mut() {
+        if d["schema"] == "capsuleer/capsule@1" && d["id"] == id {
+            return d;
+        }
+        if let Some(c) = d.get_mut("capsules").and_then(Value::as_array_mut).and_then(|l| l.iter_mut().find(|c| c["id"] == id)) {
+            return c;
+        }
+    }
+    panic!("no capsule {id} in the world")
+}
+/// The shipped schema set, loaded by the compiler from text.
+pub fn schema_set_from(set: &[(String, String)]) -> Schemas {
+    let mut errors = vec![];
+    let schemas = Schemas::from_documents(&pairs(set), &mut errors);
+    assert!(errors.is_empty(), "{:?}", errors.iter().map(|e| &e.message).collect::<Vec<_>>());
+    schemas
+}
+pub fn schema_set() -> Schemas {
+    schema_set_from(&schemas().0)
+}
+/// A value against a definition of a schema (its $id and a JSON Pointer inside it, "" for the whole schema), by the
+/// compiler's schema checker: each failure as `path: message`, paths starting at `label`.
+pub fn schema_errors(schemas: &Schemas, id: &str, pointer: &str, value: &Value, label: &str) -> Vec<String> {
+    let doc = &schemas.docs[id];
+    let node = doc.pointer(pointer).unwrap_or_else(|| panic!("{id}#{pointer}"));
+    schemas.check(node, value, label, doc, "").iter().map(|d| format!("{}: {}", d.path, d.message)).collect()
+}
+/// An app image against the image schema, by the compiler's image check: each failure as `path: message`.
+pub fn image_errors(schemas: &Schemas, image: &Value) -> Vec<String> {
+    let schema = &schemas.docs["urn:capsuleer:app-image:1"];
+    schemas.check_image(schema, image).iter().map(|d| format!("{}: {}", d.path, d.message)).collect()
+}
+/// The type a capsule of `ty` names, at its catalogue version.
+pub fn type_version(docs: &[(String, Value)], ty: &str) -> Value {
+    docs.iter().flat_map(|(_, d)| d["types"].as_array().into_iter().flatten().chain(std::iter::once(d))).find(|t| t["id"] == ty && t.get("forms").is_some()).map_or(Value::Null, |t| t["version"].clone())
+}
+/// A temporary capsule, as validate.mjs's tests write their probes.
+pub fn probe_capsule(docs: &[(String, Value)], ty: &str, id: &str, op: Option<Value>, home: Option<Value>) -> Value {
+    let mut c = serde_json::json!({"schema":"capsuleer/capsule@1","id":id,"type":{"id":ty,"version":type_version(docs, ty)},"revision":1,
+        "owner":{"kind":"system","id":"capsuleer"},"origin":{"made_by":{"kind":"system","id":"capsuleer"},"created_ms":1793059200000u64},
+        "text":{"title_key":"capsule.menus.default.title","intent":"Checks a declared schema capability before presenting it.","description":"A temporary capsule checked by the same validator as ordinary documents."}});
+    if let Some(op) = op {
+        c["logic"] = serde_json::json!({"op": op});
+    }
+    if let Some(home) = home {
+        c["home"] = home;
+    }
+    c
+}
+pub const PROBE_SETTING: &str = "content.renderer_props_probe";
+pub const PROBE: &str = "renderer_props.probe";
+/// A value against a value type, by the compiler's own value checker: as validate.mjs's tests do, the catalogue gets
+/// one setting of the value type and a capsule holds the value, and only that capsule's refusals for that setting are
+/// kept, each as `path: message` with the path from `label`.
+pub fn value_errors(vt: &Value, value: &Value, label: &str) -> Vec<String> {
+    let mut docs = base();
+    let settings = docs[0].1["settings"].as_array_mut().unwrap();
+    let mut setting = settings[0].clone();
+    setting["id"] = PROBE_SETTING.into();
+    setting["group"] = "content".into();
+    setting["value_type"] = vt.clone();
+    settings.push(setting);
+    let mut probe = probe_capsule(&docs, "panel", PROBE, None, None);
+    probe["text"]["intent"] = "Holds one renderer prop value for the value checker.".into();
+    probe["values"] = serde_json::json!({ PROBE_SETTING: value });
+    let report = check(&docs, &[("probe".into(), probe)]);
+    report
+        .refusals
+        .iter()
+        .filter(|d| d.capsule == PROBE && d.path.contains(PROBE_SETTING))
+        .map(|d| format!("{label}{}: {}", d.path.split(PROBE_SETTING).nth(1).unwrap_or(""), d.message))
+        .collect()
 }
 /// Canonical JSON as validate.mjs writes it: keys sorted at every level (every key here is ASCII), arrays in order.
 pub fn canonical(v: &Value) -> String {
