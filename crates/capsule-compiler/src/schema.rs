@@ -1,4 +1,4 @@
-// trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
+// trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028 ARC-0011 IMP-0009
 // trace: IMP-0008 REQ-0025 REQ-0026
 use crate::pattern;
 use crate::{entries, integer, list, s, Diagnostic, Phase};
@@ -29,6 +29,36 @@ pub const DOCUMENT_TYPES: &[&str] = &[
 ];
 /// The schema of schemas/index.json, listed in the index like every other schema.
 pub const INDEX_SCHEMA: &str = "urn:capsuleer:schema-index:1";
+// An image repeats source paths and flat records across capsules. This cache lives
+// for one image check; diagnostics always belong to the current path and capsule.
+#[derive(Default)]
+struct ImageCache {
+    patterns: BTreeMap<String, (Result<pattern::Pattern, String>, BTreeMap<String, bool>)>,
+    valid_objects: BTreeMap<(usize, usize), BTreeSet<String>>,
+}
+type PatternCache = Option<ImageCache>;
+fn matches(pattern: &str, text: &str, cache: &mut PatternCache) -> Result<bool, String> {
+    let Some(cache) = cache else {
+        return pattern::matches(pattern, text);
+    };
+    if !cache.patterns.contains_key(pattern) {
+        cache.patterns.insert(
+            pattern.into(),
+            (
+                pattern::Pattern::new(pattern).map_err(|e| format!("{pattern:?}: {e}")),
+                BTreeMap::new(),
+            ),
+        );
+    }
+    let (compiled, values) = cache.patterns.get_mut(pattern).unwrap();
+    let compiled = compiled.as_ref().map_err(Clone::clone)?;
+    if let Some(result) = values.get(text) {
+        return Ok(*result);
+    }
+    let result = compiled.matches(text);
+    values.insert(text.into(), result);
+    Ok(result)
+}
 const KEYWORDS: &[&str] = &[
     "$schema",
     "$id",
@@ -295,8 +325,29 @@ impl Schemas {
         base: &Value,
         cap: &str,
     ) -> Vec<Diagnostic> {
+        self.check_patterns(schema, value, path, base, cap, &mut None)
+    }
+    pub(crate) fn check_image(&self, schema: &Value, value: &Value) -> Vec<Diagnostic> {
+        self.check_patterns(
+            schema,
+            value,
+            "$",
+            schema,
+            "",
+            &mut Some(ImageCache::default()),
+        )
+    }
+    fn check_patterns(
+        &self,
+        schema: &Value,
+        value: &Value,
+        path: &str,
+        base: &Value,
+        cap: &str,
+        patterns: &mut PatternCache,
+    ) -> Vec<Diagnostic> {
         let mut e = vec![];
-        self.visit(schema, value, path, base, cap, &mut e);
+        self.visit(schema, value, path, base, cap, &mut e, patterns);
         e
     }
     fn visit(
@@ -307,6 +358,48 @@ impl Schemas {
         base: &Value,
         cap: &str,
         e: &mut Vec<Diagnostic>,
+        patterns: &mut PatternCache,
+    ) {
+        // Flat referenced records include the many identical catalogue/type source
+        // entries. Cache successes only; refusals must retain their own location.
+        let key = if patterns.is_some()
+            && sc.get("$ref").is_some()
+            && v.as_object()
+                .is_some_and(|o| o.values().all(|v| !v.is_object() && !v.is_array()))
+        {
+            Some((
+                (sc as *const Value as usize, base as *const Value as usize),
+                v.to_string(),
+            ))
+        } else {
+            None
+        };
+        if let (Some(cache), Some((schema, value))) = (patterns.as_ref(), key.as_ref()) {
+            if cache
+                .valid_objects
+                .get(schema)
+                .is_some_and(|values| values.contains(value))
+            {
+                return;
+            }
+        }
+        let before = e.len();
+        self.visit_inner(sc, v, path, base, cap, e, patterns);
+        if e.len() == before {
+            if let (Some(cache), Some((schema, value))) = (patterns.as_mut(), key) {
+                cache.valid_objects.entry(schema).or_default().insert(value);
+            }
+        }
+    }
+    fn visit_inner(
+        &self,
+        sc: &Value,
+        v: &Value,
+        path: &str,
+        base: &Value,
+        cap: &str,
+        e: &mut Vec<Diagnostic>,
+        patterns: &mut PatternCache,
     ) {
         let cap = if s(&v["schema"]) == "capsuleer/capsule@1" {
             s(&v["id"])
@@ -343,7 +436,7 @@ impl Schemas {
                     doc.pointer(fragment)
                 };
                 if let Some(target) = target {
-                    self.visit(target, v, path, doc, cap, e)
+                    self.visit(target, v, path, doc, cap, e, patterns)
                 } else {
                     add(e, "S_REF", format!("unresolved reference {reference}"))
                 }
@@ -390,15 +483,21 @@ impl Schemas {
         if let Some(text) = v.as_str() {
             let n = text.chars().count() as f64;
             for (key, fail) in [
-                ("minLength", integer(&sc["minLength"]).is_some_and(|x| n < x)),
-                ("maxLength", integer(&sc["maxLength"]).is_some_and(|x| n > x)),
+                (
+                    "minLength",
+                    integer(&sc["minLength"]).is_some_and(|x| n < x),
+                ),
+                (
+                    "maxLength",
+                    integer(&sc["maxLength"]).is_some_and(|x| n > x),
+                ),
             ] {
                 if fail {
                     add(e, "S_LENGTH", format!("violates {key}"))
                 }
             }
             if let Some(p) = sc["pattern"].as_str() {
-                match pattern::matches(p, text) {
+                match matches(p, text, patterns) {
                     Ok(true) => {}
                     Ok(false) => add(e, "S_PATTERN", format!("does not match {p}")),
                     Err(err) => e.push(pattern::error(Phase::Schema, cap, path, err)),
@@ -429,7 +528,7 @@ impl Schemas {
             }
             if let Some(item) = sc.get("items") {
                 for (i, x) in xs.iter().enumerate() {
-                    self.visit(item, x, &format!("{path}[{i}]"), base, cap, e)
+                    self.visit(item, x, &format!("{path}[{i}]"), base, cap, e, patterns)
                 }
             }
         }
@@ -464,18 +563,19 @@ impl Schemas {
                         base,
                         cap,
                         e,
+                        patterns,
                     )
                 }
                 let mut sub = sc["properties"].get(k);
                 for (p, schema) in entries(&sc["patternProperties"]) {
-                    match pattern::matches(p, k) {
+                    match matches(p, k, patterns) {
                         Ok(true) if sub.is_none() => sub = Some(schema),
-                        Ok(_) => {},
+                        Ok(_) => {}
                         Err(message) => e.push(pattern::error(Phase::Schema, cap, path, message)),
                     }
                 }
                 if let Some(sub) = sub {
-                    self.visit(sub, x, &format!("{path}.{k}"), base, cap, e)
+                    self.visit(sub, x, &format!("{path}.{k}"), base, cap, e, patterns)
                 } else if sc["additionalProperties"] == false {
                     add(e, "S_FIELD", format!("unknown field {k}"))
                 } else if sc["additionalProperties"].is_object() {
@@ -486,32 +586,42 @@ impl Schemas {
                         base,
                         cap,
                         e,
+                        patterns,
                     )
                 }
             }
         }
         for sub in list(&sc["allOf"]) {
-            self.visit(sub, v, path, base, cap, e)
+            self.visit(sub, v, path, base, cap, e, patterns)
         }
         for key in ["anyOf", "oneOf"] {
             if sc[key].is_array() {
                 let results: Vec<_> = list(&sc[key])
                     .iter()
-                    .map(|sub| self.check(sub, v, path, base, cap))
+                    .map(|sub| self.check_patterns(sub, v, path, base, cap, patterns))
                     .collect();
                 let count = results.iter().filter(|x| x.is_empty()).count();
-                e.extend(results.into_iter().flatten().filter(|d| d.code == "C_PATTERN_INTERNAL"));
+                e.extend(
+                    results
+                        .into_iter()
+                        .flatten()
+                        .filter(|d| d.code == "C_PATTERN_INTERNAL"),
+                );
                 if count == 0 || (key == "oneOf" && count != 1) {
                     add(e, "S_ALTERNATIVE", format!("matches {count} of {key}"))
                 }
             }
         }
         if let Some(sub) = sc.get("not") {
-            let results = self.check(sub, v, path, base, cap);
+            let results = self.check_patterns(sub, v, path, base, cap, patterns);
             if results.is_empty() {
                 add(e, "S_NOT", "must not match".into())
             }
-            e.extend(results.into_iter().filter(|d| d.code == "C_PATTERN_INTERNAL"));
+            e.extend(
+                results
+                    .into_iter()
+                    .filter(|d| d.code == "C_PATTERN_INTERNAL"),
+            );
         }
     }
 }
@@ -552,8 +662,12 @@ const text = fs.readFileSync(process.argv[1], 'utf8').split('const ' + process.a
 const literal = /^(?:new Set\()?([\[][\s\S]*?\]|\{[\s\S]*?\})/.exec(text)?.[1]
 if (!literal) throw Error('Missing reference table ' + process.argv[2])
 process.stdout.write(JSON.stringify(Function('return (' + literal + ')')()))
-"#])
-        .arg(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas/validate.mjs"))
+"#,
+        ])
+        .arg(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../capsuleer-schemas/validate.mjs"),
+        )
         .arg(name);
     #[cfg(windows)]
     {
@@ -570,6 +684,77 @@ mod tests {
     use super::*;
     use serde_json::json;
     use std::fs;
+
+    #[test]
+    fn image_pattern_cache_preserves_diagnostics_and_schema_changes() {
+        let schemas = Schemas::default();
+        let input = json!([
+            {"schema":"capsuleer/capsule@1","id":"first","field":"bad"},
+            {"schema":"capsuleer/capsule@1","id":"second","field":"bad"}
+        ]);
+        for rule in [
+            json!({"pattern":"^good$"}),
+            json!({"anyOf":[{"pattern":"^good$"},{"pattern":"^bad$"}]}),
+            json!({"oneOf":[{"pattern":"^bad$"},{"pattern":"bad"}]}),
+            json!({"allOf":[{"not":{"pattern":"^bad$"}},{"minLength":4}]}),
+            json!({"anyOf":[{"pattern":r"\p{Letter}"},{"type":"string"}]}),
+        ] {
+            let sc = json!({"items":{"properties":{"field":rule},
+                "propertyNames":{"pattern":"^[a-z]+$"},
+                "patternProperties":{r"\p{Letter}":{}}}});
+            let plain = schemas.check(&sc, &input, "$", &sc, "");
+            let cached = schemas.check_image(&sc, &input);
+            assert_eq!(format!("{plain:?}"), format!("{cached:?}"));
+            assert!(cached.iter().any(|d| d.capsule == "first"));
+            assert!(cached.iter().any(|d| d.capsule == "second"));
+        }
+        let mut schemas = Schemas::default();
+        let sc = json!({"items":{"$ref":"urn:probe"}});
+        schemas
+            .docs
+            .insert("urn:probe".into(), json!({"pattern":"^bad$"}));
+        assert!(schemas.check_image(&sc, &json!(["bad", "bad"])).is_empty());
+        schemas
+            .docs
+            .insert("urn:probe".into(), json!({"pattern":"^good$"}));
+        assert_eq!(schemas.check_image(&sc, &json!(["bad", "bad"])).len(), 2);
+        let records = json!([{"field":"bad"},{"field":"bad"}]);
+        schemas.docs.insert("urn:probe".into(), json!({"properties":{"field":{"pattern":"^bad$"}}}));
+        assert!(schemas.check_image(&sc, &records).is_empty());
+        schemas.docs.insert("urn:probe".into(), json!({"properties":{"field":{"pattern":"^good$"}}}));
+        let cached = schemas.check_image(&sc, &records);
+        assert_eq!(cached.len(), 2);
+        assert_eq!(cached[0].path, "$[0].field");
+        assert_eq!(cached[1].path, "$[1].field");
+        let different_rules = json!({"$defs":{
+            "allow":{"properties":{"field":{"pattern":"^bad$"}}},
+            "deny":{"properties":{"field":{"pattern":"^good$"}}}
+        },"items":{"allOf":[{"$ref":"#/$defs/allow"},{"$ref":"#/$defs/deny"}]}});
+        assert_eq!(schemas.check_image(&different_rules, &records).len(), 2);
+    }
+
+    #[test]
+    fn image_pattern_cache_agrees_on_every_image_fixture() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas");
+        let mut errors = vec![];
+        let schemas = Schemas::load(&root, &mut errors);
+        assert!(errors.is_empty(), "{errors:?}");
+        let sc = &schemas.docs["urn:capsuleer:app-image:1"];
+        for kind in ["valid", "invalid"] {
+            for path in crate::json_files(&root.join("examples/app-image").join(kind)) {
+                let value = crate::read_json(&path).unwrap();
+                let plain = schemas.check(sc, &value, "$", sc, "");
+                let cached = schemas.check_image(sc, &value);
+                assert_eq!(
+                    format!("{plain:?}"),
+                    format!("{cached:?}"),
+                    "{}",
+                    path.display()
+                );
+                assert_eq!(cached.is_empty(), kind == "valid", "{}", path.display());
+            }
+        }
+    }
 
     #[test]
     fn unsupported_patterns_stay_internal_errors() {
@@ -611,7 +796,11 @@ mod tests {
                 ("minItems", json!([true]), json!([])),
                 ("maxItems", json!([true]), json!([true,false])),
                 ("minProperties", json!({"a":true}), json!({})),
-                ("maxProperties", json!({"a":true}), json!({"a":true,"b":false})),
+                (
+                    "maxProperties",
+                    json!({"a":true}),
+                    json!({"a":true,"b":false}),
+                ),
             ] {
                 let sc = json!({key:bound});
                 assert!(schemas.check(&sc, &good, "$", &sc, "").is_empty(), "{key}={spelling}");
