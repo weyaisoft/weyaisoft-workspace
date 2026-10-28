@@ -715,6 +715,7 @@ The valid examples must pass together. Each invalid example must be refused for 
 | Approval and supplied inputs | a request action without approval, a select without its then input, an effect without its amount parameter |
 | Type ports and joined loop exits | an unknown port on a package-defined logic type, a shared body/done effect exceeding its script's maximum |
 | Canonical types and schema index | value types differing in uniqueness, an index missing a schema, unknown index fields at the top level or in an entry, an index with every kind of problem at once (all ten are listed) |
+| Secrets | a secret read by math, formatted, compared (even with eq), converted, recorded in a trace's log, fixed as text in a test, or reaching an effect its secret doesn't list |
 | Variables, reuse, cache | a cache with input and output of different types, a cache with no maximum age, two scripts setting one variable, a binding to a local variable, a use of itself, a use pinned past the component's revision |
 | Scripts | a loop with no maximum, an unreachable step, a flow that loops, an unapproved effect that moves money, a step outside a script, select inputs of different types |
 | App and groups | an app with a home, a host refusing a type placed inside a group |
@@ -760,7 +761,9 @@ declared secret since must be redacted in old traces too. A trace older than the
 loaded world relaxes only what later revisions may have changed. Its target revision
 may be any up to the current one, and a port or exit shape that no longer holds (a
 port since renamed or retyped, an exit since renamed) is accepted only redacted,
-since nothing today vouches that it was public. A trace at the loaded revision must
+since nothing today vouches that it was public. A record whose port or source no
+longer resolves, at a step a secret can reach today, isn't relaxed: it is refused, and
+the trace must be rewritten or dropped (see Secret capsules below). A trace at the loaded revision must
 name the loaded target revision and today's ports and exits. A trace newer than the
 loaded world is refused.
 
@@ -829,7 +832,55 @@ next step confidential, and access that names only the arm taken is refused.
 A public-looking provenance reference cannot override a secret input or derived
 result. Ordinary record fields
 such as `lookup_key` or `title_key` are data when carried as typed values.
-These markers describe confidentiality; the opaque secret type is a later step.
+These markers describe confidentiality. A secret itself is a secret capsule, below.
+
+### Secret capsules
+
+A secret is a capsule that logic can pass on but never read (decision `secrets_as_handles`, REQ-0051). A capsule
+of the core `secret` type runs the `secret` op, which declares what the secret is for (its `value_type`,
+`{"kind": "secret", "purpose": ...}`), who may use it (`users`, people, agents, packages or the system), the effect
+actions that may consume it (`effects`) and its `handle`: the name of the key store entry holding the value. It
+holds the handle, never the value, and its `out` output carries the handle.
+
+`SecretType` is opaque and only ports carry it (`PortType`: a capsule's or type's ports, an effect action's
+parameters, the app image's ports). It isn't a `ValueType`, so no setting, state field, variable, constant or other
+stored value can be a secret, and a test or trace that writes a value for a secret port is refused. A secret port
+joins only a secret port of the same purpose. The check is the op's signature, not a list of op names: an op passes
+a secret on only unchanged, through a stateless op whose type variable allows any kind and reaches an output
+(`select`, `fallback`), or to a port its signature types as that secret (an effect action's parameter, a component's
+or script's interface). Any other op would read it (`math`, `compare` even with `eq`, `convert`, `format`, and
+stateful ops such as `cache`, which would keep it). No setting, variable or event value is a secret, so a secret port
+is bound only to its component's secret input of the same purpose. Each action a secret lists must take a secret of its purpose,
+and wherever its handle is passed on, it may reach only those actions.
+
+A secret-typed value is secret by its type, so the confidentiality dataflow above applies: its records are
+redacted, and an effect step consuming it has its outcome redacted. A redacted record of a secret port carries
+`handle` (`SecretHandle` in the trace schema): the secret capsule it carried and that capsule's revision. One rule
+covers every field of the record that could name or tell apart which secret arrived: the handle (whether it's
+there, its capsule, its revision) and the source (its kind, capsule and port). The rest can't: `secret` is true on
+every such record, a redacted record has no value, and the step, op and port are the step's own. Each field is
+accepted only where the wiring alone fixes it, as exactly one secret can arrive at the port: then the handle names
+that secret at its revision, and the source names the record's own port or that secret's output. Where several
+could (a `select` between two secrets, say), which one arrived would show what chose it, so the record has no handle
+and its source is its own port. The rule runs first, on every record of every step, before and apart from every other
+trace check and relaxation, so no path that accepts or skips a record bypasses it: today's traces, older traces whose
+shape holds or whose exits changed, older records whose port was renamed or whose source no longer resolves, and
+records refused for another reason. Where an older record's port or source no longer resolves, its provenance is
+unknown and every field of it, the record's own key included, is the trace's word alone. At a step a secret can
+reach under today's wiring (one with a secret-typed port, or a port a secret's handle reaches), such a record is
+refused outright, withheld or not: the trace must be rewritten or dropped. Only away from secrets does the older-trace
+relaxation stand, and there the record fails closed: redacted, no handle, and its own port as source
+(`old_traces_fail_closed`). validate.mjs (`secretRecord`) and capc's types phase (`secret_record`) apply the same
+rule to today's traces, and both refuse unresolved provenance near a secret on older traces (capc reports
+`T_SECRET_UNRESOLVED`); the rest of an older trace's acceptance is unported in capc. Records keep that and nothing else. A token, the fingerprint of a capsule's canonical
+resolved state, can only hold the handle too, since no field holds a value. The capability matrix records the
+secret type and the actions' parameters only. Encryption at rest and unwrapping in effect handlers come with
+connectors (REQ-0052).
+
+[secrets.json](examples/valid/secrets.json) wires a secret capsule to an effect that declares it, and
+[secret-trace.json](examples/valid/secret-trace.json) records a run of it that shows only the handle. The refused
+`secret-*.json` examples cover each leak path: read, format, compare, convert, log (a trace recording the value),
+text (a test fixing the value as text) and an undeclared effect.
 
 The `log(level, message_key)` step has no value ports and writes only to the run
 trace, exiting through `next`, `catch` or `finally`. Levels come from core.json's

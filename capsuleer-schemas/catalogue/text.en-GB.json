@@ -383,6 +383,8 @@
   "type.use": "Use",
   "type.use.locked_reason": "Fixed for use capsules: the type sets this, so it can't be changed here.",
   "type.variable": "Variable",
-  "type.variable.locked_reason": "Fixed for variable capsules: the type sets this, so it can't be changed here."
+  "type.variable.locked_reason": "Fixed for variable capsules: the type sets this, so it can't be changed here.",
+  "type.secret": "Secret",
+  "type.secret.locked_reason": "Fixed for secret capsules: the type sets this, so it can't be changed here."
  }
 }

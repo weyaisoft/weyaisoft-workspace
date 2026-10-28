@@ -421,7 +421,7 @@
       }
     },
     "NamedValue": {
-      "description": "A named value an event carries or an effect action takes. When used as an input (an emit payload or effect parameter), it is required and needs a wire or binding.",
+      "description": "A named value an event carries. When used as an input (an emit payload), it is required and needs a wire or binding.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -439,6 +439,17 @@
           "type": "string",
           "maxLength": 200
         }
+      }
+    },
+    "EffectParameter": {
+      "description": "A parameter an effect action takes: an input of the effect step, required and needing a wire or binding. Only an effect action's parameter may be a secret, which is how an action declares that it consumes one.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value_type"],
+      "properties": {
+        "name": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+        "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/PortType" },
+        "purpose": { "type": "string", "maxLength": 200 }
       }
     },
     "Event": {
@@ -513,7 +524,7 @@
           "type": "array",
           "maxItems": 16,
           "items": {
-            "$ref": "#/$defs/NamedValue"
+            "$ref": "#/$defs/EffectParameter"
           }
         },
         "moves_money": {

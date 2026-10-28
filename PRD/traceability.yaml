@@ -9690,7 +9690,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
       and regenerated digests preserve main's trace and test schema dependencies.
-  reviewed_sha256: 79113386600ac3a4f8243950a1c201c9c27ac360c4d5aa25528f27554935742b
+  reviewed_sha256: 586e163a661a3e747f5ee98ffec4569c06f70164c5e0e67def6ef4102a3a632a
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -9889,7 +9889,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 6d6860a0df95beb95cc87be5d0aed8f0ebfe9a8d00929a156fff37e3e7b5cab4
+  reviewed_sha256: ce27571bdaa2e5e8ffe32c15f525c766fc2d44b3d8255b330cb52f5d15ad11f1
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -10186,7 +10186,7 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Retained merged state-machine acceptance checks.
-  reviewed_sha256: 502c96738eafaf0975695d4d57cce6fa2d36c5a8d4b098bc22566e3221a9fa53
+  reviewed_sha256: f19a1d35f9e987f027e8199d7d5903ac6f564ced39259c2620bf3a40eb25eed3
 - path: capsuleer-schemas/examples/app-image/invalid/missing-residual-pin.json
   role: support
   mode: manifest
@@ -19859,7 +19859,7 @@ files:
     reviewed_revision: 1
     review_note: Reviewed the shared parse contract regressions for the compiler spike (ticket 114 round
       2).
-  reviewed_sha256: 00e83ad06a6a37ca3c5f05246426a4be05e38d3ae985a23f81101a253ab2ad99
+  reviewed_sha256: 11e0f6349658a037ec4c085c70832a556f396e0d30cbbbe71eba0ba0502941fc
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -43366,6 +43366,585 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
   reviewed_sha256: d6c3799263ff37acb83f2cd693b72e4891ca8f675e7455ec537e57ba8992f968
+- path: capsuleer-schemas/examples/invalid/secret-compare.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; refused leak path - a secret compared, even with eq (ticket
+    282).
+  references:
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 282 - a secret is a capsule holding a handle; logic passes it on but never reads
+      it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 282 - refused leak paths, the valid secret-to-effect wiring and handle-only records.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Ticket 282 - one of the secret examples TST-0036 asks for.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  reviewed_sha256: bb551deb4496ea4496a03c4299b175770c8fe8cdb076bc75952064496530f983
+- path: capsuleer-schemas/examples/invalid/secret-convert.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; refused leak path - a secret converted to a number (ticket
+    282).
+  references:
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 282 - a secret is a capsule holding a handle; logic passes it on but never reads
+      it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 282 - refused leak paths, the valid secret-to-effect wiring and handle-only records.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Ticket 282 - one of the secret examples TST-0036 asks for.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  reviewed_sha256: 4c3f381f8cf31c6b25cee8065615774c1f831c5d4d9dd9153efcbc1ad6544c20
+- path: capsuleer-schemas/examples/invalid/secret-format.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; refused leak path - a secret formatted into text (ticket 282).
+  references:
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 282 - a secret is a capsule holding a handle; logic passes it on but never reads
+      it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 282 - refused leak paths, the valid secret-to-effect wiring and handle-only records.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Ticket 282 - one of the secret examples TST-0036 asks for.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  reviewed_sha256: 94acb65c02c1da37998625b350b68dd9ab5fff6a0f97b996274703452687bb62
+- path: capsuleer-schemas/examples/invalid/secret-log.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; refused leak path - a run's trace recording a secret's value
+    (ticket 282).
+  references:
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 282 - a secret is a capsule holding a handle; logic passes it on but never reads
+      it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 282 - refused leak paths, the valid secret-to-effect wiring and handle-only records.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Ticket 282 - one of the secret examples TST-0036 asks for.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  reviewed_sha256: e8182fc8f4887c0168276dce706410dd7f3251946a296bdc2aa0bc0ffabec371
+- path: capsuleer-schemas/examples/invalid/secret-read.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; refused leak path - a secret read by math (ticket 282).
+  references:
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 282 - a secret is a capsule holding a handle; logic passes it on but never reads
+      it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 282 - refused leak paths, the valid secret-to-effect wiring and handle-only records.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Ticket 282 - one of the secret examples TST-0036 asks for.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  reviewed_sha256: dd2d50c671be85abfb5cbe2d9553060e9dc3961a3278ad9a398a41da17c708c6
+- path: capsuleer-schemas/examples/invalid/secret-text.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; refused leak path - a test fixing a secret's value as text
+    (ticket 282).
+  references:
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 282 - a secret is a capsule holding a handle; logic passes it on but never reads
+      it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 282 - refused leak paths, the valid secret-to-effect wiring and handle-only records.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Ticket 282 - one of the secret examples TST-0036 asks for.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  reviewed_sha256: 50f6137122bdb29d7e0fc443f15e9929320be5846daab1e325038ae338982804
+- path: capsuleer-schemas/examples/invalid/secret-undeclared-effect.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; refused leak path - a secret reaching an effect it doesn't
+    list (ticket 282).
+  references:
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 282 - a secret is a capsule holding a handle; logic passes it on but never reads
+      it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 282 - refused leak paths, the valid secret-to-effect wiring and handle-only records.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Ticket 282 - one of the secret examples TST-0036 asks for.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  reviewed_sha256: 81d91b961d9790d8f42ca671e6a2c06500b0883c9cb9938c4d92bb3659892d00
 - path: capsuleer-schemas/examples/invalid/select-missing-input.json
   role: test
   mode: manifest
@@ -53952,6 +54531,172 @@ files:
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
   reviewed_sha256: cf858fd7866dcd2477df66c50d7536b922f33b9fa0021463c634e207f5ba9c99
+- path: capsuleer-schemas/examples/valid/secret-trace.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; a trace of a run using a secret that records only its handle
+    and revision (ticket 282).
+  references:
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 282 - a secret is a capsule holding a handle; logic passes it on but never reads
+      it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 282 - refused leak paths, the valid secret-to-effect wiring and handle-only records.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Ticket 282 - one of the secret examples TST-0036 asks for.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  reviewed_sha256: b5871d11f72f7be234cdc9f7048a2d06e1ff60dbb2c3c5392ebddf583ae4f62a
+- path: capsuleer-schemas/examples/valid/secrets.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; a secret capsule wired to an effect that declares it, with
+    its test (ticket 282).
+  references:
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 282 - a secret is a capsule holding a handle; logic passes it on but never reads
+      it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 282 - refused leak paths, the valid secret-to-effect wiring and handle-only records.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Ticket 282 - one of the secret examples TST-0036 asks for.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 282's secret examples.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 282's secret examples.
+  reviewed_sha256: 901b829aa5378e23e94d865a9c2a3c632b5ac3c05e48f390f0362e35c303b8ba
 - path: capsuleer-schemas/examples/valid/setting-field-family.json
   role: support
   mode: manifest
@@ -55896,7 +56641,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 2f777efa605e54284f8f50feab653af897886af426647839780d713740bb4f46
+  reviewed_sha256: 36705a6507899ce814adc1f482dbea5673825c01072fc48dcf93d5889b97a732
 - path: capsuleer-schemas/matrix/drives.json
   role: support
   mode: generated
@@ -56117,7 +56862,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 7e626a2cf6d219b88339ea097f5f42ebcc6f59fbad07f294e14a217cae17a13e
+  reviewed_sha256: 52599d898a3a3d3991bd5a4c3b994a912401a177c06e7bdcf1bcd4cec9a1ba01
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -56338,7 +57083,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 47b1c1fb7b09e6decad0a3f3d5bc5560741b9da12dae3ca50d92ad07c6343a57
+  reviewed_sha256: 576059071127560f93e40feebf526908f3ae0861f3b59dbb8efadc4c07ce59e3
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -56559,7 +57304,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 098b5e3c6ab935a9bd55bc711f6ec8e2a7766a58aef76eb71cc7486ce6bfddff
+  reviewed_sha256: 361bc013f099e2b48763ecfd867a82b71d843ba0cc78f0faa302fdc2b6882d5f
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -56923,7 +57668,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 7820caf2be17e4b695134b0e398106f0b915a8002ed9d8f3113f5a973454a78a
+  reviewed_sha256: a93533fafdf7a492eeea3aac7d445c264eb4f622a0b95e685be02e26d87c9ef3
 - path: capsuleer-schemas/schemas/change-set.schema.json
   role: implementation
   mode: manifest
@@ -57221,7 +57966,7 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
-  reviewed_sha256: f9c4880ac6a3b7160f0df6e4813b95bc9c0709e45777c1a2114a4733a904b934
+  reviewed_sha256: b9f1b1a5d44d62bcb848195488cacb9fb94c9d0b5b0bb51dd87d9fcbf867da58
 - path: capsuleer-schemas/schemas/design.schema.json
   role: support
   mode: manifest
@@ -58395,7 +59140,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 71ca6438e238f1a35d414148fb41818636f92931dad04de2b157da00ef41b44b
+  reviewed_sha256: 48f95a8e222f8000a566398758df246a3c46cbb707274654e4acad7c1ef1c0c6
 - path: capsuleer-schemas/schemas/value-types.schema.json
   role: support
   mode: manifest
@@ -58530,7 +59275,7 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 1.
-  reviewed_sha256: b7a276b32bd07cae4a40be48e3bd35e56ab319187d40640ce3b5680196594b67
+  reviewed_sha256: 1024a3ad24960564ed9db6b922c42df4b6bd7cd93a14a4cee8038d8ea23cfc61
 - path: capsuleer-schemas/themes/dark.json
   role: support
   mode: manifest
@@ -58789,7 +59534,11 @@ files:
     reviewed_revision: 4
     review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
       regressions (ticket 114 round 2).
-  reviewed_sha256: 6fa5586086c2beaad01506fb16acb4427ad84bca617645ee5d653f89fe94d0c3
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Ticket 282 - the opaque secret type, pass-on rule, secret provenance to listed effects,
+      trace handles and the secrets self-tests.
+  reviewed_sha256: 52bcd43f7fda541430abdf09e73580806799d8cea6c39c106ad5572dd0990915
 - path: changelog.yaml
   role: support
   mode: inline
@@ -58984,7 +59733,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: a8dc937e1f871cd2b8befe2d389c518742c100bebb30302936c4d971ea3cbf39
+  reviewed_sha256: f660b5149bce08db8c43149d85fa1f02a29f57e215e218f940fe3e342f6f910b
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -59583,7 +60332,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: a746ed35f91627e2fd07ed7e228f64b4d713760767e75e2d9b4385ee5263d90d
+  reviewed_sha256: 4e08f1347840af0257e88e120c0129233615a1b3c16ca6ebe5f8886510257c68
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -59903,7 +60652,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
       remain refused.
-  reviewed_sha256: 6ad1c7491adadcb23d6d439f3737cd2ad68388483788cf4f949c0bb22fff997d
+  reviewed_sha256: f61ccbbff7786d19cb0bb01307286914770857482286d6f2f9acde42206a487e
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
@@ -60010,7 +60759,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 9526e59dc107cad771c24723009aacbec6b1d32853451ad3a85ed8efdb4a4be8
+  reviewed_sha256: d9488c58c6d83e739611d3e39088251acb1bf7ddb6e5cd55aba7822f8146da92
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -60559,7 +61308,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
-  reviewed_sha256: a21ee41b05713444ea811e5be80e0fae01c1ba23ce1fc5bd06aa5d9d75573f33
+  reviewed_sha256: 2aba3f9d5854ae28af1aee8410ddbc517308dd8e269020997471da36fa88b1b3
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -60833,7 +61582,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
-  reviewed_sha256: 0939cafc30aa0928362ccfc1112cf58375c939d501edf760426088666b307eaa
+  reviewed_sha256: 996c77165e42f87b52063eba847dc577c1a0f433f5243116ff0fa2d64c8e611d
 - path: decisions.yaml
   role: support
   mode: inline
@@ -63902,4 +64651,4 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: 4088dd1f90f1378f29fc2ed2b3e795e9f6ae5225e94a88fb60bfd502bcd5972f
+  reviewed_sha256: d2962b917d491010068f2586a1ac83d34919c679008f10d8c8eccd7a2da3f3ae

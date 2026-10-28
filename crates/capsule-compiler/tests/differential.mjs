@@ -86,7 +86,7 @@ function isResolve(error, world) {
     /a family member's id must start with/,
     /binding reads unknown setting|binding reads .*which is not a variable/,
     /unknown op |unknown trigger kind|trigger names unknown event|trigger button .* does not exist/,
-    /(?:wait|debounce|throttle|emit) names unknown event|effect names unknown action|fail names unknown error code|catch names unknown error code/,
+    /(?:wait|debounce|throttle|emit) names unknown event|effect names unknown action|secret names unknown effect action|fail names unknown error code|catch names unknown error code/,
     /use names unknown component|use names .*which is not a program or script|use pins .*revision/,
     /(?:map|filter|reduce|group) requires a program component|(?:map|filter|reduce|group) pins a future component revision/,
     /set names .*which is not a variable|change trigger names unknown variable/,
@@ -139,7 +139,7 @@ function isTypes(error, world) {
   if (/^type /.test(label) && / default /.test(label)) return true
   if (/^value /.test(label) && !/^(unknown |setting allows |a personal |a locale |only an override |setting is )/.test(message)) return true
   if (/^test /.test(label) && (/\) (inputs|expected outputs|trigger |stub |binding )/.test(label) || /^signal .* takes|^signal marker requires|^fixed signal binding requires|^undeclared (in|out) port/.test(message))) return true
-  if (/^trace /.test(label) && (/\) [a-z][a-z0-9_.-]+\.[a-z][a-z0-9_-]*/.test(label) || /^trace names undeclared|^trace value source has unknown or mismatched type/.test(message))) return true
+  if (/^trace /.test(label) && (/\) [a-z][a-z0-9_.-]+\.[a-z][a-z0-9_-]*/.test(label) || /^trace names undeclared|^trace value source has unknown or mismatched type|^trace records \S+ with provenance that no longer resolves, at a step a secret can reach/.test(message))) return true
   if (/^capsule /.test(label)) {
     if (/\) (const|variable)(\.|\[|$)|\) state_fields\.\S+ default|\) range\[|\) timeout_ms$| effective op/.test(label)) return true
     const rest = label.slice(label.indexOf(')') + 2)
@@ -148,7 +148,7 @@ function isTypes(error, world) {
   if (/^(record_get names unknown field|record_make field ports|union_(make|read) names unknown case|interval_math requires numeric|sort requires ordered|branch ranges require interval-compatible)/.test(message)) return true
   if (/ component interface must be .*matching types and units$/.test(message)) return true
   if (/^convert to .*units convert only within one dimension/.test(message)) return true
-  if (/^port names repeat$|^binding for unknown port|^port .* but variable /.test(message)) return true
+  if (/^port names repeat$|^binding for unknown port|^port .* but variable |^port \S+ takes a secret; /.test(message)) return true
   if (/^type .* runs .*not /.test(message)) return true
   if (/^renderer .*cannot draw form/.test(message)) return true
   if ([...world.ops.keys()].some(name => message.startsWith(name + "'s ") || message.startsWith(name + ' has no port ') || message.startsWith(name + ' needs its ') || message.startsWith(name + ' cannot resolve type of port '))) return true
@@ -440,6 +440,121 @@ try {
   assert(startupErrors.every(e => e.phase === 'schema' && e.path.startsWith('schemas/index.json')), 'capc stops at the index too')
   assert.equal(startupErrors.length, indexProblems.length, 'capc lists every installed index problem')
   console.log(`PASS broken schema indexes: every problem reported by both checkers, as documents and at start-up (${indexProblems.length} in one index)`)
+  // No setting, variable or event value is a secret, so a secret port is bound only to its component's secret input
+  // of the same purpose (ticket 282 review). Each probe is the valid status report with the token bound, not wired.
+  const report = JSON.parse(readFileSync(join(root, 'examples/valid/secrets.json'), 'utf8'))
+  const statusKey = { kind: 'secret', purpose: 'status_api' }
+  for (const [name, inputs, source, accepted] of [
+    ['setting', [], { kind: 'setting', ref: 'text.name' }, false],
+    ['event', [], { kind: 'context', ref: 'event.who' }, false],
+    ['purpose', [{ name: 'key', direction: 'in', value_type: { kind: 'secret', purpose: 'other_api' }, required: true }], { kind: 'context', ref: 'key' }, false],
+    ['input', [{ name: 'key', direction: 'in', value_type: statusKey, required: true }], { kind: 'context', ref: 'key' }, true],
+  ]) {
+    const pkg = `secretbind_${name}`
+    const probe = JSON.parse(JSON.stringify({ ...report, name: pkg, effects: [] }).replaceAll('vault.report', `${pkg}.run`).replaceAll('"vault"', `"${pkg}"`))
+    probe.capsules = probe.capsules.filter(c => !['secret', 'test'].includes(c.type.id))
+    const script = probe.capsules.find(c => c.id === `${pkg}.run`)
+    script.wires = []
+    if (inputs.length) script.ports = inputs
+    probe.capsules.find(c => c.id === `${pkg}.run.post`).bindings = [{ port: 'token', source }]
+    const path = join(temporary, `secret-binding-${name}.json`)
+    writeFileSync(path, JSON.stringify(probe))
+    const expected = reference([...files, path]), result = await native([path])
+    compare(`secret-binding-${name}`, expected, result)
+    assert.equal(expected.types, accepted, `a secret port bound to ${name} is ${accepted ? 'accepted' : 'refused'} by its types`)
+  }
+  console.log('PASS secret port bindings: settings, event payloads and other purposes refused; a secret input of its component accepted')
+  // A trace record of a secret says only what the wiring fixes about which secret arrived (secretRecord and
+  // secret_record, round 4). Two secrets reach the post through a select on a secret flag: the record is accepted
+  // withheld (no handle, its own port as source) and each variant differing from it in one field is refused. With one
+  // secret (the valid report), the handle is required and its capsule, revision and source are checked.
+  const pick = JSON.parse(JSON.stringify({ ...report, name: 'secretpick', effects: [] }).replaceAll('vault.report', 'secretpick.run').replaceAll('"vault"', '"secretpick"'))
+  pick.capsules = pick.capsules.filter(c => c.type.id !== 'test')
+  const pickToken = pick.capsules.find(c => c.id === 'secretpick.run.token')
+  const pickOther = { ...structuredClone(pickToken), id: 'secretpick.run.other', text: { ...pickToken.text, title_key: 'capsule.secretpick.run.other.title' } }
+  pickOther.logic.op.handle = 'secretpick.other_token'
+  const rule = (id, op, ports, extra = {}) => ({ ...structuredClone(pickToken), id, type: { id: 'rule', version: 1 }, logic: { op }, ports,
+    text: { ...pickToken.text, title_key: `capsule.${id}.title` }, ...extra })
+  pick.capsules.push(pickOther,
+    rule('secretpick.run.flag', { name: 'const', value_type: { kind: 'bool' }, value: true }, [{ name: 'out', direction: 'out', value_type: { kind: 'bool' } }], { secret: true }),
+    rule('secretpick.run.relay', { name: 'select' }, ['then', 'else', 'out'].map(name => ({ name, direction: name === 'out' ? 'out' : 'in', value_type: statusKey }))))
+  Object.assign(pick.text, { 'capsule.secretpick.run.other.title': 'Other token', 'capsule.secretpick.run.flag.title': 'Token choice', 'capsule.secretpick.run.relay.title': 'Chosen token' })
+  const wire = (from, fromPort, to, toPort) => ({ from: { capsule: `secretpick.run.${from}`, port: fromPort }, to: { capsule: `secretpick.run.${to}`, port: toPort } })
+  pick.capsules.find(c => c.id === 'secretpick.run').wires = [wire('token', 'out', 'relay', 'then'), wire('other', 'out', 'relay', 'else'), wire('flag', 'out', 'relay', 'when'), wire('relay', 'out', 'post', 'token')]
+  const pickPath = join(temporary, 'secret-record-package.json')
+  writeFileSync(pickPath, JSON.stringify(pick))
+  const recordTrace = (run, target, members, record) => ({ schema: 'capsuleer/trace@1', run_id: run, world_revision: 0, target: { capsule: target, revision: 1 },
+    access: [target, ...members.map(m => `${target}.${m}`)], steps: [{ capsule: `${target}.post`, op: 'effect', inputs: { token: record }, outputs: {}, exit: { secret: true }, error_code: { secret: true } }] })
+  const withheld = { secret: true, source: { kind: 'port', capsule: 'secretpick.run.post', port: 'token' } }
+  const two = Object.entries({
+    withheld,
+    handle: { ...withheld, handle: { capsule: 'secretpick.run.token', revision: 1 } },
+    'handle.capsule': { ...withheld, handle: { capsule: 'secretpick.run.other', revision: 1 } },
+    'handle.revision': { ...withheld, handle: { capsule: 'secretpick.run.token', revision: 2 } },
+    'source.capsule': { ...withheld, source: { kind: 'port', capsule: 'secretpick.run.other', port: 'out' } },
+    'source.port': { ...withheld, source: { kind: 'port', capsule: 'secretpick.run.relay', port: 'else' } },
+    'source.kind': { ...withheld, source: { kind: 'setting', capsule: 'secretpick.run.post', setting: 'text.name' } },
+  }).map(([field, record]) => [`two-${field}`, 'secretpick.run', ['start', 'token', 'other', 'flag', 'relay', 'post', 'end'], record, field === 'withheld', [pickPath]])
+  const single = { secret: true, handle: { capsule: 'vault.report.token', revision: 1 }, source: { kind: 'port', capsule: 'vault.report.token', port: 'out' } }
+  const one = Object.entries({
+    named: [single, true],
+    'own-source': [{ ...single, source: { kind: 'port', capsule: 'vault.report.post', port: 'token' } }, true],
+    'no-handle': [{ secret: true, source: single.source }, false],
+    'handle.capsule': [{ ...single, handle: { capsule: 'vault.report.post', revision: 1 } }, false],
+    'handle.revision': [{ ...single, handle: { capsule: 'vault.report.token', revision: 2 } }, false],
+  }).map(([field, [record, accepted]]) => [`one-${field}`, 'vault.report', ['start', 'token', 'post', 'end'], record, accepted, []])
+  for (const [name, target, members, record, accepted, extra] of [...two, ...one]) {
+    const path = join(temporary, `secret-record-${name}.json`)
+    writeFileSync(path, JSON.stringify(recordTrace(`probe.${name.replaceAll('.', '_')}`, target, members, record)))
+    const expected = reference([...files, ...extra, path]), result = await native([...extra, path])
+    compare(`secret-record-${name}`, expected, result)
+    assert.equal(expected.types, accepted, `secret record ${name} is ${accepted ? 'accepted' : 'refused'} by its types`)
+  }
+  console.log(`PASS secret trace records: ${two.length + one.length} records; with two secrets only the withheld record, with one the named handle or own source`)
+  // Round 5: the same fields against every other path a record can take. On today's traces both checkers run the rule
+  // before anything else, so each varied field is refused whatever else the record gets wrong. On older traces capc
+  // ports one rule (round 6): a record whose port or source doesn't resolve, at a step a secret can reach, is refused
+  // withheld or not, including the reviewer's coordinated key and source.port pairs on the relay's outputs. The rest of
+  // an older trace's acceptance isn't ported, so there the two must simply agree; at a step no secret reaches (the
+  // flag), a renamed port is still accepted by both checkers' types.
+  const recordPaths = {
+    'current-port-undeclared': { port: 'retired' },
+    'current-source-undeclared': { sourcePort: 'retired' },
+    'step-outside-target': { step: 'vault.report.post' },
+    'older-shape-holds': { older: true },
+    'older-port-renamed': { older: true, port: 'retired', unresolved: true },
+    'older-source-undeclared': { older: true, sourcePort: 'retired', unresolved: true },
+    'older-relay-keyed-token': { older: true, step: 'secretpick.run.relay', group: 'outputs', port: 'token', unresolved: true },
+    'older-relay-keyed-other': { older: true, step: 'secretpick.run.relay', group: 'outputs', port: 'other', unresolved: true },
+    'older-no-secret-renamed': { older: true, step: 'secretpick.run.flag', group: 'outputs', port: 'retired', noSecret: true },
+  }
+  const recordFields = {
+    handle: r => { r.handle = { capsule: 'secretpick.run.token', revision: 1 } },
+    'handle.capsule': r => { r.handle = { capsule: 'secretpick.run.other', revision: 1 } },
+    'handle.revision': r => { r.handle = { capsule: 'secretpick.run.token', revision: 2 } },
+    'source.kind': r => { r.source = { kind: 'setting', capsule: r.source.capsule, setting: 'text.name' } },
+    'source.capsule': r => { r.source.capsule = 'secretpick.run.token' },
+    'source.port': r => { r.source.port = 'out' },
+  }
+  let pathCases = 0
+  for (const [pathName, { older, port = 'token', sourcePort, step = 'secretpick.run.post', group = 'inputs', unresolved, noSecret }] of Object.entries(recordPaths)) {
+    for (const [field, vary] of [['withheld'], ...Object.entries(recordFields)]) {
+      const record = { secret: true, source: { kind: 'port', capsule: step, port } }
+      vary?.(record)
+      if (sourcePort && record.source.kind === 'port') record.source.port = sourcePort
+      const trace = recordTrace(`probe.${pathName}.${field.replaceAll('.', '_')}`, 'secretpick.run', ['start', 'token', 'other', 'flag', 'relay', 'post', 'end'], record)
+      trace.steps[0] = { ...trace.steps[0], capsule: step, inputs: {}, [group]: { [port]: record } }
+      const path = join(temporary, `secret-path-${pathName}-${field}.json`), revision = older ? 1 : 0
+      writeFileSync(path, JSON.stringify(trace))
+      const expected = reference([...files, pickPath, path], revision), result = await native(['--world-revision', String(revision), pickPath, path])
+      compare(`secret-path-${pathName}-${field}`, expected, result)
+      if ((!older && vary) || unresolved) assert.equal(expected.types, false, `${pathName}: ${field} is refused by both checkers' types`)
+      if (unresolved) assert(expected.errors.types.some(e => e.includes('provenance that no longer resolves, at a step a secret can reach')), `${pathName}: ${field} is refused as unresolved provenance`)
+      if (noSecret && !vary) assert.equal(expected.types, true, `${pathName}: a renamed port no secret reaches is accepted redacted`)
+      pathCases++
+    }
+  }
+  console.log(`PASS secret record paths: ${pathCases} records, each identifying field on every path a record can take; unresolved provenance near a secret refused on older traces`)
 
   const seed = files.map(path => JSON.parse(readFileSync(path, 'utf8'))).flatMap(d => d.schema === 'capsuleer/capsule@1' ? [d] : d.capsules ?? [])[0]
   assert(seed, 'a capsule fixture is required for entry diagnostics')

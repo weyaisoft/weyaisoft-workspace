@@ -705,6 +705,7 @@ fn value_inner(
             }
         }
         "signal" => bad(errors, "a signal has no stored value".into()),
+        "secret" => bad(errors, "a secret has no value here; a record names only its handle and revision".into()),
         "style" | "menu" | "keymap" => {
             let (schema, def) = match kind {
                 "style" => ("design", "PartStyle"),
@@ -894,6 +895,7 @@ fn ports(
             "throttle",
             "timer_start",
             "timer_cancel",
+            "secret",
         ]
         .contains(&s(&o["name"]))
     {
@@ -982,13 +984,7 @@ fn ports(
             } else {
                 bound.insert(v.into(), vt.clone());
                 let rule = &e["type_vars"][v];
-                let when = &rule["kinds_when"];
-                let kinds = if list(&when["values"]).contains(&o[s(&when["param"])]) {
-                    &when["kinds"]
-                } else {
-                    &rule["kinds"]
-                };
-                if kinds.is_array() && !list(kinds).contains(&vt["kind"]) {
+                if kinds(e, &o, v).is_some_and(|k| !list(k).contains(&vt["kind"])) {
                     issue(
                         errors,
                         "T_OP_KIND",
@@ -1020,7 +1016,7 @@ fn ports(
         }
     }
     let mut result = vec![];
-    for p in sig {
+    for p in &sig {
         let d = declarations.iter().find(|d| d["name"] == p["name"]);
         let t = &p["type"];
         let vt = if let Some(d) = d {
@@ -1044,7 +1040,41 @@ fn ports(
         }
         result.push(json!({"name":p["name"],"direction":p["direction"],"value_type":vt,"required":p["required"],"many":p["many"]}));
     }
+    // A secret is opaque: an op passes one on only unchanged, through a stateless op's type variable that allows any
+    // kind and reaches an output, or to a port its signature types as a secret (validate.mjs's matchPorts).
+    for p in &result {
+        if p["value_type"]["kind"] != "secret" {
+            continue;
+        }
+        let Some(x) = sig.iter().find(|x| x["name"] == p["name"]) else {
+            continue;
+        };
+        let t = &x["type"];
+        let passes = t.as_str().is_some_and(|v| kinds(e, &o, v).is_none())
+            && e["stateful"] != true
+            && sig.iter().any(|y| y["direction"] != x["direction"] && &y["type"] == t);
+        if !passes && t["kind"] != "secret" {
+            issue(
+                errors,
+                "T_SECRET_READ",
+                id,
+                path,
+                format!("{}'s {} would read a secret", s(&o["name"]), s(&p["name"])),
+            );
+        }
+    }
     result
+}
+// The value kinds a type variable allows on this capsule's op; None when it allows any.
+fn kinds<'a>(e: &'a Value, o: &Value, v: &str) -> Option<&'a Value> {
+    let rule = &e["type_vars"][v];
+    let when = &rule["kinds_when"];
+    let kinds = if list(&when["values"]).contains(&o[s(&when["param"])]) {
+        &when["kinds"]
+    } else {
+        &rule["kinds"]
+    };
+    kinds.is_array().then_some(kinds)
 }
 
 fn values_of(
@@ -1319,6 +1349,25 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
                     }
                 }
             }
+            // A secret port is bound only to its component's secret input of the same purpose (validate.mjs).
+            if let Some(p) = p.filter(|p| p["value_type"]["kind"] == "secret") {
+                let source = (b["source"]["kind"] == "context")
+                    .then(|| container(w, c))
+                    .flatten()
+                    .and_then(|owner| all.get(s(&owner["id"])))
+                    .and_then(|ps| {
+                        ps.iter().find(|x| x["direction"] == "in" && x["name"] == b["source"]["ref"])
+                    });
+                if !source.is_some_and(|x| same_type(&x["value_type"], &p["value_type"])) {
+                    issue(
+                        errors,
+                        "T_SECRET_BINDING",
+                        id,
+                        &format!("{path}.bindings[{i}]"),
+                        "a secret port is bound only to its component's secret input of the same purpose",
+                    );
+                }
+            }
         }
         if !o.is_null() {
             let op_path = format!("{path}.logic.op");
@@ -1392,6 +1441,22 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
                                     "units convert only within one dimension",
                                 );
                             }
+                        }
+                    }
+                }
+            }
+            // Each effect action a secret lists takes a secret of its purpose.
+            if name == "secret" {
+                for (i, action) in list(&o["effects"]).iter().enumerate() {
+                    if let Some(a) = w.get("effect", s(action)) {
+                        if !list(&a["ports"]).iter().any(|p| same_type(&p["value_type"], &o["value_type"])) {
+                            issue(
+                                errors,
+                                "T_SECRET_EFFECT",
+                                id,
+                                &format!("{op_path}.effects[{i}]"),
+                                format!("effect action {} takes no {} secret", s(action), s(&o["value_type"]["purpose"])),
+                            );
                         }
                     }
                 }
@@ -1681,6 +1746,7 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
             }
         }
     }
+    let flow = secret_flow(w, &all);
     for (trace, path, cap) in w
         .traces
         .iter()
@@ -1692,27 +1758,25 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
                 .map(|(id, e)| (&e.value["trace"], format!("{}.trace", e.path), id.clone())),
         )
     {
-        if integer(&trace["world_revision"])
-            .is_some_and(|n| n < w.revision as f64)
-        {
-            continue;
-        }
+        // An older trace's other problems stay with its acceptance (unported); only unresolved provenance near a
+        // secret is refused here, as in validate.mjs.
+        let older = integer(&trace["world_revision"]).is_some_and(|n| n < w.revision as f64);
         for (i, step) in list(&trace["steps"]).iter().enumerate() {
             let Some(ps) = all.get(s(&step["capsule"])) else {
                 continue;
             };
+            let step_id = s(&step["capsule"]);
+            let near_secret = ps.iter().any(|p| {
+                p["value_type"]["kind"] == "secret"
+                    || flow.get(&(step_id.to_string(), s(&p["name"]).to_string())).is_some_and(|c| !c.is_empty())
+            });
             for (group, dir) in [("inputs", "in"), ("outputs", "out")] {
                 for (name, record) in entries(&step[group]) {
                     let source = &record["source"];
-                    let Some(origin) = w.get("capsule", s(&source["capsule"])) else {
-                        continue;
-                    };
-                    if !list(&trace["access"]).contains(&source["capsule"]) {
-                        continue;
-                    }
                     let p = ps
                         .iter()
                         .find(|p| s(&p["name"]) == name && s(&p["direction"]) == dir);
+                    let at = format!("{path}.steps[{i}].{group}.{name}");
                     let source_type = if source["kind"] == "setting" {
                         w.get("setting", s(&source["setting"]))
                             .map(|d| d["value_type"].clone())
@@ -1721,7 +1785,29 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
                             .and_then(|ps| ps.iter().find(|p| p["name"] == source["port"]))
                             .map(|p| p["value_type"].clone())
                     };
-                    let at = format!("{path}.steps[{i}].{group}.{name}");
+                    if older {
+                        // Unresolved provenance near a secret: every field, the record's key included, is the trace's
+                        // word alone, so the record is refused and the trace must be rewritten or dropped.
+                        let resolved = p.zip(source_type.as_ref()).is_some_and(|(p, t)| same_type(&p["value_type"], t));
+                        if !resolved && near_secret {
+                            issue(errors, "T_SECRET_UNRESOLVED", &cap, &at, format!("trace records {step_id}.{name} with provenance that no longer resolves, at a step a secret can reach: rewrite or drop the trace"));
+                        }
+                        continue;
+                    }
+                    // The secret-metadata rule runs on every record before any other check, as in validate.mjs.
+                    let arriving = flow
+                        .get(&(step_id.to_string(), name.to_string()))
+                        .cloned()
+                        .unwrap_or_default();
+                    for problem in secret_record(w, record, p, step_id, name, &arriving) {
+                        issue(errors, "T_SECRET_RECORD", &cap, &at, problem);
+                    }
+                    let Some(origin) = w.get("capsule", s(&source["capsule"])) else {
+                        continue;
+                    };
+                    if !list(&trace["access"]).contains(&source["capsule"]) {
+                        continue;
+                    }
                     if p.is_none()
                         || source_type.is_none()
                         || !same_type(&p.unwrap()["value_type"], &source_type.unwrap())
@@ -1733,23 +1819,138 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
                             &at,
                             "trace port and source types must match",
                         );
-                    } else if record["secret"] != true && origin["secret"] != true {
-                        value(
-                            w,
-                            schemas,
-                            &p.unwrap()["value_type"],
-                            &record["value"],
-                            &cap,
-                            &format!("{at}.value"),
-                            errors,
-                            &mut values,
-                        );
+                    } else {
+                        let p = p.unwrap();
+                        if record["secret"] != true
+                            && (origin["secret"] != true || p["value_type"]["kind"] == "secret")
+                        {
+                            value(
+                                w,
+                                schemas,
+                                &p["value_type"],
+                                &record["value"],
+                                &cap,
+                                &format!("{at}.value"),
+                                errors,
+                                &mut values,
+                            );
+                        }
                     }
                 }
             }
         }
     }
     all
+}
+type PortKey = (String, String);
+/// Which secret capsules' handles each port can carry: validate.mjs's secretFlow. A handle travels only between
+/// secret-typed ports: along wires, through an op that passes it on, into a used component's interface inputs and back
+/// out of its outputs, from a component's interface input to the members bound to it, and from a return step to its
+/// script's outputs.
+fn secret_flow(w: &World, all: &BTreeMap<String, Vec<Value>>) -> BTreeMap<PortKey, BTreeSet<String>> {
+    let key = |id: &str, name: &str| (id.to_string(), name.to_string());
+    let secrets = |id: &str| -> Vec<&Value> {
+        all.get(id)
+            .map(|ps| ps.iter().filter(|p| p["value_type"]["kind"] == "secret").collect())
+            .unwrap_or_default()
+    };
+    let mut edges: BTreeMap<PortKey, BTreeSet<PortKey>> = BTreeMap::new();
+    let mut seeds = vec![];
+    for (id, e) in w.table("capsule") {
+        let c = &e.value;
+        let o = w.op(c);
+        let owner = container(w, c);
+        for wire in list(&c["wires"]) {
+            edges
+                .entry(key(s(&wire["from"]["capsule"]), s(&wire["from"]["port"])))
+                .or_default()
+                .insert(key(s(&wire["to"]["capsule"]), s(&wire["to"]["port"])));
+        }
+        for b in list(&c["bindings"]) {
+            if let Some(owner) = owner {
+                if b["source"]["kind"] == "context" && !s(&b["source"]["ref"]).starts_with("event.") {
+                    edges
+                        .entry(key(s(&owner["id"]), s(&b["source"]["ref"])))
+                        .or_default()
+                        .insert(key(id, s(&b["port"])));
+                }
+            }
+        }
+        if !o["name"].is_string() {
+            continue;
+        }
+        if o["name"] == "secret" {
+            seeds.push(id.clone());
+        }
+        let from = w.get("op", s(&o["name"])).map(|e| s(&e["ports_from"]["source"])).unwrap_or("");
+        let ports = secrets(id);
+        if let Some(component) = w.get("capsule", s(&o["component"])) {
+            let cid = s(&component["id"]);
+            for p in secrets(cid) {
+                let (a, b) = (key(id, s(&p["name"])), key(cid, s(&p["name"])));
+                let (a, b) = if p["direction"] == "in" { (a, b) } else { (b, a) };
+                edges.entry(a).or_default().insert(b);
+            }
+        } else if from == "script_outputs" {
+            if let Some(owner) = owner {
+                for p in &ports {
+                    edges.entry(key(id, s(&p["name"]))).or_default().insert(key(s(&owner["id"]), s(&p["name"])));
+                }
+            }
+        } else if from != "interface" {
+            for a in ports.iter().filter(|p| p["direction"] == "in") {
+                for b in ports.iter().filter(|p| p["direction"] == "out") {
+                    edges.entry(key(id, s(&a["name"]))).or_default().insert(key(id, s(&b["name"])));
+                }
+            }
+        }
+    }
+    let mut carried: BTreeMap<PortKey, BTreeSet<String>> = BTreeMap::new();
+    for id in seeds {
+        let mut pending = vec![key(&id, "out")];
+        let mut seen: BTreeSet<PortKey> = pending.iter().cloned().collect();
+        while let Some(at) = pending.pop() {
+            for next in edges.get(&at).into_iter().flatten() {
+                if seen.insert(next.clone()) {
+                    pending.push(next.clone());
+                }
+            }
+            carried.entry(at).or_default().insert(id.clone());
+        }
+    }
+    carried
+}
+/// What a record of a port may say about which secret arrived there: validate.mjs's secretRecord, the one rule for
+/// every field that could name or tell secrets apart (handle: whether it's there, its capsule and revision; source:
+/// its kind, capsule and port). Each is accepted only where the wiring alone fixes it, as one secret alone can arrive.
+/// A port that doesn't resolve fails closed, as if any secret could arrive.
+fn secret_record(w: &World, record: &Value, port: Option<&Value>, id: &str, name: &str, arriving: &BTreeSet<String>) -> Vec<String> {
+    let at = format!("{id}.{name}");
+    let handle = &record["handle"];
+    if port.is_some_and(|port| port["value_type"]["kind"] != "secret") {
+        return if handle.is_null() { vec![] } else { vec![format!("trace names a secret handle at {at}, which carries no secret")] };
+    }
+    let only = (port.is_some() && arriving.len() == 1).then(|| arriving.iter().next().unwrap().as_str());
+    let mut problems = vec![];
+    match (handle.is_null(), only) {
+        (false, Some(only)) if s(&handle["capsule"]) == only => {
+            let current = w.get("capsule", only).and_then(|c| integer(&c["revision"]));
+            if integer(&handle["revision"]) != current {
+                problems.push(format!("trace names a revision of secret {only} it isn't at"));
+            }
+        }
+        (false, Some(only)) => problems.push(format!("trace names {} as the secret at {at}; only {only} can arrive there", s(&handle["capsule"]))),
+        (false, None) => problems.push(format!("trace must not name the secret handle at {at}: {} secrets could arrive there", arriving.len())),
+        (true, Some(_)) if record["secret"] == true => problems.push(format!("trace must name the secret handle recorded at {at}")),
+        _ => {}
+    }
+    let source = &record["source"];
+    let own = source["capsule"] == id && source["port"] == name;
+    let from_only = only.is_some_and(|only| source["capsule"] == only && source["port"] == "out");
+    if source["kind"] != "port" || !(own || from_only) {
+        problems.push(format!("trace names a source at {at} that the wiring doesn't fix"));
+    }
+    problems
 }
 
 #[cfg(test)]
