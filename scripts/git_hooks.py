@@ -9,10 +9,11 @@ Usage:
 pre-commit checks only what is being added, so it is fast and every commit takes it, seats' included. A line that
 holds a deliberate example can carry `pragma: allowlist secret`. Findings name the file and line and mask the value.
 
-pre-push runs validate_traceability.py --base origin/main and the fail-fast regression tests, the same checks as the
-Traceability pull request check. They read the working tree, so they run only when the pushed commit is the
-checked-out HEAD and the tree is clean; any other push is let through with a note, and the pull request check still
-covers it.
+pre-push runs validate_traceability.py --base origin/main, the failure-log check and the fail-fast regression tests,
+the same checks as the Traceability pull request check. When the push changes a capsule, schema or compiler file
+since origin/main, by the rule ci_paths.py gives CI's Cargo steps (or when Git can't tell), it then runs capc over
+CAS with cas_pipeline.py. They read the working tree, so they run only when the pushed commit is the checked-out
+HEAD and the tree is clean; any other push is let through with a note, and the pull request check still covers it.
 
 Turn the hooks on once per clone: git config core.hooksPath .githooks. Standard library only; every child process
 starts hidden.
@@ -25,6 +26,8 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+
+import ci_paths  # standard library only, like this script
 
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)  # never open a console window on Windows
 ALLOW = "pragma: allowlist secret"
@@ -120,6 +123,18 @@ def pushes_to_check(lines, head):
     return pushed
 
 
+# trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0024 REQ-0027 ARC-0009 IMP-0013
+def cas_inputs_changed(root):
+    """Whether HEAD changes a capsule, schema or compiler file since it left origin/main. Unknown counts as yes."""
+    base = run(["git", "merge-base", "origin/main", "HEAD"], cwd=root)
+    if base.returncode:
+        return True
+    try:
+        return ci_paths.needs_compiled_checks(ci_paths.changed_paths(base.stdout.strip(), "HEAD", root))
+    except (OSError, subprocess.CalledProcessError):
+        return True
+
+
 def pre_push(root, stdin_lines):
     head = run(["git", "rev-parse", "HEAD"], cwd=root).stdout.strip()
     pushed = pushes_to_check(stdin_lines, head)
@@ -135,8 +150,13 @@ def pre_push(root, stdin_lines):
         return 0
     checks = [
         ("traceability", [sys.executable, "-B", "scripts/validate_traceability.py", "--base", "origin/main"]),
+        ("failure log", [sys.executable, "-B", "scripts/failure_log.py"]),
         ("regression tests", [sys.executable, "-B", "-m", "unittest", "discover", "-s", "scripts/tests", "-f"]),
     ]
+    if cas_inputs_changed(root):
+        checks.append(("CAS capsules", [sys.executable, "-B", "scripts/cas_pipeline.py"]))
+    else:
+        print("pre-push: no capsule, schema or compiler file changed since origin/main, so capc was not run")
     for name, args in checks:
         result = run(args, cwd=root, stdin=subprocess.DEVNULL, env=git_environment())
         if result.returncode:

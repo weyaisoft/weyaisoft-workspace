@@ -218,7 +218,9 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     scan()
   }
   function hover(event: PointerEvent) {
-    const id = owner(event.type === 'pointerout' ? event.relatedTarget : event.target)
+    const leaving = event.type === 'pointerout' || event.type === 'pointerleave'
+    if (leaving && event.relatedTarget === null) cancelPress()
+    const id = owner(leaving ? event.relatedTarget : event.target)
     if (state.hovered !== id) { state.hovered = id; rescope() }
     scan()
   }
@@ -327,6 +329,7 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   }
   const listeners: [string, EventListener][] = [
     ['focusin', focus as EventListener], ['focusout', focusout as EventListener], ['pointerover', hover as EventListener], ['pointerout', hover as EventListener],
+    ['pointerleave', hover as EventListener],
     ['keydown', keydown as EventListener], ['keyup', keyup as EventListener], ['wheel', wheel as EventListener],
     ['pointerdown', pointerdown as EventListener], ['pointermove', pointermove as EventListener],
     ['pointerup', cancelPress], ['pointercancel', cancelPress], ['lostpointercapture', cancelPress],

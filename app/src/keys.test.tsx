@@ -185,6 +185,22 @@ test('a long press raises after its time unless released or moved off the capsul
   expect(fireEvent.click(at('t'))).toBe(false)
 })
 
+test.each(['pointerout', 'pointerleave', 'blur'])('a pending focused long press cancels on %s', event => {
+  vi.useFakeTimers()
+  const { at } = draw(image(own(capsule('t'), 'interaction.keymap', 'keys.t'),
+    keymap('keys.t', { trigger: { kind: 'long_press', ms: 500 }, target: act_('behaviours'), scope: 'focused' })))
+  const down = () => fireEvent.pointerDown(at('t'), { button: 0, pointerId: 1 })
+  down(); vi.advanceTimersByTime(200)
+  if (event === 'blur') act(() => { window.dispatchEvent(new Event('blur')) })
+  else fireEvent(at('t'), new PointerEvent(event, { pointerId: 1, relatedTarget: null }))
+  vi.advanceTimersByTime(600)
+  expect(input().raised).toEqual([])
+  if (event === 'blur') act(() => { window.dispatchEvent(new Event('focus')) })
+  // Cancelling a press leaves the next gesture usable.
+  down(); vi.advanceTimersByTime(500)
+  expect(input().raised).toEqual([expect.objectContaining({ capsule: 't', target: act_('behaviours') })])
+})
+
 test('clashes are reported with their keys and keymaps, and the clashing keys raise nothing', () => {
   const clashes: unknown[] = []
   document.addEventListener('capsule-keymap-clash', (e => clashes.push((e as CustomEvent).detail)) as EventListener)
