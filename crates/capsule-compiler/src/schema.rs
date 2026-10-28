@@ -34,8 +34,8 @@ pub const DOCUMENT_TYPES: &[&str] = &[
 ];
 /// The schema of schemas/index.json, listed in the index like every other schema.
 pub const INDEX_SCHEMA: &str = "urn:capsuleer:schema-index:1";
-// An image repeats source paths and flat records across capsules. This cache lives
-// for one image check; diagnostics always belong to the current path and capsule.
+// An image repeats values across capsules. A cache is local to one check, or
+// bounded when kept by a prepared checker; diagnostics keep their current path.
 #[derive(Default)]
 struct ImageCache {
     referenced_values: bool,
@@ -426,7 +426,9 @@ impl Schemas {
         });
         self.check_patterns(schema, value, path, base, cap, &mut cache)
     }
-    /// As check, for a whole app image against the image schema, with the image cache (public for the image tests).
+    /// As check, for a whole app image, sharing referenced-value successes and
+    /// compiled patterns as the prepared checker does. This cache is local to
+    /// the call, so the compiler's image check retains no historical values.
     pub fn check_image(&self, schema: &Value, value: &Value) -> Vec<Diagnostic> {
         self.check_patterns(
             schema,
@@ -434,7 +436,11 @@ impl Schemas {
             "$",
             schema,
             "",
-            &mut Some(ImageCache::default()),
+            &mut Some(ImageCache {
+                referenced_values: true,
+                compiled: self.compiled_patterns.clone(),
+                ..ImageCache::default()
+            }),
         )
     }
     fn check_patterns(
@@ -554,6 +560,11 @@ impl Schemas {
                 }
             } else {
                 add(e, "S_REF", format!("unknown schema {uri}"))
+            }
+            // A bare reference has no sibling rules to interpret. Prepared
+            // checks have already resolved and checked its target above.
+            if patterns.is_some() && sc.as_object().is_some_and(|o| o.len() == 1) {
+                return;
             }
         }
         if !sc["type"].is_null() {
@@ -882,6 +893,21 @@ mod tests {
             "deny":{"properties":{"field":{"pattern":"^good$"}}}
         },"items":{"allOf":[{"$ref":"#/$defs/allow"},{"$ref":"#/$defs/deny"}]}});
         assert_eq!(schemas.check_image(&different_rules, &records).len(), 2);
+        // Bare references can stop after their target; siblings and unresolved
+        // targets must still give every diagnostic at the current value's path.
+        for reference in [
+            json!({"$ref":"#/$defs/record"}),
+            json!({"$ref":"#/$defs/record","required":["extra"]}),
+            json!({"$ref":"#/$defs/missing"}),
+            json!({"$ref":"urn:missing"}),
+        ] {
+            let sc = json!({"$defs":{"record":{"properties":{"field":{"pattern":"^bad$"}}}},"items":reference});
+            for values in [records.clone(), json!([{"field":"good"},{"field":"good"}])] {
+                let plain = schemas.check(&sc, &values, "$", &sc, "");
+                let cached = schemas.check_image(&sc, &values);
+                assert_eq!(cached.iter().map(Diagnostic::json).collect::<Vec<_>>(), plain.iter().map(Diagnostic::json).collect::<Vec<_>>());
+            }
+        }
     }
 
     #[test]

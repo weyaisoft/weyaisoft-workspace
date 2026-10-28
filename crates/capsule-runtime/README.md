@@ -101,3 +101,59 @@ passed twice with zero disagreements: 34.33 s and 32.89 s of test-binary time
 best isolated time is below the 50 s budget. The full-suite differential took
 42.66 s. The Python repository suite passed all 130 tests with
 `D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B -m unittest discover -s scripts/tests -f`.
+
+#### Round 3
+
+The compiler's existing `Schemas::check_image` API now reuses nested referenced
+values within its call, using the same rule identities as the prepared runtime
+checker. It also shares prepared patterns when available. Its value cache is
+dropped when the call returns. Cached checks stop after checking a bare reference's
+target, since it has no sibling rules. References with siblings still check them.
+These changes are confined to `schema.rs`; no compiler phase or schema changes.
+The corpus test still emits and loads the complete image, evaluates every program
+twice and resolves every listed setting.
+
+The diagnostic-equivalence regression now also compares bare references, sibling
+constraints and missing local/external targets against the uncached checker, with
+repeated valid and refused values at different paths. Warm-cache refusals and the
+load/drop allocation regression still pass.
+
+On the Windows cap-dev seat, the up-to-date serial debug command before these
+changes took **11.407484 s** and **10.834692 s**, including Cargo and doc tests.
+Their corpus tests took 6.31 s and 6.26 s. Other Rust activity was observed during
+this baseline period, so these are not isolated timing-gate measurements. A focused
+corpus run after the changes took **4.83 s**: emission 3.257433 s, image loading
+1.523902 s and one evaluation of all 25 programs 0.001852 s. These observations
+do not establish an isolated before/after speedup.
+
+For the timing gate, first run `cargo test -p capsule-runtime --offline --no-run`,
+then run `cargo test -p capsule-runtime --offline -- --test-threads=1` twice on
+its own, as the lead specified. A Python stopwatch included the complete command;
+it sampled Windows process snapshots every 50 ms for other Cargo, rustc, rustdoc
+and runtime/differential test processes. No other such processes were detected
+during either final run. This seat ran only the stopwatch/process sampler beside
+the suite; its full Cargo and Python runs had finished.
+
+| Final isolated serial debug suite | Run 1 | Run 2 |
+|---|---:|---:|
+| Corpus test | 4.47 s | 4.45 s |
+| Evaluate tests | 2.98 s | 2.92 s |
+| Allocation regression | 0.41 s | 0.39 s |
+| Whole command | 8.607555 s | 8.026718 s |
+
+Both whole-command times meet the 10 s gate; the best of two is **8.026718 s**.
+An earlier monitored run took 9.307267 s with no competing Rust processes. Its
+following run took 10.627566 s while other Cargo/rustc processes were detected;
+that pair was replaced by the final isolated pair above.
+
+The release corpus command from round 2 passed again: all 25 programs evaluated
+once in **0.000867 s**, excluding emission (0.522753 s) and loading (0.239418 s).
+The complete corpus test took 0.79 s. `cargo test --offline` passed, including
+the unchanged runtime tests and a differential with zero disagreements in 42.37 s.
+The fail-fast Python repository suite passed all **130 tests** in 215.885 s.
+
+The standalone differential command from round 2 passed twice after a `--no-run`
+build, with zero disagreements: **29.80 s** and **29.63 s** of test-binary time
+(30.009282 s and 29.820991 s for the complete commands). The same sampler found
+no competing Rust processes in either run, and this seat ran no other checks
+alongside them. Both runs meet the isolated 50 s budget.

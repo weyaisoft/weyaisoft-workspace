@@ -62957,16 +62957,20 @@ files:
   role: implementation
   mode: inline
   reason: Tickets 395 and 526 - share prepared checks for runtime admission, bound retained image values,
-    and reuse bare-reference targets without losing sibling constraints or refusal diagnostics.
+    and reuse image reference checks without losing sibling constraints or refusal diagnostics.
   references:
   - id: ARC-0013
     reviewed_revision: 4
-    review_note: Ticket 526 round 2 - retain shared compiled patterns, evict historical image values,
-      and share bare-reference targets while keeping sibling constraints and refusal locations.
+    review_note: Ticket 526 round 3 - reuse referenced-value checks within emitted images and stop bare
+      references after checking their target; retain bounded runtime reuse and exact refusal diagnostics.
   - id: IMP-0011
     reviewed_revision: 4
-    review_note: Ticket 526 - expose opt-in prepared patterns for the runtime without changing schema
-      constraints or diagnostic locations.
+    review_note: Ticket 526 round 3 - share the compiler's image-check cache policy with prepared runtime
+      checks; keep sibling constraints, missing-reference errors and mutable-schema checks intact.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 526 round 3 - compare complete cached and uncached diagnostics for bare references,
+      sibling constraints and missing targets, including repeated refusals at different paths.
   - id: REQ-0008
     reviewed_revision: 1
     review_note: Ticket 526 - shared schema admission preserves variable value constraints; writer rules
@@ -63104,10 +63108,6 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  - id: TST-0007
-    reviewed_revision: 4
-    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
-      and bounded baseline reuse; logic and text remain refused.
   - id: BRN-0022
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -63148,7 +63148,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 45169feb3ab4c0483e015539d8becb20d24b71888b89cecfed0e9a9c8ffe1c75
+  reviewed_sha256: 39edd034c56a7ae0caefda3f9008d1ce7fd2eddb514c596c77973032a7e40fc2
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -64744,7 +64744,8 @@ files:
   role: support
   mode: inline
   reason: Tickets 457 and 526 - runtime provenance, shared schema checks, bounded value retention, allocation
-    regression evidence and runtime timing measurements.
+    regression evidence and runtime timing measurements, including round 3 isolation checks and corpus
+    savings.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -64845,7 +64846,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
-  reviewed_sha256: e00a1eef3d31df970cdb4fb0800da652cfeb1f467a2f89d16dde3742a46f2abf
+  reviewed_sha256: f63a3f8edf3b101573a7106387ac6454ff45e1d91e6da9d483f97117e2eb5e6c
 - path: crates/capsule-runtime/src/digest.rs
   role: implementation
   mode: inline
