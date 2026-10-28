@@ -1501,7 +1501,7 @@ pub(crate) fn nearest<'a>(name: &str, names: impl Iterator<Item = &'a str>) -> V
         .collect()
 }
 pub fn check(
-    documents: &[(String, Value)],
+    documents: &[&(String, Value)],
     baseline_count: usize,
     custom: bool,
     shape_sound: bool,
@@ -1881,7 +1881,7 @@ pub fn check(
         }
     }
     if cache.capture_emit && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty()) {
-        cache.emit_world = Some((w, documents.to_vec()));
+        cache.emit_world = Some((w, documents.iter().map(|d| (*d).clone()).collect()));
     }
     if errors.is_empty() {
         if !type_errors.is_empty() { type_errors }
@@ -1960,7 +1960,7 @@ mod tests {
             .map(|p| (p.display().to_string(), crate::read_json(p).unwrap()))
             .collect();
         assert!(check(
-            &docs,
+            &docs.iter().collect::<Vec<_>>(),
             docs.len(),
             false,
             true,
@@ -1992,7 +1992,7 @@ mod tests {
             .unwrap();
         setting.1["settings"][0]["depends_on"] = json!([{"setting":"layout.absent","equals":true}]);
         let failures = check(
-            &docs,
+            &docs.iter().collect::<Vec<_>>(),
             docs.len(),
             false,
             true,
@@ -2015,7 +2015,7 @@ mod tests {
         assert_eq!(
             first,
             check(
-                &docs,
+                &docs.iter().collect::<Vec<_>>(),
                 docs.len(),
                 false,
                 true,
@@ -2049,7 +2049,7 @@ mod tests {
             .collect();
         let codes = |docs: &[(String, Value)], revision: u64| -> Vec<&'static str> {
             check(
-                docs,
+                &docs.iter().collect::<Vec<_>>(),
                 docs.len(),
                 false,
                 true,

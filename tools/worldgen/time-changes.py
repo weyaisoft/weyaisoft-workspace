@@ -23,6 +23,14 @@ MODES = ('full', 'incremental', 'semantic')
 WIDE = ('family', 'catalogue', 'trial.policy', 'trial.acceptance', 'trial.confidentiality')
 
 
+def check_wall_target(measurements):
+    """Enforce stage two's whole-check target as soon as its three runs finish."""
+    runs = [e['wall_seconds'] for e in measurements
+            if e['capsules'] == 50000 and e['mode'] == 'incremental']
+    if len(runs) == 3 and statistics.median(runs) >= 0.5:
+        raise RuntimeError('50,000-capsule whole incremental check must take under 0.5 s (median of three runs)')
+
+
 def save(path, data):
     temporary = path.with_suffix('.next.json')
     temporary.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')
@@ -105,6 +113,7 @@ def main():
                         ratios = save(path, data)
                         print(json.dumps(current), flush=True)
                         current = None
+                        check_wall_target(data['measurements'])
                         if 50000 in ratios and ratios[50000] >= 0.10: raise RuntimeError('50,000-capsule five-phase target failed')
                 elif line.startswith('capc-profile\t') and current:
                     _, phase, seconds = line.strip().split('\t')

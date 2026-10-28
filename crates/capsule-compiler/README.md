@@ -868,7 +868,21 @@ change-ten changes only prose, so it takes the prose shortcut; the semantic vari
 reruns units. The summary is built during the warm-up check, which these timings
 exclude. What still scales with world size: stage one's snapshot copies, the trial's
 child index, the label reachability pass when a contribution changes, and the session
-cloning its baseline documents for every check.
+walking the baseline document list. Checks borrow immutable parsed documents;
+they do not clone every baseline JSON value before constructing a private trial.
+
+The timing script rejects a whole incremental check whose median is 0.5 s or more
+at 50,000 capsules, as soon as those three runs finish. This includes every phase
+and setup within the check, alongside the retained stage-one phase-ratio target.
+Run `python -B tools/worldgen/test-time-changes.py -f` for the timing gate's boundary
+tests. Saved results retain completed observations when a target fails.
+
+The [round-two Windows recheck](../../tools/worldgen/incremental-stage-two-round-two.json)
+stopped at a 0.548880 s median for change-ten at 50,000 capsules. After borrowing
+the baseline documents, the [complete recheck](../../tools/worldgen/incremental-stage-two-borrowed.md)
+measured 0.144447 s for change-ten and 0.256566 s for its semantic variant on
+`windows-host`. Each is the median of three release runs; the original Linux
+measurements above remain unchanged.
 
 ## Remaining work
 
