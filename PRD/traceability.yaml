@@ -62109,6 +62109,38 @@ files:
     reviewed_revision: 4
     review_note: Ticket 526 - expose opt-in prepared patterns for the runtime without changing schema
       constraints or diagnostic locations.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 526 - shared schema admission preserves variable value constraints; writer rules
+      stay in the runtime.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 526 - shared schema admission preserves the shapes of known, unknown and error
+      inputs.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 526 - schema-check reuse leaves the runtime's stateful value cache and recorded-clock
+      age rules unchanged.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 526 - reuse immutable schema rules while preserving admission and deterministic
+      evaluation; no run-budget change.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 526 - regenerate refusal diagnostics on each call; cached successes do not suppress
+      malformed input errors.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 526 - compiled patterns preserve schema-owned value constraints and refuse changed
+      malformed values.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 526 - shared schema admission preserves declared event and state shapes; no lifetime
+      or timing change.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 526 - schema-check reuse preserves effect and trace shapes; existing effect and
+      confidentiality checks remain in force.
   - id: BRN-0008
     reviewed_revision: 1
     review_note: Ticket 526 - runtime schema admission reuses immutable rules without weakening checks.
@@ -62258,7 +62290,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: null
+  reviewed_sha256: e9cc7556f3ad92bf65335ef861849e39905b00e5dd2e7069390870bb48cb9e81
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -63808,7 +63840,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
-  reviewed_sha256: e30194fbaeba220281181224b68f1e0a692c2b2475ed1f7fc99e4e5f04546193
+  reviewed_sha256: da4c67f490a8815a8d9f69cf852d5f0176d03ebba5143aa953ddd1c89a099fbf
 - path: crates/capsule-runtime/src/digest.rs
   role: implementation
   mode: inline
@@ -63913,7 +63945,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
-  reviewed_sha256: d7906a4169ed00a83972c36b6d5d177d0a3c1cc7b5190930745edbc2cb85f5a8
+  reviewed_sha256: d9de974e71b3ede299656c5179483ce86330bc3ce84fe4bae80c2b791f1b425b
 - path: crates/capsule-runtime/src/lib.rs
   role: implementation
   mode: inline
@@ -64018,7 +64050,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
-  reviewed_sha256: 9c14f60eed7e71b0ebb82827be17b0e82b2556cbc242ba7658cdcd5e533e902c
+  reviewed_sha256: 4c9e99b34ac3ccb84a57b538c1d26c51cb729c531472329ed2c47cbb4eb924ca
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -64617,7 +64649,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
       mismatches.
-  reviewed_sha256: 83da34caed8be56dceebaccfc6ede3a8781d9e363e075e111c98cbda03e2aab6
+  reviewed_sha256: 44eeceed4f748e950c7902c759ee578bac7c9320cb8c267da211a42324de3f69
 - path: crates/capsule-types/Cargo.toml
   role: implementation
   mode: inline

@@ -35,25 +35,21 @@ diagnostics with the ordinary checker, and changes a rule after warming it.
 
 ### Measurements
 
-Measured on the hosted linux-host seat with
+Measured on the Windows cap-dev seat with
 `cargo test -p capsule-runtime --offline -- --test-threads=1`, debug, after the
-tests were built. Seconds are the test binaries' own times (corpus, then evaluate),
-and the whole command for the after runs. Before is main at `1297aae`, without
-ticket 526.
+tests were built. The before results are retained from the earlier attempt's
+logs (`temp/526-before-1.log` and `temp/526-before-2-*.log`); they were not rerun
+in this continuation. They report test-binary times, without command overhead.
+The after results were measured in this continuation with a stopwatch around
+the whole command, including Cargo and doc tests.
 
 | Serial debug runtime suite | Run 1 | Run 2 |
 |---|---:|---:|
-| Before (corpus + evaluate) | 47.07 + 163.68 = 210.75 s | 47.50 + 163.36 = 210.86 s |
-| After (corpus + evaluate) | 6.58 + 3.43 = 10.01 s | 6.58 + 3.43 = 10.01 s |
-| After, whole command | 10.68 s | 10.68 s |
-
-Of the corpus test's 6.6 s, about 4.7 s is the compiler's own debug-build emission of
-the corpus image, which this crate doesn't change. The first check of that image
-takes about 1.8 s; a second load takes about 0.2 s. Ticket 526's earlier attempt,
-whose checker also kept host values, measured the whole command at 9.4-9.6 s on
-its own machine.
+| Before (corpus + evaluate) | 43.70 + 157.79 = 201.49 s | 48.33 + 158.23 = 206.56 s |
+| After (corpus + evaluate) | 5.87 + 2.91 = 8.78 s | 5.59 + 2.97 = 8.56 s |
+| After, whole command | 8.989 s | 8.803 s |
 
 `cargo test -p capsule-runtime --release --offline --test corpus -- --nocapture`
-evaluated the corpus's 25 programs once in **0.000358 s**, excluding image emission
+evaluated the corpus's 25 programs once in **0.000519 s**, excluding image emission
 and loading. The whole release corpus test, with emission, loading, the second
-evaluation and 13,692 setting resolutions, finished in 0.79 s.
+evaluation and 13,692 setting resolutions, finished in 0.92 s.
