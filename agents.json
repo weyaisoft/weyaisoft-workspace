@@ -168,6 +168,24 @@
           "high"
         ]
       }
+    },
+    "fast-dev": {
+      "platform": "codex",
+      "model": "terra",
+      "effort": [
+        "medium",
+        "medium"
+      ],
+      "runs": "worktree",
+      "use": "The lead's fast general dev work: setup, scripts, small fixes and well-scoped edits done directly (owner's choice: GPT-6.1 Terra on medium).",
+      "fallback": {
+        "platform": "claude",
+        "model": "opus",
+        "effort": [
+          "medium",
+          "medium"
+        ]
+      }
     }
   }
 }
