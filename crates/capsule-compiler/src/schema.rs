@@ -105,31 +105,48 @@ impl Schemas {
                     continue;
                 }
             };
-            let name = path.file_name().unwrap().to_string_lossy().to_string();
-            let id = s(&doc["$id"]).to_owned();
-            if id.is_empty() {
-                errors.push(Diagnostic::new(
-                    Phase::Schema,
-                    "S_ID",
-                    "",
-                    &name,
-                    "schema has no $id",
-                ));
+            out.add(path.file_name().unwrap().to_string_lossy().to_string(), doc, errors);
+        }
+        out
+    }
+    /// As load, from schema documents given as (file name, JSON text) rather than read from a directory: for a host
+    /// without a file system, such as the runtime in WebAssembly, which embeds the schema files when it is built.
+    pub fn from_documents(documents: &[(&str, &str)], errors: &mut Vec<Diagnostic>) -> Self {
+        let mut out = Self::default();
+        for (name, text) in documents {
+            if *name == "index.json" {
                 continue;
             }
-            out.audit(&doc, &name, errors);
-            out.files.insert(name, id.clone());
-            if out.docs.insert(id.clone(), doc).is_some() {
-                errors.push(Diagnostic::new(
-                    Phase::Schema,
-                    "S_ID",
-                    "",
-                    &id,
-                    "duplicate schema id",
-                ))
+            match crate::parse_json(text.as_bytes(), name) {
+                Ok(doc) => out.add(name.to_string(), doc, errors),
+                Err(e) => errors.push(e),
             }
         }
         out
+    }
+    fn add(&mut self, name: String, doc: Value, errors: &mut Vec<Diagnostic>) {
+        let id = s(&doc["$id"]).to_owned();
+        if id.is_empty() {
+            errors.push(Diagnostic::new(
+                Phase::Schema,
+                "S_ID",
+                "",
+                &name,
+                "schema has no $id",
+            ));
+            return;
+        }
+        self.audit(&doc, &name, errors);
+        self.files.insert(name, id.clone());
+        if self.docs.insert(id.clone(), doc).is_some() {
+            errors.push(Diagnostic::new(
+                Phase::Schema,
+                "S_ID",
+                "",
+                &id,
+                "duplicate schema id",
+            ))
+        }
     }
     fn audit(&self, node: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
         for (key, value) in entries(node) {

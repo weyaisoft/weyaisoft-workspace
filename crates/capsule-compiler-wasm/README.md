@@ -1,0 +1,51 @@
+<!-- trace: BRN-0007 REQ-0024 ARC-0009 ARC-0014 IMP-0010 BRN-0025 BRN-0010 BRN-0011 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0023 BRN-0024 BRN-0039 BRN-0012 BRN-0038 REQ-0025 -->
+# capc as WebAssembly
+
+The capsule compiler's check and emit, built for `wasm32-unknown-unknown` behind a plain C ABI: bytes in, bytes
+out, no file system, no process and no new crate (no wasm-bindgen). Both places the compiler must run execute wasm:
+a Fork module (spike S4, IMP-0010) and the browser, where clients compile the image from their cache (ARC-0014).
+
+```
+cargo build -p capsule-compiler-wasm --target wasm32-unknown-unknown --release --offline
+cargo build -p capsule-compiler --bin capc --release --offline
+node crates/capsule-compiler-wasm/harness.mjs
+```
+
+The module is `target/wasm32-unknown-unknown/release/capsule_compiler_wasm.wasm`. It imports nothing.
+
+## Entry points
+
+- `capc_alloc(len) -> ptr` reserves a request; `capc_free(ptr, len)` frees it.
+- `capc_check(ptr, len) -> result` and `capc_emit(ptr, len) -> result` run capc's check and emit on the request.
+- `capc_free_result(result)` frees a result.
+
+The request is one JSON object: `{"schemas": [[file, text], ...], "index": text, "baseline": [[name, text], ...],
+"inputs": [[name, text], ...], "world_revision": n}`. Each text is a document exactly as written; the compiler reads
+it with its own JSON checks, so a document refused natively is refused here with the same diagnostic. Each name is
+what refusals cite (capc uses the path). `baseline` is what capc reads before its inputs, in its order: the four
+catalogue files, the themes, then the valid examples. `world_revision` defaults to 0.
+
+The result is `[length: u32 little-endian][status: u8][payload]`, length counting status and payload. Status 0 is
+accepted (check: the report; emit: the image's bytes), 1 refused (the report), 2 a malformed request (a UTF-8
+message). A report is the line `capc check-batch` prints: `{"refusals": [...], "skipped": [...], "documents": n}`.
+
+## The compiler change
+
+Only one thing in capsule-compiler was needed: a way in that doesn't read files. `Session::from_documents`,
+`Session::check_documents` and `Session::emit_documents` take documents as text where `Session::new`, `check` and
+`emit` take paths; both now share one core (`assemble`, `check_parsed`, `emit_parsed`), so the path API behaves as
+before. `Schemas::from_documents` loads the schema set from text beside `Schemas::load`, sharing its per-file step
+(the same change ticket 379 makes for the runtime). Nothing on these paths touches the file system or a process;
+the library still compiles its path API for wasm, where std reports those calls as unsupported if a host made them.
+
+## Tests and measurements
+
+- `tests/abi.rs` runs the same entry points natively: the valid corpus and a refused input give capc's own reports,
+  the corpus image is byte-identical to `capsule_compiler::emit`'s, and malformed requests are refused.
+- `harness.mjs` loads the .wasm with Node's built-in WebAssembly API and native capc as a process. It checks their
+  verdicts, refusals and image bytes are identical for the valid corpus and tools/worldgen worlds of 500 and 2,000
+  capsules, then times check and emit at 500, 2,000 and 10,000 capsules (three runs, median, with the wasm module's
+  size and peak linear memory). It writes `results.md`, including what the Fork's reducer limits (about 60 s of CPU
+  and 1 GiB per call) mean for each size. Worlds come from `tools/worldgen/generate.mjs` as it is.
+- `--native-only` times native capc alone, for a host without the wasm target. The `results.md` here is that run on
+  linux-host, which has no wasm32 target; the run with wasm on the lead's PC replaces it.
