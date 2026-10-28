@@ -9584,7 +9584,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
       default corpus emission.
-  reviewed_sha256: 58baff07234932aa1241dff36ca0574b4c091859c6bbc7248e1f49a6b2abea8c
+  reviewed_sha256: b61ad59dff4d908bc114408d62bffc66b02488ddfea2500ef3dc7e40dcfb6700
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -10155,6 +10155,285 @@ files:
     review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
       JSON has no comments.
   reviewed_sha256: 10adcf2eba1a4286bf8e130eaa97e3402bb7e0bfb388b07f192a3fd74a981a2d
+- path: app/screen-check.mjs
+  role: test
+  mode: inline
+  reason: Headless screen and responsiveness acceptance check.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  reviewed_sha256: 33b52cba57a82af40a5e4f54d615dc7eb6e9c99804177db7a31ccc1b51552d4b
+- path: app/screen-harness.html
+  role: test
+  mode: inline
+  reason: Entry point for the injected responsiveness workload.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  reviewed_sha256: 35d29d721a41c89760774f4ee0b976953335f0f665425fefa6dc0d32d7357121
+- path: app/screen-harness.tsx
+  role: test
+  mode: inline
+  reason: Renders and updates the responsiveness fixture.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Screen check verifies placed capsules and injected update responsiveness.
+  reviewed_sha256: c3509018864c6bf8b18a60c27bab3854f6beb81dc730459a71328027c18b9848
 - path: app/src/App.test.tsx
   role: test
   mode: inline

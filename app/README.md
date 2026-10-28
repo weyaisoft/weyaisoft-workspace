@@ -79,10 +79,19 @@ from the repository root. The committed image contains the default valid corpus,
 The renderer draws only the selected app's placed subtree; other compiled capsules remain available in the image.
 Do not hand-edit the generated image.
 
-For the lead's browser check, load the default image at widths 1440 and 375 px, check for console errors and
-horizontal overflow, and inspect `window.capsuleBoxes()` before and after scrolling/resizing. Compare ids with
-the drawn `data-capsule-id` elements and check the measured corners against their boxes. Seats verify the map's
-arithmetic with mocked rectangles; actual browser pixels, responsiveness and screenshots require this browser check.
+## Screen check
+
+From `app/`, run `node screen-check.mjs` for the demo, or pass image JSON paths as arguments. The script builds
+and serves the app locally, then uses a hidden headless browser at 1440 and 375 px. It checks the selected app's
+placed subtree, capsule tags, box geometry, console errors and phone-width horizontal overflow. Add `--faults`
+to exercise the injected outside element, hidden capsule and overflow cases. It also runs a five-second frame
+gate on a 50-capsule fixture. The fixture injects React value updates at 10 Hz; it does not use live subscriptions.
+The result prints the host, browser version, build identifier, frame count and duration. Keyboard-only checks
+follow renderer stage two. The build replaces `app/dist/`.
+
+On 2026-10-28, `--faults` passed on windows-host (win32 x64), Chrome 156.0.8078.49: 601 frames in 5001.2 ms,
+with at least 50 injected updates observed per fixture capsule. The built harness HTML SHA-256 was
+`090e93dc57e6d30be64ffda7848d310871abe35100ae5374eaa0a9ce47ceeaf7`.
 
 ## Install, build and test (offline)
 
