@@ -74,7 +74,7 @@ fn op_of<'a>(w: &'a World, c: &'a Value) -> (&'a str, &'a Value) {
     }
 }
 /// The event an op's payload ports come from: validate.mjs's eventOf.
-fn event_of<'a>(name: &str, o: &'a Value) -> Option<&'a str> {
+pub(super) fn event_of<'a>(name: &str, o: &'a Value) -> Option<&'a str> {
     let event = if name == "emit" || EVENT_WAITS.contains(&name) {
         s(&o["event"])
     } else if o["on"] == "event" {

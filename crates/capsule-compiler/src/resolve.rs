@@ -28,6 +28,9 @@ mod acceptance;
 mod confidentiality;
 #[path = "emit.rs"]
 mod emit;
+#[path = "matrix.rs"]
+mod matrix;
+pub(crate) use matrix::generate as matrix;
 #[derive(Default)]
 pub(crate) struct CheckCache {
     pub(crate) full: bool,
