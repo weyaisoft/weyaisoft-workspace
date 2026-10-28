@@ -59649,8 +59649,8 @@ files:
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
-  reason: Ticket 324 - document pooled supplemental trials, preserved coverage, profiling evidence and
-    the twice-measured local differential budget under 40 seconds.
+  reason: Ticket 332 - document policy coverage, retained earlier-phase ownership rules and the two deferred
+    checks; preserve pooled differential evidence and its time budget.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59736,7 +59736,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 19fbb55b4443a7e5dd888f7db6ecfee4b2456cbec5c521b927e6b1f7c2ceb19d
+  reviewed_sha256: 1baeb9440f223b0e3f62c6c43469be83aa705b5bbdc90bc013e780225a7589d3
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -59936,8 +59936,8 @@ files:
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
-  reason: Tickets 292 and 298 - retain finite-double parse parity alongside family and catalogue phases
-    and the narrowed remaining-checks stop.
+  reason: Ticket 332 - expose the policy verdict and narrow the remaining stop to confidentiality and
+    remaining test and trace acceptance.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -60035,7 +60035,7 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Ticket 292 - shared parse contract and JavaScript-compatible numeric decoding.
-  reviewed_sha256: 47a2a520d331ad0d11d153ccf3855788276e5cba2df71b1df5ffca62cbe0b455
+  reviewed_sha256: 0574c2d096947772e8760857f3052ac4a1327a3c084f09949f43e1ef495f1967
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -60229,11 +60229,118 @@ files:
     reviewed_revision: 2
     review_note: Retained compiler origin; this partial spike does not claim product acceptance.
   reviewed_sha256: 295d2c9c8335ae863f3292f85b43785ea7452f9d9431f38d005926cd1c599c49
+- path: crates/capsule-compiler/src/policy.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 332 - setting policy, contextual menus and keymaps, static trace access, parity and isolation
+    tests.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
+      access; confidentiality and remaining test/trace acceptance stay deferred.
+  reviewed_sha256: 145608b27217c133f5ddb359d9502e55bfa567838985422a355a608634cd709e
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
-  reason: Ticket 298 - retain catalogue, ledger and package declarations in private worlds and run cached
-    family and evolution checks after text.
+  reason: Ticket 332 - run cached policy checks and private trial checks after catalogue evolution, sharing
+    policy precedence and defaulting to off.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -60335,7 +60442,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 4e08f1347840af0257e88e120c0129233615a1b3c16ca6ebe5f8886510257c68
+  reviewed_sha256: f2d1e09ad6b5fe330b711b10bdb2a1ab47ceae91eed43b4b31aa0e1d7203a0c2
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -60659,8 +60766,8 @@ files:
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
-  reason: Ticket 324 - reuse the bounded worker pool for independent supplemental groups and corpus trials,
-    preserving all cases, ordered results, immediate disagreement handling and baseline isolation.
+  reason: Ticket 332 - project ownership and access policy independently and compare nine verdicts, with
+    current and older access probes in the existing bounded worker pool.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -60762,11 +60869,11 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: b1b8859900e8892799924ad498d51c49018c5198bedfd2e37ddf330e118de523
+  reviewed_sha256: 752f2bbfb0df91360d8d42ef9777546b569d0f5bcd7a34dba3ea9213d50b075b
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
-  reason: Ticket 298 - run fail-fast differential checks including family and catalogue verdicts.
+  reason: Ticket 332 - run fail-fast differential checks including the ownership and access policy verdict.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -60868,7 +60975,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: c66493b65b8825b69d471b1337daad278242914eb3f7f75b12138d1703e7a334
+  reviewed_sha256: 7806819c5761c2a2d853aa8a73bdcb0797f3da947ce7d194593a266552e69b34
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
