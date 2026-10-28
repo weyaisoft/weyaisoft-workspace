@@ -62956,13 +62956,13 @@ files:
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
-  reason: Ticket 395 - reuse pattern outcomes and successful flat-reference checks during image validation;
-    preserve diagnostics, alternatives and internal pattern errors.
+  reason: Tickets 395 and 526 - share prepared checks for runtime admission, bound retained image values,
+    and reuse bare-reference targets without losing sibling constraints or refusal diagnostics.
   references:
   - id: ARC-0013
     reviewed_revision: 4
-    review_note: Ticket 526 - prepare shared schema patterns and an immutable checker for runtime admission;
-      retain exact-value successes and regenerate refusals.
+    review_note: Ticket 526 round 2 - retain shared compiled patterns, evict historical image values,
+      and share bare-reference targets while keeping sibling constraints and refusal locations.
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 526 - expose opt-in prepared patterns for the runtime without changing schema
@@ -63148,7 +63148,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: e9cc7556f3ad92bf65335ef861849e39905b00e5dd2e7069390870bb48cb9e81
+  reviewed_sha256: 45169feb3ab4c0483e015539d8becb20d24b71888b89cecfed0e9a9c8ffe1c75
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -64743,8 +64743,8 @@ files:
 - path: crates/capsule-runtime/README.md
   role: support
   mode: inline
-  reason: Ticket 457 - records that the runtime landed through ticket 457 from ticket 379's signed-off
-    commit bfdd143.
+  reason: Tickets 457 and 526 - runtime provenance, shared schema checks, bounded value retention, allocation
+    regression evidence and runtime timing measurements.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -64845,7 +64845,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
-  reviewed_sha256: da4c67f490a8815a8d9f69cf852d5f0176d03ebba5143aa953ddd1c89a099fbf
+  reviewed_sha256: e00a1eef3d31df970cdb4fb0800da652cfeb1f467a2f89d16dde3742a46f2abf
 - path: crates/capsule-runtime/src/digest.rs
   role: implementation
   mode: inline
@@ -64950,7 +64950,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
-  reviewed_sha256: d9de974e71b3ede299656c5179483ce86330bc3ce84fe4bae80c2b791f1b425b
+  reviewed_sha256: 1c5af0c310a0741d51bd684c76d9c6c2fa90f78fd3240ad00e72f76abcdc84a8
 - path: crates/capsule-runtime/src/lib.rs
   role: implementation
   mode: inline
@@ -65374,7 +65374,8 @@ files:
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline
-  reason: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice, alike.
+  reason: Tickets 379 and 526 - corpus parity and separate timings for emission, image admission and one
+    evaluation of every program.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -65512,7 +65513,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
       alike.
-  reviewed_sha256: 26d2e4f1b105d641cb6b21c3665870d0002378d8ae456afa3f1341a155da3a40
+  reviewed_sha256: 2f21f2acc81db583c63051c305b2185ccf1c38b79d0897510f5a50dab9308f1a
 - path: crates/capsule-runtime/tests/evaluate.rs
   role: test
   mode: inline
@@ -65663,16 +65664,80 @@ files:
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Repeated runtime image replacement must not retain unbounded historical host data.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Shared variable declarations remain checked when image admission reuses cached values.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Cache eviction preserves admission checks for known, unknown and error values.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Repeated loading of an image with a compiled program keeps validation data bounded.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: The runtime image boundary remains checked with the shared scripting schemas.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Image replacement does not bypass schema checks for connector declarations.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: The experiment's image is loaded repeatedly to exercise cache eviction and refusal.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: App-image admission retains bounded historical values across app replacements.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Group declarations still pass through the image schema boundary during replacement.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Distinct text values exercise historical-data retention without relaxing metadata checks.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Validation-cache eviction changes reuse only and does not change capsule cache behavior.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Repeated image replacement remains bounded for consumers of the shared runtime.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Image admission still checks compiled renderer fields after warming and eviction.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: CAS image replacement cannot accumulate an unbounded history in the schema checker.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Every replacement still enters the compiler's schema checker before runtime use.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Allocation and refusal regression exercises the compiler's shared checker through the
+      runtime.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The experiment fixture remains accepted while distinct text values exercise cache retention.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: A malformed renderer is refused with the same diagnostic after image-cache eviction.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: The linked runtime acceptance test retains its scripting origins while testing admission
+      reuse.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Cache eviction does not change checks on schema-owned secret-handle shapes.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Cache eviction does not change the accepted schema constraints on named ordering settings.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Exercise admission through the compiler's shared schema checker without retaining historical images.
+    review_note: Exercise admission through the compiler's shared schema checker without retaining historical
+      images.
   - id: REQ-0039
     reviewed_revision: 2
     review_note: Load valid image variants and verify malformed values remain refused after cache eviction.
   - id: TST-0024
     reviewed_revision: 4
-    review_note: Allocation regression covers schema-check reuse during repeated image load and drop, followed by refusal checks.
-  reviewed_sha256: null
+    review_note: Allocation regression measures live bytes after each image replacement and compares complete
+      runtime refusals after eviction.
+  reviewed_sha256: 1e238d3f0a9c6c3eb0d766e9c9e1977320f7615b635ede1d96ae7838d54db704
 - path: crates/capsule-types/Cargo.toml
   role: implementation
   mode: inline

@@ -467,8 +467,23 @@ impl Schemas {
             && (patterns.as_ref().is_some_and(|c| c.referenced_values)
                 || v.as_object().is_some_and(|o| o.values().all(|v| !v.is_object() && !v.is_array())))
         {
+            // A bare reference has exactly its target's rules. Sharing that
+            // identity avoids retaining and checking the same value once per
+            // reference site. References with sibling constraints stay distinct.
+            let identity = if patterns.as_ref().is_some_and(|c| c.referenced_values)
+                && sc.as_object().is_some_and(|o| o.len() == 1)
+            {
+                sc["$ref"].as_str().and_then(|reference| {
+                    let (uri, fragment) = reference.split_once('#').unwrap_or((reference, ""));
+                    let doc = if uri.is_empty() { Some(base) } else { self.docs.get(uri) }?;
+                    let target = if fragment.is_empty() { Some(doc) } else { doc.pointer(fragment) }?;
+                    Some((target, doc))
+                })
+            } else {
+                None
+            }.unwrap_or((sc, base));
             Some((
-                (sc as *const Value as usize, base as *const Value as usize),
+                (identity.0 as *const Value as usize, identity.1 as *const Value as usize),
                 v.to_string(),
             ))
         } else {
@@ -804,11 +819,14 @@ mod tests {
         schemas.docs.insert("refs".into(), json!({"$defs": {
             "good":{"pattern":"^good$"}, "bad":{"pattern":"^bad$"},
             "allow":{"$ref":"#/$defs/good"}, "deny":{"$ref":"#/$defs/bad"},
+            "alias":{"$ref":"#/$defs/good"},
+            "constrained":{"$ref":"#/$defs/good","minLength":5},
             "nested":{"type":"object","properties":{"value":{"$ref":"#/$defs/good"}}}
         }}));
         let checker = schemas.prepared_checker();
         for _ in 0..3 {
             for (pointer, value) in [("/$defs/allow", json!("good")), ("/$defs/deny", json!("good")),
+                ("/$defs/alias", json!("good")), ("/$defs/constrained", json!("good")),
                 ("/$defs/nested", json!({"value":"good"})), ("/$defs/nested", json!({"value":"bad"}))] {
                 let base = &schemas.docs["refs"];
                 let expected = Schemas::default().check(base.pointer(pointer).unwrap(), &value, "$", base, "");

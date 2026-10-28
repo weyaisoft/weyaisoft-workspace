@@ -1,4 +1,4 @@
-// trace: BRN-0007 REQ-0024 REQ-0039 TST-0024
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0039 TST-0024
 //! Repeated image replacement releases historical validation data.
 use capsule_runtime::Image;
 use serde_json::{json, Value};
@@ -47,16 +47,20 @@ fn repeated_load_and_drop_does_not_retain_historical_images() {
     image["text"]["en-GB"]["capsule.monitor.damp.title"]["text"] = json!("x".repeat(1024 * 1024));
     load(&image);
     let warm = LIVE.load(Ordering::Relaxed);
+    println!("live bytes after warming: {warm}");
     for revision in 0..4 {
         image["text"]["en-GB"]["capsule.monitor.damp.title"]["text"] = json!(format!("{revision:04}{}", "x".repeat(1024 * 1024 - 4)));
         load(&image);
         let live = LIVE.load(Ordering::Relaxed);
+        println!("live bytes after replacement {revision}: {live}");
         assert!(live <= warm + 3 * 1024 * 1024, "historical image data retained: warm={warm}, live={live}");
     }
     // Eviction must not turn a previously refused image into an accepted one.
     image["text"]["en-GB"]["capsule.monitor.damp.title"]["text"] = json!("Monitor Damp");
     image["capsules"]["monitor.damp"]["renderer"] = json!("Not a renderer");
+    let refusal = Image::load(&serde_json::to_vec(&image).unwrap()).err().unwrap();
+    assert_eq!(refusal.code, "R_SHAPE");
     for _ in 0..2 {
-        assert_eq!(Image::load(&serde_json::to_vec(&image).unwrap()).err().unwrap().code, "R_SHAPE");
+        assert_eq!(Image::load(&serde_json::to_vec(&image).unwrap()).err().unwrap(), refusal);
     }
 }

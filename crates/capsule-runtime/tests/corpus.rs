@@ -5,8 +5,12 @@ use capsule_runtime::{Image, Inputs, Session};
 
 #[test]
 fn evaluates_every_program_of_the_valid_corpus() {
+    let emission_started = std::time::Instant::now();
     let bytes = capsule_compiler::emit(&capsule_compiler::Options::default()).expect("the valid corpus emits");
+    println!("corpus emission: {:.6} s", emission_started.elapsed().as_secs_f64());
+    let load_started = std::time::Instant::now();
     let image = Image::load(&bytes).unwrap();
+    println!("corpus image load: {:.6} s", load_started.elapsed().as_secs_f64());
     let inputs = Inputs::new().at(1_793_059_200_000);
     let run = || {
         let mut session = Session::new(&image, "en-GB");
