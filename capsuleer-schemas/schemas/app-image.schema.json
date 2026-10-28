@@ -167,6 +167,7 @@
     "Port": {
       "type": "object", "additionalProperties": false, "required": ["name", "direction", "value_type", "source"],
       "properties": {
+        "secret": { "description": "Confidential port data is redacted in records and propagates through computation.", "type": "boolean" },
         "name": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
         "direction": { "enum": ["in", "out"] },
         "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/PortType" },

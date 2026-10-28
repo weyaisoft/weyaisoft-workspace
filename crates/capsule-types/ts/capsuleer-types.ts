@@ -400,6 +400,10 @@ export namespace app_image {
   export type Pointer = string;
 
   export interface Port {
+    /**
+     * Confidential port data is redacted in records and propagates through computation.
+     */
+    secret?: boolean;
     name: value_types.Token;
     direction: PortDirection;
     value_type: value_types.PortType;

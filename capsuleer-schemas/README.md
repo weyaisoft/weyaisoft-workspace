@@ -1093,6 +1093,10 @@ Every compiled part carries a `source`: the capsule, type, catalogue part, packa
 path to the field. That is the source map, and because the schema requires it, a part with no source in the world
 can't be written. Renderer ids must be catalogue tokens, and every reference is a pinned `{capsule, revision}`.
 
+Resolved ports keep the declaration's optional boolean `secret` flag unchanged, including an explicit `false` or
+an omitted flag. As on capsule ports, confidential data is redacted in records and propagates through computation.
+The original declaration also remains in the image.
+
 A source's path is a JSON Pointer, with one rule that keeps sources valid as the catalogue grows. In a catalogue,
 type or package source, a step into a list of named entries uses the entry's `name` or `id`, never its position:
 
@@ -1117,13 +1121,14 @@ The same world always gives the same bytes. An image is canonical JSON:
   program order as above.
 
 `node capsuleer-schemas/app-image.test.mjs` checks the examples in `examples/app-image/` against the schema, using the
-same keyword subset as validate.mjs. Each valid image is built by hand from the catalogue and core with these valid examples:
+same keyword subset as validate.mjs. Each valid image is built from the catalogue and core with these valid examples:
 
 | Image | Built from | It covers |
 |---|---|---|
 | `valid/damp-and-loop.json` | `program-damp`, `rule-gate`, `rule-minimum`, `cell-family`, `cell-humidity`, `loop-exits-effects`, `text.en-GB` | a program, a family, a loop script |
 | `valid/alerts-and-errors.json` | `logic-script`, `error-handling`, `text.en-GB` | script data wires, catch codes, a finally entry |
 | `valid/machines.json` | `state-machines` | four state machines with entry and exit actions, guarded transitions and wires |
+| `valid/confidential-ports.json` | `observability`, `table-rooms`, `text.en-GB`, `keymap-tables`, `menu-tables`, `page-rooms`, `menu-layout`, `menu-place` | compiler-emitted confidential ports, including program and script interfaces; the refused `port-secret-type.json` changes a flag to a string |
 
 The test also checks that every field of the capsule schema is named in the image schema's `DeclarationFields`, with
 its compiled form where it needs one. A field a schema step adds therefore fails the test until that decision is
