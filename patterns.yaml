@@ -213,6 +213,7 @@ patterns:
     approach: A reviewer who finds one leak will find the next field or path that leaks the same thing. Before fixing, list every field that can carry the protected information and every branch through which a record is accepted (current, older-trace fallbacks, unknown provenance), apply one rule in one helper on all of them before any relaxation, fail closed when provenance is unknown, and test the field-by-path matrix. Put that instruction in the ticket as soon as a second round finds the same kind of leak.
     examples:
       - 2026-10-28 - ticket 282 (secret type) failed review four times on one leak - the chosen secret's identity - through the handle, then source.capsule, then an older-trace path that skipped the new rule. The lead's round-4 and round-5 additions asked for the field class and then the path class.
+      - 2026-10-28 - ticket 379 (runtime stage one) took rounds 3 to 6 to close host-input validation - per value kind, then per file, until the lead asked for one boundary every public entry point goes through. For inputs, close the class at the boundary - list every entry point and route each through one check - not file by file.
   - id: restarts_cut_long_turns
     name: Size implement turns so a restart's 5-minute warning can wrap them up
     context: InterChat's worker supervisor restarts with a 5-minute warning and doesn't wait for running seat turns (owner's decision, 2026-10-28).
