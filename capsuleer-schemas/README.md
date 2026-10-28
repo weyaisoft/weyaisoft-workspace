@@ -853,6 +853,13 @@ stateful ops such as `cache`, which would keep it). No setting, variable or even
 is bound only to its component's secret input of the same purpose. Each action a secret lists must take a secret of its purpose,
 and wherever its handle is passed on, it may reach only those actions.
 
+Which secrets a port can carry is tracked per use of a component. A handle sent into a component through one use
+comes back out only through that use, so two uses of the same secret-passing component each carry their own secret
+to their own effect. Inside the component, its ports carry what every use sends in. A secret that starts inside the
+component comes back out through every use, as does one that reaches its outputs without entering through a use.
+The effect check and the trace rule below both read this one provenance (`secretFlow` in validate.mjs, `secret_flow`
+in capc's types phase), so both judge each use on its own.
+
 A secret-typed value is secret by its type, so the confidentiality dataflow above applies: its records are
 redacted, and an effect step consuming it has its outcome redacted. A redacted record of a secret port carries
 `handle` (`SecretHandle` in the trace schema): the secret capsule it carried and that capsule's revision. One rule
@@ -878,9 +885,12 @@ secret type and the actions' parameters only. Encryption at rest and unwrapping 
 connectors (REQ-0052).
 
 [secrets.json](examples/valid/secrets.json) wires a secret capsule to an effect that declares it, and
-[secret-trace.json](examples/valid/secret-trace.json) records a run of it that shows only the handle. The refused
-`secret-*.json` examples cover each leak path: read, format, compare, convert, log (a trace recording the value),
-text (a test fixing the value as text) and an undeclared effect.
+[secret-trace.json](examples/valid/secret-trace.json) records a run of it that shows only the handle.
+[secret-uses.json](examples/valid/secret-uses.json) sends two secrets through two uses of one passing program, each to
+the effect its secret lists, and [secret-uses-trace.json](examples/valid/secret-uses-trace.json) names the first
+use's secret at its effect. The refused `secret-*.json` examples cover each leak path: read, format, compare,
+convert, log (a trace recording the value), text (a test fixing the value as text), an undeclared effect, and one
+use's secret wired to the other use's effect (secret-use-crossed.json).
 
 The `log(level, message_key)` step has no value ports and writes only to the run
 trace, exiting through `next`, `catch` or `finally`. Levels come from core.json's

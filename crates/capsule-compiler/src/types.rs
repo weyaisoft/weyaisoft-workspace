@@ -1846,7 +1846,9 @@ type PortKey = (String, String);
 /// Which secret capsules' handles each port can carry: validate.mjs's secretFlow. A handle travels only between
 /// secret-typed ports: along wires, through an op that passes it on, into a used component's interface inputs and back
 /// out of its outputs, from a component's interface input to the members bound to it, and from a return step to its
-/// script's outputs.
+/// script's outputs. Provenance is tracked per use of a component (ticket 326): a handle walks with the stack of uses
+/// it entered through and leaves a component's outputs only through the use on top. One that started inside, or
+/// reached the outputs without entering through a use, leaves through every use; a use already on the stack clears it.
 fn secret_flow(w: &World, all: &BTreeMap<String, Vec<Value>>) -> BTreeMap<PortKey, BTreeSet<String>> {
     let key = |id: &str, name: &str| (id.to_string(), name.to_string());
     let secrets = |id: &str| -> Vec<&Value> {
@@ -1855,6 +1857,9 @@ fn secret_flow(w: &World, all: &BTreeMap<String, Vec<Value>>) -> BTreeMap<PortKe
             .unwrap_or_default()
     };
     let mut edges: BTreeMap<PortKey, BTreeSet<PortKey>> = BTreeMap::new();
+    let mut calls: BTreeMap<PortKey, Vec<(PortKey, String)>> = BTreeMap::new();
+    let mut returns: BTreeMap<PortKey, Vec<(PortKey, String)>> = BTreeMap::new();
+    let mut callee: BTreeMap<String, String> = BTreeMap::new();
     let mut seeds = vec![];
     for (id, e) in w.table("capsule") {
         let c = &e.value;
@@ -1886,10 +1891,14 @@ fn secret_flow(w: &World, all: &BTreeMap<String, Vec<Value>>) -> BTreeMap<PortKe
         let ports = secrets(id);
         if let Some(component) = w.get("capsule", s(&o["component"])) {
             let cid = s(&component["id"]);
+            callee.insert(id.clone(), cid.to_string());
             for p in secrets(cid) {
-                let (a, b) = (key(id, s(&p["name"])), key(cid, s(&p["name"])));
-                let (a, b) = if p["direction"] == "in" { (a, b) } else { (b, a) };
-                edges.entry(a).or_default().insert(b);
+                let (at_use, at_component) = (key(id, s(&p["name"])), key(cid, s(&p["name"])));
+                if p["direction"] == "in" {
+                    calls.entry(at_use).or_default().push((at_component, id.clone()));
+                } else {
+                    returns.entry(at_component).or_default().push((at_use, id.clone()));
+                }
             }
         } else if from == "script_outputs" {
             if let Some(owner) = owner {
@@ -1907,12 +1916,26 @@ fn secret_flow(w: &World, all: &BTreeMap<String, Vec<Value>>) -> BTreeMap<PortKe
     }
     let mut carried: BTreeMap<PortKey, BTreeSet<String>> = BTreeMap::new();
     for id in seeds {
-        let mut pending = vec![key(&id, "out")];
-        let mut seen: BTreeSet<PortKey> = pending.iter().cloned().collect();
-        while let Some(at) = pending.pop() {
+        let mut pending: Vec<(PortKey, Vec<String>)> = vec![(key(&id, "out"), vec![])];
+        let mut seen: BTreeSet<(PortKey, Vec<String>)> = BTreeSet::new();
+        while let Some((at, stack)) = pending.pop() {
+            if !seen.insert((at.clone(), stack.clone())) {
+                continue;
+            }
             for next in edges.get(&at).into_iter().flatten() {
-                if seen.insert(next.clone()) {
-                    pending.push(next.clone());
+                pending.push((next.clone(), stack.clone()));
+            }
+            for (next, used) in calls.get(&at).into_iter().flatten() {
+                let deeper = if stack.contains(used) { vec![] } else { [stack.clone(), vec![used.clone()]].concat() };
+                pending.push((next.clone(), deeper));
+            }
+            let top = stack.last();
+            let entered = top.is_some_and(|top| callee.get(top) == Some(&at.0));
+            for (next, used) in returns.get(&at).into_iter().flatten() {
+                if !entered {
+                    pending.push((next.clone(), stack.clone()));
+                } else if Some(used) == top {
+                    pending.push((next.clone(), stack[..stack.len() - 1].to_vec()));
                 }
             }
             carried.entry(at).or_default().insert(id.clone());

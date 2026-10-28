@@ -186,6 +186,7 @@
  "secret-log.json": "trace must redact a secret or derived value",
  "secret-text.json": "a secret has no value here",
  "secret-undeclared-effect.json": "secret leakeffect.run.key reaches effect action leakeffect.upload",
+ "secret-use-crossed.json": "secret relaycross.report.key_a reaches effect action relaycross.post_b",
  "package-with-script.json": "unknown field \"script\"",
  "package-needs-renderer.json": "which this app does not ship",
  "wire-unit-mismatch.json": "\"unit\":\"ms\"} to {\"kind\":\"decimal\",\"unit\":\"percent\"}",
