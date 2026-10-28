@@ -205,3 +205,10 @@ patterns:
       - 2026-10-27 - the lead's GitHub update-branch on PR 74 (ticket 250) put a merge commit above the implement commit, which blocked sign-off and then the developer's next push (non-fast-forward). InterChat #1240 now accepts and folds in such clean updates.
       - 2026-10-28 - ticket 258's sign-off was refused ten times because Codex answered a re-request with a receipt, not a state block, and the bus then read only state blocks (#1243). An Override line naming the receipt got it through; InterChat #1245 now reads clean receipts.
 
+      - 2026-10-28 - after InterChat #1263, ticket 298's sign-off (PR 81, head a9819d0, CLEAN, check green) was still refused three times while Codex's latest comment was its clean receipt ending ":+1:"; adding an Override line naming the receipt passed at once. Cause reported to InterChat (Lobby 98), unconfirmed.
+  - id: close_the_leak_class
+    name: When review finds an information leak, close every field and every acceptance path at once
+    context: Security and confidentiality fixes reviewed round by round, such as secret handles in traces.
+    approach: A reviewer who finds one leak will find the next field or path that leaks the same thing. Before fixing, list every field that can carry the protected information and every branch through which a record is accepted (current, older-trace fallbacks, unknown provenance), apply one rule in one helper on all of them before any relaxation, fail closed when provenance is unknown, and test the field-by-path matrix. Put that instruction in the ticket as soon as a second round finds the same kind of leak.
+    examples:
+      - 2026-10-28 - ticket 282 (secret type) failed review four times on one leak - the chosen secret's identity - through the handle, then source.capsule, then an older-trace path that skipped the new rule. The lead's round-4 and round-5 additions asked for the field class and then the path class.

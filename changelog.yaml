@@ -715,3 +715,26 @@ entries:
       - crates/capsule-compiler/tests/differential.mjs
     remaining_work:
       - The deferred checks before capc can replace validate.mjs.
+  - date: "2026-10-28"
+    task_id: ticket_292_number_range
+    summary: Both checkers refuse JSON numbers beyond the finite double range
+    status: verified
+    changes:
+      - validate.mjs and capc refuse a number literal that isn't a finite double (1e400, -1e400, 1e309) at parse with P_JSON_NUMBER_RANGE and the same message; underflow to zero or a subnormal keeps its old behaviour. capc's serde_json gains float_roundtrip so finite boundary values round as JavaScript does. Merged as PR 80 (07973d7) by ticket merge after one round. Closes the number_overflow_parity task.
+    verification:
+      - QA on 119583d - cargo test passed (differential 35.52 s, zero disagreements, 49 valid and 336 refused corpus entries); validate.mjs, generate.mjs --check, 106 Python tests and the trace check passed. At sign-off the lead ran the trace check, the Python suite and validate.mjs on the branch merged with main. CI passed; Codex reviewed e2873b6 with no issues.
+    evidence:
+      - capsuleer-schemas/examples/invalid/parse-number-overflow-positive.json
+      - capsuleer-schemas/examples/invalid/parse-number-overflow-negative.json
+  - date: "2026-10-28"
+    task_id: ticket_298_family_catalogue
+    summary: Compiler stage six - family binding and catalogue evolution
+    status: verified
+    changes:
+      - capc checks family members and the types that make them, setting versions and the setting ledger, migration chains, and package namespacing, renderer needs and membership, as validate.mjs does. Package ownership is checked as a membership rule; general ownership stays deferred. The remaining-checks stop now names three - ownership and access policy, confidentiality, and remaining test and trace acceptance. Round 2 merged main after ticket 292. Merged as PR 81 (7aa51b2) by ticket merge.
+    verification:
+      - QA on a9819d0 - cargo test passed (differential 37.51 s, zero disagreements across eight verdicts, 34 compiler tests); cargo build, validate.mjs, 106 Python tests and the trace check passed. The lead re-ran the trace check, the Python suite and validate.mjs on a9819d0. CI passed; Codex reviewed a9819d0 with no major issues.
+    evidence:
+      - crates/capsule-compiler/src/evolution.rs
+    remaining_work:
+      - Ownership and access policy, confidentiality, and remaining test and trace acceptance, once ticket 282 lands.
