@@ -738,3 +738,16 @@ entries:
       - crates/capsule-compiler/src/evolution.rs
     remaining_work:
       - Ownership and access policy, confidentiality, and remaining test and trace acceptance, once ticket 282 lands.
+  - date: "2026-10-28"
+    task_id: ticket_282_secret_type
+    summary: Secrets as capsules - an opaque secret type that logic can pass on but never read
+    status: verified
+    changes:
+      - A secret capsule declares its purpose, users and consuming effects and holds a handle, never a value; the opaque secret type connects only to secret ports or a declared effect input, and every read, format, compare, convert, log or text path is refused through the signature helpers. Trace and log records name a secret only where wiring alone fixes it, the rule runs first on every acceptance path, and an older-trace record with unresolved provenance at a step a secret can reach is refused (T_SECRET_UNRESOLVED in capc). Merged as PR 79 (02ebe98) by ticket merge after seven rounds; rounds 2 to 6 each closed a leak review found, and round 7 updated both READMEs. The last step of the schema revision (IMP-0022).
+    verification:
+      - QA on ff7526a - validate.mjs, matrix --check and its tests, generate.mjs --check, cargo test (zero disagreements, 63 secret-record path cases), 106 Python tests and the trace check passed. The lead re-ran the trace check, the Python suite, validate.mjs, the matrix and generate checks on ff7526a. CI passed.
+    evidence:
+      - capsuleer-schemas/validate.mjs
+    remaining_work:
+      - Per-use secret provenance - Codex's P2 on ff7526a, two uses of one component sharing secret provenance (fails closed).
+      - The differential rose from 41.25 s to 56.56 s on the lead's PC with 282's probes; a ticket brings it back under 40 s.

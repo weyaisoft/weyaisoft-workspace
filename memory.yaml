@@ -100,6 +100,7 @@ active_tasks:
       - Next in ARC-0018's order - data types, variable lifetimes, state machines, and trace, log and test capsules, one ticket each.
       - Step 8, trace, log and test capsules - ticket 103, merged as PR 62 (90c472c) after six rounds; on the merge the lead ran validate.mjs, the matrix, app-image, renderer-props and cargo differential checks (zero disagreements). Codex found four gaps no current use can hit (traces checked against the edited world, error-exit and signal-input tests, secret branch outcomes recorded unredacted), now ticket 188, which must land before runtime work (IMP-0011). Then the opaque secret type (REQ-0051).
       - Ticket 188 (step 8's follow-up) merged as PR 69 (ce3189f) after five rounds. Codex then found two more control-flow leaks and unbounded state-machine propagation; ticket 234 rebuilds trace confidentiality on one program-counter label (decision trace_confidentiality_pc_label), and runtime work (IMP-0011) waits for it.
+      - Ticket 282 (the opaque secret type, the last step) merged as PR 79 (02ebe98) on 2026-10-28. Every step has landed; closing the task needs its acceptance tests checked and IMP-0022's status moved.
     blockers: []
   - id: context_scout_experiment
     outcome: Find out whether a context scout (agents.json role context-scout, GPT-6.1 Terra on medium, owner's choice) cuts implement rounds by adding checked "Start here" hints to each ticket before a seat sees it.

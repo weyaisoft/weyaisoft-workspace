@@ -297,6 +297,7 @@ decisions:
     consequences:
       - A value declared secret later must be redacted in old traces too.
       - Ticket 188 rounds 2 and 3 implement it.
+      - Refined on 2026-10-28 by the lead (ticket 282 round 6) - an older-trace record whose port or source port no longer resolves is refused outright at a step a secret can reach, since every field there, its key included, is the trace's word alone; the trace must be rewritten or dropped. The redacted relaxation stays only away from secrets.
   - id: trace_confidentiality_pc_label
     date: "2026-10-27"
     title: Trace confidentiality follows one program-counter label, not a list of channels
@@ -315,3 +316,13 @@ decisions:
     consequences:
       - The board and GitHub stay in step without manual recording; the lead skill's GitHub section describes the flow.
       - owner can switch Capsuleer back to local merges, or turn on his per-PR approval, with one rules change.
+  - id: files_as_granted_handles
+    date: "2026-10-28"
+    title: Apps reach files only through granted platform effects, and logic holds file content as a handle
+    status: accepted
+    context: owner asked what happens when an app built with Capsuleer needs file operations, then asked the lead to decide (wwud). Nothing in the core catalogue touches files today; its only effects are notify and open_capsule.
+    decision: BRN-0041 is accepted as the design - file effects (pick, read, save, list in a granted folder) declared and checked like any effect, access granted per item by the person picking it, content held as a handle and stored once by hash, writes previewed before they commit, reads recorded with the run. The first use is people opening and saving their own files; capsule-world import and export reuse the same effects. It is not in CAS's first release and comes in the release after CAS, beside connectors. The target is Chromium browsers on Windows; Firefox and Safari have no file pickers. Decided by the lead; owner can overturn it.
+    consequences:
+      - CAS's scope (REQ-0022) is unchanged.
+      - A short spike on where content is stored, within the Fork's limits, comes before the requirements; it can share spike S4's measurements.
+      - Sync, watching files and background access stay out until a real app needs them.
