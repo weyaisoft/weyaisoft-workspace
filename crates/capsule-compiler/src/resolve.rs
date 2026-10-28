@@ -8,6 +8,8 @@
 use crate::{entries, integer, list, s, schema::Schemas, Diagnostic, Phase};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
+use std::ops::{Deref, DerefMut, Index};
 const EVENT_WAITS: &[&str] = &["wait", "debounce", "throttle"];
 const LIST_CALLS: &[&str] = &["map", "filter", "reduce", "group"];
 #[path = "types.rs"]
@@ -28,9 +30,14 @@ mod confidentiality;
 mod emit;
 #[path = "matrix.rs"]
 mod matrix;
+#[path = "incremental.rs"]
+mod incremental;
 pub(crate) use matrix::generate as matrix;
 #[derive(Default)]
 pub(crate) struct CheckCache {
+    pub(crate) full: bool,
+    held: Option<(u64, World)>,
+    dependencies: Option<(u64, BTreeMap<String, BTreeSet<String>>)>,
     resolved: Option<(u64, Vec<Diagnostic>)>,
     typed: types::Cache,
     logic: logic::Cache,
@@ -40,6 +47,7 @@ pub(crate) struct CheckCache {
     policy: access::Cache,
     acceptance: acceptance::Cache,
     confidentiality: confidentiality::Cache,
+    summary: Option<incremental::Summary>,
     capture_emit: bool,
     emit_world: Option<(World, Vec<(String, Value)>)>,
 }
@@ -64,10 +72,72 @@ struct Entry {
     value: Value,
     path: String,
 }
-type Table = BTreeMap<String, Entry>;
+// Snapshot clones share declarations; only a replacement's entry is copied.
+#[derive(Clone, Default)]
+struct Table(BTreeMap<String, Arc<Entry>>);
+impl Table {
+    fn new() -> Self { Self::default() }
+    fn insert(&mut self, id: String, value: Entry) { self.0.insert(id, Arc::new(value)); }
+    fn get(&self, id: &str) -> Option<&Entry> { self.0.get(id).map(Arc::as_ref) }
+    fn get_key_value(&self, id: &str) -> Option<(&String, &Entry)> { self.0.get_key_value(id).map(|(k, v)| (k, v.as_ref())) }
+    #[cfg(test)]
+    fn get_mut(&mut self, id: &str) -> Option<&mut Entry> { self.0.get_mut(id).map(Arc::make_mut) }
+    fn remove(&mut self, id: &str) { self.0.remove(id); }
+    fn clear(&mut self) { self.0.clear(); }
+    fn iter(&self) -> impl Iterator<Item = (&String, &Entry)> { self.0.iter().map(|(k,v)| (k,v.as_ref())) }
+    fn values(&self) -> impl Iterator<Item = &Entry> { self.0.values().map(Arc::as_ref) }
+    fn keys(&self) -> impl Iterator<Item = &String> { self.0.keys() }
+    fn contains_key(&self, id: &str) -> bool { self.0.contains_key(id) }
+    fn is_empty(&self) -> bool { self.0.is_empty() }
+    fn len(&self) -> usize { self.0.len() }
+}
+impl<const N: usize> From<[(String, Entry); N]> for Table {
+    fn from(values: [(String, Entry); N]) -> Self {
+        Self(values.into_iter().map(|(k,v)| (k,Arc::new(v))).collect())
+    }
+}
+impl From<BTreeMap<String, Entry>> for Table {
+    fn from(values: BTreeMap<String, Entry>) -> Self {
+        Self(values.into_iter().map(|(k,v)| (k,Arc::new(v))).collect())
+    }
+}
+#[derive(Clone, Default)]
+struct Tables(BTreeMap<&'static str, Table>);
+impl Tables {
+    fn insert(&mut self, kind: &'static str, value: impl Into<Table>) -> Option<Table> { self.0.insert(kind, value.into()) }
+}
+impl Deref for Tables { type Target = BTreeMap<&'static str, Table>; fn deref(&self) -> &Self::Target { &self.0 } }
+impl DerefMut for Tables { fn deref_mut(&mut self) -> &mut Self::Target { &mut self.0 } }
+impl<'a> IntoIterator for &'a Table {
+    type Item = (&'a String, &'a Entry);
+    type IntoIter = Box<dyn Iterator<Item=Self::Item> + 'a>;
+    fn into_iter(self) -> Self::IntoIter { Box::new(self.iter()) }
+}
+impl Index<&str> for Table {
+    type Output = Entry;
+    fn index(&self, id: &str) -> &Entry { self.get(id).unwrap() }
+}
+impl Index<&String> for Table {
+    type Output = Entry;
+    fn index(&self, id: &String) -> &Entry { self.get(id).unwrap() }
+}
+#[derive(Clone, Default)]
+struct Packages(Arc<Vec<Entry>>);
+impl Packages {
+    fn push(&mut self, entry: Entry) { Arc::make_mut(&mut self.0).push(entry); }
+}
+impl Deref for Packages { type Target = Vec<Entry>; fn deref(&self) -> &Self::Target { &self.0 } }
+#[cfg(test)]
+impl DerefMut for Packages { fn deref_mut(&mut self) -> &mut Self::Target { Arc::make_mut(&mut self.0) } }
+impl<'a> IntoIterator for &'a Packages {
+    type Item = &'a Entry;
+    type IntoIter = std::slice::Iter<'a, Entry>;
+    fn into_iter(self) -> Self::IntoIter { self.0.iter() }
+}
 #[derive(Clone, Default)]
 struct World {
-    tables: BTreeMap<&'static str, Table>,
+    selected: Option<BTreeSet<String>>,
+    tables: Tables,
     // Prepared once for an immutable checked snapshot, never reused across edits.
     component_children: Option<BTreeMap<String, Vec<String>>>,
     values: Vec<Entry>,
@@ -79,13 +149,88 @@ struct World {
     text: text::State,
     catalogues: Vec<Entry>,
     ledger: Option<Entry>,
-    packages: Vec<Entry>,
+    packages: Packages,
+    // While a session summarises its held world, the capsule ids each world-wide check reads.
+    recording: std::cell::Cell<bool>,
+    reads: std::cell::RefCell<BTreeSet<String>>,
 }
 impl World {
+    /// Notes a capsule read while recording (every capsule lookup notes itself; ports and provenance reads call this).
+    fn note(&self, id: &str) {
+        if self.recording.get() {
+            self.reads.borrow_mut().insert(id.to_string());
+        }
+    }
+    fn record(&self) {
+        self.reads.borrow_mut().clear();
+        self.recording.set(true);
+    }
+    fn recorded(&self) -> BTreeSet<String> {
+        self.recording.set(false);
+        std::mem::take(&mut *self.reads.borrow_mut())
+    }
+    fn capsules(&self) -> Box<dyn Iterator<Item=(&String, &Entry)> + '_> {
+        match &self.selected {
+            Some(ids) => Box::new(ids.iter().filter_map(|id| self.table("capsule").get(id).map(|e| (id,e)))),
+            None => Box::new(self.table("capsule").iter()),
+        }
+    }
+    // Reader edges watch all capsule-valued strings, including typed data and
+    // inherited defaults. Structural components additionally stay together, so
+    // ownership, wires, calls and writers are checked with their support nodes.
+    fn references(&self, value: &Value, out: &mut BTreeSet<String>) {
+        match value {
+            Value::String(id) if self.get("capsule", id).is_some() => { out.insert(id.clone()); },
+            Value::Array(items) => for value in items { self.references(value, out); },
+            Value::Object(items) => for value in items.values() { self.references(value, out); },
+            _ => (),
+        }
+    }
+    fn dependencies(&self) -> BTreeMap<String, BTreeSet<String>> {
+        let mut types = BTreeMap::new();
+        for (id, e) in self.table("type") {
+            let mut refs = BTreeSet::new();
+            self.references(&e.value, &mut refs);
+            types.insert(id, refs);
+        }
+        let mut defaults = BTreeSet::new();
+        for e in self.table("setting").values() { self.references(&e.value["default"], &mut defaults); }
+        let mut graph: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        for (id, e) in self.table("capsule") {
+            let mut refs = defaults.clone();
+            self.references(&e.value, &mut refs);
+            if let Some(inherited) = types.get(&s(&e.value["type"]["id"]).to_string()) { refs.extend(inherited.iter().cloned()); }
+            for other in refs {
+                graph.entry(other).or_default().insert(id.clone());
+            }
+            for (_, other) in self.capsule_refs(&e.value) {
+                graph.entry(id.clone()).or_default().insert(other.clone());
+                graph.entry(other).or_default().insert(id.clone());
+            }
+        }
+        graph
+    }
+    fn affected(&self, graph: &BTreeMap<String, BTreeSet<String>>, touched: &BTreeSet<&str>) -> BTreeSet<String> {
+        let mut result = BTreeSet::new();
+        let mut pending: Vec<String> = touched.iter().map(|id| (*id).into()).collect();
+        // New references join the old dependency component, including its readers.
+        for id in touched {
+            if let Some(c) = self.get("capsule", id) {
+                pending.extend(self.capsule_refs(c).into_iter().map(|(_, id)| id));
+            }
+        }
+        while let Some(id) = pending.pop() {
+            if result.insert(id.clone()) { pending.extend(graph.get(&id).into_iter().flatten().cloned()); }
+        }
+        result
+    }
     fn table(&self, kind: &str) -> &Table {
         &self.tables[kind]
     }
     fn get(&self, kind: &str, id: &str) -> Option<&Value> {
+        if kind == "capsule" {
+            self.note(id);
+        }
         self.table(kind).get(id).map(|e| &e.value)
     }
     fn op(&self, c: &Value) -> Value {
@@ -461,7 +606,7 @@ impl World {
                 }
             }
         }
-        for e in self.table("capsule").values() {
+        for (_, e) in self.capsules() {
             let c = &e.value;
             let id = s(&c["id"]);
             let path = &e.path;
@@ -1357,11 +1502,15 @@ pub fn check(
     documents: &[(String, Value)],
     baseline_count: usize,
     custom: bool,
+    shape_sound: bool,
     revision: u64,
     schemas: &Schemas,
     cache: &mut CheckCache,
 ) -> Vec<Diagnostic> {
     let profile = crate::Profile::new("resolve");
+    let unchanged = documents[baseline_count..].iter().all(|(_, d)| s(&d["schema"]) == "capsuleer/change-set@1");
+    let reuse_base = unchanged && !(cache.full && !custom);
+    let reused = reuse_base && cache.held.as_ref().is_some_and(|(r,_)| *r == revision);
     let mut errors = vec![];
     let mut type_errors = vec![];
     let mut logic_errors = vec![];
@@ -1371,10 +1520,11 @@ pub fn check(
     let mut policy_errors = vec![];
     let mut acceptance_errors = vec![];
     let mut confidentiality_errors = vec![];
-    let mut w = World {
+    let mut w = if reused { cache.held.as_ref().unwrap().1.clone() } else { World {
         revision,
         ..World::default()
-    };
+    }};
+    if !reused {
     for kind in [
         "setting",
         "unit",
@@ -1407,6 +1557,10 @@ pub fn check(
             }
         }
     }
+    } else {
+        if custom { w.changes.clear(); }
+        for (path, doc) in &documents[baseline_count..] { w.add(doc, path, &mut errors); }
+    }
     for (path, doc) in documents {
         if s(&doc["schema"]) == "capsuleer/package@1" {
             for (j, r) in list(&doc["requires"]["renderers"]).iter().enumerate() {
@@ -1420,14 +1574,11 @@ pub fn check(
             }
         }
     }
-    let unchanged = documents[baseline_count..]
-        .iter()
-        .all(|(_, d)| s(&d["schema"]) == "capsuleer/change-set@1");
-    w.prepare_components();
+    if !reused { w.prepare_components(); }
     if let Some((_, refusals)) = cache
         .resolved
         .as_ref()
-        .filter(|(r, _)| unchanged && *r == revision)
+        .filter(|(r, _)| reuse_base && *r == revision)
     {
         errors.extend(refusals.iter().cloned());
     } else {
@@ -1439,28 +1590,45 @@ pub fn check(
         errors.extend(refusals);
     }
     drop(profile);
+    let mut base_typed = None;
     if errors.is_empty() {
-        let typed = crate::profiled("types", || types::base(&w, schemas, &mut type_errors, &mut cache.typed, unchanged));
+        let typed = crate::profiled("types", || types::base(&w, schemas, &mut type_errors, &mut cache.typed, reuse_base));
+        base_typed = Some(Arc::clone(&typed));
         let ports = &typed.ports;
         // Built once per world, when acceptance (for older traces) or confidentiality first needs them.
         let labels = std::cell::OnceCell::new();
         if type_errors.is_empty() {
-            crate::profiled("logic", || logic::base(&w, schemas, &ports, &mut logic_errors, &mut cache.logic, unchanged));
+            crate::profiled("logic", || logic::base(&w, schemas, &ports, &mut logic_errors, &mut cache.logic, reuse_base));
             if logic_errors.is_empty() {
-                crate::profiled("text", || text::base(&w, &mut text_errors, &mut cache.text, unchanged));
+                crate::profiled("text", || text::base(&w, &mut text_errors, &mut cache.text, reuse_base));
                 if text_errors.is_empty() {
-                    evolution::base(&w, &mut family_errors, &mut catalogue_errors, &mut cache.evolved, unchanged);
+                    evolution::base(&w, &mut family_errors, &mut catalogue_errors, &mut cache.evolved, reuse_base);
                     if family_errors.is_empty() && catalogue_errors.is_empty() {
-                        crate::profiled("policy", || access::base(&w, &mut policy_errors, &mut cache.policy, unchanged));
+                        crate::profiled("policy", || access::base(&w, &mut policy_errors, &mut cache.policy, reuse_base));
                         if policy_errors.is_empty() {
-                            crate::profiled("acceptance", || acceptance::base(&w, schemas, ports, &labels, &mut acceptance_errors, &mut cache.acceptance, unchanged));
+                            crate::profiled("acceptance", || acceptance::base(&w, schemas, ports, &labels, &mut acceptance_errors, &mut cache.acceptance, reuse_base));
                             if acceptance_errors.is_empty() {
-                                crate::profiled("confidentiality", || confidentiality::base(&w, &typed, &labels, &mut confidentiality_errors, &mut cache.confidentiality, unchanged));
+                                crate::profiled("confidentiality", || confidentiality::base(&w, &typed, &labels, &mut confidentiality_errors, &mut cache.confidentiality, reuse_base));
                             }
                         }
                     }
                 }
             }
+        }
+    }
+    let ready = shape_sound && unchanged && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty());
+    if ready {
+        if cache.dependencies.as_ref().is_none_or(|(r,_)| *r != revision) {
+            cache.dependencies = Some((revision, w.dependencies()));
+        }
+        if !reused {
+            let mut held = w.clone();
+            held.changes = documents[..baseline_count].iter().filter(|(_, d)| s(&d["schema"]) == "capsuleer/change-set@1")
+                .map(|(path,value)| Entry { path:path.clone(), value:value.clone() }).collect();
+            cache.held = Some((revision, held));
+        }
+        if cache.summary.as_ref().is_none_or(|summary| summary.revision != revision) {
+            cache.summary = base_typed.as_ref().and_then(|typed| crate::profiled("summary", || incremental::summarise(&w, revision, typed, schemas)));
         }
     }
     for change in &w.changes {
@@ -1487,14 +1655,14 @@ pub fn check(
         let mut touched = BTreeSet::new();
         // Only sound puts reach the trial: one whose capsule isn't a capsule, or fails its shape, is refused by
         // schema checking and the rest of the change set is still checked (validate.mjs's checkChangeSet).
-        let sound: Vec<(usize, &Value)> = list(&d["put"])
+        let sound: Vec<(usize, &Value)> = crate::profiled("trial.schema", || list(&d["put"])
             .iter()
             .enumerate()
             .filter(|(i, entry)| {
                 entry["capsule"]["schema"] == "capsuleer/capsule@1"
                     && schemas.structure(&entry["capsule"], &format!("{path}.put[{i}].capsule")).is_empty()
             })
-            .collect();
+            .collect());
         for &(i, entry) in &sound {
             let c = &entry["capsule"];
             let id = s(&c["id"]);
@@ -1595,9 +1763,32 @@ pub fn check(
         }
         trial.prepare_components();
         trial.text.apply(d, &sound, path, &touched);
+        let mut resolve_profile = Some(crate::Profile::new("trial.resolve"));
+        let mut incremental = ready && !cache.full && sound.len() == list(&d["put"]).len()
+            && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty());
+        let mut same_semantics = incremental && list(&d["delete"]).is_empty() && sound.iter().all(|(_, entry)| {
+            let c = &entry["capsule"];
+            w.get("capsule", s(&c["id"])).is_some_and(|old| {
+                let semantic = |v: &Value| v.as_object().unwrap().iter().filter(|(key,_)| !["revision", "text"].contains(&key.as_str()))
+                    .map(|(key,value)| (key.clone(),value.clone())).collect::<BTreeMap<_,_>>();
+                semantic(old) == semantic(c)
+            })
+        });
+        let mut changed = None;
+        if incremental {
+            let mut affected = if same_semantics { touched.iter().map(|id| (*id).to_string()).collect() }
+                else { trial.affected(&cache.dependencies.as_ref().unwrap().1, &touched) };
+            affected.extend(trial.text.affected(d));
+            #[cfg(not(target_arch = "wasm32"))]
+            if std::env::var_os("CAPC_PROFILE").is_some() {
+                eprintln!("incremental-scope\t{}\t{}", affected.len(), trial.table("capsule").len());
+            }
+            changed = Some(affected.clone());
+            trial.selected = Some(affected);
+        }
         for (i, entry) in list(&d["delete"]).iter().enumerate() {
             let id = s(&entry["id"]);
-            for c in trial.table("capsule").values() {
+            for (_, c) in trial.table("capsule") {
                 for (field, target) in trial.capsule_refs(&c.value) {
                     if target == id {
                         issue(
@@ -1615,25 +1806,58 @@ pub fn check(
                 }
             }
         }
-        trial.resolve(schemas, &mut errors);
-        if errors.is_empty() {
-            let typed = types::typed(&trial, schemas, &mut type_errors);
-            let ports = &typed.ports;
-            let labels = std::cell::OnceCell::new();
-            if type_errors.is_empty() {
-                logic::check(&trial, schemas, ports, &mut logic_errors);
-                if logic_errors.is_empty() {
-                    text::check(&trial, &mut text_errors);
-                    if text_errors.is_empty() {
-                        evolution::check(&trial, &mut family_errors, &mut catalogue_errors);
-                        if family_errors.is_empty() && catalogue_errors.is_empty() {
-                            access::check(&trial, &mut policy_errors);
-                            if policy_errors.is_empty() {
-                                acceptance::check(&trial, schemas, ports, &labels, &mut acceptance_errors);
-                                if acceptance_errors.is_empty() {
-                                    confidentiality::check(&trial, &typed, &labels, &mut confidentiality_errors);
-                                }
-                            }
+        // A shortcut may only establish acceptance. Refusals are always collected
+        // by the full per-capsule traversal, including dependent revision checks.
+        if !errors.is_empty() { trial.selected = None; incremental = false; same_semantics = false; }
+        let starts = (errors.len(), type_errors.len(), logic_errors.len(), text_errors.len());
+        let typed = loop {
+            if !same_semantics { trial.resolve(schemas, &mut errors); }
+            drop(resolve_profile.take());
+            let mut typed = None;
+            if errors.is_empty() {
+                let result = crate::profiled("trial.types", || if same_semantics { Arc::clone(base_typed.as_ref().unwrap()) }
+                    else { Arc::new(types::trial(&trial, schemas, &mut type_errors, if incremental { base_typed.as_deref() } else { None })) });
+                if type_errors.is_empty() {
+                    crate::profiled("trial.logic", || if !same_semantics { logic::check(&trial, schemas, &result.ports, &mut logic_errors); });
+                    if logic_errors.is_empty() {
+                        crate::profiled("trial.text", || text::check(&trial, &mut text_errors));
+                    }
+                }
+                typed = Some(result);
+            }
+            if trial.selected.is_some() && [&errors, &type_errors, &logic_errors, &text_errors].iter().any(|e| !e.is_empty()) {
+                errors.truncate(starts.0); type_errors.truncate(starts.1);
+                logic_errors.truncate(starts.2); text_errors.truncate(starts.3);
+                trial.selected = None; incremental = false; same_semantics = false;
+                resolve_profile = Some(crate::Profile::new("trial.resolve"));
+                continue;
+            }
+            break typed;
+        };
+        if [&errors, &type_errors, &logic_errors, &text_errors].iter().all(|e| e.is_empty()) {
+            if let Some(typed) = typed {
+                let ports = &typed.ports;
+                let labels = std::cell::OnceCell::new();
+                trial.selected = None;
+                // Stage two: with an accepted, summarised baseline and nothing raised so far, each world-wide phase
+                // reruns only what the change set can change; anything it raises sends that phase to the full check.
+                let quick = changed.as_ref().filter(|_| incremental)
+                    .zip(cache.summary.as_ref().filter(|summary| summary.revision == revision))
+                    .map(|(changed, summary)| incremental::Trial::new(summary, &trial, &typed, same_semantics, &touched, changed));
+                let quick = quick.as_ref();
+                if !crate::profiled("family", || quick.is_some_and(|q| q.evolution())) {
+                    evolution::check(&trial, &mut family_errors, &mut catalogue_errors);
+                }
+                if family_errors.is_empty() && catalogue_errors.is_empty() {
+                    crate::profiled("trial.policy", || if !quick.is_some_and(|q| q.policy()) { access::check(&trial, &mut policy_errors) });
+                    if policy_errors.is_empty() {
+                        crate::profiled("trial.acceptance", || if !quick.is_some_and(|q| q.acceptance(schemas)) {
+                            acceptance::check(&trial, schemas, ports, &labels, &mut acceptance_errors)
+                        });
+                        if acceptance_errors.is_empty() {
+                            crate::profiled("trial.confidentiality", || if !quick.is_some_and(|q| q.confidentiality()) {
+                                confidentiality::check(&trial, &typed, &labels, &mut confidentiality_errors)
+                            });
                         }
                     }
                 }
@@ -1723,6 +1947,7 @@ mod tests {
             &docs,
             docs.len(),
             false,
+            true,
             0,
             &schemas,
             &mut CheckCache::default()
@@ -1754,6 +1979,7 @@ mod tests {
             &docs,
             docs.len(),
             false,
+            true,
             0,
             &schemas,
             &mut CheckCache::default(),
@@ -1776,6 +2002,7 @@ mod tests {
                 &docs,
                 docs.len(),
                 false,
+                true,
                 0,
                 &schemas,
                 &mut CheckCache::default()
@@ -1809,6 +2036,7 @@ mod tests {
                 docs,
                 docs.len(),
                 false,
+                true,
                 revision,
                 &schemas,
                 &mut CheckCache::default(),

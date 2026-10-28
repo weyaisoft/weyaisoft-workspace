@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038
 // trace: REQ-0050 REQ-0025 REQ-0026 ARC-0009 ARC-0023 IMP-0008 IMP-0028
+// trace: BRN-0039 REQ-0024 ARC-0014 IMP-0010
 //! The capability matrix (capsuleer-schemas/matrix): what each type can do, contain and drive, generated from the
 //! checked world as matrix.mjs generates it. Ports come from the types phase, and every capability probe (can this
 //! type emit that event, can that script type hear it) is a trial world checked by this compiler's own phases.
@@ -71,7 +72,7 @@ impl Probes<'_> {
             }
             documents.push((path, c));
         }
-        check(&documents, self.documents.len(), true, self.w.revision, self.schemas, self.cache).is_empty()
+        check(&documents, self.documents.len(), true, true, self.w.revision, self.schemas, self.cache).is_empty()
     }
     /// A capsule of the type can raise the event through an emit op.
     fn emits(&mut self, ty: &str, event: &Value) -> bool {

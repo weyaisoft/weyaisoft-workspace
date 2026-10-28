@@ -59,13 +59,21 @@ pub(super) fn base(
 pub(super) fn check(w: &World, family: &mut Vec<Diagnostic>, evolution: &mut Vec<Diagnostic>) {
     let profile = crate::Profile::new("family");
     for (id, entry) in w.table("capsule") {
-        let c = &entry.value;
-        if !c["family"].is_object() {
-            continue;
-        }
-        let Some(t) = w.get("type", s(&c["type"]["id"])) else {
-            continue;
-        };
+        family_unit(w, id, entry, family);
+    }
+    drop(profile);
+    crate::profiled("catalogue", || catalogue_check(w, evolution));
+}
+/// One capsule's family binding against its type's family declaration. It reads only the capsule and its type.
+pub(super) fn family_unit(w: &World, id: &str, entry: &Entry, family: &mut Vec<Diagnostic>) {
+    let c = &entry.value;
+    if !c["family"].is_object() {
+        return;
+    }
+    let Some(t) = w.get("type", s(&c["type"]["id"])) else {
+        return;
+    };
+    {
         if !t["family"].is_object() {
             issue(
                 family,
@@ -101,8 +109,22 @@ pub(super) fn check(w: &World, family: &mut Vec<Diagnostic>, evolution: &mut Vec
             family.last_mut().unwrap().nearest = vec![s(&t["family"]["binds_to"]).into()];
         }
     }
-    drop(profile);
-    crate::profiled("catalogue", || catalogue_check(w, evolution));
+}
+/// The capsule ids package documents declare as members.
+pub(super) fn packaged(w: &World) -> std::collections::BTreeSet<String> {
+    w.packages.iter().flat_map(|p| list(&p.value["capsules"]).iter().map(|c| s(&c["id"]).to_string())).collect()
+}
+/// The package membership checks of these capsules only, in package and declaration order. Everything else the
+/// catalogue phase checks reads no capsule.
+pub(super) fn package_members(w: &World, ids: &std::collections::BTreeSet<String>, errors: &mut Vec<Diagnostic>) {
+    for entry in &w.packages {
+        let name = s(&entry.value["name"]);
+        for declared in list(&entry.value["capsules"]) {
+            if ids.contains(s(&declared["id"])) {
+                member(w, name, s(&declared["id"]), errors);
+            }
+        }
+    }
 }
 fn catalogue_check(w: &World, errors: &mut Vec<Diagnostic>) {
     let ledger: Option<BTreeSet<&str>> = w
@@ -281,9 +303,14 @@ fn package(w: &World, entry: &Entry, errors: &mut Vec<Diagnostic>) {
     }
     // checkChangeSet substitutes surviving/replaced capsules in package membership by id.
     for declared in list(&p["capsules"]) {
-        let id = s(&declared["id"]);
+        member(w, name, s(&declared["id"]), errors);
+    }
+}
+/// A package's declared capsule, as the world now holds it: in the package's namespace and owned by it.
+fn member(w: &World, name: &str, id: &str, errors: &mut Vec<Diagnostic>) {
+    {
         let Some(current) = w.table("capsule").get(id) else {
-            continue;
+            return;
         };
         if !id.starts_with(&format!("{name}.")) {
             catalogue(

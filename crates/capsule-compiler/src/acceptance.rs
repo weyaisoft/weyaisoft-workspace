@@ -89,7 +89,7 @@ fn result(
     }
     // Error-code lookup is already performed by resolve on every sound result.
 }
-fn test(w: &World, ports: &types::Ports, c: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
+pub(super) fn test(w: &World, ports: &types::Ports, c: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
     let id = s(&c["id"]);
     let t = &c["test"];
     let root = s(&t["target"]["capsule"]);
@@ -102,6 +102,7 @@ fn test(w: &World, ports: &types::Ports, c: &Value, path: &str, errors: &mut Vec
         let node = s(&b["capsule"]);
         let port = s(&b["port"]);
         let at = format!("{path}.bindings[{i}]");
+        w.note(node);
         let ps = ports.get(node).map(Vec::as_slice).unwrap_or(&[]);
         if !nodes.contains(node)
             || !ps.iter().any(|p| p["name"] == port)
@@ -283,7 +284,7 @@ fn test(w: &World, ports: &types::Ports, c: &Value, path: &str, errors: &mut Vec
         }
     }
 }
-fn trace(
+pub(super) fn trace(
     w: &World,
     schemas: &Schemas,
     ports: &types::Ports,

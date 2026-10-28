@@ -111,6 +111,18 @@ fn capsule(id: &str) -> Node<'_> {
 fn state<'a>(id: &'a str, field: &'a str) -> Node<'a> {
     ("state", id, field)
 }
+/// Where a capsule's label contributions go: one world's graph, or the numbered nodes a session's summary keeps.
+trait Sink<'a> {
+    fn connect(&mut self, from: Node<'a>, to: Node<'a>);
+    fn mark(&mut self, n: Node<'a>);
+    fn across(&mut self, from: &[Node<'a>], to: &[Node<'a>]) {
+        for a in from {
+            for b in to {
+                self.connect(*a, *b);
+            }
+        }
+    }
+}
 /// Nodes numbered as they are first named, with their successors: no node or edge copies a name.
 #[derive(Default)]
 struct Graph<'a> {
@@ -126,32 +138,51 @@ impl<'a> Graph<'a> {
             edges.len() as u32 - 1
         })
     }
+}
+impl<'a> Sink<'a> for Graph<'a> {
     fn connect(&mut self, from: Node<'a>, to: Node<'a>) {
         let (a, b) = (self.node(from), self.node(to));
         self.edges[a as usize].push(b);
-    }
-    fn across(&mut self, from: &[Node<'a>], to: &[Node<'a>]) {
-        for a in from {
-            for b in to {
-                self.connect(*a, *b);
-            }
-        }
     }
     fn mark(&mut self, n: Node<'a>) {
         let i = self.node(n);
         self.marks.push(i);
     }
 }
+/// A node by its own names, as a session's summary keeps it beyond any one world.
+pub(super) type Key = (&'static str, String, String);
+fn key(n: Node<'_>) -> Key {
+    (n.0, n.1.to_string(), n.2.to_string())
+}
+/// A node as a check that asked about it records it, beside the capsule ids it read.
+fn token(n: &Key) -> String {
+    format!("\u{1}{}\u{1}{}\u{1}{}", n.0, n.1, n.2)
+}
 /// Which nodes are confidential: validate.mjs's one monotone dataflow. No operation declassifies its inputs; anything
 /// unresolved is secret. Built once per world and shared by acceptance and confidentiality.
 pub(super) struct Labels<'a> {
     index: HashMap<Node<'a>, u32>,
     hidden: Vec<bool>,
+    /// For labels a session keeps: its summary's numbered nodes, and the nodes a trial adds.
+    owned: Option<(&'a HashMap<Key, u32>, HashMap<Key, u32>)>,
+    /// The nodes asked about, while a session's summary records what each check reads.
+    reads: Option<std::cell::RefCell<BTreeSet<String>>>,
 }
 impl Labels<'_> {
     fn hidden(&self, n: Node<'_>) -> bool {
+        if let Some((base, extra)) = &self.owned {
+            let key = key(n);
+            if let Some(reads) = &self.reads {
+                reads.borrow_mut().insert(token(&key));
+            }
+            return base.get(&key).or_else(|| extra.get(&key)).is_some_and(|i| self.hidden[*i as usize]);
+        }
         let index: &HashMap<Node<'_>, u32> = &self.index;
         index.get(&n).is_some_and(|i| self.hidden[*i as usize])
+    }
+    /// The label nodes asked about since the last call, while recording.
+    pub(super) fn take_reads(&self) -> BTreeSet<String> {
+        self.reads.as_ref().map(|r| std::mem::take(&mut *r.borrow_mut())).unwrap_or_default()
     }
     pub(super) fn port(&self, id: &str, name: &str) -> bool {
         self.hidden(port(id, name))
@@ -178,17 +209,38 @@ impl Labels<'_> {
             }
     }
 }
+/// Every node reachable from a mark, over successor lists numbered as the nodes are.
+fn reach(nodes: usize, successors: impl Fn(u32, &mut dyn FnMut(u32)), marks: impl IntoIterator<Item = u32>) -> Vec<bool> {
+    let mut hidden = vec![false; nodes];
+    let mut pending = vec![];
+    for m in marks {
+        if !hidden[m as usize] {
+            hidden[m as usize] = true;
+            pending.push(m);
+        }
+    }
+    while let Some(node) = pending.pop() {
+        successors(node, &mut |to| {
+            if !hidden[to as usize] {
+                hidden[to as usize] = true;
+                pending.push(to);
+            }
+        });
+    }
+    hidden
+}
 pub(super) fn labels<'a>(w: &'a World, ports: &'a types::Ports) -> Labels<'a> {
     let mut g = Graph::default();
-    let ports_of = |id: &str| ports.get(id).unwrap_or(&NO_PORTS);
-    let names = |id: &'a str, direction: &str| -> Vec<Node<'a>> {
-        ports.get(id)
-            .unwrap_or(&NO_PORTS)
-            .iter()
-            .filter(|p| direction.is_empty() || p["direction"] == direction)
-            .map(|p| port(id, s(&p["name"])))
-            .collect()
-    };
+    global_marks(w, &mut g);
+    let receivers = receivers(w, w.table("capsule").iter());
+    for (id, e) in w.table("capsule") {
+        contribute(w, ports, &receivers, id, &e.value, &mut g);
+    }
+    let hidden = reach(g.edges.len(), |n, visit| g.edges[n as usize].iter().for_each(|&to| visit(to)), g.marks.iter().copied());
+    Labels { index: g.index, hidden, owned: None, reads: None }
+}
+/// The marks no capsule contributes: secret settings and secret stored values.
+fn global_marks<'a>(w: &'a World, g: &mut impl Sink<'a>) {
     for (id, e) in w.table("setting") {
         if e.value["secret"] == true {
             g.mark(setting(id));
@@ -199,9 +251,12 @@ pub(super) fn labels<'a>(w: &'a World, ports: &'a types::Ports) -> Labels<'a> {
             g.mark(setting(s(&e.value["setting"])));
         }
     }
-    // A context binding reading event.<field> reads it from every receiver (trigger or wait) of its component.
-    let mut receivers: BTreeMap<&str, Vec<(&str, Option<&str>)>> = BTreeMap::new();
-    for (id, e) in w.table("capsule") {
+}
+/// Each component's receivers (triggers and waits) and the event each hears, among these capsules.
+type Receivers<'a> = BTreeMap<&'a str, Vec<(&'a str, Option<&'a str>)>>;
+fn receivers<'a>(w: &'a World, capsules: impl Iterator<Item = (&'a String, &'a super::Entry)>) -> Receivers<'a> {
+    let mut receivers: Receivers<'a> = BTreeMap::new();
+    for (id, e) in capsules {
         let (name, o) = op_of(w, &e.value);
         if name == "trigger" || EVENT_WAITS.contains(&name) {
             if let Some(owner) = types::container(w, &e.value) {
@@ -209,189 +264,363 @@ pub(super) fn labels<'a>(w: &'a World, ports: &'a types::Ports) -> Labels<'a> {
             }
         }
     }
-    for (id, e) in w.table("capsule") {
-        let c = &e.value;
-        let (name, o) = op_of(w, c);
-        let owner = types::container(w, c);
-        let all = names(id, "");
-        let (inputs, outputs) = (names(id, "in"), names(id, "out"));
-        if c["secret"] == true {
-            g.mark(capsule(id));
+    receivers
+}
+/// One capsule's edges and marks in the dataflow. It reads the capsule, its type, the ports of itself, its owner and
+/// the component it calls, the capsules its bindings and owner chain name, and its owner's receivers; while a session
+/// records, each of those capsules is noted.
+fn contribute<'a>(w: &'a World, ports: &'a types::Ports, receivers: &Receivers<'a>, id: &'a str, c: &'a Value, g: &mut impl Sink<'a>) {
+    let ports_of = |id: &str| {
+        w.note(id);
+        ports.get(id).unwrap_or(&NO_PORTS)
+    };
+    let names = |id: &'a str, direction: &str| -> Vec<Node<'a>> {
+        w.note(id);
+        ports.get(id)
+            .unwrap_or(&NO_PORTS)
+            .iter()
+            .filter(|p| direction.is_empty() || p["direction"] == direction)
+            .map(|p| port(id, s(&p["name"])))
+            .collect()
+    };
+    let (name, o) = op_of(w, c);
+    let owner = types::container(w, c);
+    let all = names(id, "");
+    let (inputs, outputs) = (names(id, "in"), names(id, "out"));
+    if c["secret"] == true {
+        g.mark(capsule(id));
+    }
+    g.connect(pc(id), capsule(id));
+    g.across(&[capsule(id)], &all);
+    g.across(&[capsule(id), term(id)], &[decision(id)]);
+    g.across(&inputs, &[decision(id)]);
+    for f in list(&c["flow"]) {
+        g.connect(decision(s(&f["from"])), pc(s(&f["to"])));
+    }
+    if let Some(fields) = c["state_fields"].as_object() {
+        for field in fields.keys() {
+            g.connect(capsule(id), state(id, field));
         }
-        g.connect(pc(id), capsule(id));
-        g.across(&[capsule(id)], &all);
-        g.across(&[capsule(id), term(id)], &[decision(id)]);
-        g.across(&inputs, &[decision(id)]);
-        for f in list(&c["flow"]) {
-            g.connect(decision(s(&f["from"])), pc(s(&f["to"])));
+    }
+    let declared = w.get("type", s(&c["type"]["id"])).map(|t| list(&t["ports"])).unwrap_or(&[]);
+    for p in declared.iter().chain(list(&c["ports"])) {
+        if p["secret"] == true {
+            g.mark(port(id, s(&p["name"])));
         }
-        if let Some(fields) = c["state_fields"].as_object() {
-            for field in fields.keys() {
-                g.connect(capsule(id), state(id, field));
-            }
+    }
+    for p in ports_of(id) {
+        if p["value_type"]["kind"] == "secret" {
+            g.mark(port(id, s(&p["name"]))); // Secret by its type.
         }
-        let declared = w.get("type", s(&c["type"]["id"])).map(|t| list(&t["ports"])).unwrap_or(&[]);
-        for p in declared.iter().chain(list(&c["ports"])) {
-            if p["secret"] == true {
-                g.mark(port(id, s(&p["name"])));
-            }
-        }
-        for p in ports_of(id) {
-            if p["value_type"]["kind"] == "secret" {
-                g.mark(port(id, s(&p["name"]))); // Secret by its type.
-            }
-        }
-        for b in list(&c["bindings"]) {
-            let to = port(id, s(&b["port"]));
-            let (kind, reference) = (s(&b["source"]["kind"]), s(&b["source"]["ref"]));
-            let mut sources = vec![];
-            if kind == "setting" && w.get("setting", reference).is_some() {
-                sources.push(setting(reference));
-            } else if kind == "variable" && w.get("capsule", reference).is_some_and(|x| op_of(w, x).0 == "variable") {
-                sources.push(port(reference, "value"));
-            } else if kind == "context" {
-                if let Some(owner) = owner {
-                    let owner_id = s(&owner["id"]);
-                    if let Some(field) = reference.strip_prefix("event.") {
-                        for &(receiver, event) in receivers.get(owner_id).into_iter().flatten() {
-                            let declared = event
-                                .and_then(|event| w.get("event", event))
-                                .is_some_and(|event| list(&event["payload"]).iter().any(|p| p["name"] == field));
-                            if declared {
-                                sources.push(port(receiver, field));
-                            } else {
-                                g.mark(to); // Every possible receiving path must declare this value.
-                            }
+    }
+    for b in list(&c["bindings"]) {
+        let to = port(id, s(&b["port"]));
+        let (kind, reference) = (s(&b["source"]["kind"]), s(&b["source"]["ref"]));
+        let mut sources = vec![];
+        if kind == "setting" && w.get("setting", reference).is_some() {
+            sources.push(setting(reference));
+        } else if kind == "variable" && w.get("capsule", reference).is_some_and(|x| op_of(w, x).0 == "variable") {
+            sources.push(port(reference, "value"));
+        } else if kind == "context" {
+            if let Some(owner) = owner {
+                let owner_id = s(&owner["id"]);
+                if let Some(field) = reference.strip_prefix("event.") {
+                    w.note(owner_id);
+                    for &(receiver, event) in receivers.get(owner_id).into_iter().flatten() {
+                        w.note(receiver);
+                        let declared = event
+                            .and_then(|event| w.get("event", event))
+                            .is_some_and(|event| list(&event["payload"]).iter().any(|p| p["name"] == field));
+                        if declared {
+                            sources.push(port(receiver, field));
+                        } else {
+                            g.mark(to); // Every possible receiving path must declare this value.
                         }
-                    } else if ports_of(owner_id).iter().any(|p| p["direction"] == "in" && p["name"] == reference) {
-                        sources = names(owner_id, "in");
+                    }
+                } else if ports_of(owner_id).iter().any(|p| p["direction"] == "in" && p["name"] == reference) {
+                    sources = names(owner_id, "in");
+                }
+            }
+        }
+        if sources.is_empty() {
+            g.mark(to); // An unrecognised or unresolved source is confidential, never implicitly public.
+        } else {
+            g.across(&sources, &[to]);
+        }
+    }
+    for wire in list(&c["wires"]) {
+        g.connect(
+            port(s(&wire["from"]["capsule"]), s(&wire["from"]["port"])),
+            port(s(&wire["to"]["capsule"]), s(&wire["to"]["port"])),
+        );
+    }
+    if name.is_empty() {
+        return;
+    }
+    let from = w.get("op", name).map_or("", |d| s(&d["ports_from"]["source"]));
+    if let Some(owner) = owner {
+        if name != "variable" {
+            g.connect(pc(s(&owner["id"])), pc(id));
+            g.connect(decision(id), term(s(&owner["id"])));
+        }
+    }
+    if c["machine"].is_object() {
+        // One decision node per machine: guards and events lead to it, and it leads to every action's pc.
+        let node = ("machine", id, "");
+        for t in list(&c["machine"]["transitions"]) {
+            if t["guard"].is_object() {
+                g.connect(port(s(&t["guard"]["capsule"]), s(&t["guard"]["port"])), node);
+            }
+            g.connect(("fired_event", s(&t["event"]), ""), node);
+        }
+        for st in list(&c["machine"]["states"]) {
+            for action in list(&st["entry"]).iter().chain(list(&st["exit"])) {
+                g.connect(node, pc(s(action)));
+            }
+        }
+    }
+    let event = event_of(name, o);
+    if name == "emit" && !s(&o["event"]).is_empty() {
+        let fired = ("fired_event", s(&o["event"]), "");
+        g.connect(pc(id), fired);
+        g.connect(port(id, "when"), fired);
+    } else if let Some(event) = event.filter(|_| from == "event") {
+        g.connect(("fired_event", event, ""), pc(id));
+    }
+    if name == "set" {
+        g.connect(pc(id), ("fired_variable", s(&o["variable"]), ""));
+    }
+    if name == "state_set" {
+        g.connect(pc(id), ("fired_state", s(&o["capsule"]), s(&o["field"])));
+    }
+    if name == "trigger" && o["on"] == "change" {
+        let changed = if o["source"] == "variable" {
+            ("fired_variable", s(&o["ref"]), "")
+        } else {
+            ("fired_state", s(&o["ref"]), s(&o["field"]))
+        };
+        g.connect(changed, pc(id));
+    }
+    // Includes record/list constructors and projections, selectors, transforms and stateful ops.
+    g.across(&inputs, &outputs);
+    if name == "set" {
+        g.connect(port(id, "value"), port(s(&o["variable"]), "value"));
+    }
+    if name == "state_set" {
+        g.connect(port(id, "value"), state(s(&o["capsule"]), s(&o["field"])));
+    }
+    if name == "state_get" {
+        g.connect(state(s(&o["capsule"]), s(&o["field"])), port(id, "out"));
+    }
+    if let Some(owner) = owner {
+        let owner_id = s(&owner["id"]);
+        if from == "script_outputs" {
+            for p in ports_of(id) {
+                g.connect(port(id, s(&p["name"])), port(owner_id, s(&p["name"])));
+            }
+        }
+        // Components conservatively retain confidentiality from every internal value, including returns.
+        if COMPONENTS.contains(&op_of(w, owner).0) {
+            g.across(&all, &names(owner_id, "out"));
+        }
+    }
+    if let Some(component) = w.get("capsule", s(&o["component"])) {
+        let cid = s(&component["id"]);
+        g.across(&inputs, &names(cid, "in"));
+        g.across(&names(cid, "out"), &outputs);
+        g.connect(capsule(cid), capsule(id));
+        g.connect(pc(id), pc(cid));
+        g.connect(term(cid), decision(id));
+    }
+    if let Some(event) = event.filter(|_| from == "event") {
+        let node = ("event", event, "");
+        if name == "emit" {
+            g.across(&inputs, &[node]);
+        } else {
+            g.across(&[node], &outputs);
+        }
+    }
+    if name == "trigger" && o["on"] == "change" {
+        let watched = if o["source"] == "variable" {
+            port(s(&o["ref"]), "value")
+        } else {
+            state(s(&o["ref"]), s(&o["field"]))
+        };
+        g.across(&[watched], &outputs);
+    }
+}
+/// Nodes numbered by their own names: a summary's, and then a trial's new ones after them.
+struct Interner<'g> {
+    base: Option<&'g HashMap<Key, u32>>,
+    own: HashMap<Key, u32>,
+    keys: Vec<Key>,
+    offset: u32,
+}
+impl Interner<'_> {
+    fn node(&mut self, n: Node<'_>) -> u32 {
+        let key = key(n);
+        if let Some(i) = self.base.and_then(|base| base.get(&key)) {
+            return *i;
+        }
+        if let Some(i) = self.own.get(&key) {
+            return *i;
+        }
+        let i = self.offset + self.keys.len() as u32;
+        self.own.insert(key.clone(), i);
+        self.keys.push(key);
+        i
+    }
+}
+/// One contributor's edges and marks, by node number.
+#[derive(Default, PartialEq)]
+struct Contribution {
+    edges: Vec<(u32, u32)>,
+    marks: Vec<u32>,
+}
+struct Collect<'i, 'g> {
+    interner: &'i mut Interner<'g>,
+    out: Contribution,
+}
+impl<'a> Sink<'a> for Collect<'_, '_> {
+    fn connect(&mut self, from: Node<'a>, to: Node<'a>) {
+        let (a, b) = (self.interner.node(from), self.interner.node(to));
+        self.out.edges.push((a, b));
+    }
+    fn mark(&mut self, n: Node<'a>) {
+        let i = self.interner.node(n);
+        self.out.marks.push(i);
+    }
+}
+/// The labels a session keeps for its held world, checked as a trial: each capsule's own contribution to the dataflow
+/// and the capsules (and receivers) it read, so a change set's trial rebuilds only the contributions it can change.
+pub(super) struct LabelBase {
+    index: HashMap<Key, u32>,
+    keys: Vec<Key>,
+    global: Vec<u32>,
+    contributions: BTreeMap<String, Contribution>,
+    /// Each capsule id read, with the capsules whose contribution read it.
+    readers: BTreeMap<String, Vec<String>>,
+    /// Each component's receivers, by id.
+    receivers: BTreeMap<String, Vec<String>>,
+    successors: Vec<Vec<u32>>,
+    hidden: Vec<bool>,
+}
+impl LabelBase {
+    pub(super) fn new(w: &World, ports: &types::Ports) -> Self {
+        let mut interner = Interner { base: None, own: HashMap::new(), keys: vec![], offset: 0 };
+        let mut global = Collect { interner: &mut interner, out: Contribution::default() };
+        global_marks(w, &mut global);
+        let global = global.out.marks;
+        let all = receivers(w, w.table("capsule").iter());
+        let mut contributions = BTreeMap::new();
+        let mut readers: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        for (id, e) in w.table("capsule") {
+            w.record();
+            let mut sink = Collect { interner: &mut interner, out: Contribution::default() };
+            contribute(w, ports, &all, id, &e.value, &mut sink);
+            for read in w.recorded() {
+                readers.entry(read).or_default().push(id.clone());
+            }
+            contributions.insert(id.clone(), sink.out);
+        }
+        let mut successors = vec![vec![]; interner.keys.len()];
+        for c in contributions.values() {
+            for &(a, b) in &c.edges {
+                successors[a as usize].push(b);
+            }
+        }
+        let marks = global.iter().copied().chain(contributions.values().flat_map(|c| c.marks.iter().copied()));
+        let hidden = reach(successors.len(), |n, visit| successors[n as usize].iter().for_each(|&to| visit(to)), marks.collect::<Vec<_>>());
+        let receivers = all.into_iter().map(|(owner, list)| (owner.to_string(), list.into_iter().map(|(r, _)| r.to_string()).collect())).collect();
+        LabelBase { index: interner.own, keys: interner.keys, global, contributions, readers, receivers, successors, hidden }
+    }
+    /// The held world's labels, recording each node asked about.
+    pub(super) fn recording(&self) -> Labels<'_> {
+        Labels { index: HashMap::new(), hidden: self.hidden.clone(), owned: Some((&self.index, HashMap::new())), reads: Some(Default::default()) }
+    }
+    /// A trial's labels, where only the capsules in `changed` differ from the held world (in their declarations,
+    /// ports and provenance): the contributions of those capsules and of every capsule that read one are rebuilt, and
+    /// the rest are the summary's. Returns the labels and the nodes whose label differs from the held world's, as the
+    /// tokens checks record.
+    pub(super) fn trial<'a>(&'a self, w: &'a World, ports: &'a types::Ports, changed: &BTreeSet<String>) -> (Labels<'a>, BTreeSet<String>) {
+        let mut rebuilt: BTreeSet<&str> = changed.iter().map(String::as_str).collect();
+        for id in changed {
+            rebuilt.extend(self.readers.get(id).into_iter().flatten().map(String::as_str));
+        }
+        let table = w.table("capsule");
+        // Receivers of the rebuilt capsules' owners: the summary's unchanged ones, and changed capsules, recomputed.
+        let mut candidates: BTreeSet<&str> = changed.iter().map(String::as_str).collect();
+        for id in &rebuilt {
+            if let Some(owner) = table.get(id).and_then(|e| types::container(w, &e.value)) {
+                candidates.extend(self.receivers.get(s(&owner["id"])).into_iter().flatten().map(String::as_str));
+            }
+        }
+        let present = |ids: &BTreeSet<&str>| ids.iter().filter_map(|id| table.get_key_value(id)).collect::<Vec<_>>();
+        let receivers = receivers(w, present(&candidates).into_iter());
+        let mut interner = Interner { base: Some(&self.index), own: HashMap::new(), keys: vec![], offset: self.keys.len() as u32 };
+        let mut fresh = BTreeMap::new();
+        for (id, e) in present(&rebuilt) {
+            let mut sink = Collect { interner: &mut interner, out: Contribution::default() };
+            contribute(w, ports, &receivers, id, &e.value, &mut sink);
+            fresh.insert(id.as_str(), sink.out);
+        }
+        let same = rebuilt.iter().all(|id| match (self.contributions.get(*id), fresh.get(id)) {
+            (Some(old), Some(new)) => old == new,
+            (None, None) => true,
+            _ => false,
+        });
+        let nodes = self.keys.len() + interner.keys.len();
+        let hidden = if same {
+            self.hidden.clone()
+        } else {
+            // Edges and marks the rebuilt contributions removed, counted, and the ones they add.
+            let mut removed: HashMap<u32, Vec<u32>> = HashMap::new();
+            let mut unmarked: HashMap<u32, usize> = HashMap::new();
+            let mut added: HashMap<u32, Vec<u32>> = HashMap::new();
+            for id in &rebuilt {
+                if let Some(old) = self.contributions.get(*id) {
+                    old.edges.iter().for_each(|&(a, b)| removed.entry(a).or_default().push(b));
+                    old.marks.iter().for_each(|&m| *unmarked.entry(m).or_default() += 1);
+                }
+            }
+            for new in fresh.values() {
+                new.edges.iter().for_each(|&(a, b)| added.entry(a).or_default().push(b));
+            }
+            let mut marks: Vec<u32> = self.global.clone();
+            for c in self.contributions.values() {
+                for &m in &c.marks {
+                    match unmarked.get_mut(&m) {
+                        Some(n) if *n > 0 => *n -= 1,
+                        _ => marks.push(m),
                     }
                 }
             }
-            if sources.is_empty() {
-                g.mark(to); // An unrecognised or unresolved source is confidential, never implicitly public.
-            } else {
-                g.across(&sources, &[to]);
-            }
-        }
-        for wire in list(&c["wires"]) {
-            g.connect(
-                port(s(&wire["from"]["capsule"]), s(&wire["from"]["port"])),
-                port(s(&wire["to"]["capsule"]), s(&wire["to"]["port"])),
-            );
-        }
-        if name.is_empty() {
-            continue;
-        }
-        let from = w.get("op", name).map_or("", |d| s(&d["ports_from"]["source"]));
-        if let Some(owner) = owner {
-            if name != "variable" {
-                g.connect(pc(s(&owner["id"])), pc(id));
-                g.connect(decision(id), term(s(&owner["id"])));
-            }
-        }
-        if c["machine"].is_object() {
-            // One decision node per machine: guards and events lead to it, and it leads to every action's pc.
-            let node = ("machine", id.as_str(), "");
-            for t in list(&c["machine"]["transitions"]) {
-                if t["guard"].is_object() {
-                    g.connect(port(s(&t["guard"]["capsule"]), s(&t["guard"]["port"])), node);
+            marks.extend(fresh.values().flat_map(|c| c.marks.iter().copied()));
+            let successors = |n: u32, visit: &mut dyn FnMut(u32)| {
+                if let Some(base) = self.successors.get(n as usize) {
+                    match removed.get(&n) {
+                        None => base.iter().for_each(|&to| visit(to)),
+                        Some(gone) => {
+                            let mut gone = gone.clone();
+                            for &to in base {
+                                match gone.iter().position(|&g| g == to) {
+                                    Some(i) => {
+                                        gone.swap_remove(i);
+                                    }
+                                    None => visit(to),
+                                }
+                            }
+                        }
+                    }
                 }
-                g.connect(("fired_event", s(&t["event"]), ""), node);
-            }
-            for st in list(&c["machine"]["states"]) {
-                for action in list(&st["entry"]).iter().chain(list(&st["exit"])) {
-                    g.connect(node, pc(s(action)));
-                }
-            }
-        }
-        let event = event_of(name, o);
-        if name == "emit" && !s(&o["event"]).is_empty() {
-            let fired = ("fired_event", s(&o["event"]), "");
-            g.connect(pc(id), fired);
-            g.connect(port(id, "when"), fired);
-        } else if let Some(event) = event.filter(|_| from == "event") {
-            g.connect(("fired_event", event, ""), pc(id));
-        }
-        if name == "set" {
-            g.connect(pc(id), ("fired_variable", s(&o["variable"]), ""));
-        }
-        if name == "state_set" {
-            g.connect(pc(id), ("fired_state", s(&o["capsule"]), s(&o["field"])));
-        }
-        if name == "trigger" && o["on"] == "change" {
-            let changed = if o["source"] == "variable" {
-                ("fired_variable", s(&o["ref"]), "")
-            } else {
-                ("fired_state", s(&o["ref"]), s(&o["field"]))
+                added.get(&n).into_iter().flatten().for_each(|&to| visit(to));
             };
-            g.connect(changed, pc(id));
-        }
-        // Includes record/list constructors and projections, selectors, transforms and stateful ops.
-        g.across(&inputs, &outputs);
-        if name == "set" {
-            g.connect(port(id, "value"), port(s(&o["variable"]), "value"));
-        }
-        if name == "state_set" {
-            g.connect(port(id, "value"), state(s(&o["capsule"]), s(&o["field"])));
-        }
-        if name == "state_get" {
-            g.connect(state(s(&o["capsule"]), s(&o["field"])), port(id, "out"));
-        }
-        if let Some(owner) = owner {
-            let owner_id = s(&owner["id"]);
-            if from == "script_outputs" {
-                for p in ports_of(id) {
-                    g.connect(port(id, s(&p["name"])), port(owner_id, s(&p["name"])));
-                }
-            }
-            // Components conservatively retain confidentiality from every internal value, including returns.
-            if COMPONENTS.contains(&op_of(w, owner).0) {
-                g.across(&all, &names(owner_id, "out"));
-            }
-        }
-        if let Some(component) = w.get("capsule", s(&o["component"])) {
-            let cid = s(&component["id"]);
-            g.across(&inputs, &names(cid, "in"));
-            g.across(&names(cid, "out"), &outputs);
-            g.connect(capsule(cid), capsule(id));
-            g.connect(pc(id), pc(cid));
-            g.connect(term(cid), decision(id));
-        }
-        if let Some(event) = event.filter(|_| from == "event") {
-            let node = ("event", event, "");
-            if name == "emit" {
-                g.across(&inputs, &[node]);
-            } else {
-                g.across(&[node], &outputs);
-            }
-        }
-        if name == "trigger" && o["on"] == "change" {
-            let watched = if o["source"] == "variable" {
-                port(s(&o["ref"]), "value")
-            } else {
-                state(s(&o["ref"]), s(&o["field"]))
-            };
-            g.across(&[watched], &outputs);
-        }
+            reach(nodes, successors, marks)
+        };
+        let mut differ: BTreeSet<String> = (0..self.keys.len()).filter(|&i| hidden[i] != self.hidden[i]).map(|i| token(&self.keys[i])).collect();
+        differ.extend(interner.keys.iter().enumerate().filter(|(i, _)| hidden[self.keys.len() + i]).map(|(_, k)| token(k)));
+        (Labels { index: HashMap::new(), hidden, owned: Some((&self.index, interner.own)), reads: None }, differ)
     }
-    let mut hidden = vec![false; g.edges.len()];
-    let mut pending = vec![];
-    for m in g.marks {
-        if !hidden[m as usize] {
-            hidden[m as usize] = true;
-            pending.push(m);
-        }
-    }
-    while let Some(node) = pending.pop() {
-        for &to in &g.edges[node as usize] {
-            if !hidden[to as usize] {
-                hidden[to as usize] = true;
-                pending.push(to);
-            }
-        }
-    }
-    Labels { index: g.index, hidden }
 }
 pub(super) fn check<'a>(
     w: &'a World,
@@ -401,35 +630,8 @@ pub(super) fn check<'a>(
 ) {
     let (ports, flow) = (&typed.ports, &typed.flow);
     let labels = labels.get_or_init(|| self::labels(w, ports));
-    // A secret's handle reaches only the effects its secret capsule lists, judged per use: the types phase's
-    // provenance, computed once from its per-component summaries.
     for (id, e) in w.table("capsule") {
-        let (name, o) = op_of(w, &e.value);
-        if name != "effect" {
-            continue;
-        }
-        for p in ports.get(id).unwrap_or(&NO_PORTS) {
-            if p["direction"] != "in" || p["value_type"]["kind"] != "secret" {
-                continue;
-            }
-            for secret in flow.get(&(id.clone(), s(&p["name"]).to_string())).into_iter().flatten() {
-                let listed = w.get("capsule", secret).map_or(&NULL, |c| &op_of(w, c).1["effects"]);
-                if !list(listed).iter().any(|a| *a == o["action"]) {
-                    issue(
-                        errors,
-                        "C_SECRET_EFFECT",
-                        id,
-                        &format!("{}.logic.op.action", e.path),
-                        format!(
-                            "secret {secret} reaches effect action {} ({}), which isn't among the effects it lists",
-                            s(&o["action"]),
-                            s(&p["name"])
-                        ),
-                    );
-                    errors.last_mut().unwrap().nearest = nearest(s(&o["action"]), list(listed).iter().map(s));
-                }
-            }
-        }
+        effect_unit(w, typed, id, e, errors);
     }
     let traces = w.traces.iter().map(|e| (&e.value, e.path.clone(), String::new())).chain(
         w.table("capsule")
@@ -441,8 +643,41 @@ pub(super) fn check<'a>(
         trace(w, ports, labels, flow, t, &cap, &path, errors);
     }
 }
+/// A secret's handle reaches only the effects its secret capsule lists, judged per use: the types phase's provenance,
+/// computed once from its per-component summaries. One effect capsule's check; it reads the effect's own ports and
+/// provenance, and each arriving secret capsule.
+pub(super) fn effect_unit(w: &World, typed: &types::Typed, id: &str, e: &super::Entry, errors: &mut Vec<Diagnostic>) {
+    let (ports, flow) = (&typed.ports, &typed.flow);
+    let (name, o) = op_of(w, &e.value);
+    if name != "effect" {
+        return;
+    }
+    w.note(id);
+    for p in ports.get(id).unwrap_or(&NO_PORTS) {
+        if p["direction"] != "in" || p["value_type"]["kind"] != "secret" {
+            continue;
+        }
+        for secret in flow.get(&(id.to_string(), s(&p["name"]).to_string())).into_iter().flatten() {
+            let listed = w.get("capsule", secret).map_or(&NULL, |c| &op_of(w, c).1["effects"]);
+            if !list(listed).iter().any(|a| *a == o["action"]) {
+                issue(
+                    errors,
+                    "C_SECRET_EFFECT",
+                    id,
+                    &format!("{}.logic.op.action", e.path),
+                    format!(
+                        "secret {secret} reaches effect action {} ({}), which isn't among the effects it lists",
+                        s(&o["action"]),
+                        s(&p["name"])
+                    ),
+                );
+                errors.last_mut().unwrap().nearest = nearest(s(&o["action"]), list(listed).iter().map(s));
+            }
+        }
+    }
+}
 #[allow(clippy::too_many_arguments)]
-fn trace(
+pub(super) fn trace(
     w: &World,
     ports: &types::Ports,
     labels: &Labels<'_>,
@@ -455,7 +690,10 @@ fn trace(
     let older = integer(&t["world_revision"]).is_some_and(|r| r < w.revision as f64);
     let nodes = w.component_nodes(s(&t["target"]["capsule"]));
     let access: BTreeSet<&str> = list(&t["access"]).iter().map(s).collect();
-    let ports_of = |id: &str| ports.get(id).unwrap_or(&NO_PORTS);
+    let ports_of = |id: &str| {
+        w.note(id);
+        ports.get(id).unwrap_or(&NO_PORTS)
+    };
     let mut decided = BTreeSet::new();
     for (i, step) in list(&t["steps"]).iter().enumerate() {
         let node = s(&step["capsule"]);

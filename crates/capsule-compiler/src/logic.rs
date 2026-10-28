@@ -1,5 +1,6 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
 //! Static graphs and declared run limits. No execution, confidentiality or trace acceptance.
+// trace: ARC-0014 IMP-0010 REQ-0025 BRN-0023 BRN-0039
 use super::{nearest, policy, types, World, EVENT_WAITS, LIST_CALLS};
 use crate::{integer, list, s, schema::Schemas, Diagnostic, Phase};
 use serde_json::{json, Value};
@@ -134,7 +135,7 @@ impl<'a> Logic<'a> {
             members: Graph::new(),
             children: Graph::new(),
         };
-        for (id, e) in w.table("capsule") {
+        for (id, e) in w.capsules() {
             this.ops.insert(id.clone(), w.op(&e.value));
             if let Some(owner) = types::container(w, &e.value) {
                 this.owners.insert(id.clone(), s(&owner["id"]).into());
@@ -1588,7 +1589,7 @@ impl<'a> Logic<'a> {
         let mut supplied = BTreeSet::new();
         let mut setters: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         let mut parts = Graph::new();
-        for (id, e) in self.w.table("capsule") {
+        for (id, e) in self.w.capsules() {
             let c = &e.value;
             let path = &e.path;
             for b in list(&c["bindings"]) {
@@ -1640,7 +1641,7 @@ impl<'a> Logic<'a> {
                 }
             }
         }
-        for (id, e) in self.w.table("capsule") {
+        for (id, e) in self.w.capsules() {
             if self.op(id).is_null() || ["program", "script"].contains(&self.kind(id)) {
                 continue;
             }
@@ -1697,7 +1698,7 @@ impl<'a> Logic<'a> {
             );
         }
         let mut memo = BTreeMap::new();
-        for (id, e) in self.w.table("capsule") {
+        for (id, e) in self.w.capsules() {
             if ["program", "script", "state_machine"].contains(&self.kind(id)) {
                 self.bounds(id, &e.value, &e.path, &mut memo, errors);
             }

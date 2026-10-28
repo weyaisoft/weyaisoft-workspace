@@ -475,6 +475,14 @@ impl Session {
         Self::assemble(schemas, documents, parse_json(index.as_bytes(), "schemas/index.json"), errors)
     }
     pub fn new(options: &Options) -> Self {
+        Self::baseline(options, false)
+    }
+    /// Hold the supplied world documents alongside the installed baseline. Check it
+    /// once before submitting change sets; inputs and schema data remain immutable.
+    pub fn with_world(options: &Options) -> Self {
+        Self::baseline(options, true)
+    }
+    fn baseline(options: &Options, hold_inputs: bool) -> Self {
         let mut errors = vec![];
         let schemas = schema::Schemas::load(&options.root, &mut errors);
         let mut paths = vec![
@@ -500,6 +508,7 @@ impl Session {
         if let Some(p) = &options.corpus_entry {
             paths.push(p.clone())
         }
+        if hold_inputs { paths.extend(options.inputs.iter().cloned()); }
         let index = read_json(&options.root.join("schemas/index.json"));
         Self::assemble(schemas, read_all(&paths), index, errors)
     }
@@ -544,6 +553,19 @@ impl Session {
     pub fn check_documents(&mut self, inputs: &[(&str, &str)], revision: u64) -> Report {
         self.check_parsed(inputs.iter().map(|(name, text)| parsed(name, text)).collect(), revision)
     }
+    /// Independent full trial checking for equivalence tests and after-commit audits.
+    pub fn check_full_documents(&mut self, inputs: &[(&str, &str)], revision: u64) -> Report {
+        self.checks_cache.full = true;
+        let result = self.check_documents(inputs, revision);
+        self.checks_cache.full = false;
+        result
+    }
+    pub fn check_full(&mut self, inputs: &[PathBuf], revision: u64) -> Report {
+        self.checks_cache.full = true;
+        let result = self.check(inputs, revision);
+        self.checks_cache.full = false;
+        result
+    }
     fn check_parsed(&mut self, inputs: Vec<Parsed>, revision: u64) -> Report {
         let mut errors = self.errors.clone();
         let mut documents = self.documents.clone();
@@ -579,6 +601,7 @@ impl Session {
             &documents,
             baseline_count,
             any_inputs,
+            errors.is_empty(),
             revision,
             &self.schemas,
             &mut self.checks_cache,
