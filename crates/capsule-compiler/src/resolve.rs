@@ -17,6 +17,8 @@ mod text;
 mod evolution;
 #[path = "policy.rs"]
 mod access;
+#[path = "acceptance.rs"]
+mod acceptance;
 #[derive(Default)]
 pub(crate) struct CheckCache {
     resolved: Option<(u64, Vec<Diagnostic>)>,
@@ -26,6 +28,7 @@ pub(crate) struct CheckCache {
     text_baseline: Option<text::State>,
     evolved: evolution::Cache,
     policy: access::Cache,
+    acceptance: acceptance::Cache,
 }
 
 #[derive(Clone, Debug)]
@@ -931,16 +934,20 @@ impl World {
         Some(target)
     }
     fn component_nodes(&self, root: &str) -> BTreeSet<String> {
+        let mut children: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+        for (id, e) in self.table("capsule") {
+            if let Some(home) = e.value["home"]["capsule"].as_str() {
+                children.entry(home).or_default().push(id);
+            }
+        }
         let mut seen = BTreeSet::new();
         let mut pending = vec![root.to_owned()];
         while let Some(id) = pending.pop() {
             if !seen.insert(id.clone()) {
                 continue;
             }
-            for (child, e) in self.table("capsule") {
-                if s(&e.value["home"]["capsule"]) == id {
-                    pending.push(child.clone());
-                }
+            for child in children.get(id.as_str()).into_iter().flatten() {
+                pending.push((*child).to_owned());
             }
             if let Some(c) = self.get("capsule", &id) {
                 if let Some(component) = self.op(c)["component"].as_str() {
@@ -1313,6 +1320,7 @@ pub fn check(
     let mut family_errors = vec![];
     let mut catalogue_errors = vec![];
     let mut policy_errors = vec![];
+    let mut acceptance_errors = vec![];
     let mut w = World {
         revision,
         ..World::default()
@@ -1389,6 +1397,9 @@ pub fn check(
                     evolution::base(&w, &mut family_errors, &mut catalogue_errors, &mut cache.evolved, unchanged);
                     if family_errors.is_empty() && catalogue_errors.is_empty() {
                         access::base(&w, &mut policy_errors, &mut cache.policy, unchanged);
+                        if policy_errors.is_empty() {
+                            acceptance::base(&w, schemas, &ports, &mut acceptance_errors, &mut cache.acceptance, unchanged);
+                        }
                     }
                 }
             }
@@ -1545,6 +1556,9 @@ pub fn check(
                         evolution::check(&trial, &mut family_errors, &mut catalogue_errors);
                         if family_errors.is_empty() && catalogue_errors.is_empty() {
                             access::check(&trial, &mut policy_errors);
+                            if policy_errors.is_empty() {
+                                acceptance::check(&trial, schemas, &ports, &mut acceptance_errors);
+                            }
                         }
                     }
                 }
@@ -1557,7 +1571,8 @@ pub fn check(
         else if !text_errors.is_empty() { text_errors }
         else if !family_errors.is_empty() { family_errors }
         else if !catalogue_errors.is_empty() { catalogue_errors }
-        else { policy_errors }
+        else if !policy_errors.is_empty() { policy_errors }
+        else { acceptance_errors }
     } else {
         errors
     }

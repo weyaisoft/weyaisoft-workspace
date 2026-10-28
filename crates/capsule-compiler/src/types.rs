@@ -11,7 +11,7 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-type ValueCache = BTreeMap<(String, String), Vec<Diagnostic>>;
+pub(super) type ValueCache = BTreeMap<(String, String), Vec<Diagnostic>>;
 pub(super) type Ports = BTreeMap<String, Vec<Value>>;
 const ORDER: &[&str] = &["ctrl", "alt", "shift", "meta"];
 const ORDERED: &[&str] = &["int", "decimal", "duration", "timestamp", "date", "time_of_day"];
@@ -28,7 +28,7 @@ const DESIGN_TOKEN_KIND: &[(&str, &str)] = &[
     ("border_width", "px"), ("radius", "px"), ("padding", "px"), ("shadow", "shadow"),
     ("font_family", "font"), ("font_size", "font_size"), ("animation", "animation"),
 ];
-fn value(
+pub(super) fn value(
     w: &World,
     schemas: &Schemas,
     vt: &Value,

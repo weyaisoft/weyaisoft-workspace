@@ -95,6 +95,25 @@ fn order(
     (state.into_keys().collect(), post, cyclic)
 }
 
+pub(super) fn exits(w: &World, o: &Value) -> Vec<String> {
+    let kind = s(&o["name"]);
+    if w.get("op", kind).is_some_and(|e| e["exits_from"] == "branch_arms") {
+        let mut exits = if o["kind"].is_string() {
+            vec!["default", "catch", "finally"]
+        } else {
+            vec!["then", "else", "catch", "finally"]
+        }.into_iter().map(String::from).collect::<Vec<_>>();
+        if o["kind"].is_string() {
+            exits.extend(list(o.get("cases").unwrap_or(&o["ranges"])).iter()
+                .map(|a| s(&a["exit"]).into()));
+        }
+        exits
+    } else {
+        w.get("op", kind).map(|e| list(&e["exits"]).iter().map(|v| s(v).into()).collect())
+            .unwrap_or_default()
+    }
+}
+
 struct Logic<'a> {
     w: &'a World,
     schemas: &'a Schemas,
@@ -171,34 +190,7 @@ impl<'a> Logic<'a> {
         false
     }
     fn exits(&self, id: &str) -> Vec<String> {
-        let o = self.op(id);
-        if self
-            .w
-            .get("op", self.kind(id))
-            .is_some_and(|e| e["exits_from"] == "branch_arms")
-        {
-            let mut exits = if o["kind"].is_string() {
-                vec!["default", "catch", "finally"]
-            } else {
-                vec!["then", "else", "catch", "finally"]
-            }
-            .into_iter()
-            .map(String::from)
-            .collect::<Vec<_>>();
-            if o["kind"].is_string() {
-                exits.extend(
-                    list(o.get("cases").unwrap_or(&o["ranges"]))
-                        .iter()
-                        .map(|a| s(&a["exit"]).into()),
-                );
-            }
-            exits
-        } else {
-            self.w
-                .get("op", self.kind(id))
-                .map(|e| list(&e["exits"]).iter().map(|v| s(v).into()).collect())
-                .unwrap_or_default()
-        }
+        exits(self.w, self.op(id))
     }
     fn limit(&self, c: &Value, setting: &str, parents: &[&Value]) -> f64 {
         let scopes: Vec<_> = std::iter::once(c).chain(parents.iter().copied()).collect();
