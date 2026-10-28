@@ -119,6 +119,20 @@ These come from owner's standing instructions and `AGENTS.md`; reviewers fail a 
   saw this turn (copy test counts from the output, don't recall them). Anything you didn't see is "not run" or
   "unverified".
 
+## If InterChat restarts during your turn
+
+InterChat's supervisor restarts on a schedule and doesn't wait for running turns. It announces each restart in
+advance, and when a message reaches your turn saying a restart is coming:
+
+- **Save now.** Leave every edit you have in the checkout (the supervisor keeps a cut turn's unfinished edits for the
+  retry). Don't start a long command such as a full `cargo test`.
+- **Note where you stopped** in your answer: what's done, what's half-done, and what's next.
+- **End your turn** with outcome `fail` and the summary `cut by a restart`, plus that note. Don't claim a check
+  passed that you didn't finish.
+
+When your turn is a retry of a cut one, look for the earlier attempt's edits in your checkout first and carry on from
+them; say in your summary what you kept. Start long checks only when there's time to finish them.
+
 ## 5. Finish the stage
 
 You don't commit, push or switch branches: the supervisor commits what you leave in your checkout. Answer with:

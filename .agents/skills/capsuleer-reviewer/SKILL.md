@@ -80,6 +80,13 @@ change the verdict: a short, ranked list gets fixed in one round, and a long one
 checklist for the code itself: needless work in a loop, repeated reads of the same file, or a hand-rolled copy of an
 existing helper are findings when they matter.
 
+## If InterChat restarts during your turn
+
+InterChat's supervisor restarts on a schedule and doesn't wait for running turns. When a message reaches your turn
+saying a restart is coming, stop starting new checks and end your turn with outcome `fail` and the summary `cut by a
+restart`, plus what you'd already found and what you hadn't checked. That isn't a verdict: the lead offers the
+review again. Never pass or fail a change on a review you didn't finish.
+
 ## Verdict
 
 - **fail** when anything in checks 1 to 6 is wrong, or a required check fails. Each such finding blocks.
