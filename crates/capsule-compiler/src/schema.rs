@@ -1,4 +1,5 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
+// trace: IMP-0008 REQ-0025 REQ-0026
 use crate::pattern;
 use crate::{entries, integer, list, s, Diagnostic, Phase};
 use serde_json::Value;
@@ -180,27 +181,110 @@ impl Schemas {
         }
         e
     }
+    /// Whether a change set's envelope is sound, each put's capsule taken only as an object (validate.mjs's
+    /// checkChangeSet): then a put whose capsule fails its shape doesn't stop the sound puts being checked.
+    pub fn envelope_sound(&self, doc: &Value, path: &str) -> bool {
+        let Some(mut envelope) = self.docs.get("urn:capsuleer:change-set:1").cloned() else {
+            return false;
+        };
+        envelope["properties"]["put"]["items"]["properties"]["capsule"] = serde_json::json!({"type": "object"});
+        self.check(&envelope, doc, path, &envelope, "").is_empty()
+    }
+    /// A logic op name a document's shape refuses suggests the ops in force, nearest first. The places an op can sit
+    /// come from the schemas, not a list: the document is walked alongside its schema, and every value the capsule
+    /// schema's Op or OpName types is one. Today that is a capsule's and a type's logic op, a core catalogue's and a
+    /// package's types and capsules, a core op signature's name, a change set's puts and a trace step's op. The ops in
+    /// force are the loaded core catalogue's (`catalogue`) that the installed capsule schema allows; a core
+    /// catalogue's own sites rank every op the schema allows, since its signatures are what is being checked.
+    pub fn suggest_ops(&self, doc: &Value, path: &str, catalogue: &BTreeSet<&str>, errors: &mut [Diagnostic]) {
+        let Some(schema) = self.document_schema(doc).filter(|_| !errors.is_empty()) else {
+            return;
+        };
+        let mut sites = BTreeMap::new();
+        self.op_sites(schema, doc, path.to_string(), schema, &mut BTreeSet::new(), &mut sites);
+        let allowed = list(&self.docs.get("urn:capsuleer:capsule:1").unwrap_or(&Value::Null)["$defs"]["OpName"]["enum"]);
+        let core = s(&doc["schema"]) == "capsuleer/core@1";
+        let in_force: BTreeSet<&str> = allowed.iter().map(s).filter(|name| core || catalogue.contains(name)).collect();
+        for (at, name) in sites {
+            let Some(name) = name.as_str().filter(|name| !in_force.contains(name)) else {
+                continue;
+            };
+            for d in errors.iter_mut().filter(|d| d.path == at || d.path == format!("{at}.name")) {
+                d.nearest = crate::resolve::nearest(name, in_force.iter().copied());
+            }
+        }
+    }
+    /// Collects, by path, the op name at every value the schema types as the capsule schema's Op (its name) or
+    /// OpName, following the same keywords and paths as `visit`.
+    fn op_sites<'v>(
+        &self,
+        sc: &Value,
+        v: &'v Value,
+        path: String,
+        base: &Value,
+        seen: &mut BTreeSet<(usize, String)>,
+        sites: &mut BTreeMap<String, &'v Value>,
+    ) {
+        // A schema reached again at the same path adds nothing, and a $ref cycle ends here.
+        if !sc.is_object() || !seen.insert((sc as *const Value as usize, path.clone())) {
+            return;
+        }
+        if let Some(reference) = sc["$ref"].as_str() {
+            let (uri, fragment) = reference.split_once('#').unwrap_or((reference, ""));
+            let doc = if uri.is_empty() { Some(base) } else { self.docs.get(uri) };
+            if let Some(doc) = doc {
+                if doc["$id"] == "urn:capsuleer:capsule:1" && ["/$defs/Op", "/$defs/OpName"].contains(&fragment) {
+                    sites.insert(path, if fragment == "/$defs/Op" { &v["name"] } else { v });
+                    return;
+                }
+                if let Some(target) = if fragment.is_empty() { Some(doc) } else { doc.pointer(fragment) } {
+                    self.op_sites(target, v, path.clone(), doc, seen, sites);
+                }
+            }
+        }
+        if let (Some(xs), Some(item)) = (v.as_array(), sc.get("items")) {
+            for (i, x) in xs.iter().enumerate() {
+                self.op_sites(item, x, format!("{path}[{i}]"), base, seen, sites)
+            }
+        }
+        for (k, x) in v.as_object().into_iter().flatten() {
+            let mut sub = sc["properties"].get(k);
+            for (p, schema) in entries(&sc["patternProperties"]) {
+                if sub.is_none() && matches!(pattern::matches(p, k), Ok(true)) {
+                    sub = Some(schema)
+                }
+            }
+            if let Some(sub) = sub.or_else(|| sc.get("additionalProperties").filter(|a| a.is_object())) {
+                self.op_sites(sub, x, format!("{path}.{k}"), base, seen, sites)
+            }
+        }
+        for key in ["allOf", "anyOf", "oneOf"] {
+            for sub in list(&sc[key]) {
+                self.op_sites(sub, v, path.clone(), base, seen, sites)
+            }
+        }
+    }
+    /// The installed schema of a world document, by its schema tag (validate.mjs's BY_SCHEMA contract, not every
+    /// installed document schema).
+    fn document_schema(&self, doc: &Value) -> Option<&Value> {
+        let schema = s(&doc["schema"]);
+        self.docs.values().find(|d| {
+            DOCUMENT_TYPES.contains(&schema) && d["properties"]["schema"]["const"].as_str() == Some(schema) && !schema.is_empty()
+        })
+    }
     pub fn structure(&self, doc: &Value, path: &str) -> Vec<Diagnostic> {
         if s(&doc["schema"]) == "capsuleer/schema-index@1" {
             return self.index(doc, path);
         }
         let schema = s(&doc["schema"]);
-        // This is validate.mjs's BY_SCHEMA contract, not every installed document schema.
-        let world_document = DOCUMENT_TYPES.contains(&schema);
-        if let Some(d) = self.docs.values().find(|d| {
-            world_document
-                && d["properties"]["schema"]["const"].as_str() == Some(schema)
-                && !schema.is_empty()
-        }) {
+        if let Some(d) = self.document_schema(doc) {
             self.check(d, doc, path, d, s(&doc["id"]))
         } else {
-            vec![Diagnostic::new(
-                Phase::Schema,
-                "S_DOCUMENT",
-                s(&doc["id"]),
-                path,
-                format!("unknown schema {schema}"),
-            )]
+            // Suggest the world document tags the installed schema index provides.
+            let mut d = Diagnostic::new(Phase::Schema, "S_DOCUMENT", s(&doc["id"]), path, format!("unknown schema {schema}"));
+            let installed = self.docs.values().filter_map(|d| d["properties"]["schema"]["const"].as_str());
+            d.nearest = crate::resolve::nearest(schema, installed.filter(|tag| DOCUMENT_TYPES.contains(tag)));
+            vec![d]
         }
     }
     pub fn check(
@@ -566,6 +650,103 @@ mod tests {
             ]
         );
         assert_eq!(errors.len(), 10, "every structural problem too: {errors:?}");
+        // An unknown document tag suggests the installed world document tags, nearest first (ticket 373).
+        let unknown = schemas.structure(&serde_json::json!({"schema": "capsuleer/capsul@1"}), "doc");
+        assert_eq!(unknown[0].code, "S_DOCUMENT");
+        assert_eq!(unknown[0].nearest[0], "capsuleer/capsule@1");
+        assert!(unknown[0].nearest.iter().all(|tag| DOCUMENT_TYPES.contains(&tag.as_str())));
+        // A misspelt op fails the shape and suggests the ops in force, at every place the schemas let an op sit: the
+        // loaded catalogue's ops the schema allows, or in a core catalogue every op the schema allows ("mth" ranks
+        // math, map, all among them, where this four-op catalogue has no map or all).
+        let catalogue = BTreeSet::from(["compare", "clamp", "const", "math"]);
+        let near = ["compare", "clamp", "const"];
+        let core = ["math", "map", "all"];
+        let capsule = serde_json::json!({"logic": {"op": {"name": "compar"}}});
+        let traced = serde_json::json!({"trace": {"steps": [{"op": "compar"}]}});
+        for (doc, at, expected) in [
+            (serde_json::json!({"schema": "capsuleer/capsule@1", "logic": {"op": {"name": "compar"}}}), "doc.logic.op", near),
+            (serde_json::json!({"schema": "capsuleer/capsule-type@1", "logic": {"op": "compar"}}), "doc.logic.op", near),
+            (serde_json::json!({"schema": "capsuleer/package@1", "types": [{"logic": {"op": "compar"}}]}), "doc.types[0].logic.op", near),
+            (serde_json::json!({"schema": "capsuleer/package@1", "capsules": [{}, capsule]}), "doc.capsules[1].logic.op", near),
+            (serde_json::json!({"schema": "capsuleer/change-set@1", "put": [{"capsule": capsule}]}), "doc.put[0].capsule.logic.op", near),
+            (serde_json::json!({"schema": "capsuleer/trace@1", "steps": [{"op": "compar"}]}), "doc.steps[0].op", near),
+            // A capsule's trace field holds a recorded run, wherever the capsule sits.
+            (serde_json::json!({"schema": "capsuleer/capsule@1", "trace": traced["trace"]}), "doc.trace.steps[0].op", near),
+            (serde_json::json!({"schema": "capsuleer/change-set@1", "put": [{"capsule": traced}]}), "doc.put[0].capsule.trace.steps[0].op", near),
+            (serde_json::json!({"schema": "capsuleer/package@1", "capsules": [traced]}), "doc.capsules[0].trace.steps[0].op", near),
+            (serde_json::json!({"schema": "capsuleer/core@1", "capsules": [{"trace": {"steps": [{"op": "mth"}]}}]}), "doc.capsules[0].trace.steps[0].op", core),
+            (serde_json::json!({"schema": "capsuleer/core@1", "types": [{"logic": {"op": "mth"}}]}), "doc.types[0].logic.op", core),
+            (serde_json::json!({"schema": "capsuleer/core@1", "capsules": [{"logic": {"op": {"name": "mth"}}}]}), "doc.capsules[0].logic.op", core),
+            (serde_json::json!({"schema": "capsuleer/core@1", "ops": [{"name": "mth"}]}), "doc.ops[0].name", core),
+        ] {
+            let mut errors = schemas.structure(&doc, "doc");
+            schemas.suggest_ops(&doc, "doc", &catalogue, &mut errors);
+            let op = errors.iter().find(|e| e.path == at || e.path == format!("{at}.name")).unwrap_or_else(|| panic!("{at}: {errors:?}"));
+            assert_eq!(op.nearest, expected, "{at}");
+        }
+        // Those are every place the installed world document schemas let an op sit, so a schema that gains one
+        // fails here until it has a regression above.
+        fn reach<'a>(schemas: &'a Schemas, sc: &'a Value, base: &'a Value, at: String, stack: &mut Vec<*const Value>, out: &mut BTreeSet<String>) {
+            if !sc.is_object() || stack.contains(&(sc as *const Value)) {
+                return;
+            }
+            stack.push(sc);
+            if let Some(reference) = sc["$ref"].as_str() {
+                let (uri, fragment) = reference.split_once('#').unwrap_or((reference, ""));
+                if let Some(doc) = if uri.is_empty() { Some(base) } else { schemas.docs.get(uri) } {
+                    if doc["$id"] == "urn:capsuleer:capsule:1" && ["/$defs/Op", "/$defs/OpName"].contains(&fragment) {
+                        out.insert(at.clone());
+                    } else if let Some(target) = if fragment.is_empty() { Some(doc) } else { doc.pointer(fragment) } {
+                        reach(schemas, target, doc, at.clone(), stack, out);
+                    }
+                }
+            }
+            if let Some(item) = sc.get("items") {
+                reach(schemas, item, base, format!("{at}[]"), stack, out);
+            }
+            for (k, sub) in entries(&sc["properties"]) {
+                reach(schemas, sub, base, format!("{at}.{k}"), stack, out);
+            }
+            for (_, sub) in entries(&sc["patternProperties"]) {
+                reach(schemas, sub, base, format!("{at}.*"), stack, out);
+            }
+            if sc["additionalProperties"].is_object() {
+                reach(schemas, &sc["additionalProperties"], base, format!("{at}.*"), stack, out);
+            }
+            for key in ["allOf", "anyOf", "oneOf"] {
+                for sub in list(&sc[key]) {
+                    reach(schemas, sub, base, at.clone(), stack, out);
+                }
+            }
+            stack.pop();
+        }
+        let mut found = BTreeSet::new();
+        for tag in DOCUMENT_TYPES {
+            let doc = serde_json::json!({ "schema": tag });
+            let schema = schemas.document_schema(&doc).unwrap_or_else(|| panic!("{tag} has an installed schema"));
+            reach(&schemas, schema, schema, tag.to_string(), &mut vec![], &mut found);
+        }
+        assert_eq!(
+            found,
+            BTreeSet::from([
+                "capsuleer/capsule@1.logic.op", "capsuleer/capsule@1.trace.steps[].op", "capsuleer/capsule-type@1.logic.op",
+                "capsuleer/change-set@1.put[].capsule.logic.op", "capsuleer/change-set@1.put[].capsule.trace.steps[].op",
+                "capsuleer/core@1.capsules[].logic.op", "capsuleer/core@1.capsules[].trace.steps[].op",
+                "capsuleer/core@1.ops[].name", "capsuleer/core@1.types[].logic.op",
+                "capsuleer/package@1.capsules[].logic.op", "capsuleer/package@1.capsules[].trace.steps[].op",
+                "capsuleer/package@1.types[].logic.op", "capsuleer/trace@1.steps[].op",
+            ].map(String::from))
+        );
+        // A change set is one unit: a put whose capsule fails its shape leaves a sound envelope, a put without
+        // replaces_revision doesn't.
+        let mut change = serde_json::json!({"schema": "capsuleer/change-set@1", "id": "probe.edit",
+            "made_by": {"kind": "person", "id": "probe"}, "intent": "Probe the envelope.", "base_world_revision": 0,
+            "check_only": true, "put": [{"capsule": {"schema": "capsuleer/capsule@1"}, "replaces_revision": null}],
+            "delete": [], "text": {}});
+        assert!(!schemas.structure(&change, "change").is_empty());
+        assert!(schemas.envelope_sound(&change, "change"));
+        change["put"][0].as_object_mut().unwrap().remove("replaces_revision");
+        assert!(!schemas.envelope_sound(&change, "change"));
         for directory in ["catalogue", "themes", "examples/valid"] {
             for path in crate::json_files(&root.join(directory)) {
                 let doc: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
