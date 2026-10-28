@@ -45,6 +45,15 @@ class PathTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertTrue(ci_paths.needs_compiled_checks([path]))
 
+    # trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0027 ARC-0009 TST-0010
+    def test_cas_capsules_and_the_capc_pipeline_run_compiled_checks_but_the_failure_log_does_not(self):
+        for path in ("packages/cas/frame.json", "packages/cas/frame/app.json", "scripts/cas_pipeline.py",
+                     "scripts/tests/test_cas_pipeline.py"):
+            with self.subTest(path=path):
+                self.assertTrue(ci_paths.needs_compiled_checks([path]))
+        self.assertFalse(ci_paths.needs_compiled_checks(["packages/cas/failures.yaml", "scripts/failure_log.py",
+                                                        "packages/cas-not/a.json", "packages/other/a.json"]))
+
     def test_mixed_changes_still_run_compiled_checks(self):
         self.assertTrue(ci_paths.needs_compiled_checks(["memory.yaml", "tools/worldgen/README.md", "PRD/prd.yaml"]))
 
@@ -73,12 +82,15 @@ class PathTests(unittest.TestCase):
             if "uses" in step:
                 self.assertRegex(step["uses"], r"^[^@]+@[0-9a-f]{40}$")
             run = step.get("run", "")
-            if "cargo " in run or run.startswith("node "):
+            if "cargo " in run or run.startswith("node ") or "cas_pipeline.py" in run:
                 self.assertEqual(step.get("if"), "steps.paths.outputs.compiled == 'true'")
-            if "validate_traceability.py" in run or "unittest discover" in run:
+            if "validate_traceability.py" in run or "unittest discover" in run or "failure_log.py" in run:
                 self.assertNotIn("if", step)
             if "validate_traceability.py" in run:
                 self.assertEqual(step["env"]["TRACE_BASE"], selection["env"]["TRACE_BASE"])
+        runs = [step.get("run", "") for step in job["steps"]]
+        self.assertIn("python -B scripts/failure_log.py", runs)
+        self.assertGreater(runs.index("python -B scripts/cas_pipeline.py"), runs.index("cargo build --offline"))
 
 
 class GitDiffTests(unittest.TestCase):
