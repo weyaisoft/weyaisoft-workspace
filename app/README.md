@@ -1,8 +1,88 @@
 <!-- trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012 -->
 # The CAS app
 
-The React and Vite app that draws the app image (ARC-0012, IMP-0012). For now it's an empty shell, so the renderer
-ticket starts from a workspace that builds and tests offline.
+The React and Vite app draws a compiled app image (ARC-0012, IMP-0012). Stage one loads a complete image once;
+it does not read a raw world, evaluate logic or connect to the store.
+
+## Load an image
+
+Run `npm run dev` from `app/`, then open the URL Vite prints. The default image is `demo-image.json`.
+To use another emitted file, put it under `app/` and open `/?image=/your-image.json`. A same-origin URL or a
+URL whose server permits browser CORS also works; URL-encode it as the `image` query parameter. Fetch and format
+errors appear as load errors. The reader refuses unknown image formats, mismatched core/setting catalogue
+versions, and missing, malformed or incompatible schema digests before drawing any capsules. It hashes the sorted
+ids of its own indexed schemas reached from the image schema, the schemas used by declared typed values
+(keymap, menu and style), and their transitive `$ref` dependencies. Unused schemas and type-shaped ordinary data
+do not enter the digest. SHA-256 uses Web Crypto; serve the app on localhost or HTTPS. `capc emit` remains
+responsible for schema and semantic validation.
+
+The image does not embed package setting definitions. When a setting's type is unavailable, the reader compares
+the digest against each possible addition of the keymap, menu and style schema roots. Every candidate retains
+the dependencies found in known typed values and uses only the reader's own indexed schema versions. This accepts
+compatible package values without guessing their types from data shape. When all setting types are available,
+there is one exact dependency set. The compiler remains responsible for validating package values.
+
+`?locale=en-GB` selects the image's locale table (the default is `en-GB`). There is no fallback to another locale
+or to raw key text. Missing text is an error inside the capsule that requested it.
+
+`?app=climate.app` selects a compiled root app; otherwise the first app by id is used. Children follow their
+compiled homes unless their fixed `placement.target` is `capsule-id/host`. Invalid targets show an error at the
+compiled home. Only existing compiled capsules and hosts are accepted. Fixed `placement.shown: false` removes
+a capsule and its subtree, and `placement.order` orders siblings, with id breaking ties. The first placed page
+is shown; `?page=page-id` selects another placed page at load time. A dock shows its first placed child in full
+and its other children as compact labels. Page/tab interaction and persisted selections come later.
+
+Settings resolve the image's fixed catalogue, type and own layers, respecting the compiled off/closed layers.
+Shared, personal and override descriptors are not invented values; subscription-backed layers come later.
+The components draw static labels and host contents, plus declared ports for logic nodes and explicitly labelled
+menu items. Table/chart data sources and control kinds are undecided in the current contracts; this stage does
+not fabricate rows, series, values or actions. Logic, generic interaction mechanics and theme tokens remain later work.
+
+## Registry and input contracts
+
+`src/renderers.tsx` contains the registry the engine actually uses: one component for each of the 17 catalogue
+renderer ids. A Vite build plugin compares it with `core.json` and `renderer-contracts.json`, including versions;
+missing components, extra entries and reused components fail the build. Tests run both missing/extra cases
+through Vite's production build.
+
+All current contracts take no `content.props`. The contract reader rejects undeclared inputs before reading their
+values, supplies optional defaults and refuses missing required inputs inside the capsule's boundary. Components
+receive only that resolved input object, never raw `content.props`. Synthetic input contracts exercise defaults,
+required inputs and value checks. New prop kinds require an explicit reader; unknown kinds fail closed.
+
+## Box map
+
+Call `window.capsuleBoxes()` after the image has rendered. It returns an array of:
+
+```text
+{ id, box: { x, y, width, height }, centre: { x, y },
+  corners: { topLeft: { x, y }, topRight: { x, y },
+             bottomRight: { x, y }, bottomLeft: { x, y } } }
+```
+
+Values are page pixels: `getBoundingClientRect()` plus the current scroll offset. Each call measures the registered
+outer elements afresh, including capsule errors and compact dock labels. Hidden/unplaced capsules are absent.
+There is no polling or retained geometry. Every registered outer element has `data-capsule-id` and `data-renderer`;
+host wrappers and renderer markup belong to their enclosing capsule. The function is removed on unmount.
+
+## Rebuild the demo
+
+From the repository root:
+
+```text
+node app/emit-demo.mjs
+```
+
+The script runs `cargo run --offline -p capsule-compiler --bin capc -- emit --output app/demo-image.json`
+from the repository root. The committed image contains the default valid corpus, including the climate app from
+`examples/valid/logic-variables-select.json` and package-defined settings from `examples/valid/package-acme.json`.
+The renderer draws only the selected app's placed subtree; other compiled capsules remain available in the image.
+Do not hand-edit the generated image.
+
+For the lead's browser check, load the default image at widths 1440 and 375 px, check for console errors and
+horizontal overflow, and inspect `window.capsuleBoxes()` before and after scrolling/resizing. Compare ids with
+the drawn `data-capsule-id` elements and check the measured corners against their boxes. Seats verify the map's
+arithmetic with mocked rectangles; actual browser pixels, responsiveness and screenshots require this browser check.
 
 ## Install, build and test (offline)
 
@@ -14,6 +94,9 @@ npm ci --offline --cache vendor/npm
 npm run build
 npm test
 ```
+
+The scripts use Vite's runner config loader: its default bundled loader attempts ancestor-directory discovery
+outside this Windows seat's sandbox. No npm dependencies were added. Vitest stops at its first failure.
 
 React 18, Vite 7 and Vitest 3 follow the Fork's own React template (SpacetimeDB/templates/chat-react-ts at Fork
 build 94), so the Fork's TypeScript SDK can be added later without a React upgrade.

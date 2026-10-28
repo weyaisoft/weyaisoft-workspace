@@ -1,5 +1,146 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
-// Placeholder until the renderer engine draws the app image (IMP-0012).
+import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
+import { renderers, type Renderer } from './renderers'
+import './style.css'
+
+type Point = { x: number; y: number }
+export interface CapsuleBox {
+  id: string
+  box: { x: number; y: number; width: number; height: number }
+  centre: Point
+  corners: { topLeft: Point; topRight: Point; bottomRight: Point; bottomLeft: Point }
+}
+declare global { interface Window { capsuleBoxes?: () => CapsuleBox[] } }
+
+export function measureCapsules(elements: ReadonlyMap<string, HTMLElement>): CapsuleBox[] {
+  return [...elements].filter(([, element]) => element.isConnected).map(([id, element]) => {
+    const rect = element.getBoundingClientRect()
+    const x = rect.left + window.scrollX, y = rect.top + window.scrollY
+    const right = x + rect.width, bottom = y + rect.height
+    return { id, box: { x, y, width: rect.width, height: rect.height },
+      centre: { x: x + rect.width / 2, y: y + rect.height / 2 },
+      corners: { topLeft: { x, y }, topRight: { x: right, y }, bottomRight: { x: right, y: bottom }, bottomLeft: { x, y: bottom } } }
+  })
+}
+
+class CapsuleBoundary extends Component<{ children: ReactNode; reset: unknown }, { error?: Error }> {
+  state: { error?: Error } = {}
+  static getDerivedStateFromError(error: unknown) { return { error: error instanceof Error ? error : new Error(String(error)) } }
+  componentDidUpdate(previous: Readonly<{ children: ReactNode; reset: unknown }>) {
+    if (previous.reset !== this.props.reset && this.state.error) this.setState({ error: undefined })
+  }
+  render() { return this.state.error ? <p role="alert" className="capsule-error">{this.state.error.message}</p> : this.props.children }
+}
+
+interface Scene { children: Map<string, Map<string, string[]>>; errors: Map<string, string> }
+function scene(image: AppImage): Scene {
+  const children: Scene['children'] = new Map(), errors = new Map<string, string>()
+  const order = new Map<string, number>()
+  for (const [id, capsule] of Object.entries(image.capsules)) {
+    if (setting(capsule, 'placement.shown') === false) continue
+    let where
+    try {
+      where = placement(capsule)
+      if (where) {
+        const parent = image.capsules[where.parent]
+        if (!parent || !hostsFor(parent).includes(where.host)) throw Error('Placement names an unknown capsule or host.')
+        if (setting(capsule, 'placement.target') === 'home' && capsule.home?.revision !== parent.declaration.revision)
+          throw Error('The compiled home revision does not match its capsule.')
+      }
+    } catch (error) {
+      errors.set(id, (error as Error).message)
+      // Keep a broken placement's error at its compiled home when that home still exists.
+      if (capsule.home && image.capsules[capsule.home.capsule])
+        where = { parent: capsule.home.capsule, host: capsule.home.host, order: 0 }
+      else where = undefined
+    }
+    if (!where) continue
+    order.set(id, where.order)
+    const hosts = children.get(where.parent) ?? new Map<string, string[]>()
+    hosts.set(where.host, [...(hosts.get(where.host) ?? []), id])
+    children.set(where.parent, hosts)
+  }
+  for (const hosts of children.values()) for (const ids of hosts.values())
+    ids.sort((a, b) => (order.get(a)! - order.get(b)!) || a.localeCompare(b, 'en'))
+  return { children, errors }
+}
+
+interface ImageViewProps {
+  image: AppImage; locale?: string; appId?: string; pageId?: string
+  registry?: Record<string, Renderer>; contracts?: Record<string, Contract>
+}
+export function ImageView({ image, locale = 'en-GB', appId, pageId, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
+  const layout = useMemo(() => scene(image), [image])
+  const elements = useRef(new Map<string, HTMLElement>())
+  useEffect(() => {
+    const measure = () => measureCapsules(elements.current)
+    window.capsuleBoxes = measure
+    return () => { if (window.capsuleBoxes === measure) delete window.capsuleBoxes }
+  }, [image])
+  const roots = Object.entries(image.capsules).filter(([, c]) => c.renderer === 'app' && !c.home).map(([id]) => id).sort()
+  const root = appId ?? roots[0]
+  if (!root || !roots.includes(root)) return <p role="alert">The image has no matching app capsule.</p>
+  if (setting(image.capsules[root], 'placement.shown') === false) return null
+
+  function Content({ id, ancestors, compact }: { id: string; ancestors: string[]; compact: boolean }) {
+    const capsule = image.capsules[id]
+    if (ancestors.includes(id)) throw Error('Placement contains a cycle.')
+    if (layout.errors.has(id)) throw Error(layout.errors.get(id))
+    const RendererComponent = registry[capsule.renderer], contract = contracts[capsule.renderer]
+    if (!Object.hasOwn(registry, capsule.renderer) || !RendererComponent || !contract)
+      throw Error(`Unknown renderer: ${capsule.renderer}.`)
+    if (!object(capsule.settings) || !object(capsule.declaration.type)) throw Error('The compiled capsule fields have not arrived.')
+    const title = text(image, locale, capsule.text?.title_key)
+    const content = capsule.declaration.content
+    if (content !== undefined && !object(content)) throw Error('Renderer content must be an object.')
+    const inputs = resolveProps(capsule.renderer, contract, content && Object.hasOwn(content, 'props') ? content.props : {})
+    if (!Array.isArray(capsule.ports)) throw Error('The compiled ports have not arrived.')
+    const hosts: Record<string, ReactNode> = {}
+    if (!compact) for (const [host, ids] of layout.children.get(id) ?? []) {
+      let visible = ids
+      if (capsule.renderer === 'app') {
+        const pages = ids.filter(child => image.capsules[child].renderer === 'page')
+        const chosen = pageId ?? pages[0]
+        if (pageId && !pages.includes(pageId)) throw Error('The selected page is not placed in this app.')
+        visible = ids.filter(child => image.capsules[child].renderer !== 'page' || child === chosen)
+      }
+      if (visible.some(child => child === id || ancestors.includes(child))) throw Error('Placement contains a cycle.')
+      hosts[host] = <div className={`capsule-host host-${host}`} data-host={host}>{visible.map((child, index) =>
+        <Draw key={child} id={child} ancestors={[...ancestors, id]} compact={capsule.renderer === 'dock' && index !== 0} />)}</div>
+    }
+    return <RendererComponent title={title} inputs={inputs} hosts={hosts} compact={compact}
+      readSetting={name => setting(capsule, name)} word={key => text(image, locale, key)}
+      op={opName(capsule)} ports={capsule.ports} binding={capsule.family?.binding} />
+  }
+  function Draw({ id, ancestors, compact = false }: { id: string; ancestors: string[]; compact?: boolean }) {
+    const capsule = image.capsules[id]
+    return <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={compact ? 'compact' : 'full'}
+      ref={element => { if (element) elements.current.set(id, element); else elements.current.delete(id) }}>
+      <CapsuleBoundary key={locale} reset={capsule}><Content id={id} ancestors={ancestors} compact={compact} /></CapsuleBoundary>
+    </section>
+  }
+  return <Draw id={root} ancestors={[]} />
+}
+
+const defaultImage = new URL('../demo-image.json', import.meta.url).href
 export function App() {
-  return null
+  const query = useMemo(() => new URLSearchParams(window.location.search), [])
+  const [loaded, setLoaded] = useState<{ image?: AppImage; error?: string }>({})
+  useEffect(() => {
+    const controller = new AbortController()
+    async function load() {
+      try {
+        const response = await fetch(query.get('image') ?? defaultImage, { signal: controller.signal })
+        if (!response.ok) throw Error(`Cannot load app image: HTTP ${response.status}.`)
+        const image = await readImage(await response.json())
+        if (!controller.signal.aborted) setLoaded({ image })
+      } catch (error) { if (!controller.signal.aborted) setLoaded({ error: (error as Error).message }) }
+    }
+    void load()
+    return () => controller.abort()
+  }, [query])
+  if (loaded.error) return <p role="alert">{loaded.error}</p>
+  return loaded.image ? <ImageView image={loaded.image} locale={query.get('locale') ?? 'en-GB'}
+    appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} /> : null
 }

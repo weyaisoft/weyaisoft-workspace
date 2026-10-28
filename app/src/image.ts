@@ -1,0 +1,127 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
+import core from '../../capsuleer-schemas/catalogue/core.json'
+import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
+import contracts from '../../capsuleer-schemas/schemas/renderer-contracts.json'
+
+export type Fields = Record<string, unknown>
+export interface Capsule {
+  declaration: { id: string; revision: number; type: { id: string; version: number }; content?: { props?: Fields }; logic?: { op?: Fields } }
+  renderer: string
+  text: { title_key: string }
+  home?: { capsule: string; revision: number; host: string }
+  family?: { binding: { kind: string; key: string } }
+  ports: { name: string; direction: string; value_type: { kind: string; unit?: string } }[]
+  settings: Record<string, { policy: string; layers?: Record<string, { value?: unknown }> }>
+}
+export interface AppImage {
+  schema: 'capsuleer/app-image@1'
+  format_version: 1
+  built_against: { core: number; setting_catalogue: number; schema_index: string }
+  capsules: Record<string, Capsule>
+  text: Record<string, Record<string, { text: string }>>
+}
+export interface Contract {
+  version: number
+  props: Record<string, { required: boolean; default?: unknown; value_type: Fields }>
+}
+export const rendererContracts: Record<string, Contract> = contracts.const.renderers
+export const catalogueRenderers = core.renderers
+const defaults = new Map(catalogue.settings.map(s => [s.id, s.default]))
+
+export function object(value: unknown): value is Fields {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+// This reader checks the image envelope. Per-capsule inputs are checked inside that capsule's boundary.
+// capc remains the compiler and schema validator; loading a raw world here is never supported.
+export async function readImage(value: unknown): Promise<AppImage> {
+  if (!object(value) || value.schema !== 'capsuleer/app-image@1' || value.format_version !== 1)
+    throw Error('Expected a compiled app image in format 1.')
+  const against = value.built_against
+  if (!object(against) || against.core !== core.version || against.setting_catalogue !== catalogue.version)
+    throw Error('The image and renderer catalogue versions differ. Recompile the image.')
+  if (typeof against.schema_index !== 'string' || !/^[a-f0-9]{64}$/.test(against.schema_index))
+    throw Error('The image has no valid schema digest. Recompile the image.')
+  if (!object(value.capsules) || !object(value.text)) throw Error('The image has no capsule or text table.')
+  for (const [id, entry] of Object.entries(value.capsules)) {
+    if (!object(entry) || !object(entry.declaration) || entry.declaration.id !== id)
+      throw Error(`Invalid compiled capsule entry: ${id}.`)
+  }
+  const image = value as unknown as AppImage
+  const { schemaDigests } = await import('./schema-digest')
+  if (!(await schemaDigests(image)).has(against.schema_index))
+    throw Error('The image and renderer schema digests differ. Recompile the image.')
+  return image
+}
+
+export function text(image: AppImage, locale: string, key: string): string {
+  const entry = image.text[locale]?.[key]
+  if (!entry || typeof entry.text !== 'string') throw Error(`Missing text in ${locale}.`)
+  return entry.text
+}
+
+// Store-backed layers are descriptors, not values. Stage one resolves only values actually in the image.
+export function setting(capsule: Capsule, id: string): unknown {
+  const entry = capsule.settings?.[id]
+  if (entry?.policy === 'off') return undefined
+  let value: unknown = defaults.get(id)
+  for (const layer of ['catalogue_default', 'type_default', 'own']) {
+    const fixed = entry?.layers?.[layer]
+    if (fixed && Object.hasOwn(fixed, 'value')) value = fixed.value
+  }
+  return value
+}
+
+function fits(type: Fields, value: unknown): boolean {
+  switch (type.kind) {
+    case 'bool': return typeof value === 'boolean'
+    case 'text': return typeof value === 'string' &&
+      (typeof type.max_bytes !== 'number' || new TextEncoder().encode(value).length <= type.max_bytes) &&
+      (type.format !== 'text_key' || /^[a-z][a-z0-9_-]*(\.[a-z0-9_-]+)*$/.test(value))
+    case 'int': return typeof value === 'number' && Number.isSafeInteger(value) &&
+      (typeof type.min !== 'number' || value >= type.min) && (typeof type.max !== 'number' || value <= type.max)
+    case 'choice': return Array.isArray(type.values) && type.values.includes(value)
+    // No current catalogue renderer declares inputs. New input kinds must get a reader before use.
+    default: throw Error(`Unsupported renderer input kind: ${String(type.kind)}.`)
+  }
+}
+
+export function resolveProps(id: string, contract: Contract, supplied: unknown): Readonly<Fields> {
+  if (!object(supplied)) throw Error(`${id}: content.props must be an object.`)
+  for (const key of Object.keys(supplied))
+    if (!Object.hasOwn(contract.props, key)) throw Error(`${id}: unknown input ${key}.`)
+  const result: Fields = Object.create(null)
+  for (const [name, input] of Object.entries(contract.props)) {
+    if (!Object.hasOwn(supplied, name) && input.required) throw Error(`${id}: missing required input ${name}.`)
+    const value = Object.hasOwn(supplied, name) ? supplied[name] : input.default
+    if (!fits(input.value_type, value)) throw Error(`${id}: invalid input ${name}.`)
+    result[name] = structuredClone(value)
+  }
+  return Object.freeze(result)
+}
+
+export interface Placement { parent: string; host: string; order: number }
+export function placement(capsule: Capsule): Placement | undefined {
+  const target = setting(capsule, 'placement.target')
+  let parent = capsule.home?.capsule, host = capsule.home?.host
+  if (target !== 'home' && target !== undefined) {
+    if (typeof target !== 'string' || !/^[^/]+\/[^/]+$/.test(target))
+      throw Error('Placement target must be home or capsule-id/host.')
+    ;[parent, host] = target.split('/')
+  }
+  if (!parent || !host) return undefined
+  return { parent, host, order: Number(setting(capsule, 'placement.order') ?? 0) }
+}
+
+export function hostsFor(capsule: Capsule): string[] {
+  const type = core.types.find(t => t.id === capsule.declaration.type.id)
+  if (type) return (type.hosts ?? []).map(h => h.name)
+  // Package types share the renderer's declared host vocabulary; they cannot add renderer inputs.
+  return ({ app: ['contents'], page: ['main'], bar: ['body'], frame: ['children'], group: ['members'],
+    dock: ['tabs'], table: ['toolbar', 'filters'], chart: ['toolbar'], logic_graph: ['nodes', 'steps'] } as Record<string, string[]>)[capsule.renderer] ?? []
+}
+
+export function opName(capsule: Capsule): string | undefined {
+  const own = capsule.declaration.logic?.op?.name
+  return typeof own === 'string' ? own : core.types.find(t => t.id === capsule.declaration.type.id)?.logic?.op
+}
