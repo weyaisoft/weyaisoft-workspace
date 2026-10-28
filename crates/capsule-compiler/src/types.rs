@@ -70,7 +70,7 @@ pub(super) fn value(
 // One entry: only unchanged base worlds are reused; each proposed trial is checked afresh.
 #[derive(Default)]
 pub(crate) struct Cache {
-    previous: Option<(u64, Vec<Diagnostic>, Arc<Ports>)>,
+    previous: Option<(u64, Vec<Diagnostic>, Arc<Typed>)>,
 }
 pub(super) fn base(
     w: &World,
@@ -78,9 +78,9 @@ pub(super) fn base(
     errors: &mut Vec<Diagnostic>,
     cache: &mut Cache,
     unchanged: bool,
-) -> Arc<Ports> {
+) -> Arc<Typed> {
     if !unchanged {
-        return Arc::new(check(w, schemas, errors));
+        return Arc::new(typed(w, schemas, errors));
     }
     // Session inputs are immutable. Queuing change sets does not alter any base declaration.
     let key = w.revision;
@@ -91,7 +91,7 @@ pub(super) fn base(
         }
     }
     let mut diagnostics = vec![];
-    let ports = Arc::new(check(w, schemas, &mut diagnostics));
+    let ports = Arc::new(typed(w, schemas, &mut diagnostics));
     errors.extend(diagnostics.iter().cloned());
     cache.previous = Some((key, diagnostics, Arc::clone(&ports)));
     ports
@@ -1151,7 +1151,16 @@ fn values_of(
     }
 }
 
+/// What the types phase hands on: every capsule's resolved ports, and the per-use secret provenance it computed from
+/// them (secret_flow), which confidentiality reuses rather than rebuilding.
+pub(super) struct Typed {
+    pub(super) ports: Ports,
+    pub(super) flow: Provenance,
+}
 pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) -> Ports {
+    typed(w, schemas, errors).ports
+}
+pub(super) fn typed(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) -> Typed {
     let mut values = ValueCache::new();
     for (id, e) in w.table("setting") {
         let d = &e.value;
@@ -1841,9 +1850,11 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
             }
         }
     }
-    all
+    Typed { ports: all, flow }
 }
 pub(super) type PortKey = (String, String);
+/// Which secret capsules' handles each port can carry (secret_flow's result).
+pub(super) type Provenance = BTreeMap<PortKey, BTreeSet<String>>;
 /// Which secret capsules' handles each port can carry: validate.mjs's secretFlow. A handle travels only between
 /// secret-typed ports: along wires, through an op that passes it on, into a used component's interface inputs and back
 /// out of its outputs, from a component's interface input to the members bound to it, and from a return step to its
@@ -1852,7 +1863,7 @@ pub(super) type PortKey = (String, String);
 /// leaves that use's outputs by the summary and also enters the component; a component's outputs reached any other way
 /// leave through every use, except the component a walk last entered. A component met again while its own summary is
 /// being computed sends every input to every output. Polynomial in ports and components, whatever the uses or depth.
-pub(super) fn secret_flow(w: &World, all: &BTreeMap<String, Vec<Value>>) -> BTreeMap<PortKey, BTreeSet<String>> {
+fn secret_flow(w: &World, all: &BTreeMap<String, Vec<Value>>) -> Provenance {
     let key = |id: &str, name: &str| (id.to_string(), name.to_string());
     let secrets = |id: &str| -> Vec<&Value> {
         all.get(id)

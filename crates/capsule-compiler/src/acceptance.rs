@@ -3,6 +3,7 @@
 use super::{confidentiality, logic, nearest, types, World};
 use crate::{entries, integer, list, s, schema::Schemas, Diagnostic, Phase};
 use serde_json::Value;
+use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet};
 
 fn issue(
@@ -31,10 +32,11 @@ fn issue(
 pub(super) struct Cache {
     previous: Option<(u64, Vec<Diagnostic>)>,
 }
-pub(super) fn base(
-    w: &World,
+pub(super) fn base<'a>(
+    w: &'a World,
     schemas: &Schemas,
-    ports: &types::Ports,
+    ports: &'a types::Ports,
+    labels: &OnceCell<confidentiality::Labels<'a>>,
     errors: &mut Vec<Diagnostic>,
     cache: &mut Cache,
     unchanged: bool,
@@ -48,7 +50,7 @@ pub(super) fn base(
         return;
     }
     let mut e = vec![];
-    check(w, schemas, ports, &mut e);
+    check(w, schemas, ports, labels, &mut e);
     if unchanged {
         cache.previous = Some((w.revision, e.clone()));
     }
@@ -424,10 +426,11 @@ fn trace(
         }
     }
 }
-pub(super) fn check(
-    w: &World,
+pub(super) fn check<'a>(
+    w: &'a World,
     schemas: &Schemas,
-    ports: &types::Ports,
+    ports: &'a types::Ports,
+    labels: &OnceCell<confidentiality::Labels<'a>>,
     errors: &mut Vec<Diagnostic>,
 ) {
     for e in w.table("capsule").values() {
@@ -436,12 +439,12 @@ pub(super) fn check(
         }
     }
     let mut values = BTreeMap::new();
-    // Older traces' open records need the confidentiality labels; today's never reach that check.
+    // Older traces' open records need the confidentiality labels; today's never reach that check. The labels are
+    // built here at most once per world and reused by confidentiality.
     let older = |t: &Value| integer(&t["world_revision"]).is_some_and(|r| r < w.revision as f64);
     let labels = (w.traces.iter().any(|e| older(&e.value))
         || w.table("capsule").values().any(|e| e.value["trace"].is_object() && older(&e.value["trace"])))
-    .then(|| confidentiality::labels(w, ports));
-    let labels = labels.as_ref();
+    .then(|| labels.get_or_init(|| confidentiality::labels(w, ports)));
     for e in &w.traces {
         trace(
             w,
@@ -730,7 +733,7 @@ mod tests {
         let schemas = Schemas::default();
         let mut cache = Cache::default();
         let mut first = vec![];
-        base(&w, &schemas, &ports, &mut first, &mut cache, true);
+        base(&w, &schemas, &ports, &OnceCell::new(), &mut first, &mut cache, true);
         assert!(first.is_empty());
         let mut trial = w.clone();
         put(
@@ -752,7 +755,7 @@ mod tests {
             json!({"id":"callee.effect","home":{"capsule":"callee"},"type":{"id":"effect"}}),
         );
         let mut errors = vec![];
-        check(&trial, &schemas, &ports, &mut errors);
+        check(&trial, &schemas, &ports, &OnceCell::new(), &mut errors);
         assert!(errors
             .iter()
             .any(|e| e.code == "X_TEST_STUB_MISSING" && e.message.contains("callee.effect")));
@@ -762,9 +765,9 @@ mod tests {
             .push(json!({"capsule":"callee.effect","outputs":{},"exit":"ok","error_code":null}));
         put(&mut trial, "capsule", "test", t);
         errors.clear();
-        check(&trial, &schemas, &ports, &mut errors);
+        check(&trial, &schemas, &ports, &OnceCell::new(), &mut errors);
         assert!(errors.is_empty(), "{errors:?}");
-        base(&w, &schemas, &ports, &mut errors, &mut cache, true);
+        base(&w, &schemas, &ports, &OnceCell::new(), &mut errors, &mut cache, true);
         assert!(errors.is_empty());
     }
 }

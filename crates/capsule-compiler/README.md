@@ -1,5 +1,6 @@
 <!-- trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 -->
-# Capsule compiler: S3 stage nine
+# Capsule compiler: S3 checks and app-image emission
+<!-- trace: ARC-0011 IMP-0009 REQ-0023 BRN-0022 BRN-0024 BRN-0028 -->
 
 This stage ports parse, schema checking, reference resolution, types, static logic,
 text, family binding, catalogue evolution, ownership and access policy, test/trace
@@ -241,7 +242,12 @@ Already ported before this stage and reused: today's trace records' secret metad
 (`T_SECRET_RECORD`) and unresolved provenance near a secret (`T_SECRET_UNRESOLVED`) in
 types; older outcome and port shapes in acceptance. One helper (`Labels::must_redact`)
 decides whether a record must be redacted for both phases, so an older record that had
-to be redacted is refused for that, not as a changed port shape. Mirrored constants
+to be redacted is refused for that, not as a changed port shape. Nothing is computed
+twice: types hands on the per-use provenance it already built (`Typed`), so
+confidentiality reads it rather than rebuilding it, and each world's labels are built
+once, by whichever of acceptance (only for older traces) or confidentiality needs them
+first, and shared. The labels graph numbers its nodes as they're first named, keyed by
+names borrowed from the world, so no node or edge copies a string. Mirrored constants
 (the press gesture, the change event and the component kinds) have a two-way parity
 test; `EVENT_WAITS` is shared with types. Revision reads use the shared integer helper.
 
@@ -250,9 +256,65 @@ The stage-nine differential compares eleven phase verdicts and the whole verdict
 disagreements: 397 corpus entries (53 valid, 344 refused) and 226 supplemental cases.
 Eight focused probes cover half and open outcomes, a decision recorded twice, an older
 trace naming a later secret revision (and its accepted control), and derived values
-recorded open today and on older traces, one with an ill-typed value. On this
-linux-host host the differential took 62.4 seconds, against 59.7 seconds for main's
-unchanged differential on the same host, so the phase adds about 3 seconds.
+recorded open today and on older traces, one with an ill-typed value.
+
+Timing on the linux-host host, which gives the harness two workers: main's unchanged
+differential took 59.7 seconds; round one took 61.0, 62.4 and 62.76 (under Cargo)
+seconds; with the reuse above it took 61.4 seconds, and the timing under Cargo is
+reported with the ticket. There the phase was never the cost: across a whole run its
+own work is 1.58 seconds over 204 worlds (about 7.7 ms each, against 13 ms for the
+string-keyed labels alone in round one, plus a rebuilt provenance and, in older and
+change-set trials, a second labels pass). Change-set trials dominate the run: each
+re-resolves and re-types its whole trial world (34 and 38 ms in a debug build),
+together about 15 of the corpus's 35 native seconds. The lead's PC measures the
+budget.
+
+## App image and source map
+
+`capc emit --output target/app-image.json [--schemas DIR] [FILE ...]` checks the same
+snapshot as `check`, then writes canonical UTF-8 JSON with one closing line feed.
+The source map is embedded: compiled ports, settings and layers, graph nodes,
+wires, edges, states, transitions and text entries carry their source pointers.
+Declarations remain exactly as written. Residual capsule references are walked by
+their declared value types and pinned; ordinary data that happens to look like an
+id remains data. Family intent and description are expanded without replacing a
+member's title. Renderer ids come from the type; capabilities are empty as the
+image contract requires until IMP-0026 supplies them.
+
+Settings carry the six ordered layer descriptors and lock/scope closures, rather
+than a stored resolved-value cache. The shared/personal/override stores remain
+runtime inputs. Programs receive deterministic topological evaluation orders
+(stateful inputs break current-evaluation dependencies); scripts retain all flow
+edges, catch filters, data wires and cleanup entries; machines retain states,
+actions in run order, priority-sorted transitions, guards and owned nodes.
+Text tables include locale and package declarations. Catalogue versions and the
+digest of the image's declared-value schema dependencies identify the contract.
+Schema, catalogue, type and package references use names, never list positions.
+Canonical ordering uses UTF-16 keys and ECMAScript number spellings. Exact decimals
+stay strings, and secret declarations retain handles, never secret values.
+
+Emission requires the complete checker to accept. A refusal exits 1 with the usual
+diagnostics and leaves the output absent or unchanged. An argument or output I/O
+error exits 2. Parent directories must already exist. The library's `emit` function
+returns the same bytes; sessions retain an emission snapshot only when requested.
+Queued change sets are checked proposals; emission describes the loaded declarations,
+and does not apply or save those proposals.
+
+With confidentiality ported (ticket 353) the remaining-checks stop is gone, so emission
+now runs once every check passes. The whole valid corpus passes every check but is
+refused at emission: the image schema's `Port` has no `secret` field, and
+observability's confidential ports carry `"secret": true` (`E_EMIT_SCHEMA` at
+`$.capsules.observability.branch_script.ports[0]`). That gap between the capsule and
+image schemas is left for its own ticket, since dropping the flag would lose a
+port's confidentiality. Emitted alone (catalogue, core and one example), 22 of the 53
+valid examples emit an image, each passing capc's own image-schema check before it is
+written; observability.json is refused for the same `secret` field, and the other 30
+are refused before emission because, alone, they lack declarations other examples
+supply. Direct phase tests still build worlds without bypassing the CLI gate:
+alerts/errors, programs/loops/families, machines, packages and secret handles. They
+check the image schema, source targets, typed pins, locks, reference digest parity,
+repeat determinism and reversed document loading. CLI tests verify refusals preserve
+an existing file.
 
 ## Differential results and regressions
 
@@ -394,5 +456,5 @@ Every check `validate.mjs` makes of a world is ported, at corpus parity. What st
 separates `capc` from replacing `validate.mjs` is IMP-0008's work: checking each change
 set as one unit, drawing nearest-name suggestions from the catalogue's ops, events,
 effects, types and schema index, and then retiring `validate.mjs` and moving its examples
-to the compiler's tests. Runtime execution, saving changes, images and type generation
-are outside this stage.
+to the compiler's tests. Runtime execution, saving changes and type generation are
+outside this stage.

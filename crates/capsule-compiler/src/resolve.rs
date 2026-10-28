@@ -2,6 +2,7 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014
 // trace: TST-0007 BRN-0022 BRN-0024 BRN-0028
 //! Name lookup and private trial worlds. Value/port compatibility and execution graphs belong to later phases.
+// trace: ARC-0011 IMP-0009 REQ-0023
 use crate::{entries, integer, list, s, schema::Schemas, Diagnostic, Phase};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -21,6 +22,8 @@ mod access;
 mod acceptance;
 #[path = "confidentiality.rs"]
 mod confidentiality;
+#[path = "emit.rs"]
+mod emit;
 #[derive(Default)]
 pub(crate) struct CheckCache {
     resolved: Option<(u64, Vec<Diagnostic>)>,
@@ -32,6 +35,23 @@ pub(crate) struct CheckCache {
     policy: access::Cache,
     acceptance: acceptance::Cache,
     confidentiality: confidentiality::Cache,
+    capture_emit: bool,
+    emit_world: Option<(World, Vec<(String, Value)>)>,
+}
+impl CheckCache {
+    pub(crate) fn capture_image(&mut self, enabled: bool) {
+        self.capture_emit = enabled;
+        if enabled { self.emit_world = None; }
+    }
+    pub(crate) fn image(&mut self, schemas: &Schemas) -> Result<Vec<u8>, Vec<Diagnostic>> {
+        let Some((world, documents)) = self.emit_world.take() else {
+            let mut e = Diagnostic::new(Phase::Emit, "E_EMIT_SNAPSHOT", "", "$", "no checked snapshot was retained");
+            e.fix = "Run the complete checker before emitting an image.".into();
+            return Err(vec![e]);
+        };
+        let image = emit::build(&world, &documents, schemas)?;
+        Ok(format!("{}\n", crate::canonical::json(&image)).into_bytes())
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -1392,7 +1412,10 @@ pub fn check(
         errors.extend(refusals);
     }
     if errors.is_empty() {
-        let ports = types::base(&w, schemas, &mut type_errors, &mut cache.typed, unchanged);
+        let typed = types::base(&w, schemas, &mut type_errors, &mut cache.typed, unchanged);
+        let ports = &typed.ports;
+        // Built once per world, when acceptance (for older traces) or confidentiality first needs them.
+        let labels = std::cell::OnceCell::new();
         if type_errors.is_empty() {
             logic::base(&w, schemas, &ports, &mut logic_errors, &mut cache.logic, unchanged);
             if logic_errors.is_empty() {
@@ -1402,9 +1425,9 @@ pub fn check(
                     if family_errors.is_empty() && catalogue_errors.is_empty() {
                         access::base(&w, &mut policy_errors, &mut cache.policy, unchanged);
                         if policy_errors.is_empty() {
-                            acceptance::base(&w, schemas, &ports, &mut acceptance_errors, &mut cache.acceptance, unchanged);
+                            acceptance::base(&w, schemas, ports, &labels, &mut acceptance_errors, &mut cache.acceptance, unchanged);
                             if acceptance_errors.is_empty() {
-                                confidentiality::base(&w, &ports, &mut confidentiality_errors, &mut cache.confidentiality, unchanged);
+                                confidentiality::base(&w, &typed, &labels, &mut confidentiality_errors, &mut cache.confidentiality, unchanged);
                             }
                         }
                     }
@@ -1554,9 +1577,11 @@ pub fn check(
         }
         trial.resolve(schemas, &mut errors);
         if errors.is_empty() {
-            let ports = types::check(&trial, schemas, &mut type_errors);
+            let typed = types::typed(&trial, schemas, &mut type_errors);
+            let ports = &typed.ports;
+            let labels = std::cell::OnceCell::new();
             if type_errors.is_empty() {
-                logic::check(&trial, schemas, &ports, &mut logic_errors);
+                logic::check(&trial, schemas, ports, &mut logic_errors);
                 if logic_errors.is_empty() {
                     text::check(&trial, &mut text_errors);
                     if text_errors.is_empty() {
@@ -1564,9 +1589,9 @@ pub fn check(
                         if family_errors.is_empty() && catalogue_errors.is_empty() {
                             access::check(&trial, &mut policy_errors);
                             if policy_errors.is_empty() {
-                                acceptance::check(&trial, schemas, &ports, &mut acceptance_errors);
+                                acceptance::check(&trial, schemas, ports, &labels, &mut acceptance_errors);
                                 if acceptance_errors.is_empty() {
-                                    confidentiality::check(&trial, &ports, &mut confidentiality_errors);
+                                    confidentiality::check(&trial, &typed, &labels, &mut confidentiality_errors);
                                 }
                             }
                         }
@@ -1574,6 +1599,9 @@ pub fn check(
                 }
             }
         }
+    }
+    if cache.capture_emit && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty()) {
+        cache.emit_world = Some((w, documents.to_vec()));
     }
     if errors.is_empty() {
         if !type_errors.is_empty() { type_errors }
