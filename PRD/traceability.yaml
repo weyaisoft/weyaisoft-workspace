@@ -60673,7 +60673,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the section documents.
-  reviewed_sha256: c1e37dbc2d461339e33839a2cb6710f952dbf50a27640e6d8a6961b7f6a14315
+  reviewed_sha256: e233ecd9629563d37bad9183f340847eb212e22d64300cd6d9f800b125684338
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
