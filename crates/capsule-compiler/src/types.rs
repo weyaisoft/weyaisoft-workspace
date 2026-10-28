@@ -8,8 +8,10 @@ use crate::{
 };
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 type ValueCache = BTreeMap<(String, String), Vec<Diagnostic>>;
+pub(super) type Ports = BTreeMap<String, Vec<Value>>;
 const ORDER: &[&str] = &["ctrl", "alt", "shift", "meta"];
 const ORDERED: &[&str] = &["int", "decimal", "duration", "timestamp", "date", "time_of_day"];
 const RESERVED: &[&str] = &[
@@ -67,7 +69,7 @@ fn value(
 // One entry: only unchanged base worlds are reused; each proposed trial is checked afresh.
 #[derive(Default)]
 pub(crate) struct Cache {
-    previous: Option<(u64, Vec<Diagnostic>)>,
+    previous: Option<(u64, Vec<Diagnostic>, Arc<Ports>)>,
 }
 pub(super) fn base(
     w: &World,
@@ -75,23 +77,23 @@ pub(super) fn base(
     errors: &mut Vec<Diagnostic>,
     cache: &mut Cache,
     unchanged: bool,
-) {
+) -> Arc<Ports> {
     if !unchanged {
-        check(w, schemas, errors);
-        return;
+        return Arc::new(check(w, schemas, errors));
     }
     // Session inputs are immutable. Queuing change sets does not alter any base declaration.
     let key = w.revision;
-    if let Some((old, diagnostics)) = &cache.previous {
+    if let Some((old, diagnostics, ports)) = &cache.previous {
         if *old == key {
             errors.extend(diagnostics.iter().cloned());
-            return;
+            return Arc::clone(ports);
         }
     }
     let mut diagnostics = vec![];
-    check(w, schemas, &mut diagnostics);
+    let ports = Arc::new(check(w, schemas, &mut diagnostics));
     errors.extend(diagnostics.iter().cloned());
-    cache.previous = Some((key, diagnostics));
+    cache.previous = Some((key, diagnostics, Arc::clone(&ports)));
+    ports
 }
 
 fn issue(
@@ -164,7 +166,7 @@ fn normalise(vt: &Value) -> Value {
     }
     v
 }
-fn same_type(a: &Value, b: &Value) -> bool {
+pub(super) fn same_type(a: &Value, b: &Value) -> bool {
     same(&normalise(a), &normalise(b))
 }
 fn units(w: &World, vt: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnostic>) {
@@ -757,7 +759,7 @@ fn declared(w: &World, c: &Value) -> Vec<Value> {
         .cloned()
         .collect()
 }
-fn container<'a>(w: &'a World, c: &Value) -> Option<&'a Value> {
+pub(super) fn container<'a>(w: &'a World, c: &Value) -> Option<&'a Value> {
     let mut p = w.get("capsule", s(&c["home"]["capsule"]));
     let mut seen = BTreeSet::new();
     while let Some(v) = p {
@@ -1118,7 +1120,7 @@ fn values_of(
     }
 }
 
-pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) {
+pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) -> Ports {
     let mut values = ValueCache::new();
     for (id, e) in w.table("setting") {
         let d = &e.value;
@@ -1747,6 +1749,7 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
             }
         }
     }
+    all
 }
 
 #[cfg(test)]

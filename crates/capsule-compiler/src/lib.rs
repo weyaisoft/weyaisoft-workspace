@@ -1,6 +1,6 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014
-//! Native parse, schema, resolve and types checks. Logic and text remain explicitly unavailable.
+//! Native checks through logic. Text, confidentiality and trace acceptance remain unavailable.
 mod pattern;
 mod resolve;
 mod schema;
@@ -302,11 +302,11 @@ impl Session {
         }
         // A resolved world is not a checked world. Never accept while later phases are missing.
         let mut refusal = Diagnostic::new(
-            Phase::Logic,
+            Phase::Text,
             "C_PHASE_UNIMPLEMENTED",
             "",
             "$",
-            "Rust logic and text checks have not been ported; this spike cannot accept a world.",
+            "Text, confidentiality and remaining trace checks have not been ported; this spike cannot accept a world.",
         );
         refusal.fix="Complete the semantic port and pass the differential corpus before using capc as a build gate.".into();
         stop(vec![refusal], count)

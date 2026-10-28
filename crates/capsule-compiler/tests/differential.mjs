@@ -154,6 +154,41 @@ function isTypes(error, world) {
   if ([...world.ops.keys()].some(name => message.startsWith(name + "'s ") || message.startsWith(name + ' has no port ') || message.startsWith(name + ' needs its ') || message.startsWith(name + ' cannot resolve type of port '))) return true
   return false
 }
+// Static graph/run rules only. Test execution expectations, UI policy, confidentiality and traces remain deferred.
+function isLogic(error, world) {
+  const separator = error.indexOf(': '), label = error.slice(0, separator), message = error.slice(separator + 2)
+  if (/^trace |^test /.test(label)) return false
+  if (/ effective action op /.test(label)) return true
+  return [
+    /^wire |^input .*more than one writer|^wires make a loop|^required input /,
+    /^\S+ has no port |^\S+\.\S+ is an .* port, wired as |^the verdict must be/,
+    /^only a (?:program|script|state_machine)|^only a program, script|^state_machine requires|^machine /,
+    /^flow (?:starts|leads)|^finally entry |^a finally exit |^finally path |^catch exits |^codes are only|^exit .*leads to more than one/,
+    /^\S+ \([^)]*\) has no .* exit$|^a script needs a trigger|^the flow loops|^step .*can't be reached|^multi-way branch /,
+    /^script directly re-triggers|^loop index |^timer_cancel .*must follow/,
+    /^may run up to .*effects|^program may emit|^script must declare max_effects/,
+    /^has .*nodes, over logic.max_nodes|^use depth |^.* fan (?:in|out) .*over logic.max_fan_/,
+    /^uses itself, directly|^set by more than one script/,
+    /^period .*below logic.min_period_ms|^timeout_ms |^missing timeout setting/,
+    /^branch exits must|^branch cases must|^a port is bound twice|^binding reads .*a local variable/,
+    /^a local variable lives|^(?:state_get|state_set) cannot access local|^timer_(?:start|cancel) requires|^timer_start must wire/,
+    /^fail runs on |^a step capsule runs|^\S+ is a script step; only|^a \S+ step lives inside/,
+    /^a (?:event|button|clock|change) trigger|^an (?:event|button) trigger|^variable change triggers|^change trigger cannot observe/,
+    /^source and field are only|^every_ms is only|^ref is only/,
+    /^effect .*moves money|^effect .*needs approval|^effect .*can move money|^compensation .*must be|^compensation chain is recursive/,
+    /^moves money, so|^request handler always|^emit names .*which only|^emit cannot lower|^emit must declare/,
+    /^use each and max_items|^type .*has logic switched off/,
+  ].some(pattern => pattern.test(message))
+}
+function project(errors, world) {
+  const result = { resolve: [], types: [], logic: [] }
+  for (const error of errors) {
+    if (isResolve(error, world)) result.resolve.push(error)
+    else if (isTypes(error, world)) result.types.push(error)
+    else if (isLogic(error, world)) result.logic.push(error)
+  }
+  return result
+}
 let referenceBaseline
 const referenceMeaning = new Map()
 function referenceResolve(files, revision = 0) {
@@ -171,26 +206,26 @@ function referenceResolve(files, revision = 0) {
   const unchanged = extra.every(path => document(path).tag === 'capsuleer/change-set@1')
   if (unchanged && !referenceMeaning.has(revision)) referenceMeaning.set(revision, meaning(world))
   const semantic = unchanged ? referenceMeaning.get(revision) : meaning(world)
-  const result = [...errors, ...semantic].filter(e => isResolve(e, world))
-  const types = [...errors, ...semantic].filter(e => !isResolve(e, world) && isTypes(e, world))
+  const projected = project([...errors, ...semantic], world)
   for (const { doc, label } of world.changeSets) {
     const trial = structuredClone(world)
     for (const { capsule } of doc.put) trial.capsules.set(capsule.id, capsule)
     for (const { id } of doc.delete) trial.capsules.delete(id)
     const diagnostics = checkChangeSet(world, doc, label).map(e => e.startsWith(label + ': ') ? e.slice(label.length + 2) : e)
-    result.push(...diagnostics.filter(e => isResolve(e, trial)))
-    types.push(...diagnostics.filter(e => !isResolve(e, trial) && isTypes(e, trial)))
+    const result = project(diagnostics, trial)
+    for (const phase of ['resolve', 'types', 'logic']) projected[phase].push(...result[phase])
   }
-  return { resolve: result, types }
+  return projected
 }
 function reference(files, revision = 0) {
   const documents = [...schemas, ...files].map(document)
   // Schema documents are loaded/audited by the reference module at import; do not validate them as world documents.
   const parse = documents.every(d => d.parse.length === 0)
   const schema = parse ? files.every(path => document(path).schema.length === 0) : null
-  const errors = schema ? referenceResolve(files, revision) : { resolve: [], types: [] }
+  const errors = schema ? referenceResolve(files, revision) : { resolve: [], types: [], logic: [] }
   const resolved = schema ? errors.resolve.length === 0 : null
-  return { parse, schema, resolve: resolved, types: resolved ? errors.types.length === 0 : null, errors }
+  const typed = resolved ? errors.types.length === 0 : null
+  return { parse, schema, resolve: resolved, types: typed, logic: typed ? errors.logic.length === 0 : null, errors }
 }
 let worker, responses
 async function native(args) {
@@ -221,18 +256,19 @@ function verdict(errors) {
   }
   const phase = errors[0].phase
   assert(errors.every(e => e.phase === phase), 'a refusing phase must stop all later phases')
-  assert(['parse', 'schema', 'resolve', 'types', 'logic'].includes(phase), `unexpected phase ${phase}`)
-  if (phase === 'logic') assert(errors.every(e => e.code === 'C_PHASE_UNIMPLEMENTED'))
+  assert(['parse', 'schema', 'resolve', 'types', 'logic', 'text'].includes(phase), `unexpected phase ${phase}`)
+  if (phase === 'text') assert(errors.every(e => e.code === 'C_PHASE_UNIMPLEMENTED'))
   assert(errors.every(e => typeof e.fix === 'string' && e.fix && Array.isArray(e.nearest)))
   return { parse: phase !== 'parse', schema: phase === 'parse' ? null : phase !== 'schema',
     resolve: ['parse', 'schema'].includes(phase) ? null : phase !== 'resolve',
-    types: ['parse', 'schema', 'resolve'].includes(phase) ? null : phase !== 'types', errors }
+    types: ['parse', 'schema', 'resolve'].includes(phase) ? null : phase !== 'types',
+    logic: ['parse', 'schema', 'resolve', 'types'].includes(phase) ? null : phase !== 'logic', errors }
 }
 let checked = 0
-const agreements = { corpus: { parse: 0, schema: 0, resolve: 0, types: 0 }, probes: { parse: 0, schema: 0, resolve: 0, types: 0 } }
+const agreements = { corpus: { parse: 0, schema: 0, resolve: 0, types: 0, logic: 0 }, probes: { parse: 0, schema: 0, resolve: 0, types: 0, logic: 0 } }
 function compare(label, expected, actual) {
   checked++
-  for (const phase of ['parse', 'schema', 'resolve', 'types']) {
+  for (const phase of ['parse', 'schema', 'resolve', 'types', 'logic']) {
     assert.equal(actual[phase], expected[phase],
       `${label}: ${phase} disagreement after ${checked} cases (stopping at first failure)\n` +
       `validate.mjs: ${JSON.stringify(expected)}\ncapc: ${JSON.stringify(actual)}`)
@@ -240,7 +276,7 @@ function compare(label, expected, actual) {
       agreements[label.startsWith('valid/') || label.startsWith('invalid/') ? 'corpus' : 'probes'][phase]++
     }
   }
-  if (checked % 25 === 0) console.log(`Checked ${checked} cases; parse/schema/resolve/types disagreements: 0`)
+  if (checked % 25 === 0) console.log(`Checked ${checked} cases; parse/schema/resolve/types/logic disagreements: 0`)
 }
 
 const temporary = mkdtempSync(join(tmpdir(), 'capsule-compiler-phases-'))
@@ -370,7 +406,7 @@ try {
     assert.equal(result.status, 2, 'malformed batch requests are usage errors')
   }
 
-  // No world is accepted: even a baseline whose ported phases agree must refuse at logic.
+  // No world is accepted: even a baseline whose ported phases agree must refuse at text.
   const baseline = await native([])
   compare('baseline', reference(files), baseline)
   assert(baseline.errors.every(e => e.code === 'C_PHASE_UNIMPLEMENTED'))
@@ -390,6 +426,40 @@ try {
     const copy = structuredClone(value); delete copy.label; return copy
   }
   const op = c => c.logic?.op ?? { name: world.types.get(c.type.id)?.logic?.op }
+  for (const [name, predicate, edit, code, valid, floatField] of [
+    ['wire-port', c => c.wires?.length, c => { c.wires[0].to.port = 'phaseprobe_absent' }, 'L_WIRE_PORT', false],
+    ['flow-exit', c => op(c).name === 'script' && c.flow?.length,
+      c => { c.flow[0].exit = 'phaseprobe_absent' }, 'L_FLOW_EXIT', false],
+    ['flow-cycle', c => op(c).name === 'script' && c.flow?.length,
+      c => { c.flow.push({ ...c.flow[0], to: c.flow[0].from }) }, 'L_FLOW_CYCLE', false],
+    ['inherited-node-limit', c => op(c).name === 'program' && c.values?.['logic.max_nodes'],
+      c => { delete c.logic; c.values['logic.max_nodes'] = 1 }, 'L_NODE_LIMIT', false, 'logic.max_nodes'],
+    ['inherited-node-boundary', c => op(c).name === 'program' && c.values?.['logic.max_nodes'],
+      c => { delete c.logic; c.values['logic.max_nodes'] = 100 }, null, true, 'logic.max_nodes'],
+    ['joined-loop-budget', c => op(c).name === 'script' && op(c).max_effects === 4 && c.flow?.some(f => f.exit === 'body'),
+      c => { c.logic.op.max_effects = 3 }, 'L_EFFECT_BUDGET', false, 'max_effects'],
+  ]) {
+    const capsule = sample(predicate); edit(capsule)
+    capsule.revision++
+    const doc = { schema: 'capsuleer/change-set@1', id: 'logicprobe.edit',
+      made_by: { kind: 'agent', id: 'builder' }, intent: 'Check static graph rules.',
+      base_world_revision: 0, check_only: true, put: [{ capsule, replaces_revision: capsule.revision - 1 }], delete: [], text: {} }
+    let source = JSON.stringify(doc)
+    if (floatField) source = source.replace('"' + floatField + '":' + (floatField === 'max_effects' ? 3 : valid ? 100 : 1),
+      match => match + 'e0')
+    const path = join(temporary, 'logic-' + name + '.json')
+    assert.deepEqual(structure(parseJson(source), name), [])
+    writeFileSync(path, source)
+    const pending = native([path]), expected = reference([...files, path]), actual = await pending
+    assert.equal(expected.types, true, name); assert.equal(expected.logic, valid, name)
+    compare('logic-' + name, expected, actual)
+    if (code) {
+      const refusal = actual.errors.find(e => e.code === code && e.capsule === capsule.id)
+      assert(refusal, name)
+      if (['L_WIRE_PORT', 'L_FLOW_EXIT'].includes(code)) assert(refusal.nearest.length, name)
+    }
+  }
+  assert.equal((await native([])).logic, true, 'failed graph trials leave the baseline unchanged')
   const change = capsule => ({ schema: 'capsuleer/change-set@1', id: 'resolveprobe.edit',
     made_by: { kind: 'person', id: 'probe' }, intent: 'Check compiler reference resolution.',
     base_world_revision: 0, check_only: true, put: [{ capsule: { ...capsule, revision: capsule.revision + 1 },
@@ -635,7 +705,7 @@ try {
     // never combine unrelated change sets or packages into one resolve probe.
     const pending = schema ? native([paths[i]]) : null
     const expected = reference([...files, path])
-    const actual = schema ? await pending : { parse, schema, resolve: null, types: null,
+    const actual = schema ? await pending : { parse, schema, resolve: null, types: null, logic: null,
       errors: [...syntaxErrors, ...schemaErrors].filter(e => matches(e, paths[i])) }
     compare(`invalid/${basename(path)}`, expected, actual)
   }
@@ -649,6 +719,6 @@ try {
   assert(resolve(temporary).startsWith(resolve(tmpdir()) + sep), 'cleanup stays inside the temporary directory')
   rmSync(temporary, { recursive: true, force: true })
 }
-console.log(`PASS corpus parse: ${agreements.corpus.parse} agreements; schema: ${agreements.corpus.schema} agreements; resolve: ${agreements.corpus.resolve} agreements; types: ${agreements.corpus.types} agreements; disagreements: 0`)
-console.log(`PASS supplemental parse: ${agreements.probes.parse} agreements; schema: ${agreements.probes.schema} agreements; resolve: ${agreements.probes.resolve} agreements; types: ${agreements.probes.types} agreements; disagreements: 0`)
-if (!probesOnly) console.log(`PASS ${VALID.length} valid and ${invalid.length} refused corpus entries; logic and text remain unported`)
+console.log(`PASS corpus parse: ${agreements.corpus.parse} agreements; schema: ${agreements.corpus.schema} agreements; resolve: ${agreements.corpus.resolve} agreements; types: ${agreements.corpus.types} agreements; logic: ${agreements.corpus.logic} agreements; disagreements: 0`)
+console.log(`PASS supplemental parse: ${agreements.probes.parse} agreements; schema: ${agreements.probes.schema} agreements; resolve: ${agreements.probes.resolve} agreements; types: ${agreements.probes.types} agreements; logic: ${agreements.probes.logic} agreements; disagreements: 0`)
+if (!probesOnly) console.log(`PASS ${VALID.length} valid and ${invalid.length} refused corpus entries; confidentiality, trace acceptance and text remain unported`)
