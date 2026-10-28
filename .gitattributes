@@ -3,3 +3,4 @@
 .githooks/* text eol=lf
 *.bundle binary
 vendor/** -text
+fork/vendor/** -text
