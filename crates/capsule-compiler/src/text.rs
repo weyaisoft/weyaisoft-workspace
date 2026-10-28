@@ -1,5 +1,6 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
 //! Base-locale references and capsule intent/description checks.
+// trace: ARC-0014 IMP-0010 BRN-0023 BRN-0039
 // trace: IMP-0008 REQ-0025 REQ-0026
 use super::{nearest, World};
 use crate::{entries, list, pattern::whitespace, s, Diagnostic, Phase};
@@ -57,6 +58,10 @@ fn issue(
     errors.push(d);
 }
 impl State {
+    pub(super) fn affected(&self, change: &Value) -> BTreeSet<String> {
+        let Some(keys) = change["text"][BASE_LOCALE].as_object() else { return BTreeSet::new(); };
+        self.keys.iter().filter(|r| keys.contains_key(&r.key) && !r.capsule.is_empty()).map(|r| r.capsule.clone()).collect()
+    }
     pub(super) fn add(&mut self, doc: &Value, path: &str) {
         let tag = s(&doc["schema"]);
         if tag == "capsuleer/change-set@1" {
@@ -242,6 +247,7 @@ pub(super) fn check(w: &World, errors: &mut Vec<Diagnostic>) {
     let base = w.text.locales.get(BASE_LOCALE).unwrap_or(&empty);
     let mut suggestions: BTreeMap<&str, Vec<String>> = BTreeMap::new();
     for reference in &w.text.keys {
+        if w.selected.as_ref().is_some_and(|ids| !reference.capsule.is_empty() && !ids.contains(&reference.capsule)) { continue; }
         if !base.contains_key(&reference.key) {
             issue(
                 errors,
@@ -256,7 +262,7 @@ pub(super) fn check(w: &World, errors: &mut Vec<Diagnostic>) {
                 .clone();
         }
     }
-    for (id, entry) in w.table("capsule") {
+    for (id, entry) in w.capsules() {
         let c = &entry.value;
         let path = &entry.path;
         if c.get("family").is_none() {
