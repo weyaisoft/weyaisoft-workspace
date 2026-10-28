@@ -105,3 +105,21 @@ saving call at each size, three times. It appends host read/check/write/total sp
 linear-memory page observations to the same JSON, retaining native evidence and any first failure. A completed
 host call establishes that invocation stayed within the enforced fuel budget; missing/trapped calls remain failures
 or unknowns, never inferred successes. Review the appended observations and refresh the trace hash before committing.
+
+## Host results (lead, 2026-10-28)
+
+The lead ran `run-fork.py` on ticket 550's final commit (13ce833) against a fresh Fork build-94 standalone on
+127.0.0.1:3299, with a server-issued login in a separate CLI config. The raw file is
+[results-host-build94.json](results-host-build94.json). Three runs per size; each call is one change set, timed
+inside the module.
+
+| Capsules | Accepted call | Refused call | Peak linear memory |
+|---:|---:|---:|---:|
+| 2,000 | 0.943-0.979 s | 1.019-1.065 s | 59.1 MiB |
+| 10,000 | 4.389-4.704 s | 4.691-5.152 s | 259.2 MiB |
+| 50,000 | not reached | not reached | not reached |
+
+At 50,000 capsules the load's final full-world check failed with HTTP 402 "Module energy budget exhausted": one
+full check of that world doesn't fit a reducer call's fuel on build 94. Rebuilding and re-checking the whole world
+per call therefore fits up to about 10,000 capsules, at seconds per write, and fails outright by 50,000. The store
+needs the persisted checked state that ticket 579 builds; ARC-0014 stays draft until the store uses it.
