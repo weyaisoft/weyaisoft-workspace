@@ -1116,6 +1116,14 @@ function meaning(world, resolvedPorts) {
         else if (v.audience !== 'shared') E(L, `binding reads ${b.source.ref}, a local variable; wire it inside its program or script instead`)
         else if (p && !sameType(p.value_type, v.value_type)) E(L, `port ${b.port} is ${JSON.stringify(p.value_type)} but variable ${b.source.ref} is ${JSON.stringify(v.value_type)}`)
       }
+      // No setting, variable or event value is a secret, so a secret port is bound only to its component's secret
+      // input of the same purpose.
+      const bound = ports.find(x => x.name === b.port)
+      if (bound?.value_type?.kind === 'secret') {
+        const owner = b.source.kind === 'context' && container(id)
+        const source = owner && portsOf(owner).find(x => x.direction === 'in' && x.name === b.source.ref)
+        if (!source || !sameType(source.value_type, bound.value_type)) E(L, `port ${b.port} takes a secret; bind it only to a ${bound.value_type.purpose} secret input of its component`)
+      }
     }
     if (c.logic) {
       const o = op(c)
@@ -2474,6 +2482,12 @@ if (args.length) {
       p.effects.set('vault.copy', { ...p.effects.get('vault.post_status'), id: 'vault.copy' })
       p.capsules.get('vault.report.post').logic.op.action = 'vault.copy'
     }).some(e => e.includes('secret vault.report.token reaches effect action vault.copy (token)')), 'through a pass-through op')
+    // No setting holds a secret, so a secret port bound to one is refused (review of ticket 282).
+    assert(secretErrors(p => {
+      p.traces = p.traces.filter(t => t.doc.run_id !== 'vault.report.run')
+      p.capsules.get('vault.report').wires = []
+      p.capsules.get('vault.report.post').bindings = [{ port: 'token', source: { kind: 'setting', ref: 'text.name' } }]
+    }).some(e => e.includes('port token takes a secret; bind it only to a status_api secret input of its component')), 'a setting bound to a secret port')
     // A trace names the secret it carried and that secret's revision, and names a handle only on a secret's port.
     const traced = mutate => secretErrors(p => mutate(trace(p).steps[2].inputs.token))
     assert(traced(r => delete r.handle).some(e => e.includes('trace must name the secret handle recorded at vault.report.post.token')))

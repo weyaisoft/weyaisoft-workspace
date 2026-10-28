@@ -3224,7 +3224,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: c3c853755fcdff0a2b038ea726754404c348c2b9729dc1cf7a9d82ea60ff6b57
+  reviewed_sha256: ebd0cfe5432ee0915bfedd52388c7d887fb8585c91a9b449b5bd213149dfb435
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -9691,7 +9691,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
       and regenerated digests preserve main's trace and test schema dependencies.
-  reviewed_sha256: 6af72e1fca10bd738e5cc069df70df0872994dab6ed106814448b2b201706398
+  reviewed_sha256: 9c90e70b2a37df8a55864b974fbfd671b6f04714d193a870d3dfa67489467fdc
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -59378,7 +59378,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 282 - the opaque secret type, pass-on rule, secret provenance to listed effects,
       trace handles and the secrets self-tests.
-  reviewed_sha256: e5db45b9a7335bfa5921b206108c47c21fb8d76ee3eb797ddb09869c15444f8d
+  reviewed_sha256: bab020d3d81e9358964b2fb7ad3323f6fcd14e8b4c95755517a53233c1da8b79
 - path: changelog.yaml
   role: support
   mode: inline
@@ -59396,7 +59396,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: e644cc3b5d2fdb877349132f5102ab3b2a23dd5eed8d0f5a529032f4a8a7d0e6
+  reviewed_sha256: 6a98ced0831b81489393a6565cd3cfeddce42aac7f0f00bc907996fda749aac9
 - path: crates/capsule-compiler/Cargo.toml
   role: implementation
   mode: inline
@@ -59486,8 +59486,8 @@ files:
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
-  reason: Ticket 258 - document static logic coverage, deferred confidentiality and trace acceptance,
-    and the text cutoff.
+  reason: Ticket 272 - document text coverage, remaining checks and the measured native bottleneck addressed
+    by isolated corpus workers with ordered results.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59573,7 +59573,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: b879b887935b090d466b4fec02cf807a8e989a98accb652bc9c82847e09e2160
+  reviewed_sha256: 426503d1c74a59c4805e1cb3d2171d77da39950193d03f5445de035e3360d647
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -59667,7 +59667,7 @@ files:
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
-  reason: Ticket 258 - refuse at text after parse, schema, resolve, types and static logic checks.
+  reason: Ticket 272 - run text after logic and name the remaining unported checks explicitly.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59753,7 +59753,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 33712268a4ed538e4b49e7f3628ce3bc11cc495ad803d4bd86b42c813109566d
+  reviewed_sha256: 690baca16404d63fcd0aa785774dd388f925ab265443d3078578afd3b05df058
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -59864,8 +59864,7 @@ files:
 - path: crates/capsule-compiler/src/pattern.rs
   role: implementation
   mode: inline
-  reason: Ticket 252 - JavaScript Unicode-mode class escapes, installed-pattern compilation audit and
-    direct JavaScript parity tests.
+  reason: Ticket 272 - share the exact JavaScript whitespace set between patterns and capsule prose checks.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59947,12 +59946,12 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Retained compiler origin; this partial spike does not claim product acceptance.
-  reviewed_sha256: 062235ae389e90f411916f4eab778474767fc5111bd2ea9c2cee3d747ca8e152
+  reviewed_sha256: 295d2c9c8335ae863f3292f85b43785ea7452f9d9431f38d005926cd1c599c49
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
-  reason: Ticket 258 - stage logic after types for independent baseline and trial worlds, and retain inherited
-    effect budgets.
+  reason: Ticket 272 - collect text declarations and references in independent baseline and trial worlds,
+    then check text after logic.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -60054,7 +60053,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 5a3f2ec3bfa91245a2a25ebd235b7f41a6e9f7eea3783640a5dfead3d6e6f708
+  reviewed_sha256: 5d95fdbb9ce56cdbbba47cd79daa5985be8c1087b33a3217725c0b56d759a343
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -60162,6 +60161,113 @@ files:
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
   reviewed_sha256: 1acb91997ccd92997861066134820e36c9dd5bae1cf68bf5f896f5563b90f82d
+- path: crates/capsule-compiler/src/text.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 272 - base-locale references, declaration duplicates, trial text updates and capsule
+    prose.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  reviewed_sha256: b70ad4a0b63194229e8f0643cca8abfdbc61f97a02e9490fc7c92c1271b881fe
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
@@ -60267,12 +60373,12 @@ files:
     reviewed_revision: 2
     review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
       remain refused.
-  reviewed_sha256: 0c1b6401898450ef1d86c51a133c83b77fa3bcd07119b0406b6bd0c8e53d1c36
+  reviewed_sha256: a3dea80c37ec296c4ffa16d22bc1cb7c0ea9c3a3492e888ee4fad22bf6a57c49
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
-  reason: Ticket 258 - independently project reference logic diagnostics and compare graph and run-budget
-    verdicts, including inherited limits and numeric aliases.
+  reason: Tickets 250 and 272 - preserve every index and text probe while running independent corpus trials
+    in a bounded native worker pool, with immediate failure and deterministic result order.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -60374,11 +60480,11 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: f96022f3e143f928e202723e8de3c6c8870a9a61e967ec0167ae54367d8c854e
+  reviewed_sha256: a995e3c6e712010561af74ba451734f167c7dab91b293f80959aff8ce2609a2f
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
-  reason: Ticket 258 - run fail-fast parse, schema, resolve, types and logic differential checks.
+  reason: Ticket 272 - run fail-fast parse, schema, resolve, types, logic and text differential checks.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -60480,7 +60586,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 2fec5f147c352023033a7dbcd4fca3523e7dfa7fbc9e7080e29f8206b2a5e002
+  reviewed_sha256: 841e80164deb2c2c7e3a74e0f2d9e610cf535ca25fd103fbd68f4945fa936111
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -61233,7 +61339,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: fc40fe9ba65c01630ef0603e2298d8f671ec9d87770f3c521dc7268b528ecbc2
+  reviewed_sha256: 1d095a584a08fa1134d879835c5c82495024210f2111d0c8e337831bd13e40b6
 - path: patterns.yaml
   role: support
   mode: inline
@@ -61251,7 +61357,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c461f879fe861ae6222abdbf9e817957c7f356c87991d7591c905fadeb2f8ebd
+  reviewed_sha256: 9dcf1bf6fe1d20643184eb5726232dc73ce4b9a7bd8c572e94c21dde17e3f94f
 - path: scripts/README.md
   role: support
   mode: inline

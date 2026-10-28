@@ -679,3 +679,39 @@ entries:
       - Ticket 252 went through end to end - the host published PR 73 at implement, accepted the sign-off once CI and Codex were green, and ticket merge merged it on GitHub (2019fb2), fast-forwarded local main and recorded the ticket.
     evidence:
       - .claude/skills/capsuleer-lead/SKILL.md
+  - date: "2026-10-28"
+    task_id: ticket_258_logic_phase
+    summary: Compiler stage four - the logic phase
+    status: verified
+    changes:
+      - capc checks wires, flow, cycles, state machines and declared run budgets, with table parity and the shared integer reader. Worlds that pass logic stop at text. Merged as PR 76 (c8bd563) by ticket merge after two rounds; round 2 fixed stale README paragraphs and merged main.
+    verification:
+      - QA on 44b7c12 - the differential ran in 55.19 s with zero disagreements across parse, schema, resolve, types and logic; 26 compiler and 5 type tests passed. CI passed, and Codex reviewed 44b7c12 with no findings.
+    evidence:
+      - crates/capsule-compiler/src/logic.rs
+    remaining_work:
+      - The text phase (ticket 272).
+
+  - date: "2026-10-28"
+    task_id: ticket_250_schema_index
+    summary: A broken schema index reports every problem at once and is validated by its own schema; inherited property names are refused everywhere
+    status: verified
+    changes:
+      - schemas/schema-index.schema.json describes index.json, and only the file-system checks stay in code; both checkers list every index problem and stop before examples. Round 2 made every lookup keyed by document data in validate.mjs an own-property test, so toString, constructor and __proto__ no longer count as declared fields. Merged as PR 74 (22166a3) by ticket merge after three rounds; round 3 merged main after ticket 258.
+    verification:
+      - QA on 13f3a1d - cargo test passed (differential 58.55 s, zero disagreements across five phases); validate.mjs, matrix --check, generate.mjs --check, 106 Python tests and the trace check passed. CI passed; Codex found nothing, including its security review.
+    evidence:
+      - capsuleer-schemas/schemas/schema-index.schema.json
+      - capsuleer-schemas/validate.mjs
+  - date: "2026-10-28"
+    task_id: ticket_272_text_phase
+    summary: Compiler stage five - the text phase, and a named stop for the checks that stay unported
+    status: verified
+    changes:
+      - capc collects and resolves text keys against the base-locale catalogue with the reference's duplicate and placeholder rules. Worlds that pass text stop with C_REMAINING_CHECKS_UNIMPLEMENTED, and the README names the deferred checks (ownership and access, confidentiality, remaining test and trace acceptance, family binding, catalogue evolution). Round 3 ran the differential across up to eight workers in a fixed order, from 63.1 s to 35.1 s locally. Merged as PR 77 (9909e4e) by ticket merge.
+    verification:
+      - QA on 4a92640 - the differential ran in 33.73 s with zero disagreements across six phases (corpus 383/381/350/307/184/93); failure injection stopped scheduling and ended all nine batch processes; 30 compiler and 5 type tests passed. CI passed; Codex found nothing.
+    evidence:
+      - crates/capsule-compiler/tests/differential.mjs
+    remaining_work:
+      - The deferred checks before capc can replace validate.mjs.

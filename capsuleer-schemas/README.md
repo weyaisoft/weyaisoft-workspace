@@ -839,7 +839,8 @@ joins only a secret port of the same purpose. The check is the op's signature, n
 a secret on only unchanged, through a stateless op whose type variable allows any kind and reaches an output
 (`select`, `fallback`), or to a port its signature types as that secret (an effect action's parameter, a component's
 or script's interface). Any other op would read it (`math`, `compare` even with `eq`, `convert`, `format`, and
-stateful ops such as `cache`, which would keep it). Each action a secret lists must take a secret of its purpose,
+stateful ops such as `cache`, which would keep it). No setting, variable or event value is a secret, so a secret port
+is bound only to its component's secret input of the same purpose. Each action a secret lists must take a secret of its purpose,
 and wherever its handle is passed on, it may reach only those actions.
 
 A secret-typed value is secret by its type, so the confidentiality dataflow above applies: its records are

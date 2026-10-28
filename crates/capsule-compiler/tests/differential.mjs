@@ -2,7 +2,7 @@
 // Reference execution belongs in this test, never in the Rust checker.
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync, cpSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { tmpdir, availableParallelism } from 'node:os'
 import { createHash } from 'node:crypto'
 import { resolve, relative, join, basename, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -148,7 +148,7 @@ function isTypes(error, world) {
   if (/^(record_get names unknown field|record_make field ports|union_(make|read) names unknown case|interval_math requires numeric|sort requires ordered|branch ranges require interval-compatible)/.test(message)) return true
   if (/ component interface must be .*matching types and units$/.test(message)) return true
   if (/^convert to .*units convert only within one dimension/.test(message)) return true
-  if (/^port names repeat$|^binding for unknown port|^port .* but variable /.test(message)) return true
+  if (/^port names repeat$|^binding for unknown port|^port .* but variable |^port \S+ takes a secret; /.test(message)) return true
   if (/^type .* runs .*not /.test(message)) return true
   if (/^renderer .*cannot draw form/.test(message)) return true
   if ([...world.ops.keys()].some(name => message.startsWith(name + "'s ") || message.startsWith(name + ' has no port ') || message.startsWith(name + ' needs its ') || message.startsWith(name + ' cannot resolve type of port '))) return true
@@ -180,12 +180,22 @@ function isLogic(error, world) {
     /^use each and max_items|^type .*has logic switched off/,
   ].some(pattern => pattern.test(message))
 }
+function isText(error) {
+  const message = error.slice(error.indexOf(': ') + 2)
+  return [
+    /^text key .+ (?:has no \S+ text|defined twice for \S+)/,
+    /^needs an intent:|^needs a description:/,
+    /^its (?:intent|description) (?:is a placeholder|only repeats)/,
+    /^log needs a resolving message_key|^fail needs a non-empty reason/,
+  ].some(pattern => pattern.test(message))
+}
 function project(errors, world) {
-  const result = { resolve: [], types: [], logic: [] }
+  const result = { resolve: [], types: [], logic: [], text: [] }
   for (const error of errors) {
     if (isResolve(error, world)) result.resolve.push(error)
     else if (isTypes(error, world)) result.types.push(error)
     else if (isLogic(error, world)) result.logic.push(error)
+    else if (isText(error)) result.text.push(error)
   }
   return result
 }
@@ -213,7 +223,7 @@ function referenceResolve(files, revision = 0) {
     for (const { id } of doc.delete) trial.capsules.delete(id)
     const diagnostics = checkChangeSet(world, doc, label).map(e => e.startsWith(label + ': ') ? e.slice(label.length + 2) : e)
     const result = project(diagnostics, trial)
-    for (const phase of ['resolve', 'types', 'logic']) projected[phase].push(...result[phase])
+    for (const phase of ['resolve', 'types', 'logic', 'text']) projected[phase].push(...result[phase])
   }
   return projected
 }
@@ -222,18 +232,19 @@ function reference(files, revision = 0) {
   // Schema documents are loaded/audited by the reference module at import; do not validate them as world documents.
   const parse = documents.every(d => d.parse.length === 0)
   const schema = parse ? files.every(path => document(path).schema.length === 0) : null
-  const errors = schema ? referenceResolve(files, revision) : { resolve: [], types: [], logic: [] }
+  const errors = schema ? referenceResolve(files, revision) : { resolve: [], types: [], logic: [], text: [] }
   const resolved = schema ? errors.resolve.length === 0 : null
   const typed = resolved ? errors.types.length === 0 : null
-  return { parse, schema, resolve: resolved, types: typed, logic: typed ? errors.logic.length === 0 : null, errors }
+  const logic = typed ? errors.logic.length === 0 : null
+  return { parse, schema, resolve: resolved, types: typed, logic, text: logic ? errors.text.length === 0 : null, errors }
 }
 let worker, responses
-async function native(args) {
+async function native(args, batchWorker = worker, batchResponses = responses) {
   if (!args.includes('--corpus-entry')) {
     const inputs = [...args], at = inputs.indexOf('--world-revision')
     const revision = at < 0 ? 0 : Number(inputs.splice(at, 2)[1])
-    worker.stdin.write(JSON.stringify([inputs, revision]) + '\n')
-    const response = await responses.next()
+    batchWorker.stdin.write(JSON.stringify([inputs, revision]) + '\n')
+    const response = await batchResponses.next()
     assert(!response.done, 'batch worker must report every trial')
     return verdict(JSON.parse(response.value).refusals)
   }
@@ -256,27 +267,33 @@ function verdict(errors) {
   }
   const phase = errors[0].phase
   assert(errors.every(e => e.phase === phase), 'a refusing phase must stop all later phases')
-  assert(['parse', 'schema', 'resolve', 'types', 'logic', 'text'].includes(phase), `unexpected phase ${phase}`)
-  if (phase === 'text') assert(errors.every(e => e.code === 'C_PHASE_UNIMPLEMENTED'))
+  assert(['parse', 'schema', 'resolve', 'types', 'logic', 'text', 'remaining'].includes(phase), `unexpected phase ${phase}`)
+  if (phase === 'remaining') assert(errors.every(e => e.code === 'C_REMAINING_CHECKS_UNIMPLEMENTED'))
   assert(errors.every(e => typeof e.fix === 'string' && e.fix && Array.isArray(e.nearest)))
   return { parse: phase !== 'parse', schema: phase === 'parse' ? null : phase !== 'schema',
     resolve: ['parse', 'schema'].includes(phase) ? null : phase !== 'resolve',
     types: ['parse', 'schema', 'resolve'].includes(phase) ? null : phase !== 'types',
-    logic: ['parse', 'schema', 'resolve', 'types'].includes(phase) ? null : phase !== 'logic', errors }
+    logic: ['parse', 'schema', 'resolve', 'types'].includes(phase) ? null : phase !== 'logic',
+    text: ['parse', 'schema', 'resolve', 'types', 'logic'].includes(phase) ? null : phase !== 'text', errors }
 }
 let checked = 0
-const agreements = { corpus: { parse: 0, schema: 0, resolve: 0, types: 0, logic: 0 }, probes: { parse: 0, schema: 0, resolve: 0, types: 0, logic: 0 } }
+const agreements = { corpus: { parse: 0, schema: 0, resolve: 0, types: 0, logic: 0, text: 0 }, probes: { parse: 0, schema: 0, resolve: 0, types: 0, logic: 0, text: 0 } }
+function assertAgreement(label, expected, actual) {
+  for (const phase of ['parse', 'schema', 'resolve', 'types', 'logic', 'text']) {
+    assert.equal(actual[phase], expected[phase],
+      `${label}: ${phase} disagreement (stopping at first failure)\n` +
+      `validate.mjs: ${JSON.stringify(expected)}\ncapc: ${JSON.stringify(actual)}`)
+  }
+}
 function compare(label, expected, actual) {
   checked++
-  for (const phase of ['parse', 'schema', 'resolve', 'types', 'logic']) {
-    assert.equal(actual[phase], expected[phase],
-      `${label}: ${phase} disagreement after ${checked} cases (stopping at first failure)\n` +
-      `validate.mjs: ${JSON.stringify(expected)}\ncapc: ${JSON.stringify(actual)}`)
+  assertAgreement(label, expected, actual)
+  for (const phase of ['parse', 'schema', 'resolve', 'types', 'logic', 'text']) {
     if (expected[phase] !== null) {
       agreements[label.startsWith('valid/') || label.startsWith('invalid/') ? 'corpus' : 'probes'][phase]++
     }
   }
-  if (checked % 25 === 0) console.log(`Checked ${checked} cases; parse/schema/resolve/types/logic disagreements: 0`)
+  if (checked % 25 === 0) console.log(`Checked ${checked} cases; parse/schema/resolve/types/logic/text disagreements: 0`)
 }
 
 const temporary = mkdtempSync(join(tmpdir(), 'capsule-compiler-phases-'))
@@ -284,6 +301,8 @@ worker = spawn(binary, ['check-batch', '--schemas', root], { cwd: root, windowsH
 worker.on('error', error => { throw error })
 responses = createInterface({ input: worker.stdout })[Symbol.asyncIterator]()
 const workerExit = once(worker, 'exit')
+const corpusWorkers = []
+let completed = false
 try {
   const files = [...BASE, ...VALID]
   const nested = (levels, mixed = false) => {
@@ -377,6 +396,30 @@ try {
   assert(startupErrors.every(e => e.phase === 'schema' && e.path.startsWith('schemas/index.json')), 'capc stops at the index too')
   assert.equal(startupErrors.length, indexProblems.length, 'capc lists every installed index problem')
   console.log(`PASS broken schema indexes: every problem reported by both checkers, as documents and at start-up (${indexProblems.length} in one index)`)
+  // No setting, variable or event value is a secret, so a secret port is bound only to its component's secret input
+  // of the same purpose (ticket 282 review). Each probe is the valid status report with the token bound, not wired.
+  const report = JSON.parse(readFileSync(join(root, 'examples/valid/secrets.json'), 'utf8'))
+  const statusKey = { kind: 'secret', purpose: 'status_api' }
+  for (const [name, inputs, source, accepted] of [
+    ['setting', [], { kind: 'setting', ref: 'text.name' }, false],
+    ['event', [], { kind: 'context', ref: 'event.who' }, false],
+    ['purpose', [{ name: 'key', direction: 'in', value_type: { kind: 'secret', purpose: 'other_api' }, required: true }], { kind: 'context', ref: 'key' }, false],
+    ['input', [{ name: 'key', direction: 'in', value_type: statusKey, required: true }], { kind: 'context', ref: 'key' }, true],
+  ]) {
+    const pkg = `secretbind_${name}`
+    const probe = JSON.parse(JSON.stringify({ ...report, name: pkg, effects: [] }).replaceAll('vault.report', `${pkg}.run`).replaceAll('"vault"', `"${pkg}"`))
+    probe.capsules = probe.capsules.filter(c => !['secret', 'test'].includes(c.type.id))
+    const script = probe.capsules.find(c => c.id === `${pkg}.run`)
+    script.wires = []
+    if (inputs.length) script.ports = inputs
+    probe.capsules.find(c => c.id === `${pkg}.run.post`).bindings = [{ port: 'token', source }]
+    const path = join(temporary, `secret-binding-${name}.json`)
+    writeFileSync(path, JSON.stringify(probe))
+    const expected = reference([...files, path]), result = await native([path])
+    compare(`secret-binding-${name}`, expected, result)
+    assert.equal(expected.types, accepted, `a secret port bound to ${name} is ${accepted ? 'accepted' : 'refused'} by its types`)
+  }
+  console.log('PASS secret port bindings: settings, event payloads and other purposes refused; a secret input of its component accepted')
 
   const seed = files.map(path => JSON.parse(readFileSync(path, 'utf8'))).flatMap(d => d.schema === 'capsuleer/capsule@1' ? [d] : d.capsules ?? [])[0]
   assert(seed, 'a capsule fixture is required for entry diagnostics')
@@ -406,10 +449,10 @@ try {
     assert.equal(result.status, 2, 'malformed batch requests are usage errors')
   }
 
-  // No world is accepted: even a baseline whose ported phases agree must refuse at text.
+  // No world is accepted: a baseline whose six phases agree names the remaining checks.
   const baseline = await native([])
   compare('baseline', reference(files), baseline)
-  assert(baseline.errors.every(e => e.code === 'C_PHASE_UNIMPLEMENTED'))
+  assert(baseline.errors.every(e => e.code === 'C_REMAINING_CHECKS_UNIMPLEMENTED'))
   compare('corpus-entry-cli', reference(files), await native(['--corpus-entry', VALID[0]]))
 
   const world = newWorld(), loaded = []
@@ -681,6 +724,64 @@ try {
   }
   console.log('PASS types: public/refused stored values, exact decimal boundaries, numeric aliases and calendar dates')
 
+  const textSeed = () => sample(c => op(c).name === 'const' && !c.family)
+  for (const valid of [true, false]) {
+    const cases = valid ? [
+      ['typed-data', c => {
+        delete c.ports; delete c.bindings
+        c.logic.op = { name: 'const', value_type: { kind: 'object',
+          fields: { reason_key: { kind: 'text', format: 'plain', max_bytes: 64 } }, required: ['reason_key'] },
+        value: { reason_key: 'not.a.locale.reference' } }
+      }, null],
+      ['prose', c => { c.text.intent = 'Shows how values are tested.'; c.text.description = 'A testing aid for a real workflow.' }, null],
+    ] : [
+      ['missing-key', c => { c.text.title_key = 'textprobe.absent' }, 'TXT_MISSING_KEY'],
+      ['placeholder-intent', c => { c.text.intent = '\ufeff  TODO .    ' }, 'TXT_PLACEHOLDER'],
+      ['placeholder-description', c => { c.text.description = 'Fill this in later please' }, 'TXT_PLACEHOLDER'],
+      ['missing-intent', c => { delete c.text.intent }, 'TXT_INTENT_REQUIRED'],
+      ['missing-description', c => { delete c.text.description }, 'TXT_DESCRIPTION_REQUIRED'],
+      ['repeated-description', c => { c.text.description = c.text.intent }, 'TXT_DESCRIPTION_INTENT'],
+      ['repeated-label', c => { c.text.intent = world.text.get('en-GB').get(c.text.title_key) }, 'TXT_INTENT_TITLE'],
+    ]
+    const capsules = cases.map(([name, edit], i) => {
+      const c = textSeed(); c.id = 'textprobe.cap' + i; c.revision = 1; edit(c); return c
+    })
+    const doc = change(capsules[0])
+    doc.put = capsules.map(capsule => ({ capsule, replaces_revision: null }))
+    const path = join(temporary, 'text-capsules-' + valid + '.json')
+    assert.deepEqual(structure(doc, 'text capsule controls'), [])
+    writeFileSync(path, JSON.stringify(doc))
+    const pending = native([path]), expected = reference([...files, path]), actual = await pending
+    assert.equal(expected.logic, true); assert.equal(expected.text, valid)
+    compare('text-capsules-' + valid, expected, actual)
+    for (const [i, [name, edit, code]] of cases.entries()) if (code) {
+      const refusal = actual.errors.find(e => e.code === code && e.capsule === capsules[i].id)
+      assert(refusal, name)
+      assert(refusal.path.includes('.put[' + i + '].capsule.'), name)
+      if (code === 'TXT_MISSING_KEY') assert(refusal.nearest.length, name)
+    }
+  }
+  const title = textSeed().text.title_key
+  for (const [name, doc, valid, code] of [
+    ['duplicate', { schema: 'capsuleer/text@1', locale: 'en-GB', entries: { [title]: 'Duplicate title' } }, false, 'TXT_DUPLICATE_KEY'],
+    ['other-locale', { schema: 'capsuleer/text@1', locale: 'zz', entries: { [title]: 'Translated title' } }, true, null],
+    ['upsert', { ...change(textSeed()), put: [], text: { 'en-GB': { [title]: 'Updated visible title' } } }, true, null],
+    ['blank-reason', (() => {
+      const c = sample(c => op(c).name === 'fail')
+      return { ...change(c), put: [], text: { 'en-GB': { [op(c).reason_key]: ' ' } } }
+    })(), false, 'TXT_EMPTY_REASON'],
+  ]) {
+    const path = join(temporary, 'text-' + name + '.json')
+    assert.deepEqual(structure(doc, name), [])
+    writeFileSync(path, JSON.stringify(doc))
+    const pending = native([path]), expected = reference([...files, path]), actual = await pending
+    assert.equal(expected.logic, true, name); assert.equal(expected.text, valid, name)
+    compare('text-' + name, expected, actual)
+    if (code) assert(actual.errors.some(e => e.code === code), name)
+  }
+  assert.equal((await native([])).text, true, 'text trials leave the baseline unchanged')
+  console.log('PASS text: references, placeholders, duplicate locales, typed data and trial updates')
+
   if (!probesOnly) {
   // Parse and structure have no cross-document dependencies. Batch the corpus through the real command,
   // attributing diagnostics to each input. Relative arguments also keep Windows command lines short.
@@ -698,20 +799,51 @@ try {
     compare(`valid/${basename(file)}`, baselineReference, baseline)
   }
   assert.deepEqual((await native([])).errors, baseline.errors)
-  for (const [i, path] of invalid.entries()) {
-    const parse = !syntaxErrors.some(e => matches(e, paths[i]))
-    const schema = parse ? !schemaErrors.some(e => matches(e, paths[i])) : null
-    // Resolve depends on the whole world. Check each sound input independently,
-    // never combine unrelated change sets or packages into one resolve probe.
-    const pending = schema ? native([paths[i]]) : null
-    const expected = reference([...files, path])
-    const actual = schema ? await pending : { parse, schema, resolve: null, types: null, logic: null,
-      errors: [...syntaxErrors, ...schemaErrors].filter(e => matches(e, paths[i])) }
-    compare(`invalid/${basename(path)}`, expected, actual)
+  // Native checks dominate runtime. Each process owns its immutable session and private trials.
+  // Bound concurrency, validate each result as soon as it arrives, and print/count in corpus order.
+  for (let i = 0; i < Math.min(8, availableParallelism()); i++) {
+    const process = spawn(binary, ['check-batch', '--schemas', root], { cwd: root, windowsHide: true, stdio: ['pipe', 'pipe', 'inherit'] })
+    process.on('error', error => { throw error })
+    corpusWorkers.push({ process, responses: createInterface({ input: process.stdout })[Symbol.asyncIterator](), exit: once(process, 'exit') })
   }
+  let nextTrial = 0, nextResult = 0, stopped = false
+  const results = new Map()
+  await Promise.all(corpusWorkers.map(async channel => {
+    try {
+      while (!stopped && nextTrial < invalid.length) {
+        const i = nextTrial++, path = invalid[i]
+        const parse = !syntaxErrors.some(e => matches(e, paths[i]))
+        const schema = parse ? !schemaErrors.some(e => matches(e, paths[i])) : null
+        // Never combine unrelated changes. The reference independently evaluates the same world.
+        const pending = schema ? native([paths[i]], channel.process, channel.responses) : null
+        const expected = reference([...files, path])
+        const actual = schema ? await pending : { parse, schema, resolve: null, types: null, logic: null, text: null,
+          errors: [...syntaxErrors, ...schemaErrors].filter(e => matches(e, paths[i])) }
+        const label = `invalid/${basename(path)}`
+        assertAgreement(label, expected, actual)
+        results.set(i, { label, expected, actual })
+        while (results.has(nextResult)) {
+          const result = results.get(nextResult)
+          results.delete(nextResult++)
+          compare(result.label, result.expected, result.actual)
+        }
+      }
+    } catch (error) { stopped = true; throw error }
+  }))
+  for (const channel of corpusWorkers) assert.deepEqual((await native([], channel.process, channel.responses)).errors, baseline.errors, 'each worker retains its baseline after failed trials')
   assert.deepEqual((await native([])).errors, baseline.errors, 'failed trials do not mutate the baseline')
   }
+  completed = true
 } finally {
+  // A rejected in-flight comparison stops every worker before another batch can begin.
+  for (const channel of corpusWorkers) {
+    if (!completed) channel.process.kill()
+    else channel.process.stdin.end()
+  }
+  for (const channel of corpusWorkers) {
+    const [code, signal] = await channel.exit
+    if (completed) { assert.equal(signal, null); assert.equal(code, 0, 'corpus worker exits cleanly') }
+  }
   worker.stdin.end()
   const [code, signal] = await workerExit
   assert.equal(signal, null)
@@ -719,6 +851,6 @@ try {
   assert(resolve(temporary).startsWith(resolve(tmpdir()) + sep), 'cleanup stays inside the temporary directory')
   rmSync(temporary, { recursive: true, force: true })
 }
-console.log(`PASS corpus parse: ${agreements.corpus.parse} agreements; schema: ${agreements.corpus.schema} agreements; resolve: ${agreements.corpus.resolve} agreements; types: ${agreements.corpus.types} agreements; logic: ${agreements.corpus.logic} agreements; disagreements: 0`)
-console.log(`PASS supplemental parse: ${agreements.probes.parse} agreements; schema: ${agreements.probes.schema} agreements; resolve: ${agreements.probes.resolve} agreements; types: ${agreements.probes.types} agreements; logic: ${agreements.probes.logic} agreements; disagreements: 0`)
-if (!probesOnly) console.log(`PASS ${VALID.length} valid and ${invalid.length} refused corpus entries; confidentiality, trace acceptance and text remain unported`)
+console.log(`PASS corpus parse: ${agreements.corpus.parse} agreements; schema: ${agreements.corpus.schema} agreements; resolve: ${agreements.corpus.resolve} agreements; types: ${agreements.corpus.types} agreements; logic: ${agreements.corpus.logic} agreements; text: ${agreements.corpus.text} agreements; disagreements: 0`)
+console.log(`PASS supplemental parse: ${agreements.probes.parse} agreements; schema: ${agreements.probes.schema} agreements; resolve: ${agreements.probes.resolve} agreements; types: ${agreements.probes.types} agreements; logic: ${agreements.probes.logic} agreements; text: ${agreements.probes.text} agreements; disagreements: 0`)
+if (!probesOnly) console.log(`PASS ${VALID.length} valid and ${invalid.length} refused corpus entries; ownership/access policy, confidentiality, remaining test/trace acceptance, family binding and catalogue evolution remain unported`)

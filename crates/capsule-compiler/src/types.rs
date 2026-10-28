@@ -1349,6 +1349,25 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
                     }
                 }
             }
+            // A secret port is bound only to its component's secret input of the same purpose (validate.mjs).
+            if let Some(p) = p.filter(|p| p["value_type"]["kind"] == "secret") {
+                let source = (b["source"]["kind"] == "context")
+                    .then(|| container(w, c))
+                    .flatten()
+                    .and_then(|owner| all.get(s(&owner["id"])))
+                    .and_then(|ps| {
+                        ps.iter().find(|x| x["direction"] == "in" && x["name"] == b["source"]["ref"])
+                    });
+                if !source.is_some_and(|x| same_type(&x["value_type"], &p["value_type"])) {
+                    issue(
+                        errors,
+                        "T_SECRET_BINDING",
+                        id,
+                        &format!("{path}.bindings[{i}]"),
+                        "a secret port is bound only to its component's secret input of the same purpose",
+                    );
+                }
+            }
         }
         if !o.is_null() {
             let op_path = format!("{path}.logic.op");

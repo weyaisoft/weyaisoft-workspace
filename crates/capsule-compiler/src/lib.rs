@@ -1,6 +1,6 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014
-//! Native checks through logic. Text, confidentiality and trace acceptance remain unavailable.
+//! Native checks through text. Remaining semantic checks have a distinct refusal.
 mod pattern;
 mod resolve;
 mod schema;
@@ -43,6 +43,7 @@ pub enum Phase {
     Types,
     Logic,
     Text,
+    Remaining,
 }
 impl Phase {
     pub fn name(self) -> &'static str {
@@ -53,6 +54,7 @@ impl Phase {
             Self::Types => "types",
             Self::Logic => "logic",
             Self::Text => "text",
+            Self::Remaining => "remaining",
         }
     }
 }
@@ -124,6 +126,7 @@ fn stop(errors: Vec<Diagnostic>, documents: usize) -> Report {
             Phase::Types,
             Phase::Logic,
             Phase::Text,
+            Phase::Remaining,
         ]
         .into_iter()
         .filter(|p| phase.is_some_and(|f| *p > f))
@@ -302,13 +305,13 @@ impl Session {
         }
         // A resolved world is not a checked world. Never accept while later phases are missing.
         let mut refusal = Diagnostic::new(
-            Phase::Text,
-            "C_PHASE_UNIMPLEMENTED",
+            Phase::Remaining,
+            "C_REMAINING_CHECKS_UNIMPLEMENTED",
             "",
             "$",
-            "Text, confidentiality and remaining trace checks have not been ported; this spike cannot accept a world.",
+            "Unported checks remain: ownership and access policy; confidentiality; remaining test and trace acceptance; family binding rules; catalogue evolution rules.",
         );
-        refusal.fix="Complete the semantic port and pass the differential corpus before using capc as a build gate.".into();
+        refusal.fix="Use validate.mjs until these remaining checks are ported; capc cannot yet replace it.".into();
         stop(vec![refusal], count)
     }
 }

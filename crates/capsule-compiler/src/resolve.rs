@@ -11,11 +11,15 @@ const LIST_CALLS: &[&str] = &["map", "filter", "reduce", "group"];
 mod types;
 #[path = "logic.rs"]
 mod logic;
+#[path = "text.rs"]
+mod text;
 #[derive(Default)]
 pub(crate) struct CheckCache {
     resolved: Option<(u64, Vec<Diagnostic>)>,
     typed: types::Cache,
     logic: logic::Cache,
+    text: text::Cache,
+    text_baseline: Option<text::State>,
 }
 
 #[derive(Clone, Debug)]
@@ -33,6 +37,7 @@ struct World {
     traces: Vec<Entry>,
     themes: BTreeMap<String, Value>,
     revision: u64,
+    text: text::State,
 }
 impl World {
     fn table(&self, kind: &str) -> &Table {
@@ -1286,6 +1291,7 @@ pub fn check(
     let mut errors = vec![];
     let mut type_errors = vec![];
     let mut logic_errors = vec![];
+    let mut text_errors = vec![];
     let mut w = World {
         revision,
         ..World::default()
@@ -1310,6 +1316,17 @@ pub fn check(
             w.changes.clear();
         }
         w.add(doc, path, &mut errors);
+        // The session baseline is immutable; extra declarations and trial updates are private.
+        if i >= baseline_count || cache.text_baseline.is_none() {
+            w.text.add(doc, path);
+        }
+        if i + 1 == baseline_count {
+            if let Some(baseline) = &cache.text_baseline {
+                w.text = baseline.clone();
+            } else {
+                cache.text_baseline = Some(w.text.clone());
+            }
+        }
     }
     for (path, doc) in documents {
         if s(&doc["schema"]) == "capsuleer/package@1" {
@@ -1345,6 +1362,9 @@ pub fn check(
         let ports = types::base(&w, schemas, &mut type_errors, &mut cache.typed, unchanged);
         if type_errors.is_empty() {
             logic::base(&w, schemas, &ports, &mut logic_errors, &mut cache.logic, unchanged);
+            if logic_errors.is_empty() {
+                text::base(&w, &mut text_errors, &mut cache.text, unchanged);
+            }
         }
     }
     for change in &w.changes {
@@ -1466,6 +1486,7 @@ pub fn check(
             }
             trial.tables.get_mut("capsule").unwrap().remove(id);
         }
+        trial.text.apply(d, path, &touched);
         for (i, entry) in list(&d["delete"]).iter().enumerate() {
             let id = s(&entry["id"]);
             for c in trial.table("capsule").values() {
@@ -1491,11 +1512,16 @@ pub fn check(
             let ports = types::check(&trial, schemas, &mut type_errors);
             if type_errors.is_empty() {
                 logic::check(&trial, schemas, &ports, &mut logic_errors);
+                if logic_errors.is_empty() {
+                    text::check(&trial, &mut text_errors);
+                }
             }
         }
     }
     if errors.is_empty() {
-        if type_errors.is_empty() { logic_errors } else { type_errors }
+        if !type_errors.is_empty() { type_errors }
+        else if !logic_errors.is_empty() { logic_errors }
+        else { text_errors }
     } else {
         errors
     }
