@@ -1,0 +1,13 @@
+# trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 ARC-0014 IMP-0010 REQ-0025
+# The Fork module builds offline from fork/vendor: crates.io crates and the Fork's build-94 crates (Fork repo
+# commit 3cf2191, Apache-2.0), vendored by the lead with `cargo vendor ../vendor` from fork/capsule-store.
+[source.crates-io]
+replace-with = "fork-vendored"
+
+[source."git+file:///D:/Projects/Fork?rev=3cf21913b0bf2e222318a066b4eb4c950ef3357e"]
+git = "file:///D:/Projects/Fork"
+rev = "3cf21913b0bf2e222318a066b4eb4c950ef3357e"
+replace-with = "fork-vendored"
+
+[source.fork-vendored]
+directory = "vendor"
