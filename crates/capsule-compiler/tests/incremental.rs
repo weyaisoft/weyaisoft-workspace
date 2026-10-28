@@ -199,6 +199,183 @@ fn change(puts: Vec<Value>, revision: u64) -> String {
         "intent":"Aim at one world-wide shortcut.","base_world_revision":revision,"check_only":true,"put":puts,"delete":[],"text":{}}).to_string()
 }
 
+fn document_pairs(documents: &[(String, String)]) -> Vec<(&str, &str)> { documents.iter().map(|(n,v)| (n.as_str(),v.as_str())).collect() }
+fn current_capsules(session: &Session) -> std::collections::BTreeMap<String, Value> {
+    let mut capsules = std::collections::BTreeMap::new();
+    for (_, text) in session.world_documents() {
+        let doc: Value = serde_json::from_str(&text).unwrap();
+        if doc["schema"] == "capsuleer/capsule@1" { capsules.insert(doc["id"].as_str().unwrap().into(), doc); }
+        else { for capsule in doc["capsules"].as_array().into_iter().flatten() { capsules.insert(capsule["id"].as_str().unwrap().into(), capsule.clone()); } }
+    }
+    capsules
+}
+
+#[test]
+fn saving_refused_dry_runs_and_session_tokens() {
+    let mut session = Session::new(&Options::default());
+    assert!(session.check_documents(&[], 0).accepted());
+    let bytes = session.save_state(0).unwrap();
+    let binding = session.state_binding(0);
+    let mut restored = Session::restore_state(&bytes, &binding).unwrap();
+    let edit = replace("climate.guard", |c| c["text"]["description"] = json!("Explains the climate guard after the stored edit."));
+    let dry = change(vec![edit], 0);
+    let (r, token) = restored.check_change_set("edit", &dry, 0);
+    assert!(r.accepted(), "{}", report(r)); assert!(token.is_none());
+    assert_eq!(restored.save_state(0).unwrap(), bytes);
+    let mut saving: Value = serde_json::from_str(&dry).unwrap(); saving["check_only"] = json!(false);
+    let (r, token) = restored.check_change_set("edit", &saving.to_string(), 0);
+    assert!(r.accepted(), "{}", report(r)); let token = token.unwrap();
+    assert!(session.advance(token).is_err(), "another session cannot use the token");
+    let (_, stale) = restored.check_change_set("edit", &saving.to_string(), 0);
+    let (_, token) = restored.check_change_set("edit", &saving.to_string(), 0);
+    assert_eq!(restored.advance(token.unwrap()).unwrap(), 1);
+    assert!(restored.advance(stale.unwrap()).is_err());
+    let after = restored.save_state(1).unwrap();
+    let (r, token) = restored.check_change_set("stale", &saving.to_string(), 1);
+    assert!(!r.accepted()); assert!(token.is_none()); assert_eq!(restored.save_state(1).unwrap(), after);
+    assert!(Session::restore_state(&after, &binding).is_err());
+    assert!(restored.check_full_documents(&[], 1).accepted());
+}
+
+#[test]
+fn saved_restored_trials_and_accepted_chains_match_full_checks() {
+    for size in [500, 2000] {
+        let (output, options) = generated(size);
+        let mut original = Session::with_world(&options);
+        assert!(original.check_documents(&[], 0).accepted());
+        let bytes = original.save_state(0).unwrap();
+        let mut restored = Session::restore_state(&bytes, &original.state_binding(0)).unwrap();
+        let trials: Vec<Value> = serde_json::from_slice(&fs::read(output.join("trials.json")).unwrap()).unwrap();
+        assert!(trials.len() >= 200);
+        for (i, trial) in trials.iter().enumerate() {
+            let mut change = trial["change"].clone(); change["check_only"] = json!(false);
+            let text = change.to_string();
+            let (incremental, token) = restored.check_change_set("restored", &text, 0);
+            let full = original.check_full_documents(&[("restored", &text)], 0);
+            assert_eq!(report(incremental), report(full), "restored N={size}, case={i}");
+            drop(token);
+        }
+        assert_eq!(restored.save_state(0).unwrap(), bytes, "independent trials never commit");
+        let schema_root = &options.root;
+        let schema_text: Vec<_> = json_paths(&schema_root.join("schemas")).into_iter().filter(|p| p.file_name().unwrap() != "index.json")
+            .map(|p| (p.file_name().unwrap().to_string_lossy().into_owned(), fs::read_to_string(p).unwrap())).collect();
+        let index = fs::read_to_string(schema_root.join("schemas/index.json")).unwrap();
+        let template: Value = serde_json::from_slice(&fs::read(output.join("world/change-ten.json")).unwrap()).unwrap();
+        for revision in 0..12u64 {
+            let capsules = current_capsules(&restored);
+            let mut change = template.clone(); change["base_world_revision"] = json!(revision); change["check_only"] = json!(false);
+            for put in change["put"].as_array_mut().unwrap() {
+                let id = put["capsule"]["id"].as_str().unwrap().to_string();
+                let mut value = capsules[&id].clone(); let old = value["revision"].as_u64().unwrap();
+                value["revision"] = json!(old + 1);
+                value["text"]["description"] = json!(format!("A checked description saved in chain revision {}.", revision + 1));
+                // Semantic edits exercise reader/label summary refresh as well as prose reuse.
+                if revision % 2 == 0 { value["secret"] = json!(false); } else { value.as_object_mut().unwrap().remove("secret"); }
+                put["capsule"] = value; put["replaces_revision"] = json!(old);
+            }
+            let documents = restored.world_documents();
+            let mut full = Session::from_documents(&document_pairs(&schema_text), &index, &document_pairs(&documents));
+            let text = change.to_string();
+            let (checked, token) = restored.check_change_set("chain", &text, revision);
+            let expected = full.check_full_documents(&[("chain", &text)], revision);
+            assert!(checked.accepted(), "chain N={size}, r={revision}: {}", report(checked));
+            assert_eq!(report(checked), report(expected));
+            assert_eq!(restored.advance(token.unwrap()).unwrap(), revision + 1);
+            let bytes = restored.save_state(revision + 1).unwrap();
+            restored = Session::restore_state(&bytes, &restored.state_binding(revision + 1)).unwrap();
+            assert!(restored.check_full_documents(&[], revision + 1).accepted());
+        }
+        eprintln!("saved state N={size}: {} generated report agreements and 12 accepted chained sets", trials.len());
+    }
+}
+
+#[test]
+fn advanced_inserts_deletes_and_text_keep_materialised_reports() {
+    let (output, options) = generated(500);
+    let mut session = Session::with_world(&options);
+    assert!(session.check_documents(&[], 0).accepted());
+    let trials: Vec<Value> = serde_json::from_slice(&fs::read(output.join("trials.json")).unwrap()).unwrap();
+    let mut insert = trials.iter().find(|t| t["kind"] == "new").unwrap()["change"].clone();
+    insert["check_only"] = json!(false);
+    insert["put"][0]["capsule"]["text"]["title_key"] = json!("checkpoint.extra.title");
+    insert["text"] = json!({"en-GB":{"checkpoint.extra.title":"An inserted capsule"}});
+    let id = insert["put"][0]["capsule"]["id"].as_str().unwrap().to_string();
+    let mut edits = vec![insert];
+    let mut update = edits[0].clone();
+    update["base_world_revision"] = json!(1);
+    update["put"][0]["replaces_revision"] = json!(1);
+    update["put"][0]["capsule"]["revision"] = json!(2);
+    update["text"] = json!({"en-GB":{"checkpoint.extra.title":"An updated capsule"}});
+    edits.push(update);
+    let mut remove = edits[0].clone();
+    remove["base_world_revision"] = json!(2); remove["put"] = json!([]);
+    remove["delete"] = json!([{"id":id,"revision":2}]); remove["text"] = json!({}); edits.push(remove);
+    for (revision, edit) in edits.iter().enumerate() {
+        let revision = revision as u64;
+        let bytes = session.save_state(revision).unwrap();
+        session = Session::restore_state(&bytes, &session.state_binding(revision)).unwrap();
+        let text = edit.to_string();
+        let expected = report(session.check_full_documents(&[("edit", &text)], revision));
+        let (actual, token) = session.check_change_set("edit", &text, revision);
+        assert_eq!(report(actual), expected);
+        assert!(expected["accepted"] == true, "{expected}");
+        assert_eq!(session.advance(token.unwrap()).unwrap(), revision + 1);
+        let audit = report(session.check_full_documents(&[], revision + 1));
+        assert!(audit["accepted"] == true, "{audit}");
+    }
+    assert!(!current_capsules(&session).contains_key(&id));
+}
+
+#[test]
+fn advanced_labels_and_component_readers_match_full_reports() {
+    let mut session = Session::new(&Options::default());
+    assert!(session.check_documents(&[], 0).accepted());
+    let fresh = json!({"schema":"capsuleer/capsule@1","id":"observability.data_program.extra","type":{"id":"rule","version":1},"revision":1,
+        "owner":{"kind":"package","id":"observability"},"home":{"capsule":"observability.data_program","host":"nodes"},
+        "logic":{"op":{"name":"const","value_type":{"kind":"bool"},"value":true}},
+        "origin":example("observability.data_program.value")["origin"],"text":example("observability.data_program.value")["text"]});
+    for revision in 0..4u64 {
+        let capsules = current_capsules(&session);
+        let id = if revision < 2 { "observability.data_program" } else { "observability.data_trace" };
+        let mut capsule = capsules[id].clone();
+        let old_revision = capsule["revision"].as_u64().unwrap(); capsule["revision"] = json!(old_revision + 1);
+        if revision < 2 { capsule["ports"][0]["secret"] = json!(revision == 0); }
+        else {
+            capsule["trace"]["world_revision"] = json!(revision + 1);
+            capsule["trace"]["target"]["revision"] = capsules["observability.data_program"]["revision"].clone();
+            let access = capsule["trace"]["access"].as_array_mut().unwrap();
+            if revision == 2 { access.push(json!("observability.data_program.extra")); }
+            else { access.retain(|id| id != "observability.data_program.extra"); }
+        }
+        let mut puts = vec![json!({"capsule":capsule,"replaces_revision":old_revision})];
+        if revision == 2 { puts.push(json!({"capsule":fresh,"replaces_revision":null})); }
+        let mut edit: Value = serde_json::from_str(&change(puts, revision)).unwrap();
+        edit["check_only"] = json!(false);
+        if revision == 3 { edit["delete"] = json!([{"id":"observability.data_program.extra","revision":1}]); }
+        let text = edit.to_string();
+        let expected = report(session.check_full_documents(&[("graph-chain", &text)], revision));
+        let (actual, token) = session.check_change_set("graph-chain", &text, revision);
+        assert_eq!(report(actual), expected, "revision {revision}");
+        assert_eq!(expected["accepted"], true, "{expected}");
+        session.advance(token.unwrap()).unwrap();
+        let bytes = session.save_state(revision + 1).unwrap();
+        session = Session::restore_state(&bytes, &session.state_binding(revision + 1)).unwrap();
+        let full = report(session.check_full_documents(&[], revision + 1));
+        assert_eq!(full["accepted"], true, "{full}");
+        assert_eq!(report(session.check_documents(&[], revision + 1)), full);
+        // A new mark must still be refused after label readers have been refreshed.
+        let mut marked = current_capsules(&session)["observability.data_program.value"].clone();
+        let old = marked["revision"].as_u64().unwrap(); marked["revision"] = json!(old + 1); marked["secret"] = json!(true);
+        let probe = json!({"capsule":marked,"replaces_revision":old});
+        let probe = change(vec![probe], revision + 1);
+        let expected = report(session.check_full_documents(&[("probe", &probe)], revision + 1));
+        assert_eq!(expected["accepted"], false);
+        let before = session.save_state(revision + 1).unwrap();
+        assert_eq!(report(session.check_change_set("probe", &probe, revision + 1).0), expected);
+        assert_eq!(session.save_state(revision + 1).unwrap(), before);
+    }
+}
+
 // Stage two: each world-wide shortcut, on the side of its condition where it holds and just outside it, where the phase
 // raises something and falls back to the full check. Each case must give the full check's report exactly and take the
 // path named: `prose` skips every phase; `units` reruns units, each phase either holding (its name) or falling back

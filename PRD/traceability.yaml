@@ -62588,8 +62588,8 @@ files:
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
-  reason: Tickets 395, 475 and 517 - emission evidence, incremental shortcut boundaries, full-refusal
-    fallback, regression coverage and the enforced whole-check timing target.
+  reason: Ticket 579 - document checked-state bindings, restore fallback, explicit advance and measured
+    costs.
   references:
   - id: TST-0007
     reviewed_revision: 4
@@ -62751,12 +62751,11 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the section documents.
-  reviewed_sha256: 249a948908c48cc76ff7cd656d126ce568df4c5bcde4279b04c42a216a413a91
+  reviewed_sha256: 78dbe2fb695659abdfa6f4f3061c14b0a2c31a9119a05dba5c5a8e47618453f5
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
-  reason: Ticket 339 - declaration-only test expectations and trace acceptance, older shapes, isolation
-    tests and shared typed-value and exit validation; confidentiality stays deferred.
+  reason: Ticket 579 - restore accepted baseline acceptance results without rerunning the phase.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -62873,7 +62872,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental acceptance units.
-  reviewed_sha256: 0fa815bce92fe29e524369516e194fadadf40465810da22b2cc3c007bffe8ef4
+  reviewed_sha256: 0711066aafbd07b735e4c2e00de6a6a2cadf25c4ff2e8cc1307f5b1bd99dbd9d
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -63126,11 +63125,100 @@ files:
     review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
       compilation, layer contracts and deterministic schema-checked output.
   reviewed_sha256: ef52a2be6d68cae7d314974ffe48619328dd5903a571da70ff9243a4580e0d50
+- path: crates/capsule-compiler/src/checkpoint.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 579 - Bind and restore checked state; advance accepted changes without a full recheck.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  reviewed_sha256: 1f9ea49cc64f883c683d7b97d5b13f6c41a08488f1a349f2a22168831ae87f74
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
-  reason: Ticket 353 - the last unported check, confidentiality - program-counter labels, per-use secret
-    effect reachability, trace redaction and older traces' secret records.
+  reason: Ticket 579 - persist label graphs and contributions and restore accepted baseline results.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -63229,7 +63317,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
-  reviewed_sha256: 141119d6431aa7eeb45a9d117a64ab541b8937a19276a3e79374fc088e011013
+  reviewed_sha256: 961fd9a41141715c4c74ad57108c8dec04d5360aca7d99ff913ca0117fd7d01b
 - path: crates/capsule-compiler/src/emit.rs
   role: implementation
   mode: inline
@@ -63343,7 +63431,7 @@ files:
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
-  reason: Ticket 298 - family type bindings, ledger and version history, migrations and package membership.
+  reason: Ticket 579 - restore accepted family and catalogue results for the saved world revision.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -63465,12 +63553,11 @@ files:
     reviewed_revision: 3
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 5f245a533b10f92088fc61a96a282588d3afc3eb20e337cfa2f0bd00e10033f7
+  reviewed_sha256: 93e16f1ed4599d189e371f23146c155899426d04d3c9e6f904c0b2b1d79cf9b2
 - path: crates/capsule-compiler/src/incremental.rs
   role: implementation
   mode: inline
-  reason: Ticket 517 - incremental change-set checking, stage two - the world-wide phases by summarised
-    units.
+  reason: Ticket 579 - persist reader summaries and refresh affected units after accepted changes.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -63535,12 +63622,12 @@ files:
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
-  reviewed_sha256: 22d6454736a5612f1af421014a8d6aaa4fe3a58ad8f79b00be15da480cf88d0b
+  reviewed_sha256: 422a0452a190ec6e322cbd43a93e81e222cdf8de9ed8c3b6d804f00adca76c37
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
-  reason: Tickets 355, 475 and 517 - complete-check image emission, sound-put checking and borrowed immutable
-    baseline documents without a deep JSON copy per trial.
+  reason: Ticket 579 - expose checked-state bindings and opaque accepted tokens while preserving trial
+    APIs.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -63705,12 +63792,11 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the library generates.
-  reviewed_sha256: ea7e0331011f1335e2e6adcdbc63b2bcfd06b3b0998ebe810ef01faab35d2b7a
+  reviewed_sha256: 9d82fdd3075cd84bec348f88fb3174e35298b70868d2ea0affe600377bbcc058
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
-  reason: Ticket 339 - share catalogue-derived exit calculation with acceptance while preserving cached
-    effective operations and existing branch-exit parity tests.
+  reason: Ticket 579 - reconstruct accepted baseline logic results for a restored revision.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -63832,7 +63918,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 70f06250b7629c495fe82abf1a11d23dc1f0ae7544440be3f6208fd1afcc91dc
+  reviewed_sha256: 5ad68fda78a762715b30c1706493a4f27999ed24a3b172ca83ad8efeb8a7d106
 - path: crates/capsule-compiler/src/matrix.rs
   role: implementation
   mode: inline
@@ -64032,8 +64118,7 @@ files:
 - path: crates/capsule-compiler/src/policy.rs
   role: implementation
   mode: inline
-  reason: Ticket 332 - setting policy, contextual menus and keymaps, static trace access, parity and isolation
-    tests.
+  reason: Ticket 579 - reconstruct accepted baseline policy results for a restored revision.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -64150,12 +64235,11 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental policy units.
-  reviewed_sha256: ddbd5ae16d00889b8a1d58a72e12999baa8a00f900b0c406efcc1904071ae89a
+  reviewed_sha256: 2d1fa87041a00257f6de8d6d28979acfd3867a9c64c486ecbc6d4bfa09348be2
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
-  reason: Tickets 355, 475 and 517 - checked emission snapshots, conservative incremental trial fallbacks
-    and borrowed inputs; only image capture retains an owned document snapshot.
+  reason: Ticket 579 - persist resolved indexes and install checked trials by transferring reusable maps.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -64294,12 +64378,11 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: e02967553465f9a59d9c5002fb2a2977addd576ecaeb2424d708c61815cef407
+  reviewed_sha256: ed44af79dc0bd451383e4481b35c19e230421ec338b6632723ad537e6d0ce503
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
-  reason: Tickets 395 and 526 - share prepared checks for runtime admission, bound retained image values,
-    and reuse image reference checks without losing sibling constraints or refusal diagnostics.
+  reason: Ticket 579 - persist schema inputs and prepare patterns once on restore without a world check.
   references:
   - id: ARC-0013
     reviewed_revision: 4
@@ -64490,12 +64573,11 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 39edd034c56a7ae0caefda3f9008d1ce7fd2eddb514c596c77973032a7e40fc2
+  reviewed_sha256: 1f550727d53d78de263fdd6ada45dfaef752a79f041e2a946b1bc1cda2fa05e5
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
-  reason: Ticket 272 - base-locale references, declaration duplicates, trial text updates and capsule
-    prose.
+  reason: Ticket 579 - persist text references and reconstruct accepted baseline text results.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -64625,12 +64707,11 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: ba1adf0d0ea7c51dbe0fdff9fb36a81975ff73a45ca1668ea47de9fa6d799157
+  reviewed_sha256: 61dbbaca51343446e5dc997c28a2a1c1f21ee54e2488d195e14c9476dad1832b
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
-  reason: Tickets 326, 339, 475 and 517 - cached typed values and secret provenance; the existing diagnostic
-    regression uses the shared checker's explicit shape soundness and borrowed documents.
+  reason: Ticket 579 - persist typed ports and provenance and restore their accepted cache at its revision.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -64756,7 +64837,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases and full-check equivalence.
-  reviewed_sha256: 250e1536855679164c46fe1cfb7f76da3760c20bc4ac1db7681b6cecf7717be0
+  reviewed_sha256: 62c55933c6282b3a84e474dc10c53d0da4d02fde95f624002b96d4a332fda930
 - path: crates/capsule-compiler/tests/app_image.rs
   role: test
   mode: inline
@@ -65352,6 +65433,96 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: 1b4f6e48cf42fd43d8d1976a81e5760a10c65814f051d9deb1cd4d55ad524d73
+- path: crates/capsule-compiler/tests/state_memory.rs
+  role: test
+  mode: inline
+  reason: Ticket 579 - Measure restore, first check and advance with per-call native memory peaks.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  reviewed_sha256: 3477440df5cc70e3a4448f36b1d3727f13ba7a250dc517954078dbb9fb211602
 - path: crates/capsule-compiler/tests/support/mod.rs
   role: test
   mode: inline
@@ -65639,8 +65810,7 @@ files:
 - path: crates/capsule-compiler/tests/incremental.rs
   role: test
   mode: inline
-  reason: Ticket 475 - generated equivalence and targeted shortcut-boundary checks, including the four-diagnostic
-    revision regression, invalid baselines, mixed shape refusals and cache revisions.
+  reason: Ticket 579 - compare restored trials and accepted chains with full ordered reports and audits.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -65754,7 +65924,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 23c689ebc48925800d36521b071d2f48675219fda8c3bd0b4f5f8345d7fd73ea
+  reviewed_sha256: 6ff6ec9352d5057ff2dfb8c573dff8bbc5117269165c17da25583cd8fbe14516
 - path: crates/capsule-compiler/tests/matrix.rs
   role: test
   mode: inline
@@ -75871,6 +76041,386 @@ files:
     reviewed_revision: 4
     review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
   reviewed_sha256: 0d3d21b00a4b139b3f8d3c92881b3f9e8e8293ec1dbe2324b12e4db2723559b9
+- path: tools/worldgen/state-579-moved.json
+  role: support
+  mode: generated
+  reason: Ticket 579 - Retain map-transfer release observations and source hashes.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  generated_from:
+  - crates/capsule-compiler/tests/state_memory.rs
+  - tools/worldgen/time-state.py
+  - tools/worldgen/generate.mjs
+  - crates/capsule-compiler/src/checkpoint.rs
+  - crates/capsule-compiler/src/resolve.rs
+  - crates/capsule-compiler/src/incremental.rs
+  reviewed_sha256: 40b998de8ce1b46209e1e1e9c06ef0ca17dd1d27fbaab44d6830dc9130b145ef
+- path: tools/worldgen/state-579-moved.md
+  role: support
+  mode: generated
+  reason: Ticket 579 - Report map-transfer medians, checkpoint sizes and native memory limits.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  generated_from:
+  - tools/worldgen/state-579-moved.json
+  - tools/worldgen/time-state.py
+  reviewed_sha256: bda9d63ea11198fa338ef78ef0577a234827ffcb46b0bab8450a2b543b2f280a
+- path: tools/worldgen/state-579.json
+  role: support
+  mode: generated
+  reason: Ticket 579 - Preserve original map-copying observations for comparison.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  generated_from:
+  - crates/capsule-compiler/tests/state_memory.rs
+  - tools/worldgen/time-state.py
+  - tools/worldgen/generate.mjs
+  - crates/capsule-compiler/src/checkpoint.rs
+  - crates/capsule-compiler/src/resolve.rs
+  - crates/capsule-compiler/src/incremental.rs
+  reviewed_sha256: 356b1451555a889e65dae569e7213af96d51bbc7fc11b1b990ccb8a4d09c5667
+- path: tools/worldgen/state-579.md
+  role: support
+  mode: generated
+  reason: Ticket 579 - Preserve the original checkpoint timing and memory report.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  generated_from:
+  - tools/worldgen/state-579.json
+  - tools/worldgen/time-state.py
+  reviewed_sha256: 4cb95ada2248c5ff70a6c5ca51e4cb947e1a34ca1e55fc946a63085cf3f63b93
 - path: tools/worldgen/test-time-changes.py
   role: test
   mode: inline
@@ -76052,6 +76602,96 @@ files:
     reviewed_revision: 4
     review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
   reviewed_sha256: f4357585d9c38a227196d7010132ad755aad252c9914289a300ad83cd51c00b3
+- path: tools/worldgen/time-state.py
+  role: support
+  mode: inline
+  reason: Ticket 579 - Run fresh release observations and retain each completed phase before continuing.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  reviewed_sha256: 134ede391c8aba33027eaf796a49a02716432d8b0a01557b638f1c9771adb9a4
 - path: tools/worldgen/time.py
   role: implementation
   mode: inline

@@ -1,0 +1,352 @@
+{
+  "base_commit": "a04ca263f34009d6a62f02d09ee406ae32247b68",
+  "utc_started": "2026-10-28T20:23:07Z",
+  "host": "windows-host",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+  "node": "v26.3.0",
+  "source_sha256": {
+    "crates/capsule-compiler/src/acceptance.rs": "30aa1537e035e61d0761fc7a0cbbfdb62a1f6c4bb2e020622adfccdb298a0e1f",
+    "crates/capsule-compiler/src/canonical.rs": "ef52a2be6d68cae7d314974ffe48619328dd5903a571da70ff9243a4580e0d50",
+    "crates/capsule-compiler/src/checkpoint.rs": "1f9ea49cc64f883c683d7b97d5b13f6c41a08488f1a349f2a22168831ae87f74",
+    "crates/capsule-compiler/src/confidentiality.rs": "c95a36e397bd8a009f39813a7798ce1b4f69167fd07c6200abc1180469a08d47",
+    "crates/capsule-compiler/src/emit.rs": "90415cc1d6be2d285955152bf8342636ec608513f0f418f5d11688cef8fdd5e3",
+    "crates/capsule-compiler/src/evolution.rs": "012c87ed8550f68548699d7ca8f727822db431f14647c0701bb428765ed97db5",
+    "crates/capsule-compiler/src/incremental.rs": "67a28c8d008bf4fe876ca9853a4096c08834d2ff5cee0858bf36c4930b2be563",
+    "crates/capsule-compiler/src/lib.rs": "5a016cf2d713367ef30ed3e80e3e2a926412915443f24007ffe780ec962d293b",
+    "crates/capsule-compiler/src/logic.rs": "83a8498c398fe60cd0c11adfd25e6fc7eb24cf6bf6453803da2edbb8356d92fc",
+    "crates/capsule-compiler/src/matrix.rs": "fa99f5831391b996e056e9895d4d4054e0d55b8ff791bf39c8d5be14927c9316",
+    "crates/capsule-compiler/src/pattern.rs": "fed0c4c8fb770eb905bced37b662af915ba89ef0c5e8ff255f5939bff6413da0",
+    "crates/capsule-compiler/src/policy.rs": "a3e99e2a8d688af485511f2ef015396dd279d0d77226890f71342f8d99f87905",
+    "crates/capsule-compiler/src/resolve.rs": "7fd0157f747d4fedeb45c06c95f110cf974799dddaf7f52bdee76657822c6e2e",
+    "crates/capsule-compiler/src/schema.rs": "bcf67afb523adbc5ce68a3453391c315d505e4fc735d60e922139bcee805854d",
+    "crates/capsule-compiler/src/text.rs": "f5b6199fb1b9c1cbf2c937f24dfe6aff6a58649f571400ab09535ad260b75f40",
+    "crates/capsule-compiler/src/types.rs": "427f6157f631f8e3fbbf3f8a8ecdb1477429312207229f45c001d1c72ac355ea",
+    "crates/capsule-compiler/tests/state_memory.rs": "3477440df5cc70e3a4448f36b1d3727f13ba7a250dc517954078dbb9fb211602",
+    "crates/capsule-compiler/Cargo.toml": "9aef3626997249eef8ab803efa1593a7c1125fff3386e744ea6fdaf810c97a63",
+    "Cargo.lock": "52f3076728e25371a242dba0f8f1cdaa1a82ed25086daba6cf05075bbbb334c0",
+    "tools/worldgen/generate.mjs": "b61fa6e281404641728c545e850d4e63d619e4a17736bc8f136987dbc26dfa78",
+    "tools/worldgen/time-state.py": "134ede391c8aba33027eaf796a49a02716432d8b0a01557b638f1c9771adb9a4"
+  },
+  "measurements": [
+    {
+      "capsules": 2000,
+      "run": 1,
+      "phase": "restore",
+      "seconds": 0.0907077,
+      "heap_before_bytes": 11750156,
+      "peak_heap_bytes": 70896253,
+      "peak_resident_bytes": 88125440
+    },
+    {
+      "capsules": 2000,
+      "run": 1,
+      "phase": "check",
+      "seconds": 0.008456,
+      "heap_before_bytes": 67676244,
+      "peak_heap_bytes": 71742923,
+      "peak_resident_bytes": 89866240
+    },
+    {
+      "capsules": 2000,
+      "run": 1,
+      "phase": "advance",
+      "seconds": 0.0284644,
+      "heap_before_bytes": 69738001,
+      "peak_heap_bytes": 79482625,
+      "peak_resident_bytes": 99262464
+    },
+    {
+      "capsules": 2000,
+      "run": 2,
+      "phase": "restore",
+      "seconds": 0.0917619,
+      "heap_before_bytes": 11750156,
+      "peak_heap_bytes": 70896253,
+      "peak_resident_bytes": 87908352
+    },
+    {
+      "capsules": 2000,
+      "run": 2,
+      "phase": "check",
+      "seconds": 0.0093735,
+      "heap_before_bytes": 67676244,
+      "peak_heap_bytes": 71742923,
+      "peak_resident_bytes": 89735168
+    },
+    {
+      "capsules": 2000,
+      "run": 2,
+      "phase": "advance",
+      "seconds": 0.0287874,
+      "heap_before_bytes": 69738001,
+      "peak_heap_bytes": 79482625,
+      "peak_resident_bytes": 98996224
+    },
+    {
+      "capsules": 2000,
+      "run": 3,
+      "phase": "restore",
+      "seconds": 0.0995391,
+      "heap_before_bytes": 11750156,
+      "peak_heap_bytes": 70896253,
+      "peak_resident_bytes": 87678976
+    },
+    {
+      "capsules": 2000,
+      "run": 3,
+      "phase": "check",
+      "seconds": 0.0103306,
+      "heap_before_bytes": 67676244,
+      "peak_heap_bytes": 71742923,
+      "peak_resident_bytes": 89481216
+    },
+    {
+      "capsules": 2000,
+      "run": 3,
+      "phase": "advance",
+      "seconds": 0.0332239,
+      "heap_before_bytes": 69738001,
+      "peak_heap_bytes": 79482625,
+      "peak_resident_bytes": 98897920
+    },
+    {
+      "capsules": 10000,
+      "run": 1,
+      "phase": "restore",
+      "seconds": 0.4311433,
+      "heap_before_bytes": 93408640,
+      "peak_heap_bytes": 353312721,
+      "peak_resident_bytes": 358989824
+    },
+    {
+      "capsules": 10000,
+      "run": 1,
+      "phase": "check",
+      "seconds": 0.0324655,
+      "heap_before_bytes": 350085382,
+      "peak_heap_bytes": 364542761,
+      "peak_resident_bytes": 372424704
+    },
+    {
+      "capsules": 10000,
+      "run": 1,
+      "phase": "advance",
+      "seconds": 0.1132554,
+      "heap_before_bytes": 357391144,
+      "peak_heap_bytes": 379694296,
+      "peak_resident_bytes": 391217152
+    },
+    {
+      "capsules": 10000,
+      "run": 2,
+      "phase": "restore",
+      "seconds": 0.4226978,
+      "heap_before_bytes": 93408640,
+      "peak_heap_bytes": 353312721,
+      "peak_resident_bytes": 358715392
+    },
+    {
+      "capsules": 10000,
+      "run": 2,
+      "phase": "check",
+      "seconds": 0.0323744,
+      "heap_before_bytes": 350085382,
+      "peak_heap_bytes": 364542761,
+      "peak_resident_bytes": 372146176
+    },
+    {
+      "capsules": 10000,
+      "run": 2,
+      "phase": "advance",
+      "seconds": 0.1350586,
+      "heap_before_bytes": 357391144,
+      "peak_heap_bytes": 379694296,
+      "peak_resident_bytes": 390406144
+    },
+    {
+      "capsules": 10000,
+      "run": 3,
+      "phase": "restore",
+      "seconds": 0.3966336,
+      "heap_before_bytes": 93408640,
+      "peak_heap_bytes": 353312721,
+      "peak_resident_bytes": 358780928
+    },
+    {
+      "capsules": 10000,
+      "run": 3,
+      "phase": "check",
+      "seconds": 0.0241542,
+      "heap_before_bytes": 350085382,
+      "peak_heap_bytes": 364542761,
+      "peak_resident_bytes": 372285440
+    },
+    {
+      "capsules": 10000,
+      "run": 3,
+      "phase": "advance",
+      "seconds": 0.1098891,
+      "heap_before_bytes": 357391144,
+      "peak_heap_bytes": 379694296,
+      "peak_resident_bytes": 390672384
+    },
+    {
+      "capsules": 50000,
+      "run": 1,
+      "phase": "restore",
+      "seconds": 2.1387238,
+      "heap_before_bytes": 373382426,
+      "peak_heap_bytes": 1647199536,
+      "peak_resident_bytes": 1726885888
+    },
+    {
+      "capsules": 50000,
+      "run": 1,
+      "phase": "check",
+      "seconds": 0.1515466,
+      "heap_before_bytes": 1643932992,
+      "peak_heap_bytes": 1710848835,
+      "peak_resident_bytes": 1796841472
+    },
+    {
+      "capsules": 50000,
+      "run": 1,
+      "phase": "advance",
+      "seconds": 0.5117224,
+      "heap_before_bytes": 1677711698,
+      "peak_heap_bytes": 1677763530,
+      "peak_resident_bytes": 1792815104
+    },
+    {
+      "capsules": 50000,
+      "run": 2,
+      "phase": "restore",
+      "seconds": 2.1214264,
+      "heap_before_bytes": 373382426,
+      "peak_heap_bytes": 1647199536,
+      "peak_resident_bytes": 1727406080
+    },
+    {
+      "capsules": 50000,
+      "run": 2,
+      "phase": "check",
+      "seconds": 0.1906877,
+      "heap_before_bytes": 1643932992,
+      "peak_heap_bytes": 1710848835,
+      "peak_resident_bytes": 1797079040
+    },
+    {
+      "capsules": 50000,
+      "run": 2,
+      "phase": "advance",
+      "seconds": 0.4825508,
+      "heap_before_bytes": 1677711698,
+      "peak_heap_bytes": 1677763554,
+      "peak_resident_bytes": 1795031040
+    },
+    {
+      "capsules": 50000,
+      "run": 3,
+      "phase": "restore",
+      "seconds": 2.2178229,
+      "heap_before_bytes": 373382426,
+      "peak_heap_bytes": 1647199536,
+      "peak_resident_bytes": 1726902272
+    },
+    {
+      "capsules": 50000,
+      "run": 3,
+      "phase": "check",
+      "seconds": 0.1534262,
+      "heap_before_bytes": 1643932992,
+      "peak_heap_bytes": 1710848835,
+      "peak_resident_bytes": 1796538368
+    },
+    {
+      "capsules": 50000,
+      "run": 3,
+      "phase": "advance",
+      "seconds": 0.487092,
+      "heap_before_bytes": 1677711698,
+      "peak_heap_bytes": 1677763530,
+      "peak_resident_bytes": 1792466944
+    }
+  ],
+  "sizes": [
+    {
+      "capsules": 2000,
+      "run": 1,
+      "raw_bytes": 10314997,
+      "gzip_bytes": 891399,
+      "brotli_bytes": 489846,
+      "sha256": "b384a21c734eaac4fe5c3fd724806ba57e04430dc753cf07bbe20695da222893"
+    },
+    {
+      "capsules": 2000,
+      "run": 2,
+      "raw_bytes": 10314997,
+      "gzip_bytes": 891399,
+      "brotli_bytes": 489846,
+      "sha256": "b384a21c734eaac4fe5c3fd724806ba57e04430dc753cf07bbe20695da222893"
+    },
+    {
+      "capsules": 2000,
+      "run": 3,
+      "raw_bytes": 10314997,
+      "gzip_bytes": 891399,
+      "brotli_bytes": 489846,
+      "sha256": "b384a21c734eaac4fe5c3fd724806ba57e04430dc753cf07bbe20695da222893"
+    },
+    {
+      "capsules": 10000,
+      "run": 1,
+      "raw_bytes": 49670664,
+      "gzip_bytes": 3897847,
+      "brotli_bytes": 2013923,
+      "sha256": "ff86494f4fe5fd669dedae971621dc03f119c10cbfca870550726d3ed87b23cc"
+    },
+    {
+      "capsules": 10000,
+      "run": 2,
+      "raw_bytes": 49670664,
+      "gzip_bytes": 3897847,
+      "brotli_bytes": 2013923,
+      "sha256": "ff86494f4fe5fd669dedae971621dc03f119c10cbfca870550726d3ed87b23cc"
+    },
+    {
+      "capsules": 10000,
+      "run": 3,
+      "raw_bytes": 49670664,
+      "gzip_bytes": 3897847,
+      "brotli_bytes": 2013923,
+      "sha256": "ff86494f4fe5fd669dedae971621dc03f119c10cbfca870550726d3ed87b23cc"
+    },
+    {
+      "capsules": 50000,
+      "run": 1,
+      "raw_bytes": 248694332,
+      "gzip_bytes": 18922046,
+      "brotli_bytes": 9329045,
+      "sha256": "b47e6e7750613b48cfc967ddfa437a143335d6ff4ea25f705b271df15374761b"
+    },
+    {
+      "capsules": 50000,
+      "run": 2,
+      "raw_bytes": 248694332,
+      "gzip_bytes": 18922046,
+      "brotli_bytes": 9329045,
+      "sha256": "b47e6e7750613b48cfc967ddfa437a143335d6ff4ea25f705b271df15374761b"
+    },
+    {
+      "capsules": 50000,
+      "run": 3,
+      "raw_bytes": 248694332,
+      "gzip_bytes": 18922046,
+      "brotli_bytes": 9329045,
+      "sha256": "b47e6e7750613b48cfc967ddfa437a143335d6ff4ea25f705b271df15374761b"
+    }
+  ],
+  "status": "passed",
+  "measurements_complete": true
+}

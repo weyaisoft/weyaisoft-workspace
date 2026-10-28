@@ -10,6 +10,7 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 use std::ops::{Deref, DerefMut, Index};
+use crate::checkpoint::{Codec, Reader};
 const EVENT_WAITS: &[&str] = &["wait", "debounce", "throttle"];
 const LIST_CALLS: &[&str] = &["map", "filter", "reduce", "group"];
 #[path = "types.rs"]
@@ -52,8 +53,80 @@ pub(crate) struct CheckCache {
     pub(crate) shortcuts: BTreeMap<&'static str, usize>,
     capture_emit: bool,
     emit_world: Option<(World, Vec<(String, Value)>)>,
+    pub(crate) capture_trial: bool,
+    pub(crate) pending: Option<Accepted>,
 }
+pub(crate) struct Accepted {
+    world: World,
+    typed: Arc<types::Typed>,
+    changed: BTreeSet<String>,
+    prose: bool,
+}
+impl Accepted { pub(crate) fn base_revision(&self) -> u64 { self.world.revision - 1 } }
 impl CheckCache {
+    pub(crate) fn revision(&self) -> Option<u64> { self.held.as_ref().map(|(r,_)| *r) }
+    fn accepted(world: World, typed: Arc<types::Typed>, dependencies: BTreeMap<String, BTreeSet<String>>, summary: Option<incremental::Summary>) -> Self {
+        let r = world.revision;
+        Self { held: Some((r, world)), dependencies: Some((r, dependencies)), resolved: Some((r, vec![])),
+            typed: types::Cache::accepted(r, typed), logic: logic::Cache::accepted(r), text: text::Cache::accepted(r),
+            evolved: evolution::Cache::accepted(r), policy: access::Cache::accepted(r), acceptance: acceptance::Cache::accepted(r),
+            confidentiality: confidentiality::Cache::accepted(r), summary, ..Self::default() }
+    }
+    pub(crate) fn save(&self, revision: u64, out: &mut Vec<u8>) -> Result<(), String> {
+        let world = &self.held.as_ref().filter(|(r,_)| *r == revision).ok_or("no checked world at this revision; run a full check")?.1;
+        let typed = self.typed.saved(revision).ok_or("world has no accepted type state")?;
+        let dependencies = &self.dependencies.as_ref().filter(|(r,_)| *r == revision).ok_or("world has no dependency state")?.1;
+        world.encode(out); typed.encode(out); dependencies.encode(out); self.summary.encode(out);
+        Ok(())
+    }
+    pub(crate) fn restore(input: &mut Reader<'_>, revision: u64) -> Result<Self, String> {
+        let world = World::decode(input)?;
+        if world.revision != revision { return Err("saved world revision differs from its binding".into()); }
+        let typed = Codec::decode(input)?; let dependencies = Codec::decode(input)?; let summary: Option<incremental::Summary> = Codec::decode(input)?;
+        if summary.as_ref().is_some_and(|s| s.revision != revision) { return Err("saved summary revision differs".into()); }
+        Ok(Self::accepted(world, typed, dependencies, summary))
+    }
+    pub(crate) fn advance(&mut self, mut accepted: Accepted, documents: &[(String, Value)], schemas: &Schemas) -> u64 {
+        let revision = accepted.world.revision;
+        // The previous baseline is obsolete once its accepted trial is installed.
+        // Move reusable maps and release its other indexes before rebasing sources.
+        let mut previous = std::mem::take(self);
+        let dependencies = previous.dependencies.take();
+        let summary = previous.summary.take();
+        let shortcuts = std::mem::take(&mut previous.shortcuts);
+        drop(previous);
+        // Source names remain those of the materialised world, rather than the
+        // trial envelope; future full and incremental diagnostics then agree.
+        let mut text = text::State::default();
+        let mut package = 0;
+        for (name, doc) in documents {
+            text.add(doc, name);
+            if doc["schema"] == "capsuleer/package@1" {
+                let old = &accepted.world.packages[package];
+                if old.value != *doc { Arc::make_mut(&mut accepted.world.packages.0)[package] = Entry { path: name.clone(), value: doc.clone() }; }
+                package += 1;
+            }
+            if doc["schema"] == "capsuleer/capsule@1" {
+                if let Some(e) = accepted.world.tables.get_mut("capsule").unwrap().0.get_mut(s(&doc["id"])) {
+                    if e.path != *name { Arc::make_mut(e).path = name.clone(); }
+                }
+            }
+            for (i, capsule) in list(&doc["capsules"]).iter().enumerate() {
+                if let Some(e) = accepted.world.tables.get_mut("capsule").unwrap().0.get_mut(s(&capsule["id"])) {
+                    let path = format!("{name}.capsules[{i}]");
+                    if e.path != path { Arc::make_mut(e).path = path; }
+                }
+            }
+        }
+        accepted.world.text = text; accepted.world.changes.clear();
+        let dependencies = if accepted.prose { dependencies.unwrap().1 } else { accepted.world.dependencies() };
+        let summary = summary.and_then(|mut summary| {
+            summary.advance(&accepted.world, &accepted.typed, schemas, &accepted.changed, accepted.prose).then_some(summary)
+        });
+        *self = Self::accepted(accepted.world, accepted.typed, dependencies, summary);
+        self.shortcuts = shortcuts;
+        revision
+    }
     pub(crate) fn capture_image(&mut self, enabled: bool) {
         self.capture_emit = enabled;
         if enabled { self.emit_world = None; }
@@ -74,9 +147,11 @@ struct Entry {
     value: Value,
     path: String,
 }
+checkpoint_struct!(Entry { value, path });
 // Snapshot clones share declarations; only a replacement's entry is copied.
 #[derive(Clone, Default)]
 struct Table(BTreeMap<String, Arc<Entry>>);
+checkpoint_tuple!(Table);
 impl Table {
     fn new() -> Self { Self::default() }
     fn insert(&mut self, id: String, value: Entry) { self.0.insert(id, Arc::new(value)); }
@@ -105,6 +180,7 @@ impl From<BTreeMap<String, Entry>> for Table {
 }
 #[derive(Clone, Default)]
 struct Tables(BTreeMap<&'static str, Table>);
+checkpoint_tuple!(Tables);
 impl Tables {
     fn insert(&mut self, kind: &'static str, value: impl Into<Table>) -> Option<Table> { self.0.insert(kind, value.into()) }
 }
@@ -125,6 +201,7 @@ impl Index<&String> for Table {
 }
 #[derive(Clone, Default)]
 struct Packages(Arc<Vec<Entry>>);
+checkpoint_tuple!(Packages);
 impl Packages {
     fn push(&mut self, entry: Entry) { Arc::make_mut(&mut self.0).push(entry); }
 }
@@ -155,6 +232,20 @@ struct World {
     // While a session summarises its held world, the capsule ids each world-wide check reads.
     recording: std::cell::Cell<bool>,
     reads: std::cell::RefCell<BTreeSet<String>>,
+}
+impl Codec for World {
+    fn encode(&self, out: &mut Vec<u8>) {
+        self.tables.encode(out); self.component_children.encode(out);
+        self.values.encode(out); self.migrations.encode(out); self.changes.encode(out); self.traces.encode(out);
+        self.themes.encode(out); self.revision.encode(out); self.text.encode(out);
+        self.catalogues.encode(out); self.ledger.encode(out); self.packages.encode(out);
+    }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> {
+        Ok(Self { tables: Codec::decode(input)?, component_children: Codec::decode(input)?,
+            values: Codec::decode(input)?, migrations: Codec::decode(input)?, changes: Codec::decode(input)?, traces: Codec::decode(input)?,
+            themes: Codec::decode(input)?, revision: Codec::decode(input)?, text: Codec::decode(input)?,
+            catalogues: Codec::decode(input)?, ledger: Codec::decode(input)?, packages: Codec::decode(input)?, ..Self::default() })
+    }
 }
 impl World {
     /// Notes a capsule read while recording (every capsule lookup notes itself; ports and provenance reads call this).
@@ -1876,6 +1967,10 @@ pub fn check(
                 drop(stage_two);
                 for way in taken {
                     *cache.shortcuts.entry(way).or_default() += 1;
+                }
+                if cache.capture_trial && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty()) {
+                    let changed = changed.unwrap_or_else(|| trial.table("capsule").keys().cloned().collect());
+                    cache.pending = Some(Accepted { world: trial, typed, changed, prose: same_semantics });
                 }
             }
         }

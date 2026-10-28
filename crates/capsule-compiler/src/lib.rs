@@ -436,6 +436,7 @@ pub struct Session {
     errors: Vec<Diagnostic>,
     checks_cache: resolve::CheckCache,
     owner: std::sync::Arc<()>,
+    schema_index: Value,
 }
 /// An accepted, saving trial bound to the exact session generation that checked it.
 /// Its private state cannot be constructed by a caller or used after another advance.
@@ -542,8 +543,8 @@ impl Session {
             }
         };
         if !errors.iter().any(|e| e.phase == Phase::Parse) {
-            if let Some(index) = index {
-                errors.extend(schemas.index(&index, "schemas/index.json"));
+            if let Some(index) = &index {
+                errors.extend(schemas.index(index, "schemas/index.json"));
             }
             let ops = catalogue_ops(documents.iter());
             for (path, doc) in &documents {
@@ -558,6 +559,7 @@ impl Session {
             errors,
             checks_cache: resolve::CheckCache::default(),
             owner: std::sync::Arc::new(()),
+            schema_index: index.unwrap_or(Value::Null),
         }
     }
     pub fn check(&mut self, inputs: &[PathBuf], revision: u64) -> Report {
