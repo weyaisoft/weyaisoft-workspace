@@ -41,6 +41,7 @@ fn issue(
 pub(super) struct Cache {
     previous: Option<(u64, Vec<Diagnostic>)>,
 }
+impl Cache { pub(super) fn accepted(revision: u64) -> Self { Self { previous: Some((revision, vec![])) } } }
 pub(super) fn base<'a>(
     w: &'a World,
     typed: &'a types::Typed,
@@ -473,11 +474,12 @@ impl Interner<'_> {
     }
 }
 /// One contributor's edges and marks, by node number.
-#[derive(Default, PartialEq)]
+#[derive(Clone, Default, PartialEq)]
 struct Contribution {
     edges: Vec<(u32, u32)>,
     marks: Vec<u32>,
 }
+checkpoint_struct!(Contribution { edges, marks });
 struct Collect<'i, 'g> {
     interner: &'i mut Interner<'g>,
     out: Contribution,
@@ -494,6 +496,7 @@ impl<'a> Sink<'a> for Collect<'_, '_> {
 }
 /// The labels a session keeps for its held world, checked as a trial: each capsule's own contribution to the dataflow
 /// and the capsules (and receivers) it read, so a change set's trial rebuilds only the contributions it can change.
+#[derive(Clone)]
 pub(super) struct LabelBase {
     index: HashMap<Key, u32>,
     keys: Vec<Key>,
@@ -506,6 +509,7 @@ pub(super) struct LabelBase {
     successors: Vec<Vec<u32>>,
     hidden: Vec<bool>,
 }
+checkpoint_struct!(LabelBase { index, keys, global, contributions, readers, receivers, successors, hidden });
 impl LabelBase {
     pub(super) fn new(w: &World, ports: &types::Ports) -> Self {
         let mut interner = Interner { base: None, own: HashMap::new(), keys: vec![], offset: 0 };

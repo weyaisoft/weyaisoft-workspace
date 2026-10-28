@@ -33,6 +33,7 @@ fn issue(
 pub(super) struct Cache {
     previous: Option<(u64, Vec<Diagnostic>)>,
 }
+impl Cache { pub(super) fn accepted(revision: u64) -> Self { Self { previous: Some((revision, vec![])) } } }
 pub(super) fn base<'a>(
     w: &'a World,
     schemas: &Schemas,
