@@ -58897,7 +58897,8 @@ files:
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
-  reason: Ticket 292 - document shared finite-double overflow refusal and retained underflow behaviour.
+  reason: Tickets 292 and 298 - document finite-double parsing, family and catalogue coverage, package
+    membership ownership and the three remaining deferred checks.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -58983,7 +58984,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: f4d314d0680e29f453dc46349cb5d2207ce5c86cfddaa2e9ae5eaac00a09c9b7
+  reviewed_sha256: a8dc937e1f871cd2b8befe2d389c518742c100bebb30302936c4d971ea3cbf39
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -59074,10 +59075,117 @@ files:
     review_note: Reviewed CLI argument refusals and the command's explicit refusal to pass worlds before
       semantic phases exist.
   reviewed_sha256: 6f9f5679c2304ca5b4353c5b9372dae2ece8cf07ae6ff1a51d25c2b8e42a0b98
+- path: crates/capsule-compiler/src/evolution.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 298 - family type bindings, ledger and version history, migrations and package membership.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
+      capsule ownership; general ownership, confidentiality and acceptance stay deferred.
+  reviewed_sha256: 723b428c70651eefb0a423dbca3ee21393da300d92e318ef1c4605a0725bc5ec
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
-  reason: Ticket 292 - shared finite-double parse refusal, boundary rounding and underflow regressions.
+  reason: Tickets 292 and 298 - retain finite-double parse parity alongside family and catalogue phases
+    and the narrowed remaining-checks stop.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59175,7 +59283,7 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Ticket 292 - shared parse contract and JavaScript-compatible numeric decoding.
-  reviewed_sha256: 4c85828c799ed48c79433a1a5457abb410c501d420c6353a713cb26a18223156
+  reviewed_sha256: 47a2a520d331ad0d11d153ccf3855788276e5cba2df71b1df5ffca62cbe0b455
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -59372,8 +59480,8 @@ files:
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
-  reason: Ticket 272 - collect text declarations and references in independent baseline and trial worlds,
-    then check text after logic.
+  reason: Ticket 298 - retain catalogue, ledger and package declarations in private worlds and run cached
+    family and evolution checks after text.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59475,7 +59583,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 7820398701db7e413574867a61a1411d8ffc3e0d32beaa4d1103704cd20f3783
+  reviewed_sha256: a746ed35f91627e2fd07ed7e228f64b4d713760767e75e2d9b4385ee5263d90d
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -59799,8 +59907,8 @@ files:
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
-  reason: Ticket 292 - compare overflow codes and messages, finite boundary rounding, underflow, duplicate
-    properties and numeric strings alongside all existing phase probes.
+  reason: Tickets 292 and 298 - preserve number-range codes, messages and boundary probes alongside family
+    and catalogue verdicts, package contracts, numeric aliases and trial isolation.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59902,11 +60010,11 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: c9d7a4b801b97af13313fc16791be3c39f7565ceb9ea06da02d2aaea57413d12
+  reviewed_sha256: 9526e59dc107cad771c24723009aacbec6b1d32853451ad3a85ed8efdb4a4be8
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
-  reason: Ticket 272 - run fail-fast parse, schema, resolve, types, logic and text differential checks.
+  reason: Ticket 298 - run fail-fast differential checks including family and catalogue verdicts.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -60008,7 +60116,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 841e80164deb2c2c7e3a74e0f2d9e610cf535ca25fd103fbd68f4945fa936111
+  reviewed_sha256: c66493b65b8825b69d471b1337daad278242914eb3f7f75b12138d1703e7a334
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline

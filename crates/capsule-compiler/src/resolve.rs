@@ -13,6 +13,8 @@ mod types;
 mod logic;
 #[path = "text.rs"]
 mod text;
+#[path = "evolution.rs"]
+mod evolution;
 #[derive(Default)]
 pub(crate) struct CheckCache {
     resolved: Option<(u64, Vec<Diagnostic>)>,
@@ -20,6 +22,7 @@ pub(crate) struct CheckCache {
     logic: logic::Cache,
     text: text::Cache,
     text_baseline: Option<text::State>,
+    evolved: evolution::Cache,
 }
 
 #[derive(Clone, Debug)]
@@ -38,6 +41,9 @@ struct World {
     themes: BTreeMap<String, Value>,
     revision: u64,
     text: text::State,
+    catalogues: Vec<Entry>,
+    ledger: Option<Entry>,
+    packages: Vec<Entry>,
 }
 impl World {
     fn table(&self, kind: &str) -> &Table {
@@ -139,6 +145,15 @@ impl World {
             }
         }
         match tag {
+            "capsuleer/setting-catalogue@1" => self.catalogues.push(Entry {
+                value: doc.clone(), path: path.into(),
+            }),
+            "capsuleer/setting-ledger@1" => self.ledger = Some(Entry {
+                value: doc.clone(), path: path.into(),
+            }),
+            "capsuleer/package@1" => self.packages.push(Entry {
+                value: doc.clone(), path: path.into(),
+            }),
             "capsuleer/theme@1" => {
                 self.themes.insert(s(&doc["id"]).into(), doc.clone());
             }
@@ -1287,6 +1302,8 @@ pub fn check(
     let mut type_errors = vec![];
     let mut logic_errors = vec![];
     let mut text_errors = vec![];
+    let mut family_errors = vec![];
+    let mut catalogue_errors = vec![];
     let mut w = World {
         revision,
         ..World::default()
@@ -1359,6 +1376,9 @@ pub fn check(
             logic::base(&w, schemas, &ports, &mut logic_errors, &mut cache.logic, unchanged);
             if logic_errors.is_empty() {
                 text::base(&w, &mut text_errors, &mut cache.text, unchanged);
+                if text_errors.is_empty() {
+                    evolution::base(&w, &mut family_errors, &mut catalogue_errors, &mut cache.evolved, unchanged);
+                }
             }
         }
     }
@@ -1509,6 +1529,9 @@ pub fn check(
                 logic::check(&trial, schemas, &ports, &mut logic_errors);
                 if logic_errors.is_empty() {
                     text::check(&trial, &mut text_errors);
+                    if text_errors.is_empty() {
+                        evolution::check(&trial, &mut family_errors, &mut catalogue_errors);
+                    }
                 }
             }
         }
@@ -1516,7 +1539,9 @@ pub fn check(
     if errors.is_empty() {
         if !type_errors.is_empty() { type_errors }
         else if !logic_errors.is_empty() { logic_errors }
-        else { text_errors }
+        else if !text_errors.is_empty() { text_errors }
+        else if !family_errors.is_empty() { family_errors }
+        else { catalogue_errors }
     } else {
         errors
     }
