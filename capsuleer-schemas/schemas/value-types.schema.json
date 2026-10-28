@@ -124,6 +124,18 @@
         }
       ]
     },
+    "SecretType": {
+      "description": "An opaque secret: a secret capsule's handle, never its value. Only a port can carry one (PortType); no setting, state field, variable, constant or other stored value can, so nothing in a record can hold a secret's value. Logic passes it on unchanged to an effect input declared to take a secret of the same purpose; any op that would read, format, compare, convert, log or put it into text is refused. Records keep only its handle and revision.",
+      "type": "object", "additionalProperties": false, "required": ["kind", "purpose"],
+      "properties": {
+        "kind": { "const": "secret" },
+        "purpose": { "description": "What the secret is for, such as broker_api_key. A secret port joins only a secret port of the same purpose.", "$ref": "#/$defs/Token" }
+      }
+    },
+    "PortType": {
+      "description": "A port's value type: any value type, or the opaque secret type, which only ports carry.",
+      "oneOf": [{ "$ref": "#/$defs/ValueType" }, { "$ref": "#/$defs/SecretType" }]
+    },
     "OptionalType": {
       "description": "A null value means absent; any present value must match of.",
       "type": "object", "additionalProperties": false, "required": ["kind", "of"],

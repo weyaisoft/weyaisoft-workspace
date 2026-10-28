@@ -169,7 +169,7 @@
       "properties": {
         "name": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
         "direction": { "enum": ["in", "out"] },
-        "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" },
+        "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/PortType" },
         "required": { "type": "boolean" },
         "many": { "type": "boolean" },
         "source": { "$ref": "#/$defs/Source" }

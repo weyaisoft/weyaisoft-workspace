@@ -67,6 +67,8 @@ pub mod trace {
     pub struct TraceStepsItemInputsValueSecret {
         #[serde(rename = "secret")]
         pub secret: TraceStepsItemInputsValueSecretSecret,
+        #[serde(rename = "handle", default, deserialize_with = "crate::present")]
+        pub handle: Option<SecretHandle>,
         #[serde(rename = "source")]
         pub source: TraceStepsItemInputsValueSecretSource,
     }
@@ -74,6 +76,16 @@ pub mod trace {
     json_const!(
         TraceStepsItemInputsValueSecretSecret = r#"true"#
     );
+
+    /// On a redacted value of a port whose type is a secret: the secret capsule whose handle it carried and that capsule's revision. This is all a record keeps of a secret; its value is never recorded. Required on such a port's record and allowed on no other.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct SecretHandle {
+        #[serde(rename = "capsule")]
+        pub capsule: super::value_types::DottedId,
+        #[serde(rename = "revision")]
+        pub revision: crate::Integer,
+    }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(untagged)]
@@ -176,6 +188,8 @@ pub mod trace {
     pub struct TraceStepsItemOutputsValueSecret {
         #[serde(rename = "secret")]
         pub secret: TraceStepsItemOutputsValueSecretSecret,
+        #[serde(rename = "handle", default, deserialize_with = "crate::present")]
+        pub handle: Option<SecretHandle>,
         #[serde(rename = "source")]
         pub source: TraceStepsItemOutputsValueSecretSource,
     }
@@ -578,7 +592,7 @@ pub mod app_image {
         #[serde(rename = "direction")]
         pub direction: PortDirection,
         #[serde(rename = "value_type")]
-        pub value_type: super::value_types::ValueType,
+        pub value_type: super::value_types::PortType,
         #[serde(rename = "required", default, deserialize_with = "crate::present")]
         pub required: Option<bool>,
         #[serde(rename = "many", default, deserialize_with = "crate::present")]
@@ -1528,6 +1542,8 @@ pub mod capsule {
         TimerStart,
         #[serde(rename = "timer_cancel")]
         TimerCancel,
+        #[serde(rename = "secret")]
+        Secret,
     }
 
     /// The one schema every capsule is an instance of: screen capsules, bars, pages, controls, table cells, setting fields, and data and logic capsules alike. A capsule has every setting in the catalogue; this record holds only what is not a setting (its identity, home, ports, bindings, logic and wires) plus sparse instance values. Groups: identity, text, content, structure, placement, layout, behaviour, lifecycle, appearance, design, interaction, attention, data, logic, settings, access, state. Settings carry the configurable part of every group; see the setting catalogue.
@@ -1754,7 +1770,7 @@ pub mod capsule {
         #[serde(rename = "direction")]
         pub direction: PortDirection,
         #[serde(rename = "value_type")]
-        pub value_type: super::value_types::ValueType,
+        pub value_type: super::value_types::PortType,
         #[serde(rename = "required", default, deserialize_with = "crate::present")]
         pub required: Option<bool>,
         /// An input that accepts several wires (all, any, emit gates).
@@ -1885,6 +1901,7 @@ pub mod capsule {
         Loop(OpLoop),
         Set(OpSet),
         Effect(OpEffect),
+        Secret(OpSecret),
         Input(OpInput),
         Const(OpConst),
         Compare(OpCompare),
@@ -2600,6 +2617,50 @@ pub mod capsule {
     json_const!(
         OpEffectName = r#""effect""#
     );
+
+    /// A secret capsule: a handle on a value kept outside the app, never the value. value_type is the secret type its out output carries; users are who may use it; effects are the effect actions that may consume it, each taking a secret of its purpose.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpSecret {
+        #[serde(rename = "name")]
+        pub name: OpSecretName,
+        #[serde(rename = "value_type")]
+        pub value_type: super::value_types::SecretType,
+        /// The name of the key store entry that holds the value. Rotating the value makes a new revision of the capsule.
+        #[serde(rename = "handle")]
+        pub handle: super::value_types::DottedId,
+        /// Who may use it.
+        #[serde(rename = "users")]
+        pub users: Vec<OpSecretUsersItem>,
+        /// The effect actions that may consume it.
+        #[serde(rename = "effects")]
+        pub effects: Vec<super::value_types::DottedId>,
+    }
+
+    json_const!(
+        OpSecretName = r#""secret""#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpSecretUsersItem {
+        #[serde(rename = "kind")]
+        pub kind: OpSecretUsersItemKind,
+        #[serde(rename = "id")]
+        pub id: String,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpSecretUsersItemKind {
+        #[serde(rename = "system")]
+        System,
+        #[serde(rename = "person")]
+        Person,
+        #[serde(rename = "agent")]
+        Agent,
+        #[serde(rename = "package")]
+        Package,
+    }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -3320,7 +3381,7 @@ pub mod core_schema {
         Engine,
     }
 
-    /// A named value an event carries or an effect action takes. When used as an input (an emit payload or effect parameter), it is required and needs a wire or binding.
+    /// A named value an event carries. When used as an input (an emit payload), it is required and needs a wire or binding.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct NamedValue {
@@ -3344,7 +3405,7 @@ pub mod core_schema {
         #[serde(rename = "handler")]
         pub handler: EffectActionHandler,
         #[serde(rename = "ports")]
-        pub ports: Vec<NamedValue>,
+        pub ports: Vec<EffectParameter>,
         #[serde(rename = "moves_money")]
         pub moves_money: bool,
         #[serde(rename = "needs_approval")]
@@ -3363,6 +3424,18 @@ pub mod core_schema {
         Navigate,
         #[serde(rename = "request")]
         Request,
+    }
+
+    /// A parameter an effect action takes: an input of the effect step, required and needing a wire or binding. Only an effect action's parameter may be a secret, which is how an action declares that it consumes one.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct EffectParameter {
+        #[serde(rename = "name")]
+        pub name: super::value_types::Token,
+        #[serde(rename = "value_type")]
+        pub value_type: super::value_types::PortType,
+        #[serde(rename = "purpose", default, deserialize_with = "crate::present")]
+        pub purpose: Option<String>,
     }
 }
 
@@ -4813,6 +4886,14 @@ pub mod value_types {
     /// A stable machine name: lower case, digits, underscore and hyphen, starting with a letter.
     pub type Token = String;
 
+    /// A port's value type: any value type, or the opaque secret type, which only ports carry.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum PortType {
+        ValueType(ValueType),
+        SecretType(SecretType),
+    }
+
     /// A value type descriptor. kind selects the shape. Value types compare in canonical form: object keys are sorted at every level, arrays keep their order, and fields equal to their documented default are treated as absent, including in nested descriptors. Omitted list unique equals unique: false; omitted interval with_best equals with_best: false. Ordinary data values use plain canonical form for const, enum, uniqueItems and list unique checks: every field remains significant, even when a record resembles a descriptor.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(untagged)]
@@ -5245,6 +5326,21 @@ pub mod value_types {
 
     json_const!(
         KeymapTypeKind = r#""keymap""#
+    );
+
+    /// An opaque secret: a secret capsule's handle, never its value. Only a port can carry one (PortType); no setting, state field, variable, constant or other stored value can, so nothing in a record can hold a secret's value. Logic passes it on unchanged to an effect input declared to take a secret of the same purpose; any op that would read, format, compare, convert, log or put it into text is refused. Records keep only its handle and revision.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct SecretType {
+        #[serde(rename = "kind")]
+        pub kind: SecretTypeKind,
+        /// What the secret is for, such as broker_api_key. A secret port joins only a secret port of the same purpose.
+        #[serde(rename = "purpose")]
+        pub purpose: Token,
+    }
+
+    json_const!(
+        SecretTypeKind = r#""secret""#
     );
 
     /// Declares a unit. dimension names what it measures (time, length, ratio); scale is the exact factor to that dimension's base unit, so percent is ratio at scale 0.01. A convert op only converts between units of one dimension.

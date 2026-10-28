@@ -86,7 +86,7 @@ function isResolve(error, world) {
     /a family member's id must start with/,
     /binding reads unknown setting|binding reads .*which is not a variable/,
     /unknown op |unknown trigger kind|trigger names unknown event|trigger button .* does not exist/,
-    /(?:wait|debounce|throttle|emit) names unknown event|effect names unknown action|fail names unknown error code|catch names unknown error code/,
+    /(?:wait|debounce|throttle|emit) names unknown event|effect names unknown action|secret names unknown effect action|fail names unknown error code|catch names unknown error code/,
     /use names unknown component|use names .*which is not a program or script|use pins .*revision/,
     /(?:map|filter|reduce|group) requires a program component|(?:map|filter|reduce|group) pins a future component revision/,
     /set names .*which is not a variable|change trigger names unknown variable/,

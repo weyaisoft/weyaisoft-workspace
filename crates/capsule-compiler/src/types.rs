@@ -705,6 +705,7 @@ fn value_inner(
             }
         }
         "signal" => bad(errors, "a signal has no stored value".into()),
+        "secret" => bad(errors, "a secret has no value here; a record names only its handle and revision".into()),
         "style" | "menu" | "keymap" => {
             let (schema, def) = match kind {
                 "style" => ("design", "PartStyle"),
@@ -894,6 +895,7 @@ fn ports(
             "throttle",
             "timer_start",
             "timer_cancel",
+            "secret",
         ]
         .contains(&s(&o["name"]))
     {
@@ -982,13 +984,7 @@ fn ports(
             } else {
                 bound.insert(v.into(), vt.clone());
                 let rule = &e["type_vars"][v];
-                let when = &rule["kinds_when"];
-                let kinds = if list(&when["values"]).contains(&o[s(&when["param"])]) {
-                    &when["kinds"]
-                } else {
-                    &rule["kinds"]
-                };
-                if kinds.is_array() && !list(kinds).contains(&vt["kind"]) {
+                if kinds(e, &o, v).is_some_and(|k| !list(k).contains(&vt["kind"])) {
                     issue(
                         errors,
                         "T_OP_KIND",
@@ -1020,7 +1016,7 @@ fn ports(
         }
     }
     let mut result = vec![];
-    for p in sig {
+    for p in &sig {
         let d = declarations.iter().find(|d| d["name"] == p["name"]);
         let t = &p["type"];
         let vt = if let Some(d) = d {
@@ -1044,7 +1040,41 @@ fn ports(
         }
         result.push(json!({"name":p["name"],"direction":p["direction"],"value_type":vt,"required":p["required"],"many":p["many"]}));
     }
+    // A secret is opaque: an op passes one on only unchanged, through a stateless op's type variable that allows any
+    // kind and reaches an output, or to a port its signature types as a secret (validate.mjs's matchPorts).
+    for p in &result {
+        if p["value_type"]["kind"] != "secret" {
+            continue;
+        }
+        let Some(x) = sig.iter().find(|x| x["name"] == p["name"]) else {
+            continue;
+        };
+        let t = &x["type"];
+        let passes = t.as_str().is_some_and(|v| kinds(e, &o, v).is_none())
+            && e["stateful"] != true
+            && sig.iter().any(|y| y["direction"] != x["direction"] && &y["type"] == t);
+        if !passes && t["kind"] != "secret" {
+            issue(
+                errors,
+                "T_SECRET_READ",
+                id,
+                path,
+                format!("{}'s {} would read a secret", s(&o["name"]), s(&p["name"])),
+            );
+        }
+    }
     result
+}
+// The value kinds a type variable allows on this capsule's op; None when it allows any.
+fn kinds<'a>(e: &'a Value, o: &Value, v: &str) -> Option<&'a Value> {
+    let rule = &e["type_vars"][v];
+    let when = &rule["kinds_when"];
+    let kinds = if list(&when["values"]).contains(&o[s(&when["param"])]) {
+        &when["kinds"]
+    } else {
+        &rule["kinds"]
+    };
+    kinds.is_array().then_some(kinds)
 }
 
 fn values_of(
@@ -1396,6 +1426,22 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
                     }
                 }
             }
+            // Each effect action a secret lists takes a secret of its purpose.
+            if name == "secret" {
+                for (i, action) in list(&o["effects"]).iter().enumerate() {
+                    if let Some(a) = w.get("effect", s(action)) {
+                        if !list(&a["ports"]).iter().any(|p| same_type(&p["value_type"], &o["value_type"])) {
+                            issue(
+                                errors,
+                                "T_SECRET_EFFECT",
+                                id,
+                                &format!("{op_path}.effects[{i}]"),
+                                format!("effect action {} takes no {} secret", s(action), s(&o["value_type"]["purpose"])),
+                            );
+                        }
+                    }
+                }
+            }
             if name == "record_get" && o["value_type"]["fields"].get(s(&o["field"])).is_none() {
                 issue(
                     errors,
@@ -1733,7 +1779,9 @@ pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) 
                             &at,
                             "trace port and source types must match",
                         );
-                    } else if record["secret"] != true && origin["secret"] != true {
+                    } else if record["secret"] != true
+                        && (origin["secret"] != true || p.unwrap()["value_type"]["kind"] == "secret")
+                    {
                         value(
                             w,
                             schemas,

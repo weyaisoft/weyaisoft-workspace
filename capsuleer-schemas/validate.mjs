@@ -442,6 +442,7 @@ function checkValue(world, vt, v, path, errs) {
       for (const [k, x] of Object.entries(v)) if (Object.hasOwn(vt.fields, k)) checkValue(world, vt.fields[k], x, `${path}.${k}`, errs)
       break
     case 'signal': bad('a signal has no stored value'); break
+    case 'secret': bad('a secret has no value here; a record names only its handle and revision'); break
     case 'style': checkStyle(world, v, path, errs); break
     case 'keymap': {
       const e = [], km = schemas.get('urn:capsuleer:keymap:1')
@@ -582,6 +583,7 @@ function confidentiality(world, portsOf, declaredPorts, container) {
     for (const f of c.flow ?? []) connect(decision(f.from), pc(f.to))
     for (const field of Object.keys(c.state_fields ?? {})) connect(key('capsule', c.id), state(c.id, field))
     for (const p of declaredPorts(c)) if (p.secret) mark(port(c.id, p.name))
+    for (const p of portsOf(c)) if (p.value_type?.kind === 'secret') mark(port(c.id, p.name)) // Secret by its type.
     for (const b of c.bindings ?? []) {
       const to = port(c.id, b.port)
       const { kind, ref } = b.source
@@ -653,6 +655,41 @@ function machineDecision(c, port, fired, pc) {
   }
   for (const action of new Set(c.machine.states.flatMap(s => [...s.entry, ...s.exit]))) edges.push([node, pc(action)])
   return edges
+}
+// Which secret capsules' handles each port can carry. A handle travels only between secret-typed ports: along wires,
+// through an op that passes it on (from its secret inputs to its secret outputs), into a used component's interface
+// inputs and back out of its outputs, from a component's interface input to the members bound to it, and from a
+// return step to its script's outputs. Returns (capsule, port) => the set of secret capsule ids.
+// trace: BRN-0038 REQ-0051 ARC-0018 IMP-0022 TST-0036
+function secretFlow(world, portsOf, container) {
+  const key = (id, name) => JSON.stringify([id, name]), edges = new Map(), seeds = []
+  const connect = (from, to) => { if (!edges.has(from)) edges.set(from, new Set()); edges.get(from).add(to) }
+  const secrets = c => c ? portsOf(c).filter(p => p.value_type?.kind === 'secret') : []
+  for (const c of world.capsules.values()) {
+    const o = effectiveOp(world, c), owner = container(c.id), ports = secrets(c)
+    for (const w of c.wires ?? []) connect(key(w.from.capsule, w.from.port), key(w.to.capsule, w.to.port))
+    for (const b of c.bindings ?? []) if (b.source.kind === 'context' && owner && !b.source.ref.startsWith('event.'))
+      connect(key(owner.id, b.source.ref), key(c.id, b.port))
+    if (!o) continue
+    if (o.name === 'secret') seeds.push(c.id)
+    const from = world.ops.get(o.name)?.ports_from?.source, component = world.capsules.get(o.component)
+    if (component) for (const p of secrets(component))
+      p.direction === 'in' ? connect(key(c.id, p.name), key(component.id, p.name)) : connect(key(component.id, p.name), key(c.id, p.name))
+    else if (from === 'script_outputs' && owner) for (const p of ports) connect(key(c.id, p.name), key(owner.id, p.name))
+    else if (from !== 'interface') for (const a of ports) if (a.direction === 'in')
+      for (const b of ports) if (b.direction === 'out') connect(key(c.id, a.name), key(c.id, b.name))
+  }
+  const carried = new Map()
+  for (const id of seeds) {
+    const pending = [key(id, 'out')], seen = new Set(pending)
+    while (pending.length) {
+      const at = pending.pop()
+      if (!carried.has(at)) carried.set(at, new Set())
+      carried.get(at).add(id)
+      for (const next of edges.get(at) ?? []) if (!seen.has(next)) { seen.add(next); pending.push(next) }
+    }
+  }
+  return (id, name) => carried.get(key(id, name)) ?? new Set()
 }
 // What a component could reach, whatever a run takes: it, everything homed under it, and every component it calls.
 // Tests' and traces' steps belong to it.
@@ -837,7 +874,7 @@ function meaning(world, resolvedPorts) {
   const matchPorts = (c, L) => {
     const declarations = declaredPorts(c)
     const o = op(c), e = o && world.ops.get(o.name)
-    if (o && !c.logic && ['variable', 'timer', 'trigger', 'state_get', 'state_set', 'debounce', 'throttle', 'timer_start', 'timer_cancel'].includes(o.name)) {
+    if (o && !c.logic && ['variable', 'timer', 'trigger', 'state_get', 'state_set', 'debounce', 'throttle', 'timer_start', 'timer_cancel', 'secret'].includes(o.name)) {
       const schema = schemas.get('urn:capsuleer:capsule:1')
       check(schema.$defs.Op, o, `${L} effective op`, schema, errs)
     }
@@ -845,12 +882,16 @@ function meaning(world, resolvedPorts) {
     if (!sig) return declarations
     const vars = e.type_vars ?? {}, bound = new Map()
     const sharing = v => sig.filter(s => s.type === v || s.type?.list_of === v).map(s => s.name)
+    // The value kinds a type variable allows on this capsule; undefined when it allows any.
+    const kindsOf = v => {
+      const rule = ownField(vars, v) ?? {}, when = rule.kinds_when
+      return when && when.values.includes(ownField(o, when.param)) ? when.kinds : rule.kinds
+    }
     const bind = (v, vt, name) => {
       const b = bound.get(v)
       if (b) { if (!sameType(b.vt, vt)) E(L, `${o.name}'s ${listed(sharing(v))} must share one value type: ${name} is ${JSON.stringify(vt)} but ${b.name} is ${JSON.stringify(b.vt)}`); return }
       bound.set(v, { vt, name })
-      const rule = ownField(vars, v) ?? {}, when = rule.kinds_when
-      const kinds = when && when.values.includes(ownField(o, when.param)) ? when.kinds : rule.kinds
+      const rule = ownField(vars, v) ?? {}, kinds = kindsOf(v)
       if (kinds && !kinds.includes(vt.kind)) E(L, `${o.name}'s ${name} can't be ${vt.kind}; it must be ${kinds.join(', ')}`)
       if (rule.unit_param && vt.unit !== ownField(o, rule.unit_param)) E(L, `${o.name}'s ${name} must be in ${ownField(o, rule.unit_param)}, its ${rule.unit_param}`)
       if (rule.unit && vt.unit !== rule.unit) E(L, `${o.name}'s ${name} must be in ${rule.unit}`)
@@ -875,6 +916,15 @@ function meaning(world, resolvedPorts) {
       const vt = d ? d.value_type : v ? (typeof s.type === 'string' ? bound.get(v)?.vt : undefined) : s.type
       if (!vt) { E(L, v ? `${o.name} needs its ${s.name} port declared, to say what ${s.type.list_of ? 'its list holds' : v} is` : `${o.name} cannot resolve type of port ${s.name}`); continue }
       ports.push({ name: s.name, direction: s.direction, value_type: vt, required: s.required, many: s.many })
+    }
+    // A secret is opaque (secrets_as_handles). An op passes one on only unchanged: a stateless op whose type variable
+    // allows any kind (so the op can't compute with it) and carries it from an input to an output, or a port its
+    // signature types as that secret (the secret op's output, an effect action's parameter, a component's or script's
+    // interface). Any other op would read it.
+    for (const p of ports) if (p.value_type?.kind === 'secret') {
+      const s = sig.find(x => x.name === p.name)
+      const passes = typeof s.type === 'string' && !kindsOf(s.type) && !e.stateful && sig.some(x => x.direction !== s.direction && x.type === s.type)
+      if (!passes && s.type?.kind !== 'secret') E(L, `${o.name}'s ${p.name} would read a secret; an op only passes one on unchanged, to a port declared to take it`)
     }
     return ports
   }
@@ -958,6 +1008,12 @@ function meaning(world, resolvedPorts) {
     }
     const ports = portsOf(c)
     const operation = op(c)
+    // Each effect a secret lists must be catalogued and take a secret of its purpose.
+    if (operation?.name === 'secret') for (const action of operation.effects ?? []) {
+      const a = world.effects.get(action)
+      if (!a) E(L, `secret names unknown effect action ${action}${nearest(action, [...world.effects.keys()])}`)
+      else if (!a.ports.some(p => sameType(p.value_type, operation.value_type))) E(L, `secret's effect action ${action} takes no ${operation.value_type.purpose} secret`)
+    }
     if (operation?.name === 'log') {
       if (!world.logLevels.has(operation.level)) E(L, `log names unknown level ${operation.level}`)
       if (!base.has(operation.message_key)) E(L, 'log needs a resolving message_key')
@@ -1537,6 +1593,14 @@ function meaning(world, resolvedPorts) {
     for (const id of nodes) if (['effect', 'emit'].includes(op(world.capsules.get(id))?.name) && !responses.has(id)) E(L, `missing effect stub for ${id}`)
   }
   const confidential = confidentiality(world, portsOf, declaredPorts, container)
+  // A secret's handle reaches only the effects its secret capsule lists, wherever it is passed on to.
+  const carries = secretFlow(world, portsOf, container)
+  for (const [id, c] of world.capsules) {
+    const o = op(c)
+    if (o?.name === 'effect') for (const p of portsOf(c)) if (p.direction === 'in' && p.value_type?.kind === 'secret')
+      for (const s of carries(id, p.name)) if (!(op(world.capsules.get(s)).effects ?? []).includes(o.action))
+        E(`capsule ${id} (${c.label})`, `secret ${s} reaches effect action ${o.action} (${p.name}), which isn't among the effects it lists`)
+  }
   // A trace is checked against the snapshot it recorded, and the validator holds one: this world. An older revision
   // proves nothing, so every trace gets every check that doesn't depend on its target's exact past form - access, step
   // membership and ops, and confidentiality and outcome redaction judged by today's declarations (a value secret today
@@ -1602,9 +1666,19 @@ function meaning(world, resolvedPorts) {
           else if (!record.secret) E(L, `trace must redact ${c.id}.${name}, whose port has since changed`)
           continue
         }
+        // A secret's record keeps its handle: the secret capsule it carried and that capsule's revision, nothing else.
+        const handle = record.handle, holder = handle && world.capsules.get(handle.capsule)
+        if (p.value_type.kind !== 'secret') { if (handle) E(L, `trace names a secret handle at ${c.id}.${name}, which carries no secret`) }
+        else if (record.secret && !handle) E(L, `trace must name the secret handle recorded at ${c.id}.${name}`)
+        else if (handle && !carries(c.id, name).has(handle.capsule)) E(L, `trace names ${handle.capsule} as the secret at ${c.id}.${name}, which can't carry it`)
+        else if (holder && (handle.revision > holder.revision || (!older && handle.revision !== holder.revision)))
+          E(L, `trace names revision ${handle.revision} of secret ${handle.capsule}, which is at revision ${holder.revision}`)
         const secret = origin.secret || confidential.port(c.id, name) || (source.kind === 'setting' ? confidential.setting(source.setting) : confidential.port(source.capsule, source.port))
-        if (secret && !record.secret) E(L, 'trace must redact a secret or derived value')
-        else if (!record.secret) {
+        if (secret && !record.secret) {
+          E(L, 'trace must redact a secret or derived value')
+          // A value on a secret port is a type error too: a secret has no value.
+          if (p.value_type.kind === 'secret' && !older) checkValue(world, p.value_type, record.value, `${L} ${c.id}.${name}`, errs)
+        } else if (!record.secret) {
           const value = []
           checkValue(world, p.value_type, record.value, `${L} ${c.id}.${name}`, value)
           if (value.length && older) E(L, `trace must redact ${c.id}.${name}, whose port has since changed`)
@@ -2374,6 +2448,51 @@ if (args.length) {
     assert.deepEqual(checkChangeSet(world, eventContext, 'redacted-unknown-source'), [])
   }
   console.log('PASS composed emit/trigger/context/return confidentiality and unresolved-source redaction')
+  // Secrets (secrets_as_handles): a handle passes on unchanged, only to the effects its secret lists, and records keep
+  // only the handle and revision.
+  {
+    const secretErrors = mutate => { const probe = structuredClone(world); mutate(probe); return meaning(probe) }
+    const token = p => p.capsules.get('vault.report.token'), trace = p => p.traces.find(t => t.doc.run_id === 'vault.report.run').doc
+    assert(secretErrors(p => delete token(p).logic).some(e => e.startsWith('capsule vault.report.token') && e.includes('effective op')), 'a secret capsule without its own logic')
+    assert(secretErrors(p => { token(p).logic.op.effects = ['vault.nothing'] }).some(e => e.includes('secret names unknown effect action vault.nothing')))
+    assert(secretErrors(p => { token(p).logic.op.effects = ['vault.post_status', 'notify'] }).some(e => e.includes("secret's effect action notify takes no status_api secret")))
+    // A stateless op whose type variable allows any kind passes a handle on unchanged; the handle still reaches only
+    // the effects its secret lists. A stateful op would keep it, and so read it.
+    const relayed = (p, op, inputs) => {
+      p.traces = p.traces.filter(t => t.doc.run_id !== 'vault.report.run')
+      const relay = structuredClone(token(p)), type = { kind: 'secret', purpose: 'status_api' }
+      Object.assign(relay, { id: 'vault.report.relay', type: { id: 'rule', version: 1 }, logic: { op } })
+      relay.ports = [...inputs.map(name => ({ name, direction: 'in', value_type: type })), { name: 'out', direction: 'out', value_type: type }]
+      p.capsules.set(relay.id, relay)
+      p.capsules.get('vault.report').wires = [...inputs.map(port => ({ from: { capsule: token(p).id, port: 'out' }, to: { capsule: relay.id, port } })),
+        { from: { capsule: relay.id, port: 'out' }, to: { capsule: 'vault.report.post', port: 'token' } }]
+    }
+    assert.deepEqual(secretErrors(p => relayed(p, { name: 'fallback' }, ['value', 'otherwise'])), [], 'fallback passes a secret on')
+    assert(secretErrors(p => relayed(p, { name: 'cache', max_age_ms: 1000 }, ['value'])).some(e => e.includes("cache's value would read a secret")))
+    assert(secretErrors(p => {
+      relayed(p, { name: 'fallback' }, ['value', 'otherwise'])
+      p.effects.set('vault.copy', { ...p.effects.get('vault.post_status'), id: 'vault.copy' })
+      p.capsules.get('vault.report.post').logic.op.action = 'vault.copy'
+    }).some(e => e.includes('secret vault.report.token reaches effect action vault.copy (token)')), 'through a pass-through op')
+    // A trace names the secret it carried and that secret's revision, and names a handle only on a secret's port.
+    const traced = mutate => secretErrors(p => mutate(trace(p).steps[2].inputs.token))
+    assert(traced(r => delete r.handle).some(e => e.includes('trace must name the secret handle recorded at vault.report.post.token')))
+    assert(traced(r => { r.handle.capsule = 'vault.report.post' }).some(e => e.includes("trace names vault.report.post as the secret at vault.report.post.token, which can't carry it")))
+    assert(traced(r => { r.handle.revision = 2 }).some(e => e.includes('trace names revision 2 of secret vault.report.token, which is at revision 1')))
+    assert(secretErrors(p => { p.traces.find(t => t.doc.run_id === 'observability.run').doc.steps[1].outputs.out.handle = { capsule: 'vault.report.token', revision: 1 } })
+      .some(e => e.includes('trace names a secret handle at observability.program.private.out, which carries no secret')))
+    // A token fingerprints a capsule's canonical resolved state. A secret capsule's names its handle, and no field
+    // anywhere can hold the value, so neither can a token.
+    const declared = read(join(ROOT, 'examples/valid/secrets.json')).capsules.find(c => c.id === 'vault.report.token')
+    assert(canonical(declared).includes('"handle":"vault.status_token"'))
+    assert(structure({ ...declared, logic: { op: { ...declared.logic.op, value: 'hunter2' } } }, 'secret').length, 'a secret op holds no value')
+    for (const where of ['state_fields', 'variable']) {
+      const holder = where === 'variable' ? { ...declared, logic: { op: { name: 'variable', value_type: declared.logic.op.value_type, value: 'hunter2', lifetime: 'session', audience: 'local' } } }
+        : { ...declared, state_fields: { key: { value_type: declared.logic.op.value_type, default: 'hunter2', lifetime: 'session', audience: 'local' } } }
+      assert(structure(holder, where).length, `no ${where} can hold a secret`)
+    }
+  }
+  console.log('PASS secrets: logic-omitted, unknown and non-taking effects, pass-through and stateful ops, effects reached through a relay, trace handles and handle-only tokens')
   // Exercise the dataflow fallback even if a later schema adds another binding kind.
   const futureBinding = structuredClone(world)
   futureBinding.capsules.get('reviewchecks.secret_program.input').bindings[0].source = { kind: 'future_source', ref: 'future.input' }

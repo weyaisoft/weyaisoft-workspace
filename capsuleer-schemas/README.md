@@ -707,6 +707,7 @@ The valid examples must pass together. Each invalid example must be refused for 
 | Approval and supplied inputs | a request action without approval, a select without its then input, an effect without its amount parameter |
 | Type ports and joined loop exits | an unknown port on a package-defined logic type, a shared body/done effect exceeding its script's maximum |
 | Canonical types and schema index | value types differing in uniqueness, an index missing a schema, unknown index fields at the top level or in an entry, an index with every kind of problem at once (all ten are listed) |
+| Secrets | a secret read by math, formatted, compared (even with eq), converted, recorded in a trace's log, fixed as text in a test, or reaching an effect its secret doesn't list |
 | Variables, reuse, cache | a cache with input and output of different types, a cache with no maximum age, two scripts setting one variable, a binding to a local variable, a use of itself, a use pinned past the component's revision |
 | Scripts | a loop with no maximum, an unreachable step, a flow that loops, an unapproved effect that moves money, a step outside a script, select inputs of different types |
 | App and groups | an app with a home, a host refusing a type placed inside a group |
@@ -821,7 +822,38 @@ next step confidential, and access that names only the arm taken is refused.
 A public-looking provenance reference cannot override a secret input or derived
 result. Ordinary record fields
 such as `lookup_key` or `title_key` are data when carried as typed values.
-These markers describe confidentiality; the opaque secret type is a later step.
+These markers describe confidentiality. A secret itself is a secret capsule, below.
+
+### Secret capsules
+
+A secret is a capsule that logic can pass on but never read (decision `secrets_as_handles`, REQ-0051). A capsule
+of the core `secret` type runs the `secret` op, which declares what the secret is for (its `value_type`,
+`{"kind": "secret", "purpose": ...}`), who may use it (`users`, people, agents, packages or the system), the effect
+actions that may consume it (`effects`) and its `handle`: the name of the key store entry holding the value. It
+holds the handle, never the value, and its `out` output carries the handle.
+
+`SecretType` is opaque and only ports carry it (`PortType`: a capsule's or type's ports, an effect action's
+parameters, the app image's ports). It isn't a `ValueType`, so no setting, state field, variable, constant or other
+stored value can be a secret, and a test or trace that writes a value for a secret port is refused. A secret port
+joins only a secret port of the same purpose. The check is the op's signature, not a list of op names: an op passes
+a secret on only unchanged, through a stateless op whose type variable allows any kind and reaches an output
+(`select`, `fallback`), or to a port its signature types as that secret (an effect action's parameter, a component's
+or script's interface). Any other op would read it (`math`, `compare` even with `eq`, `convert`, `format`, and
+stateful ops such as `cache`, which would keep it). Each action a secret lists must take a secret of its purpose,
+and wherever its handle is passed on, it may reach only those actions.
+
+A secret-typed value is secret by its type, so the confidentiality dataflow above applies: its records are
+redacted, and an effect step consuming it has its outcome redacted. A redacted record of a secret port must carry
+`handle` (`SecretHandle` in the trace schema): the secret capsule it carried, which the port must be able to carry,
+and that capsule's revision. Records keep that and nothing else. A token, the fingerprint of a capsule's canonical
+resolved state, can only hold the handle too, since no field holds a value. The capability matrix records the
+secret type and the actions' parameters only. Encryption at rest and unwrapping in effect handlers come with
+connectors (REQ-0052).
+
+[secrets.json](examples/valid/secrets.json) wires a secret capsule to an effect that declares it, and
+[secret-trace.json](examples/valid/secret-trace.json) records a run of it that shows only the handle. The refused
+`secret-*.json` examples cover each leak path: read, format, compare, convert, log (a trace recording the value),
+text (a test fixing the value as text) and an undeclared effect.
 
 The `log(level, message_key)` step has no value ports and writes only to the run
 trace, exiting through `next`, `catch` or `finally`. Levels come from core.json's

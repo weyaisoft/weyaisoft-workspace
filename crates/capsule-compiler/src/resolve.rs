@@ -746,6 +746,11 @@ impl World {
             if name == "fail" {
                 self.need(errors, "error", s(&o["code"]), id, &format!("{p}.code"));
             }
+            if name == "secret" {
+                for (i, action) in list(&o["effects"]).iter().enumerate() {
+                    self.need(errors, "effect", s(action), id, &format!("{p}.effects[{i}]"));
+                }
+            }
             for (i, f) in list(&c["flow"]).iter().enumerate() {
                 for (j, code) in list(&f["codes"]).iter().enumerate() {
                     if s(&f["exit"]) == "catch" {

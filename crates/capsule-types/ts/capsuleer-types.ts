@@ -39,10 +39,19 @@ export namespace trace {
 
   export interface TraceStepsItemInputsValueSecret {
     secret: TraceStepsItemInputsValueSecretSecret;
+    handle?: SecretHandle;
     source: TraceStepsItemInputsValueSecretSource;
   }
 
   export type TraceStepsItemInputsValueSecretSecret = true;
+
+  /**
+   * On a redacted value of a port whose type is a secret: the secret capsule whose handle it carried and that capsule's revision. This is all a record keeps of a secret; its value is never recorded. Required on such a port's record and allowed on no other.
+   */
+  export interface SecretHandle {
+    capsule: value_types.DottedId;
+    revision: number;
+  }
 
   export type TraceStepsItemInputsValueSecretSource = TraceStepsItemInputsValueSecretSourcePort | TraceStepsItemInputsValueSecretSourceSetting;
 
@@ -92,6 +101,7 @@ export namespace trace {
 
   export interface TraceStepsItemOutputsValueSecret {
     secret: TraceStepsItemOutputsValueSecretSecret;
+    handle?: SecretHandle;
     source: TraceStepsItemOutputsValueSecretSource;
   }
 
@@ -392,7 +402,7 @@ export namespace app_image {
   export interface Port {
     name: value_types.Token;
     direction: PortDirection;
-    value_type: value_types.ValueType;
+    value_type: value_types.PortType;
     required?: boolean;
     many?: boolean;
     source: Source;
@@ -1037,7 +1047,7 @@ export namespace capsule_type {
  */
 export namespace capsule {
 
-  export type OpName = "log" | "state_machine" | "program" | "input" | "const" | "disabled" | "clock" | "compare" | "range" | "member" | "math" | "clamp" | "round" | "convert" | "all" | "any" | "not" | "count_in_window" | "timer" | "cycle" | "latch" | "sample" | "peak" | "emit" | "select" | "fallback" | "cache" | "variable" | "use" | "script" | "trigger" | "branch" | "loop" | "set" | "return" | "effect" | "fail" | "wait" | "record_get" | "record_make" | "map" | "filter" | "reduce" | "sort" | "group" | "optional_make" | "optional_read" | "union_make" | "union_read" | "interval_make" | "interval_read" | "interval_math" | "interval_contains" | "date_add" | "time_add" | "time_at" | "time_parts" | "format" | "state_get" | "state_set" | "debounce" | "throttle" | "timer_start" | "timer_cancel";
+  export type OpName = "log" | "state_machine" | "program" | "input" | "const" | "disabled" | "clock" | "compare" | "range" | "member" | "math" | "clamp" | "round" | "convert" | "all" | "any" | "not" | "count_in_window" | "timer" | "cycle" | "latch" | "sample" | "peak" | "emit" | "select" | "fallback" | "cache" | "variable" | "use" | "script" | "trigger" | "branch" | "loop" | "set" | "return" | "effect" | "fail" | "wait" | "record_get" | "record_make" | "map" | "filter" | "reduce" | "sort" | "group" | "optional_make" | "optional_read" | "union_make" | "union_read" | "interval_make" | "interval_read" | "interval_math" | "interval_contains" | "date_add" | "time_add" | "time_at" | "time_parts" | "format" | "state_get" | "state_set" | "debounce" | "throttle" | "timer_start" | "timer_cancel" | "secret";
 
   /**
    * The one schema every capsule is an instance of: screen capsules, bars, pages, controls, table cells, setting fields, and data and logic capsules alike. A capsule has every setting in the catalogue; this record holds only what is not a setting (its identity, home, ports, bindings, logic and wires) plus sparse instance values. Groups: identity, text, content, structure, placement, layout, behaviour, lifecycle, appearance, design, interaction, attention, data, logic, settings, access, state. Settings carry the configurable part of every group; see the setting catalogue.
@@ -1209,7 +1219,7 @@ export namespace capsule {
     secret?: boolean;
     name: value_types.Token;
     direction: PortDirection;
-    value_type: value_types.ValueType;
+    value_type: value_types.PortType;
     required?: boolean;
     /**
      * An input that accepts several wires (all, any, emit gates).
@@ -1261,7 +1271,7 @@ export namespace capsule {
   /**
    * The logic engine's catalogued vocabulary. Every op's parameters, ports, exits and state are in the catalogue's ops.
    */
-  export type Op = OpStateGetStateSet | OpTimerStartTimerCancel | OpDebounce | OpThrottle | OpStateMachine | OpRecordGet | OpRecordMake | OpMapFilterGroup | OpReduce | OpSort | OpOptionalMakeOptionalRead | OpUnionMakeUnionRead | OpIntervalMake | OpIntervalReadIntervalContains | OpIntervalMath | OpDateAddTimeAtTimeParts | OpTimeAdd | OpFormat | OpBranch | OpBranchUnion | OpBranchRanges | OpFail | OpWait | OpDisabledEtc | OpProgram | OpLog | OpSelectFallbackReturn | OpScript | OpCache | OpVariable | OpUse | OpTrigger | OpLoop | OpSet | OpEffect | OpInput | OpConst | OpCompare | OpRange | OpMember | OpMath | OpRound | OpConvert | OpCountInWindow | OpTimer | OpCycle | OpEmit;
+  export type Op = OpStateGetStateSet | OpTimerStartTimerCancel | OpDebounce | OpThrottle | OpStateMachine | OpRecordGet | OpRecordMake | OpMapFilterGroup | OpReduce | OpSort | OpOptionalMakeOptionalRead | OpUnionMakeUnionRead | OpIntervalMake | OpIntervalReadIntervalContains | OpIntervalMath | OpDateAddTimeAtTimeParts | OpTimeAdd | OpFormat | OpBranch | OpBranchUnion | OpBranchRanges | OpFail | OpWait | OpDisabledEtc | OpProgram | OpLog | OpSelectFallbackReturn | OpScript | OpCache | OpVariable | OpUse | OpTrigger | OpLoop | OpSet | OpEffect | OpSecret | OpInput | OpConst | OpCompare | OpRange | OpMember | OpMath | OpRound | OpConvert | OpCountInWindow | OpTimer | OpCycle | OpEmit;
 
   export interface OpStateGetStateSet {
     name: OpStateGetStateSetName;
@@ -1623,6 +1633,35 @@ export namespace capsule {
   }
 
   export type OpEffectName = "effect";
+
+  /**
+   * A secret capsule: a handle on a value kept outside the app, never the value. value_type is the secret type its out output carries; users are who may use it; effects are the effect actions that may consume it, each taking a secret of its purpose.
+   */
+  export interface OpSecret {
+    name: OpSecretName;
+    value_type: value_types.SecretType;
+    /**
+     * The name of the key store entry that holds the value. Rotating the value makes a new revision of the capsule.
+     */
+    handle: value_types.DottedId;
+    /**
+     * Who may use it.
+     */
+    users: Array<OpSecretUsersItem>;
+    /**
+     * The effect actions that may consume it.
+     */
+    effects: Array<value_types.DottedId>;
+  }
+
+  export type OpSecretName = "secret";
+
+  export interface OpSecretUsersItem {
+    kind: OpSecretUsersItemKind;
+    id: string;
+  }
+
+  export type OpSecretUsersItemKind = "system" | "person" | "agent" | "package";
 
   export interface OpInput {
     name: OpInputName;
@@ -2001,7 +2040,7 @@ export namespace core_schema {
   export type EventRaisedByItem = "renderer" | "logic" | "engine";
 
   /**
-   * A named value an event carries or an effect action takes. When used as an input (an emit payload or effect parameter), it is required and needs a wire or binding.
+   * A named value an event carries. When used as an input (an emit payload), it is required and needs a wire or binding.
    */
   export interface NamedValue {
     name: value_types.Token;
@@ -2019,7 +2058,7 @@ export namespace core_schema {
      * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money.
      */
     handler: EffectActionHandler;
-    ports: Array<NamedValue>;
+    ports: Array<EffectParameter>;
     moves_money: boolean;
     needs_approval: boolean;
     /**
@@ -2032,6 +2071,15 @@ export namespace core_schema {
    * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money.
    */
   export type EffectActionHandler = "notice" | "navigate" | "request";
+
+  /**
+   * A parameter an effect action takes: an input of the effect step, required and needing a wire or binding. Only an effect action's parameter may be a secret, which is how an action declares that it consumes one.
+   */
+  export interface EffectParameter {
+    name: value_types.Token;
+    value_type: value_types.PortType;
+    purpose?: string;
+  }
 }
 
 /**
@@ -2947,6 +2995,11 @@ export namespace value_types {
   export type Token = string;
 
   /**
+   * A port's value type: any value type, or the opaque secret type, which only ports carry.
+   */
+  export type PortType = ValueType | SecretType;
+
+  /**
    * A value type descriptor. kind selects the shape. Value types compare in canonical form: object keys are sorted at every level, arrays keep their order, and fields equal to their documented default are treated as absent, including in nested descriptors. Omitted list unique equals unique: false; omitted interval with_best equals with_best: false. Ordinary data values use plain canonical form for const, enum, uniqueItems and list unique checks: every field remains significant, even when a record resembles a descriptor.
    */
   export type ValueType = OptionalType | UnionType | IntervalType | DateType | TimeOfDayType | ZoneType | BoolType | IntType | DecimalType | TextType | ChoiceType | ColourType | LengthType | DurationType | TimestampType | RefType | ListType | MapType | ObjectType | SignalType | StyleType | MenuType | KeymapType;
@@ -3216,6 +3269,19 @@ export namespace value_types {
   }
 
   export type KeymapTypeKind = "keymap";
+
+  /**
+   * An opaque secret: a secret capsule's handle, never its value. Only a port can carry one (PortType); no setting, state field, variable, constant or other stored value can, so nothing in a record can hold a secret's value. Logic passes it on unchanged to an effect input declared to take a secret of the same purpose; any op that would read, format, compare, convert, log or put it into text is refused. Records keep only its handle and revision.
+   */
+  export interface SecretType {
+    kind: SecretTypeKind;
+    /**
+     * What the secret is for, such as broker_api_key. A secret port joins only a secret port of the same purpose.
+     */
+    purpose: Token;
+  }
+
+  export type SecretTypeKind = "secret";
 
   /**
    * Declares a unit. dimension names what it measures (time, length, ratio); scale is the exact factor to that dimension's base unit, so percent is ratio at scale 0.01. A convert op only converts between units of one dimension.

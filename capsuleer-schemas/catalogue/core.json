@@ -2341,7 +2341,8 @@
       "cell",
       "program",
       "variable",
-      "use"
+      "use",
+      "secret"
      ],
      "max_children": 500,
      "arrangement": "free"
@@ -2420,6 +2421,77 @@
    "locked_reason_key": "type.variable.locked_reason",
    "logic": {
     "op": "variable"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "secret",
+   "version": 1,
+   "label_key": "type.secret",
+   "purpose": "A secret: what it is for, who may use it and which effects may consume it, holding a handle on a value kept outside the app, never the value. Logic passes it on but never reads it.",
+   "renderer": "logic_node",
+   "forms": [
+    "control",
+    "full",
+    "icon"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.table.page_size": "off",
+    "content.table.columns": "off",
+    "content.table.sort": "off",
+    "content.table.pinned_first": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "group:logic": "on",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "node",
+     "label_key": "part.node"
+    },
+    {
+     "name": "port",
+     "label_key": "part.port"
+    },
+    {
+     "name": "label",
+     "label_key": "part.label"
+    },
+    {
+     "name": "state_dot",
+     "label_key": "part.state_dot"
+    }
+   ],
+   "locked_reason_key": "type.secret.locked_reason",
+   "logic": {
+    "op": "secret"
    }
   },
   {
@@ -2718,7 +2790,8 @@
       "cell",
       "variable",
       "use",
-      "step"
+      "step",
+      "secret"
      ],
      "max_children": 500,
      "arrangement": "free"
@@ -4912,6 +4985,26 @@
     "next",
     "catch",
     "finally"
+   ],
+   "stateful": false
+  },
+  {
+   "name": "secret",
+   "purpose": "A secret capsule's handle on its out output. Logic can pass it on unchanged to an effect input that takes a secret of its purpose, but no op can read, format, compare, convert, log or put it into text.",
+   "params": {
+    "value_type": "The secret type it carries: kind secret and its purpose.",
+    "handle": "The key store entry holding the value; never the value itself.",
+    "users": "Who may use it.",
+    "effects": "The effect actions that may consume it; each takes a secret of its purpose."
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "value_type"
+     }
+    }
    ],
    "stateful": false
   }

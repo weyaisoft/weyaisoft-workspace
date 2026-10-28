@@ -168,7 +168,7 @@
         "secret": { "description": "Confidential port data is redacted in records and propagates through computation.", "type": "boolean" },
         "name": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
         "direction": { "enum": ["in", "out"] },
-        "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" },
+        "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/PortType" },
         "required": { "type": "boolean" },
         "many": { "description": "An input that accepts several wires (all, any, emit gates).", "type": "boolean" }
       }
@@ -180,7 +180,7 @@
     "OpName": {
       "enum": ["log", "state_machine", "program", "input", "const", "disabled", "clock", "compare", "range", "member", "math", "clamp", "round", "convert", "all", "any", "not", "count_in_window", "timer", "cycle", "latch", "sample", "peak", "emit",
         "select", "fallback", "cache", "variable", "use", "script", "trigger", "branch", "loop", "set", "return", "effect", "fail", "wait",
-        "record_get", "record_make", "map", "filter", "reduce", "sort", "group", "optional_make", "optional_read", "union_make", "union_read", "interval_make", "interval_read", "interval_math", "interval_contains", "date_add", "time_add", "time_at", "time_parts", "format", "state_get", "state_set", "debounce", "throttle", "timer_start", "timer_cancel"]
+        "record_get", "record_make", "map", "filter", "reduce", "sort", "group", "optional_make", "optional_read", "union_make", "union_read", "interval_make", "interval_read", "interval_math", "interval_contains", "date_add", "time_add", "time_at", "time_parts", "format", "state_get", "state_set", "debounce", "throttle", "timer_start", "timer_cancel", "secret"]
     },
     "Op": {
       "description": "The logic engine's catalogued vocabulary. Every op's parameters, ports, exits and state are in the catalogue's ops.",
@@ -241,6 +241,16 @@
         { "description": "The only way a script affects anything outside itself: a catalogued effect action, its parameters as input ports. moves_money and needs_approval can't be lower than the action's; one that can move money must need approval before it runs.",
           "type": "object", "additionalProperties": false, "required": ["name", "action", "moves_money", "needs_approval"],
           "properties": { "name": { "const": "effect" }, "action": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" }, "moves_money": { "type": "boolean" }, "needs_approval": { "type": "boolean" }, "timeout_ms": { "description": "Defaults to logic.effect_timeout_ms; overrun fails with timeout.", "type": "integer", "minimum": 1 }, "compensate": { "description": "Effect step in this script, checked against its action signature, to undo this effect on failure or cancellation. Completed effects are undone in reverse order.", "$ref": "#/$defs/PortRef/properties/capsule" } } },
+        { "description": "A secret capsule: a handle on a value kept outside the app, never the value. value_type is the secret type its out output carries; users are who may use it; effects are the effect actions that may consume it, each taking a secret of its purpose.",
+          "type": "object", "additionalProperties": false, "required": ["name", "value_type", "handle", "users", "effects"],
+          "properties": {
+            "name": { "const": "secret" },
+            "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/SecretType" },
+            "handle": { "description": "The name of the key store entry that holds the value. Rotating the value makes a new revision of the capsule.", "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+            "users": { "description": "Who may use it.", "type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {
+              "type": "object", "additionalProperties": false, "required": ["kind", "id"],
+              "properties": { "kind": { "enum": ["system", "person", "agent", "package"] }, "id": { "type": "string", "minLength": 1, "maxLength": 128 } } } },
+            "effects": { "description": "The effect actions that may consume it.", "type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" } } } },
         { "type": "object", "additionalProperties": false, "required": ["name", "value_type"], "properties": { "name": { "const": "input" }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" } } },
         { "type": "object", "additionalProperties": false, "required": ["name", "value_type", "value"], "properties": { "name": { "const": "const" }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" }, "value": {} } },
         { "type": "object", "additionalProperties": false, "required": ["name", "cmp"], "properties": { "name": { "const": "compare" }, "cmp": { "enum": ["eq", "lt", "le", "gt", "ge"] } } },
