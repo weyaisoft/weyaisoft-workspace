@@ -74,8 +74,11 @@ try {
         }
         return parent && host ? { parent, host, order: Number(setting(capsule, 'placement.order') ?? 0) } : undefined
       }
-      const hostsFor = capsule => core.types.find(type => type.id === capsule.declaration.type.id)?.hosts?.map(host => host.name) ??
-        ({ app: ['contents'], page: ['main'], bar: ['body'], frame: ['children'], group: ['members'], dock: ['tabs'], table: ['toolbar', 'filters'], chart: ['toolbar'], logic_graph: ['nodes', 'steps'] })[capsule.renderer] ?? []
+      const hostsFor = capsule => {
+        const type = core.types.find(type => type.id === capsule.declaration.type.id)
+        if (type) return (type.hosts ?? []).map(host => host.name)
+        return ({ app: ['contents'], page: ['main'], bar: ['body'], frame: ['children'], group: ['members'], dock: ['tabs'], table: ['toolbar', 'filters'], chart: ['toolbar'], logic_graph: ['nodes', 'steps'] })[capsule.renderer] ?? []
+      }
       const capsules = image.capsules, roots = Object.keys(capsules).filter(id => capsules[id].renderer === 'app' && !capsules[id].home).sort()
       const root = roots[0], children = new Map()
       if (!root) return 'no root app'
@@ -110,10 +113,24 @@ try {
         if (matches[0].getAttribute('data-renderer') !== capsules[id].renderer) return `${id}: wrong renderer`
       }
       for (const element of drawn) if (!expected.has(element.getAttribute('data-capsule-id'))) return `${element.getAttribute('data-capsule-id')}: unexpected capsule`
+      const nonempty = rect => rect.width > 0 && rect.height > 0
       for (const element of document.querySelectorAll('body *')) {
         if (element === document.getElementById('root') || element.tagName === 'SCRIPT') continue
-        const rect = element.getBoundingClientRect(), style = getComputedStyle(element)
-        if (rect.width && rect.height && style.display !== 'none' && style.visibility === 'visible' && !element.closest('[data-capsule-id]')) return `${element.tagName}: visible element outside a capsule`
+        const style = getComputedStyle(element)
+        if (style.display === 'none' || style.visibility !== 'visible' || element.closest('[data-capsule-id]')) continue
+        const range = document.createRange()
+        range.selectNodeContents(element)
+        if (nonempty(element.getBoundingClientRect()) || [...range.getClientRects()].some(nonempty)) return `${element.tagName}: visible element outside a capsule`
+      }
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const parent = node.parentElement
+        if (!node.textContent.trim() || !parent || parent.closest('[data-capsule-id], script, style')) continue
+        const style = getComputedStyle(parent)
+        if (style.display === 'none' || style.visibility !== 'visible') continue
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        if ([...range.getClientRects()].some(nonempty)) return `${parent.tagName}: visible text outside a capsule`
       }
       if (document.querySelector('[role="alert"]')) return `${document.querySelector('[role="alert"]').closest('[data-capsule-id]')?.getAttribute('data-capsule-id') ?? 'app'}: renderer error`
       if (typeof window.capsuleBoxes !== 'function') return 'capsuleBoxes unavailable'
@@ -141,15 +158,17 @@ try {
       await inspect(page, image, width, errors)
       console.log(`${file}: ${width}px passed`)
       if (faults) {
-        for (const fault of ['outside', 'hidden', ...(width === 375 ? ['overflow'] : [])]) {
+        for (const fault of ['outside', 'zero-height', 'bare-text', 'hidden', ...(width === 375 ? ['overflow'] : [])]) {
           await page.evaluate(fault => {
             if (fault === 'outside') { const e = document.createElement('div'); e.textContent = 'intruder'; e.id = 'injected'; document.body.append(e) }
+            if (fault === 'zero-height') { const e = document.createElement('div'); e.style.height = '0'; e.textContent = 'intruder'; document.body.append(e) }
+            if (fault === 'bare-text') document.getElementById('root').append(document.createTextNode('intruder'))
             if (fault === 'hidden') document.querySelector('[data-capsule-id]').style.display = 'none'
             if (fault === 'overflow') { const element = document.querySelector('[data-capsule-id]'); element.style.maxWidth = 'none'; element.style.width = '1000px' }
           }, fault)
           let reason = ''
           try { await inspect(page, image, width, errors) } catch (error) { reason = error.message }
-          const expected = { outside: 'visible element outside a capsule', hidden: 'not visible', overflow: 'horizontal overflow' }[fault]
+          const expected = { outside: 'visible element outside a capsule', 'zero-height': 'visible element outside a capsule', 'bare-text': 'visible text outside a capsule', hidden: 'not visible', overflow: 'horizontal overflow' }[fault]
           if (!reason.includes(expected)) throw Error(`${width}px: failed to catch ${fault} injection: ${reason || 'no error'}`)
           console.log(`${width}px: caught ${fault} injection`)
           await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')

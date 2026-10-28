@@ -10382,7 +10382,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Screen check verifies placed capsules and injected update responsiveness.
-  reviewed_sha256: 04dda71b31e3c6e4bf22f6a30c0ec12356af60fd8811939303429f3483aa9398
+  reviewed_sha256: 79aa9b5592d8454f84e0c21d5c6a59740aaa32b588b914774ffda7d19d91c759
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -10661,7 +10661,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
-  reviewed_sha256: 8420144ac1550f7f828d5093786f39fae542179adb3a4ad6750280e732fe3730
+  reviewed_sha256: 43c3a011197aa5d97ea94898c32ec8354f978c070678aa3ea2de07e3a5c6ace3
 - path: app/src/App.test.tsx
   role: test
   mode: inline

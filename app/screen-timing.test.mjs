@@ -32,6 +32,10 @@ test('200 callbacks inside the window pass', async () => {
 
 test('a frozen browser is stopped by the host deadline', async () => {
   const start = performance.now()
-  await assert.rejects(withDeadline(new Promise(() => {}), () => start), /responsiveness: page stalled \(no frames for \d+ ms\)/)
-  assert.ok(performance.now() - start < 16000)
-}, 20000)
+  const sample = runInNewContext(`(${measureFrames})()`, {
+    window: { screenFrameHeartbeat: () => {} },
+    requestAnimationFrame: () => {},
+  })
+  await assert.rejects(withDeadline(sample, () => start, 200), /responsiveness: page stalled \(no frames for \d+ ms\)/)
+  assert.ok(performance.now() - start < 2000)
+})
