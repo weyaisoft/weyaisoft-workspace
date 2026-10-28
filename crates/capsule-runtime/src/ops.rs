@@ -1,0 +1,674 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011
+//! The catalogue's program ops. An op given an error yields that error and one given an unknown yields unknown on
+//! every output, unless the op is defined over them: select, fallback, all, any, emit and the stateful ops.
+use crate::{
+    time::{fixed_offset, DAY_MS},
+    value::{Date, Decimal, Interval, Rounding, Runtime, Value, DIV_BY_ZERO, MAX_SAFE, OVERFLOW, PARSE_FAILED, REFUSED},
+    Emit, Image, Port,
+};
+use serde_json::Value as Json;
+use std::{cmp::Ordering, collections::BTreeMap};
+
+pub(crate) type Ins = BTreeMap<String, Vec<Runtime>>;
+pub(crate) type Outs = BTreeMap<String, Runtime>;
+
+pub(crate) struct Node<'a> {
+    pub id: &'a str,
+    pub revision: i64,
+    pub op: &'a Json,
+    pub ports: &'a [Port],
+}
+pub(crate) struct Ctx<'a> {
+    pub image: &'a Image,
+    pub locale: &'a str,
+    /// The run's recorded time in ms since 1970, when the host gives one.
+    pub at: Option<i64>,
+}
+#[derive(Default)]
+pub(crate) struct Effects {
+    pub emit: Option<Emit>,
+    pub failure: Option<(String, String)>,
+}
+/// What a stateful node remembers between evaluations.
+#[derive(Clone, Debug)]
+pub(crate) enum State {
+    Latch(bool),
+    Sample(Runtime),
+    Peak(Value),
+    Cache(Value, Option<i64>),
+    Window(Vec<i64>),
+    /// When a running timer is next due.
+    Timer(Option<i64>),
+    /// When the cycle started, how many levels it has once a walk has found its last, and the last level walked (its
+    /// index and value), which the next evaluation walks on from.
+    Cycle { start: i64, levels: Option<u64>, walked: Option<(u64, Decimal)> },
+}
+
+fn refused(reason: impl Into<String>) -> Runtime {
+    Runtime::error(REFUSED, reason)
+}
+fn one<'a>(ins: &'a Ins, port: &str) -> Option<&'a Runtime> {
+    ins.get(port).and_then(|v| v.first())
+}
+fn fired(ins: &Ins, port: &str) -> bool {
+    one(ins, port).is_some_and(|r| r.known() == Some(&Value::Signal))
+}
+fn need(ins: &Ins, port: &str) -> Runtime {
+    one(ins, port).cloned().unwrap_or_else(|| Runtime::unknown(format!("input {port} has no writer")))
+}
+fn get<'a>(ins: &'a Ins, port: &str) -> Result<&'a Value, Runtime> {
+    match one(ins, port) {
+        Some(Runtime::Known(v)) => Ok(v),
+        Some(other) => Err(other.clone()),
+        None => Err(Runtime::unknown(format!("input {port} has no writer"))),
+    }
+}
+/// The first error among the inputs, else the first unknown.
+fn blocked<'a>(values: impl Iterator<Item = &'a Runtime> + Clone) -> Option<Runtime> {
+    values.clone().find(|r| matches!(r, Runtime::Error { .. })).or_else(|| values.into_iter().find(|r| matches!(r, Runtime::Unknown(_)))).cloned()
+}
+fn out(port: &str, r: Runtime) -> Outs {
+    BTreeMap::from([(port.to_string(), r)])
+}
+fn known(port: &str, v: Value) -> Result<Outs, Runtime> {
+    Ok(out(port, Runtime::Known(v)))
+}
+fn every(node: &Node, r: Runtime) -> Outs {
+    node.ports.iter().filter(|p| !p.input).map(|p| (p.name.clone(), r.clone())).collect()
+}
+fn param<'a>(node: &'a Node, key: &str) -> &'a str {
+    node.op[key].as_str().unwrap_or("")
+}
+fn flag(node: &Node, key: &str) -> bool {
+    node.op[key].as_bool().unwrap_or(true)
+}
+
+pub(crate) fn apply(node: &Node, ins: &Ins, state: &mut Option<State>, cx: &Ctx, fx: &mut Effects) -> Outs {
+    let name = param(node, "name");
+    match name {
+        "select" => return out("out", need(ins, if one(ins, "when").is_some_and(Runtime::is_true) { "then" } else { "else" })),
+        "fallback" => {
+            let v = need(ins, "value");
+            return out("out", if v.known().is_some() { v } else { need(ins, "otherwise") });
+        }
+        "all" | "any" => {
+            let values = ins.get("in").map(Vec::as_slice).unwrap_or(&[]);
+            let decisive = Runtime::Known(Value::Bool(name == "any"));
+            let r = if values.is_empty() {
+                Runtime::unknown("input in has no writer")
+            } else if values.iter().any(|r| r == &decisive) {
+                decisive
+            } else {
+                blocked(values.iter()).unwrap_or(Runtime::Known(Value::Bool(name == "all")))
+            };
+            return out("out", r);
+        }
+        "disabled" => return every(node, Runtime::unknown("the node is switched off")),
+        "clock" => return out("out", cx.at.map_or_else(|| Runtime::unknown("the run has no recorded clock time"), |t| Runtime::Known(Value::Timestamp(t)))),
+        "emit" => {
+            if ins.get("when").is_some_and(|w| w.iter().any(Runtime::is_true)) {
+                let payload = ins.iter().filter(|(p, _)| p.as_str() != "when").filter_map(|(p, v)| Some((p.clone(), v.first()?.clone()))).collect();
+                fx.emit = Some(Emit { capsule: node.id.into(), event: param(node, "event").into(), payload });
+            }
+            return Outs::new();
+        }
+        "latch" => {
+            let was = matches!(state, Some(State::Latch(true)));
+            let now = if one(ins, "reset").is_some_and(Runtime::is_true) { false } else { was || one(ins, "set").is_some_and(Runtime::is_true) };
+            *state = Some(State::Latch(now));
+            return out("out", Runtime::Known(Value::Bool(now)));
+        }
+        "sample" => {
+            if fired(ins, "take") {
+                *state = Some(State::Sample(need(ins, "value")));
+            }
+            return out("out", match state {
+                Some(State::Sample(r)) => r.clone(),
+                _ => Runtime::unknown("no take signal yet"),
+            });
+        }
+        "peak" => {
+            if fired(ins, "reset") {
+                *state = None;
+            }
+            let v = match get(ins, "value") {
+                Ok(v) => v,
+                Err(r) => return out("out", r),
+            };
+            let high = match state {
+                Some(State::Peak(p)) => match v.order(p) {
+                    Ok(o) => {
+                        if o == Ordering::Greater {
+                            v.clone()
+                        } else {
+                            p.clone()
+                        }
+                    }
+                    Err(e) => return out("out", refused(e)),
+                },
+                _ => v.clone(),
+            };
+            *state = Some(State::Peak(high.clone()));
+            return out("out", Runtime::Known(high));
+        }
+        "cache" => {
+            let v = need(ins, "value");
+            if let Runtime::Known(x) = &v {
+                *state = Some(State::Cache(x.clone(), cx.at));
+                return out("out", v);
+            }
+            return out("out", match state {
+                Some(State::Cache(x, Some(t))) if cx.at.and_then(|now| now.checked_sub(*t)).is_some_and(|age| age <= node.op["max_age_ms"].as_i64().unwrap_or(0)) => Runtime::Known(x.clone()),
+                Some(State::Cache(..)) => Runtime::unknown("the cached value is older than max_age_ms"),
+                _ => v,
+            });
+        }
+        "count_in_window" => {
+            if let Some(e @ Runtime::Error { .. }) = one(ins, "in") {
+                return out("out", e.clone());
+            }
+            let Some(now) = cx.at else { return out("out", Runtime::unknown("the run has no recorded clock time")) };
+            let mut times = match state.take() {
+                Some(State::Window(t)) => t,
+                _ => vec![],
+            };
+            if fired(ins, "in") {
+                times.push(now);
+            }
+            // A window past i64 holds every signal.
+            let window = node.op["window_ms"].as_u64().map_or(0, |w| i64::try_from(w).unwrap_or(i64::MAX));
+            times.retain(|t| now.checked_sub(*t).is_some_and(|age| age < window));
+            let count = Value::Decimal { value: Decimal::from_int(times.len() as i64), unit: "count".into() };
+            *state = Some(State::Window(times));
+            return out("out", Runtime::Known(count));
+        }
+        "timer" => {
+            if let Some(e) = ["start", "stop", "reset"].iter().filter_map(|p| one(ins, p)).find(|r| matches!(r, Runtime::Error { .. })) {
+                return out("due", e.clone());
+            }
+            let Some(now) = cx.at else { return out("due", Runtime::unknown("the run has no recorded clock time")) };
+            let Some(every) = node.op["duration_ms"].as_u64().filter(|d| *d >= 1) else {
+                return out("due", refused("the timer's duration_ms is not a whole number of ms above zero"));
+            };
+            // A due time `periods` durations after `base`, or None past the timestamp range (an overflow).
+            let due_at = |base: i64, periods: u64| {
+                every.checked_mul(periods).and_then(|ms| i64::try_from(ms).ok()).and_then(|ms| base.checked_add(ms)).filter(|t| *t <= MAX_SAFE)
+            };
+            // stop wins: a timer stopped in this evaluation doesn't fire, even at its due time, and start or reset beside
+            // it don't run it again.
+            if fired(ins, "stop") {
+                *state = Some(State::Timer(None));
+                return out("due", Runtime::unknown("the timer is stopped"));
+            }
+            let mut next = match state.take() {
+                Some(State::Timer(next)) => next,
+                _ => None,
+            };
+            let mut overflowed = false;
+            // Due when the recorded time reaches the due time; a repeating timer is next due one period after the last
+            // due time it passed, so a late evaluation fires once rather than once per missed period.
+            let due = match next {
+                Some(t) if now >= t => {
+                    next = None;
+                    if node.op["repeat"] == true {
+                        // now is at or after t, so the difference is a whole number of ms from 0 up.
+                        let late = now.checked_sub(t).and_then(|ms| u64::try_from(ms).ok());
+                        next = late.and_then(|ms| (ms / every).checked_add(1)).and_then(|periods| due_at(t, periods));
+                        overflowed |= next.is_none();
+                    }
+                    Runtime::Known(Value::Signal)
+                }
+                _ => Runtime::unknown("the timer isn't due"),
+            };
+            // start runs a stopped timer, and reset starts a running one's count again.
+            if fired(ins, "start") && next.is_none() || fired(ins, "reset") && next.is_some() {
+                next = due_at(now, 1);
+                overflowed |= next.is_none();
+            }
+            *state = Some(State::Timer(next));
+            // A due time past the timestamp range stops the timer with a coded overflow.
+            return out("due", if overflowed { overflow() } else { due });
+        }
+        "cycle" => {
+            let Some(now) = cx.at else { return out("out", Runtime::unknown("the run has no recorded clock time")) };
+            let (start, levels, walked) = match state.take() {
+                Some(State::Cycle { start, levels, walked }) => (start, levels, walked),
+                _ => (now, None, None),
+            };
+            let r = cycle(node, now.checked_sub(start).map_or(0, |ms| ms.max(0)), levels, walked);
+            let (levels, walked) = r.as_ref().map_or((levels, walked), |(_, n, w)| (*n, Some(*w)));
+            *state = Some(State::Cycle { start, levels, walked });
+            return out("out", r.map_or_else(|e| e, |(v, ..)| Runtime::Known(v)));
+        }
+        _ => {}
+    }
+    if let Some(r) = blocked(ins.values().flatten()) {
+        return every(node, r);
+    }
+    if ins.values().flatten().any(|r| matches!(r, Runtime::Known(Value::Secret { .. }))) {
+        return every(node, refused("no op may read a secret"));
+    }
+    pure(name, node, ins, cx, fx).unwrap_or_else(|r| every(node, r))
+}
+
+fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Result<Outs, Runtime> {
+    let op = node.op;
+    match name {
+        "const" => known("out", Value::parse(&op["value_type"], &op["value"]).map_err(|e| Runtime::error(PARSE_FAILED, e))?),
+        "secret" => known("out", Value::Secret { capsule: node.id.into(), revision: node.revision }),
+        "fail" => {
+            let (code, key) = (param(node, "code"), param(node, "reason_key"));
+            let reason = cx.image.text(cx.locale, key).unwrap_or(key).to_string();
+            fx.failure = Some((code.into(), reason.clone()));
+            Ok(BTreeMap::from([("error_code".into(), Runtime::Known(Value::Text(code.into()))), ("error_reason".into(), Runtime::Known(Value::Text(reason)))]))
+        }
+        "not" => match get(ins, "in")? {
+            Value::Bool(b) => known("out", Value::Bool(!b)),
+            v => Err(refused(format!("not needs a bool, not {}", v.kind()))),
+        },
+        "compare" => {
+            let (a, b) = (get(ins, "a")?, get(ins, "b")?);
+            let r = match param(node, "cmp") {
+                "eq" if a.described() == b.described() => a == b,
+                "eq" => return Err(refused(format!("{} and {} can't be compared", a.described(), b.described()))),
+                cmp => {
+                    let o = a.order(b).map_err(refused)?;
+                    match cmp {
+                        "lt" => o.is_lt(),
+                        "le" => o.is_le(),
+                        "gt" => o.is_gt(),
+                        "ge" => o.is_ge(),
+                        _ => return Err(refused(format!("unknown comparison {cmp}"))),
+                    }
+                }
+            };
+            known("out", Value::Bool(r))
+        }
+        "range" => {
+            let (v, lo, hi) = (get(ins, "value")?, get(ins, "lo")?, get(ins, "hi")?);
+            let (above, below) = (v.order(lo).map_err(refused)?, v.order(hi).map_err(refused)?);
+            known("out", Value::Bool((above.is_gt() || (above.is_eq() && flag(node, "lo_inclusive"))) && (below.is_lt() || (below.is_eq() && flag(node, "hi_inclusive")))))
+        }
+        "member" => match get(ins, "value")? {
+            Value::Text(t) | Value::Choice(t) => known("out", Value::Bool(op["values"].as_array().is_some_and(|v| v.iter().any(|x| x == t.as_str())))),
+            v => Err(refused(format!("member needs text or a choice, not {}", v.kind()))),
+        },
+        "math" => known("out", arith(param(node, "fn"), get(ins, "a")?, get(ins, "b")?)?),
+        "clamp" => {
+            let (v, lo, hi) = (get(ins, "value")?, get(ins, "lo")?, get(ins, "hi")?);
+            if lo.order(hi).map_err(refused)?.is_gt() {
+                return Err(refused("clamp's lo is above its hi"));
+            }
+            let v = if v.order(lo).map_err(refused)?.is_lt() {
+                lo
+            } else if v.order(hi).map_err(refused)?.is_gt() {
+                hi
+            } else {
+                v
+            };
+            known("out", v.clone())
+        }
+        "round" => match get(ins, "value")? {
+            Value::Decimal { value, unit } => {
+                let quantum = Decimal::parse(param(node, "quantum")).filter(|q| *q > Decimal::from_int(0)).ok_or_else(|| refused("round's quantum is not a decimal above zero"))?;
+                let mode = Rounding::parse(param(node, "mode")).ok_or_else(|| refused("unknown rounding mode"))?;
+                known("out", Value::Decimal { value: value.round_to(quantum, mode).ok_or_else(overflow)?, unit: unit.clone() })
+            }
+            v => Err(refused(format!("round needs a decimal, not {}", v.kind()))),
+        },
+        "convert" => convert(node, cx.image, get(ins, "value")?),
+        "record_get" => match get(ins, "record")? {
+            Value::Record(fields) => {
+                let field = param(node, "field");
+                let required = op["value_type"]["required"].as_array().is_some_and(|r| r.iter().any(|x| x == field));
+                if required {
+                    known("out", fields.get(field).cloned().ok_or_else(|| refused(format!("the record has no {field}")))?)
+                } else {
+                    known("out", Value::Optional(fields.get(field).cloned().map(Box::new)))
+                }
+            }
+            v => Err(refused(format!("record_get needs a record, not {}", v.kind()))),
+        },
+        "record_make" => {
+            let mut fields = BTreeMap::new();
+            for (field, _) in op["value_type"]["fields"].as_object().into_iter().flatten() {
+                let port = op["field_ports"][field].as_str().unwrap_or(field);
+                if one(ins, port).is_some() {
+                    fields.insert(field.clone(), get(ins, port)?.clone());
+                }
+            }
+            known("out", Value::Record(fields))
+        }
+        "optional_make" => known("out", Value::Optional(Some(Box::new(get(ins, "value")?.clone())))),
+        "optional_read" => match get(ins, "value")? {
+            Value::Optional(inner) => Ok(BTreeMap::from([
+                ("present".into(), Runtime::Known(Value::Bool(inner.is_some()))),
+                (
+                    "out".into(),
+                    Runtime::Known(match inner {
+                        Some(v) => (**v).clone(),
+                        None => get(ins, "fallback")?.clone(),
+                    }),
+                ),
+            ])),
+            v => Err(refused(format!("optional_read needs an optional, not {}", v.kind()))),
+        },
+        "union_make" => known("out", Value::Union { case: param(node, "case").into(), value: Box::new(get(ins, "value")?.clone()) }),
+        "union_read" => match get(ins, "value")? {
+            Value::Union { case, value } => {
+                let matched = case == param(node, "case");
+                Ok(BTreeMap::from([("matched".into(), Runtime::Known(Value::Bool(matched))), ("out".into(), Runtime::Known(Value::Optional(matched.then(|| value.clone()))))]))
+            }
+            v => Err(refused(format!("union_read needs a union, not {}", v.kind()))),
+        },
+        "interval_make" => {
+            let bound = |port: &str| one(ins, port).map(|_| get(ins, port).cloned()).transpose();
+            known("out", Value::Interval(Box::new(Interval { lo: bound("lo")?, hi: bound("hi")?, lo_inclusive: flag(node, "lo_inclusive"), hi_inclusive: flag(node, "hi_inclusive"), best: bound("best")? })))
+        }
+        "interval_read" => match get(ins, "value")? {
+            Value::Interval(i) => {
+                let opt = |b: &Option<Value>| Runtime::Known(Value::Optional(b.clone().map(Box::new)));
+                Ok(BTreeMap::from([
+                    ("lo".into(), opt(&i.lo)),
+                    ("hi".into(), opt(&i.hi)),
+                    ("best".into(), opt(&i.best)),
+                    ("lo_inclusive".into(), Runtime::Known(Value::Bool(i.lo_inclusive))),
+                    ("hi_inclusive".into(), Runtime::Known(Value::Bool(i.hi_inclusive))),
+                ]))
+            }
+            v => Err(refused(format!("interval_read needs an interval, not {}", v.kind()))),
+        },
+        "interval_math" => match (get(ins, "a")?, get(ins, "b")?) {
+            (Value::Interval(a), Value::Interval(b)) => known("out", Value::Interval(Box::new(interval_math(param(node, "fn"), a, b)?))),
+            (a, b) => Err(refused(format!("interval_math needs two intervals, not {} and {}", a.kind(), b.kind()))),
+        },
+        "interval_contains" => match (get(ins, "interval")?, get(ins, "value")?) {
+            (Value::Interval(i), v) => {
+                let above = i.lo.as_ref().map_or(Ok(true), |lo| v.order(lo).map(|o| o.is_gt() || (o.is_eq() && i.lo_inclusive))).map_err(refused)?;
+                let below = i.hi.as_ref().map_or(Ok(true), |hi| v.order(hi).map(|o| o.is_lt() || (o.is_eq() && i.hi_inclusive))).map_err(refused)?;
+                known("out", Value::Bool(above && below))
+            }
+            (v, _) => Err(refused(format!("interval_contains needs an interval, not {}", v.kind()))),
+        },
+        "date_add" => match (get(ins, "date")?, get(ins, "days")?, get(ins, "zone")?) {
+            // Civil days don't depend on the zone's offset, so no zone rules are needed here.
+            (Value::Date(d), Value::Int { value, .. }, Value::Zone(_)) => known("out", Value::Date(d.0.checked_add(*value).and_then(Date::checked).ok_or_else(overflow)?)),
+            _ => Err(refused("date_add needs a date, whole days and a zone")),
+        },
+        "time_add" => match (get(ins, "at")?, get(ins, "duration")?, get(ins, "zone")?) {
+            (Value::Timestamp(t), Value::Duration(d), Value::Zone(_)) => {
+                let r = if param(node, "fn") == "sub" { t.checked_sub(*d) } else { t.checked_add(*d) };
+                known("out", Value::Timestamp(r.ok_or_else(overflow)?))
+            }
+            _ => Err(refused("time_add needs a timestamp, a duration and a zone")),
+        },
+        "time_at" => match (get(ins, "date")?, get(ins, "time")?, get(ins, "zone")?) {
+            (Value::Date(d), Value::TimeOfDay(ms), Value::Zone(z)) => {
+                let offset = zone_offset(z)?;
+                known("out", Value::Timestamp(d.0.checked_mul(DAY_MS).and_then(|x| x.checked_add(*ms)).and_then(|x| x.checked_sub(offset)).ok_or_else(overflow)?))
+            }
+            _ => Err(refused("time_at needs a date, a time of day and a zone")),
+        },
+        "time_parts" => match (get(ins, "at")?, get(ins, "zone")?) {
+            (Value::Timestamp(t), Value::Zone(z)) => {
+                let local = t.checked_add(zone_offset(z)?).ok_or_else(overflow)?;
+                let date = Date::checked(local.div_euclid(DAY_MS)).ok_or_else(overflow)?;
+                Ok(BTreeMap::from([("date".into(), Runtime::Known(Value::Date(date))), ("time".into(), Runtime::Known(Value::TimeOfDay(local.rem_euclid(DAY_MS))))]))
+            }
+            _ => Err(refused("time_parts needs a timestamp and a zone")),
+        },
+        "format" => match get(ins, "args")? {
+            Value::Record(args) => known("out", Value::Text(format(node, cx, args)?)),
+            v => Err(refused(format!("format needs a record of args, not {}", v.kind()))),
+        },
+        "sort" => match get(ins, "items")? {
+            Value::List(items) => {
+                if let Some(first) = items.first() {
+                    items.iter().try_for_each(|x| x.order(first).map(|_| ())).map_err(refused)?;
+                }
+                let mut sorted = items.clone();
+                let desc = param(node, "order") == "desc";
+                sorted.sort_by(|a, b| {
+                    let o = a.order(b).unwrap_or(Ordering::Equal);
+                    if desc {
+                        o.reverse()
+                    } else {
+                        o
+                    }
+                });
+                known("out", Value::List(sorted))
+            }
+            v => Err(refused(format!("sort needs a list, not {}", v.kind()))),
+        },
+        other => Err(refused(format!("op {other} doesn't run in a program evaluation"))),
+    }
+}
+
+fn overflow() -> Runtime {
+    Runtime::error(OVERFLOW, "the exact result is outside the supported range")
+}
+
+fn zone_offset(zone: &str) -> Result<i64, Runtime> {
+    fixed_offset(zone).ok_or_else(|| refused(format!("the image pins no rules for zone {zone}; only UTC and fixed Etc/GMT offsets are known")))
+}
+
+/// x / y rounded half to even, None for a zero divisor or a quotient past i64 (i64::MIN / -1).
+fn int_div(x: i64, y: i64) -> Option<i64> {
+    let (n, d) = (x.unsigned_abs(), y.unsigned_abs());
+    let negative = (x < 0) != (y < 0);
+    let m = Rounding::HalfEven.apply(u128::from(n.checked_div(d)?), u128::from(n % d), u128::from(d), negative)?;
+    let m = i128::try_from(m).ok()?;
+    i64::try_from(if negative { -m } else { m }).ok()
+}
+
+/// add, sub, mul, div, min or max of two values of one numeric kind and unit. An inexact mul or div rounds half to
+/// even at the type's precision (whole numbers, or nine decimal places).
+pub(crate) fn arith(f: &str, a: &Value, b: &Value) -> Result<Value, Runtime> {
+    let whole = |x: i64, y: i64| -> Result<i64, Runtime> {
+        let r = match f {
+            "add" => x.checked_add(y),
+            "sub" => x.checked_sub(y),
+            "mul" => x.checked_mul(y),
+            "div" if y == 0 => return Err(Runtime::error(DIV_BY_ZERO, "division by zero")),
+            "div" => int_div(x, y),
+            "min" => Some(x.min(y)),
+            "max" => Some(x.max(y)),
+            _ => return Err(refused(format!("unknown arithmetic {f}"))),
+        };
+        r.filter(|r| (-MAX_SAFE..=MAX_SAFE).contains(r)).ok_or_else(overflow)
+    };
+    match (a, b) {
+        (Value::Int { value: x, unit: u }, Value::Int { value: y, unit: v }) if u == v => Ok(Value::Int { value: whole(*x, *y)?, unit: u.clone() }),
+        (Value::Duration(x), Value::Duration(y)) => Ok(Value::Duration(whole(*x, *y)?)),
+        (Value::Timestamp(x), Value::Timestamp(y)) => Ok(Value::Timestamp(whole(*x, *y)?)),
+        (Value::Decimal { value: x, unit: u }, Value::Decimal { value: y, unit: v }) if u == v => {
+            let r = match f {
+                "add" => x.add(*y),
+                "sub" => x.sub(*y),
+                "mul" => x.mul(*y, Rounding::HalfEven),
+                "div" if y.is_zero() => return Err(Runtime::error(DIV_BY_ZERO, "division by zero")),
+                "div" => x.div(*y, Rounding::HalfEven),
+                "min" => Some(*x.min(y)),
+                "max" => Some(*x.max(y)),
+                _ => return Err(refused(format!("unknown arithmetic {f}"))),
+            };
+            Ok(Value::Decimal { value: r.ok_or_else(overflow)?, unit: u.clone() })
+        }
+        _ => Err(refused(format!("{} and {} don't share one numeric type and unit", a.described(), b.described()))),
+    }
+}
+
+/// Bounds of a op b for every a and b inside two intervals; an open end stays open.
+fn interval_math(f: &str, a: &Interval, b: &Interval) -> Result<Interval, Runtime> {
+    type Bound = (Option<Value>, bool);
+    let pair = |x: &Option<Value>, y: &Option<Value>, xi: bool, yi: bool| -> Result<Bound, Runtime> {
+        Ok(match (x, y) {
+            (Some(x), Some(y)) => (Some(arith(f, x, y)?), xi && yi),
+            _ => (None, true),
+        })
+    };
+    // min and max of bounds: an open end is -inf for a lower bound and +inf for an upper one.
+    let pick = |x: &Option<Value>, y: &Option<Value>, xi: bool, yi: bool, want: Ordering, open_wins: bool| -> Result<Bound, Runtime> {
+        Ok(match (x, y) {
+            (None, _) | (_, None) if open_wins => (None, true),
+            (None, None) => (None, true),
+            (Some(v), None) => (Some(v.clone()), xi),
+            (None, Some(v)) => (Some(v.clone()), yi),
+            (Some(x), Some(y)) => match x.order(y).map_err(refused)? {
+                Ordering::Equal => (Some(x.clone()), if open_wins { xi || yi } else { xi && yi }),
+                o if o == want => (Some(x.clone()), xi),
+                _ => (Some(y.clone()), yi),
+            },
+        })
+    };
+    let ((lo, lo_inclusive), (hi, hi_inclusive)) = match f {
+        "add" => (pair(&a.lo, &b.lo, a.lo_inclusive, b.lo_inclusive)?, pair(&a.hi, &b.hi, a.hi_inclusive, b.hi_inclusive)?),
+        "sub" => (pair(&a.lo, &b.hi, a.lo_inclusive, b.hi_inclusive)?, pair(&a.hi, &b.lo, a.hi_inclusive, b.lo_inclusive)?),
+        "min" => (
+            pick(&a.lo, &b.lo, a.lo_inclusive, b.lo_inclusive, Ordering::Less, true)?,
+            pick(&a.hi, &b.hi, a.hi_inclusive, b.hi_inclusive, Ordering::Less, false)?,
+        ),
+        "max" => (
+            pick(&a.lo, &b.lo, a.lo_inclusive, b.lo_inclusive, Ordering::Greater, false)?,
+            pick(&a.hi, &b.hi, a.hi_inclusive, b.hi_inclusive, Ordering::Greater, true)?,
+        ),
+        _ => return Err(refused(format!("unknown interval arithmetic {f}"))),
+    };
+    let best = match (&a.best, &b.best) {
+        (Some(x), Some(y)) => Some(arith(f, x, y)?),
+        _ => None,
+    };
+    Ok(Interval { lo, hi, lo_inclusive, hi_inclusive, best })
+}
+
+/// The level a cycle shows `elapsed` ms after it started, with its level count once known. Levels run from initial,
+/// one step (add or mul by) every duration_ms, each rounded to quantum by rounding (a mul to nine places by rounding
+/// too), while they stay within min..max, change, and number at most max_levels. After the last level, reset starts
+/// again from the first; bounce walks back towards it without repeating either end. `levels` saves finding the end, and
+/// `walked` (the last level walked, by index) lets a later evaluation walk on from there rather than from the first, so
+/// each elapsed step is walked once; only a level before it (bounce walking back, or a clock set back) walks again
+/// from the first.
+fn cycle(node: &Node, elapsed: i64, levels: Option<u64>, walked: Option<(u64, Decimal)>) -> Result<(Value, Option<u64>, (u64, Decimal)), Runtime> {
+    let op = node.op;
+    let dec = |v: &Json, what: &str| Decimal::parse(v.as_str().unwrap_or("")).ok_or_else(|| refused(format!("cycle's {what} is not an exact decimal")));
+    let (initial, min, max, by) = (dec(&op["initial"], "initial")?, dec(&op["min"], "min")?, dec(&op["max"], "max")?, dec(&op["step"]["by"], "step")?);
+    let mode = Rounding::parse(param(node, "rounding")).ok_or_else(|| refused("unknown rounding mode"))?;
+    let quantum = op.get("quantum").map(|q| dec(q, "quantum")).transpose()?;
+    if quantum.is_some_and(|q| q <= Decimal::from_int(0)) {
+        return Err(refused("cycle's quantum is not above zero"));
+    }
+    let round = |x: Decimal| quantum.map_or(Some(x), |q: Decimal| x.round_to(q, mode)).ok_or_else(overflow);
+    let within = |x: Decimal| min <= x && x <= max;
+    let first = round(initial)?;
+    if !within(first) {
+        return Err(refused("cycle's first level is outside min..max"));
+    }
+    let (cap, kind) = (op["max_levels"].as_u64(), op["step"]["kind"].as_str());
+    // The level after x, or None when x is the last.
+    let next = |x: Decimal, i: u64| -> Result<Option<Decimal>, Runtime> {
+        if cap.is_some_and(|cap| i + 1 >= cap) {
+            return Ok(None);
+        }
+        let y = match kind {
+            Some("add") => x.add(by),
+            Some("mul") => x.mul(by, mode),
+            _ => return Err(refused("cycle's step is neither add nor mul")),
+        };
+        let y = round(y.ok_or_else(overflow)?)?;
+        Ok((within(y) && y != x).then_some(y))
+    };
+    // Walks to index `to` from `from` (index, level) when that isn't past it, else from the first level, stopping at the
+    // last level if that comes first; gives the index and level reached, and whether it is the last.
+    let walk = |from: (u64, Decimal), to: u64| -> Result<(u64, Decimal, bool), Runtime> {
+        let (mut i, mut level) = if from.0 <= to { from } else { (0, first) };
+        while i < to {
+            match next(level, i)? {
+                Some(y) => (level, i) = (y, i + 1),
+                None => return Ok((i, level, true)),
+            }
+        }
+        Ok((i, level, false))
+    };
+    let every = op["duration_ms"].as_u64().filter(|d| *d >= 1).ok_or_else(|| refused("cycle's duration_ms is not a whole number of ms above zero"))?;
+    let step = elapsed as u64 / every;
+    let index = |n: u64| match (param(node, "end"), n) {
+        ("bounce", 2..) => {
+            // n counts walked levels, so 2n - 2 stays far inside u64; it is still checked.
+            let period = n.checked_mul(2).map_or(u64::MAX, |p| p - 2);
+            let i = step % period;
+            if i < n { i } else { period - i }
+        }
+        _ => step % n,
+    };
+    let level = |value: Decimal| Value::Decimal { value, unit: param(node, "unit").into() };
+    let mut from = walked.unwrap_or((0, first));
+    let n = match levels {
+        Some(n) => n,
+        None => match walk(from, step)? {
+            // The walk reached this step before any end, so this is the level whichever way the cycle ends.
+            (i, y, false) => return Ok((level(y), None, (i, y))),
+            (i, y, true) => {
+                from = (i, y);
+                i + 1
+            }
+        },
+    };
+    let (i, y, _) = walk(from, index(n))?;
+    Ok((level(y), Some(n), (i, y)))
+}
+
+/// A value in another unit of its dimension, by the units' exact scales, rounded half to even at nine places.
+fn convert(node: &Node, image: &Image, v: &Value) -> Result<Outs, Runtime> {
+    let to = param(node, "unit");
+    let (amount, from) = match v {
+        Value::Int { value, unit: Some(u) } => (Decimal::from_int(*value), u.as_str()),
+        Value::Decimal { value, unit } => (*value, unit.as_str()),
+        v => return Err(refused(format!("convert needs a number with a unit, not {}", v.described()))),
+    };
+    let unit = |id: &str| image.units.get(id).ok_or_else(|| refused(format!("unit {id} isn't in the core catalogue this runtime ships")));
+    let ((from_dim, from_scale), (to_dim, to_scale)) = (unit(from)?, unit(to)?);
+    if from_dim != to_dim {
+        return Err(refused(format!("{from} ({from_dim}) and {to} ({to_dim}) measure different dimensions")));
+    }
+    let r = amount.scale(*from_scale, *to_scale, Rounding::HalfEven).ok_or_else(overflow)?;
+    let out_kind = node.ports.iter().find(|p| !p.input && p.name == "out").map_or("", |p| p.value_type["kind"].as_str().unwrap_or(""));
+    if out_kind == "int" {
+        let value = r.whole().ok_or_else(|| refused(format!("{r} {to} is not a whole number")))?;
+        return known("out", Value::Int { value, unit: Some(to.into()) });
+    }
+    known("out", Value::Decimal { value: r, unit: to.into() })
+}
+
+/// Fills {field} placeholders in the text_key's template; a field the args don't hold fills as empty.
+fn format(node: &Node, cx: &Ctx, args: &BTreeMap<String, Value>) -> Result<String, Runtime> {
+    let key = param(node, "text_key");
+    let template = cx.image.text(cx.locale, key).ok_or_else(|| refused(format!("text key {key} has no {} entry in the image", cx.locale)))?;
+    let fields = &node.op["value_type"]["fields"];
+    let mut text = String::new();
+    let mut rest = template;
+    while let Some(open) = rest.find('{') {
+        text.push_str(&rest[..open]);
+        let close = rest[open..].find('}').map(|c| open + c).ok_or_else(|| refused(format!("template {key} has an unclosed placeholder")))?;
+        let name = &rest[open + 1..close];
+        if fields.get(name).is_none() {
+            return Err(refused(format!("template {key} names {name}, which args doesn't declare")));
+        }
+        if let Some(v) = args.get(name) {
+            text.push_str(&scalar(v).ok_or_else(|| refused(format!("format can't put a {} into text", v.kind())))?);
+        }
+        rest = &rest[close + 1..];
+    }
+    text.push_str(rest);
+    Ok(text)
+}
+fn scalar(v: &Value) -> Option<String> {
+    Some(match v {
+        Value::Bool(b) => b.to_string(),
+        Value::Int { value, .. } | Value::Duration(value) | Value::Timestamp(value) | Value::TimeOfDay(value) => value.to_string(),
+        Value::Decimal { value, .. } => value.to_string(),
+        Value::Date(d) => d.to_string(),
+        Value::Zone(s) | Value::Text(s) | Value::Choice(s) | Value::Length(s) | Value::Ref(s) => s.clone(),
+        Value::Optional(inner) => inner.as_ref().map_or(Some(String::new()), |v| scalar(v))?,
+        _ => return None,
+    })
+}

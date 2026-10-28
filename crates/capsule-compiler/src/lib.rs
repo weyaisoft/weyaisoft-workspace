@@ -8,7 +8,8 @@ mod pattern;
 mod resolve;
 mod schema;
 mod canonical;
-pub use schema::DOCUMENT_TYPES;
+// The native schema checker, shared with the runtime for the structured values a host gives it.
+pub use schema::{Schemas, DOCUMENT_TYPES};
 use serde_json::{json, Value};
 use std::{
     collections::BTreeSet,
