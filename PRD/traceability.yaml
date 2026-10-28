@@ -7755,9 +7755,9 @@ files:
     reviewed_revision: 4
     review_note: Reviewed ARC-0013 revision 4; this document carries it.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0014 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Reviewed ARC-0015 revision 6 (plan audit, 2026-10-27) - links and origins only; no change
@@ -7919,8 +7919,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0003
-    reviewed_revision: 23
-    review_note: Reviewed BRN-0039 and the layout ordering settings.
+    reviewed_revision: 24
+    review_note: Reviewed ARC-0014 revision 4, the incremental store reducer.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -7997,7 +7997,7 @@ files:
   - id: ARC-0010
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: c940ca813c3d2b0d8f5975fb547626321f5ad2d1627af02b1a21b3cb80ba922a
+  reviewed_sha256: 05476310b6a79fbb8a790a35214695ef0eb7a6ea944746217f0e7d46a2a55a0d
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -8930,8 +8930,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
-    reviewed_revision: 22
-    review_note: Reviewed BRN-0039 and the layout ordering settings.
+    reviewed_revision: 23
+    review_note: Reviewed IMP-0010's link to ARC-0014 revision 4.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -8978,7 +8978,7 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Reviewed against the Git hook acceptance test.
-  reviewed_sha256: e26946e60ac30c668149946b55f94fc8dceaba2fed33c90c02b110c97ab1e021
+  reviewed_sha256: 4babc7ecdaa3eb391fa59c5db14321905b5d6a48fd1f761c82573cf279ef59f8
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -59839,9 +59839,9 @@ files:
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
       behind a C ABI, with native parity tests and the Node harness timing it against native capc.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
-      behind a C ABI, with native parity tests and the Node harness timing it against native capc.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
@@ -59930,9 +59930,9 @@ files:
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
       behind a C ABI, with native parity tests and the Node harness timing it against native capc.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
-      behind a C ABI, with native parity tests and the Node harness timing it against native capc.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
@@ -60021,9 +60021,9 @@ files:
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
       behind a C ABI, with native parity tests and the Node harness timing it against native capc.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
-      behind a C ABI, with native parity tests and the Node harness timing it against native capc.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
@@ -60140,9 +60140,9 @@ files:
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
       behind a C ABI, with native parity tests and the Node harness timing it against native capc.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
-      behind a C ABI, with native parity tests and the Node harness timing it against native capc.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
@@ -60231,9 +60231,9 @@ files:
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
       behind a C ABI, with native parity tests and the Node harness timing it against native capc.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
-      behind a C ABI, with native parity tests and the Node harness timing it against native capc.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
@@ -60322,9 +60322,9 @@ files:
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
       behind a C ABI, with native parity tests and the Node harness timing it against native capc.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
-      behind a C ABI, with native parity tests and the Node harness timing it against native capc.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
@@ -60631,9 +60631,9 @@ files:
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
-      trials rebuild it.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
@@ -61278,9 +61278,9 @@ files:
     review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
       capsule ownership; general ownership, confidentiality and acceptance stay deferred.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
-      trials rebuild it.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
@@ -61421,9 +61421,9 @@ files:
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
-      trials rebuild it.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
@@ -61865,9 +61865,9 @@ files:
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
-      trials rebuild it.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
@@ -62006,9 +62006,9 @@ files:
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
-      trials rebuild it.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
@@ -62720,9 +62720,9 @@ files:
     review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
       mode constant.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
-      mode constant.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
@@ -64497,7 +64497,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: ec27f96170d8a193f553855ed872601af53085ef6622d9dead916ecc898ebb48
+  reviewed_sha256: 1f65298f6e126bfa0631c7fff29027d4c1db4038581a0b11af853369a6cceb53
 - path: patterns.yaml
   role: support
   mode: inline
@@ -67788,9 +67788,9 @@ files:
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
       S4.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
-      S4.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
@@ -67818,9 +67818,9 @@ files:
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
-      no contract change.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
@@ -67978,8 +67978,9 @@ files:
     reviewed_revision: 3
     review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
@@ -68049,8 +68050,9 @@ files:
     reviewed_revision: 3
     review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
@@ -68149,9 +68151,9 @@ files:
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
       S4.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
-      S4.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
@@ -68170,9 +68172,9 @@ files:
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
-      no contract change.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
@@ -68272,9 +68274,9 @@ files:
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
-      no contract change.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
@@ -68377,9 +68379,9 @@ files:
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
-      no contract change.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
@@ -68482,9 +68484,9 @@ files:
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
-      no contract change.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
@@ -68589,9 +68591,9 @@ files:
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
-      no contract change.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
@@ -68691,9 +68693,9 @@ files:
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
-      no contract change.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
@@ -68793,9 +68795,9 @@ files:
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
-      no contract change.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
@@ -68999,9 +69001,9 @@ files:
     review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
       evidence.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
-      evidence.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
@@ -69101,9 +69103,9 @@ files:
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
       S4.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
-      S4.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
@@ -69207,9 +69209,9 @@ files:
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
       S4.
   - id: ARC-0014
-    reviewed_revision: 3
-    review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
-      S4.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
+      after the commit; this file's role is unchanged, so no change needed.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
