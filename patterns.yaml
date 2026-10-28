@@ -230,3 +230,15 @@ patterns:
     examples:
       - 2026-10-28 - restarts at 06:18, 06:58 and 07:44 and a PC restart at 06:40 cut ticket 379 (runtime stage one) twice and ticket 395 twice; before #1314 the cut attempts' snapshots came back empty. After it, ticket 379's round 2 kept the cut attempt's code.
 
+  - id: one_provider_down_not_whole_team
+    name: A provider outage pauses its seats; it doesn't move the whole team to the other provider
+    context: The team is deliberately mixed (decisions dev_team_roles, review_on_sol) so review comes from a different model family than most implementation, and so one account's limit can't stop everything.
+    approach: When one provider is down or limited, let its seats wait or fall back one at a time, and keep at least one seat on each provider. Never ask InterChat to move every seat onto the remaining provider; check the live seat list first and count models.
+    examples:
+      - 2026-10-28 - during a Codex outage cap-review and cap-qa were moved to Claude, so three seats, then four once the lead asked for cap-dev too, shared one Claude account. It hit its usage limit and recovered at 14:55, 15:43, 15:44, 15:46 and 15:50 GMT, and owner stopped the team. InterChat restored the mix in revision 397.
+  - id: seat_brief_tracks_its_host
+    name: Update a seat's brief when its host or tools change
+    context: A seat's brief (its InterChat charter) is read on every turn, by its primary model and its fallback alike. A line that was true for one host or engine becomes an order to fail on another.
+    approach: When a seat moves host, gains a shell or changes engine, read its live charter (chat.py settings get --kind workers) and ask InterChat to drop lines that no longer hold. Until it changes, a ticket_amend telling the seat what it may now do unblocks the ticket. Keep host-specific limits in the role skill, where they can say which host they apply to.
+    examples:
+      - 2026-10-28 - cap-dev-2 kept "You can't run commands; list the checks as not run" after moving to linux-host with a sandboxed shell. On both Claude and its GPT-6.1 Sol fallback it refused to use the shell to read files, and four implement attempts on tickets 517 and 526 failed with no change (tasks 527, 540, 543, 544).
