@@ -534,6 +534,7 @@ fn build_inner(
     }
     let mut image = json!({"schema":"capsuleer/app-image@1","format_version":1,"built_against":{"core":core,"setting_catalogue":catalogue,"schema_index":""},"capsules":{},"programs":{},"scripts":{},"machines":{},"text":text});
     let mut kinds = BTreeSet::new();
+    let mut capsules = Vec::with_capacity(w.table("capsule").len());
     for (id, entry) in w.table("capsule") {
         let c = &entry.value;
         let tid = s(&c["type"]["id"]);
@@ -607,6 +608,9 @@ fn build_inner(
                 .then_with(|| text_order(s(&a["name"]), s(&b["name"])))
         });
         out["ports"] = json!(resolved);
+        // Bulk collection packs the sorted setting map instead of keeping the
+        // half-filled B-tree nodes produced by repeated sorted insertion.
+        let mut settings = Vec::new();
         for (key, e) in w.table("setting") {
             let pol = policy(t, key);
             let own = c["values"].get(key);
@@ -680,9 +684,10 @@ fn build_inner(
                 }
                 setting["layers"] = layers;
             }
-            out["settings"][key] = setting;
+            settings.push((key.clone(), setting));
         }
-        image["capsules"][id] = out;
+        out["settings"] = Value::Object(settings.into_iter().collect());
+        capsules.push((id.clone(), out));
         match s(&w.op(c)["name"]) {
             "program" => image["programs"][id] = program(w, c)?,
             "script" => image["scripts"][id] = script(w, c)?,
@@ -690,9 +695,10 @@ fn build_inner(
             _ => {}
         }
     }
+    image["capsules"] = Value::Object(capsules.into_iter().collect());
     image["built_against"]["schema_index"] = json!(digest(schemas, &kinds)?);
     let schema = &schemas.docs["urn:capsuleer:app-image:1"];
-    let errors = schemas.check(schema, &image, "$", schema, "");
+    let errors = schemas.check_image(schema, &image);
     if let Some(e) = errors.first() {
         return Err(error(
             "E_EMIT_SCHEMA",

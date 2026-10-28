@@ -59895,9 +59895,11 @@ files:
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
-  reason: Ticket 355 - document image emission, canonical bytes, source maps, refusal behavior and the
-    confidentiality gate that currently prevents end-to-end emission.
+  reason: Ticket 395 - document byte-preserving emission optimizations, native scaling and stage profiles.
   references:
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 395 - record determinism, schema parity and native performance evidence.
   - id: BRN-0022
     reviewed_revision: 1
     review_note: Ticket 355 - retain the app-image origin for compiled renderer inputs and source maps.
@@ -60000,7 +60002,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: fa9a9d7239322fe8035222b5e856bb21561dae648129f47e85a03c473e88bb46
+  reviewed_sha256: b6357cf7d039d7c78b8c14dbe53dd63c67ecb036a473b7c9566e0417f6ed4d5f
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -60219,7 +60221,8 @@ files:
 - path: crates/capsule-compiler/src/canonical.rs
   role: implementation
   mode: inline
-  reason: Ticket 355 - canonical UTF-16 JSON, ECMAScript numbers and schema-index SHA-256.
+  reason: Ticket 395 - encode canonical JSON in one buffer, preserving UTF-16 ordering and ECMAScript
+    numbers.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -60325,7 +60328,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
       compilation, layer contracts and deterministic schema-checked output.
-  reviewed_sha256: 0e5e84a6b70ce7d06f8ae22d9b6c9aab8820903fe08880a4d77c8795d2d85b95
+  reviewed_sha256: ef52a2be6d68cae7d314974ffe48619328dd5903a571da70ff9243a4580e0d50
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -60418,7 +60421,7 @@ files:
 - path: crates/capsule-compiler/src/emit.rs
   role: implementation
   mode: inline
-  reason: Ticket 355 - compile a snapshot to a schema-checked image with pins, layers, graphs and sources.
+  reason: Ticket 395 - use a cache scoped to the finished image's schema check without changing its contents.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -60524,7 +60527,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
       compilation, layer contracts and deterministic schema-checked output.
-  reviewed_sha256: 4d3ef252ea5334fc63a8877b1f258b2fc5c45bdd0275848970d24eed8b6affbd
+  reviewed_sha256: b19975d175f1581f635aacb4ec0b1fed9c882c11991bad3950ee1bf3f63ecc3e
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -61161,9 +61164,15 @@ files:
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
-  reason: Ticket 252 - report pattern compile failures in schema audits and matching, preserving internal
-    errors through alternatives and negation.
+  reason: Ticket 395 - reuse pattern outcomes and successful flat-reference checks during image validation;
+    preserve diagnostics, alternatives and internal pattern errors.
   references:
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 395 - validate the unchanged image contract with a cache scoped to one image.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 395 - reduce repeated image schema work without changing the checking phases.
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
@@ -61264,7 +61273,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 1acb91997ccd92997861066134820e36c9dd5bae1cf68bf5f896f5563b90f82d
+  reviewed_sha256: b4edd3717a1cb6c45d34556fd34be3580519c00d82492a63834c5168bc9ea204
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline

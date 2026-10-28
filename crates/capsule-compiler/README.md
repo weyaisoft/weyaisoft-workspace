@@ -1,4 +1,4 @@
-<!-- trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 -->
+<!-- trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 ARC-0011 IMP-0009 TST-0007 -->
 # Capsule compiler: S3 checks and app-image emission
 <!-- trace: ARC-0011 IMP-0009 REQ-0023 BRN-0022 BRN-0024 BRN-0028 -->
 
@@ -449,6 +449,101 @@ unspecified input limits by requiring both checkers to refuse lone surrogate
 escapes and nesting beyond 64 containers. This change applies that contract in
 both checkers, adds refused examples and checks valid boundary cases. No schema
 definition changed. Semantic questions remain for their own stages.
+
+## Native image emission cost (ticket 395)
+
+Image validation now reuses compiled patterns and their results, and successful
+checks of flat referenced records such as source entries. The cache belongs to
+one image check and keys records by schema, reference base and value. Refusals
+are checked at each use so their capsule, path and internal pattern errors stay
+intact. Ordinary world checks use the existing uncached path. Nothing persists
+across worlds or schema changes.
+
+Canonical encoding writes into one buffer rather than allocating a string for
+every subtree and joining copies. A counting pass through the same encoder sizes
+the buffer exactly; UTF-16 key order, JavaScript number spelling and escaping are
+unchanged. The emitter collects sorted settings and capsule maps in bulk, avoiding
+the partially occupied B-tree nodes left by successive sorted insertions. No image
+field or schema contract changed.
+
+### Scaling table
+
+The before columns preserve [ticket 375's release measurements](../../tools/worldgen/results-5bfe832.md)
+at `5bfe832`; they are not new measurements. The after columns come from the
+unchanged `tools/worldgen/time.py`, run on `windows-host` on 2026-10-28, starting
+at `07:57:13Z`, with seed `cas-s4`. This is the ticket 395 working tree based on
+`e60ebf57390979a701676153e3a70d823469cca1`, built with
+`cargo build --release --offline -p capsule-compiler --bin capc`. The measured
+executable's SHA-256 is `a000f98da2fb8f9fb52b8e9b6daff651a3310a964190c8d9df3f34bd4dec4c96`.
+
+Each row uses three fresh processes, run serially with other checks in this seat
+idle: median wall time and maximum Windows peak working set, sampled every 10 ms.
+Emit includes world loading/checking, image construction, image schema validation,
+canonical encoding and writing. Sizes include the generator's baseline. The tool
+also validates every generated world with the reference checker. These are native
+Windows measurements, not browser or Fork module measurements.
+
+| Capsules | Workload | Before s | Before MiB | After s | After MiB | Image bytes (unchanged) |
+|---:|---|---:|---:|---:|---:|---:|
+| 500 | check | 0.234 | 30.2 | 0.224 | 29.7 | — |
+| 500 | emit | 6.867 | 71.4 | 0.603 | 66.1 | 3094665 |
+| 1,000 | check | 0.359 | 42.7 | 0.338 | 42.8 | — |
+| 1,000 | emit | 15.407 | 131.8 | 1.032 | 119.3 | 6751086 |
+| 2,000 | check | 0.644 | 68.7 | 0.633 | 68.5 | — |
+| 2,000 | emit | 32.747 | 251.4 | 2.007 | 226.2 | 14163628 |
+| 2,000 | check+ten | 0.853 | 101.4 | 0.948 | 101.3 | — |
+| 5,000 | check | 1.688 | 143.9 | 1.672 | 143.5 | — |
+| 5,000 | emit | 87.083 | 605.9 | 5.508 | 545.6 | 36459351 |
+| 10,000 | check | 4.254 | 271.3 | 5.354 | 270.8 | — |
+| 10,000 | emit | 173.589 | 1144.0 | 16.151 | 1074.9 | 73386735 |
+
+At 2,000 and 10,000 capsules, emit's peak is respectively 3.3018 and 3.9697 times
+check's, calculated from the unrounded byte counters. The individual emit times
+were 1.979, 2.007 and 2.009 s at 2,000, and 17.015, 16.151 and 14.901 s at 10,000.
+All meet the ticket's time limits; the larger world's memory margin is narrow.
+`check+ten` includes loading/checking the base and its ten-replacement trial.
+
+Every saved input hash agrees with the original run, and every emitted image hash
+agrees both across the three runs and with the original compiler:
+
+| Capsules | Image SHA-256 |
+|---:|---|
+| 500 | `4a2399c658c7d5e9001d7d1c10f5cf46fc505a7057fff5e0c42c4aca14b1709e` |
+| 1,000 | `6c1e025d08c52401f24569f0b52b826611033a8fec85e7a71ff59836e2bf982f` |
+| 2,000 | `c7fa9bf8a77814f0e200c109f996920896d8b848904963ef0171be1e7992c1c5` |
+| 5,000 | `26e830abf067c6503d8c2aaca8f1d4e0ac06c2cebb0221b1601d84b6940d16e0` |
+| 10,000 | `57371fa6feb7048e707595e6315e6423a6ed3cf5dc1a4c8117caf3c7170aa7c8` |
+
+### Where the time and memory went
+
+Separate fresh-process profiles at 2,000 capsules bracketed the source collection,
+port resolution, capsule/graph construction, schema digest, image schema check and
+canonical encoder with `Instant` and Windows `K32GetProcessMemoryInfo`. The before
+profile uses the original schema checker and recursive canonical encoder; the
+after profile uses the final implementation. The temporary instrumentation was
+removed before the test gates. RSS is resident working set at the stage end;
+peak is cumulative process peak, not memory allocated by that stage.
+
+| Stage | Before s | After s | Before RSS MiB | After RSS MiB | Before peak MiB | After peak MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Sources | 0.002845 | 0.003449 | 66.47 | 66.30 | 78.32 | 78.31 |
+| Port resolution (`types::check`) | 0.034692 | 0.037939 | 68.43 | 68.67 | 78.32 | 78.31 |
+| Capsules, settings, sources and graphs | 0.245952 | 0.267494 | 184.41 | 181.83 | 184.41 | 181.83 |
+| Schema digest | 0.000192 | 0.000195 | 184.41 | 181.84 | 184.41 | 181.84 |
+| Finished image schema check | 30.632591 | 0.820949 | 184.58 | 185.68 | 184.62 | 185.68 |
+| Canonical encoding | 0.190829 | 0.138520 | 210.75 | 199.21 | 250.60 | 199.21 |
+
+Those profile processes took 31.861 and 2.054 s overall, with peaks of 250.60 and
+226.29 MiB. The stage rows exclude loading/checking the world, the CLI's final
+newline/output copy, file writing and teardown. The finished image schema check
+dominated elapsed time; canonical subtree copies raised peak memory. Reusing
+repeated schema work removes that time without skipping the finished-image check.
+
+The saved native tool output is supplementary material under
+`temp/emit395-task404-final/` (`results.json`, `results.md`, inputs, images and logs).
+Stage profiles are under `temp/emit395-profile-404/`; the tables and hashes above
+retain the results in tracked documentation. Reproduce scaling with a fresh output
+directory and the same seed using the command in `tools/worldgen/README.md`.
 
 ## Remaining work
 

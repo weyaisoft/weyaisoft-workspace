@@ -2,25 +2,59 @@
 //! Canonical JSON and SHA-256 for the app-image contract; no host tools or locale dependence.
 use serde_json::Value;
 use std::cmp::Ordering;
+use std::io::{self, Write};
 pub(crate) fn text_order(a: &str, b: &str) -> Ordering {
     a.encode_utf16().cmp(b.encode_utf16())
 }
 pub(crate) fn json(v: &Value) -> String {
+    // Count first so large images never hold the discarded buffers from repeated
+    // growth. Use the same encoder for both passes, including JS number spelling.
+    let mut size = Size(0);
+    write_json(v, &mut size);
+    let mut out = Vec::with_capacity(size.0);
+    write_json(v, &mut out);
+    String::from_utf8(out).expect("JSON is UTF-8")
+}
+struct Size(usize);
+impl Write for Size {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        self.0 += bytes.len();
+        Ok(bytes.len())
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+fn write_json(v: &Value, out: &mut impl Write) {
     match v {
-        Value::Array(a) => format!("[{}]", a.iter().map(json).collect::<Vec<_>>().join(",")),
+        Value::Array(a) => {
+            out.write_all(b"[").unwrap();
+            for (i, v) in a.iter().enumerate() {
+                if i != 0 {
+                    out.write_all(b",").unwrap();
+                }
+                write_json(v, out);
+            }
+            out.write_all(b"]").unwrap();
+        }
         Value::Object(o) => {
             let mut keys = o.keys().collect::<Vec<_>>();
             keys.sort_by(|a, b| text_order(a, b));
-            format!(
-                "{{{}}}",
-                keys.into_iter()
-                    .map(|k| format!("{}:{}", serde_json::to_string(k).unwrap(), json(&o[k])))
-                    .collect::<Vec<_>>()
-                    .join(",")
-            )
+            out.write_all(b"{").unwrap();
+            for (i, k) in keys.into_iter().enumerate() {
+                if i != 0 {
+                    out.write_all(b",").unwrap();
+                }
+                serde_json::to_writer(&mut *out, k).unwrap();
+                out.write_all(b":").unwrap();
+                write_json(&o[k], out);
+            }
+            out.write_all(b"}").unwrap();
         }
-        Value::Number(n) => number(n.as_f64().expect("JSON numbers are finite doubles")),
-        _ => serde_json::to_string(v).unwrap(),
+        Value::Number(n) => out
+            .write_all(number(n.as_f64().expect("JSON numbers are finite doubles")).as_bytes())
+            .unwrap(),
+        _ => serde_json::to_writer(out, v).unwrap(),
     }
 }
 fn number(n: f64) -> String {
@@ -154,6 +188,13 @@ mod tests {
         let result = command.output().unwrap();
         assert!(result.status.success());
         assert_eq!(json(&value), String::from_utf8(result.stdout).unwrap());
+    }
+    #[test]
+    fn nested_json_preserves_escaping_and_order() {
+        let value = serde_json::json!({"z":[{},[],true,false,null,"\"\\\n\t\u{0000}"],
+            "a":{"\u{e000}":2,"😀":1}});
+        assert_eq!(json(&value), "{\"a\":{\"😀\":1,\"\u{e000}\":2},\"z\":[{},[],true,false,null,\"\\\"\\\\\\n\\t\\u0000\"]}");
+        assert_eq!(serde_json::from_str::<Value>(&json(&value)).unwrap(), value);
     }
     #[test]
     fn generated_double_spellings_match_javascript() {
