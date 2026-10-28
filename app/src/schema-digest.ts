@@ -19,12 +19,14 @@ const settingTypes = new Map(catalogue.settings.map(entry => [entry.id, entry.va
 
 // Mirrors app-image.schema.json: only declared typed values add kind dependencies. In particular,
 // metadata inside ordinary record data is not another declaration, and absent optional values add nothing.
-export function imageKinds(image: Pick<AppImage, 'capsules'>): Set<string> {
+function dependencies(image: Pick<AppImage, 'capsules'>): { kinds: Set<string>; unknownSettingValues: boolean } {
   const kinds = new Set<string>()
-  const settingType = (id: string) => {
+  let unknownSettingValues = false
+  const settingValue = (id: string, value: unknown): void => {
+    if (value === undefined || value === null) return
     const type = settingTypes.get(id)
-    if (!type) throw Error(`Unknown setting in compiled image: ${id}.`)
-    return type
+    if (type) walk(type, value)
+    else unknownSettingValues = true
   }
   const walk = (type: unknown, value: unknown): void => {
     if (value === undefined || value === null || !object(type)) return
@@ -41,21 +43,25 @@ export function imageKinds(image: Pick<AppImage, 'capsules'>): Set<string> {
       case 'keymap': if (object(value) && Array.isArray(value.bindings)) for (const binding of value.bindings) {
         if (object(binding) && object(binding.target) && binding.target.kind === 'setting' && Object.hasOwn(binding.target, 'value')) {
           if (typeof binding.target.setting !== 'string') throw Error('Invalid setting target in compiled keymap.')
-          walk(settingType(binding.target.setting), binding.target.value)
+          settingValue(binding.target.setting, binding.target.value)
         }
       }
     }
   }
   for (const entry of Object.values(image.capsules)) {
     const declaration: Fields = entry.declaration
-    if (object(declaration.values)) for (const [id, value] of Object.entries(declaration.values)) walk(settingType(id), value)
+    if (object(declaration.values)) for (const [id, value] of Object.entries(declaration.values)) settingValue(id, value)
     if (object(declaration.state_fields)) for (const field of Object.values(declaration.state_fields))
       if (object(field)) walk(field.value_type, field.default)
     if (object(declaration.logic) && object(declaration.logic.op)) walk(declaration.logic.op.value_type, declaration.logic.op.value)
     for (const [id, setting] of Object.entries(entry.settings ?? {})) for (const layer of Object.values(setting.layers ?? {}))
-      if (Object.hasOwn(layer, 'value')) walk(settingType(id), layer.value)
+      if (Object.hasOwn(layer, 'value')) settingValue(id, layer.value)
   }
-  return kinds
+  return { kinds, unknownSettingValues }
+}
+
+export function imageKinds(image: Pick<AppImage, 'capsules'>): Set<string> {
+  return dependencies(image).kinds
 }
 
 export function schemaIds(kinds: Set<string>, schemas = installedSchemas, valueSchemas = kindSchemas): string[] {
@@ -79,9 +85,18 @@ export function schemaIds(kinds: Set<string>, schemas = installedSchemas, valueS
   return [...reached].sort()
 }
 
-export async function schemaDigest(image: Pick<AppImage, 'capsules'>): Promise<string> {
-  // A sorted string array already has canonical JSON spelling with JSON.stringify.
-  const bytes = new TextEncoder().encode(JSON.stringify(schemaIds(imageKinds(image))))
-  const digest = await crypto.subtle.digest('SHA-256', bytes)
-  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+export async function schemaDigests(image: Pick<AppImage, 'capsules'>): Promise<Set<string>> {
+  const { kinds, unknownSettingValues } = dependencies(image), candidates = [kinds]
+  // Package setting definitions are not embedded in the image. Their values can add any subset
+  // of the kind-specific roots, without removing known dependencies. Enumerate those closures:
+  // a matching digest still names only this reader's indexed schema versions. Never infer a
+  // package value's type from its shape. capc owns validation of the values themselves.
+  if (unknownSettingValues) for (const kind of Object.keys(kindSchemas))
+    if (!kinds.has(kind)) candidates.push(...candidates.map(known => new Set([...known, kind])))
+  return new Set(await Promise.all(candidates.map(async candidate => {
+    // A sorted string array already has canonical JSON spelling with JSON.stringify.
+    const bytes = new TextEncoder().encode(JSON.stringify(schemaIds(candidate)))
+    const digest = await crypto.subtle.digest('SHA-256', bytes)
+    return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+  })))
 }

@@ -1,16 +1,25 @@
 // @vitest-environment node
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012 TST-0011 TST-0020
 import { expect, test } from 'vitest'
-import { imageKinds, installedSchemas, kindSchemas, schemaDigest, schemaIds } from './schema-digest'
+import { imageKinds, installedSchemas, kindSchemas, schemaDigests, schemaIds } from './schema-digest'
 import { readImage, type AppImage, type Fields } from './image'
 import alerts from '../../capsuleer-schemas/examples/app-image/valid/alerts-and-errors.json'
 import damp from '../../capsuleer-schemas/examples/app-image/valid/damp-and-loop.json'
+import demo from '../demo-image.json'
 
 function sample(declaration: Fields = {}, settings: Fields = {}): AppImage {
   return { capsules: { sample: { declaration: { id: 'sample', ...declaration }, settings } } } as unknown as AppImage
 }
 const value = { bindings: [] }, keymap = { kind: 'keymap' }
 const state = (value_type: Fields, defaultValue: unknown) => sample({ state_fields: { example: { value_type, default: defaultValue } } })
+const envelope = (image: AppImage, schema_index: string) => ({ ...alerts, ...image,
+  built_against: { ...alerts.built_against, schema_index } })
+
+test('ordinary capc output with package settings loads without blocking its core app', async () => {
+  expect(Object.hasOwn(demo.capsules['acme.heatmap.main'].declaration.values, 'content.acme.zoom')).toBe(true)
+  expect(demo.capsules['climate.app'].renderer).toBe('app')
+  expect(await readImage(demo)).toBe(demo)
+})
 
 test.each([['alerts', alerts], ['damp', damp]] as const)('the %s reference image has the same used-schema digest as this reader', async (_name, fixture) => {
   expect(await readImage(fixture)).toBe(fixture)
@@ -77,12 +86,49 @@ test('transitive external refs add indexed schemas, including through arrays; lo
   expect(() => schemaIds(new Set(), missing)).toThrow('unindexed schema: urn:capsuleer:value-types:1')
 })
 
-test('changing typed values changes the expected digest, and unknown setting definitions fail closed', async () => {
+test('changing known typed values changes the exact expected digest', async () => {
   const plain = sample(), typed = state(keymap, value)
-  expect(await schemaDigest(plain)).not.toBe(await schemaDigest(typed))
-  const changed = { ...alerts, capsules: typed.capsules,
-    built_against: { ...alerts.built_against, schema_index: await schemaDigest(plain) } }
-  await expect(readImage(changed)).rejects.toThrow('schema digests differ')
-  expect(() => imageKinds(sample({ values: { 'content.unknown.example': 'data' } }))).toThrow('Unknown setting')
-  expect(() => imageKinds(state(keymap, { bindings: [{ target: { kind: 'setting', setting: 'content.unknown.example', value: 1 } }] }))).toThrow('Unknown setting')
+  const digests = await schemaDigests(plain)
+  expect(digests.size).toBe(1)
+  expect(await schemaDigests(typed)).not.toEqual(digests)
+  await expect(readImage(envelope(typed, [...digests][0]))).rejects.toThrow('schema digests differ')
+})
+
+test.each([
+  ['declaration', sample({ values: { 'content.extension.setting': { value_type: { kind: 'keymap' }, value: 'ordinary data' } } })],
+  ['compiled layer', sample({}, { 'content.extension.setting': { layers: { own: { value: 12 } } } })],
+  ['keymap setting target', state(keymap, { bindings: [{ target: { kind: 'setting', setting: 'content.extension.setting', value: { items: [] } } }] })],
+] as const)('an unavailable %s type permits only compatible schema closures', async (_name, image) => {
+  const candidates = await schemaDigests(image), known = imageKinds(image)
+  // An extension value may use any combination of the three schema-dependent kinds, including
+  // inside containers or another keymap setting target. Its shape cannot tell us which.
+  for (let mask = 0; mask < 8; mask++) {
+    const fields: Fields = {}
+    for (const [i, kind] of ['keymap', 'menu', 'style'].entries())
+      if (known.has(kind) || (mask & (1 << i))) fields[kind] = { value_type: { kind }, default: {} }
+    const [expected] = await schemaDigests(sample({ state_fields: fields }))
+    expect(candidates.has(expected)).toBe(true)
+    await expect(readImage(envelope(image, expected))).resolves.toBeDefined()
+  }
+  await expect(readImage(envelope(image, '0'.repeat(64)))).rejects.toThrow('schema digests differ')
+  const foreignDependencies = [
+    [...schemaIds(known), 'urn:capsuleer:incompatible:2'].sort(),
+    schemaIds(new Set([...known, 'keymap'])).map(id => id === kindSchemas.keymap ? 'urn:capsuleer:keymap:2' : id).sort(),
+  ]
+  for (const ids of foreignDependencies) {
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(ids)))
+    const foreignDigest = Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('')
+    await expect(readImage(envelope(image, foreignDigest))).rejects.toThrow('schema digests differ')
+  }
+})
+
+test('unavailable types cannot remove dependencies from known typed fields', async () => {
+  const image = sample({ state_fields: { known: { value_type: keymap, default: value } }, values: { 'content.extension.setting': 12 } })
+  const [withoutKeymap] = await schemaDigests(sample())
+  await expect(readImage(envelope(image, withoutKeymap))).rejects.toThrow('schema digests differ')
+})
+
+test('absent package values do not create uncertain schema dependencies', async () => {
+  const image = sample({ values: { 'content.extension.setting': null } }, { 'content.extension.other': { policy: 'off' } })
+  expect(await schemaDigests(image)).toEqual(await schemaDigests(sample()))
 })

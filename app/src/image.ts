@@ -48,8 +48,8 @@ export async function readImage(value: unknown): Promise<AppImage> {
       throw Error(`Invalid compiled capsule entry: ${id}.`)
   }
   const image = value as unknown as AppImage
-  const { schemaDigest } = await import('./schema-digest')
-  if (against.schema_index !== await schemaDigest(image))
+  const { schemaDigests } = await import('./schema-digest')
+  if (!(await schemaDigests(image)).has(against.schema_index))
     throw Error('The image and renderer schema digests differ. Recompile the image.')
   return image
 }

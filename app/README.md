@@ -16,9 +16,11 @@ ids of its own indexed schemas reached from the image schema, the schemas used b
 do not enter the digest. SHA-256 uses Web Crypto; serve the app on localhost or HTTPS. `capc emit` remains
 responsible for schema and semantic validation.
 
-Stage one ships the core setting catalogue. An image using a package-defined setting is refused because the
-image format does not carry that setting's value type; the reader cannot determine its schema dependencies
-without the installed package definitions. Package-definition loading belongs to later integration.
+The image does not embed package setting definitions. When a setting's type is unavailable, the reader compares
+the digest against each possible addition of the keymap, menu and style schema roots. Every candidate retains
+the dependencies found in known typed values and uses only the reader's own indexed schema versions. This accepts
+compatible package values without guessing their types from data shape. When all setting types are available,
+there is one exact dependency set. The compiler remains responsible for validating package values.
 
 `?locale=en-GB` selects the image's locale table (the default is `en-GB`). There is no fallback to another locale
 or to raw key text. Missing text is an error inside the capsule that requested it.
@@ -71,13 +73,10 @@ From the repository root:
 node app/emit-demo.mjs
 ```
 
-The committed image is the compiler output for the climate app from `examples/valid/logic-variables-select.json`,
-with the core/setting catalogues and their locale text. Its settings all have definitions in the shipped catalogue.
-The script copies the schemas, catalogues, themes and selected example/text into a temporary schemas root under
-`app/node_modules/.cache/`, runs `cargo run --offline -p capsule-compiler --bin capc -- emit --schemas <selected-root>
---output <app>/demo-image.json`, and removes that temporary root. This is necessary because capc loads every
-valid example in its schemas root even when positional inputs are supplied.
-The renderer draws only that app's placed subtree; other compiled capsules remain available in the image.
+The script runs `cargo run --offline -p capsule-compiler --bin capc -- emit --output app/demo-image.json`
+from the repository root. The committed image contains the default valid corpus, including the climate app from
+`examples/valid/logic-variables-select.json` and package-defined settings from `examples/valid/package-acme.json`.
+The renderer draws only the selected app's placed subtree; other compiled capsules remain available in the image.
 Do not hand-edit the generated image.
 
 For the lead's browser check, load the default image at widths 1440 and 375 px, check for console errors and
