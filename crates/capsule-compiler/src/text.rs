@@ -1,0 +1,587 @@
+// trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
+//! Base-locale references and capsule intent/description checks.
+use super::{nearest, World};
+use crate::{entries, list, pattern::whitespace, s, Diagnostic, Phase};
+use serde_json::Value;
+use std::collections::{BTreeMap, BTreeSet};
+
+const BASE_LOCALE: &str = "en-GB";
+const TEXT_KEYS: &[&str] = &[
+    "title_key",
+    "purpose_key",
+    "help_key",
+    "label_key",
+    "locked_reason_key",
+    "reason_key",
+    "text_key",
+    "message_key",
+];
+const MENU_SETTINGS: &[&str] = &["content.menu.items", "content.keymap.bindings"];
+const WHOLE_WORDS: &[&str] = &[
+    "todo",
+    "tbd",
+    "tba",
+    "test",
+    "testing",
+    "placeholder",
+    "n/a",
+    "none",
+];
+const WHOLE_RUNS: &[char] = &['x', '-', '.', '?'];
+const UPPER_MARKERS: &[&str] = &["TODO", "TBD", "FIXME"];
+const LOWER_PHRASES: &[&str] = &["lorem ipsum", "fill this in", "fill me in"];
+
+#[derive(Clone)]
+struct Reference {
+    key: String,
+    capsule: String,
+    path: String,
+}
+#[derive(Clone, Default)]
+pub(super) struct State {
+    locales: BTreeMap<String, BTreeMap<String, String>>,
+    keys: Vec<Reference>,
+    errors: Vec<Diagnostic>,
+}
+fn issue(
+    errors: &mut Vec<Diagnostic>,
+    code: &'static str,
+    cap: &str,
+    path: &str,
+    message: impl Into<String>,
+) {
+    let mut d = Diagnostic::new(Phase::Text, code, cap, path, message);
+    d.fix = "Provide the declared base-locale text and meaningful capsule intent and description."
+        .into();
+    errors.push(d);
+}
+impl State {
+    pub(super) fn add(&mut self, doc: &Value, path: &str) {
+        let tag = s(&doc["schema"]);
+        if tag == "capsuleer/change-set@1" {
+            return;
+        }
+        if tag != "capsuleer/text@1" {
+            self.collect(doc, path, "");
+        }
+        match tag {
+            "capsuleer/text@1" => self.declare(
+                s(&doc["locale"]),
+                &doc["entries"],
+                &format!("{path}.entries"),
+            ),
+            "capsuleer/package@1" => {
+                self.declare(BASE_LOCALE, &doc["text"], &format!("{path}.text"))
+            }
+            _ => {}
+        }
+    }
+    fn declare(&mut self, locale: &str, values: &Value, path: &str) {
+        let table = self.locales.entry(locale.into()).or_default();
+        for (key, value) in entries(values) {
+            if table.contains_key(key) {
+                issue(
+                    &mut self.errors,
+                    "TXT_DUPLICATE_KEY",
+                    "",
+                    &format!("{path}.{key}"),
+                    format!("text key {key} defined twice for {locale}"),
+                );
+            } else {
+                table.insert(key.clone(), s(value).into());
+            }
+        }
+    }
+    fn reference(&mut self, value: &Value, path: &str, cap: &str) {
+        if let Some(key) = value.as_str() {
+            self.keys.push(Reference {
+                key: key.into(),
+                capsule: cap.into(),
+                path: path.into(),
+            });
+        }
+    }
+    fn field(&mut self, key: &str, value: &Value, path: &str, cap: &str) {
+        let at = format!("{path}.{key}");
+        if TEXT_KEYS.contains(&key) && value.is_string() {
+            self.reference(value, &at, cap);
+        } else {
+            self.collect(value, &at, cap);
+        }
+    }
+    fn collect(&mut self, node: &Value, path: &str, cap: &str) {
+        if let Some(items) = node.as_array() {
+            for (i, item) in items.iter().enumerate() {
+                self.collect(item, &format!("{path}[{i}]"), cap);
+            }
+            return;
+        }
+        if !node.is_object() {
+            return;
+        }
+        match s(&node["schema"]) {
+            "capsuleer/trace@1" => {
+                for (i, step) in list(&node["steps"]).iter().enumerate() {
+                    if let Some(log) = step.get("log") {
+                        self.collect(log, &format!("{path}.steps[{i}].log"), cap);
+                    }
+                }
+            }
+            "capsuleer/capsule@1" => {
+                let cap = s(&node["id"]);
+                self.collect(&node["text"], &format!("{path}.text"), cap);
+                let op = &node["logic"]["op"];
+                let field = match s(&op["name"]) {
+                    "fail" => Some("reason_key"),
+                    "format" => Some("text_key"),
+                    "log" => Some("message_key"),
+                    _ => None,
+                };
+                if let Some(field) = field {
+                    self.reference(&op[field], &format!("{path}.logic.op.{field}"), cap);
+                }
+                for setting in MENU_SETTINGS {
+                    self.collect(
+                        &node["values"][*setting],
+                        &format!("{path}.values.{setting}"),
+                        cap,
+                    );
+                }
+                if let Some(trace) = node.get("trace") {
+                    self.collect(trace, &format!("{path}.trace"), cap);
+                }
+            }
+            "capsuleer/core@1" => {
+                for (key, value) in entries(node) {
+                    if key == "ops" {
+                        for (i, op) in list(value).iter().enumerate() {
+                            for (field, value) in
+                                entries(op).filter(|(field, _)| field.as_str() != "params")
+                            {
+                                self.field(field, value, &format!("{path}.ops[{i}]"), cap);
+                            }
+                        }
+                    } else {
+                        self.field(key, value, path, cap);
+                    }
+                }
+            }
+            _ => {
+                for (key, value) in entries(node) {
+                    self.field(key, value, path, cap);
+                }
+            }
+        }
+    }
+    pub(super) fn apply(&mut self, doc: &Value, path: &str, touched: &BTreeSet<&str>) {
+        self.keys
+            .retain(|reference| !touched.contains(reference.capsule.as_str()));
+        for (i, entry) in list(&doc["put"]).iter().enumerate() {
+            self.collect(&entry["capsule"], &format!("{path}.put[{i}].capsule"), "");
+        }
+        // Trial text replaces entries; declarations refuse duplicates.
+        for (locale, values) in entries(&doc["text"]) {
+            let table = self.locales.entry(locale.clone()).or_default();
+            for (key, value) in entries(values) {
+                table.insert(key.clone(), s(value).into());
+            }
+        }
+    }
+}
+fn trim(text: &str) -> &str {
+    text.trim_matches(whitespace)
+}
+fn words(text: &str, word: &str) -> bool {
+    let word_char = |b: u8| b.is_ascii_alphanumeric() || b == b'_';
+    text.match_indices(word).any(|(at, _)| {
+        (at == 0 || !word_char(text.as_bytes()[at - 1]))
+            && (at + word.len() == text.len() || !word_char(text.as_bytes()[at + word.len()]))
+    })
+}
+fn placeholder(text: &str) -> bool {
+    // The reference's placeholder regexes omit u: case folding and word boundaries are ASCII.
+    let lower = text.to_ascii_lowercase();
+    let whole = |v: &str| {
+        WHOLE_WORDS.contains(&v)
+            || WHOLE_RUNS
+                .iter()
+                .any(|c| !v.is_empty() && v.chars().all(|x| x == *c))
+    };
+    let token = trim(&lower);
+    whole(token)
+        || token.strip_suffix('.').is_some_and(|v| whole(trim(v)))
+        || UPPER_MARKERS.iter().any(|word| words(text, word))
+        || LOWER_PHRASES.iter().any(|word| words(&lower, word))
+}
+#[derive(Default)]
+pub(super) struct Cache {
+    previous: Option<(u64, Vec<Diagnostic>)>,
+}
+pub(super) fn base(w: &World, errors: &mut Vec<Diagnostic>, cache: &mut Cache, unchanged: bool) {
+    if let Some((_, previous)) = cache
+        .previous
+        .as_ref()
+        .filter(|(r, _)| unchanged && *r == w.revision)
+    {
+        errors.extend(previous.iter().cloned());
+        return;
+    }
+    let mut found = vec![];
+    check(w, &mut found);
+    if unchanged {
+        cache.previous = Some((w.revision, found.clone()));
+    }
+    errors.extend(found);
+}
+pub(super) fn check(w: &World, errors: &mut Vec<Diagnostic>) {
+    errors.extend(w.text.errors.iter().cloned());
+    let empty = BTreeMap::new();
+    let base = w.text.locales.get(BASE_LOCALE).unwrap_or(&empty);
+    let mut suggestions: BTreeMap<&str, Vec<String>> = BTreeMap::new();
+    for reference in &w.text.keys {
+        if !base.contains_key(&reference.key) {
+            issue(
+                errors,
+                "TXT_MISSING_KEY",
+                &reference.capsule,
+                &reference.path,
+                format!("text key {} has no {BASE_LOCALE} text", reference.key),
+            );
+            errors.last_mut().unwrap().nearest = suggestions
+                .entry(&reference.key)
+                .or_insert_with(|| nearest(&reference.key, base.keys().map(String::as_str)))
+                .clone();
+        }
+    }
+    for (id, entry) in w.table("capsule") {
+        let c = &entry.value;
+        let path = &entry.path;
+        if c.get("family").is_none() {
+            let intent = s(&c["text"]["intent"]);
+            let description = s(&c["text"]["description"]);
+            for (field, value, required) in [
+                ("intent", intent, "TXT_INTENT_REQUIRED"),
+                ("description", description, "TXT_DESCRIPTION_REQUIRED"),
+            ] {
+                let at = format!("{path}.text.{field}");
+                if value.is_empty() {
+                    issue(
+                        errors,
+                        required,
+                        id,
+                        &at,
+                        format!("needs a non-empty {field}"),
+                    );
+                } else if placeholder(value) {
+                    issue(
+                        errors,
+                        "TXT_PLACEHOLDER",
+                        id,
+                        &at,
+                        format!("its {field} is a placeholder"),
+                    );
+                }
+            }
+            if !intent.is_empty() {
+                if base.get(s(&c["text"]["title_key"])).is_some_and(|label| {
+                    !label.is_empty() && trim(intent).to_lowercase() == trim(label).to_lowercase()
+                }) {
+                    issue(
+                        errors,
+                        "TXT_INTENT_TITLE",
+                        id,
+                        &format!("{path}.text.intent"),
+                        "its intent only repeats its label",
+                    );
+                }
+                if !description.is_empty()
+                    && trim(intent).to_lowercase() == trim(description).to_lowercase()
+                {
+                    issue(
+                        errors,
+                        "TXT_DESCRIPTION_INTENT",
+                        id,
+                        &format!("{path}.text.description"),
+                        "its description only repeats its intent",
+                    );
+                }
+            }
+        }
+        let op = w.op(c);
+        if op["name"] == "log" && !base.contains_key(s(&op["message_key"])) {
+            issue(
+                errors,
+                "TXT_LOG_KEY",
+                id,
+                &format!("{path}.logic.op.message_key"),
+                "log needs a resolving message_key",
+            );
+            errors.last_mut().unwrap().nearest =
+                nearest(s(&op["message_key"]), base.keys().map(String::as_str));
+        }
+        if c.get("logic").is_some()
+            && op["name"] == "fail"
+            && base
+                .get(s(&op["reason_key"]))
+                .is_some_and(|reason| trim(reason).is_empty())
+        {
+            issue(
+                errors,
+                "TXT_EMPTY_REASON",
+                id,
+                &format!("{path}.logic.op.reason_key"),
+                "fail needs a non-empty reason",
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    fn capsule(id: &str) -> Value {
+        json!({"schema":"capsuleer/capsule@1","id":id,"type":{"id":"rule"},
+            "text":{"title_key":"capsule.title","intent":"Shows the current value.",
+                "description":"A field connected to the current source."}})
+    }
+    #[test]
+    fn collection_preserves_declared_reference_boundaries() {
+        let mut state = State::default();
+        let mut c = capsule("sample");
+        c["logic"] = json!({"op":{"name":"const","value":{"reason_key":"data.reason"}}});
+        c["state_fields"] = json!({"payload":{"default":{"title_key":"data.title"}}});
+        c["test"] = json!({"inputs":{"message_key":"data.input"}});
+        c["values"] = json!({"ordinary":{"help_key":"data.setting"},
+            "content.menu.items":{"items":[{"label_key":"menu.label"}]},
+            "content.keymap.bindings":{"bindings":[{"help_key":"keymap.help"}]}});
+        c["trace"] = json!({"schema":"capsuleer/trace@1","steps":[
+            {"inputs":{"message_key":"data.trace"},"log":{"message_key":"trace.message"}}]});
+        state.add(&c, "$.capsule");
+        state.add(
+            &json!({"schema":"capsuleer/core@1","ops":[{"params":{"reason_key":"documentation"},
+            "ports":[{"help_key":"port.help"}]}],"errors":[{"reason_key":"error.reason"}]}),
+            "$.core",
+        );
+        state.add(&json!({"schema":"capsuleer/setting-catalogue@1","settings":[{"help_key":"setting.help"}]}), "$.settings");
+        for (kind, field) in [
+            ("fail", "reason_key"),
+            ("log", "message_key"),
+            ("format", "text_key"),
+        ] {
+            c["logic"]["op"] = json!({"name":kind,field:format!("op.{kind}")});
+            state.add(&c, &format!("$.{kind}"));
+        }
+        assert_eq!(
+            state
+                .keys
+                .iter()
+                .map(|r| r.key.as_str())
+                .collect::<BTreeSet<_>>(),
+            BTreeSet::from([
+                "capsule.title",
+                "menu.label",
+                "keymap.help",
+                "trace.message",
+                "port.help",
+                "error.reason",
+                "setting.help",
+                "op.fail",
+                "op.log",
+                "op.format"
+            ])
+        );
+        assert!(state
+            .keys
+            .iter()
+            .filter(|r| r.key == "trace.message")
+            .all(|r| r.capsule == "sample" && r.path.ends_with(".trace.steps[0].log.message_key")));
+    }
+    #[test]
+    fn declarations_and_private_trial_updates() {
+        let mut state = State::default();
+        state.add(
+            &json!({"schema":"capsuleer/text@1","locale":"en-GB","entries":{"key":"first"}}),
+            "$.one",
+        );
+        state.add(
+            &json!({"schema":"capsuleer/package@1","text":{"key":"second"}}),
+            "$.two",
+        );
+        state.add(
+            &json!({"schema":"capsuleer/text@1","locale":"fr","entries":{"key":"translated"}}),
+            "$.fr",
+        );
+        assert_eq!(state.errors.len(), 1);
+        assert_eq!(state.errors[0].code, "TXT_DUPLICATE_KEY");
+        assert_eq!(state.locales[BASE_LOCALE]["key"], "first");
+        let mut c = capsule("sample");
+        c["text"]["title_key"] = json!("old");
+        state.add(&c, "$.old");
+        let mut deleted = c.clone();
+        deleted["id"] = json!("deleted");
+        state.add(&deleted, "$.deleted");
+        c["text"]["title_key"] = json!("new");
+        let mut trial = state.clone();
+        trial.apply(
+            &json!({"put":[{"capsule":c}],"text":{"en-GB":{"key":"updated","new":"New title"}}}),
+            "$.change",
+            &BTreeSet::from(["sample", "deleted"]),
+        );
+        assert_eq!(trial.errors.len(), 1);
+        assert_eq!(trial.locales[BASE_LOCALE]["key"], "updated");
+        assert_eq!(state.locales[BASE_LOCALE]["key"], "first");
+        assert_eq!(trial.keys.len(), 1);
+        assert_eq!(trial.keys[0].key, "new");
+        assert!(trial.keys[0]
+            .path
+            .contains(".put[0].capsule.text.title_key"));
+        assert_eq!(state.keys.len(), 2);
+    }
+    #[test]
+    fn base_locale_and_capsule_metadata_diagnostics() {
+        let mut w = World::default();
+        for kind in ["capsule", "type"] {
+            w.tables.insert(kind, BTreeMap::new());
+        }
+        let mut c = capsule("sample");
+        c["text"]["intent"] = json!("\u{feff}TODO .");
+        w.text.add(&c, "$.capsule");
+        w.text.add(&json!({"schema":"capsuleer/text@1","locale":"fr","entries":{"capsule.title":"Translated"}}), "$.fr");
+        w.text.add(&json!({"schema":"capsuleer/text@1","locale":"en-GB","entries":{"capsule.titles":"Near"}}), "$.base");
+        w.insert("capsule", &c, "$.capsule".into(), &mut vec![]);
+        let mut errors = vec![];
+        check(&w, &mut errors);
+        let missing = errors.iter().find(|e| e.code == "TXT_MISSING_KEY").unwrap();
+        assert_eq!(missing.capsule, "sample");
+        assert_eq!(missing.path, "$.capsule.text.title_key");
+        assert_eq!(missing.nearest, ["capsule.titles"]);
+        assert!(errors.iter().any(|e| e.code == "TXT_PLACEHOLDER"));
+        let c = &mut w
+            .tables
+            .get_mut("capsule")
+            .unwrap()
+            .get_mut("sample")
+            .unwrap()
+            .value;
+        c["family"] = json!({"of":"family"});
+        errors.clear();
+        check(&w, &mut errors);
+        assert!(!errors.iter().any(|e| e.code == "TXT_PLACEHOLDER"));
+        let c = &mut w
+            .tables
+            .get_mut("capsule")
+            .unwrap()
+            .get_mut("sample")
+            .unwrap()
+            .value;
+        c.as_object_mut().unwrap().remove("family");
+        c["text"] = json!({"title_key":"capsule.titles","intent":" NEAR ","description":"near"});
+        errors.clear();
+        check(&w, &mut errors);
+        assert!(errors.iter().any(|e| e.code == "TXT_INTENT_TITLE"));
+        assert!(errors.iter().any(|e| e.code == "TXT_DESCRIPTION_INTENT"));
+    }
+    #[test]
+    fn mirrored_tables_and_placeholder_rules_match_reference() {
+        let cases = [
+            "TODO",
+            " todo . ",
+            "TODO . .",
+            "tbd",
+            "test",
+            "Test fixture",
+            "Uses TODO later",
+            "Uses ToDo later",
+            "x",
+            "xxx .",
+            ".",
+            "...",
+            ". .",
+            "?.",
+            "???",
+            "-",
+            "--",
+            "n/a",
+            "none",
+            "None available",
+            "FIXME",
+            "FIXMEs",
+            "_TODO",
+            "TODO_",
+            "lorem ipsum",
+            "A LOREM IPSUM passage",
+            "fill this in",
+            "Fill me in later",
+            "fulfill me in",
+            "\u{feff}TODO\u{00a0}.",
+            "\u{0085}todo",
+            "étodo",
+            "éTODOé",
+            "A real description.",
+        ];
+        let mut command = std::process::Command::new("node");
+        command.args(["-e", r#"
+const fs=require('node:fs')
+const source=fs.readFileSync(process.argv[1],'utf8')
+const body=source.split('const placeholder = ')[1].split('\nfunction effectiveOp')[0].trim()
+const placeholder=Function('return ('+body+')')()
+const patterns=[...body.matchAll(/\/(?:\\.|[^/\\\r\n])+\//g)].map(m=>Function('return ('+m[0]+')')().source)
+const choices=patterns[0].split('^\\s*(')[1].split(')\\s*')[0].split('|')
+const words=choices.filter(s=>!s.endsWith('+')).map(s=>s.replaceAll('\\/','/'))
+const runs=choices.filter(s=>s.endsWith('+')).map(s=>s.slice(0,-1).replace('\\',''))
+const keys=Function('return ('+source.split('const TEXT_KEYS = new Set(')[1].split(/\r?\n/)[0].trim().slice(0,-1)+')')()
+const settings=Function('return ('+source.split('for (const setting of ')[1].split(') collectKeys')[0]+')')()
+const locale=Function('return ('+source.split('const BASE_LOCALE = ')[1].split('\n')[0]+')')()
+process.stdout.write(JSON.stringify({locale,keys,settings,words,runs,
+ upper:patterns[1].slice(3,-3).split('|'),
+ lower:patterns[2].slice(3,-3).replace('fill (this|me) in','fill this in|fill me in').split('|'),
+ results:JSON.parse(process.argv[2]).map(placeholder)}))
+"#]).arg(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas/validate.mjs"))
+            .arg(serde_json::to_string(&cases[..]).unwrap());
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            command.creation_flags(0x08000000);
+        }
+        let result = command.output().unwrap();
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        let reference: Value = serde_json::from_slice(&result.stdout).unwrap();
+        assert_eq!(reference["locale"], BASE_LOCALE);
+        for (field, native) in [
+            ("keys", TEXT_KEYS),
+            ("settings", MENU_SETTINGS),
+            ("words", WHOLE_WORDS),
+            ("upper", UPPER_MARKERS),
+            ("lower", LOWER_PHRASES),
+        ] {
+            assert_eq!(
+                native.iter().copied().collect::<BTreeSet<_>>(),
+                list(&reference[field]).iter().map(s).collect(),
+                "{field}"
+            );
+            assert_eq!(
+                native.len(),
+                list(&reference[field]).len(),
+                "{field} duplicates"
+            );
+        }
+        assert_eq!(
+            WHOLE_RUNS
+                .iter()
+                .map(char::to_string)
+                .collect::<BTreeSet<_>>(),
+            list(&reference["runs"])
+                .iter()
+                .map(|v| s(v).to_string())
+                .collect()
+        );
+        for (text, expected) in cases.iter().zip(list(&reference["results"])) {
+            assert_eq!(placeholder(text), expected.as_bool().unwrap(), "{text:?}");
+        }
+    }
+}

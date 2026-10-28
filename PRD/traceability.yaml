@@ -58506,8 +58506,7 @@ files:
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
-  reason: Ticket 258 - document static logic coverage, deferred confidentiality and trace acceptance,
-    and the text cutoff.
+  reason: Ticket 272 - document text coverage and the named stop listing every remaining unported check.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -58593,7 +58592,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: b879b887935b090d466b4fec02cf807a8e989a98accb652bc9c82847e09e2160
+  reviewed_sha256: 52ec98f44e9a2fffa17521e66298ab322c9a6006f65f3d6e6161dbb9c71bd56e
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -58687,7 +58686,7 @@ files:
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
-  reason: Ticket 258 - refuse at text after parse, schema, resolve, types and static logic checks.
+  reason: Ticket 272 - run text after logic and name the remaining unported checks explicitly.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -58773,7 +58772,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 33712268a4ed538e4b49e7f3628ce3bc11cc495ad803d4bd86b42c813109566d
+  reviewed_sha256: 690baca16404d63fcd0aa785774dd388f925ab265443d3078578afd3b05df058
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -58884,8 +58883,7 @@ files:
 - path: crates/capsule-compiler/src/pattern.rs
   role: implementation
   mode: inline
-  reason: Ticket 252 - JavaScript Unicode-mode class escapes, installed-pattern compilation audit and
-    direct JavaScript parity tests.
+  reason: Ticket 272 - share the exact JavaScript whitespace set between patterns and capsule prose checks.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -58967,12 +58965,12 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Retained compiler origin; this partial spike does not claim product acceptance.
-  reviewed_sha256: 062235ae389e90f411916f4eab778474767fc5111bd2ea9c2cee3d747ca8e152
+  reviewed_sha256: 295d2c9c8335ae863f3292f85b43785ea7452f9d9431f38d005926cd1c599c49
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
-  reason: Ticket 258 - stage logic after types for independent baseline and trial worlds, and retain inherited
-    effect budgets.
+  reason: Ticket 272 - collect text declarations and references in independent baseline and trial worlds,
+    then check text after logic.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59074,7 +59072,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 8ef4531a0d8e89a4607ca93400df3661397f6d8eed27ff5d939aebfe292959c5
+  reviewed_sha256: 7820398701db7e413574867a61a1411d8ffc3e0d32beaa4d1103704cd20f3783
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -59182,6 +59180,113 @@ files:
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
   reviewed_sha256: 5ba4092f4d0eb0aa7540fb72b721d8b6cc56803fb75128fca9967ddf7bc21bc8
+- path: crates/capsule-compiler/src/text.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 272 - base-locale references, declaration duplicates, trial text updates and capsule
+    prose.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
+      policy, confidentiality, acceptance, family and evolution checks stay deferred.
+  reviewed_sha256: b70ad4a0b63194229e8f0643cca8abfdbc61f97a02e9490fc7c92c1271b881fe
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
@@ -59291,8 +59396,8 @@ files:
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
-  reason: Ticket 258 - independently project reference logic diagnostics and compare graph and run-budget
-    verdicts, including inherited limits and numeric aliases.
+  reason: Ticket 272 - independently project text verdicts, preserve earlier phase boundaries and exercise
+    missing keys, placeholders, duplicate locales and private trial updates.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59394,11 +59499,11 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: f19f06f12c3dbbb68bb946f6baec91a0a16d81c166be79ee208fc873d36a675a
+  reviewed_sha256: 9285e0c16eb7efe3abbd5e2e1f211a3fb25cc65c4f464c7f8a04cdf8a63ff967
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
-  reason: Ticket 258 - run fail-fast parse, schema, resolve, types and logic differential checks.
+  reason: Ticket 272 - run fail-fast parse, schema, resolve, types, logic and text differential checks.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59500,7 +59605,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 2fec5f147c352023033a7dbcd4fca3523e7dfa7fbc9e7080e29f8206b2a5e002
+  reviewed_sha256: 841e80164deb2c2c7e3a74e0f2d9e610cf535ca25fd103fbd68f4945fa936111
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
