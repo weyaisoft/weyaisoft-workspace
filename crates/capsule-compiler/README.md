@@ -1,8 +1,9 @@
 <!-- trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 -->
-# Capsule compiler: S3 stage seven
+# Capsule compiler: S3 stage eight
 
 This stage ports parse, schema checking, reference resolution, types, static logic,
-text, family binding, catalogue evolution, and ownership and access policy. Full S3 parity and acceptance of ARC-0009 still depend on the unported
+text, family binding, catalogue evolution, ownership and access policy, and test/trace
+acceptance. Full S3 parity and acceptance of ARC-0009 still depend on the unported
 checks listed below. `capc` cannot yet replace `validate.mjs`.
 
 The schema baseline is `ce3189f87c9cb3f029cb53a91f7aa4bba234b917`, including
@@ -74,7 +75,7 @@ target revision; an older one may name any revision up to the current one. A cha
 set's trial world is the revision it produces, so its stored traces are older there,
 and a trace it stores must record that produced revision (ticket 188). Port-dependent checks,
 including trace value sources, remain with types; access permissions,
-confidentiality and execution expectations remain deferred.
+confidentiality remains deferred; the acceptance phase checks execution expectations.
 
 Each change set checks a private copy of the same base world. Resolve checks world,
 replacement, stored and delete revisions, repeated touches and surviving uses of
@@ -129,7 +130,7 @@ Secret ports (ticket 282) bind only to their component's secret input of the sam
 than its own port, only where exactly one secret can arrive there (`T_SECRET_RECORD`). On older traces, the types
 phase checks one thing. A record whose port or source no longer resolves, at a step a secret can reach under today's
 wiring, is refused (`T_SECRET_UNRESOLVED`), and the trace must be rewritten or dropped. Away from secrets, such a
-record falls under the redacted older-trace relaxation, which stays with the unported trace acceptance.
+record falls under the redacted older-trace relaxation, checked by acceptance.
 
 Logic checks wire endpoints, directions, types and units, required inputs, competing
 writers and cycles without a stateful break. It validates script membership, exits,
@@ -191,19 +192,44 @@ Unknown access names remain resolve refusals. Tests compare the schema-derived
 group list with `GROUPS` in both directions and guard the mirrored menu-depth limit.
 The phase reads no integer-valued schema fields.
 
-Confidentiality retains secret/derived-value redaction and provenance, confidential
-outcomes and paths. Remaining test/trace acceptance retains execution expectations,
-step membership, op, port, outcome and log shape beyond the checks already ported.
+Stage eight adds an `acceptance` verdict after policy, without executing tests or
+resolving real effects. Test capsules declare fixed bindings and script triggers
+once, covering all bound ports, and stub every effect and emit throughout the target
+call graph. Tests require a meaningful output, exit, error or program-verdict
+expectation. Expected exits belong to the target and agree with any effect stub;
+null exits require a terminal step or an error. The phase checks duplicate stubs,
+trigger ownership and script/program distinctions.
 
-**A world cannot pass yet.** After all nine ported verdicts pass, the command emits
+Trace steps belong to the target's current component graph and name their effective
+ops. Outcomes name declared exits, and logs match the step's level/message key.
+Older traces relax changed port/value and exit shapes only when those records are
+opaque; both outcome fields are redacted together. Current trace shapes, fixed
+input/output/stub values and signal occurrences remain types checks. Target and
+snapshot revisions, known capsules/ops/error codes/log levels remain resolve checks;
+access sets remain policy checks. Unresolved provenance near secrets remains in
+types. Acceptance reuses the value validator and logic's catalogue-derived exits;
+it introduces no mirrored constant table. Revision reads use the shared integer
+helper. Component traversal indexes children before following homes and calls.
+
+The stage-eight local differential completed in 33.52 seconds with zero disagreements
+across ten verdicts, including 72 corpus and 44 supplemental acceptance agreements.
+`cargo test --offline` took 38.98 seconds including compilation. Every existing
+corpus entry and supplemental probe is retained; six focused acceptance probes
+exercise missing stubs, duplicate bindings, empty expectations, changed ops and
+older outcome shapes.
+
+Confidentiality remains responsible for secret/derived-value redaction and provenance,
+confidential outcomes and paths, and the consistency of opaque outcome markers.
+
+**A world cannot pass yet.** After all ten ported verdicts pass, the command emits
 `C_REMAINING_CHECKS_UNIMPLEMENTED` at `remaining` and exits 1. The diagnostic names
-the two unported checks: confidentiality; remaining test and trace acceptance.
+the one unported check: confidentiality.
 
 ## Differential results and regressions
 
 `cargo test --offline` runs native unit tests and the differential
 integration test. Node executes the reference checker only in the test harness.
-It compares parse, schema, resolve, types, logic, text, family, catalogue and policy verdicts separately; it does not treat a semantic
+It compares parse, schema, resolve, types, logic, text, family, catalogue, policy and acceptance verdicts separately; it does not treat a semantic
 refusal as a schema refusal or require an unported world to pass.
 
 The current corpus agreement counts are printed by the differential below each
@@ -286,10 +312,9 @@ with zero disagreements. The missing state-change-trigger `ref` probe also passe
 both state and variable triggers require a capsule identity before field checks.
 
 The JavaScript reference still has one semantic pass, so the harness
-projects its actual diagnostics onto the resolve, types, logic, text, family, catalogue and policy rules listed above. Compound flow
+projects its actual diagnostics onto the resolve, types, logic, text, family, catalogue, policy and acceptance rules listed above. Compound flow
 and guard errors count as resolve only when their capsule identity is missing;
-confidentiality and remaining test and trace acceptance
-remain deferred. Package ownership is classified with catalogue membership. This classification
+confidentiality remains deferred. Package ownership is classified with catalogue membership. This classification
 uses messages and the trial world, never fixture names, `expect.json` or Rust verdicts.
 The harness stops on its first disagreement. For the supplemental checks alone,
 run `node crates/capsule-compiler/tests/differential.mjs target/debug/capc.exe capsuleer-schemas --probes-only`
@@ -323,7 +348,7 @@ Findings fixed in Rust:
 The Traceability workflow builds and tests this crate offline after setting up
 Node. It uses the Rust toolchain supplied by the Ubuntu runner and the vendored
 Cargo sources. A pattern added to an installed schema is audited by the native
-tests, and a parse/schema/resolve/types/logic/text/family/catalogue/policy verdict disagreement fails the differential test.
+tests, and a parse/schema/resolve/types/logic/text/family/catalogue/policy/acceptance verdict disagreement fails the differential test.
 
 Review found two additional parse disagreements: serde_json refused deep input
 and lone surrogate escapes that JSON.parse accepted. The lead resolved the
@@ -334,8 +359,7 @@ definition changed. Semantic questions remain for their own stages.
 
 ## Remaining work
 
-Confidentiality and remaining test and trace acceptance
-remain unported.
+Confidentiality remains unported.
 Those checks must reach corpus parity before the complete compiler can accept a
 world. `capc` cannot yet replace `validate.mjs`. Runtime execution, saving changes, images and type
 generation are outside this stage.

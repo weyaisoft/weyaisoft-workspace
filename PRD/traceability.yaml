@@ -59649,8 +59649,8 @@ files:
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
-  reason: Ticket 332 - document policy coverage, retained earlier-phase ownership rules and the two deferred
-    checks; preserve pooled differential evidence and its time budget.
+  reason: Ticket 339 - document test and trace acceptance, reused earlier checks, older-shape relaxations
+    and confidentiality as the only deferred check.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -59736,7 +59736,114 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 1baeb9440f223b0e3f62c6c43469be83aa705b5bbdc90bc013e780225a7589d3
+  reviewed_sha256: 079bfadbd814f6b432e8a0ab4d7bd2c8c0f761ce70bcaa516ebabf6f6b9c0cfe
+- path: crates/capsule-compiler/src/acceptance.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 339 - declaration-only test expectations and trace acceptance, older shapes, isolation
+    tests and shared typed-value and exit validation; confidentiality stays deferred.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
+      ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
+  reviewed_sha256: 065782a2ba4e5eca35c81fda93038f8c5498904379d06d236c03b3a65717cac4
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -59936,8 +60043,7 @@ files:
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
-  reason: Ticket 332 - expose the policy verdict and narrow the remaining stop to confidentiality and
-    remaining test and trace acceptance.
+  reason: Ticket 339 - expose the acceptance verdict and narrow the remaining stop to confidentiality.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -60035,12 +60141,12 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Ticket 292 - shared parse contract and JavaScript-compatible numeric decoding.
-  reviewed_sha256: 0574c2d096947772e8760857f3052ac4a1327a3c084f09949f43e1ef495f1967
+  reviewed_sha256: 396a5fb96d87779e58c1c7b399a2a7e730412b054801dbb22771c9e2a9d04922
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
-  reason: Ticket 258 - static wire and flow graphs, component cycles, state machines and declared run
-    budgets, with focused regressions.
+  reason: Ticket 339 - share catalogue-derived exit calculation with acceptance while preserving cached
+    effective operations and existing branch-exit parity tests.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -60142,7 +60248,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
       confidentiality and trace acceptance remain deferred.
-  reviewed_sha256: bdaa4d512cfd112fad99d2fca93937a8533f33e9eaf7c402b697f73207749ae2
+  reviewed_sha256: 742d9ca09d0b69034ef1f676fb2b6a4bd73450db9842b20c2a838d5db228eec5
 - path: crates/capsule-compiler/src/pattern.rs
   role: implementation
   mode: inline
@@ -60339,8 +60445,8 @@ files:
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
-  reason: Ticket 332 - run cached policy checks and private trial checks after catalogue evolution, sharing
-    policy precedence and defaulting to off.
+  reason: Ticket 339 - run cached acceptance and private trial checks after policy and index child membership
+    during component traversal without changing reach semantics.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -60442,7 +60548,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: f2d1e09ad6b5fe330b711b10bdb2a1ab47ceae91eed43b4b31aa0e1d7203a0c2
+  reviewed_sha256: 5bf7c04b5a418b813bb27f943b2f05481c7c23af450a9570fffd2218ff44ced1
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -60660,7 +60766,8 @@ files:
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
-  reason: Ticket 258 - share checked port, value-type and containment helpers with static logic.
+  reason: Ticket 339 - share the existing typed-value validator and its trial cache with older-trace acceptance,
+    preserving internal pattern errors.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -60762,12 +60869,12 @@ files:
     reviewed_revision: 2
     review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
       remain refused.
-  reviewed_sha256: f61ccbbff7786d19cb0bb01307286914770857482286d6f2f9acde42206a487e
+  reviewed_sha256: 300b0e06aa164b3e5be019686ef9575bf45ffd7a7afab8f0ea60a2411f14f029
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
-  reason: Ticket 332 - project ownership and access policy independently and compare nine verdicts, with
-    current and older access probes in the existing bounded worker pool.
+  reason: Ticket 339 - independently project and compare acceptance as the tenth verdict, retaining corpus
+    coverage and adding fixed-control, stub and older-outcome probes to the worker pool.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -60869,11 +60976,11 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 752f2bbfb0df91360d8d42ef9777546b569d0f5bcd7a34dba3ea9213d50b075b
+  reviewed_sha256: a0357d66ce56595f0ebfc1c2a016b8d0a2a321006c5e4ea78a953278c8d3f044
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
-  reason: Ticket 332 - run fail-fast differential checks including the ownership and access policy verdict.
+  reason: Ticket 339 - run fail-fast differential checks including the test and trace acceptance verdict.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -60975,7 +61082,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 7806819c5761c2a2d853aa8a73bdcb0797f3da947ce7d194593a266552e69b34
+  reviewed_sha256: 425a69348c38e3114ef9e967bf7ddcc17f725051e4c081b45c94f783d3a67d36
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline

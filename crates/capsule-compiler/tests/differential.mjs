@@ -214,8 +214,20 @@ function isPolicy(error) {
     /^trace access must include|^trace access must name everything|^trace access names .+which its target can't reach/,
   ].some(pattern => pattern.test(message))
 }
+function isAcceptance(error) {
+  const message = error.slice(error.indexOf(': ') + 2)
+  return [
+    /^fixed binding (?:must name|is declared twice)|^missing fixed binding /,
+    /^expected verdict requires|^fixed trigger (?:must belong|is declared twice)/,
+    /^script test requires|^program test cannot|^test requires an output/,
+    /^expected exit (?:must belong|of .+ differs from its effect stub)/,
+    /^null exit requires|^unknown exit |^stub must name|^effect stub is declared twice|^missing effect stub /,
+    /^trace step must belong|^trace step op differs|^trace log differs|^trace log step must record/,
+    /^trace must redact (?:the outcome of .+, whose exits|.+, whose port) (?:have|has) since changed/,
+  ].some(pattern => pattern.test(message))
+}
 function project(errors, world) {
-  const result = { resolve: [], types: [], logic: [], text: [], family: [], catalogue: [], policy: [] }
+  const result = { resolve: [], types: [], logic: [], text: [], family: [], catalogue: [], policy: [], acceptance: [] }
   for (const error of errors) {
     if (isResolve(error, world)) result.resolve.push(error)
     else if (isTypes(error, world)) result.types.push(error)
@@ -224,6 +236,7 @@ function project(errors, world) {
     else if (isFamily(error)) result.family.push(error)
     else if (isCatalogue(error)) result.catalogue.push(error)
     else if (isPolicy(error)) result.policy.push(error)
+    else if (isAcceptance(error)) result.acceptance.push(error)
   }
   return result
 }
@@ -251,7 +264,7 @@ function referenceResolve(files, revision = 0) {
     for (const { id } of doc.delete) trial.capsules.delete(id)
     const diagnostics = checkChangeSet(world, doc, label).map(e => e.startsWith(label + ': ') ? e.slice(label.length + 2) : e)
     const result = project(diagnostics, trial)
-    for (const phase of ['resolve', 'types', 'logic', 'text', 'family', 'catalogue', 'policy']) projected[phase].push(...result[phase])
+    for (const phase of ['resolve', 'types', 'logic', 'text', 'family', 'catalogue', 'policy', 'acceptance']) projected[phase].push(...result[phase])
   }
   return projected
 }
@@ -260,14 +273,15 @@ function reference(files, revision = 0) {
   // Schema documents are loaded/audited by the reference module at import; do not validate them as world documents.
   const parse = documents.every(d => d.parse.length === 0)
   const schema = parse ? files.every(path => document(path).schema.length === 0) : null
-  const errors = schema ? referenceResolve(files, revision) : { resolve: [], types: [], logic: [], text: [], family: [], catalogue: [], policy: [] }
+  const errors = schema ? referenceResolve(files, revision) : { resolve: [], types: [], logic: [], text: [], family: [], catalogue: [], policy: [], acceptance: [] }
   const resolved = schema ? errors.resolve.length === 0 : null
   const typed = resolved ? errors.types.length === 0 : null
   const logic = typed ? errors.logic.length === 0 : null
   const text = logic ? errors.text.length === 0 : null
   const family = text ? errors.family.length === 0 : null
   return { parse, schema, resolve: resolved, types: typed, logic, text, family, catalogue: family ? errors.catalogue.length === 0 : null,
-    policy: family && errors.catalogue.length === 0 ? errors.policy.length === 0 : null, errors }
+    policy: family && errors.catalogue.length === 0 ? errors.policy.length === 0 : null,
+    acceptance: family && errors.catalogue.length === 0 && errors.policy.length === 0 ? errors.acceptance.length === 0 : null, errors }
 }
 let worker, responses
 async function native(args, batchWorker = worker, batchResponses = responses) {
@@ -298,7 +312,7 @@ function verdict(errors) {
   }
   const phase = errors[0].phase
   assert(errors.every(e => e.phase === phase), 'a refusing phase must stop all later phases')
-  assert(['parse', 'schema', 'resolve', 'types', 'logic', 'text', 'family', 'catalogue', 'policy', 'remaining'].includes(phase), `unexpected phase ${phase}`)
+  assert(['parse', 'schema', 'resolve', 'types', 'logic', 'text', 'family', 'catalogue', 'policy', 'acceptance', 'remaining'].includes(phase), `unexpected phase ${phase}`)
   if (phase === 'remaining') assert(errors.every(e => e.code === 'C_REMAINING_CHECKS_UNIMPLEMENTED'))
   assert(errors.every(e => typeof e.fix === 'string' && e.fix && Array.isArray(e.nearest)))
   return { parse: phase !== 'parse', schema: phase === 'parse' ? null : phase !== 'schema',
@@ -308,12 +322,13 @@ function verdict(errors) {
     text: ['parse', 'schema', 'resolve', 'types', 'logic'].includes(phase) ? null : phase !== 'text',
     family: ['parse', 'schema', 'resolve', 'types', 'logic', 'text'].includes(phase) ? null : phase !== 'family',
     catalogue: ['parse', 'schema', 'resolve', 'types', 'logic', 'text', 'family'].includes(phase) ? null : phase !== 'catalogue',
-    policy: ['parse', 'schema', 'resolve', 'types', 'logic', 'text', 'family', 'catalogue'].includes(phase) ? null : phase !== 'policy', errors }
+    policy: ['parse', 'schema', 'resolve', 'types', 'logic', 'text', 'family', 'catalogue'].includes(phase) ? null : phase !== 'policy',
+    acceptance: ['parse', 'schema', 'resolve', 'types', 'logic', 'text', 'family', 'catalogue', 'policy'].includes(phase) ? null : phase !== 'acceptance', errors }
 }
 let checked = 0
-const agreements = { corpus: { parse: 0, schema: 0, resolve: 0, types: 0, logic: 0, text: 0, family: 0, catalogue: 0, policy: 0 }, probes: { parse: 0, schema: 0, resolve: 0, types: 0, logic: 0, text: 0, family: 0, catalogue: 0, policy: 0 } }
+const agreements = { corpus: { parse: 0, schema: 0, resolve: 0, types: 0, logic: 0, text: 0, family: 0, catalogue: 0, policy: 0, acceptance: 0 }, probes: { parse: 0, schema: 0, resolve: 0, types: 0, logic: 0, text: 0, family: 0, catalogue: 0, policy: 0, acceptance: 0 } }
 function assertAgreement(label, expected, actual) {
-  for (const phase of ['parse', 'schema', 'resolve', 'types', 'logic', 'text', 'family', 'catalogue', 'policy']) {
+  for (const phase of ['parse', 'schema', 'resolve', 'types', 'logic', 'text', 'family', 'catalogue', 'policy', 'acceptance']) {
     assert.equal(actual[phase], expected[phase],
       `${label}: ${phase} disagreement (stopping at first failure)\n` +
       `validate.mjs: ${JSON.stringify(expected)}\ncapc: ${JSON.stringify(actual)}`)
@@ -322,12 +337,12 @@ function assertAgreement(label, expected, actual) {
 function compare(label, expected, actual) {
   checked++
   assertAgreement(label, expected, actual)
-  for (const phase of ['parse', 'schema', 'resolve', 'types', 'logic', 'text', 'family', 'catalogue', 'policy']) {
+  for (const phase of ['parse', 'schema', 'resolve', 'types', 'logic', 'text', 'family', 'catalogue', 'policy', 'acceptance']) {
     if (expected[phase] !== null) {
       agreements[label.startsWith('valid/') || label.startsWith('invalid/') ? 'corpus' : 'probes'][phase]++
     }
   }
-  if (checked % 25 === 0) console.log(`Checked ${checked} cases; parse/schema/resolve/types/logic/text/family/catalogue/policy disagreements: 0`)
+  if (checked % 25 === 0) console.log(`Checked ${checked} cases; parse/schema/resolve/types/logic/text/family/catalogue/policy/acceptance disagreements: 0`)
 }
 
 const temporary = mkdtempSync(join(tmpdir(), 'capsule-compiler-phases-'))
@@ -1104,6 +1119,44 @@ try {
   assert.equal((await native([])).policy, true, 'access trials leave the baseline unchanged')
   console.log('PASS policy: complete, missing and unreachable access at current and older revisions')
 
+  for (const [name, predicate, edit, code] of [
+    ['stub-missing', c => c.test?.effects.responses.length, c => { c.test.effects.responses.pop() }, 'X_TEST_STUB_MISSING'],
+    ['binding-duplicate', c => c.test?.bindings.length, c => { c.test.bindings.push(structuredClone(c.test.bindings[0])) }, 'X_TEST_DUPLICATE'],
+    ['empty-expect', c => c.test, c => { c.test.expect = {} }, 'X_TEST_EXPECTATION'],
+    ['trace-op', c => c.trace, c => { c.trace.world_revision = 1; c.trace.steps[0].op = c.trace.steps[0].op === 'log' ? 'const' : 'log' }, 'X_TRACE_OP'],
+  ]) {
+    const c = sample(predicate); edit(c)
+    const path = join(temporary, 'acceptance-' + name + '.json'), doc = change(c)
+    assert.deepEqual(structure(doc, name), [])
+    writeFileSync(path, JSON.stringify(doc))
+    trialJobs.push(async channel => {
+      const pending = native([path], channel.process, channel.responses)
+      const expected = reference([...files, path]), actual = await pending
+      assert.equal(expected.policy, true, name); assert.equal(expected.acceptance, false, name)
+      assert(actual.errors.some(e => e.code === code && e.capsule === c.id), name)
+      return { label: 'acceptance-' + name, expected, actual }
+    })
+  }
+  for (const opaque of [false, true]) {
+    const doc = { ...structuredClone(accessSeed), schema: 'capsuleer/trace@1' }
+    doc.run_id = 'acceptanceprobe.outcome' + opaque
+    doc.steps[0].exit = opaque ? { secret: true } : 'acceptanceprobe_absent'
+    doc.steps[0].error_code = opaque ? { secret: true } : null
+    const path = join(temporary, 'acceptance-old-exit-' + opaque + '.json')
+    assert.deepEqual(structure(doc, 'older outcome'), [])
+    writeFileSync(path, JSON.stringify(doc))
+    trialJobs.push(async channel => {
+      const pending = native(['--world-revision', '7', path], channel.process, channel.responses)
+      const expected = reference([...files, path], 7), actual = await pending
+      assert.equal(expected.policy, true); assert.equal(expected.acceptance, opaque)
+      if (!opaque) assert(actual.errors.some(e => e.code === 'X_TRACE_OLD_SHAPE'))
+      return { label: 'acceptance-old-exit-' + opaque, expected, actual }
+    })
+  }
+  await runTrials(trialJobs.splice(0))
+  assert.equal((await native([])).acceptance, true, 'acceptance trials leave the baseline unchanged')
+  console.log('PASS acceptance: missing stubs, duplicate bindings, expectations, trace ops and older outcome shapes')
+
   if (!probesOnly) {
   // Parse and structure have no cross-document dependencies. Batch the corpus through the real command,
   // attributing diagnostics to each input. Relative arguments also keep Windows command lines short.
@@ -1128,7 +1181,7 @@ try {
     // Never combine unrelated changes. The reference independently evaluates the same world.
     const pending = schema ? native([paths[i]], channel.process, channel.responses) : null
     const expected = reference([...files, path])
-    const actual = schema ? await pending : { parse, schema, resolve: null, types: null, logic: null, text: null, family: null, catalogue: null, policy: null,
+    const actual = schema ? await pending : { parse, schema, resolve: null, types: null, logic: null, text: null, family: null, catalogue: null, policy: null, acceptance: null,
       errors: [...syntaxErrors, ...schemaErrors].filter(e => matches(e, paths[i])) }
     const label = `invalid/${basename(path)}`
     return { label, expected, actual }
@@ -1154,6 +1207,6 @@ try {
   assert(resolve(temporary).startsWith(resolve(tmpdir()) + sep), 'cleanup stays inside the temporary directory')
   rmSync(temporary, { recursive: true, force: true })
 }
-console.log(`PASS corpus parse: ${agreements.corpus.parse} agreements; schema: ${agreements.corpus.schema} agreements; resolve: ${agreements.corpus.resolve} agreements; types: ${agreements.corpus.types} agreements; logic: ${agreements.corpus.logic} agreements; text: ${agreements.corpus.text} agreements; family: ${agreements.corpus.family} agreements; catalogue: ${agreements.corpus.catalogue} agreements; policy: ${agreements.corpus.policy} agreements; disagreements: 0`)
-console.log(`PASS supplemental parse: ${agreements.probes.parse} agreements; schema: ${agreements.probes.schema} agreements; resolve: ${agreements.probes.resolve} agreements; types: ${agreements.probes.types} agreements; logic: ${agreements.probes.logic} agreements; text: ${agreements.probes.text} agreements; family: ${agreements.probes.family} agreements; catalogue: ${agreements.probes.catalogue} agreements; policy: ${agreements.probes.policy} agreements; disagreements: 0`)
-if (!probesOnly) console.log(`PASS ${VALID.length} valid and ${invalid.length} refused corpus entries; confidentiality and remaining test/trace acceptance remain unported`)
+console.log(`PASS corpus parse: ${agreements.corpus.parse} agreements; schema: ${agreements.corpus.schema} agreements; resolve: ${agreements.corpus.resolve} agreements; types: ${agreements.corpus.types} agreements; logic: ${agreements.corpus.logic} agreements; text: ${agreements.corpus.text} agreements; family: ${agreements.corpus.family} agreements; catalogue: ${agreements.corpus.catalogue} agreements; policy: ${agreements.corpus.policy} agreements; acceptance: ${agreements.corpus.acceptance} agreements; disagreements: 0`)
+console.log(`PASS supplemental parse: ${agreements.probes.parse} agreements; schema: ${agreements.probes.schema} agreements; resolve: ${agreements.probes.resolve} agreements; types: ${agreements.probes.types} agreements; logic: ${agreements.probes.logic} agreements; text: ${agreements.probes.text} agreements; family: ${agreements.probes.family} agreements; catalogue: ${agreements.probes.catalogue} agreements; policy: ${agreements.probes.policy} agreements; acceptance: ${agreements.probes.acceptance} agreements; disagreements: 0`)
+if (!probesOnly) console.log(`PASS ${VALID.length} valid and ${invalid.length} refused corpus entries; confidentiality remains unported`)
