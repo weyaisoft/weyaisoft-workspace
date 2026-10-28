@@ -1,4 +1,5 @@
 // trace: BRN-0007 REQ-0024 ARC-0009 ARC-0014 IMP-0010 REQ-0025 BRN-0023 BRN-0039
+// trace: BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038
 //! Incremental change-set checking, stage two: family, catalogue, policy, acceptance and confidentiality. A session
 //! summarises its held world as the trial of a change set that changes nothing (the same world at the next revision):
 //! each phase's checks split into units (a capsule's checks, a stored value, a stored trace), with the capsule ids and

@@ -60699,7 +60699,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the section documents.
-  reviewed_sha256: 13c53cf44163b493aa5f1613981476045385a40483c73a71a2a4bf0c2137636a
+  reviewed_sha256: 7edd5900ad7a5ec1a66a7b674eea2d6bda3dd77559366cd501db95fb64d067d1
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -60806,7 +60806,22 @@ files:
     reviewed_revision: 2
     review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
       ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
-  reviewed_sha256: 5b8ac27ef6dfd82bc455360306de9d9a9b0739fd236de4d21cb0512b832a4bc4
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 - test and trace checks run as units a session reruns by what they read.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 - acceptance units for incremental change-set checks; full check unchanged.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 - change sets keep the full check's acceptance verdict.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental acceptance units.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental acceptance units.
+  reviewed_sha256: 0fa815bce92fe29e524369516e194fadadf40465810da22b2cc3c007bffe8ef4
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -61147,7 +61162,22 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Ticket 353 - origin of TST-0007; reviewed for the confidentiality phase.
-  reviewed_sha256: 79754229937cced37a71b9a1152f993abafb89a1866d135c4b9f31808683078d
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 - labels kept per capsule contribution; effect and trace units rerun by reads.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 - a trial rebuilds only changed label contributions, then reachability.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 - change sets keep the full check's confidentiality verdict.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
+  reviewed_sha256: 141119d6431aa7eeb45a9d117a64ab541b8937a19276a3e79374fc088e011013
 - path: crates/capsule-compiler/src/emit.rs
   role: implementation
   mode: inline
@@ -61383,7 +61413,77 @@ files:
     reviewed_revision: 3
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 5ce0c0b42bcbcaa425ede38ce08418271eda04575a9a1167d3494f99a955c9d3
+  reviewed_sha256: 5f245a533b10f92088fc61a96a282588d3afc3eb20e337cfa2f0bd00e10033f7
+- path: crates/capsule-compiler/src/incremental.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 517 - incremental change-set checking, stage two - the world-wide phases by summarised
+    units.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 517 - change sets checked against a held world without rechecking all of it.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 517 - the compiler's verdict is unchanged; only the work to reach it shrinks.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 517 - lives in the compiler's phase modules, beside stage one in resolve.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 - the reducer's check of only what a change set affects, same verdict as full.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 - stage two of the store's incremental check, timed at 50,000 capsules.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 - a change set's refusals still come from the full check, in its order.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of ARC-0014; reviewed for the world-wide shortcuts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of ARC-0014; reviewed for the world-wide shortcuts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 517 - an origin of IMP-0010 and REQ-0025; reviewed for the world-wide shortcuts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010 and REQ-0024; reviewed for the world-wide shortcuts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010 and REQ-0025; reviewed for the world-wide shortcuts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
+  reviewed_sha256: 22d6454736a5612f1af421014a8d6aaa4fe3a58ad8f79b00be15da480cf88d0b
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
@@ -61553,7 +61653,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the library generates.
-  reviewed_sha256: null
+  reviewed_sha256: 848a37b0d39014d7047ad17532f38bfde333f0c318550b66c87fad04e50827d8
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -61983,7 +62083,22 @@ files:
     reviewed_revision: 2
     review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
       access; confidentiality and remaining test/trace acceptance stay deferred.
-  reviewed_sha256: 145608b27217c133f5ddb359d9502e55bfa567838985422a355a608634cd709e
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 - policy split into capsule, value and trace units for incremental checks.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 - policy units a session reruns for a change set, same order in full checks.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 - change sets keep the full check's policy verdict, rerunning only units.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental policy units.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental policy units.
+  reviewed_sha256: ddbd5ae16d00889b8a1d58a72e12999baa8a00f900b0c406efcc1904071ae89a
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
@@ -62127,7 +62242,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: c3988069e86cbc9a88d9ab659fc89323433a9499be7df7c3ec5e475985fd1f32
+  reviewed_sha256: b02ae638abda3018859a45e128e6de5c20eb1c2045e0ab84346b220910249d70
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -63091,7 +63206,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 06b1bff9a80c33292911ddb0fad838f48250bfd072b970e55a090e9568df6ed5
+  reviewed_sha256: 23c689ebc48925800d36521b071d2f48675219fda8c3bd0b4f5f8345d7fd73ea
 - path: crates/capsule-compiler/tests/matrix.rs
   role: test
   mode: inline
@@ -70658,6 +70773,374 @@ files:
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
   reviewed_sha256: 2d77423d5b57bb3b107516bc3e1173ad95b99a6ad7f97425eedc3e9fd19eb5e2
+- path: tools/worldgen/incremental-stage-one.json
+  role: support
+  mode: generated
+  reason: Ticket 517 - release timings of ticket 475's stage one, the before, with every observation retained.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  reviewed_sha256: da485bc7c465f3fdfc8d0323085b5cc41dd5f6fc9dd4ab0cce92a902eddc7621
+  generated_from:
+  - tools/worldgen/time-changes.py
+  - crates/capsule-compiler/tests/incremental.rs
+  - tools/worldgen/generate.mjs
+- path: tools/worldgen/incremental-stage-one.md
+  role: support
+  mode: inline
+  reason: Ticket 517 - release timings of ticket 475's stage one, the before, with every observation retained.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+  reviewed_sha256: c747c7e8797613cc8aeff7b6affbfc8ad72148959c4b2b340769c9753f38efd2
+- path: tools/worldgen/incremental-stage-two.json
+  role: support
+  mode: generated
+  reason: Ticket 517 - release timings of stage two, the after, with every observation retained.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  reviewed_sha256: 776bef237066cd32f7daa2d71875fb06f16f53d2119aa9436712cd1161bf683c
+  generated_from:
+  - tools/worldgen/time-changes.py
+  - crates/capsule-compiler/tests/incremental.rs
+  - tools/worldgen/generate.mjs
+- path: tools/worldgen/incremental-stage-two.md
+  role: support
+  mode: inline
+  reason: Ticket 517 - release timings of stage two, the after, with every observation retained.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+  reviewed_sha256: 0d3d21b00a4b139b3f8d3c92881b3f9e8e8293ec1dbe2324b12e4db2723559b9
 - path: tools/worldgen/time-changes.py
   role: implementation
   mode: inline
@@ -70776,7 +71259,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: fc8877a96e64f55d79a39ef2bf7015f6982bbe27dc4af079a4594c58d083627c
+  reviewed_sha256: dbdfaefd59fcdf546c174da888c73830e8d96c76761519c2f27cb7d1254494b4
 - path: tools/worldgen/time.py
   role: implementation
   mode: inline
