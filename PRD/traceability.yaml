@@ -9601,8 +9601,8 @@ files:
 - path: app/README.md
   role: support
   mode: inline
-  reason: Ticket 555 round 3 - Document compatible dependency closures for package settings and default
-    corpus emission.
+  reason: Ticket 581 round 7 - Document focus and key scopes, hover recovery and preview cancellation;
+    retain ticket 593's screen and responsiveness checks.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -9719,7 +9719,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Documents the injected update workload and frame gate.
-  reviewed_sha256: f465d338dad08d061cf80009e80f9a8fb683a755a97aa769f2890f70285930ed
+  reviewed_sha256: e650e863e6e65b5776d55ec6e47741c501b6b8536d61f0240b8ed47d0726a84c
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -10784,109 +10784,110 @@ files:
 - path: app/src/App.tsx
   role: implementation
   mode: inline
-  reason: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled image.
+  reason: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn capsule
+    focusable.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
-  reviewed_sha256: 9d085f80ad0557f2c3fe935e975a91ac0153e81baee6fe1b046f03b55db324eb
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
+  reviewed_sha256: 6329f25062c766f160b8ad450b3e98addacb15e62116d1140e71d05724c66213
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -10993,6 +10994,232 @@ files:
     review_note: Ticket 555 round 3 - Check the image digest against compatible closures before drawing
       any capsule.
   reviewed_sha256: 1a80fc671a9673dd6ec589151071895d263b0db914048a5a0e6ab115a10f37ae
+- path: app/src/keys.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 581 round 7 - Verify pointer movement restores hovered bindings after window refocus
+    and refreshes stale hover before routing wheel gestures, alongside scope and cancellation regressions.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  reviewed_sha256: 0dea67fffa5960e21525fc637e30a06328ebe0389b156e99c8c9c14aa1cc79dc
+- path: app/src/keys.ts
+  role: implementation
+  mode: inline
+  reason: Ticket 581 round 7 - Restore unset or stale hover scope from pointer movement after window refocus,
+    using the same scope transitions as pointerover.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  reviewed_sha256: 1b94e46e17ec03867516232252fe0b181e66bb9fd4e52e3d61ee44b9aee7022d
 - path: app/src/main.tsx
   role: implementation
   mode: inline
@@ -11635,110 +11862,84 @@ files:
 - path: app/src/style.css
   role: implementation
   mode: inline
-  reason: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme or interaction
-    mechanics.
+  reason: Ticket 581 - Mark the focused capsule with a visible outline.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
-  reviewed_sha256: 8436090e640f92021b894581d8f6c04d31b2b5ab355eb54d093c35c166d9ba6f
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
+  reviewed_sha256: 7817dd162bf2fe12b414f13432bae32db5ff4c4121e0806d6b49102e793efa5b
 - path: app/tsconfig.json
   role: support
   mode: manifest
