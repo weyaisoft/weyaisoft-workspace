@@ -6,3 +6,4 @@ PRD/traceability.yaml merge=tracemap
 *.bundle binary
 vendor/** -text
 fork/vendor/** -text
+app/vendor/** -text

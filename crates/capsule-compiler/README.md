@@ -884,6 +884,12 @@ measured 0.144447 s for change-ten and 0.256566 s for its semantic variant on
 `windows-host`. Each is the median of three release runs; the original Linux
 measurements above remain unchanged.
 
+The [round-three merge recheck](../../tools/worldgen/incremental-stage-two-merged.md)
+checks the round-two tree (`39c99a4`) with local `origin/main` (`00488c5`) merged in.
+The compiler behavior is unchanged. All 27 release measurements matched the full
+report; at 50,000 capsules the whole-check medians were 0.163224 s for change-ten
+and 0.268657 s for its semantic variant.
+
 ## Remaining work
 
 Retiring `validate.mjs`: moving its examples to the compiler's tests and making `capc`
