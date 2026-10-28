@@ -1,8 +1,8 @@
 <!-- trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 -->
-# Capsule compiler: S3 stage five
+# Capsule compiler: S3 stage six
 
-This stage ports parse, schema checking, reference resolution, types, static logic
-and text. Full S3 parity and acceptance of ARC-0009 still depend on the unported
+This stage ports parse, schema checking, reference resolution, types, static logic,
+text, family binding and catalogue evolution. Full S3 parity and acceptance of ARC-0009 still depend on the unported
 checks listed below. `capc` cannot yet replace `validate.mjs`.
 
 The schema baseline is `ce3189f87c9cb3f029cb53a91f7aa4bba234b917`, including
@@ -144,24 +144,42 @@ prose and repeated intent/title or intent/description text. These checks do not 
 to catalogue prose generally. Missing keys include nearest-name suggestions. Tests
 compare the copied key lists, base locale and placeholder rules with the reference.
 
-**A world cannot pass yet.** After all six ported phases pass, the command emits
+Stage six adds separate `family` and `catalogue` verdicts after text. Family members
+must use a type that makes members and match its declared binding kind; they inherit
+the family's intent and description through text's existing member exemption.
+Resolve retains family lookup and member prefixes, migration targets and required
+package renderers, so these checks are not duplicated.
+
+Catalogue checks setting versions, the last declared setting ledger, per-layer and
+per-subject migration chains and one-version migration steps. It reports the first
+missing catalogue migration link without walking an arbitrarily large version range.
+Package settings, units, events, effects, types and capsules must use their namespaces;
+package events are logic-raised and package types declare their renderers. Package
+capsules must be owned by their package: this membership rule is included here,
+while general ownership and access policy remain deferred. Trials check surviving
+or replaced package capsules by id. Every version read uses the shared integer
+helper. This phase introduces no mirrored constant tables.
+
+**A world cannot pass yet.** After all eight ported verdicts pass, the command emits
 `C_REMAINING_CHECKS_UNIMPLEMENTED` at `remaining` and exits 1. The diagnostic names
 the unported checks: ownership and access policy, confidentiality, the remaining
-test and trace acceptance, family binding rules and catalogue evolution rules.
+test and trace acceptance.
 
 ## Differential results and regressions
 
 `cargo test --offline` runs native unit tests and the differential
 integration test. Node executes the reference checker only in the test harness.
-It compares parse, schema, resolve, types, logic and text verdicts separately; it does not treat a semantic
+It compares parse, schema, resolve, types, logic, text, family and catalogue verdicts separately; it does not treat a semantic
 refusal as a schema refusal or require an unported world to pass.
 
 The current corpus agreement counts are printed by the differential below each
 run's source fingerprint. Parse failures skip schema checking, and schema failures
 skip resolve. A refused example can pass the ported phases when its problem belongs
 to a later phase.
-At the recorded baseline the complete run has **382 parse, 380 schema, 350 resolve,
-307 types, 184 logic and 93 text agreements, zero disagreements**, covering 49 valid and 333 refused examples.
+The stage-six run has **383 parse, 381 schema, 350 resolve, 307 types, 184 logic,
+93 text, 82 family and 82 catalogue agreements, zero disagreements**, covering
+49 valid and 334 refused examples. The differential took 36.85 seconds locally;
+`cargo test --offline` took 39.62 seconds.
 The focused dispatch check can be run with `--document-types-only` in place of
 `--probes-only` in the command below.
 The test prints supplemental agreement counts for each phase. Probes verify the 64/65-level boundary for
@@ -218,10 +236,10 @@ with zero disagreements. The missing state-change-trigger `ref` probe also passe
 both state and variable triggers require a capsule identity before field checks.
 
 The JavaScript reference still has one semantic pass, so the harness
-projects its actual diagnostics onto the resolve, types, static logic and text rules listed above. Compound flow
+projects its actual diagnostics onto the resolve, types, logic, text, family and catalogue rules listed above. Compound flow
 and guard errors count as resolve only when their capsule identity is missing;
-ownership and access policy, confidentiality, remaining test and trace acceptance,
-family binding rules and catalogue evolution rules remain deferred. This classification
+ownership and access policy, confidentiality and remaining test and trace acceptance
+remain deferred. Package ownership is classified with catalogue membership. This classification
 uses messages and the trial world, never fixture names, `expect.json` or Rust verdicts.
 The harness stops on its first disagreement. For the supplemental checks alone,
 run `node crates/capsule-compiler/tests/differential.mjs target/debug/capc.exe capsuleer-schemas --probes-only`
@@ -255,7 +273,7 @@ Findings fixed in Rust:
 The Traceability workflow builds and tests this crate offline after setting up
 Node. It uses the Rust toolchain supplied by the Ubuntu runner and the vendored
 Cargo sources. A pattern added to an installed schema is audited by the native
-tests, and a parse/schema/resolve/types/logic/text verdict disagreement fails the differential test.
+tests, and a parse/schema/resolve/types/logic/text/family/catalogue verdict disagreement fails the differential test.
 
 Review found two additional parse disagreements: serde_json refused deep input
 and lone surrogate escapes that JSON.parse accepted. The lead resolved the
@@ -266,8 +284,8 @@ definition changed. Semantic questions remain for their own stages.
 
 ## Remaining work
 
-Ownership and access policy, confidentiality, remaining test and trace acceptance, family
-binding rules and catalogue evolution rules remain unported.
+Ownership and access policy, confidentiality and remaining test and trace acceptance
+remain unported.
 Those checks must reach corpus parity before the complete compiler can accept a
 world. `capc` cannot yet replace `validate.mjs`. Runtime execution, saving changes, images and type
 generation are outside this stage.

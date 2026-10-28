@@ -189,13 +189,27 @@ function isText(error) {
     /^log needs a resolving message_key|^fail needs a non-empty reason/,
   ].some(pattern => pattern.test(message))
 }
+function isFamily(error) {
+  return /^type .+ does not make family members|^members of type .+ bind to /.test(error.slice(error.indexOf(': ') + 2))
+}
+function isCatalogue(error) {
+  const message = error.slice(error.indexOf(': ') + 2)
+  return [
+    /^is since version|^isn't in the setting ledger|^is in the ledger but gone/,
+    /^the chain has a gap:|^is at version .+ but has no migration|^a migration moves exactly one version/,
+    /^(?:setting|unit|event|effect action|type|capsule) .+ must (?:be namespaced|start with|be owned by package)/,
+    /^event .+ can't be raised by the renderer or engine|^type .+ uses renderer .+ without declaring it/,
+  ].some(pattern => pattern.test(message))
+}
 function project(errors, world) {
-  const result = { resolve: [], types: [], logic: [], text: [] }
+  const result = { resolve: [], types: [], logic: [], text: [], family: [], catalogue: [] }
   for (const error of errors) {
     if (isResolve(error, world)) result.resolve.push(error)
     else if (isTypes(error, world)) result.types.push(error)
     else if (isLogic(error, world)) result.logic.push(error)
     else if (isText(error)) result.text.push(error)
+    else if (isFamily(error)) result.family.push(error)
+    else if (isCatalogue(error)) result.catalogue.push(error)
   }
   return result
 }
@@ -223,7 +237,7 @@ function referenceResolve(files, revision = 0) {
     for (const { id } of doc.delete) trial.capsules.delete(id)
     const diagnostics = checkChangeSet(world, doc, label).map(e => e.startsWith(label + ': ') ? e.slice(label.length + 2) : e)
     const result = project(diagnostics, trial)
-    for (const phase of ['resolve', 'types', 'logic', 'text']) projected[phase].push(...result[phase])
+    for (const phase of ['resolve', 'types', 'logic', 'text', 'family', 'catalogue']) projected[phase].push(...result[phase])
   }
   return projected
 }
@@ -232,11 +246,13 @@ function reference(files, revision = 0) {
   // Schema documents are loaded/audited by the reference module at import; do not validate them as world documents.
   const parse = documents.every(d => d.parse.length === 0)
   const schema = parse ? files.every(path => document(path).schema.length === 0) : null
-  const errors = schema ? referenceResolve(files, revision) : { resolve: [], types: [], logic: [], text: [] }
+  const errors = schema ? referenceResolve(files, revision) : { resolve: [], types: [], logic: [], text: [], family: [], catalogue: [] }
   const resolved = schema ? errors.resolve.length === 0 : null
   const typed = resolved ? errors.types.length === 0 : null
   const logic = typed ? errors.logic.length === 0 : null
-  return { parse, schema, resolve: resolved, types: typed, logic, text: logic ? errors.text.length === 0 : null, errors }
+  const text = logic ? errors.text.length === 0 : null
+  const family = text ? errors.family.length === 0 : null
+  return { parse, schema, resolve: resolved, types: typed, logic, text, family, catalogue: family ? errors.catalogue.length === 0 : null, errors }
 }
 let worker, responses
 async function native(args, batchWorker = worker, batchResponses = responses) {
@@ -267,19 +283,21 @@ function verdict(errors) {
   }
   const phase = errors[0].phase
   assert(errors.every(e => e.phase === phase), 'a refusing phase must stop all later phases')
-  assert(['parse', 'schema', 'resolve', 'types', 'logic', 'text', 'remaining'].includes(phase), `unexpected phase ${phase}`)
+  assert(['parse', 'schema', 'resolve', 'types', 'logic', 'text', 'family', 'catalogue', 'remaining'].includes(phase), `unexpected phase ${phase}`)
   if (phase === 'remaining') assert(errors.every(e => e.code === 'C_REMAINING_CHECKS_UNIMPLEMENTED'))
   assert(errors.every(e => typeof e.fix === 'string' && e.fix && Array.isArray(e.nearest)))
   return { parse: phase !== 'parse', schema: phase === 'parse' ? null : phase !== 'schema',
     resolve: ['parse', 'schema'].includes(phase) ? null : phase !== 'resolve',
     types: ['parse', 'schema', 'resolve'].includes(phase) ? null : phase !== 'types',
     logic: ['parse', 'schema', 'resolve', 'types'].includes(phase) ? null : phase !== 'logic',
-    text: ['parse', 'schema', 'resolve', 'types', 'logic'].includes(phase) ? null : phase !== 'text', errors }
+    text: ['parse', 'schema', 'resolve', 'types', 'logic'].includes(phase) ? null : phase !== 'text',
+    family: ['parse', 'schema', 'resolve', 'types', 'logic', 'text'].includes(phase) ? null : phase !== 'family',
+    catalogue: ['parse', 'schema', 'resolve', 'types', 'logic', 'text', 'family'].includes(phase) ? null : phase !== 'catalogue', errors }
 }
 let checked = 0
-const agreements = { corpus: { parse: 0, schema: 0, resolve: 0, types: 0, logic: 0, text: 0 }, probes: { parse: 0, schema: 0, resolve: 0, types: 0, logic: 0, text: 0 } }
+const agreements = { corpus: { parse: 0, schema: 0, resolve: 0, types: 0, logic: 0, text: 0, family: 0, catalogue: 0 }, probes: { parse: 0, schema: 0, resolve: 0, types: 0, logic: 0, text: 0, family: 0, catalogue: 0 } }
 function assertAgreement(label, expected, actual) {
-  for (const phase of ['parse', 'schema', 'resolve', 'types', 'logic', 'text']) {
+  for (const phase of ['parse', 'schema', 'resolve', 'types', 'logic', 'text', 'family', 'catalogue']) {
     assert.equal(actual[phase], expected[phase],
       `${label}: ${phase} disagreement (stopping at first failure)\n` +
       `validate.mjs: ${JSON.stringify(expected)}\ncapc: ${JSON.stringify(actual)}`)
@@ -288,12 +306,12 @@ function assertAgreement(label, expected, actual) {
 function compare(label, expected, actual) {
   checked++
   assertAgreement(label, expected, actual)
-  for (const phase of ['parse', 'schema', 'resolve', 'types', 'logic', 'text']) {
+  for (const phase of ['parse', 'schema', 'resolve', 'types', 'logic', 'text', 'family', 'catalogue']) {
     if (expected[phase] !== null) {
       agreements[label.startsWith('valid/') || label.startsWith('invalid/') ? 'corpus' : 'probes'][phase]++
     }
   }
-  if (checked % 25 === 0) console.log(`Checked ${checked} cases; parse/schema/resolve/types/logic/text disagreements: 0`)
+  if (checked % 25 === 0) console.log(`Checked ${checked} cases; parse/schema/resolve/types/logic/text/family/catalogue disagreements: 0`)
 }
 
 const temporary = mkdtempSync(join(tmpdir(), 'capsule-compiler-phases-'))
@@ -425,7 +443,7 @@ try {
     assert.equal(result.status, 2, 'malformed batch requests are usage errors')
   }
 
-  // No world is accepted: a baseline whose six phases agree names the remaining checks.
+  // No world is accepted: a baseline whose ported verdicts agree names the remaining checks.
   const baseline = await native([])
   compare('baseline', reference(files), baseline)
   assert(baseline.errors.every(e => e.code === 'C_REMAINING_CHECKS_UNIMPLEMENTED'))
@@ -758,6 +776,67 @@ try {
   assert.equal((await native([])).text, true, 'text trials leave the baseline unchanged')
   console.log('PASS text: references, placeholders, duplicate locales, typed data and trial updates')
 
+  for (const valid of [false, true]) {
+    const member = sample(c => c.family)
+    delete member.text.intent; delete member.text.description
+    if (!valid) member.family.binding.kind = member.family.binding.kind === 'cell' ? 'record' : 'cell'
+    const doc = change(member)
+    if (!valid) {
+      const plain = sample(c => op(c).name === 'const' && !c.family)
+      plain.id = member.family.of + '.evolutionprobe'; plain.revision = 1
+      plain.family = structuredClone(member.family)
+      delete plain.text.intent; delete plain.text.description
+      doc.put.push({ capsule: plain, replaces_revision: null })
+    }
+    assert.deepEqual(structure(doc, 'family controls'), [])
+    const path = join(temporary, 'family-' + valid + '.json')
+    writeFileSync(path, JSON.stringify(doc))
+    const pending = native([path]), expected = reference([...files, path]), actual = await pending
+    assert.equal(expected.text, true); assert.equal(expected.family, valid)
+    compare('family-' + valid, expected, actual)
+    if (!valid) for (const code of ['F_TYPE', 'F_BINDING_KIND']) {
+      const e = actual.errors.find(e => e.code === code)
+      assert(e && e.capsule && e.path.includes('.put[') && e.nearest.length)
+    }
+  }
+  const owned = sample(c => c.owner.kind === 'package')
+  owned.owner.id = 'evolutionprobe'
+  const evolutionPaths = [], evolutionCodes = new Set()
+  for (const [name, doc, codes] of [
+    ['owner', change(owned), ['E_PACKAGE_OWNER']],
+    ['migration', { schema: 'capsuleer/migration@1', layer: 'theme', subject: 'evolutionprobe',
+      from_version: 2, to_version: 4, steps: [{ op: 'retire_values', setting: 'layout.width', reason: 'Retire an old value.' }] },
+      ['E_MIGRATION_STEP', 'E_MIGRATION_GAP']],
+    ['package', (() => {
+      const clean = value => { const copy = structuredClone(value); delete copy.label; return copy }
+      const setting = clean(world.settings.get('content.acme.zoom')); setting.id = 'content.otherprobe.zoom'
+      const type = clean(world.types.get('table')); type.id = 'otherprobe.table'
+      const event = clean([...world.events.values()][0]); event.id = 'otherprobe.changed'; event.raised_by = ['renderer']
+      const effect = clean([...world.effects.values()][0]); effect.id = 'otherprobe.send'
+      const capsule = sample(c => op(c).name === 'const' && !c.family)
+      capsule.id = 'otherprobe.value'; capsule.revision = 1
+      return { schema: 'capsuleer/package@1', name: 'evolutionprobe', version: '1.0.0', publisher: 'Probe',
+        requires: { schema_versions: { capsule: 1, 'capsule-type': 1 }, renderers: [] },
+        settings: [setting], types: [type], events: [event], effects: [effect], capsules: [capsule],
+        units: [{ id: 'otherprobe-lux', dimension: 'illuminance', scale: '1' }] }
+    })(), ['E_PACKAGE_SETTING_NAMESPACE', 'E_PACKAGE_NAMESPACE', 'E_PACKAGE_EVENT_SOURCE', 'E_PACKAGE_RENDERER', 'E_PACKAGE_OWNER']],
+  ]) {
+    const path = join(temporary, 'evolution-' + name + '.json')
+    assert.deepEqual(structure(doc, name), [])
+    writeFileSync(path, JSON.stringify(doc).replace('"from_version":2', '"from_version":2e0').replace('"to_version":4', '"to_version":4.0'))
+    evolutionPaths.push(path)
+    for (const code of codes) evolutionCodes.add(code)
+  }
+  // Gather independent catalogue failures together and require every targeted refusal to survive.
+  const evolutionPending = native(evolutionPaths)
+  const evolutionExpected = reference([...files, ...evolutionPaths]), evolutionActual = await evolutionPending
+  assert.equal(evolutionExpected.family, true); assert.equal(evolutionExpected.catalogue, false)
+  compare('evolution-contracts', evolutionExpected, evolutionActual)
+  for (const code of evolutionCodes) assert(evolutionActual.errors.some(e => e.code === code), code)
+  assert(evolutionActual.errors.some(e => e.code === 'E_PACKAGE_OWNER' && e.capsule === owned.id), 'trial package ownership is checked too')
+  assert.equal((await native([])).catalogue, true, 'evolution trials leave the baseline unchanged')
+  console.log('PASS family binding, inherited prose, catalogue chains, package membership and numeric aliases')
+
   if (!probesOnly) {
   // Parse and structure have no cross-document dependencies. Batch the corpus through the real command,
   // attributing diagnostics to each input. Relative arguments also keep Windows command lines short.
@@ -793,7 +872,7 @@ try {
         // Never combine unrelated changes. The reference independently evaluates the same world.
         const pending = schema ? native([paths[i]], channel.process, channel.responses) : null
         const expected = reference([...files, path])
-        const actual = schema ? await pending : { parse, schema, resolve: null, types: null, logic: null, text: null,
+        const actual = schema ? await pending : { parse, schema, resolve: null, types: null, logic: null, text: null, family: null, catalogue: null,
           errors: [...syntaxErrors, ...schemaErrors].filter(e => matches(e, paths[i])) }
         const label = `invalid/${basename(path)}`
         assertAgreement(label, expected, actual)
@@ -827,6 +906,6 @@ try {
   assert(resolve(temporary).startsWith(resolve(tmpdir()) + sep), 'cleanup stays inside the temporary directory')
   rmSync(temporary, { recursive: true, force: true })
 }
-console.log(`PASS corpus parse: ${agreements.corpus.parse} agreements; schema: ${agreements.corpus.schema} agreements; resolve: ${agreements.corpus.resolve} agreements; types: ${agreements.corpus.types} agreements; logic: ${agreements.corpus.logic} agreements; text: ${agreements.corpus.text} agreements; disagreements: 0`)
-console.log(`PASS supplemental parse: ${agreements.probes.parse} agreements; schema: ${agreements.probes.schema} agreements; resolve: ${agreements.probes.resolve} agreements; types: ${agreements.probes.types} agreements; logic: ${agreements.probes.logic} agreements; text: ${agreements.probes.text} agreements; disagreements: 0`)
-if (!probesOnly) console.log(`PASS ${VALID.length} valid and ${invalid.length} refused corpus entries; ownership/access policy, confidentiality, remaining test/trace acceptance, family binding and catalogue evolution remain unported`)
+console.log(`PASS corpus parse: ${agreements.corpus.parse} agreements; schema: ${agreements.corpus.schema} agreements; resolve: ${agreements.corpus.resolve} agreements; types: ${agreements.corpus.types} agreements; logic: ${agreements.corpus.logic} agreements; text: ${agreements.corpus.text} agreements; family: ${agreements.corpus.family} agreements; catalogue: ${agreements.corpus.catalogue} agreements; disagreements: 0`)
+console.log(`PASS supplemental parse: ${agreements.probes.parse} agreements; schema: ${agreements.probes.schema} agreements; resolve: ${agreements.probes.resolve} agreements; types: ${agreements.probes.types} agreements; logic: ${agreements.probes.logic} agreements; text: ${agreements.probes.text} agreements; family: ${agreements.probes.family} agreements; catalogue: ${agreements.probes.catalogue} agreements; disagreements: 0`)
+if (!probesOnly) console.log(`PASS ${VALID.length} valid and ${invalid.length} refused corpus entries; ownership/access policy, confidentiality and remaining test/trace acceptance remain unported`)
