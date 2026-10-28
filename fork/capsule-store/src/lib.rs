@@ -63,6 +63,7 @@ pub struct Patch {
 /// commit must be one transaction, including the world revision, or leave all rows unchanged on error.
 pub trait Backend {
     fn world(&self) -> World;
+    fn document(&self, ordinal: u64) -> Option<Document>;
     fn rows(&self) -> Rows;
     fn capsule(&self, id: &str) -> Option<Capsule>;
     fn text(&self, id: &str) -> Option<TextEntry>;
@@ -129,14 +130,42 @@ fn split(ordinal: u64, name: String, text: String, out: &mut Rows) -> Result<(),
 pub fn load_world_batch(store: &mut impl Backend, batch: &str, finish: bool) -> Result<(), String> {
     let mut world = store.world();
     if world.ready { return Err("the checked world is sealed; use apply_change_set".into()); }
-    let inputs: Vec<(String,String)> = serde_json::from_str(batch).map_err(|e| format!("batch must be [name, text] pairs: {e}"))?;
+    let input: Value = serde_json::from_str(batch).map_err(|e| format!("invalid load batch: {e}"))?;
     let mut patch = Patch::default();
-    for (name, text) in inputs {
-        split(world.next_document, name, text, &mut patch.rows)?;
-        world.next_document += 1;
+    let pending = store.document(world.next_document);
+    if let Some(chunk) = input.as_object() {
+        if chunk.len() != 4 { return Err("chunk requires name, offset, text and last".into()); }
+        let name = chunk.get("name").and_then(Value::as_str).ok_or("chunk name must be a string")?;
+        let offset = chunk.get("offset").and_then(Value::as_u64).ok_or("chunk offset must be a byte count")?;
+        let text = chunk.get("text").and_then(Value::as_str).ok_or("chunk text must be a string")?;
+        let last = chunk.get("last").and_then(Value::as_bool).ok_or("chunk last must be a boolean")?;
+        if text.is_empty() { return Err("chunk text is empty".into()); }
+        let mut document = pending.clone().unwrap_or(Document {
+            ordinal:world.next_document, name:name.into(), template:String::new(),
+        });
+        if document.name != name || document.template.len() as u64 != offset {
+            return Err("chunk does not continue the pending source at its byte offset".into());
+        }
+        document.template.push_str(text);
+        if pending.is_some() { patch.delete_documents.push(world.next_document); }
+        if last {
+            split(world.next_document, document.name, document.template, &mut patch.rows)?;
+            world.next_document += 1;
+        } else {
+            if finish { return Err("cannot finish loading an incomplete source".into()); }
+            patch.rows.documents.push(document);
+        }
+    } else {
+        if pending.is_some() { return Err("complete the pending source before another batch".into()); }
+        let inputs: Vec<(String,String)> = serde_json::from_value(input).map_err(|e| format!("batch must be [name, text] pairs: {e}"))?;
+        for (name, text) in inputs {
+            split(world.next_document, name, text, &mut patch.rows)?;
+            world.next_document += 1;
+        }
     }
     if finish {
         let mut rows = store.rows();
+        rows.documents.retain(|d| !patch.delete_documents.contains(&d.ordinal));
         rows.documents.extend(patch.rows.documents.iter().cloned());
         rows.capsules.extend(patch.rows.capsules.iter().cloned());
         rows.text.extend(patch.rows.text.iter().cloned());

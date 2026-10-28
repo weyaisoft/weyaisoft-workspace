@@ -170,6 +170,8 @@ def main():
                   'allocator overhead and stacks and may miss shorter peaks. Neither native measure is Wasm '
                   'linear memory or Fork fuel. Report equality and commit/refusal invariants run outside timing.',
         'limits': {'approx_cpu_seconds_per_reducer': 60, 'linear_memory_bytes_per_instance': 1073741824,
+                   'announced_linear_memory_bytes_per_instance': 2147483648,
+                   'announced_limit_status': 'future Fork build; not established by native measurements',
                    'module_size_cap': None, 'source': 'Fork owner answer to shared item 1, as quoted in ticket 550'},
         'native': [], 'fork': [], 'fork_status': 'not run; lead runs run-fork.py on build 94',
     }

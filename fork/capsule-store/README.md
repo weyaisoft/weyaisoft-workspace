@@ -12,6 +12,10 @@ The two reducers are:
   Batches stage the generated world. The final batch checks the complete reconstructed world before sealing it.
   An unsuccessful final batch writes nothing from that batch; earlier staging batches remain unavailable to
   `apply_change_set`. Loading a sealed world is refused. Use a fresh database for another fixture.
+  Oversized documents use `{ "name": source_name, "offset": utf8_byte_offset, "text": chunk, "last": boolean }`
+  instead. Chunks must be contiguous and keep the same source name. A pending document row holds the original
+  bytes until the last chunk arrives; only then is the document parsed and assigned its original ordinal.
+  Finishing an incomplete source, a wrong offset or an interleaved source is refused without changing staged data.
 - `apply_change_set(name, change_set)`: `name` is the source label used in compiler diagnostics;
   `change_set` is the original JSON string. The compiler checks before any writes. A refusal returns its complete
   report JSON as the reducer error, with no table changes. A saving call writes every put, delete and locale entry,
@@ -26,6 +30,8 @@ receive stable `stored/...` source names. Capsules and text are stored once; doc
 ## State and the current compiler API
 
 Only declarations, text, document placement, revision and the loading/sealed state carry between calls.
+During loading, a pending document can also hold unfinished source text; it is replaced by the ordinary rows
+when its last chunk arrives and cannot be used by `apply_change_set`.
 There is no process-global checked session. Every call reads all rows, reconstructs the named JSON documents,
 parses the embedded schemas, creates `Session::from_documents`, and calls `Session::check_documents`.
 That session rebuilds its baseline checks, dependency closure, ports, provenance and phase caches.
@@ -62,8 +68,8 @@ From the repository root, run native measurements with the validation Python:
 ```
 
 Choose a new output filename when reproducing measurements; the driver refuses to overwrite evidence.
-The completed continuation's measurements are in `results-native-recheck.json`;
-`results-native.json` retains the earlier attempt's observations.
+Round 2 measurements are in `results-native-round2.json`;
+`results-native.json` and `results-native-recheck.json` retain earlier observations.
 It builds the release native test harness, generates deterministic `cas-s4` worlds, and runs the reducer logic
 on 2,000, 10,000 and 50,000 capsules, three accepted and three refused calls each.
 The generator's change-ten has `check_only: true`; the saving measurement changes that flag to false.
@@ -83,17 +89,30 @@ The seat does not run this step. Start the existing local build-94 standalone th
 From the repository root, with an unused prefix:
 
 ```powershell
-& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/run-fork.py fork/capsule-store/results-native-recheck.json --server http://127.0.0.1:3000 --prefix capsuleer-s4-check
+& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/run-fork.py fork/capsule-store/results-native-round2.json --server http://127.0.0.1:3299 --prefix capsuleer-s4-check --config-path temp/s4-login/cli.toml
 ```
 
 The CLI defaults to `E:/Fork/releases/v2.7.0-caphost-build94-r1/bin/spacetimedb-cli.exe`;
-`--cli` can name the operator's build-94 executable explicitly. The script rebuilds offline, records the CLI and
+`--cli` selects another executable, including the coming build with a 2 GiB instance limit.
+The required `--config-path` must contain a login token issued by the selected standalone. Prepare a separate
+CLI configuration for that server through its normal login workflow. The script uses a disposable copy for every
+CLI call, including version, publish and logs, and leaves the supplied file and the operator's normal config intact.
+Never commit that login file or include it in results. An old server's saved login can fail with InvalidSignature.
+
+For build 94, leave `--memory-limit-gib` at its default `1`. Once the new build is live, use its executable with
+`--cli <path-to-new-cli> --memory-limit-gib 2` and a fresh database prefix. The results retain the executable hash,
+version and selected limit; the script reports comparisons with both memory limits. This flag records the host's
+limit and does not raise it. The approximately 60 s CPU/fuel budget is unchanged.
+
+The script rebuilds offline, records the CLI and
 Wasm hashes, and creates a new database per size/run. It refuses existing names and never clears, deletes, restarts
 or stops anything. Keep the created databases and results for review.
 
 Publication and log retrieval use that CLI. Reducer calls use its documented HTTP JSON protocol, avoiding
 Windows command-line limits for package-sized arguments. Only a loopback HTTP server is accepted.
-The script loads one source document per batch, finalizes the world, then calls the refused variant before the
+Load requests are bounded to 512 KiB of encoded HTTP JSON by default, including both layers of escaping.
+`--max-load-bytes` can select a smaller body limit for a differently configured server. Large sources are chunked
+without changing names, order, content or reconstructed compiler inputs. The script finalizes the world, then calls the refused variant before the
 saving variant, so both see revision zero. It compares the refused error body with the entire native report.
 Host timer spans use `LogStopwatch`, not a reducer timestamp or unsupported Wasm clock. The final
 `memory_size` page count includes the instance's prior high-water mark; Wasm memory cannot shrink.

@@ -6,6 +6,7 @@ use spacetimedb::{reducer, ReducerContext, Table, log, log_stopwatch::LogStopwat
 struct Tables<'a>(&'a ReducerContext);
 impl Backend for Tables<'_> {
     fn world(&self) -> World { self.0.db.world().singleton().find(0).unwrap_or_default() }
+    fn document(&self, ordinal: u64) -> Option<Document> { self.0.db.document().ordinal().find(ordinal) }
     fn rows(&self) -> Rows {
         Rows { documents:self.0.db.document().iter().collect(), capsules:self.0.db.capsule().iter().collect(), text:self.0.db.text_entry().iter().collect() }
     }

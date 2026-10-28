@@ -3,13 +3,13 @@
 
 These are native observations from the table-backed reducer logic, with the compiler unchanged.
 The local Fork run is pending at the seat handoff. Append its observations to
-[results-native-recheck.json](results-native-recheck.json) with [run-fork.py](run-fork.py); the raw file retains both environments.
-The earlier attempt's observations remain in [results-native.json](results-native.json).
+[results-native-round2.json](results-native-round2.json) with [run-fork.py](run-fork.py); the raw file retains both environments.
+Earlier observations remain in [results-native.json](results-native.json) and [results-native-recheck.json](results-native-recheck.json).
 
-Base checkout: `8bc5c534a77ad39f17edc2709a789a4579d83b0f`, with this ticket's uncommitted sources identified by hashes in the JSON.
-Host: `windows-host`; native runs started `2026-10-28T17:18:40Z`. Rust compiler identity, source/input hashes and the
+Base checkout: `9a22d20c746cfd44203d06a8d3a56eef17227adc`, with this ticket's uncommitted sources identified by hashes in the JSON.
+Host: `windows-host`; native runs started `2026-10-28T17:58:41Z`. Rust compiler identity, source/input hashes and the
 native harness hash are recorded there. The release Wasm module built offline to wasm32-unknown-unknown:
-**1,726,864 bytes**, SHA-256 `9dd5a7c4d19dbe8edc21dc7d6f38643d2738babbc86c44224d6b3934b10e0f43`. There is no module-size cap in the
+**1,736,597 bytes**, SHA-256 `444c7c07d8f881bf80ae079067b03f1f9446bd6793c0eb321a7d61b826c1ceda`. There is no module-size cap in the
 owner's quoted limits.
 
 ## Native observations
@@ -25,12 +25,12 @@ all compiler phases, write preparation and cleanup. The raw observations retain 
 
 | Capsules | Outcome | Read | Check | Write | Whole call |
 |---:|---|---:|---:|---:|---:|
-| 2,000 | accepted | 0.028727 | 0.697564 | 0.000040 | 0.758647 |
-| 2,000 | refused | 0.030806 | 0.659687 | skipped | 0.718889 |
-| 10,000 | accepted | 0.139903 | 3.623208 | 0.000050 | 3.950786 |
-| 10,000 | refused | 0.142046 | 3.160991 | skipped | 3.455777 |
-| 50,000 | accepted | 0.674709 | 16.325661 | 0.000048 | 17.784830 |
-| 50,000 | refused | 0.790635 | 18.506207 | skipped | 20.239521 |
+| 2,000 | accepted | 0.034958 | 0.833010 | 0.000051 | 0.906472 |
+| 2,000 | refused | 0.035408 | 0.939198 | skipped | 1.009864 |
+| 10,000 | accepted | 0.173616 | 3.732609 | 0.000046 | 4.077513 |
+| 10,000 | refused | 0.191554 | 4.057396 | skipped | 4.437426 |
+| 50,000 | accepted | 0.910915 | 19.037072 | 0.000048 | 20.790052 |
+| 50,000 | refused | 0.785953 | 17.627906 | skipped | 19.193482 |
 
 Memory in MiB (1 MiB = 1,048,576 bytes). Read/check/write columns are peak live Rust heap allocations, including
 the retained table baseline, excluding allocator overhead and stacks. The last column is the call-only sampled
@@ -39,24 +39,47 @@ can be missed. A refused call never enters the write phase. Each value is the me
 
 | Capsules | Outcome | Read heap | Check heap | Write heap | Sampled RSS |
 |---:|---|---:|---:|---:|---:|
-| 2,000 | accepted | 18.7 | 75.4 | 55.7 | 95.8 |
-| 2,000 | refused | 18.7 | 73.8 | skipped | 94.1 |
-| 10,000 | accepted | 85.6 | 340.4 | 254.5 | 397.3 |
-| 10,000 | refused | 85.6 | 333.9 | skipped | 390.6 |
-| 50,000 | accepted | 420.3 | 1685.2 | 1247.6 | 1917.5 |
-| 50,000 | refused | 420.3 | 1633.3 | skipped | 1868.3 |
+| 2,000 | accepted | 18.7 | 75.4 | 55.7 | 95.9 |
+| 2,000 | refused | 18.7 | 73.8 | skipped | 94.0 |
+| 10,000 | accepted | 85.6 | 340.4 | 254.5 | 396.6 |
+| 10,000 | refused | 85.6 | 333.9 | skipped | 390.1 |
+| 50,000 | accepted | 420.3 | 1685.2 | 1247.6 | 1921.8 |
+| 50,000 | refused | 420.3 | 1633.3 | skipped | 1868.6 |
+
+## Round 2 transport checks
+
+An offline sweep used the exported measurement fixtures and `load_requests`, serialized each full HTTP argument
+body, decoded both JSON layers, and reconstructed every source. Names, source order, text and UTF-8 offsets all
+matched the originals. These observations exercise the real fixture sizes without sending HTTP requests.
+
+| Capsules | Source documents | Load requests | Largest encoded body (bytes) |
+|---:|---:|---:|---:|
+| 2,000 | 59 | 62 | 524,288 |
+| 10,000 | 61 | 82 | 524,288 |
+| 50,000 | 71 | 179 | 524,288 |
+
+The maintained Python regressions cover encoded-body bounds, escaped/multibyte text, a disposable config on every
+CLI call and comparisons against both memory limits. The native reducer regression compares chunked and ordinary
+table contents, rejects incorrect offsets and interleaved sources, prevents incomplete sealing, and injects a
+write failure during continuation. These checks do not replace the lead's live host rerun.
 
 ## Limits and decision for ARC-0014
 
-The owner's answer to shared item 1, quoted in ticket 550 and the Fork's low-latency guide, gives approximately
-60 s CPU/fuel per reducer call, 1 GiB linear memory per instance, and no module-size cap. Fuel or memory exhaustion
+Build 94 has approximately 60 s CPU/fuel per reducer call, 1 GiB linear memory per instance, and no module-size cap,
+as quoted in ticket 550 and the Fork's low-latency guide. The lead's later amendment announces 2 GiB per instance
+in a coming Fork build; it is not established as live here. The fuel budget is unchanged. Fuel or memory exhaustion
 aborts the call and its transaction. Native wall time is not host fuel, and native heap/RSS is not Wasm linear memory.
 
-| Capsules | Native comparison with the quoted numbers | Does the Fork call fit? |
-|---:|---|---|
-| 2,000 | Both workloads have median wall time below 60 s and sampled RSS below 1 GiB. | Unknown: the lead must run the build-94 probe. |
-| 10,000 | Both workloads have median wall time below 60 s and sampled RSS below 1 GiB. | Unknown: the lead must run the build-94 probe. |
-| 50,000 | Both workloads have median wall time below 60 s; both native requested heap and sampled RSS exceed 1 GiB. | Unproven, with a memory concern requiring a host measurement. Native memory alone cannot establish a Wasm failure. |
+| Capsules | Native comparison | Build 94: 1 GiB | Announced build: 2 GiB |
+|---:|---|---|---|
+| 2,000 | Both workloads have median wall time below 60 s and sampled RSS below both memory limits. | Lead-reported calls on the earlier module fit; the revised chunk loader still needs a host rerun. | Reported 59.3 MiB is below 2 GiB, but the future build is untested. |
+| 10,000 | Both workloads have median wall time below 60 s and sampled RSS below both memory limits. | Unknown: loading hit HTTP 413 before this fix; rerun required. | Unknown: no host measurement; rerun with the new CLI when live. |
+| 50,000 | Both workloads have median wall time below 60 s; native requested heap and sampled RSS exceed 1 GiB but remain below 2 GiB. | Unproven, with a native memory concern. A Wasm failure is not inferred. | Unknown: native memory below 2 GiB does not establish linear-memory or fuel compliance. |
+
+The lead reported three build-94 runs of the earlier module at 2,000 capsules: accepted calls took 0.989–1.194 s,
+refused calls 1.034–1.087 s, and peak linear memory was 59.3 MiB. These are the ticket amendment's observations,
+not new seat measurements. At 10,000 capsules, HTTP 413 blocked loading; 10,000 and 50,000 host calls remain
+unmeasured. Round 2 adds a disposable CLI login configuration and encoded-body-bounded chunks for the rerun.
 
 **Do not accept ARC-0014 as proven by these native results.** Its revision-4 design needs a compiler API that
 exports/restores checked summaries and advances them with an accepted change in the same transaction. That API
@@ -67,7 +90,8 @@ single writer lock. Even passing the host fuel limit would not make that the sho
 guide calls for.
 
 Persisted state is capsules, locale entries, original document placement/templates, world revision and the sealed
-loading state. The schema set is compiled into the module. Parsed schemas, documents, dependency closure, ports,
+loading state. An unfinished source is retained in one pending document row during chunked loading and must be
+completed before sealing. The schema set is compiled into the module. Parsed schemas, documents, dependency closure, ports,
 provenance and phase caches are rebuilt on each call, with no checked session kept globally between calls.
 No resolved setting values are stored as cache copies. Source inspection and these observations support the
 persisted-summary API work before the full store; the API change belongs to a compiler ticket.

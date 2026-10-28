@@ -153,6 +153,50 @@ fn incomplete_and_refused_loads_cannot_be_applied() {
     assert!(load_world_batch(&mut store,&json!([["bad","{\"schema\":\"unknown\"}"]]).to_string(),true).is_err());
     assert_eq!(store,before);
 }
+#[test]
+fn chunked_loading_preserves_named_documents_and_refuses_bad_continuations() {
+    let world = generated(500);
+    let mut sources: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+    sources.push(("unicode-source.json".into(), json!({"schema":"capsuleer/text@1","locale":"en-GB","entries":{"spike.chunk.title":"雪🙂".repeat(500)}}).to_string()));
+    let mut expected = MemoryStore::default();
+    load_world_batch(&mut expected,&json!(sources).to_string(),true).unwrap();
+    let mut store = MemoryStore::default();
+    let mut probed = false;
+    for (name, text) in &sources {
+        let characters: Vec<_> = text.chars().collect();
+        let chunks: Vec<String> = characters.chunks(1024).map(|c| c.iter().collect()).collect();
+        let mut offset = 0;
+        for (index, chunk) in chunks.iter().enumerate() {
+            let batch = json!({"name":name,"offset":offset,"text":chunk,"last":index+1==chunks.len()}).to_string();
+            if offset > 0 && !probed {
+                let before = store.clone();
+                for bad in [json!({"name":name,"offset":offset+1,"text":chunk,"last":false}),
+                            json!({"name":"another-source","offset":offset,"text":chunk,"last":false})] {
+                    assert!(load_world_batch(&mut store,&bad.to_string(),false).is_err());
+                    assert_eq!(store,before);
+                }
+                assert!(load_world_batch(&mut store,"[]",true).is_err());
+                assert_eq!(store,before);
+                assert!(apply_change_set(&mut store,"trial","{}",&mut NoMeter).is_err());
+                store.fail_after = Some(1);
+                let failing = store.clone();
+                assert!(load_world_batch(&mut store,&batch,false).unwrap_err().contains("rolled back"));
+                assert_eq!(store,failing);
+                store.fail_after = None;
+                probed = true;
+            }
+            load_world_batch(&mut store,&batch,false).unwrap();
+            offset += chunk.len();
+        }
+    }
+    assert!(probed);
+    load_world_batch(&mut store,"[]",true).unwrap();
+    assert_eq!(store,expected,"chunk transport must preserve every source name, slot and reconstructed document");
+    let trial = change(&world,false).to_string();
+    assert_eq!(apply_change_set(&mut store,"change-ten",&trial,&mut NoMeter),
+               apply_change_set(&mut expected,"change-ten",&trial,&mut NoMeter));
+    assert_eq!(store,expected);
+}
 /// One fresh process and held table baseline per call. The Python driver retains every completed observation.
 #[test]
 #[ignore]

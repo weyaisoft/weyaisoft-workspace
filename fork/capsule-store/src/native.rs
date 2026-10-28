@@ -11,6 +11,7 @@ pub struct MemoryStore {
 }
 impl Backend for MemoryStore {
     fn world(&self) -> World { self.metadata.clone() }
+    fn document(&self, ordinal: u64) -> Option<Document> { self.documents.get(&ordinal).cloned() }
     fn rows(&self) -> Rows { Rows { documents:self.documents.values().cloned().collect(), capsules:self.capsules.values().cloned().collect(), text:self.text.values().cloned().collect() } }
     fn capsule(&self,id: &str) -> Option<Capsule> { self.capsules.get(id).cloned() }
     fn text(&self,id: &str) -> Option<TextEntry> { self.text.get(id).cloned() }
