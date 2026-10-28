@@ -185,6 +185,7 @@ patterns:
       - On 2026-10-27 tickets 94 and 117 had to come back as integration tickets (110, 135) after main moved under them; textual merges of the trace map left duplicate entries (cap-dev's lesson on ticket 103, and the lead's on PR 50); a canonical image fixture failed on a CRLF checkout (ticket 117 review).
       - Tickets 103 and 158 both changed the one-line app image fixtures, so git couldn't merge them; the lead merged them field by field from the three index stages and re-derived the schema digest, which changed as designed because 103's schemas are reachable from the images.
       - Ticket 188 changed the trace schema that ticket 181's generated types and test are built from. The drift check failed at integration, as designed, and the types were regenerated and one test expectation updated in the merge.
+      - 2026-10-28 - a clean textual merge isn't a passing merge. Ticket 326's new test passed on its own branch, but GitHub runs CI on the PR merged with main, where ticket 332's new access rule refused the test's trace. The round that brings main in must run the full cargo test on the merged branch, not only resolve the map; the lead now asks for that in every merge-round note.
   - id: references_by_name_not_position
     name: Refer to catalogue entries by name, never by position
     context: Formats that point into the catalogue (the app image, sources, maps) and a catalogue that keeps growing.
