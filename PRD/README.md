@@ -1,4 +1,4 @@
-<!-- trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0006 REQ-0006 ARC-0006 IMP-0006 -->
+<!-- trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0004 REQ-0004 ARC-0004 IMP-0004 -->
 # Planning and traceability
 
 Every substantive planning entry is an item with a permanent ID. Each item is
@@ -184,22 +184,50 @@ git config core.hooksPath .githooks
 
 `pre-commit` refuses staged lines or files that look like secrets. `pre-push` runs the two checks above when the
 pushed commit is the clean checked-out HEAD. Both use this environment's Python and stop if it is missing.
+
+Register the file map's merge driver once per clone as well. `.gitattributes` already sends `PRD/traceability.yaml`
+to it, and the clone's config applies to every worktree, seat checkouts included. Give the environment's Python by
+its absolute path (`.../temp/traceability-venv/bin/python` on Linux), since worktrees have no `temp/` venv of their
+own:
+
+```powershell
+git config merge.tracemap.name "PRD/traceability.yaml entry-by-entry merge"
+git config merge.tracemap.driver "D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B scripts/merge_trace_map.py %O %A %B"
+```
+
+`scripts/merge_trace_map.py` merges the map entry by entry, keyed by path, so tickets that map different files no
+longer conflict there. One side's addition, change or deletion is taken, untouched entries are copied byte for byte
+in their existing order, and theirs' new entries go after the entry they follow on their side. When both sides
+changed an entry's `reviewed_sha256` differently (both changed the file, and Git merged the file itself), the merged
+entry gets `reviewed_sha256: null` and the driver names it: run `scripts/update_trace_hashes.py` after the merge;
+the validator refuses the null until then. Anything else changed differently on both sides, a deletion against a
+change, or a different `schema_version` or other top-level key is a real conflict: that entry alone gets standard
+conflict markers and the merge stops for you to resolve it. Without the registration Git falls back to its line
+merge. GitHub's own merges, its "Update branch" button included, never run merge drivers, so bring main into a
+branch locally with `git merge`.
+The driver preserves existing entry bytes, including their line endings; generated blocks use LF. Scratch merge
+tests write Git control files with explicit LF and check raw output bytes on Windows too. The lead registers the
+driver in the shared clone at sign-off; seats test it in scratch repositories without changing shared Git config.
 Fetch the base branch before comparing. Without `--base`, validation explicitly
 reports that it did not check history. The CI workflow supplies the PR base SHA,
 runs validation before the test suites, and stops on the first
 failing check. Update the direct requirements and lock together when changing
 dependencies, then verify them in a clean environment.
 
-`Traceability` runs on PR updates. Validation and the Python suite always run.
-Cargo and Node run only when the diff from the PR base touches `crates/`, `vendor/`,
-root `Cargo.*` files, `.cargo/`, `capsuleer-schemas/` or `tools/`. Deleted paths count,
+`Traceability` runs on PR updates and pushes to main. Validation and the Python suite always run.
+On PRs, Cargo and Node run only when the diff from the PR base touches `crates/`, `vendor/`,
+root `Cargo.*` files, `.cargo/`, `capsuleer-schemas/`, `tools/`, `.github/`,
+`scripts/ci_paths.py` or `scripts/tests/test_ci_paths.py`. Deleted paths count,
 including a source renamed outside these directories; a failed diff fails the job.
 The pip cache follows `scripts/requirements.lock`. The Cargo target cache follows
 the runner OS, full Rust compiler identity and `Cargo.lock`, with a new entry per
-revision and reuse of compatible entries. The duplicate main-push run is removed:
-local protection records require the PR's `Traceability` check, and no other
-workflow in this checkout depends on the push run. Live protection settings and
-the first Actions run still need the lead's check when account access resumes.
+revision and reuse of compatible entries. Pushes to main run every step without
+consulting the path filter, and validate revisions against the previous main SHA.
+Per the lead's round-two update, main no longer requires PR branches to be up to
+date before merging (`strict=false`); full push checks catch failures caused by
+combining merges. Workflow and filter changes also run every PR step so changes
+to the CI routing exercise the Cargo cache and toolchain setup. The lead checks
+the next live Actions run; local tests cannot establish cache reuse or minutes saved.
 
 The CI job is named `Traceability`. It becomes a merge gate only after GitHub
 branch protection or a ruleset requires that check. Local checks and workflow

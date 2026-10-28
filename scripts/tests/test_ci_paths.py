@@ -18,9 +18,25 @@ from git_test_support import isolate_git_environment
 
 class PathTests(unittest.TestCase):
     def test_records_only_and_empty_changes_skip_compiled_checks(self):
-        for paths in ([], ["memory.yaml", "PRD/traceability.yaml"], ["README.md", "scripts/ci_paths.py"]):
+        for paths in ([], ["memory.yaml", "PRD/traceability.yaml"], ["README.md", "scripts/update_trace_hashes.py"]):
             with self.subTest(paths=paths):
                 self.assertFalse(ci_paths.needs_compiled_checks(paths))
+
+    def test_github_configuration_runs_every_step(self):
+        self.assertTrue(ci_paths.needs_compiled_checks([".github/workflows/traceability.yml"]))
+
+    def test_filter_changes_run_every_step(self):
+        self.assertTrue(ci_paths.needs_compiled_checks(["scripts/ci_paths.py"]))
+
+    def test_filter_test_changes_run_every_step(self):
+        self.assertTrue(ci_paths.needs_compiled_checks(["scripts/tests/test_ci_paths.py"]))
+
+    def test_main_push_bypasses_the_diff_even_for_records_only_changes(self):
+        with patch.object(ci_paths, "changed_paths", return_value=["memory.yaml"]) as diff:
+            with patch("builtins.print") as output:
+                self.assertEqual(ci_paths.main(["--event", "push", "--base", "previous-main"]), 0)
+            diff.assert_not_called()
+            output.assert_called_once_with("compiled=true")
 
     def test_crate_schema_and_every_other_compiled_input(self):
         for path in ("crates/capsule-compiler/src/lib.rs", "capsuleer-schemas/schemas/capsule.schema.json",
@@ -43,9 +59,15 @@ class PathTests(unittest.TestCase):
 
     def test_workflow_keeps_required_job_and_unconditional_python_gates(self):
         workflow = yaml.load((ROOT / ".github/workflows/traceability.yml").read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
-        self.assertEqual(set(workflow["on"]), {"pull_request"})
+        self.assertEqual(set(workflow["on"]), {"pull_request", "push"})
+        self.assertEqual(workflow["on"]["push"]["branches"], ["main"])
         job = workflow["jobs"]["traceability"]
         self.assertEqual(job["name"], "Traceability")
+        selection = next(step for step in job["steps"] if step.get("id") == "paths")
+        self.assertEqual(selection["env"]["TRACE_EVENT"], "${{ github.event_name }}")
+        self.assertIn('--event "$TRACE_EVENT"', selection["run"])
+        self.assertEqual(selection["env"]["TRACE_BASE"], "${{ github.event.pull_request.base.sha || github.event.before }}")
+        self.assertNotIn("if", selection)
         for step in job["steps"]:
             self.assertNotIn("continue-on-error", step)
             if "uses" in step:
@@ -55,6 +77,8 @@ class PathTests(unittest.TestCase):
                 self.assertEqual(step.get("if"), "steps.paths.outputs.compiled == 'true'")
             if "validate_traceability.py" in run or "unittest discover" in run:
                 self.assertNotIn("if", step)
+            if "validate_traceability.py" in run:
+                self.assertEqual(step["env"]["TRACE_BASE"], selection["env"]["TRACE_BASE"])
 
 
 class GitDiffTests(unittest.TestCase):

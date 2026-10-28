@@ -7199,7 +7199,19 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: 0047f78757345fd5697ed7d945bf14f9598921460d49062c916794532bd6a6f6
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Ticket 500 - sends PRD/traceability.yaml to the tracemap merge driver (revision 1).
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Ticket 500 - file-map merges go through the documented driver (revision 1).
+  - id: ARC-0004
+    reviewed_revision: 2
+    review_note: Ticket 500 - the attribute that selects scripts/merge_trace_map.py (revision 2).
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Ticket 500 - maps the trace map to merge=tracemap (revision 2).
+  reviewed_sha256: fb0008a40efde63743b66e37e46efdb2859001e3abaf68ceef51bacf6e71649a
 - path: .githooks/pre-commit
   role: implementation
   mode: inline
@@ -7257,8 +7269,8 @@ files:
 - path: .github/workflows/traceability.yml
   role: support
   mode: inline
-  reason: Required PR check with unconditional validation/Python gates, path-filtered Cargo/Node steps
-    and lock/toolchain-keyed caches; avoids the duplicate protected-main push run.
+  reason: Required check with unconditional validation/Python gates, path-filtered PR Cargo/Node steps
+    and lock/toolchain-keyed caches; main pushes and CI configuration changes run every step.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -7406,7 +7418,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed offline Rust build and corpus differential enforcement in the Traceability job
       (ticket 161).
-  reviewed_sha256: e435eb969d174b2fa8be9c7c263f37efbc7de3e44eac2c45bcb44ab7414e49e2
+  reviewed_sha256: 3f038cab6995e9083163b3369dbd1a2f4225b69bed403a929b56d650984d0549
 - path: .gitignore
   role: support
   mode: inline
@@ -7513,6 +7525,7 @@ files:
   - Cargo.toml
   - crates/capsule-compiler/Cargo.toml
   - crates/capsule-compiler-wasm/Cargo.toml
+  - crates/capsule-runtime/Cargo.toml
   - crates/capsule-types/Cargo.toml
   references:
   - id: BRN-0007
@@ -7583,7 +7596,7 @@ files:
     reviewed_revision: 1
     review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
       reviewed against revision 1.
-  reviewed_sha256: 07c8be25bd7085d24033a9658dfc97715a06d5889f4704220c261dfbd1746c10
+  reviewed_sha256: 61bab2221562c022ee21a1ef10ea85f77acd74c341a94202e626711b042240ca
 - path: Cargo.toml
   role: implementation
   mode: inline
@@ -7673,8 +7686,8 @@ files:
 - path: PRD/README.md
   role: support
   mode: inline
-  reason: Repository infrastructure and documented CI routing/cache boundaries, including the recorded
-    PR protection basis for removing duplicate main-push checks and unavailable live verification.
+  reason: Repository infrastructure, PR CI routing and unconditional main-push checks; merge-driver registration
+    by the lead and byte-preserving trace-map merges on Windows and Linux.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -7700,7 +7713,19 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: 90aa07f5a2da8af7b9c9248c21fade0af19eb842eba422afed978b224e7d2275
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Ticket 500 - documents the file map's merge driver (revision 1).
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Ticket 500 - registration, hash-only merges and GitHub's limits (revision 1).
+  - id: ARC-0004
+    reviewed_revision: 2
+    review_note: Ticket 500 - how scripts/merge_trace_map.py is registered and behaves (revision 2).
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Ticket 500 - setup commands beside core.hooksPath (revision 2).
+  reviewed_sha256: 48b1691e8fafca88fa9dbea6ef8d34eac1be049496c6c796f8f8c41c3a6cb78c
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -60674,7 +60699,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the section documents.
-  reviewed_sha256: 6d007de9142826bb9d0defea44a9ac92adc7f8f9ea04890f5c18cdf0dea02ed9
+  reviewed_sha256: e233ecd9629563d37bad9183f340847eb212e22d64300cd6d9f800b125684338
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -61527,7 +61552,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the library generates.
-  reviewed_sha256: 4bf1c9beb31754ee052d6505ab7996e8db292b468738f93b54a148d6a7f7732e
+  reviewed_sha256: 3f43c7a97ae6af1ed5fa5b4ca4cc99e342f485da13f0a7bdf2efdc778d3010b7
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -62210,7 +62235,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 21bd8d995a6f9f6a1d0c8d6181263a9c3a1d58476d51a995f44e2260421c4f9d
+  reviewed_sha256: 8897391ea3702a3b40c4c97ddb052135de2a68395d202156428504cb5b9662e2
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -62449,6 +62474,160 @@ files:
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
   reviewed_sha256: 1e9aa69e020d08758c1aa78c5c4e44b1357ebbf0a85a82517330502a4c9fb5b8
+- path: crates/capsule-compiler/tests/app_image.rs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016
+    BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0007 REQ-0011
+    REQ-0012 REQ-0014 REQ-0023 REQ-0024 ARC-0011 IMP-0009 TST-0007 ARC-0018 BRN-0008 BRN-0009 BRN-0017
+    BRN-0020 BRN-0023 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0039 IMP-0022 REQ-0025
+    REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 TST-0026).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  reviewed_sha256: d75ff5cd3da9eea50a849aca613208b68f113d110c6e414afc542bc564068b26
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
@@ -62686,6 +62865,293 @@ files:
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
   reviewed_sha256: 3e22a133fb0079b6f5365b16f16dbed6e00639bd257c4580aeca338c1a21ca3a
+- path: crates/capsule-compiler/tests/matrix_views.rs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (ARC-0023 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012
+    BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025
+    BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
+    IMP-0028 REQ-0050 TST-0035).
+  references:
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0028
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: TST-0035
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: a7e28d18b2c3203be75324945ba5d95b87ad37aca35a8a4428a75edf4f210581
+- path: crates/capsule-compiler/tests/renderer_props.rs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016
+    BRN-0019 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0023
+    REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 ARC-0012 ARC-0018 IMP-0022
+    TST-0009).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: TST-0009
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: 1b4f6e48cf42fd43d8d1976a81e5760a10c65814f051d9deb1cd4d55ad524d73
+- path: crates/capsule-compiler/tests/support/mod.rs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016
+    BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0007 REQ-0011
+    REQ-0012 REQ-0014 REQ-0023 REQ-0024 ARC-0011 IMP-0009 TST-0007).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: 26cff3229431f10050ec6e31ac433857aef9ab087af6d3f439e7bbe1f391d34c
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -63109,6 +63575,1026 @@ files:
     review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
       mode constant.
   reviewed_sha256: 3af378e8a140e7223d90aefacafd719321528b677539ef921b24847cecca10a7
+- path: crates/capsule-runtime/Cargo.toml
+  role: implementation
+  mode: inline
+  reason: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 379 - manifest of the runtime crate; the compiler is only a test dependency.
+  reviewed_sha256: a850cdf7609e1f1e6e14459c5959add8077a59c4ff8181043b31e42a0fb9b986
+- path: crates/capsule-runtime/README.md
+  role: support
+  mode: inline
+  reason: Ticket 457 - records that the runtime landed through ticket 457 from ticket 379's signed-off
+    commit bfdd143.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
+  reviewed_sha256: 9ae555d98a8129faa80235f3ec122962e3132a369b82c651eb4599e269d76d2a
+- path: crates/capsule-runtime/src/digest.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  reviewed_sha256: ae390ede5b26b0089eaf12dee896cc7fa3852e5c72fee63fdf4a9b6306028867
+- path: crates/capsule-runtime/src/lib.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  reviewed_sha256: b30a4893b17c3d2babcacfc8f4f770ecd5b4f8c7dffea39ccd2ec28b59bb93a8
+- path: crates/capsule-runtime/src/ops.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 379 - each program op's results, with unknown and error carried through.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 379 - each program op's results, with unknown and error carried through.
+  reviewed_sha256: dd3a9c5bd15e086cb8fbfc5360e7d04c6df4b7e09be149ae03ef1916d06c6b72
+- path: crates/capsule-runtime/src/time.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
+  reviewed_sha256: b69c105c63d431e8b373ef694695c6c472dee683d3a2a2e87d44761bb1e5e327
+- path: crates/capsule-runtime/src/value.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  reviewed_sha256: d15a7239d1ff2c37c54724a66205587cd1408878bea4429b465300e7380166bb
+- path: crates/capsule-runtime/tests/corpus.rs
+  role: test
+  mode: inline
+  reason: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice, alike.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
+      alike.
+  reviewed_sha256: 9117b60017c26fb8f2a7e29de77a16f97da9e2065b13d7d0249226901366ee4f
+- path: crates/capsule-runtime/tests/evaluate.rs
+  role: test
+  mode: inline
+  reason: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused mismatches.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
+      mismatches.
+  reviewed_sha256: 379795381614aecf74a30070ed2b3e1781a5d6911a16a347463d5f36d0061783
 - path: crates/capsule-types/Cargo.toml
   role: implementation
   mode: inline
@@ -63752,7 +65238,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 1e00ca7b7480a9c7cc948562fbfa9b3ebc90b10c62cc2a31adce717f43383cd9
+  reviewed_sha256: 31dc7c9386f5effffa3fd8749d041cb751b42f8f5d51acbe8d8d81ee5af77ba7
 - path: memory.yaml
   role: support
   mode: inline
@@ -63881,8 +65367,8 @@ files:
 - path: scripts/ci_paths.py
   role: implementation
   mode: inline
-  reason: Classifies the PR-base Git diff for compiled CI checks, preserving deleted/renamed source paths
-    and failing the step if comparison fails.
+  reason: Classifies the PR-base Git diff, including CI configuration and filter changes; main pushes
+    bypass filtering. Preserves deleted/renamed source paths and fails on comparison errors.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -63896,7 +65382,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Ticket 512 - standard-library diff helper controls existing Cargo/Node workflow steps.
-  reviewed_sha256: 791cf08e9dad0a5dcfbc6b4f93d001161cca37a50693c4c3e68f7d8203e82995
+  reviewed_sha256: cc4628cb68e2874c3ab518532856bb0bea7a51fbbffa93b3a02d1afa32a532ca
 - path: scripts/git_hooks.py
   role: implementation
   mode: inline
@@ -63973,6 +65459,25 @@ files:
     reviewed_revision: 1
     review_note: Ticket 96 - the mapper follows the validator's vendored coverage rule (revision 1).
   reviewed_sha256: c5444826948cbb15ba421882abe8bf9cf7e86745606a0d4155cd08e31e06b885
+- path: scripts/merge_trace_map.py
+  role: implementation
+  mode: inline
+  reason: Git merge driver keyed by path, with explicit newline output that preserves untouched entry
+    bytes and avoids Windows text translation.
+  references:
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Ticket 500 - keeps the file map true when parallel tickets merge (revision 1).
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Ticket 500 - a file-map merge stays checkable; real conflicts are marked per entry.
+  - id: ARC-0004
+    reviewed_revision: 2
+    review_note: Ticket 500 - reuses the validator's YAML loader and writes in the hash script's format.
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Ticket 500 - records tooling beside map_new_files.py; leaves hashes to the refresh.
+  reviewed_sha256: 64e8eb4abbc455302d5924f6d5790a4bbfd03f05858463c1a2c6aca7a5dafbc9
 - path: scripts/requirements.lock
   role: support
   mode: inline
@@ -64166,8 +65671,8 @@ files:
 - path: scripts/tests/test_ci_paths.py
   role: test
   mode: inline
-  reason: CI routing tests cover records, crate, schema and mixed changes, real Git renames/deletions,
-    comparison failure, hidden processes and preservation of unconditional required workflow gates.
+  reason: CI routing tests cover records, source and CI configuration changes, unfiltered main pushes,
+    real Git renames/deletions, comparison failure, hidden processes and unconditional workflow gates.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -64184,7 +65689,7 @@ files:
   - id: TST-0001
     reviewed_revision: 1
     review_note: Ticket 512 - routing regressions retain validation coverage and the required job name.
-  reviewed_sha256: bbca8b52552234fd4c7079bda2700ea9d89a034a9b81d1138e4c1b779fef1363
+  reviewed_sha256: 131e046b33abf7dbf6f7a0ebd45ddb231947182cefd8054aaeb209a546d2eaaa
 - path: scripts/tests/test_git_hooks.py
   role: test
   mode: inline
@@ -64283,6 +65788,28 @@ files:
     reviewed_revision: 1
     review_note: Ticket 96 - regression test for the vendored mode against revision 1.
   reviewed_sha256: 759a3a81d98f12318ea3e6e05be3ca0383291ea1aefaf9c423fef089b0c7dec7
+- path: scripts/tests/test_merge_trace_map.py
+  role: test
+  mode: inline
+  reason: Real scratch-repository merges including the 477/457 history, LF-only Git control files and
+    byte-exact preservation of untouched LF and CRLF map entries.
+  references:
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Ticket 500 - checks the file map survives parallel tickets' merges (revision 1).
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Ticket 500 - clean, conflicting and hash-only merges, then validation (revision 1).
+  - id: ARC-0004
+    reviewed_revision: 2
+    review_note: Ticket 500 - drives the script through Git's merge driver interface (revision 2).
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Ticket 500 - covers the driver, including the real 477/457 merge (revision 2).
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: Ticket 500 - records-tooling acceptance tests; revision 3 doesn't name the driver yet.
+  reviewed_sha256: 5f8693ba7c109ffef10fe27c164fe8afffdc3db09999f4a7afe69174001aa636
 - path: scripts/tests/test_session_brief.py
   role: test
   mode: inline
