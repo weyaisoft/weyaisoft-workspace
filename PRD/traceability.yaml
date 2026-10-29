@@ -71807,7 +71807,8 @@ files:
 - path: fork/capsule-store/README.md
   role: support
   mode: inline
-  reason: S4 reducer contract, offline commands, state rebuild and lead-only host probe.
+  reason: S4 reducer contract, offline commands, checked-session evidence and the lead-only host probe.
+    Ticket 721 round 3 points to the complete integrated-source matrix and explains normalized hashes.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -71889,7 +71890,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
-  reviewed_sha256: b7741c98f770922cab583f06c532b6567041d3bdda90b85b67158f8384ec504a
+  reviewed_sha256: 1b86deab9ee038dab43f40e86b8e022c4d3d988ecf7c8b5d9110f2b48ad27b54
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -72022,7 +72023,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 550 - S4 native call timing, per-phase heap and sampled RSS with retained observations.
-  reviewed_sha256: ab44cc5112ef771a5a607417ac8dc02004be6ae26e3af934e7c000ddf1320b45
+  reviewed_sha256: 689405b23e46863b22b4e7ce42de82116140dedd79e9fb43999842db59dcf40b
 - path: fork/capsule-store/results-checked-session-deferred.json
   role: support
   mode: generated
@@ -72328,6 +72329,85 @@ files:
     reviewed_revision: 4
     review_note: Ticket 721 - retain the reproduction evidence for the lead's host probe.
   reviewed_sha256: 08eede290e8e1f4093fada6b9f08177abcf7c7f40e5f7b76da812e481524a051
+- path: fork/capsule-store/results-checked-session-round3-complete.json
+  role: support
+  mode: generated
+  reason: Ticket 721 round 3 complete warm and restart matrix on the integrated source, bound to raw and
+    CRLF-normalized source hashes; earlier and interrupted observations remain separate evidence.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/Cargo.lock
+  - crates/capsule-compiler/src/checkpoint.rs
+  - crates/capsule-compiler/src/resolve.rs
+  - crates/capsule-compiler/src/incremental.rs
+  - crates/capsule-compiler/src/text.rs
+  - crates/capsule-compiler/src/confidentiality.rs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 721 round 3 - compare every measured report with the compiler reference.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 721 round 3 - measure accepted commits and refusals with warm and restored state.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 721 round 3 - measure foreground writes separately from scheduled checkpoint persistence.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 721 round 3 - retain reproducible evidence for the lead's host probe.
+  reviewed_sha256: f148c8b99e1a8c7f61d63e97c82cff65abfbb04d32722f209290fed9d9aa79a2
 - path: fork/capsule-store/results-checked-session-round3.json
   role: support
   mode: generated
@@ -72406,7 +72486,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 721 round 3 - retain reproducible evidence for the lead's host probe.
-  reviewed_sha256: null
+  reviewed_sha256: 75b1908623800606f4a9d04fce80087265280827e8f633b151d49667fd83883d
 - path: fork/capsule-store/results-checked-session.json
   role: support
   mode: generated
@@ -72803,8 +72883,8 @@ files:
 - path: fork/capsule-store/results.md
   role: support
   mode: inline
-  reason: S4 and ticket 721 evidence, retained timing attempts, and the continuation's saved-summary scope
-    blocker.
+  reason: S4 and ticket 721 evidence, retaining earlier attempts and the complete round 3 timing matrix
+    with source-hash reconciliation against committed files on the integrated head.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -72886,7 +72966,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
       API gap.
-  reviewed_sha256: 3c0df990b63a99c6cbcb5af48f33d3b6f5caa8bfd3067c46c32e1dd9be729494
+  reviewed_sha256: d5b70466634f6e73e41ecbd034444572e9db1526aa47f69642de5f68382129ff
 - path: fork/capsule-store/run-fork.py
   role: implementation
   mode: inline

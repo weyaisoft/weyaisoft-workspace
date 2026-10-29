@@ -294,7 +294,7 @@ Requested live heap peaked at 2,224,683,137 bytes; sampled RSS ranged from 2,693
 Use this round's completed raw file for the lead's host probe. These native measurements establish neither
 Wasm linear-memory use nor Fork reducer fuel compliance.
 
-### Round 3: integrated source, interrupted before completion
+### Earlier evidence: round 3, interrupted before completion
 
 The supervisor supplied integrated head `8699d1b14599d0c9bd2f11756898f7ca27135a7b`, whose parents are
 the reviewed `de75a437863fa7922f1a6684fe36583b76e14ae7` and main
@@ -320,3 +320,48 @@ the offline release Wasm build passed. The artifact is 4,085,426 bytes, SHA-256
 The root Cargo suite and differential, Python suite, trace hash refresh and traceability validation remain
 pending for this integrated attempt. The live Fork probe remains a lead-only open acceptance item;
 these native observations establish neither Wasm memory use nor reducer fuel compliance.
+
+### Round 3 complete: measurements bound to the integrated source
+
+The supervisor retained the interrupted work in `e7377f4c8e4dd36cbcbbb0f642a53246572b327c` and merged main
+`c1eb717de06b3c6e670a77c605f6853313d883cd` into integrated head
+`b4d28333271ba40fdbcd7677b4c8abdc8839b181`. No unresolved conflicts remain. The store and compiler advance
+implementation files match the reviewed `de75a437863fa7922f1a6684fe36583b76e14ae7` implementation.
+
+The [complete round 3 record](results-checked-session-round3-complete.json), started at
+`2026-10-29T11:50:43Z`, contains all 24 fresh observations and is marked `native_complete: true`.
+This seat ran no other test suite during the measurements. Every observation passed its compiler-report and
+commit/refusal checks. The three 50,000-capsule warm accepted calls took 0.2335207, 0.2105064 and
+0.2168772 seconds, giving a median of **0.2168772 seconds**, below the **0.5-second** target.
+Warm medians use three observations; each restart control is one observation:
+
+| Capsules | Outcome | Warm median (s) | Restart (s) |
+|---:|---|---:|---:|
+| 2,000 | accepted | 0.014392 | 0.195899 |
+| 2,000 | refused | 0.041760 | 0.215287 |
+| 10,000 | accepted | 0.047943 | 0.908659 |
+| 10,000 | refused | 0.184721 | 1.002521 |
+| 50,000 | accepted | 0.216877 | 5.009513 |
+| 50,000 | refused | 0.925726 | 5.332505 |
+
+All 27 `source_normalized_sha256` entries independently matched both the final working source files and
+their committed blobs read with `git show b4d28333271ba40fdbcd7677b4c8abdc8839b181:<path>`. The comparison
+replaces CRLF with LF and preserves every other byte. None of those source files changed in this retry;
+the pending changes add the retained results and update documentation and traceability. The driver also
+rechecked those hashes before marking the matrix complete. The original raw hashes remain in the JSON.
+
+For the warm accepted 50,000-capsule calls, checkpoint persistence after commit took 1.4832214-1.7852751
+seconds. Requested live heap peaked at 2,224,683,137 bytes; sampled RSS ranged from 2,693,468,160 to
+2,695,360,512 bytes. The freshly rebuilt release Wasm artifact is 4,085,426 bytes, SHA-256
+`3c897c30b78758fd8ab39a5f0f9c90c7f2729ce4774fd16339505ddb1517b276`.
+
+Offline verification on this integrated head passed: the store's six ordinary tests (two measurement/export
+tests ignored and run separately by the driver), the release Wasm build, all nine host-probe parser/transport
+tests, all 147 Python script tests and the root `cargo test --offline`. The root differential checked 625 cases
+with zero disagreements in 33.04 seconds. Its two optional timing tests were ignored, not run. The source-index
+allocation regression and byte-equal saved-state/next-report regression both passed in the root suite.
+
+Use the complete round 3 file for the lead's future host probe. Earlier results, including the interrupted
+round 3 file, remain historical evidence. The live Fork probe was not run: the disposable endpoints are
+offline, and production is not a substitute. These native results establish neither Wasm linear-memory
+use nor Fork reducer fuel compliance; that acceptance item remains open for ARC-0014.
