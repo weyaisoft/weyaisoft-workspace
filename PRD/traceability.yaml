@@ -10108,7 +10108,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
-  reviewed_sha256: 6095381bf7318af7d018b7b80784d6f49a1c3cfa3274a46d6a6959cd76d12beb
+  reviewed_sha256: 6102a8e78f96b4234c5749b4936022bc5760ef27b9bd9fe31c8eebe795435b7a
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -14439,7 +14439,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
-  reviewed_sha256: 18be1b9bf163edbe0dedbd4c3f022e4d4b7d40acd142c6a2dbb254fb0182dfb2
+  reviewed_sha256: 9e902bbb82b8a227f93790d5e8bd30ce4ec685554d29cd872fd448a39eee0674
 - path: app/src/keys.ts
   role: implementation
   mode: inline
