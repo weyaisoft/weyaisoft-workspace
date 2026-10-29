@@ -87,6 +87,13 @@ class StaleTests(unittest.TestCase):
         for output in ("crates/capsule-types/src/generated.rs", "crates/capsule-types/ts/capsuleer-types.ts"):
             self.assertTrue(any(output in m for m in stale), (output, stale))
 
+    def test_directory_scope_covers_inputs_and_generated_outputs(self):
+        stale = found(self.check("capsuleer-schemas/schemas/, PRD/traceability.yaml."), "stale")
+        for output in ("crates/capsule-types/src/generated.rs", "crates/capsule-types/ts/capsuleer-types.ts"):
+            self.assertTrue(any(output in m for m in stale), (output, stale))
+        self.assertEqual(found(self.check("capsuleer-schemas/schemas/, crates/capsule-types/."), "stale"), [])
+        self.assertEqual(found(self.check("capsuleer-schemas/schemas-other/."), "stale"), [])
+
     def test_emit_without_the_demo_image_and_the_frame_without_the_manual(self):
         # The other two freshness steps. Fails today: no module.
         cases = (("crates/capsule-compiler/src/emit.rs", "app/demo-image.json"),
@@ -154,6 +161,10 @@ class LinkedTests(unittest.TestCase):
         listed, _ = self.linked("IMP-0009, TST-0007", "1. TST-0007's status becomes verified.", links)
         untouched, _ = self.linked("IMP-0009", "1. The emitter carries the units.", links)
         self.assertEqual((listed, untouched), ([], []))
+
+    def test_implemented_status_change_requires_linked_item(self):
+        linked, _ = self.linked("IMP-0011", "Mark IMP-0012 implemented.", {"IMP-0011": ["IMP-0012"]})
+        self.assertTrue(any("IMP-0012" in m for m in linked), linked)
 
     def test_only_imp_and_tst_ids_are_looked_up(self):
         # Fails today: no module.

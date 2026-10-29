@@ -26,7 +26,7 @@ GENERATED = [
 ]
 ID = re.compile(r"\b(?:BRN|REQ|ARC|IMP|TST)-\d+\b")
 SECTION = re.compile(r"(?im)^\s*(?:#+\s*)?(Goal|Planning IDs|Done when|Scope|Tests|Traceability)\s*:\s*")
-PATH = re.compile(r"[\w.-]+(?:/[\w.*?+-]+)+")
+PATH = re.compile(r"[\w.-]+(?:/[\w.*?+-]+)+/?")
 
 
 def validator_impact(item):
@@ -40,7 +40,9 @@ def validator_impact(item):
 
 def matches(path, pattern):
     return fnmatch.fnmatchcase(path, pattern) or fnmatch.fnmatchcase(pattern, path) or (
-        path.endswith("/**") and pattern.startswith(path[:-2]))
+        path.endswith("/**") and pattern.startswith(path[:-2])) or (
+        path.endswith("/") and pattern.startswith(path)) or (
+        pattern.endswith("/") and path.startswith(pattern))
 
 
 def check(text, impact=None):
@@ -73,7 +75,7 @@ def check(text, impact=None):
         linked.update(impact(item))
     # Associate changes with the IDs in the same sentence or list item.
     for clause in re.split(r"[\n;]|(?<=[.!?])\s+", values["done when"]):
-        if re.search(r"\b(status|revision|revisions|revise[ds]?|verified|accepted|retired)\b", clause, re.I):
+        if re.search(r"\b(status|revision|revisions|revise[ds]?|verified|accepted|implemented|retired)\b", clause, re.I):
             for item in sorted(set(ID.findall(clause)) & linked - ids):
                 findings.append({"kind": "linked", "message": f"Planning IDs missing linked item {item} changed in Done when"})
     return findings
