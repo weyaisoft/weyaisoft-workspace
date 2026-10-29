@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0028 ARC-0012 IMP-0014 TST-0012
+// trace: REQ-0033 REQ-0036 IMP-0012 IMP-0019
 // @vitest-environment node
 // Real-browser regressions for hover bars at 1440 px: on each edge, a hover bar ordered second opens when the pointer
 // enters its zone (closed to nothing), rail or strip, exactly where it opens, and closes when the pointer leaves the
@@ -147,7 +148,9 @@ for (const rule of ['keep', 'hide', 'top', 'bottom']) test(`phone ${rule} moves 
       await expect.poll(() => bar.getAttribute('data-edge')).toBe(edge)
       const box = await bar.boundingBox(), frame = await page.locator('.frame').boundingBox()
       expect(outer[edge](box)).toBeCloseTo(outer[edge](frame), 0)
-      expect(edge === 'left' ? box.width : box.height).toBeCloseTo(200, 0)
+      // Moved to the top or bottom, the side bar fits its contents; its 200 px thickness is a width, not a height.
+      if (edge === 'left') expect(box.width).toBeCloseTo(200, 0)
+      else expect(await bar.evaluate(element => [element.style.height, element.getBoundingClientRect().height < 200])).toEqual(['', true])
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
     await page.setViewportSize({ width: 1440, height: 900 })
@@ -200,6 +203,29 @@ for (const width of [1440, 375]) test(`at ${width}px push consumes page width wh
   expect(overlap(boxes.float.bar, boxes.float.page).width).toBeGreaterThan(0)
   expect(overlap(boxes.float.bar, boxes.float.page).height).toBeGreaterThan(0)
   expect(overlap(boxes.displaced, boxes.float.page).height).toBeLessThanOrEqual(0)
+}, 60000)
+
+test('at 375 px CAS\'s navigation, moved to the bottom, lays its tabs in a row and fits them', async () => {
+  const page = await browser.newPage({ viewport: { width: 375, height: 812 } })
+  try {
+    await page.route(`${origin}/__frame__.json`, route => route.fulfill({ json: cas }))
+    await page.goto(`${origin}/?image=/__frame__.json`)
+    await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+    const layout = await page.evaluate(() => {
+      const bar = document.querySelector('[data-capsule-id="cas.navigation"]'), box = bar.getBoundingClientRect()
+      const tabs = [...bar.querySelectorAll('[data-renderer="tab"]')].map(tab => tab.getBoundingClientRect())
+      const contents = [...bar.querySelectorAll(':scope > .capsule-heading, [data-renderer="tab"]')].map(e => e.getBoundingClientRect())
+      return { edge: bar.dataset.edge, styled: bar.style.height, tops: tabs.map(tab => Math.round(tab.top)),
+        below: box.bottom - Math.max(...contents.map(rect => rect.bottom)), above: Math.min(...contents.map(rect => rect.top)) - box.top }
+    })
+    expect(layout.edge).toBe('bottom')
+    expect(layout.styled).toBe('')
+    expect(layout.tops).toHaveLength(3)
+    expect(new Set(layout.tops).size).toBe(1)
+    // No empty block: only the bar's own padding and border lie between its edges and its contents.
+    expect(layout.below).toBeLessThanOrEqual(16)
+    expect(layout.above).toBeLessThanOrEqual(16)
+  } finally { await page.close() }
 }, 60000)
 
 test.skipIf(process.env.CAPSULEER_CAPTURE !== '1')('capture the committed CAS image at desktop and phone widths', async () => {

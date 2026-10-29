@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0028 REQ-0036 ARC-0012 IMP-0012 IMP-0014
+// trace: REQ-0033 IMP-0019
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react'
 import { setting, type AppImage, type Capsule } from './image'
 
@@ -10,6 +11,9 @@ export interface Bar {
   edge: Edge; order: number; thickness: number; min: number; max: number; resizable: boolean
   show: 'always' | 'slide' | 'hover'; opens: 'selection' | 'manual'; closed: 'rail' | 'strip' | 'hidden'
   push: 'push' | 'float'; phoneHidden: boolean
+  // The phone rule moved a side bar to the top or bottom. Its thicknesses are widths, so open it fits its contents in
+  // a row, and it doesn't resize.
+  fitted: boolean
 }
 
 // The frame's live choices: the shown page, open bars, each dock's chosen child and dragged thicknesses.
@@ -79,13 +83,15 @@ function whole(capsule: Capsule, id: string, off: number): number {
 
 // A setting the bar's type turns off falls back to the catalogue default.
 export function barSettings(capsule: Capsule, phone: boolean): Bar {
-  let edge = choice(capsule, 'layout.edge', ['top', 'bottom', 'left', 'right'] as const, 'left')
+  const declared = choice(capsule, 'layout.edge', ['top', 'bottom', 'left', 'right'] as const, 'left')
   const rule = choice(capsule, 'placement.phone', ['keep', 'hide', 'top', 'bottom'] as const, 'keep')
-  if (phone && (rule === 'top' || rule === 'bottom')) edge = rule
+  const edge = phone && (rule === 'top' || rule === 'bottom') ? rule : declared
+  const fitted = edge !== declared && (declared === 'left' || declared === 'right')
   const resizable = setting(capsule, 'layout.resizable')
   if (resizable !== undefined && typeof resizable !== 'boolean') throw Error('layout.resizable must be on or off.')
   return { edge, order: whole(capsule, 'layout.edge_order', 1), thickness: whole(capsule, 'layout.thickness', 280),
-    min: whole(capsule, 'layout.min_thickness', 52), max: whole(capsule, 'layout.max_thickness', 1200), resizable: resizable === true,
+    min: whole(capsule, 'layout.min_thickness', 52), max: whole(capsule, 'layout.max_thickness', 1200), resizable: resizable === true && !fitted,
+    fitted,
     show: choice(capsule, 'behaviour.show', ['always', 'slide', 'hover'] as const, 'always'),
     opens: choice(capsule, 'behaviour.opens', ['selection', 'manual'] as const, 'manual'),
     closed: choice(capsule, 'behaviour.closed', ['rail', 'strip', 'hidden'] as const, 'rail'),
@@ -161,8 +167,8 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
   if (capsule.renderer !== 'bar') return {}
   const bar = barSettings(capsule, frame.phone), open = isOpen(id, bar, frame)
   const across = bar.edge === 'left' || bar.edge === 'right'
-  const px = form === 'rail' ? bar.min : form === 'strip' ? stripPx : frame.thickness[id] ?? bar.thickness
-  const style: CSSProperties = across ? { width: px } : { height: px }
+  const px = form === 'rail' ? bar.min : form === 'strip' ? stripPx : bar.fitted ? undefined : frame.thickness[id] ?? bar.thickness
+  const style: CSSProperties = px === undefined ? {} : across ? { width: px } : { height: px }
   const props: HTMLAttributes<HTMLElement> & Record<`data-${string}`, string> = { style, 'data-edge': bar.edge,
     'data-state': open ? 'open' : 'closed', 'data-show': bar.show, 'data-push': bar.push }
   if (bar.show === 'always') return props

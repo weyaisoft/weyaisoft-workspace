@@ -9775,7 +9775,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
-  reviewed_sha256: 7cdcba344c09167926cc8d73b71762288d07f48719a58816635bd58c025bb942
+  reviewed_sha256: b5a9429a3cc714a641ba95c0e7554f514653dd2f3512295d96f2852af0ad4c26
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -10477,7 +10477,23 @@ files:
     review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
       second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
       app.
-  reviewed_sha256: 21a699c2fb38b55b637c652dcf5deeea62fa1a3f00b129ccbcad4fb94f0b032b
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  reviewed_sha256: b38e23e1ae85989a055e95f40b81848f6e4999edaead8ea84cacd4f7f16570db
 - path: app/index.html
   role: implementation
   mode: inline
@@ -11273,6 +11289,22 @@ files:
   - id: ARC-0012
     reviewed_revision: 3
     review_note: Ticket 693 - capture the renderer's current frame layout.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
   generated_from:
   - app/cas-image.json
   - app/frame-browser.test.mjs
@@ -11281,7 +11313,7 @@ files:
   - app/src/renderers.tsx
   - app/src/image.ts
   - app/src/style.css
-  reviewed_sha256: b4fa6258a760a35c80663a53810eb964abf020740c5aeeef11c6156aceb2fa2f
+  reviewed_sha256: 218b30e5e91faf0d44e48f3b5f93af378a7bc95f682c57ea393a721f7ce57511
 - path: app/screenshots/cas-frame-375x812.png
   role: test
   mode: generated
@@ -11389,6 +11421,22 @@ files:
   - id: ARC-0012
     reviewed_revision: 3
     review_note: Ticket 693 - capture the renderer's current frame layout.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
   generated_from:
   - app/cas-image.json
   - app/frame-browser.test.mjs
@@ -11397,7 +11445,7 @@ files:
   - app/src/renderers.tsx
   - app/src/image.ts
   - app/src/style.css
-  reviewed_sha256: 3fc2068ecb4835c7ed5da8253b4ce381a08444fdf757298af9e11e9a7a87a2b6
+  reviewed_sha256: 2ae35a05c4b8eca68555a5292f05b34a0f5ff6cb84fd635df6b2bd7e9f00d5ce
 - path: app/src/App.test.tsx
   role: test
   mode: inline
@@ -11699,7 +11747,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
-  reviewed_sha256: 1f8173f0af7a9072941e2571b09cbb777a4aab8681a21c6487d4c12300057295
+  reviewed_sha256: f281470664bfe1152f2bf55abeaf89aeff60991c5d2960cf7d5c0a3fc311252c
 - path: app/src/fixtures/frame.ts
   role: test
   mode: inline
@@ -11993,7 +12041,23 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
       and phone value, dock switching and page switching on the fixture image.
-  reviewed_sha256: 32b71e3768daa76dc0afe95dba34d745ac8a9d2142d08ea90d535c9672d5eda9
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  reviewed_sha256: d3f66b0f323449071db6e5011a1fc9ee4720cc71b35f45f72cdd052f599a28fe
 - path: app/src/frame.tsx
   role: implementation
   mode: inline
@@ -12136,7 +12200,15 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
       phone settings say, docks with one child in full, and page tabs that switch the shown page.
-  reviewed_sha256: 25e5066bfc977a66ca7cc604a885177bf36a6cce2101a61ca90827f09bb44e4e
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  reviewed_sha256: f8b62b5ba315f7bd96bb106c30719b6bfe79b6ae23161489a2fb5f535c26c4c8
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -13021,7 +13093,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
-  reviewed_sha256: 78dfcc1c35bf746f2fadd8cbce729cc6c2387d7d99851d5d309a051b60da220e
+  reviewed_sha256: 21b72fd86f4051546b081e2b8b0ee84a289d6301f8ce139c94ac5e4886d1f1bc
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -13519,7 +13591,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - the contrast check computes WCAG AA ratios from the dark theme's tokens;
       switching themes, theme rules and reduced motion are later IMP-0019 work.
-  reviewed_sha256: d7ba4e8d05649e0acc60465dbe54c7adafd7b142a96a1965dd6ae0e519acef06
+  reviewed_sha256: 0c058b71a01d6d9594af44ff4384e1bc32ad347cb846bda5ce4133e4ae1ad9ce
 - path: app/src/theme.ts
   role: implementation
   mode: inline

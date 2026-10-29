@@ -2,7 +2,7 @@
 // trace: REQ-0033 IMP-0019
 import { Component, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
-import { outerParts, renderers, type Renderer } from './renderers'
+import { outerPart, renderers, type Renderer } from './renderers'
 import { designSheet, themeStyle } from './theme'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form } from './frame'
@@ -144,7 +144,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     let extra = {}
     try { extra = frameProps(image, id, form, parent, frame) } catch { /* Content reports the bad setting in place. */ }
     return <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={form}
-      data-part={outerParts[capsule.renderer]} data-part-of={id} style={style} tabIndex={0} aria-label={image.text[locale]?.[capsule.text?.title_key]?.text} {...extra}
+      data-part={outerPart(capsule.renderer, form)} data-part-of={id} style={style} tabIndex={0} aria-label={image.text[locale]?.[capsule.text?.title_key]?.text} {...extra}
       ref={element => { if (element) elements.set(id, element); else elements.delete(id) }}>
       <CapsuleBoundary key={locale} reset={capsule}>
         <Content id={id} ancestors={ancestors} form={form} />

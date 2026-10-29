@@ -90,6 +90,20 @@ test('a drawn capsule styles the parts it names; a token the theme lacks is that
   expect(screen.getAllByRole('alert')).toHaveLength(1)
 })
 
+test('a bar closed to a rail or a strip is drawn as that Design part, and its style reaches it', () => {
+  const { container } = render(<ImageView image={frameImage({
+    'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.closed': 'rail',
+      'design.parts': { rail: { base: { background: '#102030' } }, bar: { base: { background: '#405060' } } } },
+    'cas.bar.top': { 'behaviour.show': 'slide', 'behaviour.closed': 'strip', 'design.parts': { strip: { base: { background: '#203040' } } } },
+  })} />)
+  const rail = container.querySelector<HTMLElement>('[data-capsule-id="cas.bar.left"]')!
+  const strip = container.querySelector<HTMLElement>('[data-capsule-id="cas.bar.top"]')!
+  expect([rail.dataset.form, rail.dataset.part, strip.dataset.form, strip.dataset.part]).toEqual(['rail', 'rail', 'strip', 'strip'])
+  expect(getComputedStyle(rail).backgroundColor).toBe('rgb(16, 32, 48)')
+  expect(getComputedStyle(strip).backgroundColor).toBe('rgb(32, 48, 64)')
+  expect(container.querySelector<HTMLElement>('[data-capsule-id="cas.header"]')!.dataset.part).toBe('bar')
+})
+
 test('every renderer names the Design part its outer element is', () => {
   expect(Object.keys(outerParts).sort()).toEqual(catalogueRenderers.map(renderer => renderer.id).sort())
 })

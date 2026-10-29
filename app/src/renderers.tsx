@@ -25,6 +25,9 @@ export const outerParts: Record<string, string> = {
   group: 'frame', keymap: 'sheet', logic_graph: 'frame', logic_node: 'node', menu: 'menu', page: 'page',
   setting_field: 'field', tab: 'tab', table: 'frame', text: 'frame',
 }
+// A bar closed to a rail or a strip is drawn as that part instead.
+export const outerPart = (renderer: string, form: string) =>
+  renderer === 'bar' && (form === 'rail' || form === 'strip') ? form : outerParts[renderer]
 
 // head and title name the heading's Design parts: the heading itself and the title text inside it.
 function Surface({ view, head, title, children }: { view: RendererView; head?: string; title?: string; children?: ReactNode }) {

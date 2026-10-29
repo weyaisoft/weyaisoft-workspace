@@ -65,7 +65,8 @@ they're drawn on.
 
 A capsule's `design.parts` (its fixed layers, as for every setting) reaches the parts it names. Each drawn part
 is marked `data-part` with `data-part-of` naming its capsule: the outer element (`frame` for framed renderers,
-otherwise the renderer's own part such as `bar`, `tab` or `page`), the heading (`head`, `bar_head`) and its title text
+otherwise the renderer's own part such as `bar`, `tab` or `page`; a bar closed to a rail or a strip is its `rail`
+or `strip` part), the heading (`head`, `bar_head`) and its title text
 (`title`, `bar_name`, `label`), a chart's `chart`, a logic node's `port` and a menu's `item`. The capsule's own
 `<style>` element carries one rule per part and state, scoped to those attributes. `hover`, `active` and `disabled`
 are the part's own state; `focus` and `selected` are its capsule's. A `{"token": name}` value becomes
@@ -111,7 +112,9 @@ nothing) or to the bar itself (rail or strip), and that focus doesn't reopen it.
 where it went.
 - `behaviour.push`: `push` takes space beside the main area; `float` lies over it, open or closed.
 - Below 700 px wide, `placement.phone` applies: `keep` leaves the bar on its edge, `hide` removes it (and its
-  edge zone), and `top` or `bottom` moves it to that edge. Widening the window puts it back.
+  edge zone), and `top` or `bottom` moves it to that edge. Widening the window puts it back. A left or right bar
+  moved to the top or bottom lays its contents out in a row and fits them: its thicknesses are widths, so when open
+  it takes no `layout.thickness` height and has no grip. Closed, it keeps its rail or strip size.
 
 A dock shows one child in full, the first placed one until another is chosen. With `behaviour.tabs` on (the dock
 type's default), the others are compact tabs; with it off, they are 40 px icons showing the start of their title.
@@ -129,7 +132,7 @@ taken off, a hover bar ordered second and closed to nothing, a rail or a strip o
 trigger. The trigger is where the bar opens. The bar closes when the pointer leaves the app, which runs in a frame
 inside a larger page so the pointer can really leave it. The browser tests also drag each edge's grip and check
 its measured thickness and min/max clamps, check all four phone rules and widening at 375 px without horizontal
-overflow, and compare push and float geometry. The browser fixtures alter copies of the CAS image for these checks.
+overflow, check that CAS's navigation, moved to the bottom at 375 px, fits its tabs in one row, and compare push and float geometry. The browser fixtures alter copies of the CAS image for these checks.
 Hover feel under a physical mouse and slide animation still need a person's check.
 
 The screen check expects bars as they are first drawn. A bar shown always is open. A slide or hover bar closed to a
@@ -200,7 +203,7 @@ The image includes the compiler's installed example world as well as CAS; the re
 From `app/`, run `node screen-check.mjs cas-image.json` to check CAS at both widths and run the responsiveness gate.
 The screen-check script's no-argument demo remains the climate fixture.
 
-Headless Chrome captures of the committed CAS image's default view are [1440 by 900](screenshots/cas-frame-1440x900.png)
+Headless Chromium captures of the committed CAS image's default view, drawn in its dark theme, are [1440 by 900](screenshots/cas-frame-1440x900.png)
 and [375 by 812](screenshots/cas-frame-375x812.png). To refresh them, run
 `CAPSULEER_CAPTURE=1 npm test -- --bail 1 frame-browser.test.mjs -t 'capture the committed CAS image'` on Linux;
 on PowerShell set `$env:CAPSULEER_CAPTURE='1'` before the same npm command.
