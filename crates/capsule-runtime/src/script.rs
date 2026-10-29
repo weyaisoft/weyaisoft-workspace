@@ -1,3 +1,4 @@
+// trace: ARC-0011
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022
 //! Stage two: a script's run from one of its triggers, step by step along its flow (lib.rs says what it covers).
 use crate::{admit, interface, ops::Outs, recorded_time, s, value::REFUSED, Emit, Image, Ins, Inputs, PortKey, Refusal, Resolved, Runtime, Session, Stats, Value, Writes};
@@ -82,8 +83,7 @@ struct Frame {
 }
 impl Frame {
     fn new(image: &Image, script: &str, path: String, interface: BTreeMap<String, Runtime>) -> Self {
-        // A script known only through its type, with no logic of its own, may take no effects.
-        let max_effects = image.capsules[script].op["max_effects"].as_u64().unwrap_or(0);
+        let max_effects = image.capsules[script].op["max_effects"].as_u64().expect("a loaded script has a compiled effect budget");
         Self { script: script.into(), path, interface, values: BTreeMap::new(), worked: BTreeSet::new(), working: BTreeSet::new(), effects: 0, max_effects, outputs: BTreeMap::new() }
     }
     fn effect(&mut self) -> Result<(), Stop> {

@@ -1,3 +1,4 @@
+// trace: REQ-0008 REQ-0009 REQ-0010 REQ-0015 ARC-0013 IMP-0011 TST-0022
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0007 REQ-0011 REQ-0012 REQ-0014 REQ-0023 REQ-0024 ARC-0011 IMP-0009 TST-0007
 // trace: ARC-0018 BRN-0008 BRN-0009 BRN-0017 BRN-0020 BRN-0023 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0039 IMP-0022 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 TST-0026
 //! app-image.test.mjs, ported: the image schema on its examples. Each valid image passes the compiler's schema
@@ -74,7 +75,11 @@ fn effective_op(w: &World, c: &Value) -> Value {
     if c["logic"]["op"].is_object() {
         return c["logic"]["op"].clone();
     }
-    w.types.get(c["type"]["id"].as_str().unwrap_or("")).and_then(|t| t["logic"]["op"].as_str()).map_or(Value::Null, |n| json!({"name": n}))
+    w.types.get(c["type"]["id"].as_str().unwrap_or("")).and_then(|t| t["logic"]["op"].as_str().map(|n| {
+        let mut op = json!({"name": n});
+        if let Some(max) = t["logic"].get("max_effects") { op["max_effects"] = max.clone(); }
+        op
+    })).unwrap_or(Value::Null)
 }
 /// A catalogue, type or package source steps into a list by an entry's name or id, which must match one entry.
 fn at_named<'a>(doc: &'a Value, pointer: &str) -> Option<&'a Value> {
@@ -209,6 +214,9 @@ fn each_valid_image_holds_exactly_its_world() {
         for (id, entry) in image["capsules"].as_object().unwrap() {
             let c = &w.capsules[id];
             assert_eq!(&entry["declaration"], c, "{id} declaration is the capsule exactly as written");
+            let op = effective_op(&w, c);
+            assert_eq!(entry["execution"]["op"], op, "{id} keeps its effective operation and limits");
+            assert_eq!(entry["execution"].is_null(), op.is_null(), "{id} has no execution only when it has no op");
             let ty = &w.types[c["type"]["id"].as_str().unwrap()];
             assert_eq!([&entry["declaration"]["revision"], &entry["declaration"]["type"], &entry["renderer"]], [&c["revision"], &c["type"], &ty["renderer"]], "{id} identity and renderer");
             assert_eq!(entry["renderer"], compiled["capsules"][id]["renderer"]);

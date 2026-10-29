@@ -1,3 +1,4 @@
+<!-- trace: ARC-0013 IMP-0011 -->
 <!-- trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0012 BRN-0015 BRN-0016 REQ-0012 BRN-0017 BRN-0019 REQ-0014 BRN-0020 REQ-0015 -->
 # Capsuleer schema set, version 1 (draft, awaiting the owner's approval)
 <!-- trace: REQ-0024 ARC-0009 ARC-0012 IMP-0009 -->
@@ -1104,7 +1105,11 @@ can't be written. Renderer ids must be catalogue tokens, and every reference is 
 
 Resolved ports keep the declaration's optional boolean `secret` flag unchanged, including an explicit `false` or
 an omitted flag. As on capsule ports, confidential data is redacted in records and propagates through computation.
-The original declaration also remains in the image.
+The original declaration also remains in the image. Each capsule has `execution`: `null` when it has no operation,
+or `{op, source}` with the compiler-resolved effective operation and its execution limits, including inherited
+`max_effects`. An explicit `logic.op` overrides the type's logic. The source points to the capsule's `/logic/op`
+or the type's `/logic` using the same named source paths as other compiled fields. The runtime consumes this
+metadata for both core and package types; missing or malformed metadata is refused.
 
 A source's path is a JSON Pointer, with one rule that keeps sources valid as the catalogue grows. In a catalogue,
 type or package source, a step into a list of named entries uses the entry's `name` or `id`, never its position:

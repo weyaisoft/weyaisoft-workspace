@@ -9985,6 +9985,45 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   generated_from:
   - packages/cas/emit.mjs
   - crates/capsule-compiler/src/emit.rs
@@ -10093,7 +10132,7 @@ files:
   - packages/cas/frame/pages.settings.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 80e0b8707766c07b8c7d12f59f0e4bdae29e498d9321121b9eb3c473d8621f53
+  reviewed_sha256: 2a8c989dc8c118c5b6115f2f748d3ae5932442782261fb3bf8e5663598a29636
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -10209,6 +10248,45 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
       core climate app.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   generated_from:
   - app/emit-demo.mjs
   - crates/capsule-compiler/src/emit.rs
@@ -10294,7 +10372,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 84ee1b39198d766f5fe6f24d639f0327e59d9a2e3e9accd72ffa495d06bb9cf5
+  reviewed_sha256: 05db65a3f0cfb97e6c8ce8617b05f06de030fc7b656de585fbc2dafdf8c2f135
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -15156,7 +15234,13 @@ files:
     reviewed_revision: 4
     review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
       and regenerated digests preserve main's trace and test schema dependencies.
-  reviewed_sha256: 498f6e8a91adb99ddbd78cc60707a038948ca7e509689d911fb7866b50ce6b9e
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: 486c44474b8619bd420d29b9216371484c5c52643fa578006245622a2d9f0289
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -66808,7 +66892,52 @@ files:
     reviewed_revision: 2
     review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
       compilation, layer contracts and deterministic schema-checked output.
-  reviewed_sha256: 19f241bad3f94cc02ef44e5f5b6ee1f98461634cd8c1698651ab3c9b4d4d0409
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: d78dba95b89eaacda1ca56e2281bdad87c43451c6506b93a27c31aea6118f550
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -68378,7 +68507,28 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 55a262ef3d30818370f16b0ab6d248b13b691277dc6320cfddd9eb5529329fed
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: 29eb1ec3c1abff8096a66609d499c803c8cdf4c22014bf54c5ec5bcb114e1df6
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
@@ -69137,7 +69287,10 @@ files:
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
       sets, calls, returns, effects handed to the host and the step and time budgets.
-  reviewed_sha256: 6a47d3fc016a7d0785d5998b61f022a81e5512b5f1ae3d410c44c8eb195cd298
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: 0333586866bee8b0ee9f9b081e8a3d22ca00e8969d09ee1c887a93db7e10226e
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -69316,7 +69469,10 @@ files:
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
       a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
       refused triggers.
-  reviewed_sha256: 02614ca85647f4ec870b3b8680558c56c6e1aeed868da110ea7f06457af6e8b3
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: 58a99ed0d549d6df44cb5a02ef7acaf15b84081e3f6d1082da727c3cd5915190
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -70283,7 +70439,10 @@ files:
     reviewed_revision: 4
     review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
       handing effects to the host.
-  reviewed_sha256: f698a4d2e396dd670109d1b8c67744c536662a6899e361540f5d7d1ebe5cd0d3
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: 59b7efd170b33f4a7fdc1e178aa8c59e0b26d8de3d280e84776543f9412e48e2
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -70887,7 +71046,13 @@ files:
     reviewed_revision: 4
     review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
       mismatches.
-  reviewed_sha256: 44eeceed4f748e950c7902c759ee578bac7c9320cb8c267da211a42324de3f69
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: f3ef4eaaad63b5acdb8ef212426687ceab3f8f762cfa240fadcac1984cf03e1a
 - path: crates/capsule-runtime/tests/memory.rs
   role: test
   mode: inline
@@ -71339,7 +71504,55 @@ files:
   - id: IMP-0009
     reviewed_revision: 4
     review_note: Ticket 689 - retain the emitted theme in schema-generated Rust bindings.
-  reviewed_sha256: f2bc7f966de6c32ce32cb233da522b059e31b090625d3aa9d9083974d21b077b
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: ad307d433ca669f6245a2ac420b80c837609ed9024bcb39c5bbfcf4ee97d2e9e
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -71631,7 +71844,55 @@ files:
   - id: IMP-0009
     reviewed_revision: 4
     review_note: Ticket 689 - retain the emitted theme in schema-generated TypeScript bindings.
-  reviewed_sha256: 8091f79a67829bd42aea431f2a4df7506b8016e17bf5c4d1713d71eda08ff780
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: 30e6263d88469b109a8f17fe68a74ea972c03cb08be442749c550b5685286d2a
 - path: decisions.yaml
   role: support
   mode: inline
@@ -78545,7 +78806,28 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: ef68e6205007a87e7d1d65910225451958bc9721582571c57d9838b99c40dce4
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: 2458a62f8582319d14b174d991d6794682bc597d11ed1126841e3341ff75a07c
 - path: capsuleer-schemas/examples/app-image/.gitattributes
   role: support
   mode: inline
@@ -79471,7 +79753,7 @@ files:
 - path: capsuleer-schemas/examples/app-image/valid/alerts-and-errors.json
   role: support
   mode: manifest
-  reason: JSON has no comments. The second valid example image, built by hand from the catalogue and core
+  reason: JSON has no comments. The second valid example image, emitted by the compiler from the catalogue and core
     with the valid examples logic-script, error-handling and text.en-GB - script data wires, catch codes
     and a finally entry.
   references:
@@ -79638,7 +79920,28 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: dff452581a9619d0578a47b2177856881f5bdee154731a1645b4ab5c0cc7bd7e
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: f34d647ec6f10eadbd7d2119b224819a621453156ffb903472e3a7c6560b9b39
 - path: capsuleer-schemas/examples/app-image/valid/confidential-ports.json
   role: support
   mode: manifest
@@ -79729,11 +80032,59 @@ files:
   - id: TST-0007
     reviewed_revision: 4
     review_note: Ticket 364 - confidential port shape and deterministic emission regressions.
-  reviewed_sha256: 335687d53be983976ad06b3322dff6c0f051e9889da4d1c7969a199f6467ce9c
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: eafe01d9ea664f90b28045969c9f1086fae52a9621bdc7dfbb1b7307d8c3d37e
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
-  reason: JSON has no comments. The valid example image, built by hand from the catalogue and core with
+  reason: JSON has no comments. The valid example image, emitted by the compiler from the catalogue and core with
     the valid examples program-damp, rule-gate, rule-minimum, cell-family, cell-humidity, loop-exits-effects
     and text.en-GB.
   references:
@@ -79900,11 +80251,32 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: aab751c8fa863070cd1f2dad70e2c35d92f7f93b5dad780b381545006fb434d2
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: 690d861033d82643e00b434071908b65a64cb33a03d829554c0bae427cf8c3f8
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
-  reason: JSON has no comments. The third valid example image, built by hand from the catalogue and core
+  reason: JSON has no comments. The third valid example image, emitted by the compiler from the catalogue and core
     with the valid example state-machines - four machines with ordered actions, guarded transitions and
     wires.
   references:
@@ -80071,7 +80443,28 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: 653822ea0f1c0f2edc0fc7fa5d8ec7a08ccdd0dd76bca4e1971152b3d6d8b05a
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: 3ac8bb26d9397d170942ad1e66c27b4ab8af5a1a0e9da10d5b8b4b396f54b0b9
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest
@@ -80240,7 +80633,28 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: c557e8ada4cae50bce59968093bd573091f24f76e981fbd4fd4add50bdd80938
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: 4200fc35ea98568a5a9d71732d5ca4c6a3953e63d7339ce1d7aa8a3fbf077577
 - path: tools/worldgen/README.md
   role: support
   mode: inline

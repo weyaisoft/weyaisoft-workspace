@@ -1,3 +1,4 @@
+// trace: ARC-0011
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022
 //! Script runs (runtime stage two) on the valid corpus's image, emitted as tests/corpus.rs emits it: logic-script.json's
 //! alerts.on_alert (a shared count, a branch, a loop of notify effects and a call of alerts.log), loop-exits-effects.json's
@@ -6,6 +7,8 @@
 use capsule_runtime::{Decimal, Image, Inputs, Runtime, Session, Value};
 use serde_json::{json, Value as Json};
 use std::sync::OnceLock;
+#[path = "../../capsule-compiler/tests/support/mod.rs"]
+mod compiler_support;
 
 const AT: i64 = 1_793_059_200_000;
 
@@ -21,6 +24,11 @@ fn image() -> &'static Image {
 fn changed(change: impl FnOnce(&mut Json)) -> Image {
     let mut json: Json = serde_json::from_slice(emitted()).unwrap();
     change(&mut json);
+    for (id, c) in json["capsules"].as_object_mut().unwrap() {
+        if c["declaration"]["logic"]["op"].is_object() {
+            c["execution"] = json!({"op": c["declaration"]["logic"]["op"], "source": {"capsule": id, "path": "/logic/op"}});
+        }
+    }
     Image::load(&serde_json::to_vec(&json).unwrap()).unwrap()
 }
 
@@ -39,6 +47,76 @@ fn steps(names: &[&str]) -> Vec<String> {
 }
 const ON_ALERT: &str = "alerts.on_alert";
 const START: &str = "alerts.on_alert.start";
+
+fn inherited_script(limit: u64, own: Option<u64>) -> Vec<u8> {
+    let mut docs = compiler_support::corpus();
+    let core = &docs.iter().find(|(_, d)| d["schema"] == "capsuleer/core@1").unwrap().1;
+    let mut ty = core["types"].as_array().unwrap().iter().find(|t| t["id"] == "script").unwrap().clone();
+    ty["id"] = json!("alerts.script_type");
+    ty["logic"]["max_effects"] = json!(limit);
+    let alerts = &mut docs.iter_mut().find(|(_, d)| d["schema"] == "capsuleer/package@1" && d["name"] == "alerts").unwrap().1;
+    alerts["types"] = json!([ty]);
+    alerts["requires"]["renderers"] = json!(["logic_graph"]);
+    let script = alerts["capsules"].as_array_mut().unwrap().iter_mut().find(|c| c["id"] == ON_ALERT).unwrap();
+    script["type"]["id"] = json!("alerts.script_type");
+    if let Some(limit) = own {
+        script["logic"]["op"]["max_effects"] = json!(limit);
+    } else {
+        script.as_object_mut().unwrap().remove("logic");
+    }
+    compiler_support::emit(&docs).unwrap_or_else(|r| panic!("{:?}", compiler_support::reasons(&r)))
+}
+
+#[test]
+fn compiler_emitted_package_script_keeps_its_inherited_budget_and_runs_effects() {
+    let first = inherited_script(16, None);
+    let second = inherited_script(32, None);
+    assert_ne!(first, second);
+    let a: Json = serde_json::from_slice(&first).unwrap();
+    let b: Json = serde_json::from_slice(&second).unwrap();
+    assert_eq!(a["capsules"][ON_ALERT]["declaration"], b["capsules"][ON_ALERT]["declaration"]);
+    assert!(a["capsules"][ON_ALERT]["declaration"].get("logic").is_none());
+    assert_eq!(a["capsules"][ON_ALERT]["execution"], json!({"op":{"name":"script", "max_effects":16},
+        "source":{"package":"alerts", "path":"/types/alerts.script_type/logic"}}));
+    assert_eq!(b["capsules"][ON_ALERT]["execution"]["op"]["max_effects"], json!(32));
+    for bytes in [&first, &second] {
+        let image = Image::load(bytes).unwrap();
+        let inputs = alert(&["ann", "bob", "cy"]).json("alerts.count", "value", json!("10"));
+        let run = Session::new(&image, "en-GB").run(ON_ALERT, START, &inputs).unwrap();
+        assert_eq!(run.failure, None);
+        assert_eq!(run.effects.iter().map(|e| e.ports["to"].clone()).collect::<Vec<_>>(), vec![text("ann"), text("bob"), text("cy")]);
+    }
+}
+
+#[test]
+fn compiler_emitted_explicit_script_budget_overrides_its_type() {
+    let bytes = inherited_script(32, Some(16));
+    let json: Json = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(json["capsules"][ON_ALERT]["execution"], json!({"op":{"name":"script", "max_effects":16},
+        "source":{"capsule":ON_ALERT, "path":"/logic/op"}}));
+    let image = Image::load(&bytes).unwrap();
+    assert_eq!(Session::new(&image, "en-GB").run(ON_ALERT, START, &alert(&["ann"]).json("alerts.count", "value", json!("10"))).unwrap().failure, None);
+    let mut mismatched = json;
+    mismatched["capsules"][ON_ALERT]["execution"]["op"]["max_effects"] = json!(32);
+    assert_eq!(Image::load(&serde_json::to_vec(&mismatched).unwrap()).err().unwrap().code, "R_OP");
+}
+
+#[test]
+fn missing_or_invalid_compiled_execution_metadata_is_refused() {
+    let original: Json = serde_json::from_slice(&inherited_script(16, None)).unwrap();
+    for case in ["execution", "budget", "negative", "source", "null"] {
+        let mut image = original.clone();
+        let c = &mut image["capsules"][ON_ALERT];
+        match case {
+            "execution" => { c.as_object_mut().unwrap().remove("execution"); }
+            "budget" => { c["execution"]["op"].as_object_mut().unwrap().remove("max_effects"); }
+            "negative" => c["execution"]["op"]["max_effects"] = json!(-1),
+            "source" => { c["execution"].as_object_mut().unwrap().remove("source"); }
+            _ => c["execution"] = Json::Null,
+        }
+        assert!(Image::load(&serde_json::to_vec(&image).unwrap()).is_err(), "{case}");
+    }
+}
 
 #[test]
 fn a_count_of_ten_or_less_takes_else_and_calls_alerts_log_through_its_use() {

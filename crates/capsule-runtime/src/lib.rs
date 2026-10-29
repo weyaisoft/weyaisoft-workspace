@@ -1,3 +1,4 @@
+// trace: ARC-0011
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022
 //! The logic runtime, stages one and two (ARC-0013): reads an app image - its only input - evaluates its programs and
 //! runs its scripts.
@@ -77,7 +78,7 @@ pub struct Port {
 }
 struct Capsule {
     revision: i64,
-    /// The effective op: the capsule's own logic op, else its type's (one rule, as the compiler's).
+    /// The compiler-resolved operation and limits from the image's execution metadata.
     op: Json,
     ports: Vec<Port>,
     /// Port name to (source kind, ref).
@@ -188,11 +189,13 @@ impl Image {
         let mut capsules = BTreeMap::new();
         for (id, c) in entries(&json["capsules"]) {
             let d = &c["declaration"];
-            let op = if d["logic"]["op"].is_object() {
-                d["logic"]["op"].clone()
-            } else {
-                list(&core["types"]).iter().find(|t| t["id"] == d["type"]["id"]).and_then(|t| t["logic"]["op"].as_str()).map_or(Json::Null, |name| json!({"name": name}))
-            };
+            let op = c["execution"]["op"].clone();
+            if d["logic"]["op"].is_object() && op != d["logic"]["op"] {
+                return Err(Refusal::new("R_OP", format!("{id}'s compiled operation differs from its explicit declaration")));
+            }
+            if op["name"] == "script" && op["max_effects"].as_u64().is_none() {
+                return Err(Refusal::new("R_OP", format!("{id}'s compiled script has no representable max_effects")));
+            }
             if !op.is_null() && !op_names.contains(&s(&op["name"])) {
                 return Err(Refusal::new("R_OP", format!("{id} runs op {}, which the shipped core catalogue doesn't list", op["name"])));
             }
@@ -207,7 +210,7 @@ impl Image {
         let mut programs = BTreeMap::new();
         for (id, p) in entries(&json["programs"]) {
             let bad = |m: String| Refusal::new("R_PROGRAM", format!("program {id}: {m}"));
-            if !capsules.contains_key(id) {
+            if !capsules.get(id).is_some_and(|c| c.op["name"] == "program") {
                 return Err(bad("has no capsule entry".into()));
             }
             let mut order = vec![];
@@ -226,7 +229,7 @@ impl Image {
         let mut scripts = BTreeMap::new();
         for (id, sc) in entries(&json["scripts"]) {
             let bad = |m: String| Refusal::new("R_SCRIPT", format!("script {id}: {m}"));
-            if !capsules.contains_key(id) {
+            if !capsules.get(id).is_some_and(|c| c.op["name"] == "script") {
                 return Err(bad("has no capsule entry".into()));
             }
             let mut members = vec![];
