@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 23
+revision: 26
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -412,12 +412,12 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0009
-  revision: 4
+  revision: 5
   kind: product_delivery
   title: Emit the app image and source map
   description: Add the compiler's emit phase - the app image of ARC-0011 as canonical JSON with its source map,
     catalogue and schema versions - and the image's own schema.
-  status: accepted
+  status: implemented
   origin_ids:
   - BRN-0007
   - BRN-0010
@@ -457,7 +457,15 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 4
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 5
+    summary: Ticket 823 audited emission, canonical images, source maps and version bindings, with capability lists handed to IMP-0026.
+  evidence:
+  - path: crates/capsule-compiler/tests/app_image.rs
+    check: cargo test --offline
+    result: pass
+  - path: capsuleer-schemas/app-image.test.mjs
+    check: node capsuleer-schemas/app-image.test.mjs
+    result: pass
 - id: IMP-0010
   revision: 4
   kind: product_delivery
@@ -562,8 +570,8 @@ items:
     review_note: Reviewed REQ-0040 revision 3 in the plan audit; no further change needed here.
   - id: IMP-0009
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0009 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0009 revision 5 (2026-10-29) - emission is implemented with audit evidence; this item's contract is unchanged.
   - id: REQ-0008
     relation: implements
     reviewed_revision: 1
@@ -662,14 +670,14 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0013
-  revision: 4
+  revision: 5
   kind: product_delivery
   title: Build the fail-fast pipeline, the failure log and the screen check
   description: Run capc over all of CAS in the Git hooks and CI, stopping at the first refusal. Add
     packages/cas/failures.yaml with its schema and a check that a closed schema gap or compiler fault names an existing
     test. Add the screen check in a hidden headless browser at 1440 and 375 px, the keyboard-only pass and the
     responsiveness gate.
-  status: accepted
+  status: implemented
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -719,7 +727,21 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 4
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 5
+    summary: Record the pipeline, failure log and screen check evidence after the open audit clauses passed.
+  evidence:
+  - path: scripts/cas_pipeline.py
+    check: python -B scripts/cas_pipeline.py (capc accepted 23 CAS documents)
+    result: pass
+  - path: scripts/tests/test_git_hooks.py
+    check: python -B -m unittest discover -s scripts/tests -f (164 tests passed)
+    result: pass
+  - path: scripts/failure_log.py
+    check: python -B scripts/failure_log.py --release (release passed, 0 entries)
+    result: pass
+  - path: app/screen-check.mjs
+    check: 'cd app; node screen-check.mjs --faults cas-image.json demo-image.json (passed at both widths)'
+    result: pass
 - id: IMP-0014
   revision: 5
   kind: product_delivery
@@ -767,8 +789,8 @@ items:
     review_note: Reviewed ARC-0015 revision 6 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0013
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0013 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0013 revision 5; status and evidence confirm the existing dependency without changing its contract.
   history:
   - revision: 1
     summary: Plan CAS's first piece.
@@ -1250,8 +1272,8 @@ items:
     review_note: Reviewed IMP-0007 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0009
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0009 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0009 revision 5 (2026-10-29) - emission is implemented with audit evidence; this item's contract is unchanged.
   - id: REQ-0007
     relation: verifies
     reviewed_revision: 2
@@ -1329,12 +1351,12 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0009
-  revision: 4
+  revision: 5
   kind: acceptance_test
   title: Every op, port, type and schema can be looked up
   description: Tests show every op the capsule schema allows has its ports in the catalogue, the compiler refuses an
     unlisted port and suggests the nearest, and the schema index lists every file in capsuleer-schemas/schemas.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0010
@@ -1367,15 +1389,23 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 4
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 5
+    summary: Ticket 823 verified catalogue op coverage, unknown-port suggestions and schema-index coverage against executed checks.
+  evidence:
+  - path: capsuleer-schemas/validate.mjs
+    check: node capsuleer-schemas/validate.mjs
+    result: pass
+  - path: crates/capsule-compiler/tests/differential.rs
+    check: cargo test --offline
+    result: pass
 - id: TST-0010
-  revision: 4
+  revision: 5
   kind: acceptance_test
   title: The build stops at the first failure and every failure is logged with its test
   description: Tests show the pipeline stops at the first refusal, the failure-log check refuses a closed schema gap or
     compiler fault that names no existing test, and at release every logged failure has its class, its fix and a test
     that passes.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -1406,8 +1436,8 @@ items:
     review_note: Reviewed REQ-0027 revision 2 - its acceptance changes only its status.
   - id: IMP-0013
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0013 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0013 revision 5; status and evidence confirm the existing dependency without changing its contract.
   history:
   - revision: 1
     summary: Plan the build-method test.
@@ -1417,14 +1447,25 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 4
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 5
+    summary: Verify pipeline refusals and release failure-log checks.
+  evidence:
+  - path: scripts/tests/test_cas_pipeline.py
+    check: python -B -m unittest discover -s scripts/tests -f (164 tests passed)
+    result: pass
+  - path: scripts/tests/test_failure_log.py
+    check: python -B -m unittest discover -s scripts/tests -f (164 tests passed)
+    result: pass
+  - path: scripts/failure_log.py
+    check: python -B scripts/failure_log.py --release (release passed, 0 entries)
+    result: pass
 - id: TST-0011
-  revision: 4
+  revision: 5
   kind: acceptance_test
   title: The screen shows compiled capsules and nothing else
   description: The screen check passes on every CAS screen at 1440 and 375 px; a build with a renderer missing from the
     catalogue, or a catalogue renderer with no component, fails; and an element injected outside the image is caught.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -1459,8 +1500,8 @@ items:
     review_note: Reviewed IMP-0012 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0013
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0013 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0013 revision 5; status and evidence confirm the existing dependency without changing its contract.
   history:
   - revision: 1
     summary: Plan the no-cheating test.
@@ -1470,7 +1511,15 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 4
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 5
+    summary: Verify each CAS page, renderer registry and outside-image fault.
+  evidence:
+  - path: app/screen-check.mjs
+    check: 'cd app; node screen-check.mjs --faults cas-image.json demo-image.json (passed at both widths)'
+    result: pass
+  - path: app/src/registry.test.ts
+    check: 'cd app; npm test -- --bail 1 src/registry.test.ts (3 tests passed)'
+    result: pass
 - id: TST-0012
   revision: 5
   kind: acceptance_test
@@ -1995,8 +2044,8 @@ items:
     review_note: Reviewed IMP-0012 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0013
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0013 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0013 revision 5; status and evidence confirm the existing dependency without changing its contract.
   history:
   - revision: 1
     summary: Plan the robustness test.
@@ -2058,16 +2107,16 @@ items:
     review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0009
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed TST-0009 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed TST-0009 revision 5 (2026-10-29) - lookup checks are verified with audit evidence; this item's acceptance scope is unchanged.
   - id: TST-0010
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed TST-0010 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed TST-0010 revision 5; status and evidence confirm the existing dependency without changing its contract.
   - id: TST-0011
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed TST-0011 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed TST-0011 revision 5; status and evidence confirm the existing dependency without changing its contract.
   - id: TST-0012
     relation: depends_on
     reviewed_revision: 5
@@ -3020,8 +3069,8 @@ items:
     review_note: Fills the matrix's action columns.
   - id: IMP-0028
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0028 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0028 revision 4 (2026-10-29) - status moved to implemented with evidence; action columns remain here.
   - id: ARC-0023
     relation: implements
     reviewed_revision: 2
@@ -3293,14 +3342,14 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0028
-  revision: 3
+  revision: 4
   kind: product_delivery
   title: Generate the capability matrix and its dead-end report
   description: Generate the three views and the dead-end report from capsuleer-schemas with the schema checker,
     add a check that the committed matrix matches what the schemas produce, leaving the action columns to
     IMP-0026, which fills them from the capability lists. The compiler takes over generation with the rest of
     the checker (IMP-0008), and the app map shows it (IMP-0021).
-  status: accepted
+  status: implemented
   origin_ids:
   - BRN-0007
   - BRN-0010
@@ -3345,7 +3394,15 @@ items:
     summary: The action columns are filled by the semantic commands delivery, which depends on this (Codex on PR 41).
   - revision: 3
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 4
+    summary: Audit the generated matrix, report and documented handovers against the checked code.
+  evidence:
+  - path: capsuleer-schemas/matrix.test.mjs
+    check: node capsuleer-schemas/matrix.test.mjs
+    result: pass
+  - path: crates/capsule-compiler/tests/matrix.rs
+    check: cargo test --offline -p capsule-compiler --test matrix
+    result: pass
 - id: TST-0035
   revision: 3
   kind: acceptance_test
@@ -3391,8 +3448,8 @@ items:
     review_note: Reviewed REQ-0050 revision 2 in the plan audit; no further change needed here.
   - id: IMP-0028
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0028 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0028 revision 4 (2026-10-29) - status moved to implemented with evidence; acceptance scope is unchanged.
   - id: IMP-0026
     relation: depends_on
     reviewed_revision: 5

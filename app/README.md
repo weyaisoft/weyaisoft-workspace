@@ -328,14 +328,16 @@ The renderer draws only the selected app's placed subtree; other compiled capsul
 Do not hand-edit the generated image.
 
 ## Screen check
+<!-- trace: REQ-0032 TST-0016 -->
 
 From `app/`, run `node screen-check.mjs` for the demo, or pass image JSON paths as arguments. The script builds
 and serves the app locally, then uses a hidden headless browser at 1440 and 375 px. It checks the selected app's
 placed subtree, capsule tags, box geometry, console errors and phone-width horizontal overflow. Add `--faults`
-to exercise the injected outside element, hidden capsule and overflow cases. It also runs a five-second frame
+to exercise the injected outside element, hidden capsule, overflow and keyboard fault cases. It selects every page
+with its keyboard tab and checks forward and reverse focus order, control reachability and focus indicators at each
+width. It also runs a five-second frame
 gate on a 50-capsule fixture. The fixture injects React value updates at 10 Hz; it does not use live subscriptions.
-The result prints the host, browser version, build identifier, frame count and duration. Keyboard-only checks
-follow renderer stage two. The sample counts frames in the five seconds from the first callback, with a 15-second
+The result prints the host, browser version, build identifier, frame count and duration. The sample counts frames in the five seconds from the first callback, with a 15-second
 host deadline for a stalled page.
 Run `npm test -- screen-timing.test.mjs` for the timing regressions. The build replaces `app/dist/`.
 

@@ -1,6 +1,7 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0024
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022 TST-0024
 //! The valid corpus's image, emitted by the compiler's emit (what `capc emit` runs), loads, and every program in it
-//! evaluates without a panic - twice, to the same values - and every setting it lists resolves.
+//! evaluates without a panic - twice, to the same values - every setting it lists resolves, and every script runs from
+//! each of its triggers.
 use capsule_runtime::{Image, Inputs, Session};
 
 #[test]
@@ -36,4 +37,26 @@ fn evaluates_every_program_of_the_valid_corpus() {
         }
     }
     println!("resolved {settings} listed settings");
+
+    // Every script runs from each of its triggers, with every payload field unknown, without a panic or a refusal -
+    // twice, to the same result.
+    let scripts = || {
+        let mut session = Session::new(&image, "en-GB");
+        let mut runs = vec![];
+        for script in image.scripts() {
+            for trigger in image.triggers(script) {
+                let given = image.ports(trigger).iter().filter(|p| !p.input).fold(inputs.clone(), |i, p| i.value(trigger, &p.name, capsule_runtime::Runtime::unknown("the corpus run gives no payload")));
+                runs.push(session.run(script, trigger, &given).unwrap_or_else(|e| panic!("{script} from {trigger}: {e}")));
+            }
+        }
+        runs
+    };
+    let started = std::time::Instant::now();
+    let first = scripts();
+    println!("one corpus script pass: {:.6} s", started.elapsed().as_secs_f64());
+    assert_eq!(first, scripts(), "the same image and inputs give the same runs");
+    let ended = first.iter().filter(|r| r.failure.is_some()).count();
+    let steps: usize = first.iter().map(|r| r.steps.len()).sum();
+    println!("ran {} scripts from {} triggers: {steps} steps, {} effects, {ended} ended with a coded error", image.scripts().count(), first.len(), first.iter().map(|r| r.effects.len()).sum::<usize>());
+    assert_eq!(first.iter().map(|r| r.script.as_str()).collect::<std::collections::BTreeSet<_>>().len(), image.scripts().count());
 }

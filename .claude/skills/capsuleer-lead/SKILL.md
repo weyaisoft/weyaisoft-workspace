@@ -106,6 +106,14 @@ use the next choice.
 - **A seat's account hit its limit:** seats fall back to their peer model at the same effort (ticket #807; pairs in
   `agents.json`). A fallback without a shell can't run tests, so treat its "not run" checks as yours to run at
   sign-off.
+- **Codex findings never hold a round back** (decision `codex_findings_to_backlog`). Seats can't read GitHub. When an
+  implement round finishes, glance at Codex's review of that head. A P1 that would corrupt data, leak a secret or
+  break main goes into the ticket with `ticket_amend`, so the current round fixes it. Any other finding that lands
+  while review is still running and is a small fix may go in the same way. Everything else the bus files on the
+  `github-review` board, so no round is ever started just for Codex.
+- **Before sending a ticket, check it against what it touches:** run `validate_traceability.py --impact ID` for any
+  planning item whose status or revision the ticket changes, and put every linked item it lists in scope. Check any
+  behaviour rule against the real app before asserting it (pattern `check_only_ticket_writes_a_file`).
 - **Questions from seats** arrive as mail. Answer them in the thread; put anything that changes the work in the
   ticket with `ticket_amend`.
 
@@ -123,9 +131,11 @@ a merge request. Pass only when all of these hold, each checked by you:
    yourself only when a stage reported it as not run, when the commit changed after QA (a merge of main, a fix), or
    to reproduce an open finding.
 3. **Review and QA passed**, and every earlier finding is addressed or answered.
-4. **On GitHub** (below): the pull request's `Traceability` check is green and Codex's review has no unresolved
-   findings. Read every inline review comment on the PR (`gh api repos/OWNER/REPO/pulls/N/comments`), not only the
-   state block or receipt: Codex's findings on earlier heads sit there, and each needs a fix or an answer.
+4. **On GitHub** (below): the pull request's `Traceability` check is green. Don't wait for Codex (decision
+   `codex_findings_to_backlog`). Read every inline review comment there is (`gh api repos/OWNER/REPO/pulls/N/comments`):
+   a P1 that would corrupt data, leak a secret or break main fails the sign-off. The bus files every other Codex
+   inline finding on the `github-review` board itself, once each; file one by hand only for a finding it can't see
+   (a summary-only remark), with the PR, commit and comment link and the finding in plain words.
 
 If any fails, give verdict `fail` with the specific findings; the ticket goes back to the developer as a new round.
 
@@ -145,17 +155,13 @@ Capsuleer runs InterChat's GitHub flow (rules `merge_mode: github_pr`, `merge_ne
 
 - **The host publishes the pull request** when a developer finishes an implement round, and updates it each round. You
   don't push seat branches or open ticket PRs yourself.
-- **Sign off while the PR is open.** InterChat accepts a passing sign-off only when the PR is open, its required check
-  is green and Codex has no unresolved findings. Wait for both (a watcher, not a polling loop), then finish the
-  sign-off. For a Codex finding that can't affect real use, answer it in the thread and add
-  `Override: <why it can't affect real use>` to the sign-off note. Comment `@codex security review` on changes touching
-  credentials, secrets, permissions, input handling or anything network-facing before you sign off. The bus reads
-  Codex's review-state block, or its clean "Didn't find any major issues" receipt, for the PR's current head
-  (InterChat #1245). A receipt with any other text reads as unknown: check what it says and that it names the current
-  head, then add an `Override:` naming it.
+- **Sign off while the PR is open.** Wait for the required check (a watcher, not a polling loop), not for Codex. The
+  bus doesn't gate on Codex (rules `pr.codex_gate: off`, `pr.codex_findings_board: github-review`, InterChat #1819):
+  it files each new Codex inline finding on the `github-review` board itself, so no `Override:` line is needed. Read
+  the PR's inline comments anyway; a P1 still fails the sign-off. Comment `@codex security review` on changes
+  touching credentials, secrets, permissions, input handling or anything network-facing before you sign off.
 - **A PR that's only behind main** (another merge moved it): press GitHub's "Update branch". InterChat accepts a head
-  that's a clean merge of the signed-off commit with main (#1240). Then request `@codex review` for the new head before
-  signing off.
+  that's a clean merge of the signed-off commit with main (#1240).
 - **Then run `ticket merge N`.** It merges the PR on GitHub, fast-forwards local `main` and records the ticket as
   merged. It refuses unless local `main` is clean and in step with `origin`.
 - **A PR that conflicts with main** isn't merged by hand: fail the sign-off (or `ticket_retry`). The next implement

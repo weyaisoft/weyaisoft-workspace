@@ -3,8 +3,8 @@
 //! every output, unless the op is defined over them: select, fallback, all, any, emit and the stateful ops.
 use crate::{
     time::{fixed_offset, DAY_MS},
-    value::{Date, Decimal, Interval, Rounding, Runtime, Value, DIV_BY_ZERO, MAX_SAFE, OVERFLOW, PARSE_FAILED, REFUSED},
-    Emit, Image, Port,
+    value::{integer, Date, Decimal, Interval, Rounding, Runtime, Value, DIV_BY_ZERO, MAX_SAFE, OVERFLOW, PARSE_FAILED, REFUSED},
+    natural, Emit, Image, Port,
 };
 use serde_json::Value as Json;
 use std::{cmp::Ordering, collections::BTreeMap};
@@ -158,7 +158,7 @@ pub(crate) fn apply(node: &Node, ins: &Ins, state: &mut Option<State>, cx: &Ctx,
                 return out("out", v);
             }
             return out("out", match state {
-                Some(State::Cache(x, Some(t))) if cx.at.and_then(|now| now.checked_sub(*t)).is_some_and(|age| age <= node.op["max_age_ms"].as_i64().unwrap_or(0)) => Runtime::Known(x.clone()),
+                Some(State::Cache(x, Some(t))) if cx.at.and_then(|now| now.checked_sub(*t)).is_some_and(|age| age <= node.op["max_age_ms"].as_i64().or_else(|| integer(&node.op["max_age_ms"])).unwrap_or(0)) => Runtime::Known(x.clone()),
                 Some(State::Cache(..)) => Runtime::unknown("the cached value is older than max_age_ms"),
                 _ => v,
             });
@@ -176,7 +176,7 @@ pub(crate) fn apply(node: &Node, ins: &Ins, state: &mut Option<State>, cx: &Ctx,
                 times.push(now);
             }
             // A window past i64 holds every signal.
-            let window = node.op["window_ms"].as_u64().map_or(0, |w| i64::try_from(w).unwrap_or(i64::MAX));
+            let window = natural(&node.op["window_ms"]).map_or(0, |w| i64::try_from(w).unwrap_or(i64::MAX));
             times.retain(|t| now.checked_sub(*t).is_some_and(|age| age < window));
             let count = Value::Decimal { value: Decimal::from_int(times.len() as i64), unit: "count".into() };
             *state = Some(State::Window(times));
@@ -187,7 +187,7 @@ pub(crate) fn apply(node: &Node, ins: &Ins, state: &mut Option<State>, cx: &Ctx,
                 return out("due", e.clone());
             }
             let Some(now) = cx.at else { return out("due", Runtime::unknown("the run has no recorded clock time")) };
-            let Some(every) = node.op["duration_ms"].as_u64().filter(|d| *d >= 1) else {
+            let Some(every) = natural(&node.op["duration_ms"]).filter(|d| *d >= 1) else {
                 return out("due", refused("the timer's duration_ms is not a whole number of ms above zero"));
             };
             // A due time `periods` durations after `base`, or None past the timestamp range (an overflow).
@@ -563,7 +563,7 @@ fn cycle(node: &Node, elapsed: i64, levels: Option<u64>, walked: Option<(u64, De
     if !within(first) {
         return Err(refused("cycle's first level is outside min..max"));
     }
-    let (cap, kind) = (op["max_levels"].as_u64(), op["step"]["kind"].as_str());
+    let (cap, kind) = (natural(&op["max_levels"]),op["step"]["kind"].as_str());
     // The level after x, or None when x is the last.
     let next = |x: Decimal, i: u64| -> Result<Option<Decimal>, Runtime> {
         if cap.is_some_and(|cap| i + 1 >= cap) {
@@ -589,7 +589,7 @@ fn cycle(node: &Node, elapsed: i64, levels: Option<u64>, walked: Option<(u64, De
         }
         Ok((i, level, false))
     };
-    let every = op["duration_ms"].as_u64().filter(|d| *d >= 1).ok_or_else(|| refused("cycle's duration_ms is not a whole number of ms above zero"))?;
+    let every = natural(&op["duration_ms"]).filter(|d| *d >= 1).ok_or_else(|| refused("cycle's duration_ms is not a whole number of ms above zero"))?;
     let step = elapsed as u64 / every;
     let index = |n: u64| match (param(node, "end"), n) {
         ("bounce", 2..) => {
