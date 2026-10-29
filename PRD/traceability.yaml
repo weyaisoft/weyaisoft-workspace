@@ -69027,7 +69027,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 5c529fdae47962a2c81508ad64573ec834ccf7de20f584eab1ff8674c12a0dca
+  reviewed_sha256: 48998b565791d8d08874b31429f79bbe21d09056798a1c907fdbc73881be333c
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -72199,7 +72199,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
       compilation, layer contracts and deterministic schema-checked output.
-  reviewed_sha256: 31d285af651e360d3b180daca160f372749ac7cd8115af6920dd795ead1d648c
+  reviewed_sha256: c9cc54b8a590475d966eece27e21b5e9c4d3e0ecce5995b5b5278b9cb72bd158
 - path: crates/capsule-compiler/tests/incremental.rs
   role: test
   mode: inline
@@ -73077,7 +73077,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: null
+  reviewed_sha256: 9799c3d8e5b3bcfa6a7cbae9e779ebcc49f7fc87b7e97880b1a8605b06d76f41
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -73687,7 +73687,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: null
+  reviewed_sha256: c618da2b1977743f24b98bc0ee1f13699bfcccdd3da0d7e5140f762a88b3ead3
 - path: crates/capsule-runtime/tests/memory.rs
   role: test
   mode: inline
