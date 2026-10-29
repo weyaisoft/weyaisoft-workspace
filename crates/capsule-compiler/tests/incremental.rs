@@ -223,6 +223,47 @@ fn source_session(documents: &[(String, String)]) -> Session {
 }
 
 #[test]
+fn text_readers_keep_their_secret_suppliers_in_semantic_trials() {
+    let mut documents = Session::new(&Options::default()).world_documents();
+    for (_, text) in &mut documents {
+        let mut doc: Value = serde_json::from_str(text).unwrap();
+        if doc["schema"] != "capsuleer/package@1" || doc["name"] != "relayuse" { continue; }
+        // Both callers supply the same secret, so the relay has exactly one possible handle.
+        for capsule in doc["capsules"].as_array_mut().unwrap() {
+            if capsule["id"] == "relayuse.report" {
+                capsule["wires"][2]["from"]["capsule"] = json!("relayuse.report.key_a");
+            }
+            if capsule["id"] == "relayuse.report.key_a" {
+                capsule["logic"]["op"]["effects"].as_array_mut().unwrap().push(json!("relayuse.post_b"));
+            }
+        }
+        *text = doc.to_string();
+    }
+    let record = |port: &str| json!({"secret":true,"handle":{"capsule":"relayuse.report.key_a","revision":1},
+        "source":{"kind":"port","capsule":"relayuse.pass","port":port}});
+    documents.push(("single-secret-relay-trace".into(), json!({"schema":"capsuleer/trace@1","run_id":"relayuse.pass.run",
+        "world_revision":0,"target":{"capsule":"relayuse.pass","revision":1},"access":["relayuse.pass"],
+        "steps":[{"capsule":"relayuse.pass","op":"program","inputs":{"key":record("key")},"outputs":{"passed":record("passed")},
+            "exit":{"secret":true},"error_code":{"secret":true}}]}).to_string()));
+    let mut session = source_session(&documents);
+    let baseline = report(session.check_documents(&[], 0));
+    assert_eq!(baseline["accepted"], true, "{baseline}");
+    let saved = session.save_state(0).unwrap();
+    for (secret, text_update) in [(None, true), (Some(false), false), (Some(false), true), (Some(true), true)] {
+        let puts = secret.map(|secret| replace("observability.data_program.value", |c| c["secret"] = json!(secret))).into_iter().collect();
+        let mut edit: Value = serde_json::from_str(&change(puts, 0)).unwrap();
+        if text_update { edit["text"] = json!({"en-GB":{"capsule.relayuse.pass.title":"Relay the service token"}}); }
+        let text = edit.to_string();
+        let incremental = report(session.check_documents(&[("text-scope", &text)], 0));
+        let full = report(session.check_full_documents(&[("text-scope", &text)], 0));
+        assert_eq!(full["accepted"], secret != Some(true), "{full}");
+        assert_eq!(incremental, full, "secret={secret:?}, text_update={text_update}");
+        assert_eq!(session.save_state(0).unwrap(), saved, "a trial must not change the held state");
+    }
+    assert_eq!(report(session.check_full_documents(&[], 0)), baseline);
+}
+
+#[test]
 fn diagnostic_shaped_source_names_keep_their_actual_capsule_identity() {
     for package_name in ["package.json", "outer.capsules[7]"] {
         for alias_first in [false, true] {
