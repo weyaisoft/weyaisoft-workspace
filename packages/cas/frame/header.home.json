@@ -11,7 +11,8 @@
     "id": "capsuleer"
   },
   "text": {
-    "title_key": "cas.header.home.title"
+    "title_key": "cas.header.home.title",
+    "help_key": "cas.header.home.help"
   },
   "home": {
     "capsule": "cas.header",

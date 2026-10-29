@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.bar.bottom.title",
+    "help_key": "cas.bar.bottom.help",
     "intent": "Hold the workspace status area.",
     "description": "The bottom bar provides the status area for the capsule workspace."
   },
