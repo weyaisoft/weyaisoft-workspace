@@ -9767,7 +9767,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 996eb6920812d6d7a70950cc4e640b3442cb916f903f5eb9f35d20725aedbd48
+  reviewed_sha256: d6258c3756b44dc6fc6c295d79f88f90000b42586170b04518b5f23bd6eb7039
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -10469,7 +10469,7 @@ files:
     review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
       second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
       app.
-  reviewed_sha256: 6c0bbbd72e6af9c4c04668767165b05b5e2fce4b1176652603035d95c65bc93e
+  reviewed_sha256: 21a699c2fb38b55b637c652dcf5deeea62fa1a3f00b129ccbcad4fb94f0b032b
 - path: app/index.html
   role: implementation
   mode: inline
@@ -11259,13 +11259,21 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 693 - capture the compiled CAS image at the named viewport.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 693 - capture the renderer's current frame layout.
   generated_from:
   - app/cas-image.json
+  - app/frame-browser.test.mjs
   - app/src/App.tsx
+  - app/src/frame.tsx
   - app/src/renderers.tsx
   - app/src/image.ts
   - app/src/style.css
-  reviewed_sha256: 8b3b57b58b977d1da0963ce7bd8c1e494d3d5ac33e962bc92aee9201bbb97645
+  reviewed_sha256: b4fa6258a760a35c80663a53810eb964abf020740c5aeeef11c6156aceb2fa2f
 - path: app/screenshots/cas-frame-375x812.png
   role: test
   mode: generated
@@ -11367,13 +11375,21 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 693 - capture the compiled CAS image at the named viewport.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 693 - capture the renderer's current frame layout.
   generated_from:
   - app/cas-image.json
+  - app/frame-browser.test.mjs
   - app/src/App.tsx
+  - app/src/frame.tsx
   - app/src/renderers.tsx
   - app/src/image.ts
   - app/src/style.css
-  reviewed_sha256: 11e257a8724e455b39322e40dedf53896eddd2ac0a43adcbebba95c54eff2b9b
+  reviewed_sha256: 3fc2068ecb4835c7ed5da8253b4ce381a08444fdf757298af9e11e9a7a87a2b6
 - path: app/src/App.test.tsx
   role: test
   mode: inline
@@ -11937,7 +11953,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
       and phone value, dock switching and page switching on the fixture image.
-  reviewed_sha256: 7f7b3a1798d132316af3ae9381ad746212f5e6ddf7bc0d8ebe0c539fffcba43e
+  reviewed_sha256: 32b71e3768daa76dc0afe95dba34d745ac8a9d2142d08ea90d535c9672d5eda9
 - path: app/src/frame.tsx
   role: implementation
   mode: inline
@@ -12080,7 +12096,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
       phone settings say, docks with one child in full, and page tabs that switch the shown page.
-  reviewed_sha256: 7eefd8c2d2d72563113c5b7ee157e968fa17c31e6ea962d54d2c99d5bbad0a84
+  reviewed_sha256: 25e5066bfc977a66ca7cc604a885177bf36a6cce2101a61ca90827f09bb44e4e
 - path: app/src/image.ts
   role: implementation
   mode: inline

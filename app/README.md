@@ -38,7 +38,7 @@ Shared, personal and override descriptors are not invented values; subscription-
 The components draw static labels and host contents, plus declared ports for logic nodes and explicitly labelled
 menu items. Table/chart data sources and control kinds are undecided in the current contracts; this stage does
 not fabricate rows, series, values or actions. Focus and keys are below; logic, menus, pop-outs, drag and drop,
-resize and theme tokens remain later work.
+and theme tokens remain later work.
 
 ## Frame: bars, docks and pages
 
@@ -93,12 +93,10 @@ built with the same helpers as `App.test.tsx`. `frame-browser.test.mjs` (run by 
 temporary folder and drives the headless browser the screen check uses, at 1440 px. On each edge, with CAS's bars
 taken off, a hover bar ordered second and closed to nothing, a rail or a strip opens when the pointer enters its
 trigger. The trigger is where the bar opens. The bar closes when the pointer leaves the app, which runs in a frame
-inside a larger page so the pointer can really leave it. These checks still need a person at a real browser:
-- dragging a grip resizes the bar smoothly, and the bar stops at its min and max thickness;
-- hover bars feel right under a real mouse, and a slide bar animates between its forms;
-- at 375 px wide, bars set to `top` or `bottom` move there, `hide` bars are gone, and the page has no horizontal
-  overflow;
-- floating bars lie over the page without moving it.
+inside a larger page so the pointer can really leave it. The browser tests also drag each edge's grip and check
+its measured thickness and min/max clamps, check all four phone rules and widening at 375 px without horizontal
+overflow, and compare push and float geometry. The browser fixtures alter copies of the CAS image for these checks.
+Hover feel under a physical mouse and slide animation still need a person's check.
 
 The screen check expects bars as they are first drawn. A bar shown always is open. A slide or hover bar closed to a
 rail is expected with its children in compact form, a strip with nothing inside, and one closed to nothing is
@@ -152,9 +150,8 @@ Only instance values that differ from catalogue/type defaults are written. The e
 | Workspace | right | 2 | 264 | hover | selection | hidden | float | hide |
 | Status | bottom | 3 | 40 | slide | manual | strip | float | top |
 
-This part supplies the checked capsules. The current renderer stacks their surfaces; edge layout, opening,
-closing, phone relocation and interactive page/dock selection follow in later renderer work.
-There is no trading content in the CAS package.
+This part supplies the checked capsules. The renderer places the bars on their edges and applies the frame
+interactions described above. There is no trading content in the CAS package.
 
 From the repository root, check and rebuild the unedited compiler output:
 
@@ -169,8 +166,10 @@ The image includes the compiler's installed example world as well as CAS; the re
 From `app/`, run `node screen-check.mjs cas-image.json` to check CAS at both widths and run the responsiveness gate.
 The screen-check script's no-argument demo remains the climate fixture.
 
-Headless Chrome captures of the default CAS view are [1440 by 900](screenshots/cas-frame-1440x900.png) and
-[375 by 812](screenshots/cas-frame-375x812.png). These show the current stacked surfaces, before part 2's edge layout.
+Headless Chrome captures of the committed CAS image's default view are [1440 by 900](screenshots/cas-frame-1440x900.png)
+and [375 by 812](screenshots/cas-frame-375x812.png). To refresh them, run
+`CAPSULEER_CAPTURE=1 npm test -- --bail 1 frame-browser.test.mjs -t 'capture the committed CAS image'` on Linux;
+on PowerShell set `$env:CAPSULEER_CAPTURE='1'` before the same npm command.
 
 ## Focus and keys
 
