@@ -6,6 +6,10 @@ It stores capsule declarations and locale text, with source-document templates/o
 Schemas are embedded at build time. Scoped setting values, overrides, personal state, image emission and
 production caller authorization belong to later store work.
 
+The initial-load work is incomplete. The latest 50,000-capsule native attempt exceeded the five-second
+per-call target before sealing. Contrast still visits every stored capsule, and refusal recovery can
+recheck the full prefix. See the ticket 990 observations and scope blocker in [results](results.md).
+
 The load and write reducers are:
 
 - `load_world_batch(batch, finish)`: `batch` is JSON
@@ -36,7 +40,8 @@ Capsules and text are stored once in the authoritative rows; document templates 
 
 ## State and the current compiler API
 
-The module holds one checked compiler session in memory, keyed by the authoritative world revision. A warm call
+The module holds one checked compiler session in memory, keyed by the authoritative world revision and,
+while loading, the checked source count. A cache ahead of a host-rolled-back prefix is discarded. A warm call
 uses `check_change_set`; an accepted saving call prepares row writes, advances the session, and commits the rows,
 world metadata and a checkpoint request in one transaction. One scheduled reducer persists the latest session
 after commit, coalescing pending revisions. The checkpoint includes the store's separate Cargo.lock. This stores

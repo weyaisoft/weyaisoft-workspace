@@ -207,6 +207,9 @@ pub(crate) fn compiler() -> String {
 }
 
 impl crate::Session {
+    /// Held source count, for load transaction guards while the world revision stays fixed.
+    pub fn document_count(&self) -> usize { self.documents.len() }
+
     /// Append a dependency-complete load batch at the existing world revision.
     /// Sources retain their original names and package slots. A refusal preserves
     /// the previously checked world, including its checkpoint bytes.

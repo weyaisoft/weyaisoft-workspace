@@ -219,6 +219,11 @@ fn load_ordered_batch(store: &mut impl Backend, input: Value, finish: bool) -> R
     if documents.is_empty() { return Err("ordered load batch is empty".into()); }
     if finish != (sequence + 1 == total) { return Err("only the last declared batch can seal the world".into()); }
     let mut cache = store.take_cache();
+    // Loads keep revision zero. A host-aborted transaction can leave memory one
+    // prefix ahead, so revision alone cannot identify the authoritative session.
+    if cache.0.as_ref().is_some_and(|(revision,session)| *revision != world.revision || session.document_count() as u64 != world.documents) {
+        cache = SessionCache::default();
+    }
     let result = (|| {
         if cache.0.is_none() {
             let session = if world.documents == 0 {

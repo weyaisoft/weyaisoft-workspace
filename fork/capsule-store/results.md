@@ -471,3 +471,73 @@ to the Rust source files whose CRLF/LF-normalized hashes still match.
 The fresh store suite passed nine tests, with two measurement/export tests ignored, and all nine
 host-probe parser/transport tests passed. The root differential reported zero disagreements in
 40.14 seconds. The remaining root and repository gate results are recorded in the stage handoff.
+
+## Ticket 990: dependency-complete initial loads (incomplete)
+
+The saved implementation plans dependency-complete source ranges outside the module, keeps reference cycles
+in one batch, and retains original source names and order. Numbered batches commit their accepted prefix
+and checkpoint together; missing or repeated batches, premature sealing and further load batches after sealing refuse.
+Transport chunks stage bytes until a complete dependency batch is available. The final accepted batch
+seals the world without adding a separate full audit. The host driver defaults to build 95 and 2 GiB,
+and accepts `--capsules N` to select one world size.
+
+This is not yet a bounded loader. The contrast checker calls `world.table("capsule")`, ignoring the
+selected batch, and `Session::load_documents` uses a full-prefix check when its incremental result refuses.
+The former needs a change in `crates/capsule-compiler/src/contrast.rs`, outside ticket 990's current scope.
+That phase must check only affected subjects while retaining full-check diagnostics. The refusal recovery
+also needs an incremental equivalent before every reducer call can satisfy the ticket. These paths have
+been left explicit rather than skipping checks or changing compiler verdicts.
+
+The compiler regression `dependency_complete_loads_match_full_state_and_refusals` passed on `56c09a3`.
+It compares generated worlds at 500 and 2,000 capsules, checkpoint restoration between batches, reference
+cycles, ordered reports, byte-equal rebuilt state and an unchanged prefix after refusal.
+
+A further store regression simulated the host rolling back table writes after a load call had installed its
+memory cache. It reproduced a false `R_DOCUMENT_NAME` refusal on retry: every load prefix has revision zero,
+so the revision alone could not distinguish the advanced cache. The load path now also compares its held
+source count with the authoritative world record and restores the committed prefix when they differ.
+The regression passed after this guard was added. This change is later than the timing record below;
+no final-source performance acceptance is claimed.
+
+### Retained attempts
+
+All records retain their original observations and source hashes. Each call is timed in the release native
+harness; planning and the independent final full audit are outside call timing. The allocator's peak live
+Rust heap includes retained tables and input batches. These are native timings and heap observations,
+not Fork fuel or Wasm linear-memory measurements.
+
+| Record | Size | Recorded calls | Last loaded capsule count | Slowest recorded call (s) | Peak live Rust heap (bytes) | Result |
+|---|---:|---:|---:|---:|---:|---|
+| [First attempt](results-load-round1.json) | 10,000 | 3 | 10,000 | 4.370106 | 611,996,931 | Stopped at an incorrect source-JSON comparison in the harness; the first call's output was not captured. |
+| [Corrected audit](results-load-round1-recheck10000.json) | 10,000 | 4 | 10,000 | 3.8516725 | 611,996,931 | Selected size verified; full matrix incomplete. |
+| [Earlier matrix](results-load-round1-matrix.json) | 10,000 | 4 | 10,000 | 2.6713051 | 611,996,931 | Size verified. |
+| [Earlier matrix](results-load-round1-matrix.json) | 50,000 | 7 | 24,985 | 5.2683984 | 1,569,219,159 | Stopped at the first call over five seconds. |
+| [Latest recheck, before rollback guard](results-load-round1-recheck50000.json) | 50,000 | 12 | 45,465 | 5.7483014 | 2,858,661,854 | Stopped at the first call over five seconds; not sealed or fully audited. |
+
+The latest recheck starts from `56c09a3bb12afb8d4239f359d9b1a77ce0e18c0f`; its 23 normalized
+source hashes identify the measured code before the rollback guard. It retains the optimization that extends
+capsule/text source indexes after appends instead of rebuilding all source/literal indexes. The target
+batch size is 4,096 capsules. A source document remains indivisible, so this target does not bound a
+dependency component or split a larger document.
+
+### 50,000-capsule calls before the rollback guard
+
+| Sequence | Capsules in batch | Loaded capsules | Call (s) | Peak live Rust heap (bytes) |
+|---:|---:|---:|---:|---:|
+| 0 | 409 | 409 | 0.2884796 | 73,572,817 |
+| 1 | 4,096 | 4,505 | 1.8891862 | 286,741,997 |
+| 2 | 4,096 | 8,601 | 2.2687285 | 516,662,894 |
+| 3 | 4,096 | 12,697 | 2.5707966 | 771,912,101 |
+| 4 | 4,096 | 16,793 | 2.8896840 | 1,005,814,344 |
+| 5 | 4,096 | 20,889 | 3.3387527 | 1,280,738,293 |
+| 6 | 4,096 | 24,985 | 4.0854289 | 1,564,864,743 |
+| 7 | 4,096 | 29,081 | 4.0054415 | 1,753,495,007 |
+| 8 | 4,096 | 33,177 | 4.4395746 | 1,938,263,270 |
+| 9 | 4,096 | 37,273 | 4.6118560 | 2,124,379,400 |
+| 10 | 4,096 | 41,369 | 4.5835913 | 2,489,356,996 |
+| 11 | 4,096 | 45,465 | 5.7483014 | 2,858,661,854 |
+
+There are 14 planned batches. Sequence 11 was accepted but exceeded the native target, so the harness
+stopped immediately; sequences 12 and 13 were not run. `load_complete` remains false. No successful
+50,000-capsule load, final-source 10,000-capsule rerun or live build-95 probe is claimed. Memory remains
+the separate follow-up identified in the ticket.

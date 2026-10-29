@@ -144,6 +144,27 @@ fn ordered_loads_match_full_state_and_enforce_the_batch_sequence() {
 }
 
 #[test]
+fn load_cache_ahead_of_a_rolled_back_prefix_is_discarded() {
+    let world = generated(500);
+    let docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+    let plan = native::plan_load(&docs,1).unwrap();
+    assert!(plan.len() > 1);
+    let wire = |sequence: usize| json!({"sequence":sequence,"total":plan.len(),"documents":plan[sequence]}).to_string();
+    let mut store = MemoryStore::default();
+    load_world_batch(&mut store,&wire(0),false).unwrap();
+    let before = store.clone();
+    let finish = plan.len() == 2;
+    load_world_batch(&mut store,&wire(1),finish).unwrap();
+    let expected = store.clone();
+    let ahead = store.take_cache();
+    // The host rolls back database state after the reducer installed its memory cache.
+    store = before;
+    store.put_cache(ahead);
+    load_world_batch(&mut store,&wire(1),finish).unwrap();
+    assert!(store == expected);
+}
+
+#[test]
 fn refused_ordered_batch_preserves_the_checked_prefix_and_capc_report() {
     let mut store = MemoryStore::default();
     load_world_batch(&mut store,&json!({"sequence":0,"total":2,"documents":embedded::BASELINE}).to_string(),false).unwrap();
