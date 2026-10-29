@@ -23,6 +23,12 @@
         "schema_index": { "description": "The schema index entries the image is checked against: the sha256, in lower-case hex, of the canonical JSON array of the sorted $ids of this schema, of each schema a value the image carries is checked against by its value type's kind (the keymap schema for a keymap, the menu schema for a menu, the design schema for a style) - the values being the declared typed fields (setting values in declarations and layers by the setting's type, state-field defaults and op values by their value_type), each walked by its declared type, never by its shape - and of every schema those reach through $ref, each listed in schemas/index.json. A reader refuses an image whose digest differs from its own. Adding a schema the image doesn't use leaves it unchanged, as does a new version of the keymap schema for an image that carries no keymap; a new major version of one it uses changes it.", "type": "string", "pattern": "^[a-f0-9]{64}$" }
       }
     },
+    "settings": {
+      "description": "Package-defined settings keyed by setting id, each definition and its default layers carried once. Omitted when there are none. Capsule settings stay sparse: absent entries use this table, or the shipped catalogue for core settings.",
+      "type": "object",
+      "propertyNames": { "$ref": "urn:capsuleer:setting-definition:1#/$defs/SettingDefinition/properties/id" },
+      "additionalProperties": { "$ref": "#/$defs/PackageSetting" }
+    },
     "capsules": {
       "description": "Every capsule in the world, keyed by id, at the revision the image was built from, with family members expanded.",
       "type": "object", "minProperties": 1,
@@ -187,6 +193,14 @@
         "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/PortType" },
         "required": { "type": "boolean" },
         "many": { "type": "boolean" },
+        "source": { "$ref": "#/$defs/Source" }
+      }
+    },
+    "PackageSetting": {
+      "type": "object", "additionalProperties": false, "required": ["definition", "layers", "source"],
+      "properties": {
+        "definition": { "$ref": "urn:capsuleer:setting-definition:1#/$defs/SettingDefinition" },
+        "layers": { "$ref": "#/$defs/Layers" },
         "source": { "$ref": "#/$defs/Source" }
       }
     },

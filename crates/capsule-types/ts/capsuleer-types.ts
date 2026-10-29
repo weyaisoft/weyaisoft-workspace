@@ -284,6 +284,10 @@ export namespace app_image {
      */
     built_against: AppImageBuiltAgainst;
     /**
+     * Package-defined settings keyed by setting id, each definition and its default layers carried once. Omitted when there are none. Capsule settings stay sparse: absent entries use this table, or the shipped catalogue for core settings.
+     */
+    settings?: Record<string, PackageSetting>;
+    /**
      * Every capsule in the world, keyed by id, at the revision the image was built from, with family members expanded.
      */
     capsules: Record<string, Capsule>;
@@ -329,6 +333,132 @@ export namespace app_image {
      */
     schema_index: string;
   }
+
+  export interface PackageSetting {
+    definition: setting_definition.SettingDefinition;
+    layers: Layers;
+    source: Source;
+  }
+
+  /**
+   * All six layers, always, for a setting that is on or hidden. A layer is closed only where the setting's scopes don't allow it.
+   */
+  export interface Layers {
+    catalogue_default: Fixed;
+    type_default: LayersTypeDefault;
+    own: LayersOwn;
+    /**
+     * The everyone-wide store: system, shared or locale, as the setting's scopes say.
+     */
+    shared: LayersShared;
+    personal: LayersPersonal;
+    global_override: LayersGlobalOverride;
+  }
+
+  /**
+   * A value compiled into the image.
+   */
+  export interface Fixed {
+    value: unknown;
+    source: Source;
+  }
+
+  /**
+   * The source map entry of a compiled part: the one document it came from and the field path inside it. A capsule is named by id at the revision the image pins, and its path may use positions within that revision. A type is named by id, the catalogue by part (settings or core) at the version in built_against, a package by name: their paths name entries rather than count them (NamedPointer). A text document is named by locale.
+   */
+  export type Source = SourceCapsule | SourceType | SourceSettingsCore | SourcePackage | SourceText;
+
+  export interface SourceCapsule {
+    capsule: CapsuleId;
+    path: Pointer;
+  }
+
+  export type CapsuleId = string;
+
+  /**
+   * A JSON Pointer (RFC 6901) to a field of the source document as written; empty for the whole document.
+   */
+  export type Pointer = string;
+
+  export interface SourceType {
+    type: string;
+    path: NamedPointer;
+  }
+
+  /**
+   * A JSON Pointer that steps into a list of named entries (ops, events, effects, renderers, types, settings, ports, payload fields) by the entry's name or id, never by its position: /ops/wait/ports/error_code, /settings/layout.width/default. The catalogue, types and packages gain entries without a new revision, so a position would point at a different entry after the next addition. A step of digits only is refused.
+   */
+  export type NamedPointer = string;
+
+  export interface SourceSettingsCore {
+    catalogue: SourceSettingsCoreCatalogue;
+    path: NamedPointer;
+  }
+
+  export type SourceSettingsCoreCatalogue = "settings" | "core";
+
+  export interface SourcePackage {
+    package: value_types.Token;
+    path: NamedPointer;
+  }
+
+  export interface SourceText {
+    text: Locale;
+    path: Pointer;
+  }
+
+  export type Locale = string;
+
+  export type LayersTypeDefault = Fixed | Empty;
+
+  /**
+   * Nothing at this layer.
+   */
+  export interface Empty {
+    empty: EmptyEmpty;
+  }
+
+  export type EmptyEmpty = true;
+
+  export type LayersOwn = Fixed | Empty;
+
+  /**
+   * The everyone-wide store: system, shared or locale, as the setting's scopes say.
+   */
+  export type LayersShared = ClosedByScope | LayersSharedSystemSharedLocale;
+
+  /**
+   * This layer can't hold a value: the setting's scopes don't allow it.
+   */
+  export interface ClosedByScope {
+    closed: ClosedByScopeClosed;
+    source: Source;
+  }
+
+  export type ClosedByScopeClosed = "scope";
+
+  export interface LayersSharedSystemSharedLocale {
+    store: LayersSharedSystemSharedLocaleStore;
+    source: Source;
+  }
+
+  export type LayersSharedSystemSharedLocaleStore = "system" | "shared" | "locale";
+
+  export type LayersPersonal = ClosedByScope | LayersPersonalPersonal;
+
+  export interface LayersPersonalPersonal {
+    store: LayersPersonalPersonalStore;
+    source: Source;
+  }
+
+  export type LayersPersonalPersonalStore = "personal";
+
+  export interface LayersGlobalOverride {
+    store: LayersGlobalOverrideStore;
+    source: Source;
+  }
+
+  export type LayersGlobalOverrideStore = "override";
 
   /**
    * One capsule: its declaration exactly as written, which the capsule schema itself checks, so every field a schema step adds is carried with no change here; beside it the compiled forms ARC-0011 requires - pinned home and family, expanded text, resolved ports, setting layers, capabilities and its source. Programs, scripts and machines are compiled in their own sections. DeclarationFields says how each capsule field is carried.
@@ -380,52 +510,6 @@ export namespace app_image {
     op: capsule.Op;
     source: Source;
   }
-
-  /**
-   * The source map entry of a compiled part: the one document it came from and the field path inside it. A capsule is named by id at the revision the image pins, and its path may use positions within that revision. A type is named by id, the catalogue by part (settings or core) at the version in built_against, a package by name: their paths name entries rather than count them (NamedPointer). A text document is named by locale.
-   */
-  export type Source = SourceCapsule | SourceType | SourceSettingsCore | SourcePackage | SourceText;
-
-  export interface SourceCapsule {
-    capsule: CapsuleId;
-    path: Pointer;
-  }
-
-  export type CapsuleId = string;
-
-  /**
-   * A JSON Pointer (RFC 6901) to a field of the source document as written; empty for the whole document.
-   */
-  export type Pointer = string;
-
-  export interface SourceType {
-    type: string;
-    path: NamedPointer;
-  }
-
-  /**
-   * A JSON Pointer that steps into a list of named entries (ops, events, effects, renderers, types, settings, ports, payload fields) by the entry's name or id, never by its position: /ops/wait/ports/error_code, /settings/layout.width/default. The catalogue, types and packages gain entries without a new revision, so a position would point at a different entry after the next addition. A step of digits only is refused.
-   */
-  export type NamedPointer = string;
-
-  export interface SourceSettingsCore {
-    catalogue: SourceSettingsCoreCatalogue;
-    path: NamedPointer;
-  }
-
-  export type SourceSettingsCoreCatalogue = "settings" | "core";
-
-  export interface SourcePackage {
-    package: value_types.Token;
-    path: NamedPointer;
-  }
-
-  export interface SourceText {
-    text: Locale;
-    path: Pointer;
-  }
-
-  export type Locale = string;
 
   export interface CapsuleHome {
     capsule: CapsuleId;
@@ -487,80 +571,6 @@ export namespace app_image {
   }
 
   export type SettingOnHiddenPolicy = "on" | "hidden";
-
-  /**
-   * All six layers, always, for a setting that is on or hidden. A layer is closed only where the setting's scopes don't allow it.
-   */
-  export interface Layers {
-    catalogue_default: Fixed;
-    type_default: LayersTypeDefault;
-    own: LayersOwn;
-    /**
-     * The everyone-wide store: system, shared or locale, as the setting's scopes say.
-     */
-    shared: LayersShared;
-    personal: LayersPersonal;
-    global_override: LayersGlobalOverride;
-  }
-
-  /**
-   * A value compiled into the image.
-   */
-  export interface Fixed {
-    value: unknown;
-    source: Source;
-  }
-
-  export type LayersTypeDefault = Fixed | Empty;
-
-  /**
-   * Nothing at this layer.
-   */
-  export interface Empty {
-    empty: EmptyEmpty;
-  }
-
-  export type EmptyEmpty = true;
-
-  export type LayersOwn = Fixed | Empty;
-
-  /**
-   * The everyone-wide store: system, shared or locale, as the setting's scopes say.
-   */
-  export type LayersShared = ClosedByScope | LayersSharedSystemSharedLocale;
-
-  /**
-   * This layer can't hold a value: the setting's scopes don't allow it.
-   */
-  export interface ClosedByScope {
-    closed: ClosedByScopeClosed;
-    source: Source;
-  }
-
-  export type ClosedByScopeClosed = "scope";
-
-  export interface LayersSharedSystemSharedLocale {
-    store: LayersSharedSystemSharedLocaleStore;
-    source: Source;
-  }
-
-  export type LayersSharedSystemSharedLocaleStore = "system" | "shared" | "locale";
-
-  export type LayersPersonal = ClosedByScope | LayersPersonalPersonal;
-
-  export interface LayersPersonalPersonal {
-    store: LayersPersonalPersonalStore;
-    source: Source;
-  }
-
-  export type LayersPersonalPersonalStore = "personal";
-
-  export interface LayersGlobalOverride {
-    store: LayersGlobalOverrideStore;
-    source: Source;
-  }
-
-  export type LayersGlobalOverrideStore = "override";
 
   export interface SettingLocked {
     policy: SettingLockedPolicy;
@@ -3014,11 +3024,6 @@ export namespace value_types {
   export type Token = string;
 
   /**
-   * A port's value type: any value type, or the opaque secret type, which only ports carry.
-   */
-  export type PortType = ValueType | SecretType;
-
-  /**
    * A value type descriptor. kind selects the shape. Value types compare in canonical form: object keys are sorted at every level, arrays keep their order, and fields equal to their documented default are treated as absent, including in nested descriptors. Omitted list unique equals unique: false; omitted interval with_best equals with_best: false. Ordinary data values use plain canonical form for const, enum, uniqueItems and list unique checks: every field remains significant, even when a record resembles a descriptor.
    */
   export type ValueType = OptionalType | UnionType | IntervalType | DateType | TimeOfDayType | ZoneType | BoolType | IntType | DecimalType | TextType | ChoiceType | ColourType | LengthType | DurationType | TimestampType | RefType | ListType | MapType | ObjectType | SignalType | StyleType | MenuType | KeymapType;
@@ -3288,6 +3293,11 @@ export namespace value_types {
   }
 
   export type KeymapTypeKind = "keymap";
+
+  /**
+   * A port's value type: any value type, or the opaque secret type, which only ports carry.
+   */
+  export type PortType = ValueType | SecretType;
 
   /**
    * An opaque secret: a secret capsule's handle, never its value. Only a port can carry one (PortType); no setting, state field, variable, constant or other stored value can, so nothing in a record can hold a secret's value. Logic passes it on unchanged to an effect input declared to take a secret of the same purpose; any op that would read, format, compare, convert, log or put it into text is refused. Records keep only its handle and revision.

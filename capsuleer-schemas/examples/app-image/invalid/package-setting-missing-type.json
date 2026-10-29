@@ -1,0 +1,6 @@
+{
+  "base": "confidential-ports.json",
+  "about": "A package setting needs its value type so the runtime can check stored values.",
+  "changes": [{ "path": "/settings/content.observability.confidential/definition/value_type", "remove": true }],
+  "expect": "definition: missing \"value_type\""
+}

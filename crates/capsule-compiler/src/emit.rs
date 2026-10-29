@@ -443,6 +443,15 @@ fn machine(w: &World, c: &Value) -> Result<Value, Diagnostic> {
         json!({"revision":c["revision"],"initial":m["initial"],"max_steps_per_event":m["max_steps_per_event"],"states":states,"transitions":transitions,"nodes":nodes.iter().map(|n|node(w,n,source("capsule",n,""))).collect::<Result<Vec<_>,_>>()?,"wires":wires(w,c)?,"source":source("capsule",id,"/machine")}),
     )
 }
+fn default_layers(definition: &Value, source: &Value) -> Value {
+    let scopes = below(source, "/scopes");
+    let shared = list(&definition["scopes"]).iter().find(|v| ["system","shared","locale"].contains(&s(v)));
+    json!({"catalogue_default":{"value":definition["default"],"source":below(source,"/default")},
+        "type_default":{"empty":true},"own":{"empty":true},
+        "shared":shared.map_or_else(||json!({"closed":"scope","source":scopes}),|v|json!({"store":v,"source":scopes})),
+        "personal":if list(&definition["scopes"]).iter().any(|v|v == "personal") {json!({"store":"personal","source":scopes})} else {json!({"closed":"scope","source":scopes})},
+        "global_override":{"store":"override","source":scopes}})
+}
 pub(super) fn build(
     w: &World,
     documents: &[(String, Value)],
@@ -539,6 +548,14 @@ fn build_inner(
     })?;
     let mut image = json!({"schema":"capsuleer/app-image@1","format_version":1,"built_against":{"core":core,"setting_catalogue":catalogue,"schema_index":""},"theme":theme,"capsules":{},"programs":{},"scripts":{},"machines":{},"text":text});
     let mut kinds = BTreeSet::new();
+    let mut package_settings = serde_json::Map::new();
+    for (id, entry) in w.table("setting") {
+        if let Some(src) = setting_sources.get(id).filter(|src| src.get("package").is_some()) {
+            typed(w,&entry.value["value_type"],&entry.value["default"],"",&mut BTreeMap::new(),&mut kinds);
+            package_settings.insert(id.clone(),json!({"definition":entry.value,"layers":default_layers(&entry.value,src),"source":src}));
+        }
+    }
+    if !package_settings.is_empty() { image["settings"] = Value::Object(package_settings); }
     let mut capsules = Vec::with_capacity(w.table("capsule").len());
     for (id, entry) in w.table("capsule") {
         let c = &entry.value;
@@ -625,10 +642,7 @@ fn build_inner(
             let pol = policy(t, key);
             let own = c["values"].get(key);
             let td = t["defaults"].get(key);
-            // Only the built-in catalogue ships with readers. Package defaults
-            // need their layers even when the type and capsule supply no value.
-            let package = setting_sources.get(key).is_some_and(|src| src.get("package").is_some());
-            if pol == "on" && own.is_none() && td.is_none() && !package {
+            if pol == "on" && own.is_none() && td.is_none() {
                 continue;
             }
             let ds = setting_sources.get(key).cloned().ok_or_else(|| {
@@ -656,28 +670,13 @@ fn build_inner(
             };
             let mut setting = json!({"policy":pol,"source":ps});
             if pol != "off" {
-                let mut layers = json!({"catalogue_default":{"value":e.value["default"],"source":below(&ds,"/default")},"type_default":{"empty":true},"own":{"empty":true}});
+                let mut layers = default_layers(&e.value,&ds);
                 if let Some(v) = td {
                     layers["type_default"] = json!({"value":v,"source":below(&type_src,&format!("/defaults/{}",esc(key)))});
                 }
                 if let Some(v) = own {
                     layers["own"] = json!({"value":v,"source":source("capsule",id,&format!("/values/{}",esc(key)))});
                 }
-                let ss = below(&ds, "/scopes");
-                let shared = list(&e.value["scopes"])
-                    .iter()
-                    .find(|v| ["system", "shared", "locale"].contains(&s(v)));
-                layers["shared"] = if let Some(v) = shared {
-                    json!({"store":v,"source":ss})
-                } else {
-                    json!({"closed":"scope","source":ss})
-                };
-                layers["personal"] = if list(&e.value["scopes"]).iter().any(|v| v == "personal") {
-                    json!({"store":"personal","source":ss})
-                } else {
-                    json!({"closed":"scope","source":ss})
-                };
-                layers["global_override"] = json!({"store":"override","source":ss});
                 if pol == "locked" {
                     for layer in ["own", "shared", "personal", "global_override"] {
                         layers[layer] = json!({"closed":"locked","source":ps});

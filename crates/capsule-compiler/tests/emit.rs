@@ -6,9 +6,9 @@ use std::{fs, path::Path, process::Command};
 fn package_setting_defaults_are_carried_without_type_or_own_values() {
     let image: serde_json::Value = serde_json::from_slice(
         &capsule_compiler::emit(&capsule_compiler::Options::default()).unwrap()).unwrap();
-    let path = "/capsules/observability.program.setting/settings/content.observability.confidential";
+    let path = "/settings/content.observability.confidential";
     let setting = image.pointer(path).unwrap_or_else(|| panic!("emitted image is missing {path}"));
-    assert_eq!(setting["policy"], "on");
+    assert_eq!(setting["definition"]["value_type"], serde_json::json!({"kind":"bool"}));
     assert_eq!(setting["layers"]["catalogue_default"]["value"], false);
     assert_eq!(setting["layers"]["catalogue_default"]["source"], serde_json::json!({
         "package":"observability", "path":"/settings/content.observability.confidential/default"}));
@@ -16,11 +16,8 @@ fn package_setting_defaults_are_carried_without_type_or_own_values() {
     assert_eq!(setting["layers"]["own"]["empty"], true);
     assert_eq!(setting["layers"]["shared"]["store"], "shared");
     assert_eq!(setting["layers"]["personal"]["closed"], "scope");
-    // A package setting is available to every capsule, including future bindings;
-    // a plain core setting still resolves from the shipped catalogue.
-    for (id, capsule) in image["capsules"].as_object().unwrap() {
-        assert!(capsule["settings"].get("content.observability.confidential").is_some(), "{id}");
-    }
+    // Package settings use the same sparse capsule table as core settings.
+    assert!(image["capsules"]["observability.program.setting"]["settings"].get("content.observability.confidential").is_none());
     assert!(image["capsules"]["observability.program.setting"]["settings"].get("appearance.show_title").is_none());
 
     let package = serde_json::json!({"schema":"capsuleer/package@1","name":"emitprobe","version":"1.0.0",
@@ -29,11 +26,19 @@ fn package_setting_defaults_are_carried_without_type_or_own_values() {
             "default":true,"scopes":["personal"],"since":1,
             "label_key":"setting.observability.confidential.label","help_key":"setting.observability.confidential.help"}]}).to_string();
     let mut session = capsule_compiler::Session::new(&capsule_compiler::Options::default());
-    let image: serde_json::Value = serde_json::from_slice(&session.emit_documents(&[("another-package",&package)],0).unwrap()).unwrap();
-    let setting = &image["capsules"]["observability.program.setting"]["settings"]["content.emitprobe.enabled"];
+    let added: serde_json::Value = serde_json::from_slice(&session.emit_documents(&[("another-package",&package)],0).unwrap()).unwrap();
+    let setting = &added["settings"]["content.emitprobe.enabled"];
     assert_eq!(setting["layers"]["catalogue_default"], serde_json::json!({"value":true,
         "source":{"package":"emitprobe","path":"/settings/content.emitprobe.enabled/default"}}));
     assert_eq!(setting["layers"]["personal"]["store"], "personal");
+    assert_eq!(image["capsules"],added["capsules"],"adding a package setting must not grow per-capsule settings");
+    let mut without_table = added.clone();
+    without_table.as_object_mut().unwrap().remove("settings");
+    let mut baseline = image.clone(); baseline.as_object_mut().unwrap().remove("settings");
+    assert_eq!(without_table,baseline,"only the image-level table grows");
+    assert_eq!(serde_json::to_vec(&added).unwrap().len()-serde_json::to_vec(&image).unwrap().len(),
+        serde_json::to_vec(&added["settings"]).unwrap().len()-serde_json::to_vec(&image["settings"]).unwrap().len(),
+        "the demo world's byte growth is exactly the shared setting table's growth");
 }
 
 #[test]
