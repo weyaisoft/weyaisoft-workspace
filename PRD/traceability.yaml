@@ -7452,7 +7452,13 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 725 generates and checks the catalogue and capsule manual.
-  reviewed_sha256: a6c236c829a6f588b0a5678ced60f364e63a7d0674fba9909c56fa91756e510f
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 986 checks that the renderer's demo image matches compiler output.
+  - id: TST-0010
+    reviewed_revision: 5
+    review_note: Ticket 986 makes a stale demo image fail the CI check.
+  reviewed_sha256: 6d8dcab8b8541591f2142a969687e71f507a03477b3dc3b7e0ea65709671321e
 - path: .gitignore
   role: support
   mode: inline
@@ -10631,7 +10637,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 05db65a3f0cfb97e6c8ce8617b05f06de030fc7b656de585fbc2dafdf8c2f135
+  reviewed_sha256: 2b18c3c8a240245cbb47d5118f01bc9e1ca77125feb9e1b3e11f43c776df6988
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -73383,7 +73389,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
-  reviewed_sha256: c465ee33f69ba6706c9f9351ece5bcba59f6ca34c0ce3967fb916cadfb93a166
+  reviewed_sha256: 4a49440ba47e7b1836f81471cdda810c42e55829d36fa6f8de200f56e84946ff
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline
@@ -73678,7 +73684,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: c773ba1df713f9fadc32fed6acedb8339951203f5aaa330e03c1b5303c58426d
+  reviewed_sha256: null
 - path: crates/capsule-runtime/tests/memory.rs
   role: test
   mode: inline
@@ -84759,7 +84765,7 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Ticket 423 reviews image origins when linking the format experiment.
-  reviewed_sha256: 0e6fa03f0705357a0647a3d67546e010073b59b415d2fc1eca28a33cd89a823e
+  reviewed_sha256: 6dbd74c98cbbe216f12d19c751a55eb4ac1ad048787a3f64a310b055006ddb86
 - path: tools/worldgen/capacity.py
   role: implementation
   mode: inline
@@ -86561,7 +86567,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
       evidence.
-  reviewed_sha256: 6a93b2bf0a040fbb216c3b8ff279d3b4121c5ace0e71faac61828783589d598b
+  reviewed_sha256: 4d84cbd7475ebfba1ca9a9b8987abe9abf0e9203aa6b34cac032a8cbc0ac27d1
 - path: tools/worldgen/test.mjs
   role: test
   mode: inline
