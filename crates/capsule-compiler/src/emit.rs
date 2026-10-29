@@ -1,4 +1,5 @@
 // trace: BRN-0025 REQ-0024 ARC-0011 IMP-0009 TST-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 REQ-0023
+// trace: ARC-0009 ARC-0012 BRN-0023
 //! The app image is derived from one checked snapshot; no runtime settings cache or secret values are stored here.
 use super::{policy, types, World};
 use crate::{
@@ -532,7 +533,10 @@ fn build_inner(
     if let Some(e) = errors.into_iter().next() {
         return Err(error("E_EMIT_PORTS", &e.capsule, &e.path, e.message));
     }
-    let mut image = json!({"schema":"capsuleer/app-image@1","format_version":1,"built_against":{"core":core,"setting_catalogue":catalogue,"schema_index":""},"capsules":{},"programs":{},"scripts":{},"machines":{},"text":text});
+    let theme = w.themes.get("dark").ok_or_else(|| {
+        error("E_EMIT_THEME", "", "$.theme", "the app's dark theme is unavailable")
+    })?;
+    let mut image = json!({"schema":"capsuleer/app-image@1","format_version":1,"built_against":{"core":core,"setting_catalogue":catalogue,"schema_index":""},"theme":theme,"capsules":{},"programs":{},"scripts":{},"machines":{},"text":text});
     let mut kinds = BTreeSet::new();
     let mut capsules = Vec::with_capacity(w.table("capsule").len());
     for (id, entry) in w.table("capsule") {

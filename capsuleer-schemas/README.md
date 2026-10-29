@@ -1,5 +1,6 @@
 <!-- trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0012 BRN-0015 BRN-0016 REQ-0012 BRN-0017 BRN-0019 REQ-0014 BRN-0020 REQ-0015 -->
 # Capsuleer schema set, version 1 (draft, awaiting the owner's approval)
+<!-- trace: REQ-0024 ARC-0009 ARC-0012 IMP-0009 -->
 <!-- trace: ARC-0023 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 IMP-0028 REQ-0050 TST-0035 -->
 
 <!-- trace: BRN-0027 BRN-0030 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0018 IMP-0022 TST-0009 TST-0024 -->
@@ -9,6 +10,14 @@
 
 The foundation for Capsuleer: what a capsule is, every setting it can have, how capsule types work, how capsules are
 styled, wired and shipped. Written 26 October 2026; the history behind it is recorded in `PRD/`.
+
+## Theme in the app image
+
+`capc emit` copies the checked `dark` theme from `themes/dark.json` into the image's top-level `theme` field.
+It carries the theme's id, version, colour scheme and every named token's kind and value, using the theme schema.
+Design values remain as written, whether `{"token": "surface"}` or a literal. Applying tokens from the image is
+the next renderer stage. Theme selection is not implemented. To select another theme in future, the app would name its theme
+id and the compiler would embed that checked theme instead of the current fixed `dark` id.
 
 ## Decisions this set is built on (the owner, 26 Oct 2026)
 
