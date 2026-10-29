@@ -1024,3 +1024,50 @@ entries:
       - app/screenshots/cas-frame-1440x900.png
       - app/screenshots/cas-frame-375x812.png
       - https://github.com/weyaisoft/Capsuleer/pull/134
+  - date: "2026-10-28"
+    task_id: ticket_584_593_pipeline_and_screen_check
+    summary: The fail-fast pipeline (IMP-0013) - capc over CAS in the hooks and CI, a failure log, and a headless screen check
+    status: verified
+    changes:
+      - Ticket 584 (PR 122, b3d3db3) - scripts/cas_pipeline.py runs capc over packages/cas/ and stops at the first refusal; packages/cas/failures.yaml with its schema, and a check that a closed entry names a real test (Python TestCase methods, Rust #[test] fns, Vitest titles). Tickets 628 (PR 128, c680bfe) and 636 (PR 130, ed365fc) fixed the check's Rust reader.
+      - Ticket 593 (PR 126, 742d48c) - app/screen-check.mjs drives the built app in headless Chrome at 1440 and 375 px - only compiled capsules drawn, every placed capsule drawn once and visible (display, visibility, opacity, off-screen, clip, overlay), no phone overflow, a clean console - plus the responsiveness gate (at least 200 frames in a 5 s window under injected updates).
+      - Ticket 630 (PR 129, 91f43c6) - CI builds, tests and screen-checks the app when a pull request touches app/; PR 127 gave the job 45 minutes; PR 121 vendored playwright-core 1.64.1.
+    verification:
+      - Each passed review and QA on its final commit; GitHub's app steps ran green from PR 129 on.
+  - date: "2026-10-29"
+    task_id: ticket_579_checked_state
+    summary: The compiler can save, restore and advance a checked world, so a change set costs only what it touches
+    status: verified
+    changes:
+      - Session save_state, restore_state, check_change_set and advance, bound to world revision, schemas, catalogues and compiler. Merged as PR 125 (e7b5e70).
+    verification:
+      - QA at 50,000 capsules - restore 2.21 s, then a change set checks in 0.129 s; the saved state is 249 MB raw.
+    remaining_work:
+      - The store adopts it (ticket 721).
+  - date: "2026-10-29"
+    task_id: ticket_581_641_643_frame
+    summary: CAS's frame on screen - keyboard and keys, the frame as capsules, and bars, docks and page tabs that behave
+    status: verified
+    changes:
+      - Ticket 581 (PR 120, 43245b4) - focus and keys from keymap capsules.
+      - Ticket 641 (PR 131, 7a2f832) - packages/cas/frame - CAS's frame as capsules - header, navigation, pages, bars and a dock; app/cas-image.json is the app's default image.
+      - Ticket 643 (PR 132, ba29a5a) - bars follow edge, order, thickness, drag resize, show, opens, closed, push and the phone rule; docks show one child; tabs switch pages; every frame control works from the keyboard.
+    verification:
+      - QA on each final commit - Vitest, real-browser frame tests and the screen check on CAS and demo images at both widths; GitHub app steps green on each head.
+  - date: "2026-10-29"
+    task_id: ticket_689_707_theme
+    summary: CAS draws in its theme
+    status: verified
+    changes:
+      - Ticket 689 (PR 136, d129ac9) - capc emit writes the theme into the app image; the image schema requires it; generated bindings regenerated.
+      - Ticket 707 (PR 139, b3366c9) - the renderer applies theme tokens as custom properties and resolves Design values; a missing token is that capsule's own error; phone-relocated bars fit their content.
+    verification:
+      - QA on 635e895 (707) - 152 app tests pass, body text contrast 14.77 to 1, the screen check passes at both widths.
+  - date: "2026-10-29"
+    task_id: lead_skill_reads_inline_comments
+    summary: The lead's sign-off reads every Codex inline comment on the PR
+    status: verified
+    changes:
+      - .claude/skills/capsuleer-lead/SKILL.md sign-off step 4, and an example under pattern github_pr_head_is_the_contract, after sign-offs on 581 and 643 missed inline findings.
+    verification:
+      - Read back the saved skill text; the Skill Creator validator passed.
