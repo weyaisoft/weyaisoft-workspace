@@ -1,4 +1,4 @@
-// trace: BRN-0007 REQ-0023 REQ-0034 REQ-0036 ARC-0012 IMP-0012 IMP-0020
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0034 REQ-0036 ARC-0012 IMP-0012 IMP-0020
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { AppImage } from './image'
 import type { Raised } from './keys'
@@ -31,7 +31,9 @@ export function useHelp(image: AppImage, root: string, elements: ReadonlyMap<str
     if (!element) return
     const open = (event: Event) => {
       const raised = (event as CustomEvent<Raised>).detail
-      if (raised?.target?.kind === 'action' && raised.target.action === 'help' && Object.hasOwn(image.capsules, raised.capsule)) setShown(raised.capsule)
+      if (raised?.target?.kind !== 'action' || raised.target.action !== 'help') return
+      const id = typeof raised.target.capsule === 'string' ? raised.target.capsule : raised.capsule
+      if (Object.hasOwn(image.capsules, id)) setShown(id)
     }
     element.addEventListener('capsule-dispatch', open)
     return () => element.removeEventListener('capsule-dispatch', open)

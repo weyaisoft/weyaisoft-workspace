@@ -10100,7 +10100,15 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Documents the keyboard reachability pass.
-  reviewed_sha256: 731cdcb45d2c307349c64007815b87a323ab090dd6edaa3040cf6b959d33e792
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  reviewed_sha256: 6095381bf7318af7d018b7b80784d6f49a1c3cfa3274a46d6a6959cd76d12beb
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -10254,6 +10262,26 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
   generated_from:
   - packages/cas/emit.mjs
   - crates/capsule-compiler/src/emit.rs
@@ -10899,6 +10927,125 @@ files:
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
   reviewed_sha256: 75def9111c46cd1de1c7c5c6f4d857ff51a79c383b7688fa4c420a36ee2076b2
+- path: app/help-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Real-browser Help targets, modal behavior, viewport fit and focus return.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  reviewed_sha256: 29613ce18bca401781bbe9f9745a9341181494881c2f1d4b79b87991dbb31e55
 - path: app/index.html
   role: implementation
   mode: inline
@@ -11976,6 +12123,137 @@ files:
   - app/src/image.ts
   - app/src/style.css
   reviewed_sha256: 4f0681ffe38e41f5897b2af38a9c64c8be1809d56ac3d9a0afc75ec3600ed327
+- path: app/screenshots/cas-help-1440x900.png
+  role: test
+  mode: generated
+  generated_from:
+  - app/cas-image.json
+  - app/help-browser.test.mjs
+  - app/src/App.tsx
+  - app/src/frame.tsx
+  - app/src/help.tsx
+  - app/src/help.css
+  - app/src/theme.ts
+  - app/src/renderers.tsx
+  - app/src/image.ts
+  - app/src/style.css
+  reason: Desktop Help dialog captured by app/help-browser.test.mjs and visually inspected; PNG cannot
+    contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  reviewed_sha256: c9c90868d67482949785c0dcfb5f5e1bc6f32f466bfbaebff0a41525d6e4719a
 - path: app/screenshots/forms-1440x900.png
   role: test
   mode: generated
@@ -12439,7 +12717,15 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
-  reviewed_sha256: f968e5082484d99f8e51cc62dd3bdb3a4fe29b742d747519d9d8474f03b1d2d8
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  reviewed_sha256: 6aac2e8a2e007b2347c88f08447fd36a54fb34108fb00751953fb9f9426db00f
 - path: app/src/fixtures/forms.ts
   role: test
   mode: inline
@@ -13490,7 +13776,364 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
-  reviewed_sha256: 2acf1da202e0c18d49e6a4c0a34d51f70fc0d5f5417030c68e20d44b97c572c9
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  reviewed_sha256: 4247bdce13b565c148097e05e16052fd37fb59e6272b659d5fbf349d797e6a20
+- path: app/src/help.css
+  role: implementation
+  mode: inline
+  reason: Theme-token styling for the Help dialog, fitting narrow viewports.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  reviewed_sha256: 58dd0b6f4853bb40c0f45bbc24b5382359c72a91451d98e58dd5341e9731c7d3
+- path: app/src/help.test.tsx
+  role: test
+  mode: inline
+  reason: Help text lookup, intent fallback and missing text errors.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  reviewed_sha256: c15403cac0e3dd3177e5b70382a2aec3a9f97a7c59f236583306f83d6f788ec0
+- path: app/src/help.tsx
+  role: implementation
+  mode: inline
+  reason: Capsule Help lookup, keymap action handling and accessible modal dialog.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the renderer and Help items exercised by ticket 821.
+  reviewed_sha256: b46a1d12801d0b3a6798080d5a4f5924e94ffc9a3b8d3f99ca1f1627d0af1cd7
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -13784,7 +14427,19 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
-  reviewed_sha256: 11ba21a487262bd04d32e75b32874eed6c3f4bb651a9b555ad54a7cc0cacd81d
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  reviewed_sha256: 18be1b9bf163edbe0dedbd4c3f022e4d4b7d40acd142c6a2dbb254fb0182dfb2
 - path: app/src/keys.ts
   role: implementation
   mode: inline

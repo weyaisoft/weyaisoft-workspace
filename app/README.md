@@ -317,8 +317,9 @@ Not supported yet:
 <!-- trace: REQ-0034 IMP-0020 -->
 
 The `help` action opens a Help panel (`src/help.tsx`) for the capsule it targets: the binding's own capsule, or the
-focused one for a global binding. In CAS that is F1 on the focused capsule, from `keymaps.default`. A second F1
-binding in CAS's own keymap would clash with that one and raise nothing, so CAS adds none. The panel shows the
+focused one for a global binding. An explicit `target.capsule` selects that capsule instead. CAS currently uses the
+existing focused F1 binding from `keymaps.default`. A second global F1 binding in CAS would be active alongside it:
+the two would clash and raise nothing, so CAS adds none. The panel shows the
 capsule's title and its help text, both looked up by key in the image's text table. A capsule with no `help_key`
 shows its `text.intent`, labelled Intent. A key missing from the table is shown as that capsule's error, never as the
 key. The panel is a modal dialog named by the title, drawn from the theme's tokens and sized to fit the viewport.

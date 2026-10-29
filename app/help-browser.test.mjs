@@ -1,4 +1,4 @@
-// trace: BRN-0007 REQ-0034 IMP-0020 TST-0018
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0034 REQ-0036 ARC-0012 IMP-0012 IMP-0020 TST-0018
 // @vitest-environment node
 // Real-browser regressions for the Help panel: F1 (keymaps.default's help binding) on a focused dock tab of CAS opens
 // a dialog with the tab's title and help text, which fits the viewport without moving the frame behind it, and Escape
@@ -38,14 +38,14 @@ const heights = { 1440: 900, 375: 812, 320: 568 }
 const help = 'Activity keeps workspace activity within reach. Select it in the tool dock to show it.'
 
 // Opens CAS at a width with the tool bar open (focus on its edge zone opens it) and focus on the Activity dock tab.
-async function focusedTab(width) {
+async function focusedTab(width, fixture = image(width)) {
   const page = await browser.newPage({ viewport: { width, height: heights[width] }, deviceScaleFactor: 1 })
   // The page needs the window's focus: keys.ts forgets the focused capsule when the window loses it.
   await page.bringToFront()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
-  await page.route(`${origin}/__frame__.json`, route => route.fulfill({ json: image(width) }))
+  await page.route(`${origin}/__frame__.json`, route => route.fulfill({ json: fixture }))
   await page.goto(`${origin}/?image=/__frame__.json`)
   await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
   const focused = () => page.evaluate(() => document.activeElement?.getAttribute('data-capsule-id') ?? document.activeElement?.tagName)
@@ -63,6 +63,44 @@ const boxes = page => page.evaluate(() => ['cas.app', 'cas.bar.right', 'cas.dock
   const { x, y, width, height } = document.querySelector(`[data-capsule-id="${id}"]`).getBoundingClientRect()
   return { id, x, y, width, height }
 }))
+
+test('adding a CAS global F1 binding clashes with the built-in focused F1 binding', async () => {
+  const fixture = structuredClone(cas), keymap = structuredClone(cas.capsules['keymaps.default'])
+  keymap.declaration.id = 'cas.help.keys'
+  keymap.settings['content.keymap.bindings'].layers.own.value.bindings = [{
+    trigger: { kind: 'chord', chord: { key: 'f1', modifiers: [] } },
+    target: { kind: 'action', action: 'help' }, scope: 'global',
+  }]
+  fixture.capsules['cas.help.keys'] = keymap
+  fixture.capsules['cas.dock.activity'].settings['interaction.keymap'] = { policy: 'on', layers: { own: { value: 'cas.help.keys' } } }
+  const { page } = await focusedTab(1440, fixture)
+  try {
+    await page.keyboard.press('F1')
+    const input = await page.evaluate(() => window.capsuleInput())
+    expect(input.raised).toEqual([])
+    expect(input.errors).toEqual([])
+    expect(input.clashes.some(clash => ['keymaps.default', 'cas.help.keys'].every(id => clash.keymaps.includes(id)))).toBe(true)
+    expect(await page.getByRole('dialog').count()).toBe(0)
+  } finally { await page.close() }
+}, 60000)
+
+for (const scope of ['focused', 'global']) test(`Help follows the ${scope} binding's target capsule`, async () => {
+  const fixture = structuredClone(cas)
+  const bindings = fixture.capsules['keymaps.default'].settings['content.keymap.bindings'].layers.own.value.bindings
+  const binding = bindings.find(binding => binding.target.action === 'help')
+  binding.scope = scope
+  // A focused binding can explicitly name another capsule; a global one defaults to the focused capsule.
+  if (scope === 'focused') binding.target.capsule = 'cas.dock.notes'
+  const { page } = await focusedTab(1440, fixture)
+  try {
+    await page.keyboard.press('F1')
+    const title = scope === 'focused' ? 'Notes' : 'Activity'
+    await expect.poll(() => page.getByRole('dialog', { name: title }).count()).toBe(1)
+    expect(await page.getByRole('dialog').innerText()).toContain(scope === 'focused'
+      ? 'Notes keeps workspace notes within reach.' : help)
+    expect(await page.evaluate(() => window.capsuleInput().clashes)).toEqual([])
+  } finally { await page.close() }
+}, 60000)
 
 for (const width of [1440, 375, 320]) test(`at ${width} px F1 on a dock tab opens its Help, which fits, keeps the frame still and gives focus back`, async () => {
   const { page, errors, bar, focused } = await focusedTab(width)
