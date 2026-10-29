@@ -7426,9 +7426,10 @@ files:
     review_note: Ticket 584 - the failure-log check runs on every event; capc over CAS runs after the
       compiler builds, under the compiled filter.
   - id: IMP-0013
-    reviewed_revision: 4
+    reviewed_revision: 5
     review_note: Ticket 584 - the failure-log check runs on every event; capc over CAS runs after the
-      compiler builds, under the compiled filter.
+      compiler builds, under the compiled filter. Revision 5 records status and evidence; the mapped coverage
+      is unchanged.
   - id: REQ-0036
     reviewed_revision: 2
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
@@ -7436,8 +7437,9 @@ files:
     reviewed_revision: 3
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
   - id: TST-0011
-    reviewed_revision: 4
-    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+    reviewed_revision: 5
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
+      5 records status and evidence; the mapped coverage is unchanged.
   - id: REQ-0034
     reviewed_revision: 2
     review_note: Ticket 725 generates and checks the catalogue and capsule manual.
@@ -7862,9 +7864,9 @@ files:
     review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
       entry.
   - id: IMP-0013
-    reviewed_revision: 4
+    reviewed_revision: 5
     review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
-      entry.
+      entry. Revision 5 records status and evidence; the mapped coverage is unchanged.
   - id: REQ-0036
     reviewed_revision: 2
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
@@ -7872,8 +7874,9 @@ files:
     reviewed_revision: 3
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
   - id: TST-0011
-    reviewed_revision: 4
-    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+    reviewed_revision: 5
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
+      5 records status and evidence; the mapped coverage is unchanged.
   reviewed_sha256: 97fa74327eb8776ac118b44ffcee54dff35573d6990b0261c845557d1f3e1408
 - path: PRD/architecture.yaml
   role: planning
@@ -8722,9 +8725,9 @@ files:
     review_note: Reviewed IMP-0012 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
       needed here. needed here.
   - id: IMP-0013
-    reviewed_revision: 4
+    reviewed_revision: 5
     review_note: Reviewed IMP-0013 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here. needed here. Revision 5 records status and evidence; the mapped coverage is unchanged.
   - id: IMP-0014
     reviewed_revision: 5
     review_note: Reviewed IMP-0014 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -8769,13 +8772,13 @@ files:
     review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
       artifact's contract is unchanged.
   - id: TST-0010
-    reviewed_revision: 4
+    reviewed_revision: 5
     review_note: Reviewed TST-0010 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here. needed here. Revision 5 records status and evidence; the mapped coverage is unchanged.
   - id: TST-0011
-    reviewed_revision: 4
+    reviewed_revision: 5
     review_note: Reviewed TST-0011 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here. needed here. Revision 5 records status and evidence; the mapped coverage is unchanged.
   - id: TST-0012
     reviewed_revision: 5
     review_note: Reviewed TST-0012 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -9105,9 +9108,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
-    reviewed_revision: 25
-    review_note: Ticket 823 round 2 reviewed document revision 25 - preserves the compiler audit and main
-      matrix audit, with their evidence and dependent acknowledgements.
+    reviewed_revision: 26
+    review_note: Reviewed the combined compiler audit and pipeline close-out in document revision 26.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -9154,7 +9156,7 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Reviewed against the Git hook acceptance test.
-  reviewed_sha256: 80e3185fb612fe991205d470f7e73890534b73d5fe12aef1b4fcb3d4ab7b8370
+  reviewed_sha256: d216f9595c91f090a88ae52103b867e0b1f5634eec20d9833bdbf1fa783ac328
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -9658,15 +9660,18 @@ files:
     reviewed_revision: 2
     review_note: Audited the item's clauses against source and commands.
   - id: IMP-0013
-    reviewed_revision: 4
-    review_note: Audited the item's clauses against source and commands.
+    reviewed_revision: 5
+    review_note: Audited the item's clauses against source and commands. Revision 5 records status and
+      evidence; the mapped coverage is unchanged.
   - id: TST-0010
-    reviewed_revision: 4
-    review_note: Audited the item's clauses against source and commands.
+    reviewed_revision: 5
+    review_note: Audited the item's clauses against source and commands. Revision 5 records status and
+      evidence; the mapped coverage is unchanged.
   - id: TST-0011
-    reviewed_revision: 4
-    review_note: Audited the item's clauses against source and commands.
-  reviewed_sha256: 71d57731b6a3a47ace540ca51320a2d189cc5e0f8e78ad5f571df56d9df82c29
+    reviewed_revision: 5
+    review_note: Audited the item's clauses against source and commands. Revision 5 records status and
+      evidence; the mapped coverage is unchanged.
+  reviewed_sha256: bbb6c5aa359c0fa7a773c2553956c23e26f1215f1c8547a1813b207a1282cff2
 - path: PRD/research/imp-0028-audit.md
   role: support
   mode: inline
@@ -10032,11 +10037,13 @@ files:
     review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
       default corpus emission.
   - id: IMP-0013
-    reviewed_revision: 4
-    review_note: Documents the screen and responsiveness checks.
+    reviewed_revision: 5
+    review_note: Documents the screen and responsiveness checks. Revision 5 records status and evidence;
+      the mapped coverage is unchanged.
   - id: TST-0011
-    reviewed_revision: 4
-    review_note: Documents the placed capsule screen check and fault injections.
+    reviewed_revision: 5
+    review_note: Documents the placed capsule screen check and fault injections. Revision 5 records status
+      and evidence; the mapped coverage is unchanged.
   - id: TST-0020
     reviewed_revision: 4
     review_note: Documents the injected update workload and frame gate.
@@ -11247,11 +11254,13 @@ files:
     reviewed_revision: 3
     review_note: Screen check verifies placed capsules and injected update responsiveness.
   - id: IMP-0013
-    reviewed_revision: 4
-    review_note: Screen check verifies placed capsules and injected update responsiveness.
+    reviewed_revision: 5
+    review_note: Screen check verifies placed capsules and injected update responsiveness. Revision 5
+      records status and evidence; the mapped coverage is unchanged.
   - id: TST-0011
-    reviewed_revision: 4
-    review_note: Screen check verifies placed capsules and injected update responsiveness.
+    reviewed_revision: 5
+    review_note: Screen check verifies placed capsules and injected update responsiveness. Revision 5
+      records status and evidence; the mapped coverage is unchanged.
   - id: TST-0020
     reviewed_revision: 4
     review_note: Screen check verifies placed capsules and injected update responsiveness.
@@ -11400,11 +11409,13 @@ files:
     reviewed_revision: 3
     review_note: Screen check verifies placed capsules and injected update responsiveness.
   - id: IMP-0013
-    reviewed_revision: 4
-    review_note: Screen check verifies placed capsules and injected update responsiveness.
+    reviewed_revision: 5
+    review_note: Screen check verifies placed capsules and injected update responsiveness. Revision 5
+      records status and evidence; the mapped coverage is unchanged.
   - id: TST-0011
-    reviewed_revision: 4
-    review_note: Screen check verifies placed capsules and injected update responsiveness.
+    reviewed_revision: 5
+    review_note: Screen check verifies placed capsules and injected update responsiveness. Revision 5
+      records status and evidence; the mapped coverage is unchanged.
   - id: TST-0020
     reviewed_revision: 4
     review_note: Screen check verifies placed capsules and injected update responsiveness.
@@ -11493,11 +11504,13 @@ files:
     reviewed_revision: 3
     review_note: Screen check verifies placed capsules and injected update responsiveness.
   - id: IMP-0013
-    reviewed_revision: 4
-    review_note: Screen check verifies placed capsules and injected update responsiveness.
+    reviewed_revision: 5
+    review_note: Screen check verifies placed capsules and injected update responsiveness. Revision 5
+      records status and evidence; the mapped coverage is unchanged.
   - id: TST-0011
-    reviewed_revision: 4
-    review_note: Screen check verifies placed capsules and injected update responsiveness.
+    reviewed_revision: 5
+    review_note: Screen check verifies placed capsules and injected update responsiveness. Revision 5
+      records status and evidence; the mapped coverage is unchanged.
   - id: TST-0020
     reviewed_revision: 4
     review_note: Screen check verifies placed capsules and injected update responsiveness.
@@ -11586,11 +11599,13 @@ files:
     reviewed_revision: 3
     review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
   - id: IMP-0013
-    reviewed_revision: 4
-    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+    reviewed_revision: 5
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls. Revision 5 records
+      status and evidence; the mapped coverage is unchanged.
   - id: TST-0011
-    reviewed_revision: 4
-    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
+    reviewed_revision: 5
+    review_note: The frame gate counts callbacks in a bounded sample and refuses stalls. Revision 5 records
+      status and evidence; the mapped coverage is unchanged.
   - id: TST-0020
     reviewed_revision: 4
     review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
@@ -12126,9 +12141,9 @@ files:
     review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
       text and box-map checks.
   - id: TST-0011
-    reviewed_revision: 4
+    reviewed_revision: 5
     review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
-      text and box-map checks.
+      text and box-map checks. Revision 5 records status and evidence; the mapped coverage is unchanged.
   - id: TST-0020
     reviewed_revision: 4
     review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
@@ -13627,9 +13642,10 @@ files:
     review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
       kind, clashes, dispatch records and cleanup.
   - id: TST-0011
-    reviewed_revision: 4
+    reviewed_revision: 5
     review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
-      kind, clashes, dispatch records and cleanup.
+      kind, clashes, dispatch records and cleanup. Revision 5 records status and evidence; the mapped
+      coverage is unchanged.
   - id: TST-0020
     reviewed_revision: 4
     review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
@@ -14108,9 +14124,9 @@ files:
     review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
       build.
   - id: TST-0011
-    reviewed_revision: 4
+    reviewed_revision: 5
     review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
-      build.
+      build. Revision 5 records status and evidence; the mapped coverage is unchanged.
   - id: TST-0020
     reviewed_revision: 4
     review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
@@ -14376,9 +14392,10 @@ files:
     review_note: Ticket 555 round 3 - Load ordinary compiler output and test unknown package types without
       accepting incompatible schema versions.
   - id: TST-0011
-    reviewed_revision: 4
+    reviewed_revision: 5
     review_note: Ticket 555 round 3 - Load ordinary compiler output and test unknown package types without
-      accepting incompatible schema versions.
+      accepting incompatible schema versions. Revision 5 records status and evidence; the mapped coverage
+      is unchanged.
   - id: TST-0020
     reviewed_revision: 4
     review_note: Ticket 555 round 3 - Load ordinary compiler output and test unknown package types without
@@ -74385,8 +74402,9 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: IMP-0013
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 4. Revision 5 records status
+      and evidence; the mapped coverage is unchanged.
   reviewed_sha256: 5ecd20d5e286194894b8141fdc824ecde7c124a67f4ba8f6df25fcc0f73f1114
 - path: packages/cas/frame/app.json
   role: implementation
@@ -77061,8 +77079,9 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: IMP-0013
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 4. Revision 5 records status
+      and evidence; the mapped coverage is unchanged.
   reviewed_sha256: 23ed061ec6d4ed6ab9ada1890eac442aa26ed0ae3544124acaeff2df7bc55dad
 - path: scripts/ci_paths.py
   role: implementation
@@ -77187,9 +77206,9 @@ files:
     review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
       log stays records-only.
   - id: IMP-0013
-    reviewed_revision: 4
+    reviewed_revision: 5
     review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
-      log stays records-only.
+      log stays records-only. Revision 5 records status and evidence; the mapped coverage is unchanged.
   - id: REQ-0036
     reviewed_revision: 2
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
@@ -77197,8 +77216,9 @@ files:
     reviewed_revision: 3
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
   - id: TST-0011
-    reviewed_revision: 4
-    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+    reviewed_revision: 5
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
+      5 records status and evidence; the mapped coverage is unchanged.
   reviewed_sha256: 43ce28ee6b47e24269e142332a71f0ffa0d9325c49ffd8b2868888e7c58a79e7
 - path: scripts/failure_log.py
   role: implementation
@@ -77286,9 +77306,9 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: IMP-0013
-    reviewed_revision: 4
+    reviewed_revision: 5
     review_note: Ticket 749 round 5 rejects deferred Python bodies and resolves Rust identities through
-      source modules.
+      source modules. Revision 5 records status and evidence; the mapped coverage is unchanged.
   reviewed_sha256: f97887b8015ea55bbd6ae106a8b5c00d851161224a9b4148f0996ccdc32b5471
 - path: scripts/git_hooks.py
   role: implementation
@@ -77420,9 +77440,9 @@ files:
     review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
       Cargo.
   - id: IMP-0013
-    reviewed_revision: 4
+    reviewed_revision: 5
     review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
-      Cargo.
+      Cargo. Revision 5 records status and evidence; the mapped coverage is unchanged.
   reviewed_sha256: 76267d50fc25b3197d752d5ea553eeffd958b39793c1db2f19459a20a2a361f0
 - path: scripts/housekeeping.py
   role: implementation
@@ -77647,8 +77667,9 @@ files:
     reviewed_revision: 3
     review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
   - id: TST-0010
-    reviewed_revision: 4
+    reviewed_revision: 5
     review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+      Revision 5 records status and evidence; the mapped coverage is unchanged.
   reviewed_sha256: 924197e845742e32340b8f798484c2c37dda278010d37d6d492a0f8095976b16
 - path: scripts/tests/fixtures/release_deferred_fixture.py
   role: test
@@ -77725,8 +77746,9 @@ files:
     reviewed_revision: 2
     review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
   - id: TST-0010
-    reviewed_revision: 4
+    reviewed_revision: 5
     review_note: Ticket 749 round 5 covers unconditional deferred failures and passing synchronous helpers.
+      Revision 5 records status and evidence; the mapped coverage is unchanged.
   reviewed_sha256: 83fa94f95e2d223ab826bb3f1be025a80284f420020b1bf0ba214269c0ad77ef
 - path: scripts/tests/fixtures/release_fixture.py
   role: test
@@ -77809,8 +77831,9 @@ files:
     reviewed_revision: 3
     review_note: Ticket 749 exercises release test execution and refusal.
   - id: TST-0010
-    reviewed_revision: 4
-    review_note: Ticket 749 exercises release test execution and refusal.
+    reviewed_revision: 5
+    review_note: Ticket 749 exercises release test execution and refusal. Revision 5 records status and
+      evidence; the mapped coverage is unchanged.
   reviewed_sha256: 4e7186c5603d102a7ce7da5bf8235fcf4e15a492836de8e272353eb0fc8c7972
 - path: scripts/tests/git_test_support.py
   role: test
@@ -78013,8 +78036,9 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: TST-0010
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 4. Revision 5 records status
+      and evidence; the mapped coverage is unchanged.
   reviewed_sha256: 6ad4b22f07dfd0ea62c5955a57948a9fb19a7b4223aeb5cd70a6d3eb70004b88
 - path: scripts/tests/test_ci_paths.py
   role: test
@@ -78138,9 +78162,10 @@ files:
     review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
       both CI steps are placed and gated.
   - id: TST-0010
-    reviewed_revision: 4
+    reviewed_revision: 5
     review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
-      both CI steps are placed and gated.
+      both CI steps are placed and gated. Revision 5 records status and evidence; the mapped coverage
+      is unchanged.
   - id: REQ-0023
     reviewed_revision: 2
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
@@ -78151,11 +78176,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
   - id: IMP-0013
-    reviewed_revision: 4
-    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+    reviewed_revision: 5
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
+      5 records status and evidence; the mapped coverage is unchanged.
   - id: TST-0011
-    reviewed_revision: 4
-    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+    reviewed_revision: 5
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
+      5 records status and evidence; the mapped coverage is unchanged.
   reviewed_sha256: 0b5189fc4b066d77bd534240b22484bb6beb96df68f950653eb77d116c360ef5
 - path: scripts/tests/test_failure_log.py
   role: test
@@ -78240,9 +78267,9 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: TST-0010
-    reviewed_revision: 4
+    reviewed_revision: 5
     review_note: Ticket 749 round 5 covers deferred Python bodies and Rust path aliases, wrong-file identities
-      and ambiguity.
+      and ambiguity. Revision 5 records status and evidence; the mapped coverage is unchanged.
   reviewed_sha256: 14334b0d00e1b3b15ad59f18987cad70541315b06603ce3b15a3b06ab26e5e19
 - path: scripts/tests/test_cas_help.py
   role: test
@@ -78472,9 +78499,9 @@ files:
     review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
       at its refusal.
   - id: TST-0010
-    reviewed_revision: 4
+    reviewed_revision: 5
     review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
-      at its refusal.
+      at its refusal. Revision 5 records status and evidence; the mapped coverage is unchanged.
   reviewed_sha256: 243baee5f65359b62c2692947c0a83b30516108fb6307fd5d39e29b567bd6ddd
 - path: scripts/tests/test_housekeeping.py
   role: test
@@ -78831,8 +78858,9 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: IMP-0013
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 4. Revision 5 records status
+      and evidence; the mapped coverage is unchanged.
   reviewed_sha256: 6d932b53011df4f175756e8178ce7af2cc8738c127849e140cb36fca84efb044
 - path: templates/schemas/planning.schema.json
   role: support
