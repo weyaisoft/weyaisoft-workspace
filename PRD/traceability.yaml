@@ -12259,7 +12259,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: c9c90868d67482949785c0dcfb5f5e1bc6f32f466bfbaebff0a41525d6e4719a
+  reviewed_sha256: a90880675a78613236320b4503d86616dab83d583864b7bfb4573fa533232ce2
 - path: app/screenshots/forms-1440x900.png
   role: test
   mode: generated
