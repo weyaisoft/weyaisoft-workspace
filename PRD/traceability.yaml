@@ -17685,6 +17685,676 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
   reviewed_sha256: ff7b5a82fefdf3105039ecbed6b15942d1ac5004add8a9ffbda3980bc976d969
+- path: capsuleer-schemas/examples/invalid/contrast-alpha.json
+  role: test
+  mode: manifest
+  reason: Ticket 852 - refused contrast pairs and WCAG state/layer/alpha regression coverage.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  reviewed_sha256: 34a975a5cecfd67842ade487b01c102753d93c6ac6b3504ae68b872e9fb008da
+- path: capsuleer-schemas/examples/invalid/contrast-border.json
+  role: test
+  mode: manifest
+  reason: Ticket 852 - refused contrast pairs and WCAG state/layer/alpha regression coverage.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  reviewed_sha256: 5ad8085aeeec72b75f8ec9f3a43772cbea00e7628d8ea278f7cdb4817191a549
+- path: capsuleer-schemas/examples/invalid/contrast-hover.json
+  role: test
+  mode: manifest
+  reason: Ticket 852 - refused contrast pairs and WCAG state/layer/alpha regression coverage.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  reviewed_sha256: ee6734900f891a9ac9a24f517a62fb01812661b95653265959c01b89610a3164
+- path: capsuleer-schemas/examples/invalid/contrast-large.json
+  role: test
+  mode: manifest
+  reason: Ticket 852 - refused contrast pairs and WCAG state/layer/alpha regression coverage.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  reviewed_sha256: b2ba7b1e713b835d2f52b39405943f09fafcdc225eb518b96ead33e5144f278f
+- path: capsuleer-schemas/examples/invalid/contrast-normal.json
+  role: test
+  mode: manifest
+  reason: Ticket 852 - refused contrast pairs and WCAG state/layer/alpha regression coverage.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  reviewed_sha256: be0a1222b2f4b31c534980e4b769a040fb543baefb7fe63bf120287b2f6b61b6
 - path: capsuleer-schemas/examples/invalid/convert-across-dimensions.json
   role: support
   mode: manifest
@@ -26195,7 +26865,8 @@ files:
 - path: capsuleer-schemas/examples/invalid/expect.json
   role: support
   mode: manifest
-  reason: JSON cannot hold comments; ticket 292 adds the two signed number-overflow parse refusals.
+  reason: JSON cannot hold comments; ticket 292 adds the two signed number-overflow parse refusals. Ticket
+    852 adds expected T_CONTRAST refusals for normal text, large text, borders, hover and alpha backgrounds.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -26421,7 +27092,23 @@ files:
     reviewed_revision: 1
     review_note: Reviewed the shared parse contract regressions for the compiler spike (ticket 114 round
       2).
-  reviewed_sha256: c8f9b033b2b475f9cb0d363b4d48aa9ee87b06b557fdd70e66bc135e8705c295
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  reviewed_sha256: 9d1aac1392a322745fa557f31fd37b38abf48ec549480f44678d8f8d3aeaae45
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -59060,6 +59747,141 @@ files:
     review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
       their snapshot; reviewed against revision 5.
   reviewed_sha256: bd4fbb8aeba01833c70564dd2c4133d8e492876abd51531eb8c16fb76e7d6ace
+- path: capsuleer-schemas/examples/valid/contrast-edges.json
+  role: test
+  mode: manifest
+  reason: Ticket 852 - passing normal/large-text and border contrast edges, with literal and theme-token
+    values.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  reviewed_sha256: 4a43577c38985fffc98f67607359615de8e5a0cc8f5df9de8faa0b9d0d81a293
 - path: capsuleer-schemas/examples/valid/data-value-types.json
   role: test
   mode: manifest
@@ -63681,6 +64503,7 @@ files:
   role: support
   mode: generated
   reason: Canonical capability matrix generated by matrix.mjs from checked schema declarations and examples.
+    Ticket 852 regenerates the source inventory after adding the valid WCAG contrast-edge fixture.
   generated_from:
   - capsuleer-schemas/matrix.mjs
   - capsuleer-schemas/validate.mjs
@@ -63694,6 +64517,7 @@ files:
   - capsuleer-schemas/examples/valid/change-set-revision-base.json
   - capsuleer-schemas/examples/valid/change-set-script.json
   - capsuleer-schemas/examples/valid/change-set-title.json
+  - capsuleer-schemas/examples/valid/contrast-edges.json
   - capsuleer-schemas/examples/valid/data-value-types.json
   - capsuleer-schemas/examples/valid/error-handling.json
   - capsuleer-schemas/examples/valid/keymap-tables.json
@@ -63898,7 +64722,22 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 3b98924d8b3c928d6f7ba6774bcd3b2ce6dffbd4bab21aeab916a90bf7a3aaf7
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 852 - regenerated report includes the valid normal and large text contrast-edge
+      example.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 852 - retain the checked example in the generated source inventory without changing
+      pairings.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 852 - regenerate the report after adding the contrast acceptance fixture.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 852 - keep the passing WCAG boundary fixture in the matrix generator's source
+      inventory.
+  reviewed_sha256: 6e97427fd7c6acd9ab68a8dc031f91ba9087b27f979e269d2317de1a26def7b2
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -66109,6 +66948,7 @@ files:
   role: support
   mode: inline
   reason: Ticket 292 - scan JSON number literals outside strings for finite-double overflow before decoding.
+    Ticket 852 adds effective-style resolution and WCAG contrast checks for each theme and state.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -66355,7 +67195,23 @@ files:
     reviewed_revision: 1
     review_note: Ticket 282 - the opaque secret type, pass-on rule, secret provenance to listed effects,
       trace handles and the secrets self-tests.
-  reviewed_sha256: 203b0914d60b58927d77c1f302428638a2d623c744dd3994baec35dae49eb645
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  reviewed_sha256: 39d24bb318e4655a9677729509ffcc5c39c6500f88da455e2b3de9dd31c84138
 - path: changelog.yaml
   role: support
   mode: inline
@@ -67634,6 +68490,8 @@ files:
     position to advance so replacement-only writes retain their source index. Round 4 refuses duplicate
     source names at save/restore and generated-name collisions before mutation. Round 5 records actual
     source documents and member slots separately from rendered diagnostic paths for each touched capsule.
+    Ticket 852 includes contrast.rs in the compiler fingerprint so contrast rule changes invalidate saved
+    checked state.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -67719,7 +68577,49 @@ files:
   - id: TST-0007
     reviewed_revision: 4
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
-  reviewed_sha256: 7eb222f07a63236194469ccdacefa1a97113fe8b1297db6a6f8e0ae819c51314
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
+  reviewed_sha256: f73b98a8eaa1b0f691eea5a73cb9e3e26285f172876123ec8af2be4e102162d1
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -67824,6 +68724,140 @@ files:
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
   reviewed_sha256: 298663e8ee362c181fc6fe77d052c51ed017dcd1d0d62fa1859d985f1f4e0878
+- path: crates/capsule-compiler/src/contrast.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 852 - refused contrast pairs and WCAG state/layer/alpha regression coverage.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  reviewed_sha256: 2453849950ca4554b5e670ea3b7c274a2b37eef4fe88fdc5d2086e7f2ae047d0
 - path: crates/capsule-compiler/src/emit.rs
   role: implementation
   mode: inline
@@ -68924,6 +69958,7 @@ files:
     shifted positions after deletion; cold initialization and restore still rebuild ephemeral indexes
     once. Round 4 exposes indexed source positions for collision preflight without scanning the world.
     Round 5 builds mutation identities from document structure and updates only touched or shifted members.
+    Ticket 852 registers the shared contrast module.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -69063,7 +70098,63 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 5906e43a4229d377a9071304c6936983016d75be7514176190af255875059fdb
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  reviewed_sha256: 926e61e796afba127c3c0e5d7fecb5a4d8c2572be82de58b83b7cfcaca0143af
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -69524,7 +70615,63 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases and full-check equivalence.
-  reviewed_sha256: 62c55933c6282b3a84e474dc10c53d0da4d02fde95f624002b96d4a332fda930
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  reviewed_sha256: bfa3f561aeba75c67e5d1ea3394c66b337c588f363977001c7a4f5b679dbc0c9
 - path: crates/capsule-compiler/tests/app_image.rs
   role: test
   mode: inline
@@ -69707,6 +70854,140 @@ files:
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   reviewed_sha256: 29eb1ec3c1abff8096a66609d499c803c8cdf4c22014bf54c5ec5bcb114e1df6
+- path: crates/capsule-compiler/tests/contrast.rs
+  role: test
+  mode: inline
+  reason: Ticket 852 - refused contrast pairs and WCAG state/layer/alpha regression coverage.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  reviewed_sha256: 0c17765f757aeca2d3fc88f6c8f31cb72a265f89eaf6aa349f4c18dccf94cc73
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
@@ -69837,7 +71118,63 @@ files:
     reviewed_revision: 1
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
-  reviewed_sha256: d5928b68ecd7180b55654d1a2e75fdcbd4851e24eb1321766868425a59435b8d
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
+      regressions.
+  reviewed_sha256: 1f3ece8adc12fef957eef4e0c50c30c7415ae833073fb566caae9304dc6e3129
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline

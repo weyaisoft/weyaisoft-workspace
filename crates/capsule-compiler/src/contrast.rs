@@ -1,0 +1,242 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0033 ARC-0015 IMP-0019 TST-0017
+//! WCAG 2.2 contrast for design parts. T_CONTRAST refuses one failing colour pair per
+//! theme, subject, part and state. Parts with no effective background are not checked;
+//! no renderer background is guessed. Theme tokens supply values, type defaults are
+//! overlaid by capsule properties, and each state's properties override base.
+use super::World;
+use crate::{entries, integer, s, Diagnostic, Phase};
+use serde_json::{Map, Value};
+use std::collections::BTreeMap;
+
+const STATES: &[&str] = &["base", "hover", "focus", "selected"];
+
+fn styles(layers: &[&Value]) -> BTreeMap<String, BTreeMap<String, Map<String, Value>>> {
+    let mut merged = BTreeMap::<String, BTreeMap<String, Map<String, Value>>>::new();
+    for layer in layers {
+        for (part, style) in entries(layer) {
+            for state in STATES {
+                if let Some(properties) = style[state].as_object() {
+                    merged
+                        .entry(part.clone())
+                        .or_default()
+                        .entry((*state).into())
+                        .or_default()
+                        .extend(properties.clone());
+                }
+            }
+        }
+    }
+    merged
+}
+
+fn effective(style: &BTreeMap<String, Map<String, Value>>, state: &str) -> Map<String, Value> {
+    let mut properties = style.get("base").cloned().unwrap_or_default();
+    if state != "base" {
+        if let Some(overrides) = style.get(state) {
+            properties.extend(overrides.clone());
+        }
+    }
+    properties
+}
+
+fn resolved<'a>(theme: &'a Value, value: &'a Value) -> Option<&'a Value> {
+    if let Some(token) = value["token"].as_str() {
+        theme["tokens"].get(token)?.get("value")
+    } else {
+        Some(value)
+    }
+}
+fn label(value: &Value) -> String {
+    value["token"]
+        .as_str()
+        .map(|name| format!("token({name})"))
+        .unwrap_or_else(|| s(value).into())
+}
+
+pub(super) fn check(world: &World, errors: &mut Vec<Diagnostic>) {
+    let empty = Value::Null;
+    let defaults = world
+        .get("setting", "design.parts")
+        .map(|d| &d["default"])
+        .unwrap_or(&empty);
+    // Resolve each subject's layers once, not independently for its colour pairs.
+    let mut subjects = vec![];
+    for (id, entry) in world.table("type") {
+        let parts = styles(&[defaults, &entry.value["defaults"]["design.parts"]]);
+        if !parts.is_empty() {
+            subjects.push(("type", id, &entry.path, parts));
+        }
+    }
+    for (id, entry) in world.table("capsule") {
+        let ty = world
+            .get("type", s(&entry.value["type"]["id"]))
+            .unwrap_or(&empty);
+        let parts = styles(&[
+            defaults,
+            &ty["defaults"]["design.parts"],
+            &entry.value["values"]["design.parts"],
+        ]);
+        if !parts.is_empty() {
+            subjects.push(("capsule", id, &entry.path, parts));
+        }
+    }
+    for (theme_id, theme) in &world.themes {
+        for (kind, id, path, parts) in &subjects {
+            for (part, style) in parts {
+                for state in STATES {
+                    let props = effective(style, state);
+                    let Some(background_value) = props.get("background") else {
+                        continue;
+                    };
+                    let where_ = format!("theme {theme_id} {kind} {id} part {part} state {state}");
+                    let at = format!("{path}.design.parts.{part}.{state}");
+                    let mut read = |property: &str| -> Option<Value> {
+                        let original = props.get(property)?;
+                        let values = original
+                            .as_array()
+                            .map(Vec::as_slice)
+                            .unwrap_or(std::slice::from_ref(original));
+                        let mut resolved_values = vec![];
+                        for value in values {
+                            if let Some(value) = resolved(theme, value) {
+                                resolved_values.push(value.clone());
+                            } else {
+                                let mut error = Diagnostic::new(Phase::Types, "T_TOKEN", if *kind == "capsule" { id } else { "" },
+                                    &format!("{at}.{property}"), format!("T_TOKEN: {where_}: {property} {} is absent from this theme", label(value)));
+                                error.fix = "Declare the token in every applicable theme.".into();
+                                errors.push(error);
+                                return None;
+                            }
+                        }
+                        if original.is_array() {
+                            Some(Value::Array(resolved_values))
+                        } else {
+                            resolved_values.pop()
+                        }
+                    };
+                    let Some(background) = read("background").and_then(|v| colour(s(&v))) else {
+                        continue;
+                    };
+                    let size = read("font_size").and_then(|v| integer(&v)).unwrap_or(0.0);
+                    let weight = props.get("font_weight").and_then(integer).unwrap_or(400.0);
+                    let text_threshold = if size >= 24.0 || size >= 19.0 && weight >= 700.0 {
+                        3.0
+                    } else {
+                        4.5
+                    };
+                    let width = read("border_width").is_some_and(|v| {
+                        let positive = |v: &Value| integer(v).is_some_and(|n| n > 0.0);
+                        v.as_array()
+                            .map(|sides| sides.iter().any(positive))
+                            .unwrap_or_else(|| positive(&v))
+                    });
+                    let border = props
+                        .get("border_style")
+                        .and_then(Value::as_str)
+                        .is_some_and(|v| v != "none")
+                        && width;
+                    let foregrounds = [
+                        ("text_colour", read("text_colour")),
+                        (
+                            "border_colour",
+                            if border { read("border_colour") } else { None },
+                        ),
+                    ];
+                    for ((property, foreground), threshold) in
+                        foregrounds.into_iter().zip([text_threshold, 3.0])
+                    {
+                        let Some(foreground) = foreground.and_then(|v| colour(s(&v))) else {
+                            continue;
+                        };
+                        let actual = ratio(foreground, background);
+                        if actual >= threshold {
+                            continue;
+                        }
+                        let message = format!("T_CONTRAST: {where_}: {property} {} against background {} is {actual:.2}:1; requires {threshold}:1",
+                            label(&props[property]), label(background_value));
+                        let mut error = Diagnostic::new(
+                            Phase::Types,
+                            "T_CONTRAST",
+                            if *kind == "capsule" { id } else { "" },
+                            &format!("{at}.{property}"),
+                            message,
+                        );
+                        error.fix = "Choose colours meeting the WCAG contrast threshold in this theme and state.".into();
+                        errors.push(error);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+struct Colour {
+    rgb: [f64; 3],
+    alpha: f64,
+}
+
+fn colour(hex: &str) -> Option<Colour> {
+    let digits = hex.strip_prefix('#')?;
+    if ![6, 8].contains(&digits.len()) || !digits.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let channel = |at| {
+        u8::from_str_radix(&digits[at..at + 2], 16)
+            .ok()
+            .map(|n| n as f64 / 255.0)
+    };
+    Some(Colour {
+        rgb: [channel(0)?, channel(2)?, channel(4)?],
+        alpha: if digits.len() == 8 { channel(6)? } else { 1.0 },
+    })
+}
+
+fn linear(channel: f64) -> f64 {
+    if channel <= 0.04045 {
+        channel / 12.92
+    } else {
+        ((channel + 0.055) / 1.055).powf(2.4)
+    }
+}
+fn luminance(rgb: [f64; 3]) -> f64 {
+    0.2126 * linear(rgb[0]) + 0.7152 * linear(rgb[1]) + 0.0722 * linear(rgb[2])
+}
+fn composite(front: Colour, back: [f64; 3]) -> [f64; 3] {
+    std::array::from_fn(|i| front.rgb[i] * front.alpha + back[i] * (1.0 - front.alpha))
+}
+fn ratio(front: Colour, back: Colour) -> f64 {
+    [0.0, 1.0]
+        .into_iter()
+        .map(|underlay| {
+            let background = composite(back, [underlay; 3]);
+            let a = luminance(composite(front, background));
+            let b = luminance(background);
+            (a.max(b) + 0.05) / (a.min(b) + 0.05)
+        })
+        .fold(f64::INFINITY, f64::min)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn wcag_luminance_ratios_and_alpha_use_unrounded_values() {
+        let white = colour("#ffffff").unwrap();
+        let black = colour("#000000").unwrap();
+        assert_eq!(luminance(white.rgb), 1.0);
+        assert_eq!(luminance(black.rgb), 0.0);
+        assert_eq!(ratio(black, white), 21.0);
+        assert_eq!(ratio(white, white), 1.0);
+        let fail = ratio(colour("#777777").unwrap(), white);
+        let pass = ratio(colour("#767676").unwrap(), white);
+        assert!((fail - 4.478089453577214).abs() < 1e-12);
+        assert!((pass - 4.542224959605253).abs() < 1e-12);
+        assert!(fail < 4.5 && pass > 4.5);
+        assert_eq!(format!("{fail:.2}"), "4.48");
+        assert_eq!(format!("{pass:.2}"), "4.54");
+        assert!((linear(0.04045) - 0.0031308049535603713).abs() < 1e-15);
+        assert_eq!(ratio(black, colour("#ffffff00").unwrap()), 1.0);
+        assert_eq!(ratio(colour("#00000000").unwrap(), white), 1.0);
+    }
+}
