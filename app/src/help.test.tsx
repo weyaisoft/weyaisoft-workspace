@@ -44,6 +44,9 @@ test('the close control is named by keys.close, and a table without it is an err
   expect(shown).toEqual({ title: 'Notes', close: undefined, label: 'Help', text: 'Notes keeps workspace notes within reach.',
     errors: ['The close control\'s name is missing from the text table.'] })
   expect(JSON.stringify(shown)).not.toContain('keys.close')
+  unnamed.text['en-GB']['keys.close'] = { text: '  ' }
+  expect(helpText(unnamed, 'en-GB', 'a.helped').close).toBeUndefined()
+  expect(helpText(unnamed, 'en-GB', 'a.helped').errors).toContain("The close control's name is missing from the text table.")
 })
 
 test('a capsule with neither help nor intent says so', () => {

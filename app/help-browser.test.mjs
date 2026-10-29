@@ -64,6 +64,25 @@ const boxes = page => page.evaluate(() => ['cas.app', 'cas.bar.right', 'cas.dock
   return { id, x, y, width, height }
 }))
 
+test('a missing close name reports the error and still provides a named close button', async () => {
+  const fixture = structuredClone(cas)
+  delete fixture.text['en-GB']['keys.close']
+  const { page, focused, errors } = await focusedTab(1440, fixture)
+  try {
+    await page.keyboard.press('F1')
+    const dialog = page.getByRole('dialog')
+    await expect.poll(() => dialog.count()).toBe(1)
+    expect(await dialog.getByRole('alert').innerText()).toBe("The close control's name is missing from the text table.")
+    const close = dialog.getByRole('button', { name: 'Close' })
+    expect(await close.evaluate(element => element === document.activeElement)).toBe(true)
+    expect(await dialog.innerText()).not.toContain('keys.close')
+    await close.click()
+    await expect.poll(() => dialog.count()).toBe(0)
+    await expect.poll(focused).toBe('cas.dock.activity')
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)
+
 test('adding a CAS global F1 binding clashes with the built-in focused F1 binding', async () => {
   const fixture = structuredClone(cas), keymap = structuredClone(cas.capsules['keymaps.default'])
   keymap.declaration.id = 'cas.help.keys'

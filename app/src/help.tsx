@@ -14,7 +14,7 @@ export function helpText(image: AppImage, locale: string, id: string): HelpText 
     const entry = typeof key === 'string' && Object.hasOwn(image.text[locale] ?? {}, key) ? image.text[locale][key] : undefined
     return typeof entry?.text === 'string' ? entry.text : undefined
   }
-  const title = word(fields?.title_key), close = word('keys.close'), errors = [
+  const title = word(fields?.title_key), closeName = word('keys.close'), close = closeName?.trim() ? closeName : undefined, errors = [
     ...title === undefined ? ['Its title is missing from the text table.'] : [],
     ...close === undefined ? ['The close control\'s name is missing from the text table.'] : []]
   if (fields?.help_key !== undefined) {
@@ -63,7 +63,7 @@ export function HelpPanel({ image, locale, capsule, style, close }: {
     onCancel={event => { event.preventDefault(); shut() }}>
     <header className="help-head">
       <h2 id="capsule-help-title">{help.title ?? 'Help'}</h2>
-      <button type="button" className="help-close" autoFocus aria-label={help.close} onClick={shut}>
+      <button type="button" className="help-close" autoFocus aria-label={help.close ?? 'Close'} onClick={shut}>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
       </button>
     </header>
