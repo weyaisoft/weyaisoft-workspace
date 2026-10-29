@@ -16,7 +16,9 @@ function draw(values?: Values, pageId?: string) {
 }
 const heading = (element: HTMLElement) => element.querySelector<HTMLElement>(':scope > .capsule-heading')!
 const ids = (element: Element, selector = '[data-capsule-id]') => [...element.querySelectorAll(selector)].map(e => e.getAttribute('data-capsule-id'))
-const containerOf = (element: HTMLElement) => element.parentElement!.className
+// A bar's slot sits in its edge's container.
+const containerOf = (element: HTMLElement) => element.closest('.bar-slot')!.parentElement!.className
+const slotted = (edge: Element) => [...edge.children].map(e => e.getAttribute('data-slot-for'))
 // Every element the app draws sits inside a capsule's outer element (the app's own included).
 function allTagged(container: HTMLElement) {
   return [...container.querySelectorAll('*')].every(element => element.closest('[data-capsule-id]'))
@@ -27,15 +29,14 @@ test('bars sit on their layout.edge in layout.edge_order at layout.thickness', (
   expect(['cas.header', 'cas.bar.top', 'cas.bar.left', 'cas.navigation', 'cas.bar.right', 'cas.bar.bottom'].map(id => at(id)!.dataset.edge))
     .toEqual(['top', 'top', 'left', 'left', 'right', 'bottom'])
   const top = at('cas.app')!.querySelector<HTMLElement>('.edge-top')!, left = at('cas.app')!.querySelector<HTMLElement>('.edge-left')!
-  expect([...top.children].map(e => e.getAttribute('data-capsule-id'))).toEqual(['cas.header', 'cas.bar.top'])
-  expect([...left.children].map(e => e.getAttribute('data-capsule-id'))).toEqual(['cas.bar.left', 'cas.navigation'])
+  expect(slotted(top)).toEqual(['cas.header', 'cas.bar.top'])
+  expect(slotted(left)).toEqual(['cas.bar.left', 'cas.navigation'])
   expect(at('cas.header')!.style.height).toBe('72px')
   expect(at('cas.navigation')!.style.width).toBe('224px')
   expect(at('cas.bar.right')!.style.width).toBe('264px')
   expect(at('cas.bar.bottom')!.style.height).toBe('48px')
   const moved = draw({ 'cas.bar.left': { 'layout.edge_order': 9 } })
-  expect([...moved.at('cas.app')!.querySelector('.edge-left')!.children].map(e => e.getAttribute('data-capsule-id')))
-    .toEqual(['cas.navigation', 'cas.bar.left'])
+  expect(slotted(moved.at('cas.app')!.querySelector('.edge-left')!)).toEqual(['cas.navigation', 'cas.bar.left'])
 })
 
 test('a resizable bar is resized by dragging its grip within its min and max thickness; a fixed one has no grip', () => {
@@ -77,10 +78,24 @@ test('behaviour.show: always stays open, slide opens and closes by hand, hover o
   cleanup()
   const hover = draw({ 'cas.bar.left': { 'behaviour.show': 'hover' } }).at
   expect(hover('cas.bar.left')!.dataset.state).toBe('closed')
-  fireEvent.mouseEnter(hover('cas.bar.left')!)
+  const hoverSlot = hover('cas.bar.left')!.closest('.bar-slot')!
+  fireEvent.pointerEnter(hoverSlot)
   expect(hover('cas.bar.left')!.dataset).toMatchObject({ state: 'open', show: 'hover', form: 'full' })
-  fireEvent.mouseLeave(hover('cas.bar.left')!)
+  fireEvent.pointerLeave(hoverSlot)
   expect(hover('cas.bar.left')!.dataset.state).toBe('closed')
+  cleanup()
+  // A slide bar opened by hand also closes when the pointer leaves its slot, and every slide or hover bar closes
+  // when the window loses focus.
+  const left = draw({ 'cas.bar.left': { 'behaviour.show': 'slide' }, 'cas.bar.right': { 'behaviour.show': 'hover' } }).at
+  fireEvent.click(heading(left('cas.bar.left')!))
+  fireEvent.pointerLeave(left('cas.bar.left')!.closest('.bar-slot')!)
+  expect(left('cas.bar.left')!.dataset.state).toBe('closed')
+  fireEvent.click(heading(left('cas.bar.left')!))
+  fireEvent.pointerEnter(left('cas.bar.right')!.closest('.bar-slot')!)
+  expect([left('cas.bar.left')!.dataset.state, left('cas.bar.right')!.dataset.state]).toEqual(['open', 'open'])
+  act(() => { window.dispatchEvent(new Event('blur')) })
+  expect([left('cas.bar.left')!.dataset.state, left('cas.bar.right')!.dataset.state]).toEqual(['closed', 'closed'])
+  expect(left('cas.header')!.dataset.state).toBe('open')
 })
 
 test('behaviour.opens: by hand toggles on the bar itself only; on selection opens with focus and closes when it leaves', () => {
@@ -123,15 +138,22 @@ test('behaviour.closed: a rail keeps compact children at min thickness, a strip 
   expect(hidden.at('cas.bar.left.text')).toBeNull()
   const zone = hidden.container.querySelector<HTMLElement>('[data-zone-for="cas.bar.left"]')!
   expect(zone.className).toContain('zone-left')
+  // The zone holds the bar's ordered place on its edge, before the navigation (edge order 4).
+  expect(slotted(hidden.container.querySelector('.edge-left')!)).toEqual(['cas.bar.left', 'cas.navigation'])
+  expect(zone.parentElement!.dataset.slotFor).toBe('cas.bar.left')
   expect(allTagged(hidden.container)).toBe(true)
   fireEvent.click(zone)
   expect(hidden.at('cas.bar.left')!.dataset.state).toBe('open')
   expect(hidden.container.querySelector('[data-zone-for]')).toBeNull()
   cleanup()
   const hovered = draw({ 'cas.bar.right': { 'behaviour.show': 'hover', 'behaviour.closed': 'hidden' } })
-  fireEvent.mouseEnter(hovered.container.querySelector('[data-zone-for="cas.bar.right"]')!)
+  const slot = hovered.container.querySelector('[data-slot-for="cas.bar.right"]')!
+  fireEvent.pointerEnter(slot)
   expect(hovered.at('cas.bar.right')!.dataset.state).toBe('open')
   expect(hovered.at('cas.dock')).not.toBeNull()
+  fireEvent.pointerLeave(slot)
+  expect(hovered.at('cas.bar.right')).toBeNull()
+  expect(slot.querySelector('[data-zone-for="cas.bar.right"]')).not.toBeNull()
 })
 
 test('behaviour.push: push takes space beside the page, float lies over it', () => {
@@ -141,7 +163,7 @@ test('behaviour.push: push takes space beside the page, float lies over it', () 
   cleanup()
   const floated = draw({ 'cas.bar.right': { 'behaviour.push': 'float' } }).at
   expect(containerOf(floated('cas.bar.right')!)).toContain('float-right')
-  expect(floated('cas.bar.right')!.parentElement!.parentElement!.className).toBe('frame-main')
+  expect(floated('cas.bar.right')!.closest('.frame-float')!.parentElement!.className).toBe('frame-main')
   expect(floated('cas.bar.right')!.dataset.push).toBe('float')
 })
 

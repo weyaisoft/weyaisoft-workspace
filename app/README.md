@@ -52,13 +52,18 @@ When an app's contents include a bar, the app lays them out as a frame: bars on 
 bar has a grip on its inner edge; dragging it changes the thickness between `layout.min_thickness` and
 `layout.max_thickness`.
 
+Each bar sits in a slot (the parent's markup) at its ordered place on its edge. The slot holds the bar, or, for a
+bar closed to nothing, its 8 px edge zone, so the zone is exactly where the bar opens.
+
 - `behaviour.show`: `always` is open and never closes; `slide` starts closed and slides between closed and open;
-  `hover` starts closed, opens while the pointer is over it and closes when the pointer leaves.
+  `hover` starts closed and opens when the pointer enters its slot (the rail, strip or zone).
+  A slide or hover bar closes when the pointer leaves its slot (bar and zone together, a native `pointerleave`)
+  and when the window loses focus.
 - `behaviour.opens` (slide and hover bars): `manual` opens and closes when the bar's own markup (its heading, rail
   or strip, not a child capsule) is clicked; `selection` opens when focus enters the bar and closes when it leaves.
 - `behaviour.closed`: `rail` keeps the bar at `layout.min_thickness` with its children in compact form; `strip` is
-  an 8 px edge with nothing in it; `hidden` draws nothing of the bar. The app then draws an 8 px edge zone in its
-  own markup: clicking it opens the bar, and for a hover bar so does the pointer entering it.
+  an 8 px edge with nothing in it; `hidden` draws nothing of the bar, only its edge zone; clicking the zone opens
+  the bar.
 - `behaviour.push`: `push` takes space beside the main area; `float` lies over it, open or closed.
 - Below 700 px wide, `placement.phone` applies: `keep` leaves the bar on its edge, `hide` removes it (and its
   edge zone), and `top` or `bottom` moves it to that edge. Widening the window puts it back.
@@ -73,10 +78,13 @@ selected (`data-selected`, `aria-current="page"`), whether it is in the header o
 other record is a plain tab. A bad bar setting is an error at that bar; the rest of the frame still draws.
 
 Unit tests (`src/frame.test.tsx`) use `src/fixtures/frame.ts`, a small image in the shape of CAS's frame capsules
-built with the same helpers as `App.test.tsx`. jsdom has no layout, so these checks need a real browser:
+built with the same helpers as `App.test.tsx`. `frame-browser.test.mjs` (run by `npm test`) builds the app into a
+temporary folder and drives the headless browser the screen check uses, at 1440 px. On each edge, with CAS's bars
+taken off, a hover bar ordered second and closed to nothing, a rail or a strip opens when the pointer enters its
+trigger. The trigger is where the bar opens. The bar closes when the pointer leaves the app, which runs in a frame
+inside a larger page so the pointer can really leave it. These checks still need a person at a real browser:
 - dragging a grip resizes the bar smoothly, and the bar stops at its min and max thickness;
-- a hover bar opens when the pointer reaches its rail, strip or edge zone and closes on leaving; a slide bar
-  animates between its forms;
+- hover bars feel right under a real mouse, and a slide bar animates between its forms;
 - at 375 px wide, bars set to `top` or `bottom` move there, `hide` bars are gone, and the page has no horizontal
   overflow;
 - floating bars lie over the page without moving it.

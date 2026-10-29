@@ -3,7 +3,7 @@ import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
 import { renderers, type Renderer } from './renderers'
 import { attachKeys } from './keys'
-import { arrange, BarGrip, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form } from './frame'
+import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form } from './frame'
 import './style.css'
 
 type Point = { x: number; y: number }
@@ -116,8 +116,10 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     for (const [host, ids] of layout.children.get(id) ?? []) {
       const entries = arrange(image, id, form, ids, frame)
       if (entries.some(child => child.id === id || ancestors.includes(child.id))) throw Error('Placement contains a cycle.')
-      const draw = (child: string, childForm: Form) =>
-        <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} />
+      const draw = (child: string, childForm: Form) => image.capsules[child].renderer === 'bar'
+        ? <BarSlot key={child} image={image} id={child} form={childForm}>
+          <Draw id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} /></BarSlot>
+        : <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} />
       hosts[host] = capsule.renderer === 'app' && ids.some(child => image.capsules[child].renderer === 'bar')
         ? <FrameHost image={image} host={host} ids={ids} entries={entries} draw={draw} />
         : <div className={`capsule-host host-${host}`} data-host={host}>{entries.map(child => draw(child.id, child.form))}</div>

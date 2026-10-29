@@ -1,9 +1,10 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0028 REQ-0036 ARC-0012 IMP-0012 IMP-0014
-import { createContext, useContext, useEffect, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react'
 import { setting, type AppImage, type Capsule } from './image'
 
-// How a drawn capsule appears. Rail and strip are a closed bar's forms; icon is a dock's unchosen child without tabs.
-export type Form = 'full' | 'compact' | 'icon' | 'rail' | 'strip'
+// How a drawn capsule appears. Rail, strip and hidden are a closed bar's forms (hidden draws only the bar's edge
+// zone); icon is a dock's unchosen child without tabs.
+export type Form = 'full' | 'compact' | 'icon' | 'rail' | 'strip' | 'hidden'
 export type Edge = 'top' | 'bottom' | 'left' | 'right'
 export interface Bar {
   edge: Edge; order: number; thickness: number; min: number; max: number; resizable: boolean
@@ -37,14 +38,20 @@ export function useFrameState(root: string, pages: string[], pageId?: string): F
   const [thickness, setThickness] = useState<Record<string, number>>({})
   useEffect(() => {
     const measure = () => setPhone(window.innerWidth < phoneWidth)
+    // Leaving the window closes every slide and hover bar; bars shown always ignore the open state.
+    const close = () => setOpenState(previous => Object.keys(previous).length ? {} : previous)
     window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
+    window.addEventListener('blur', close)
+    return () => { window.removeEventListener('resize', measure); window.removeEventListener('blur', close) }
   }, [])
+  // Stable, so a bar slot's native listeners stay attached across redraws.
+  const setOpen = useCallback((bar: string, value: boolean) =>
+    setOpenState(previous => previous[bar] === value ? previous : { ...previous, [bar]: value }), [])
   // A new ?page= value replaces a page chosen under the old one.
   const page = chosen && chosen.from === pageId ? chosen.page : pageId ?? pages[0]
   return { root, pages, page, phone,
     choosePage: next => setChosen({ from: pageId, page: next }),
-    open, setOpen: (bar, value) => setOpenState(previous => previous[bar] === value ? previous : { ...previous, [bar]: value }),
+    open, setOpen,
     docked, chooseDocked: (dock, child) => setDocked(previous => ({ ...previous, [dock]: child })),
     thickness, resize: (bar, px) => setThickness(previous => ({ ...previous, [bar]: px })) }
 }
@@ -83,12 +90,11 @@ export function validBar(capsule: Capsule, phone: boolean): Bar | undefined {
 export const isOpen = (id: string, bar: Bar, frame: Frame) => bar.show === 'always' || frame.open[id] === true
 function barForm(id: string, bar: Bar, frame: Frame): Form | undefined {
   if (bar.phoneHidden) return undefined
-  if (isOpen(id, bar, frame)) return 'full'
-  return bar.closed === 'hidden' ? undefined : bar.closed
+  return isOpen(id, bar, frame) ? 'full' : bar.closed
 }
 
-// The children a host draws and the form of each. Only the selected page, open or closed-to-something bars, and a
-// dock's chosen child in full; everything inside a compact, icon or strip capsule is left out.
+// The children a host draws and the form of each. Only the selected page, bars the phone rule keeps, and a dock's
+// chosen child in full; everything inside a compact, icon, strip or hidden capsule is left out.
 export function arrange(image: AppImage, parent: string, form: Form, ids: string[], frame: Frame): { id: string; form: Form }[] {
   if (form !== 'full' && form !== 'rail') return []
   const renderer = image.capsules[parent].renderer
@@ -136,7 +142,7 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
   if (capsule.renderer !== 'bar') return {}
   const bar = barSettings(capsule, frame.phone), open = isOpen(id, bar, frame)
   const across = bar.edge === 'left' || bar.edge === 'right'
-  const px = form === 'full' ? frame.thickness[id] ?? bar.thickness : form === 'rail' ? bar.min : stripPx
+  const px = form === 'rail' ? bar.min : form === 'strip' ? stripPx : frame.thickness[id] ?? bar.thickness
   const style: CSSProperties = across ? { width: px } : { height: px }
   const props: HTMLAttributes<HTMLElement> & Record<`data-${string}`, string> = { style, 'data-edge': bar.edge,
     'data-state': open ? 'open' : 'closed', 'data-show': bar.show, 'data-push': bar.push }
@@ -146,11 +152,33 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
     props.onFocus = () => frame.setOpen(id, true)
     props.onBlur = event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) frame.setOpen(id, false) }
   }
-  if (bar.show === 'hover') {
-    props.onMouseEnter = () => frame.setOpen(id, true)
-    props.onMouseLeave = () => frame.setOpen(id, false)
-  }
   return props
+}
+
+// Every bar sits in a slot at its ordered place on its edge. A bar closed to nothing leaves only its edge zone in the
+// slot, so the zone is exactly where the bar opens. The pointer entering the slot opens a hover bar; leaving the slot
+// (bar and zone together) closes a slide or hover bar. The slot and zone are the parent's markup.
+// The listeners are native: when the zone is swapped for the bar under the pointer, Chrome sends the slot its
+// pointerleave without the pointerout that React's synthetic onPointerLeave is built from.
+export function BarSlot({ image, id, form, children }: { image: AppImage; id: string; form: Form; children: ReactNode }) {
+  const frame = useFrame()
+  const slot = useRef<HTMLDivElement>(null)
+  const bar = validBar(image.capsules[id], frame.phone)
+  const show = bar?.show, setOpen = frame.setOpen
+  useEffect(() => {
+    const element = slot.current
+    if (!element || show === undefined || show === 'always') return
+    const enter = () => setOpen(id, true), leave = () => setOpen(id, false)
+    if (show === 'hover') element.addEventListener('pointerenter', enter)
+    element.addEventListener('pointerleave', leave)
+    return () => { element.removeEventListener('pointerenter', enter); element.removeEventListener('pointerleave', leave) }
+  }, [id, show, setOpen])
+  if (!bar) return children
+  return <div ref={slot} className={`bar-slot slot-${bar.edge}`} data-slot-for={id}>
+    {form === 'hidden'
+      ? <div className={`frame-zone zone-${bar.edge}`} data-zone-for={id} aria-hidden="true" onClick={() => frame.setOpen(id, true)} />
+      : children}
+  </div>
 }
 
 // The drag handle on an open, resizable bar's inner edge. It is the bar's own markup, so it stays inside the capsule.
@@ -173,26 +201,21 @@ export function BarGrip({ id, capsule }: { id: string; capsule: Capsule }) {
   return <div className={`bar-grip grip-${bar.edge}`} aria-hidden="true" onMouseDown={start} />
 }
 
-// The app's contents when bars are placed in it: bars on their edges in edge order, pushing the main area or
-// floating over it, and a thin edge zone, in the app's own markup, for each bar closed to nothing.
+// The app's contents when bars are placed in it: bar slots on their edges in edge order, pushing the main area or
+// floating over it.
 export function FrameHost({ image, host, ids, entries, draw }: {
   image: AppImage; host: string; ids: string[]; entries: { id: string; form: Form }[]; draw: (id: string, form: Form) => ReactNode
 }) {
   const frame = useFrame()
   const edges: Edge[] = ['top', 'left', 'right', 'bottom']
   const bars = new Map(ids.flatMap(id => { const bar = image.capsules[id].renderer === 'bar' && validBar(image.capsules[id], frame.phone); return bar ? [[id, bar] as const] : [] }))
-  const drawn = new Set(entries.map(entry => entry.id))
   const placed = (edge: Edge, push: Bar['push']) => entries.filter(e => bars.get(e.id)?.edge === edge && bars.get(e.id)!.push === push)
     .sort((a, b) => bars.get(a.id)!.order - bars.get(b.id)!.order).map(e => draw(e.id, e.form))
-  const zones = [...bars].filter(([id, bar]) => !drawn.has(id) && !bar.phoneHidden).map(([id, bar]) =>
-    <div key={id} className={`frame-zone zone-${bar.edge}`} data-zone-for={id} aria-hidden="true" onClick={() => frame.setOpen(id, true)}
-      onMouseEnter={bar.show === 'hover' ? () => frame.setOpen(id, true) : undefined} />)
   return <div className={`capsule-host host-${host} frame`} data-host={host}>
     {edges.map(edge => <div key={edge} className={`frame-edge edge-${edge}`}>{placed(edge, 'push')}</div>)}
     <div className="frame-main">
       {entries.filter(e => !bars.has(e.id)).map(e => draw(e.id, e.form))}
       {edges.map(edge => <div key={edge} className={`frame-float float-${edge}`}>{placed(edge, 'float')}</div>)}
-      {zones}
     </div>
   </div>
 }

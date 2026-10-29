@@ -9619,8 +9619,8 @@ files:
 - path: app/README.md
   role: support
   mode: inline
-  reason: Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and
-    default-image rebuild, and how bars, docks and page tabs follow their settings.
+  reason: Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and default-image
+    rebuild, and how bars, docks and page tabs follow their settings.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -9767,7 +9767,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: null
+  reviewed_sha256: a574c4c182c149ac49e0d6ee56d943bea540ec3254a19cc8a5f2380f6cfdb060
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -10277,6 +10277,178 @@ files:
     review_note: Ticket 555 round 3 - Reproduce the ordinary full-corpus capc demo without selecting a
       narrower baseline.
   reviewed_sha256: 174e1074b58f21cf888a58733ef365ce8d12322ae031f0baff76fc76fcbfa6b5
+- path: app/frame-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 643 round 3 - Real-browser regressions for hover bars opening in place and closing on
+    pointer exit.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  reviewed_sha256: d2c3aa1ce0a88b7f26d50a44562539336a5484b8b1d2107c17ffe51546dd5621
 - path: app/index.html
   role: implementation
   mode: inline
@@ -11466,7 +11638,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: null
+  reviewed_sha256: 23b6e4a5563fbb199b3fcfbbb50523024031c17310c665eb8b80a6d17f6c3829
 - path: app/src/fixtures/frame.ts
   role: test
   mode: inline
@@ -11744,7 +11916,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
       and phone value, dock switching and page switching on the fixture image.
-  reviewed_sha256: 0eed64bb8f714dfabfaa2dd4dd68b72ec625b1df711867fe98301bfe8c456b0f
+  reviewed_sha256: e6beef7a8aa723e6f146bae2fd35528847c9aef935975e47a9b9faed042e1d1c
 - path: app/src/frame.tsx
   role: implementation
   mode: inline
@@ -11887,7 +12059,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
       phone settings say, docks with one child in full, and page tabs that switch the shown page.
-  reviewed_sha256: 3976bac0444c82f640827337b8d08dced6d548015212fc54feae2b13902ff62b
+  reviewed_sha256: 76ff1d1d904f52dbb6b790ed7d4b4dfe9f827bb5e4ebb47b4aaa8e64e68747ae
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -12975,7 +13147,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
       icons and bar grips.
-  reviewed_sha256: ec4a86fade8291fd2bcd6d587d6addb6ab3d816e878ae42251b6071e7e78b445
+  reviewed_sha256: a208400fd7152db7fab1f77169dff6307f84146aeb5aae56120983f9d5f6e4c8
 - path: app/tsconfig.json
   role: support
   mode: manifest
