@@ -6,6 +6,7 @@
 //! same helper.
 // trace: ARC-0014 IMP-0010 REQ-0025 BRN-0023 BRN-0039
 use super::{nearest, types, World, EVENT_WAITS};
+use crate::checkpoint::{Codec, Reader};
 use crate::{entries, integer, list, s, Diagnostic, Phase};
 use serde_json::Value;
 use std::cell::OnceCell;
@@ -478,8 +479,15 @@ impl Interner<'_> {
 struct Contribution {
     edges: Vec<(u32, u32)>,
     marks: Vec<u32>,
+    // Encounter order is derived once after restore; it is not checkpoint data.
+    nodes: Vec<u32>,
 }
-checkpoint_struct!(Contribution { edges, marks });
+impl Codec for Contribution {
+    fn encode(&self, out: &mut Vec<u8>) { self.edges.encode(out); self.marks.encode(out); }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> {
+        Ok(Self { edges: Codec::decode(input)?, marks: Codec::decode(input)?, nodes: vec![] })
+    }
+}
 struct Collect<'i, 'g> {
     interner: &'i mut Interner<'g>,
     out: Contribution,
@@ -487,10 +495,12 @@ struct Collect<'i, 'g> {
 impl<'a> Sink<'a> for Collect<'_, '_> {
     fn connect(&mut self, from: Node<'a>, to: Node<'a>) {
         let (a, b) = (self.interner.node(from), self.interner.node(to));
+        self.out.nodes.extend([a, b]);
         self.out.edges.push((a, b));
     }
     fn mark(&mut self, n: Node<'a>) {
         let i = self.interner.node(n);
+        self.out.nodes.push(i);
         self.out.marks.push(i);
     }
 }
@@ -508,9 +518,64 @@ pub(super) struct LabelBase {
     receivers: BTreeMap<String, Vec<String>>,
     successors: Vec<Vec<u32>>,
     hidden: Vec<bool>,
+    unit_reads: BTreeMap<String, BTreeSet<String>>,
+    receiver_owners: BTreeMap<String, String>,
+    marks: BTreeMap<u32, usize>,
+    ordered: bool,
+    node_uses: Vec<usize>,
+    free: Vec<u32>,
 }
-checkpoint_struct!(LabelBase { index, keys, global, contributions, readers, receivers, successors, hidden });
+impl Codec for LabelBase {
+    fn encode(&self, out: &mut Vec<u8>) {
+        // Stable runtime node numbers avoid rebasing the graph on every edit.
+        // Only serialization renumbers by the full rebuild's encounter order.
+        let mut remap = HashMap::new();
+        let mut keys = vec![];
+        for &old in self.global.iter().chain(self.contributions.values().flat_map(|c| c.nodes.iter())) {
+            remap.entry(old).or_insert_with(|| { let at = keys.len() as u32; keys.push(self.keys[old as usize].clone()); at });
+        }
+        let index: HashMap<_,_> = keys.iter().enumerate().map(|(i,key)| (key.clone(),i as u32)).collect();
+        let global: Vec<_> = self.global.iter().map(|n| remap[n]).collect();
+        let contributions: BTreeMap<_,_> = self.contributions.iter().map(|(id,c)| (id.clone(), Contribution {
+            edges: c.edges.iter().map(|(a,b)| (remap[a],remap[b])).collect(),
+            marks: c.marks.iter().map(|n| remap[n]).collect(), nodes: vec![],
+        })).collect();
+        let mut successors = vec![vec![]; keys.len()];
+        for c in contributions.values() { for &(a,b) in &c.edges { successors[a as usize].push(b); } }
+        let mut hidden = vec![false; keys.len()];
+        for (old,new) in &remap { hidden[*new as usize] = self.hidden[*old as usize]; }
+        index.encode(out); keys.encode(out); global.encode(out); contributions.encode(out);
+        self.readers.encode(out); self.receivers.encode(out); successors.encode(out); hidden.encode(out);
+    }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> {
+        let mut base = Self { index: Codec::decode(input)?, keys: Codec::decode(input)?, global: Codec::decode(input)?,
+            contributions: Codec::decode(input)?, readers: Codec::decode(input)?, receivers: Codec::decode(input)?,
+            successors: Codec::decode(input)?, hidden: Codec::decode(input)?, unit_reads: BTreeMap::new(),
+            receiver_owners: BTreeMap::new(), marks: BTreeMap::new(), ordered: false, node_uses: vec![], free: vec![] };
+        base.index_updates(); Ok(base)
+    }
+}
 impl LabelBase {
+    fn index_updates(&mut self) {
+        self.unit_reads.clear(); self.receiver_owners.clear(); self.marks.clear();
+        for (read, units) in &self.readers { for id in units { self.unit_reads.entry(id.clone()).or_default().insert(read.clone()); } }
+        for (owner, receivers) in &self.receivers { for id in receivers { self.receiver_owners.insert(id.clone(), owner.clone()); } }
+        for &node in self.global.iter().chain(self.contributions.values().flat_map(|c| c.marks.iter())) { *self.marks.entry(node).or_default() += 1; }
+        self.node_uses = vec![0; self.keys.len()];
+        for &node in self.global.iter().chain(self.contributions.values().flat_map(|c| c.nodes.iter())) { self.node_uses[node as usize] += 1; }
+    }
+    pub(super) fn index_order(&mut self, w: &World, ports: &types::Ports) {
+        if self.ordered { return; }
+        let all = receivers(w, w.table("capsule").iter());
+        let mut interner = Interner { base: Some(&self.index), own: HashMap::new(), keys: vec![], offset: self.keys.len() as u32 };
+        for (id, contribution) in &mut self.contributions {
+            let mut sink = Collect { interner: &mut interner, out: Contribution::default() };
+            contribute(w, ports, &all, id, &w.table("capsule")[id].value, &mut sink);
+            contribution.nodes = sink.out.nodes;
+        }
+        self.ordered = true;
+        self.index_updates();
+    }
     pub(super) fn new(w: &World, ports: &types::Ports) -> Self {
         let mut interner = Interner { base: None, own: HashMap::new(), keys: vec![], offset: 0 };
         let mut global = Collect { interner: &mut interner, out: Contribution::default() };
@@ -537,7 +602,103 @@ impl LabelBase {
         let marks = global.iter().copied().chain(contributions.values().flat_map(|c| c.marks.iter().copied()));
         let hidden = reach(successors.len(), |n, visit| successors[n as usize].iter().for_each(|&to| visit(to)), marks.collect::<Vec<_>>());
         let receivers = all.into_iter().map(|(owner, list)| (owner.to_string(), list.into_iter().map(|(r, _)| r.to_string()).collect())).collect();
-        LabelBase { index: interner.own, keys: interner.keys, global, contributions, readers, receivers, successors, hidden }
+        let mut base = LabelBase { index: interner.own, keys: interner.keys, global, contributions, readers, receivers, successors, hidden,
+            unit_reads: BTreeMap::new(), receiver_owners: BTreeMap::new(), marks: BTreeMap::new(), ordered: true, node_uses: vec![], free: vec![] };
+        base.index_updates(); base
+    }
+    /// Install only the changed contributions and their readers/receiver memberships.
+    pub(super) fn advance(&mut self, w: &World, ports: &types::Ports, changed: &BTreeSet<String>) {
+        let mut rebuilt = changed.clone();
+        for id in changed { rebuilt.extend(self.readers.get(id).into_iter().flatten().cloned()); }
+        let table = w.table("capsule");
+        let mut candidates = changed.clone();
+        for id in &rebuilt {
+            if let Some(owner) = table.get(id).and_then(|e| types::container(w, &e.value)) {
+                candidates.extend(self.receivers.get(s(&owner["id"])).into_iter().flatten().cloned());
+            }
+        }
+        let present: Vec<_> = candidates.iter().filter_map(|id| table.get_key_value(id)).collect();
+        let all = receivers(w, present.into_iter());
+        let mut interner = Interner { base: Some(&self.index), own: HashMap::new(), keys: vec![], offset: self.keys.len() as u32 };
+        let mut fresh = BTreeMap::new();
+        let mut reads = BTreeMap::new();
+        for id in &rebuilt {
+            if let Some(entry) = table.get(id) {
+                w.record();
+                let mut sink = Collect { interner: &mut interner, out: Contribution::default() };
+                contribute(w, ports, &all, id, &entry.value, &mut sink);
+                reads.insert(id.clone(), w.recorded()); fresh.insert(id.clone(), sink.out);
+            }
+        }
+        let changed_graph = rebuilt.iter().any(|id| match (self.contributions.get(id), fresh.get(id)) {
+            (Some(a),Some(b)) => a.edges != b.edges || a.marks != b.marks,
+            (None,None) => false, _ => true,
+        });
+        let Interner { own, keys, .. } = interner;
+        let old_len = self.keys.len();
+        let mut retired = BTreeSet::new();
+        for id in &rebuilt {
+            for read in self.unit_reads.remove(id).into_iter().flatten() {
+                let units = self.readers.get_mut(&read).unwrap();
+                if let Ok(at) = units.binary_search(id) { units.remove(at); }
+                if units.is_empty() { self.readers.remove(&read); }
+            }
+            if let Some(old) = self.contributions.remove(id) {
+                for node in old.nodes { self.node_uses[node as usize] -= 1; retired.insert(node); }
+                for (a,b) in old.edges { let edges = &mut self.successors[a as usize]; if let Some(at) = edges.iter().position(|n| *n == b) { edges.remove(at); } }
+                for node in old.marks { let count = self.marks.get_mut(&node).unwrap(); *count -= 1; if *count == 0 { self.marks.remove(&node); } }
+            }
+            if let Some(reads) = reads.remove(id) {
+                for read in &reads {
+                    let units = self.readers.entry(read.clone()).or_default();
+                    if let Err(at) = units.binary_search(id) { units.insert(at,id.clone()); }
+                }
+                self.unit_reads.insert(id.clone(), reads);
+            }
+        }
+        for new in fresh.values() {
+            for &node in &new.nodes { if (node as usize) < old_len { self.node_uses[node as usize] += 1; } }
+        }
+        // Reuse nodes no surviving contribution mentions. Repeated insert/delete
+        // chains must not retain all historical capsule names in module memory.
+        for node in retired {
+            if self.node_uses[node as usize] == 0 {
+                self.index.remove(&self.keys[node as usize]);
+                self.keys[node as usize] = ("capsule", String::new(), String::new());
+                self.free.push(node);
+            }
+        }
+        let mut mapped = HashMap::new();
+        for (i,key) in keys.into_iter().enumerate() {
+            let node = if let Some(node) = self.free.pop() { self.keys[node as usize] = key.clone(); node }
+                else { let node = self.keys.len() as u32; self.keys.push(key.clone()); self.node_uses.push(0); self.successors.push(vec![]); node };
+            self.index.insert(key,node); mapped.insert(old_len as u32 + i as u32,node);
+        }
+        debug_assert_eq!(mapped.len(), own.len());
+        for (id, mut new) in fresh {
+            for node in &mut new.nodes {
+                if let Some(&mapped) = mapped.get(node) { *node = mapped; self.node_uses[*node as usize] += 1; }
+            }
+            for (a,b) in &mut new.edges { *a = *mapped.get(a).unwrap_or(a); *b = *mapped.get(b).unwrap_or(b); self.successors[*a as usize].push(*b); }
+            for node in &mut new.marks { *node = *mapped.get(node).unwrap_or(node); *self.marks.entry(*node).or_default() += 1; }
+            self.contributions.insert(id,new);
+        }
+        for id in changed {
+            if let Some(owner) = self.receiver_owners.remove(id) {
+                let units = self.receivers.get_mut(&owner).unwrap(); units.retain(|unit| unit != id);
+                if units.is_empty() { self.receivers.remove(&owner); }
+            }
+        }
+        for (owner, units) in all {
+            for (id,_) in units.into_iter().filter(|(id,_)| changed.contains(*id)) {
+                self.receiver_owners.insert(id.into(),owner.into());
+                let receivers = self.receivers.entry(owner.into()).or_default();
+                if let Err(at) = receivers.binary_search_by(|value| value.as_str().cmp(id)) { receivers.insert(at,id.into()); }
+            }
+        }
+        if changed_graph {
+            self.hidden = reach(self.keys.len(), |n, visit| self.successors[n as usize].iter().for_each(|&to| visit(to)), self.marks.keys().copied().collect::<Vec<_>>());
+        }
     }
     /// The held world's labels, recording each node asked about.
     pub(super) fn recording(&self) -> Labels<'_> {

@@ -123,3 +123,351 @@ At 50,000 capsules the load's final full-world check failed with HTTP 402 "Modul
 full check of that world doesn't fit a reducer call's fuel on build 94. Rebuilding and re-checking the whole world
 per call therefore fits up to about 10,000 capsules, at seconds per write, and fails outright by 50,000. The store
 needs the persisted checked state that ticket 579 builds; ARC-0014 stays draft until the store uses it.
+
+## Ticket 721: checked sessions (2026-10-29)
+
+The observations above describe S4 before checked-session integration. Ticket 721 now keeps the compiler's
+session by world revision, restores its bound checkpoint after a restart, and advances it after an accepted
+change set. A scheduled reducer serializes the latest accepted state after commit. Native measurements exercise
+that same persistence function after the foreground call and record its duration separately. The seat has not
+run the revised module on a Fork host; these measurements establish neither fuel nor linear-memory compliance.
+
+Each observation starts in a new native process with checked tables and primes the session outside timing.
+Warm measurements reuse it. Restart controls discard only the memory cache before the measured call, retaining
+the saved state. Every completed observation compares the full report with the compiler reference and checks
+the accepted rows or refused-world fingerprint. Raw records include source/input hashes and the binary identities.
+
+Two earlier attempts remain as evidence:
+
+- [Synchronous checkpoints](results-checked-session.json), started at `2026-10-29T08:09:23Z`, put serialization
+  inside the write. Its 50,000-capsule accepted median was 1.833155 s. It was interrupted after that missed target;
+  some observations overlapped other checks, so it is diagnostic evidence rather than an isolated timing gate.
+- [Deferred checkpoints](results-checked-session-deferred.json), started at `2026-10-29T08:17:12Z`, moved
+  persistence after commit. Its 50,000-capsule accepted median was 0.579559 s; the driver stopped at the failed
+  0.5 s target. Checkpoint serialization for those three calls took 1.180579-1.317647 s after commit.
+
+The deferred attempt also completed these smaller-world controls (seconds):
+
+| Capsules | Outcome | Warm median, three runs | Restart, one run |
+|---:|---|---:|---:|
+| 2,000 | accepted | 0.048495 | 0.141367 |
+| 2,000 | refused | 0.039891 | 0.141150 |
+| 10,000 | accepted | 0.146622 | 0.581066 |
+| 10,000 | refused | 0.166747 | 0.612727 |
+
+These are retained observations of that attempt's source hashes, not measurements of a later revision.
+
+The [earlier foreground path](results-checked-session-round1.json), started at `2026-10-29T08:22:59Z`, also removes
+the redundant environment fingerprint after `advance`. Change sets cannot change catalogue inputs; persistence
+recomputes that fingerprint after commit. It tests 50,000 capsules first to fail early on the target:
+
+| Accepted warm run | Whole call (s) | Check (s) | Write, including advance (s) |
+|---:|---:|---:|---:|
+| 1 | 0.647463 | 0.179488 | 0.467807 |
+| 2 | 0.560302 | 0.123087 | 0.437103 |
+| 3 | 0.548590 | 0.136403 | 0.412067 |
+
+The whole-call median is **0.560302 s**, above the required **0.5 s** target. The driver stops there, so this
+source revision has no completed refused or restart measurements and no complete measurement matrix.
+`Session::advance` still walks every source capsule and text entry, rebases source paths and updates the compiler's
+world summaries (`checkpoint.rs` and `resolve.rs`). The store's warm path does no full-world reconstruction or
+full check. Further compiler performance work is outside this ticket's permission to change only the generated
+document names in `checkpoint.rs`. This result does not satisfy ticket 721 or establish ARC-0014 acceptance.
+
+That attempt's offline Wasm artifact is 3,875,698 bytes, SHA-256
+`b9d9190329c2ca1f1d506ab678e98957aebcee46a7b46bbb0f0a0bc7c645abd6`. A lead host probe remains necessary;
+native requested heap or sampled RSS must not be substituted for Wasm linear memory or reducer fuel.
+
+### Earlier continuation: saved-state equivalence blocker
+
+The continuation from `8c97e2b`, on checkout `d50be9c`, adds
+`advanced_state_bytes_and_next_reports_match_a_rebuilt_world` in the compiler's incremental tests. It independently
+materializes a chain at 500 and 2,000 capsules, including a mixed add/replace/delete set, added and replaced text,
+and a semantic edit. Each step compares source documents, saved bytes and the next dry/saving check reports.
+Text deletion has no change-set representation today; the test does not invent one.
+
+The retained implementation already fails the first byte comparison at 500 capsules, after adding two capsules
+and their titles. Both snapshots are 2,994,524 bytes; the first differing byte is at offset 2,418,651. Temporary
+section instrumentation located it after the identical world, type and dependency sections, inside the saved
+world summary. That instrumentation was removed after diagnosis. The test stops at this first failure, so it
+does not establish the remaining chain or the 2,000-capsule case.
+
+The amended file scope does not include the helpers needed for the requested incremental advance:
+
+- `src/incremental.rs`: `Summary` and its private `Readers` lists own the saved summary. `Readers::add` appends
+  refreshed units, whereas rebuilding traverses capsules in sorted order; the observed difference is in that
+  ordering. `Readers::remove` scans all reader lists, and `Summary::advance` reconstructs the label base.
+- `src/text.rs`: the private reference list and locale tables need source rebasing and updates for only touched
+  entries. Its current `apply` scans the reference list; `add` cannot remove or rebase existing references.
+- `src/confidentiality.rs`: `LabelBase::new`, called by summary advance, reconstructs every contribution and the
+  graph. An incremental label-base update needs access to its private internals.
+
+These paths are relative to `crates/capsule-compiler/`. Changing them is outside the continuation's explicit
+permission for `checkpoint.rs`, the advance path in `resolve.rs`, and `tests/incremental.rs`. No production
+optimization is left in this continuation and no new timing claim is made. The regression and diagnosis are
+retained for a scope amendment; the earlier store implementation and measurement evidence remain intact.
+
+### Incremental advance continuation
+
+The lead extended the scope to the compiler's summary, text and confidentiality helpers. The continuation
+keeps reader lists in rebuild order, updates source paths and text references only for touched capsules,
+and refreshes dependency edges and label contributions for changed declarations and their readers. Source-array
+deletions also rebase the suffix whose positions move. Label node numbers remain stable while the session is
+warm; checkpoint serialization restores the full rebuild's numbering and ordering. Unused node slots are reused
+so insert/delete chains do not retain every historical capsule name.
+
+The retained regression now passes at 500 and 2,000 capsules. Each accepted step has byte-equal saved state
+to the independently rebuilt world, and the subsequent dry and saving reports agree. This supersedes the
+scope blocker above; the earlier failed observations remain evidence of their recorded source revisions.
+
+Offline verification of this continuation passed: the store's six ordinary tests (two measurement/export tests
+ignored), the release Wasm build, the root `cargo test --offline`, all 147 Python script tests and the nine
+host-probe parser/transport tests. The root differential had zero disagreements and took 34.20 s. The new
+Wasm artifact is 4,109,115 bytes, SHA-256
+`cda8a83fbaa4261188c4502a5b642e9feeef659f294338e2b4f7ea4a3343ff59`.
+
+The [incremental-advance observations](results-checked-session-incremental.json), started at
+`2026-10-29T09:18:40Z`, pass the 50,000-capsule warm accepted target:
+
+| Accepted warm run | Whole call (s) | Write, including advance (s) | Checkpoint after commit (s) |
+|---:|---:|---:|---:|
+| 1 | 0.213326 | 0.027584 | 1.320253 |
+| 2 | 0.194078 | 0.026789 | 1.367502 |
+| 3 | 0.199124 | 0.031815 | 1.408364 |
+
+The whole-call median is **0.199124 s**, below the **0.5 s** target. The three runs' requested live-heap peak
+was 2,224,683,137 bytes; sampled RSS was 2,693,550,080-2,694,250,496 bytes. These native figures do not establish
+that the module fits either Fork memory limit. A live host probe is still needed.
+
+All 24 observations completed; the raw file is marked `native_complete: true`. Every observation's report and
+commit/refusal invariants passed. Warm medians are from three runs; each restart control is one observation:
+
+| Capsules | Outcome | Warm median (s) | Restart (s) |
+|---:|---|---:|---:|
+| 2,000 | accepted | 0.021267 | 0.271067 |
+| 2,000 | refused | 0.054336 | 0.293652 |
+| 10,000 | accepted | 0.059161 | 1.143766 |
+| 10,000 | refused | 0.221011 | 1.295155 |
+| 50,000 | accepted | 0.199124 | 4.507236 |
+| 50,000 | refused | 1.103874 | 8.273274 |
+
+This completed raw file retains that revision's observations. Native times, requested heap and sampled RSS remain
+observations of the native harness, not Fork fuel or Wasm linear-memory measurements.
+
+### Earlier evidence: round 2, retaining the source-document index
+
+Review found that advance still recreated the source-name index on every call. That made a single replacement
+allocate in proportion to the number of standalone source documents, even though the packaged-world target
+passed. The index now moves forward with the session. A replacement does not visit it; additions index only
+the new tail; removals discard their names and update the positions in the suffix that shifted, retaining
+the remaining name allocations.
+
+The compiler regression `a_replacement_does_not_reallocate_all_standalone_source_names` measures only
+`Session::advance`, after checking the trial outside the allocation
+counter. A one-capsule description replacement used 896 allocations with 20 standalone documents and 896
+with 2,000. It then deletes the first and last inserted sources and replaces a surviving middle source after
+its position moves; the full audit passes. Counts are thread-local so concurrent tests cannot affect them.
+The earlier timing records above remain observations of their recorded source revisions.
+
+Round 2 verification passed: the root `cargo test --offline` (differential: zero disagreements, 34.86 s),
+the store's six ordinary tests (two measurement/export tests ignored), the offline release Wasm build,
+all 147 Python script tests and all nine host-probe parser/transport tests. The Wasm artifact is 4,105,348 bytes,
+SHA-256 `68c81f7b362c014ab1797607377422ee2e85b555e0a79a3235642bec6ed5efff`.
+
+The [round 2 measurements](results-checked-session-round2.json), started at `2026-10-29T09:51:11Z`, completed
+all 24 observations and are marked `native_complete: true`. The 50,000-capsule warm accepted calls took
+0.232935, 0.276127 and 0.239229 s, giving a median of **0.239229 s**, below the **0.5 s** target.
+Each observation passed its compiler-report and commit/refusal checks. Warm medians use three runs; each
+restart control is one observation:
+
+| Capsules | Outcome | Warm median (s) | Restart (s) |
+|---:|---|---:|---:|
+| 2,000 | accepted | 0.011678 | 0.160154 |
+| 2,000 | refused | 0.038608 | 0.209284 |
+| 10,000 | accepted | 0.027750 | 0.939282 |
+| 10,000 | refused | 0.180876 | 1.226503 |
+| 50,000 | accepted | 0.239229 | 5.481796 |
+| 50,000 | refused | 1.183282 | 6.294687 |
+
+For the warm accepted 50,000-capsule calls, checkpoint persistence after commit took 1.630860-1.928915 s.
+Requested live heap peaked at 2,224,683,137 bytes; sampled RSS ranged from 2,693,140,480 to 2,694,627,328 bytes.
+Use this round's completed raw file for the lead's host probe. These native measurements establish neither
+Wasm linear-memory use nor Fork reducer fuel compliance.
+
+### Earlier evidence: round 3, interrupted before completion
+
+The supervisor supplied integrated head `8699d1b14599d0c9bd2f11756898f7ca27135a7b`, whose parents are
+the reviewed `de75a437863fa7922f1a6684fe36583b76e14ae7` and main
+`3fc7828f9918692f408892a93294adc7478d321a`. There are no unresolved conflicts, and the store and compiler
+advance implementation files are unchanged from the reviewed parent.
+
+The [round 3 record](results-checked-session-round3.json), started at `2026-10-29T11:38:32Z`, retains seven
+observations before a supervisor restart stopped the run. It is explicitly marked `native_complete: false`.
+The three 50,000-capsule warm accepted calls took 0.2178723, 0.2257085 and 0.2552019 seconds; their median
+is **0.2257085 seconds**, below the 0.5-second target. The accepted restart control took 5.4565583 seconds.
+The three warm refused calls took 1.1491983, 1.3006051 and 0.9667299 seconds. Each saved observation passed
+the harness's report and transaction checks. The refused restart control and both smaller worlds remain
+unmeasured in this attempt. Preserve this partial evidence and use a new filename for a complete retry.
+
+The driver now records raw source hashes and `source_normalized_sha256`, replacing CRLF with LF while
+preserving every other byte. It rechecks normalized hashes before marking a matrix complete. A small
+local check confirmed that line endings compare equal and content changes remain distinct. The full
+post-run source audit did not run because the matrix was interrupted.
+
+Before interruption, the store's six ordinary tests passed (two measurement/export tests ignored), and
+the offline release Wasm build passed. The artifact is 4,085,426 bytes, SHA-256
+`3c897c30b78758fd8ab39a5f0f9c90c7f2729ce4774fd16339505ddb1517b276`.
+The root Cargo suite and differential, Python suite, trace hash refresh and traceability validation remain
+pending for this integrated attempt. The live Fork probe remains a lead-only open acceptance item;
+these native observations establish neither Wasm memory use nor reducer fuel compliance.
+
+### Round 3 complete: measurements bound to the integrated source
+
+The supervisor retained the interrupted work in `e7377f4c8e4dd36cbcbbb0f642a53246572b327c` and merged main
+`c1eb717de06b3c6e670a77c605f6853313d883cd` into integrated head
+`b4d28333271ba40fdbcd7677b4c8abdc8839b181`. No unresolved conflicts remain. The store and compiler advance
+implementation files match the reviewed `de75a437863fa7922f1a6684fe36583b76e14ae7` implementation.
+
+The [complete round 3 record](results-checked-session-round3-complete.json), started at
+`2026-10-29T11:50:43Z`, contains all 24 fresh observations and is marked `native_complete: true`.
+This seat ran no other test suite during the measurements. Every observation passed its compiler-report and
+commit/refusal checks. The three 50,000-capsule warm accepted calls took 0.2335207, 0.2105064 and
+0.2168772 seconds, giving a median of **0.2168772 seconds**, below the **0.5-second** target.
+Warm medians use three observations; each restart control is one observation:
+
+| Capsules | Outcome | Warm median (s) | Restart (s) |
+|---:|---|---:|---:|
+| 2,000 | accepted | 0.014392 | 0.195899 |
+| 2,000 | refused | 0.041760 | 0.215287 |
+| 10,000 | accepted | 0.047943 | 0.908659 |
+| 10,000 | refused | 0.184721 | 1.002521 |
+| 50,000 | accepted | 0.216877 | 5.009513 |
+| 50,000 | refused | 0.925726 | 5.332505 |
+
+All 27 `source_normalized_sha256` entries independently matched both the final working source files and
+their committed blobs read with `git show b4d28333271ba40fdbcd7677b4c8abdc8839b181:<path>`. The comparison
+replaces CRLF with LF and preserves every other byte. None of those source files changed in this retry;
+the pending changes add the retained results and update documentation and traceability. The driver also
+rechecked those hashes before marking the matrix complete. The original raw hashes remain in the JSON.
+
+For the warm accepted 50,000-capsule calls, checkpoint persistence after commit took 1.4832214-1.7852751
+seconds. Requested live heap peaked at 2,224,683,137 bytes; sampled RSS ranged from 2,693,468,160 to
+2,695,360,512 bytes. The freshly rebuilt release Wasm artifact is 4,085,426 bytes, SHA-256
+`3c897c30b78758fd8ab39a5f0f9c90c7f2729ce4774fd16339505ddb1517b276`.
+
+Offline verification on this integrated head passed: the store's six ordinary tests (two measurement/export
+tests ignored and run separately by the driver), the release Wasm build, all nine host-probe parser/transport
+tests, all 147 Python script tests and the root `cargo test --offline`. The root differential checked 625 cases
+with zero disagreements in 33.04 seconds. Its two optional timing tests were ignored, not run. The source-index
+allocation regression and byte-equal saved-state/next-report regression both passed in the root suite.
+
+Use the complete round 3 file for the lead's future host probe. Earlier results, including the interrupted
+round 3 file, remain historical evidence. The live Fork probe was not run: the disposable endpoints are
+offline, and production is not a substitute. These native results establish neither Wasm linear-memory
+use nor Fork reducer fuel compliance; that acceptance item remains open for ARC-0014.
+
+### Round 4: refuse duplicate source identities before mutation
+
+The source-name index remains keyed by name, with uniqueness enforced at its input boundaries.
+`R_DOCUMENT_NAME` identifies the source name and both zero-based document positions. The compiler's
+constructor, checkpoint save and checkpoint restore refuse duplicate names; the store applies the same
+compiler check to a load batch before committing any rows, including staged batches and chunk starts.
+Advance checks only its generated names against the retained index before applying any source edits.
+If that preflight refuses, the store retains its unchanged warm session and all table rows.
+
+The package regression reproduced the original defect before the fix: two packages relabelled with one
+name were accepted. It now refuses that world before a replacement can be checked or saved. Other passing
+regressions cover checksum-valid duplicate names at restore, capsule and locale generated-name collisions,
+unchanged saved session bytes, unchanged loader/store rows and a successful subsequent distinct-name write.
+The earlier allocation regression still reports 896 replacement advance allocations at both 20 and 2,000
+standalone source documents.
+
+Because the write path gained the collision preflight, the [round 4 record](results-checked-session-round4.json)
+reruns the three warm accepted calls at 50,000 capsules. It started at `2026-10-29T13:04:29Z` on base
+`911cc5d7efd245621da87ca182d2e7d1f421d735`, with the repair's source hashes recorded separately.
+This seat ran no other test suite during measurement. Each call passed its report and commit checks:
+
+| Run | Whole call (s) | Checkpoint after commit (s) |
+|---:|---:|---:|
+| 1 | 0.2397800 | 1.5444434 |
+| 2 | 0.2299812 | 1.8550049 |
+| 3 | 0.2228973 | 1.7211676 |
+
+The median is **0.2299812 seconds**, below the **0.5-second** target. All 27 normalized source hashes matched
+the final measured files. The record has `warm_accepted_complete: true` and `native_complete: false`:
+it is a targeted write-path check, not a new full matrix or a host-probe input. The earlier full matrices
+remain evidence for their recorded sources. Neither Wasm linear-memory use nor Fork fuel was measured.
+
+The release Wasm build passed: 4,115,839 bytes, SHA-256
+`86d57773b451289e7553f0d85cc722ee3f221c07a656ddaba4dd16f62b557ad9`.
+The store suite passed eight ordinary tests (two measurement/export tests ignored), and all nine
+host-probe parser/transport tests passed. The root `cargo test --offline` passed, including the byte-equal
+saved-state/next-report regression and all new duplicate-name checks. Its differential checked 625 cases
+with zero disagreements in 42.05 seconds; two optional timing tests were ignored, not run. All 164 Python
+script tests passed. Traceability results are reported in the round's stage handoff. The previously reported
+host-load fuel and memory findings remain follow-up work.
+
+### Round 5: separate mutation identity from diagnostic paths
+
+Distinct names such as `package.json` and `package.json.capsules[0]` are valid inputs. The old mutation
+lookup confused the second document with the first package's member because both render to the same
+diagnostic path. The new regression fails with that lookup and passes with an index keyed by capsule ID,
+whose value is the actual source document name and an optional member slot. Display paths are no longer
+parsed or compared to choose a mutation target. Exact duplicate document names still refuse.
+
+The index is derived once from the checked source documents on first use or checkpoint restore. Advance
+updates replacements, additions, deletions and members whose slots shift after deletion; replacement-only
+writes retain the rest of the index. This derived index adds no checkpoint payload fields.
+
+Compiler and store regressions cover both input orders, a package source name containing `.capsules[`,
+member replacement and deletion, a replacement after its slot shifts, and an independent edit to the
+alias-shaped standalone document. Each step compares the resulting source documents with an independent
+model, runs a fresh full-world audit and compares checkpoint bytes with the full rebuild. Restores between
+steps exercise reconstruction of the same mutation mapping. The existing duplicate-name, generated-name
+collision, rollback and replacement-allocation checks remain in their suites.
+
+The store suite passed nine ordinary tests, with two measurement/export tests ignored. The compiler's
+incremental suite passed twelve tests, with its optional timing test ignored. All nine host-probe tests
+and all 164 Python script tests passed. The release Wasm build and root `cargo test --offline` passed.
+The root differential reported zero disagreements in 32.71 seconds. Its incremental suite
+also passed twelve tests, with its timing test ignored; the separate state-memory timing test was ignored.
+
+The [round 5 record](results-checked-session-round5.json) contains three fresh warm accepted calls at
+50,000 capsules, measured with no other suite from this seat running. It started at
+`2026-10-29T15:25:49Z` on base `120693dd8320ce99713294552ee2692b71e00940`; its source hashes identify
+the uncommitted identity repair measured on that base. Every call passed report and commit checks:
+
+| Run | Whole call (s) | Checkpoint after commit (s) |
+|---:|---:|---:|
+| 1 | 0.1993284 | 1.5195652 |
+| 2 | 0.1839057 | 1.5300786 |
+| 3 | 0.2058281 | 1.5245376 |
+
+The median is **0.1993284 seconds**, below the **0.5-second** target. The driver and an independent
+hash check matched all 27 normalized source hashes to the final working files. The record has
+`warm_accepted_complete: true` and `native_complete: false`: it is a targeted write-path recheck,
+not a replacement for the earlier full matrices or a host-probe input. Earlier observations remain
+evidence for their recorded sources.
+
+The release Wasm artifact is 4,133,499 bytes, SHA-256
+`b62184053593523519a58cea0e3fa2da532c7a62bd51e688f52339daaccefd5b`.
+Live Fork memory and initial-load fuel remain separate follow-up work; these native measurements and
+regressions do not establish host-capacity compliance. The live probe was not run on this offline seat;
+the lead retains the existing `run-fork.py` path and complete earlier matrix for that follow-up.
+
+#### Verification after merging main
+
+The merge at `6d5e69a` preserves the saved repair in `3af6b46`: their `crates/` and `fork/` trees are
+identical. All 27 normalized source hashes in the round 5 measurement record match this checkout.
+The 0.1993284-second warm accepted median therefore remains evidence for the same source; no new
+native timing run was needed. The original measurement JSON is retained unchanged.
+
+The fresh release Wasm build passed, including its Wasm v1 header check. Its artifact is 4,133,573 bytes,
+SHA-256 `b79c055ab6c11c9bd68d8debbacc999846184bf1eeffa676b4a7f2d6dc9b9c2e`.
+It differs byte-for-byte from the earlier artifact recorded above; the normalized source match does
+not assert binary identity. The checkout's raw-byte differences from the measurement record are limited
+to the Rust source files whose CRLF/LF-normalized hashes still match.
+
+The fresh store suite passed nine tests, with two measurement/export tests ignored, and all nine
+host-probe parser/transport tests passed. The root differential reported zero disagreements in
+40.14 seconds. The remaining root and repository gate results are recorded in the stage handoff.

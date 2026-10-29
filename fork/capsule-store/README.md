@@ -6,7 +6,7 @@ It stores capsule declarations and locale text, with source-document templates/o
 Schemas are embedded at build time. Scoped setting values, overrides, personal state, image emission and
 production caller authorization belong to later store work.
 
-The two reducers are:
+The load and write reducers are:
 
 - `load_world_batch(batch, finish)`: `batch` is JSON `[[source_name, document_text], ...]`.
   Batches stage the generated world. The final batch checks the complete reconstructed world before sealing it.
@@ -25,26 +25,46 @@ The two reducers are:
 The table adapter and native harness call the same Rust functions. They do not mirror compiler rules.
 Document reconstruction keeps original source names, capsule-array order and locale declarations, so the
 report matches `capc` on the same named world and trial. New standalone capsules and new locale-entry documents
-receive stable `stored/...` source names. Capsules and text are stored once; document templates omit those bodies.
+receive source names containing the change label and accepted world revision, matching `Session::advance`.
+Capsules and text are stored once in the authoritative rows; document templates omit those bodies.
 
 ## State and the current compiler API
 
-Only declarations, text, document placement, revision and the loading/sealed state carry between calls.
-During loading, a pending document can also hold unfinished source text; it is replaced by the ordinary rows
-when its last chunk arrives and cannot be used by `apply_change_set`.
-There is no process-global checked session. Every call reads all rows, reconstructs the named JSON documents,
-parses the embedded schemas, creates `Session::from_documents`, and calls `Session::check_documents`.
-That session rebuilds its baseline checks, dependency closure, ports, provenance and phase caches.
-Its trial uses the available stage-one shortcuts; world-wide phases still run in full in this checkout.
-It drops all compiler state before the reducer finishes. Resolved setting values are never copied into tables
-(decision `capsule_caches`).
+The module holds one checked compiler session in memory, keyed by the authoritative world revision. A warm call
+uses `check_change_set`; an accepted saving call prepares row writes, advances the session, and commits the rows,
+world metadata and a checkpoint request in one transaction. One scheduled reducer persists the latest session
+after commit, coalescing pending revisions. The checkpoint includes the store's separate Cargo.lock. This stores
+compiler checking state, not a second implementation of validation or resolved renderer settings.
 
-ARC-0014 revision 4 calls for summaries maintained in the same transaction. The available public compiler API
-cannot serialize, restore or advance a checked session and its summaries. This spike therefore measures the
-full reconstruction cost rather than claiming that design is implemented. Before accepting ARC-0014, the compiler
-needs a versioned persisted-summary API keyed by world revision, schema set and compiler version, with an atomic
-accepted-change update and a full-check fallback. Alternatively the architecture must explicitly accept rebuilding
-the entire session under the write lock at the measured cost. The compiler is outside this ticket's edit scope.
+After a restart, the first call restores the checkpoint. Expected schema and compiler identities come from the
+running binary; the catalogue identity and revision come from the checked world record, never from the blob.
+A changed lockfile, environment mismatch or damaged blob causes one full check from authoritative rows. Its
+fresh checkpoint is persisted after the next accepted write; refused sets and dry runs never alter tables.
+The fallback session remains warm in memory even when its first trial is refused.
+
+A failed write discards the advanced memory cache; the next call restores the previous committed state, or
+fully checks authoritative rows if the checkpoint predates that state. The revision guard also discards a cache
+ahead of the database if the host aborts the reducer transaction. Native
+transaction snapshots copy only database state and start with an empty memory cache, matching a restart.
+During loading a pending document can still hold unfinished source text. Sealing checks the complete world
+and saves the initial checkpoint atomically. Repeated change labels remain safe: new capsule and locale source
+names include `@<accepted-world-revision>`. The store tracks source-document count alongside revision so report
+counts stay equal to a full compiler check after additions and deletions. After the first saving change, baseline
+trial change-set sources are marked inactive, matching `advance` without deleting their historical contents.
+Full-check recovery reconstructs only active sources, so it cannot replay those trials at a newer revision.
+
+Source names are unique keys. The compiler constructor, checkpoint save/restore and store loader refuse
+duplicates with `R_DOCUMENT_NAME`, naming the source and both zero-based positions. This includes names
+staged in earlier batches or incomplete chunks. Advance checks generated capsule and locale names against
+the retained index before changing any source. A collision preserves the checked session and all table rows;
+an ordinary database write failure still discards the advanced cache as described above.
+
+Advancing a warm session updates touched source entries, text references and dependency edges. World summaries
+refresh the changed capsules and their readers; unchanged label contributions keep their node numbers.
+Checkpoint serialization emits those summaries in full-rebuild order. The compiler regression compares saved
+bytes and subsequent reports against an independently rebuilt world at 500 and 2,000 capsules.
+The source-name index is retained between advances: replacement-only writes leave it untouched, additions index
+only appended documents, and deletions update only positions in the shifted suffix without copying its names.
 
 ## Build and test
 
@@ -68,16 +88,37 @@ From the repository root, run native measurements with the validation Python:
 ```
 
 Choose a new output filename when reproducing measurements; the driver refuses to overwrite evidence.
+`--warm-accepted-only` runs just the three 50,000-capsule warm accepted calls required after a write-path
+repair. It records `warm_accepted_complete: true` and `native_complete: false`; this limited result is not
+a full matrix or a host-probe input. Omitting the flag retains the full matrix and host-probe workflow.
 Round 2 measurements are in `results-native-round2.json`;
 `results-native.json` and `results-native-recheck.json` retain earlier observations.
+Ticket 721's checked-session attempts and the incremental-advance continuation are recorded in
+[results.md](results.md#ticket-721-checked-sessions-2026-10-29). The last complete matrix is in
+`results-checked-session-round3-complete.json`; `native_complete: true` marks a completed host-probe input.
+Its `source_normalized_sha256` hashes replace CRLF with LF and preserve every other byte, so they can be
+compared with Git's committed source blobs. Raw source hashes remain available in `source_sha256`.
+The driver checks the normalized hashes again before marking the matrix complete.
+Round 4's repaired source is measured in `results-checked-session-round4.json`, limited to three warm
+accepted calls at 50,000 capsules. The earlier complete matrix retains its earlier source identity.
+For a future host probe of changed source, use the full measurement command above with a fresh filename;
+the limited round 4 result deliberately cannot serve as its input.
+The interrupted `results-checked-session-round3.json` retains seven earlier observations and is incomplete.
+The first complete matrix (`results-checked-session-incremental.json`) and earlier failed observations,
+including `results-checked-session-round1.json`, remain as historical evidence. Round 2's retained results
+also describe an earlier measured source; use round 3 for the integrated implementation.
 It builds the release native test harness, generates deterministic `cas-s4` worlds, and runs the reducer logic
 on 2,000, 10,000 and 50,000 capsules, three accepted and three refused calls each.
 The generator's change-ten has `check_only: true`; the saving measurement changes that flag to false.
 The refused variant also makes the first `replaces_revision` stale. All other generated data is unchanged.
 The report reference is the compiler's native path API with the same named documents and trial.
 
-Each call has a fresh process and freshly loaded, checked tables. Loading and the independent report reference
-are outside timing. Reading, checking and writing have separate wall-time and live-heap peaks; whole-call time
+Each observation has a fresh process and freshly loaded, checked tables. A dry run primes the checked session
+outside timing. Three warm accepted and refused observations per size reuse it; one restart control for each
+outcome discards only that memory cache before timing. Loading and the independent report reference
+are outside timing. Checkpoint persistence runs after the call marker and its seconds are recorded separately,
+matching the scheduled reducer rather than hiding its cost in the check/write call. Reading/restoring, checking
+and writing have separate wall-time and live-heap peaks; whole-call time
 also includes cleanup. Live heap counts requested Rust allocations, including retained table rows, but excludes
 allocator overhead and stacks. A separate 1 ms RSS sampler covers only the call markers and can miss shorter peaks.
 RSS includes native allocator overhead and stacks. Neither is Wasm linear memory or Fork fuel.
@@ -89,7 +130,7 @@ The seat does not run this step. Start the existing local build-94 standalone th
 From the repository root, with an unused prefix:
 
 ```powershell
-& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/run-fork.py fork/capsule-store/results-native-round2.json --server http://127.0.0.1:3299 --prefix capsuleer-s4-check --config-path temp/s4-login/cli.toml
+& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/run-fork.py fork/capsule-store/results-native-reproduction.json --server http://127.0.0.1:3299 --prefix capsuleer-s4-check --config-path temp/s4-login/cli.toml
 ```
 
 The CLI defaults to `E:/Fork/releases/v2.7.0-caphost-build94-r1/bin/spacetimedb-cli.exe`;

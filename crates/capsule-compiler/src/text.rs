@@ -40,10 +40,48 @@ struct Reference {
     path: String,
 }
 checkpoint_struct!(Reference { key, capsule, path });
+// Stable source-order groups let an accepted edit replace one capsule's references
+// without walking the other capsules. The checkpoint keeps the original flat order.
+#[derive(Clone, Default)]
+struct References {
+    groups: BTreeMap<usize, Vec<Reference>>,
+    capsules: BTreeMap<String, usize>,
+    next: usize,
+}
+impl References {
+    fn reserve(&mut self, id: &str) -> usize {
+        if let Some(&at) = self.capsules.get(id) { return at; }
+        let at = self.next; self.next += 1;
+        self.capsules.insert(id.into(), at); at
+    }
+    fn push(&mut self, reference: Reference) {
+        let at = if reference.capsule.is_empty() { let at = self.next; self.next += 1; at }
+            else { self.reserve(&reference.capsule) };
+        self.groups.entry(at).or_default().push(reference);
+    }
+    fn remove(&mut self, id: &str, keep_position: bool) {
+        if let Some(&at) = self.capsules.get(id) { self.groups.remove(&at); }
+        if !keep_position { self.capsules.remove(id); }
+    }
+    fn iter(&self) -> impl Iterator<Item = &Reference> { self.groups.values().flatten() }
+    #[cfg(test)]
+    fn len(&self) -> usize { self.iter().count() }
+}
+impl crate::checkpoint::Codec for References {
+    fn encode(&self, out: &mut Vec<u8>) {
+        self.iter().count().encode(out);
+        for reference in self.iter() { reference.encode(out); }
+    }
+    fn decode(input: &mut crate::checkpoint::Reader<'_>) -> Result<Self, String> {
+        let mut refs = Self::default();
+        for reference in Vec::<Reference>::decode(input)? { refs.push(reference); }
+        Ok(refs)
+    }
+}
 #[derive(Clone, Default)]
 pub(super) struct State {
     locales: BTreeMap<String, BTreeMap<String, String>>,
-    keys: Vec<Reference>,
+    keys: References,
     errors: Vec<Diagnostic>,
 }
 checkpoint_struct!(State { locales, keys, errors });
@@ -137,6 +175,7 @@ impl State {
             }
             "capsuleer/capsule@1" => {
                 let cap = s(&node["id"]);
+                self.keys.reserve(cap);
                 self.collect(&node["text"], &format!("{path}.text"), cap);
                 let op = &node["logic"]["op"];
                 let field = match s(&op["name"]) {
@@ -184,8 +223,7 @@ impl State {
     /// A change set's text in its trial world: the touched capsules' keys go, the sound puts' keys come in, and its
     /// text entries replace the trial's.
     pub(super) fn apply(&mut self, doc: &Value, puts: &[(usize, &Value)], path: &str, touched: &BTreeSet<&str>) {
-        self.keys
-            .retain(|reference| !touched.contains(reference.capsule.as_str()));
+        for id in touched { self.keys.remove(id, false); }
         for &(i, entry) in puts {
             self.collect(&entry["capsule"], &format!("{path}.put[{i}].capsule"), "");
         }
@@ -195,6 +233,23 @@ impl State {
             for (key, value) in entries(values) {
                 table.insert(key.clone(), s(value).into());
             }
+        }
+    }
+    /// Recreate only the source-position index after restoring a flat checkpoint.
+    pub(super) fn index_sources<'a>(&mut self, documents: impl IntoIterator<Item = &'a (String, Value)>) {
+        let mut indexed = Self::default();
+        for (name, doc) in documents { indexed.add(doc, name); }
+        self.keys = indexed.keys;
+    }
+    pub(super) fn advance(&mut self, capsules: &[(String, Value)], deleted: &BTreeSet<String>, changes: &Value) {
+        for id in deleted { self.keys.remove(id, false); }
+        for (path, capsule) in capsules {
+            self.keys.remove(s(&capsule["id"]), true);
+            self.collect(capsule, path, "");
+        }
+        for (locale, entries) in entries(changes) {
+            let table = self.locales.entry(locale.clone()).or_default();
+            for (key, value) in crate::entries(entries) { table.insert(key.clone(), s(value).into()); }
         }
     }
 }
@@ -249,7 +304,7 @@ pub(super) fn check(w: &World, errors: &mut Vec<Diagnostic>) {
     let empty = BTreeMap::new();
     let base = w.text.locales.get(BASE_LOCALE).unwrap_or(&empty);
     let mut suggestions: BTreeMap<&str, Vec<String>> = BTreeMap::new();
-    for reference in &w.text.keys {
+    for reference in w.text.keys.iter() {
         if w.selected.as_ref().is_some_and(|ids| !reference.capsule.is_empty() && !ids.contains(&reference.capsule)) { continue; }
         if !base.contains_key(&reference.key) {
             issue(
@@ -446,8 +501,8 @@ mod tests {
         assert_eq!(trial.locales[BASE_LOCALE]["key"], "updated");
         assert_eq!(state.locales[BASE_LOCALE]["key"], "first");
         assert_eq!(trial.keys.len(), 1);
-        assert_eq!(trial.keys[0].key, "new");
-        assert!(trial.keys[0]
+        assert_eq!(trial.keys.iter().next().unwrap().key, "new");
+        assert!(trial.keys.iter().next().unwrap()
             .path
             .contains(".put[0].capsule.text.title_key"));
         assert_eq!(state.keys.len(), 2);

@@ -8,6 +8,8 @@ pub struct MemoryStore {
     pub text: BTreeMap<String,TextEntry>,
     pub metadata: World,
     pub fail_after: Option<usize>,
+    pub checked: Option<CheckedState>,
+    pub cache: SessionCache,
 }
 impl Backend for MemoryStore {
     fn world(&self) -> World { self.metadata.clone() }
@@ -15,6 +17,9 @@ impl Backend for MemoryStore {
     fn rows(&self) -> Rows { Rows { documents:self.documents.values().cloned().collect(), capsules:self.capsules.values().cloned().collect(), text:self.text.values().cloned().collect() } }
     fn capsule(&self,id: &str) -> Option<Capsule> { self.capsules.get(id).cloned() }
     fn text(&self,id: &str) -> Option<TextEntry> { self.text.get(id).cloned() }
+    fn checkpoint(&self) -> Option<CheckedState> { self.checked.clone() }
+    fn take_cache(&mut self) -> SessionCache { std::mem::take(&mut self.cache) }
+    fn put_cache(&mut self, cache: SessionCache) { self.cache = cache; }
     fn commit(&mut self, patch: Patch) -> Result<(),String> {
         if !self.metadata.ready {
             let mut caps = std::collections::BTreeSet::new();
@@ -41,6 +46,7 @@ impl Backend for MemoryStore {
         for d in patch.rows.documents { self.documents.insert(d.ordinal,d); wrote!(); }
         for c in patch.rows.capsules { self.capsules.insert(c.id.clone(),c); wrote!(); }
         for t in patch.rows.text { self.text.insert(t.id.clone(),t); wrote!(); }
+        if let Some(state) = patch.checkpoint { self.checked = Some(state); wrote!(); }
         self.metadata = patch.world;
         wrote!();
         Ok(())

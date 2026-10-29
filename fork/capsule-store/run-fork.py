@@ -46,10 +46,11 @@ def parse_logs(records, expected_accepted):
             phases[phase] = float(value) * UNITS[unit]
         elif message.startswith(('S4_MEMORY ', 'S4_BEGIN ', 'S4_END ')):
             memory.append(json.loads(message.split(' ', 1)[1])['linear_bytes'])
-    required = {'read', 'check', 'total'} | ({'write'} if expected_accepted else set())
+    # Warm sessions do no read/restore work; the cold path still reports its read span.
+    required = {'check', 'total'} | ({'write'} if expected_accepted else set())
     if not required <= phases.keys():
         raise ValueError('missing module timing spans')
-    return {'phases_seconds': phases, 'peak_linear_memory_bytes': max(memory),
+    return {'phases_seconds': phases, 'restored_or_rebuilt': 'read' in phases, 'peak_linear_memory_bytes': max(memory),
             'start_linear_memory_bytes': memory[0], 'completed_within_enforced_fuel_budget': True,
             'linear_memory_within_1gib': max(memory) <= 1073741824,
             'linear_memory_within_2gib': max(memory) <= 2147483648}

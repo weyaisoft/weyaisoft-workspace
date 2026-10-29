@@ -3,6 +3,20 @@ use capsule_compiler::{Options, Report, Session};
 use serde_json::{json, Value};
 use std::{collections::BTreeSet, fs, path::{Path, PathBuf}, process::Command};
 
+struct Allocator;
+thread_local! { static ALLOCATIONS: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) }; }
+fn allocation(p: *mut u8) -> *mut u8 {
+    if !p.is_null() { let _ = ALLOCATIONS.try_with(|n| { if let Some(count) = n.get() { n.set(Some(count + 1)); } }); }
+    p
+}
+unsafe impl std::alloc::GlobalAlloc for Allocator {
+    unsafe fn alloc(&self, l: std::alloc::Layout) -> *mut u8 { allocation(std::alloc::GlobalAlloc::alloc(&std::alloc::System, l)) }
+    unsafe fn alloc_zeroed(&self, l: std::alloc::Layout) -> *mut u8 { allocation(std::alloc::GlobalAlloc::alloc_zeroed(&std::alloc::System, l)) }
+    unsafe fn realloc(&self, p: *mut u8, l: std::alloc::Layout, n: usize) -> *mut u8 { allocation(std::alloc::GlobalAlloc::realloc(&std::alloc::System, p, l, n)) }
+    unsafe fn dealloc(&self, p: *mut u8, l: std::alloc::Layout) { std::alloc::GlobalAlloc::dealloc(&std::alloc::System, p, l); }
+}
+#[global_allocator] static ALLOCATOR: Allocator = Allocator;
+
 fn report(r: Report) -> Value {
     json!({"accepted": r.accepted(), "refusals": r.refusals.iter().map(|d| d.json()).collect::<Vec<_>>(), "skipped":r.skipped,"documents":r.documents})
 }
@@ -200,6 +214,132 @@ fn change(puts: Vec<Value>, revision: u64) -> String {
 }
 
 fn document_pairs(documents: &[(String, String)]) -> Vec<(&str, &str)> { documents.iter().map(|(n,v)| (n.as_str(),v.as_str())).collect() }
+fn source_session(documents: &[(String, String)]) -> Session {
+    let options = Options::default();
+    let schemas: Vec<_> = json_paths(&options.root.join("schemas")).into_iter()
+        .filter(|p| p.file_name().unwrap() != "index.json")
+        .map(|p| (p.file_name().unwrap().to_string_lossy().into_owned(), fs::read_to_string(p).unwrap())).collect();
+    Session::from_documents(&document_pairs(&schemas), &fs::read_to_string(options.root.join("schemas/index.json")).unwrap(), &document_pairs(documents))
+}
+
+#[test]
+fn diagnostic_shaped_source_names_keep_their_actual_capsule_identity() {
+    for package_name in ["package.json", "outer.capsules[7]"] {
+        for alias_first in [false, true] {
+            let mut documents = Session::new(&Options::default()).world_documents();
+            let package = documents.iter().position(|(_, text)| {
+                let doc: Value = serde_json::from_str(text).unwrap();
+                doc["schema"] == "capsuleer/package@1" && doc["capsules"].as_array().unwrap().iter().any(|c| c["id"] == "climate.app")
+            }).unwrap();
+            let fresh = |id: &str| { let mut c = example("climate.app"); c["id"] = json!(id); c };
+            let mut doc: Value = serde_json::from_str(&documents[package].1).unwrap();
+            doc["capsules"].as_array_mut().unwrap().splice(0..0, [fresh("climate.identity_first"), fresh("climate.identity_second")]);
+            documents[package] = (package_name.into(), doc.to_string());
+            let alias_name = format!("{package_name}.capsules[0]");
+            documents.push((alias_name.clone(), fresh("climate.identity_alias").to_string()));
+            let alias = documents.len() - 1;
+            if alias_first { documents.swap(package, alias); }
+            let untouched = documents.iter().find(|(n,_)| *n == alias_name).unwrap().clone();
+            let mut session = source_session(&documents);
+            let checked = session.check_documents(&[], 0);
+            assert!(checked.accepted(), "{}", report(checked));
+            for (revision, id, remove) in [(0, "climate.identity_first", false), (1, "climate.identity_first", true), (2, "climate.identity_second", false), (3, "climate.identity_alias", false)] {
+                let old = current_capsules(&session)[id].clone();
+                let mut capsule = old.clone(); capsule["revision"] = json!(old["revision"].as_u64().unwrap() + 1);
+                capsule["text"]["description"] = json!("Describes the independently addressed source capsule after this edit.");
+                let puts = if remove { vec![] } else { vec![json!({"capsule":capsule,"replaces_revision":old["revision"]})] };
+                let mut edit: Value = serde_json::from_str(&change(puts, revision)).unwrap(); edit["check_only"] = json!(false);
+                if remove { edit["delete"] = json!([{"id":id,"revision":old["revision"]}]); }
+                let (checked, token) = session.check_change_set("identity", &edit.to_string(), revision);
+                assert!(checked.accepted(), "{}", report(checked));
+                session.advance(token.unwrap()).unwrap();
+                // Apply independently by capsule id, traversing the authoritative documents.
+                documents.retain(|(_, text)| serde_json::from_str::<Value>(text).unwrap()["schema"] != "capsuleer/change-set@1");
+                for (_, text) in &mut documents {
+                    let mut doc: Value = serde_json::from_str(text).unwrap();
+                    if doc["schema"] == "capsuleer/capsule@1" && doc["id"] == id { doc = capsule.clone(); }
+                    if let Some(members) = doc.get_mut("capsules").and_then(Value::as_array_mut) {
+                        members.retain_mut(|member| { if member["id"] != id { return true; } if remove { false } else { *member = capsule.clone(); true } });
+                    }
+                    *text = doc.to_string();
+                }
+                assert!(session.world_documents() == documents, "{package_name}, alias_first={alias_first}, revision={revision}: source documents differ");
+                if revision < 3 { assert_eq!(session.world_documents().iter().find(|(n,_)| *n == alias_name).unwrap(), &untouched); }
+                let mut rebuilt = source_session(&documents);
+                let audit = rebuilt.check_documents(&[], revision + 1);
+                assert!(audit.accepted(), "{}", report(audit));
+                let saved = session.save_state(revision + 1).unwrap();
+                assert!(saved == rebuilt.save_state(revision + 1).unwrap(), "incremental and rebuilt checkpoints differ");
+                let binding = session.state_binding(revision + 1);
+                session = Session::restore_state(&saved, &binding).unwrap();
+                assert_eq!(session.save_state(revision + 1).unwrap(), saved);
+                let probe = change(vec![], revision + 1);
+                assert_eq!(report(session.check_change_set("next", &probe, revision + 1).0), report(rebuilt.check_change_set("next", &probe, revision + 1).0));
+            }
+        }
+    }
+}
+
+#[test]
+fn duplicate_package_source_names_refuse_before_a_replacement() {
+    let mut documents = Session::new(&Options::default()).world_documents();
+    let packages: Vec<_> = documents.iter().enumerate().filter_map(|(i, (_, text))| {
+        let doc: Value = serde_json::from_str(text).unwrap();
+        (doc["schema"] == "capsuleer/package@1" && doc["capsules"].as_array().is_some_and(|v| !v.is_empty())).then_some(i)
+    }).collect();
+    let (first, second) = (packages[0], packages[1]);
+    documents[first].0 = "duplicate-package.json".into();
+    documents[second].0 = documents[first].0.clone();
+    let mut session = source_session(&documents);
+    let checked = session.check_documents(&[], 0);
+    assert!(!checked.accepted(), "duplicate package source names were accepted");
+    let refusal = checked.refusals.iter().find(|d| d.code == "R_DOCUMENT_NAME").unwrap();
+    assert_eq!(refusal.path, "duplicate-package.json");
+    assert!(refusal.message.contains(&format!("positions {first} and {second}")), "{}", refusal.message);
+    assert!(session.save_state(0).is_err());
+    let package: Value = serde_json::from_str(&documents[first].1).unwrap();
+    let mut capsule = package["capsules"][0].clone();
+    let revision = capsule["revision"].clone();
+    capsule["revision"] = json!(revision.as_u64().unwrap() + 1);
+    let mut edit: Value = serde_json::from_str(&change(vec![json!({"capsule":capsule,"replaces_revision":revision})], 0)).unwrap();
+    edit["check_only"] = json!(false);
+    let (checked, token) = session.check_change_set("replacement", &edit.to_string(), 0);
+    assert!(!checked.accepted()); assert!(token.is_none());
+    assert_eq!(session.world_documents(), documents);
+}
+
+#[test]
+fn generated_source_name_collisions_leave_the_checked_session_unchanged() {
+    for suffix in ["put[1].capsule", "text.fr-FR"] {
+        let name = format!("collision@1.{suffix}");
+        let mut documents = Session::new(&Options::default()).world_documents();
+        let first = documents.iter().position(|(_, text)| serde_json::from_str::<Value>(text).unwrap()["schema"] == "capsuleer/package@1").unwrap();
+        documents[first].0 = name.clone();
+        let mut session = source_session(&documents);
+        assert!(session.check_documents(&[], 0).accepted());
+        let before = session.save_state(0).unwrap();
+        let mut added = example("climate.app"); added["id"] = json!("roundfour.added");
+        let mut edit: Value = serde_json::from_str(&change(vec![
+            replace("climate.guard", |c| c["text"]["description"] = json!("The guard retains its source if a new document would collide.")),
+            json!({"capsule":added,"replaces_revision":null}),
+        ], 0)).unwrap();
+        edit["check_only"] = json!(false);
+        edit["text"] = json!({"fr-FR":{"roundfour.title":"Titre du contrôle"}});
+        let (checked, token) = session.check_change_set("collision", &edit.to_string(), 0);
+        assert!(checked.accepted(), "{}", report(checked));
+        let error = session.advance(token.unwrap()).unwrap_err();
+        assert!(error.contains("R_DOCUMENT_NAME") && error.contains(&name), "{error}");
+        assert!(error.contains(&format!("positions {first} and ")), "{error}");
+        assert_eq!(session.world_documents(), documents);
+        assert_eq!(session.save_state(0).unwrap(), before);
+        assert!(session.check_full_documents(&[], 0).accepted());
+        let (checked, token) = session.check_change_set("distinct", &edit.to_string(), 0);
+        assert!(checked.accepted(), "{}", report(checked));
+        assert_eq!(session.advance(token.unwrap()).unwrap(), 1);
+        assert!(session.check_full_documents(&[], 1).accepted());
+    }
+}
+
 fn current_capsules(session: &Session) -> std::collections::BTreeMap<String, Value> {
     let mut capsules = std::collections::BTreeMap::new();
     for (_, text) in session.world_documents() {
@@ -373,6 +513,144 @@ fn advanced_labels_and_component_readers_match_full_reports() {
         let before = session.save_state(revision + 1).unwrap();
         assert_eq!(report(session.check_change_set("probe", &probe, revision + 1).0), expected);
         assert_eq!(session.save_state(revision + 1).unwrap(), before);
+    }
+}
+
+#[test]
+fn a_replacement_does_not_reallocate_all_standalone_source_names() {
+    let (output, options) = generated(500);
+    let trials: Vec<Value> = serde_json::from_slice(&fs::read(output.join("trials.json")).unwrap()).unwrap();
+    let template = trials.iter().find(|t| t["kind"] == "new").unwrap()["change"]["put"][0]["capsule"].clone();
+    let mut counts = vec![];
+    for size in [20, 2000] {
+        let mut session = Session::with_world(&options);
+        assert!(session.check_documents(&[], 0).accepted());
+        let fresh = |i: usize| {
+            let mut capsule = template.clone(); capsule["id"] = json!(format!("allocation.extra_{i:04}")); capsule
+        };
+        let puts = (0..size).map(|i| json!({"capsule":fresh(i),"replaces_revision":null})).collect();
+        let mut insert: Value = serde_json::from_str(&change(puts, 0)).unwrap(); insert["check_only"] = json!(false);
+        let (checked, token) = session.check_change_set("standalone", &insert.to_string(), 0);
+        assert!(checked.accepted(), "{}", report(checked)); session.advance(token.unwrap()).unwrap();
+        let mut capsule = fresh(0); capsule["revision"] = json!(2);
+        capsule["text"]["description"] = json!("Describes the one standalone capsule changed by this call.");
+        let mut edit: Value = serde_json::from_str(&change(vec![json!({"capsule":capsule,"replaces_revision":1})], 1)).unwrap();
+        edit["check_only"] = json!(false);
+        let (checked, token) = session.check_change_set("one", &edit.to_string(), 1);
+        assert!(checked.accepted(), "{}", report(checked));
+        ALLOCATIONS.with(|n| n.set(Some(0)));
+        let advanced = session.advance(token.unwrap());
+        let count = ALLOCATIONS.with(|n| n.replace(None).unwrap());
+        advanced.unwrap(); counts.push(count);
+        eprintln!("standalone sources={size}, replacement advance allocations={count}");
+        // Remove both ends, then replace a surviving document after its index moved.
+        let mut remove: Value = serde_json::from_str(&change(vec![], 2)).unwrap(); remove["check_only"] = json!(false);
+        remove["delete"] = json!([{"id":fresh(0)["id"],"revision":2},{"id":fresh(size-1)["id"],"revision":1}]);
+        let (checked, token) = session.check_change_set("remove", &remove.to_string(), 2);
+        assert!(checked.accepted(), "{}", report(checked)); session.advance(token.unwrap()).unwrap();
+        let mut middle = fresh(size/2); middle["revision"] = json!(2);
+        let mut edit: Value = serde_json::from_str(&change(vec![json!({"capsule":middle,"replaces_revision":1})], 3)).unwrap();
+        edit["check_only"] = json!(false);
+        let (checked, token) = session.check_change_set("shifted", &edit.to_string(), 3);
+        assert!(checked.accepted(), "{}", report(checked)); session.advance(token.unwrap()).unwrap();
+        assert!(session.check_full_documents(&[], 4).accepted());
+    }
+    assert!(counts[0] > 0);
+    assert!(counts[1] < counts[0] * 2, "100x more standalone documents must not cause linear allocation growth: {counts:?}");
+}
+
+#[test]
+fn advanced_state_bytes_and_next_reports_match_a_rebuilt_world() {
+    let schema_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas");
+    let schema_text: Vec<_> = json_paths(&schema_root.join("schemas")).into_iter().filter(|p| p.file_name().unwrap() != "index.json")
+        .map(|p| (p.file_name().unwrap().to_string_lossy().into_owned(), fs::read_to_string(p).unwrap())).collect();
+    let index = fs::read_to_string(schema_root.join("schemas/index.json")).unwrap();
+    for size in [500, 2000] {
+        let (output, options) = generated(size);
+        let mut session = Session::with_world(&options);
+        assert!(session.check_documents(&[], 0).accepted());
+        let trials: Vec<Value> = serde_json::from_slice(&fs::read(output.join("trials.json")).unwrap()).unwrap();
+        let new = trials.iter().find(|trial| trial["kind"] == "new").unwrap()["change"]["put"][0]["capsule"].clone();
+        let mut documents: Vec<(String, Value)> = session.world_documents().into_iter()
+            .map(|(name, text)| (name, serde_json::from_str(&text).unwrap())).collect();
+        for revision in 0..3u64 {
+            let fresh = |suffix: &str| {
+                let mut capsule = new.clone();
+                capsule["id"] = json!(format!("checkpoint.{suffix}"));
+                capsule["text"]["title_key"] = json!(format!("checkpoint.{suffix}.title"));
+                capsule
+            };
+            let mut first = fresh("first");
+            let mut edit: Value = serde_json::from_str(&change(vec![], revision)).unwrap();
+            edit["check_only"] = json!(false);
+            match revision {
+                0 => {
+                    edit["put"] = json!([{"capsule":first,"replaces_revision":null}, {"capsule":fresh("second"),"replaces_revision":null}]);
+                    edit["text"] = json!({"en-GB":{"checkpoint.first.title":"First inserted capsule","checkpoint.second.title":"Second inserted capsule"}});
+                }
+                1 => {
+                    first["revision"] = json!(2);
+                    edit["put"] = json!([{"capsule":first,"replaces_revision":1}, {"capsule":fresh("third"),"replaces_revision":null}]);
+                    edit["delete"] = json!([{"id":"checkpoint.second","revision":1}]);
+                    edit["text"] = json!({"en-GB":{"checkpoint.first.title":"First replaced capsule","checkpoint.third.title":"Third inserted capsule"}});
+                }
+                _ => {
+                    first["revision"] = json!(3);
+                    first["secret"] = json!(false);
+                    edit["put"] = json!([{"capsule":first,"replaces_revision":2}]);
+                    edit["delete"] = json!([{"id":"checkpoint.third","revision":1}]);
+                    edit["text"] = json!({"en-GB":{"checkpoint.first.title":"First remaining capsule"}});
+                }
+            }
+            let (checked, token) = session.check_change_set("reused", &edit.to_string(), revision);
+            assert!(checked.accepted(), "N={size}, r={revision}: {}", report(checked));
+            session.advance(token.unwrap()).unwrap();
+            // Independent, deliberately full traversal: apply to the authoritative source documents.
+            documents.retain_mut(|(_, doc)| {
+                if doc["schema"] == "capsuleer/change-set@1" { return false; }
+                let deleted = |id: &Value| edit["delete"].as_array().unwrap().iter().any(|entry| entry["id"] == *id);
+                let replace = |capsule: &mut Value| {
+                    if let Some(put) = edit["put"].as_array().unwrap().iter().find(|put| put["capsule"]["id"] == capsule["id"]) { *capsule = put["capsule"].clone(); }
+                };
+                if doc["schema"] == "capsuleer/capsule@1" { if deleted(&doc["id"]) { return false; } replace(doc); }
+                if let Some(capsules) = doc.get_mut("capsules").and_then(Value::as_array_mut) { capsules.retain_mut(|capsule| { if deleted(&capsule["id"]) { false } else { replace(capsule); true } }); }
+                true
+            });
+            for (i, put) in edit["put"].as_array().unwrap().iter().enumerate() {
+                if put["replaces_revision"].is_null() { documents.push((format!("reused@{}.put[{i}].capsule", revision + 1), put["capsule"].clone())); }
+            }
+            for (locale, entries) in edit["text"].as_object().unwrap() {
+                let mut remaining = entries.as_object().unwrap().clone();
+                for (_, doc) in &mut documents {
+                    let field = if doc["schema"] == "capsuleer/text@1" && doc["locale"] == *locale { "entries" }
+                        else if doc["schema"] == "capsuleer/package@1" && locale == "en-GB" { "text" } else { continue };
+                    if let Some(table) = doc.get_mut(field).and_then(Value::as_object_mut) {
+                        for (key, value) in table { if let Some(new) = remaining.remove(key) { *value = new; } }
+                    }
+                }
+                if !remaining.is_empty() { documents.push((format!("reused@{}.text.{locale}", revision + 1), json!({"schema":"capsuleer/text@1","locale":locale,"entries":remaining}))); }
+            }
+            let source: Vec<_> = documents.iter().map(|(name, value)| (name.clone(), value.to_string())).collect();
+            assert!(session.world_documents() == source, "N={size}, r={revision}: materialised sources differ");
+            let mut rebuilt = Session::from_documents(&document_pairs(&schema_text), &index, &document_pairs(&source));
+            assert!(rebuilt.check_documents(&[], revision + 1).accepted());
+            let saved = session.save_state(revision + 1).unwrap();
+            let expected = rebuilt.save_state(revision + 1).unwrap();
+            let mismatch = saved.iter().zip(&expected).position(|(a,b)| a != b);
+            assert!(saved == expected, "N={size}, r={revision}: saved state differs at {mismatch:?}; lengths {} vs {}", saved.len(), expected.len());
+            let mut next = current_capsules(&session)["checkpoint.first"].clone();
+            let old = next["revision"].as_u64().unwrap(); next["revision"] = json!(old + 1);
+            next["text"]["description"] = json!("Describes the capsule after the next accepted edit.");
+            let valid: Value = serde_json::from_str(&change(vec![json!({"capsule":next,"replaces_revision":old})], revision + 1)).unwrap();
+            for check_only in [true, false] {
+                for (mut probe, accepted) in [(valid.clone(), true), (edit.clone(), false)] {
+                    probe["base_world_revision"] = json!(revision + 1); probe["check_only"] = json!(check_only);
+                    let actual = report(session.check_change_set("next", &probe.to_string(), revision + 1).0);
+                    assert_eq!(actual["accepted"], accepted);
+                    assert_eq!(actual, report(rebuilt.check_change_set("next", &probe.to_string(), revision + 1).0));
+                }
+            }
+        }
     }
 }
 

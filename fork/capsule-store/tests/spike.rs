@@ -83,6 +83,64 @@ fn fingerprint(store:&MemoryStore)->u64 {
     store.metadata.revision.hash(&mut h); h.finish()
 }
 #[test]
+fn diagnostic_shaped_source_names_keep_store_and_checkpoint_in_agreement() {
+    for package_name in ["package.json", "outer.capsules[7]"] {
+        for alias_first in [false, true] {
+            let mut sources: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(),t.to_string())).collect();
+            let package = sources.iter().position(|(_, text)| {
+                let doc: Value = serde_json::from_str(text).unwrap();
+                doc["schema"] == "capsuleer/package@1" && doc["capsules"].as_array().unwrap().iter().any(|c| c["id"] == "climate.app")
+            }).unwrap();
+            let mut doc: Value = serde_json::from_str(&sources[package].1).unwrap();
+            let app = doc["capsules"].as_array().unwrap().iter().find(|c| c["id"] == "climate.app").unwrap().clone();
+            let fresh = |id: &str| { let mut c = app.clone(); c["id"] = json!(id); c };
+            doc["capsules"].as_array_mut().unwrap().splice(0..0, [fresh("climate.identity_first"), fresh("climate.identity_second")]);
+            sources[package] = (package_name.into(), doc.to_string());
+            let alias_name = format!("{package_name}.capsules[0]");
+            sources.push((alias_name.clone(), fresh("climate.identity_alias").to_string()));
+            let alias = sources.len() - 1;
+            if alias_first { sources.swap(package, alias); }
+            let mut store = MemoryStore::default();
+            load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
+            // Start the independent model in the table loader's canonical entry order.
+            sources = materialize(store.rows()).unwrap();
+            let untouched = store.capsules["climate.identity_alias"].clone();
+            for (revision, id, remove) in [(0, "climate.identity_first", false), (1, "climate.identity_first", true), (2, "climate.identity_second", false), (3, "climate.identity_alias", false)] {
+                let old: Value = serde_json::from_str(&store.capsules[id].body).unwrap();
+                let mut capsule = old.clone(); capsule["revision"] = json!(old["revision"].as_u64().unwrap() + 1);
+                capsule["text"]["description"] = json!("Describes the independently addressed source capsule after this edit.");
+                let edit = json!({"schema":"capsuleer/change-set@1","id":"identity.edit","made_by":{"kind":"agent","id":"worldgen"},
+                    "intent":"Update only the capsule's actual source document.","base_world_revision":revision,"check_only":false,
+                    "put":if remove { vec![] } else { vec![json!({"capsule":capsule,"replaces_revision":old["revision"]})] },
+                    "delete":if remove { vec![json!({"id":id,"revision":old["revision"]})] } else { vec![] },"text":{}});
+                apply_change_set(&mut store, "identity", &edit.to_string(), &mut NoMeter).unwrap();
+                sources.retain(|(_, text)| serde_json::from_str::<Value>(text).unwrap()["schema"] != "capsuleer/change-set@1");
+                for (_, text) in &mut sources {
+                    let mut doc: Value = serde_json::from_str(text).unwrap();
+                    if doc["schema"] == "capsuleer/capsule@1" && doc["id"] == id { doc = capsule.clone(); }
+                    if let Some(members) = doc.get_mut("capsules").and_then(Value::as_array_mut) {
+                        members.retain_mut(|member| { if member["id"] != id { return true; } if remove { false } else { *member = capsule.clone(); true } });
+                    }
+                    *text = doc.to_string();
+                }
+                assert!(materialize(store.rows()).unwrap() == sources, "store sources differ after revision {revision}");
+                if revision < 3 { assert_eq!(store.capsules["climate.identity_alias"], untouched); }
+                persist_checked_state(&mut store).unwrap();
+                let mut rebuilt = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&sources));
+                let audit = rebuilt.check_documents(&[], revision + 1);
+                assert!(audit.accepted(), "{}", report(&audit));
+                let expected = rebuilt.save_state(revision + 1).unwrap();
+                assert!(store.checked.as_ref().unwrap().bytes == expected, "store checkpoint differs from independent full rebuild");
+                let restored = Session::restore_state(&expected, &rebuilt.state_binding(revision + 1)).unwrap();
+                assert!(restored.world_documents() == sources);
+                // Every following write must reconstruct its mutation index from the saved state.
+                store.cache = SessionCache::default();
+            }
+        }
+    }
+}
+
+#[test]
 fn reports_match_capc_and_refusals_dry_runs_and_faults_write_nothing() {
     let world=generated(500); let mut store=loaded(&world);
     assert_eq!(store.capsules.len(),500);
@@ -153,6 +211,132 @@ fn incomplete_and_refused_loads_cannot_be_applied() {
     assert!(load_world_batch(&mut store,&json!([["bad","{\"schema\":\"unknown\"}"]]).to_string(),true).is_err());
     assert_eq!(store,before);
 }
+
+#[test]
+fn duplicate_source_names_refuse_loading_without_writes() {
+    let world = generated(500);
+    let mut sources: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+    let packages: Vec<_> = sources.iter().enumerate().filter_map(|(i, (_, text))|
+        (serde_json::from_str::<Value>(text).unwrap()["schema"] == "capsuleer/package@1").then_some(i)).collect();
+    let (first, second) = (packages[0], packages[1]);
+    sources[first].0 = "duplicate-package.json".into(); sources[second].0 = sources[first].0.clone();
+    let mut store = MemoryStore::default(); let before = store.clone();
+    let error = load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap_err();
+    assert!(error.contains("R_DOCUMENT_NAME") && error.contains("duplicate-package.json"), "{error}");
+    assert!(error.contains(&format!("positions {first} and {second}")), "{error}");
+    assert_eq!(store, before);
+    load_world_batch(&mut store, &json!([sources[first]]).to_string(), false).unwrap();
+    let before = store.clone();
+    for batch in [json!([sources[second]]), json!({"name":"duplicate-package.json","offset":0,"text":"{","last":false})] {
+        let error = load_world_batch(&mut store, &batch.to_string(), false).unwrap_err();
+        assert!(error.contains("R_DOCUMENT_NAME") && error.contains("positions 0 and 1"), "{error}");
+        assert_eq!(store, before);
+    }
+}
+
+#[test]
+fn generated_source_name_collisions_preserve_tables_and_the_warm_session() {
+    let world = generated(500);
+    for suffix in ["put[1].capsule", "text.fr-FR"] {
+        let mut sources: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+        let source = sources.iter_mut().find(|(_, text)| serde_json::from_str::<Value>(text).unwrap()["schema"] == "capsuleer/package@1").unwrap();
+        source.0 = format!("collision@1.{suffix}");
+        let mut store = MemoryStore::default(); load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
+        let mut edit = change(&world, false);
+        let mut replacement: Value = serde_json::from_str(&store.capsules["climate.guard"].body).unwrap();
+        let revision = replacement["revision"].clone(); replacement["revision"] = json!(revision.as_u64().unwrap() + 1);
+        replacement["text"]["description"] = json!("Keep the guard unchanged if a generated source name collides.");
+        let mut added: Value = serde_json::from_str(&store.capsules["climate.app"].body).unwrap(); added["id"] = json!("roundfour.added");
+        edit["put"] = json!([{"capsule":replacement,"replaces_revision":revision},{"capsule":added,"replaces_revision":null}]);
+        edit["text"] = json!({"fr-FR":{"roundfour.title":"Titre du contrôle"}});
+        let mut dry = edit.clone(); dry["check_only"] = json!(true);
+        apply_change_set(&mut store, "prime", &dry.to_string(), &mut NoMeter).unwrap();
+        assert_eq!(store.cache.revision(), Some(0)); let before = store.clone();
+        let error = apply_change_set(&mut store, "collision", &edit.to_string(), &mut NoMeter).unwrap_err();
+        assert!(error.contains("R_DOCUMENT_NAME") && error.contains(&format!("collision@1.{suffix}")), "{error}");
+        assert_eq!(store, before); assert_eq!(store.cache.revision(), Some(0));
+        apply_change_set(&mut store, "distinct", &edit.to_string(), &mut NoMeter).unwrap();
+        assert_eq!(store.metadata.revision, 1); assert_eq!(store.cache.revision(), Some(1));
+    }
+}
+#[test]
+fn warm_restart_binding_fallback_and_failed_transactions_keep_the_checked_revision() {
+    let world = generated(500);
+    let mut store = loaded(&world);
+    let mut dry = change(&world,false); dry["check_only"] = json!(true);
+    let mut first = Timings::default();
+    let expected = apply_change_set(&mut store,"dry",&dry.to_string(),&mut first).unwrap();
+    assert!(first.phases.contains_key("read"));
+    assert_eq!(store.cache.revision(),Some(0));
+    let saved = store.checked.clone();
+    let mut warm = Timings::default();
+    assert_eq!(apply_change_set(&mut store,"dry",&dry.to_string(),&mut warm).unwrap(),expected);
+    assert!(!warm.phases.contains_key("read"),"warm calls must not read or restore the world");
+    store.cache = SessionCache::default();
+    assert_eq!(apply_change_set(&mut store,"dry",&dry.to_string(),&mut NoMeter).unwrap(),expected);
+    assert_eq!(store.checked,saved,"a dry run never rewrites the checkpoint");
+    for damage in ["lock", "blob", "catalogues"] {
+        let mut stale = store.clone();
+        match damage {
+            "lock" => stale.checked.as_mut().unwrap().store_lock.push('x'),
+            "blob" => stale.checked.as_mut().unwrap().bytes[100] ^= 1,
+            _ => stale.metadata.catalogues.push('x'),
+        }
+        apply_change_set(&mut stale,"save",&change(&world,false).to_string(),&mut NoMeter).unwrap();
+        persist_checked_state(&mut stale).unwrap();
+        assert_eq!(stale.cache.revision(),Some(1));
+        let refreshed = stale.checked.clone();
+        stale.cache = SessionCache::default();
+        let mut next = dry.clone(); next["base_world_revision"] = json!(1);
+        // A stale capsule revision is a compiler refusal, even after checkpoint restoration.
+        assert!(apply_change_set(&mut stale,"next",&next.to_string(),&mut NoMeter).unwrap_err().contains("R_REPLACES_REVISION"));
+        assert_eq!(stale.checked,refreshed);
+    }
+    // Fail after all capsule writes: tables roll back and the next call restores revision zero.
+    store.fail_after = Some(11);
+    assert!(apply_change_set(&mut store,"save",&change(&world,false).to_string(),&mut NoMeter).is_err());
+    assert_eq!(store.metadata.revision,0);
+    assert_eq!(store.checked,saved);
+    store.fail_after = None;
+    assert_eq!(apply_change_set(&mut store,"dry",&dry.to_string(),&mut NoMeter).unwrap(),expected);
+    apply_change_set(&mut store,"save",&change(&world,false).to_string(),&mut NoMeter).unwrap();
+    store.fail_after = Some(1);
+    assert!(persist_checked_state(&mut store).is_err());
+    assert_eq!(store.checked,saved);
+    assert!(store.metadata.checkpoint_pending);
+    store.fail_after = None;
+    persist_checked_state(&mut store).unwrap();
+    assert!(!store.metadata.checkpoint_pending);
+}
+
+#[test]
+fn reused_change_names_keep_new_capsule_and_text_documents_unique_after_restart() {
+    let world = generated(500);
+    let mut store = loaded(&world);
+    for revision in 0..2 {
+        let mut capsule: Value = serde_json::from_str(&store.capsules["climate.app"].body).unwrap();
+        capsule["id"] = json!(format!("spike.new{revision}"));
+        capsule["revision"] = json!(1);
+        capsule.as_object_mut().unwrap().remove("home");
+        let title = format!("spike.new{revision}.title");
+        capsule["text"]["title_key"] = json!(title);
+        let mut set = change(&world,false);
+        set["base_world_revision"] = json!(revision);
+        set["put"] = json!([{"capsule":capsule,"replaces_revision":null}]);
+        set["text"] = json!({"en-GB":{title:"New title"}});
+        apply_change_set(&mut store,"reused",&set.to_string(),&mut NoMeter).unwrap();
+    }
+    let docs = materialize(store.rows()).unwrap();
+    let names: std::collections::BTreeSet<_> = docs.iter().map(|(name,_)| name).collect();
+    assert_eq!(names.len(),docs.len());
+    assert!(names.contains(&"reused@1.put[0].capsule".to_string()));
+    assert!(names.contains(&"reused@2.put[0].capsule".to_string()));
+    store.cache = SessionCache::default();
+    let mut dry = change(&world,false); dry["base_world_revision"] = json!(2); dry["check_only"] = json!(true);
+    let actual = apply_change_set(&mut store,"audit",&dry.to_string(),&mut NoMeter).unwrap();
+    let expected = report(&Session::from_documents(embedded::SCHEMAS,embedded::INDEX,&borrowed(&docs)).check_documents(&[("audit",&dry.to_string())],2));
+    assert_eq!(actual,expected);
+}
 #[test]
 fn chunked_loading_preserves_named_documents_and_refuses_bad_continuations() {
     let world = generated(500);
@@ -197,13 +381,17 @@ fn chunked_loading_preserves_named_documents_and_refuses_bad_continuations() {
                apply_change_set(&mut expected,"change-ten",&trial,&mut NoMeter));
     assert_eq!(store,expected);
 }
-/// One fresh process and held table baseline per call. The Python driver retains every completed observation.
+/// A primed session per observation, or an explicit restart control. The driver retains completed observations.
 #[test]
 #[ignore]
 fn measure_call() {
     let world=PathBuf::from(std::env::var("S4_WORLD").unwrap());
     let refused=std::env::var("S4_KIND").unwrap()=="refused";
     let mut store=loaded(&world);
+    // Prime the checked session outside the measurement; a restart control clears only module memory.
+    let mut dry=change(&world,false); dry["check_only"]=json!(true);
+    apply_change_set(&mut store,"warm",&dry.to_string(),&mut NoMeter).unwrap();
+    if std::env::var("S4_RESTART").as_deref() == Ok("1") { store.cache=SessionCache::default(); }
     let c=change(&world,refused); let text=c.to_string();
     let before=fingerprint(&store);
     let mut meter=Timings::default();
@@ -218,6 +406,12 @@ fn measure_call() {
     let phases:f64=meter.phases.values().map(|p|p["seconds"].as_f64().unwrap()).sum();
     println!("S4_END\t{}",json!({"accepted":accepted,"report":serde_json::from_str::<Value>(&payload).unwrap(),"wall_seconds":wall,"cleanup_seconds":(wall-phases).max(0.0),"phases":meter.phases,"peak_live_heap_bytes":peak,"capsules":store.capsules.len()}));
     std::io::stdout().flush().unwrap();
+    if accepted {
+        let started = Instant::now();
+        persist_checked_state(&mut store).unwrap();
+        println!("S4_CHECKPOINT\t{}",started.elapsed().as_secs_f64());
+        std::io::stdout().flush().unwrap();
+    }
     // Verification follows the end marker so the driver's call-only RSS samples exclude it.
     assert_eq!(payload,reference(&world,"change-ten",&text));
     assert_eq!(accepted,!refused);
