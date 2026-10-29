@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011
 //! The runtime's own schema-index digest for an image, worked out from the schemas it ships, as the image schema's
+// trace: REQ-0023 ARC-0011 ARC-0012 IMP-0009
 //! built_against.schema_index describes: app-image, plus the menu, keymap and design schemas when the image's
 //! declared typed values hold one, plus every schema those reach through $ref.
 use capsule_compiler::Schemas;
@@ -101,8 +102,7 @@ fn typed(settings: &BTreeMap<String, Json>, vt: &Json, v: &Json, kinds: &mut Kin
         _ => {}
     }
 }
-/// A setting value, walked by the shipped setting's type. A package's setting isn't shipped and the image doesn't
-/// carry its type, so its value could hold any kind.
+/// A setting value, walked by its declared type. Legacy images may omit a package setting's definition.
 fn setting(settings: &BTreeMap<String, Json>, id: &str, v: &Json, kinds: &mut Kinds) {
     match settings.get(id) {
         Some(t) => typed(settings, t, v, kinds),
@@ -110,11 +110,28 @@ fn setting(settings: &BTreeMap<String, Json>, id: &str, v: &Json, kinds: &mut Ki
     }
 }
 
+fn setting_layers(settings: &BTreeMap<String, Json>, table: &Json, kinds: &mut Kinds) {
+    for (key, entry) in entries(table) {
+        for (_, layer) in entries(&entry["layers"]) {
+            if let Some(value) = layer.get("value") { setting(settings, key, value, kinds); }
+        }
+    }
+}
+
 /// The digests this runtime accepts for the image; `settings` maps each shipped setting to its value type. That is
 /// one digest, unless some value's type is unknown here: then the menu, keymap and design schemas the image's known
 /// values need must be in it, and any of the others may be.
 pub(crate) fn expected(image: &Json, settings: &BTreeMap<String, Json>) -> Result<Vec<String>, String> {
+    let mut definitions = std::borrow::Cow::Borrowed(settings);
+    for (id, entry) in entries(&image["settings"]) {
+        definitions.to_mut().insert(id.clone(), entry["definition"]["value_type"].clone());
+    }
+    let settings = definitions.as_ref();
     let mut kinds = Kinds::default();
+    for (_, entry) in entries(&image["settings"]) {
+        typed(settings, &entry["definition"]["value_type"], &entry["definition"]["default"], &mut kinds);
+    }
+    setting_layers(settings, &image["settings"], &mut kinds);
     for (_, c) in entries(&image["capsules"]) {
         let d = &c["declaration"];
         for (key, v) in entries(&d["values"]) {
@@ -127,13 +144,7 @@ pub(crate) fn expected(image: &Json, settings: &BTreeMap<String, Json>) -> Resul
         if op.get("value").is_some() {
             typed(settings, &op["value_type"], &op["value"], &mut kinds)
         }
-        for (key, s) in entries(&c["settings"]) {
-            for (_, layer) in entries(&s["layers"]) {
-                if let Some(v) = layer.get("value") {
-                    setting(settings, key, v, &mut kinds)
-                }
-            }
-        }
+        setting_layers(settings, &c["settings"], &mut kinds);
     }
     let docs = &schemas()?.docs;
     const VALUE_SCHEMAS: [(&str, &str); 3] = [("menu", "urn:capsuleer:menu:1"), ("keymap", "urn:capsuleer:keymap:1"), ("style", "urn:capsuleer:design:1")];

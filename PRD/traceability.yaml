@@ -14282,6 +14282,7 @@ files:
   role: implementation
   mode: inline
   reason: Ticket 555 round 3 - Check the image digest against compatible closures before drawing any capsule.
+    Ticket 1051 round 2 adds the shared package-setting table to the reader's image view.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14419,7 +14420,17 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
-  reviewed_sha256: abc21b38cf46f3a0bfb9ca900d8763b94b9d85b8a102e3ba2f5482211378cb2f
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - the image view carries package definitions and default layers once.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - expose the compiler's shared package-setting table to its browser
+      reader.
+  - id: IMP-0009
+    reviewed_revision: 5
+    review_note: Ticket 1051 round 2 - read the emitted shared table without duplicating capsule settings.
+  reviewed_sha256: a06579b1d870239ca6fdcdda798d811d98762be0927ccbe8cfc8a5db8722bbca
 - path: app/src/keys.test.tsx
   role: test
   mode: inline
@@ -15186,7 +15197,8 @@ files:
   role: test
   mode: inline
   reason: Ticket 555 round 3 - Load ordinary compiler output and test unknown package types without accepting
-    incompatible schema versions.
+    incompatible schema versions. Ticket 1051 round 2 covers exact dependencies from shared defaults,
+    capsule layers and keymap setting targets.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15301,12 +15313,30 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 round 3 - Load ordinary compiler output and test unknown package types without
       accepting incompatible schema versions.
-  reviewed_sha256: 5d5a3354c1537ba31bad72e3067945a12370cbdb8b019b353cf11a19f84acfa5
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - shared defaults and package-defined value types preserve the emitted
+      schema dependencies.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1051 round 2 - exercise the image's declared package-setting types.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - image-level defaults and sparse capsule values use one typed traversal.
+  - id: IMP-0009
+    reviewed_revision: 5
+    review_note: Ticket 1051 round 2 - the browser accepts shared default schemas and refuses missing
+      dependencies.
+  - id: TST-0009
+    reviewed_revision: 5
+    review_note: Ticket 1051 round 2 - package definition, capsule layer and keymap target regressions.
+  reviewed_sha256: 95b269b5ee7eb9079e7efba1ac35b45c42855bcbd3f1ffd85a6ce22a9bda305b
 - path: app/src/schema-digest.ts
   role: implementation
   mode: inline
   reason: Ticket 555 round 3 - Enumerate compatible schema closures for unavailable setting types while
-    retaining all known dependencies.
+    retaining all known dependencies. Ticket 1051 round 2 resolves package types from shared definitions
+    and walks table and capsule layers alike.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15408,7 +15438,17 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 round 3 - Enumerate compatible schema closures for unavailable setting types
       while retaining all known dependencies.
-  reviewed_sha256: b013ca0288fd4bc9d0f22568f83206ee0a14d176aa156c397248df8a2a95b4ca
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - include shared package defaults in the image's typed schema dependencies.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - image and capsule setting layers share one dependency rule.
+  - id: IMP-0009
+    reviewed_revision: 5
+    review_note: Ticket 1051 round 2 - match the emitter's package types and default traversal while retaining
+      legacy compatibility.
+  reviewed_sha256: 4e302bf64f710ce4d9913a9f9a0bd178633cc5b9736516bea42d73258dee91c9
 - path: app/src/style.css
   role: implementation
   mode: inline
@@ -73016,7 +73056,8 @@ files:
 - path: crates/capsule-runtime/src/digest.rs
   role: implementation
   mode: inline
-  reason: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  reason: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256. Ticket
+    1051 round 2 includes shared package definitions and default layers through the existing typed traversal.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -73117,14 +73158,26 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
-  reviewed_sha256: 1c5af0c310a0741d51bd684c76d9c6c2fa90f78fd3240ad00e72f76abcdc84a8
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1051 round 2 - the runtime accepts the emitted shared setting table's schema dependencies.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - image and capsule tables use the same typed setting-layer traversal.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - preserve image integrity across native and browser readers.
+  - id: IMP-0009
+    reviewed_revision: 5
+    review_note: Ticket 1051 round 2 - retain schema dependencies for package-only typed defaults.
+  reviewed_sha256: c71755c391a3a1b5bf30ac441196760bc6c642bf3e3033c24002ba4bfe6cb31c
 - path: crates/capsule-runtime/src/lib.rs
   role: implementation
   mode: inline
   reason: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation. Ticket
     733 round 4 shares use argument/output handling and previous-value updates with script evaluation.
-    Ticket 1051 round 2 resolves shared package defaults and retains the typed-default digest blocker
-    regression.
+    Ticket 1051 round 2 resolves shared package defaults and tests typed defaults carried only in that
+    table.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -73246,8 +73299,8 @@ files:
     review_note: Ticket 1051 round 2 - resolve emitted package defaults through the shared table.
   - id: TST-0009
     reviewed_revision: 5
-    review_note: Ticket 1051 round 2 - bound input and scope tests pass; typed-only defaults expose the
-      digest traversal blocker.
+    review_note: Ticket 1051 round 2 - bound inputs, scopes and shared typed-default schema dependencies
+      are covered together.
   reviewed_sha256: 9f302c920064a590ad8c8a2ec4e7e2abe4e46cd58f56336f5e26fb6ffc93070d
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
@@ -83276,7 +83329,8 @@ files:
   references:
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 1051 round 2 - package settings belong to the compiled CAS image consumed by its readers.
+    review_note: Ticket 1051 round 2 - package settings belong to the compiled CAS image consumed by its
+      readers.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture

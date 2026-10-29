@@ -1,6 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0033 IMP-0019
 import core from '../../capsuleer-schemas/catalogue/core.json'
+// trace: REQ-0024 ARC-0011 IMP-0009
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
 import contracts from '../../capsuleer-schemas/schemas/renderer-contracts.json'
 import { readTheme, type Theme } from './theme'
@@ -20,6 +21,7 @@ export interface AppImage {
   format_version: 1
   built_against: { core: number; setting_catalogue: number; schema_index: string }
   theme: Theme
+  settings?: Record<string, { definition: { value_type: Fields; default: unknown }; layers: Record<string, Fields> }>
   capsules: Record<string, Capsule>
   text: Record<string, Record<string, { text: string }>>
 }
