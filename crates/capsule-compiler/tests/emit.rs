@@ -59,3 +59,49 @@ fn refused_emission_preserves_output() {
     fs::remove_file(bad).unwrap();
     fs::remove_dir(dir).unwrap();
 }
+
+#[test]
+fn the_image_carries_every_package_unit_it_names_and_no_other() {
+    use serde_json::json;
+    // A package whose units are named only by a state field, only by a nested element type, or by nothing at all. A
+    // record value shaped like a descriptor, the label's default, is data: it names no unit.
+    let unit = |id: &str, scale: &str| json!({"id": id, "dimension": "illuminance", "scale": scale});
+    let session = |s: &str| json!({"lifetime": "session", "audience": "local", "default": s});
+    let mut stored = session("1");
+    stored["value_type"] = json!({"kind": "decimal", "unit": "probe-stored"});
+    let mut readings = session("x");
+    readings["default"] = json!([]);
+    readings["value_type"] = json!({"kind": "list", "max_items": 4, "item": {"kind": "object", "fields": {"lux": {"kind": "decimal", "unit": "probe-nested"}}}});
+    let mut label = session("x");
+    label["default"] = json!({"kind": "decimal", "unit": "probe-unused"});
+    let token = json!({"kind": "text", "max_bytes": 32, "format": "token"});
+    label["value_type"] = json!({"kind": "object", "fields": {"kind": token, "unit": token}});
+    let probe = json!({
+        "schema": "capsuleer/package@1", "name": "probe", "version": "1.0.0", "publisher": "Probe Ltd",
+        "requires": {"schema_versions": {"capsule": 1, "capsule-type": 1}, "renderers": ["logic_graph"]},
+        "units": [unit("probe-stored", "10"), unit("probe-nested", "100"), unit("probe-unused", "1000")],
+        "text": {"capsule.probe.meter.title": "Meter"},
+        "capsules": [{
+            "schema": "capsuleer/capsule@1", "id": "probe.meter", "type": {"id": "rule", "version": 1}, "revision": 1,
+            "owner": {"kind": "package", "id": "probe"},
+            "origin": {"made_by": {"kind": "package", "id": "probe"}, "package": "probe@1.0.0", "created_ms": 1_793_059_200_000i64},
+            "text": {"title_key": "capsule.probe.meter.title", "intent": "Keeps the last light levels it saw.",
+                "description": "A not rule that also keeps a light level in probe-stored and recent readings in probe-nested."},
+            "logic": {"op": {"name": "not"}},
+            "bindings": [{"port": "in", "source": {"kind": "context", "ref": "probe.on"}}],
+            "ports": [{"name": "in", "direction": "in", "value_type": {"kind": "bool"}}, {"name": "out", "direction": "out", "value_type": {"kind": "bool"}}],
+            "state_fields": {"stored": stored, "readings": readings, "label": label}
+        }]
+    });
+    let mut session = capsule_compiler::Session::new(&capsule_compiler::Options::default());
+    let bytes = match session.emit_documents(&[("probe-units.json", &probe.to_string())], 0) {
+        Ok(bytes) => bytes,
+        Err(report) => panic!("{:?}", report.refusals.iter().map(|d| d.json()).collect::<Vec<_>>()),
+    };
+    let image: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+    // acme's convert rule in the baseline names acme-lux and acme-kilolux; probe-unused stays out, label's default too.
+    assert_eq!(image["capsules"]["probe.meter"]["declaration"]["state_fields"]["label"]["default"], json!({"kind": "decimal", "unit": "probe-unused"}));
+    let units: Vec<&String> = image["units"].as_object().unwrap().keys().collect();
+    assert_eq!(units, ["acme-kilolux", "acme-lux", "probe-nested", "probe-stored"]);
+    assert_eq!(image["units"]["probe-nested"], json!({"dimension": "illuminance", "scale": "100", "source": {"package": "probe", "path": "/units/probe-nested"}}));
+}

@@ -626,7 +626,7 @@ fn convert(node: &Node, image: &Image, v: &Value) -> Result<Outs, Runtime> {
         Value::Decimal { value, unit } => (*value, unit.as_str()),
         v => return Err(refused(format!("convert needs a number with a unit, not {}", v.described()))),
     };
-    let unit = |id: &str| image.units.get(id).ok_or_else(|| refused(format!("unit {id} isn't in the core catalogue this runtime ships")));
+    let unit = |id: &str| image.units.get(id).ok_or_else(|| refused(format!("unit {id} isn't in the core catalogue this runtime ships or the image's units")));
     let ((from_dim, from_scale), (to_dim, to_scale)) = (unit(from)?, unit(to)?);
     if from_dim != to_dim {
         return Err(refused(format!("{from} ({from_dim}) and {to} ({to_dim}) measure different dimensions")));
