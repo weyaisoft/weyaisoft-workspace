@@ -389,3 +389,23 @@ decisions:
       - Traceability remains the required pull-request check and administrators remain covered.
       - Preserve explicit conflict resolution and integration checks; a clean textual merge is not proof of semantic correctness.
       - This records the existing choice and observed configuration; this session changed no GitHub protection settings.
+  - id: codex_findings_to_backlog
+    date: "2026-10-29"
+    title: Merge on our own review and QA; Codex findings go to the github-review board unless they are P1
+    status: accepted
+    context: On 2026-10-29 Codex's PR findings arrived after review and QA had passed, and blocking sign-off on them cost about five whole rounds across tickets 719, 733 and 749. Codex and the team's reviewers found different bugs (8 found only by our review, about 10 only by Codex), so neither replaces the other. owner proposed merging on local review and backlogging Codex's findings, and agreed the lead's P1 exception ("yes", 12:55 GMT).
+    decision: The lead signs off and merges once review and QA pass and the required CI check is green, without waiting for Codex. Each Codex finding becomes a ticket on the github-review board, linking the PR, commit and comment; owner or the lead set its priority, and it is fixed in its own pull request. A P1 that would corrupt data, leak a secret or break main still blocks the merge and goes back to the developer in the current round. This supersedes the "no unresolved Codex findings" gate in push_and_merge_without_asking and interchat_github_pr; their other parts stand.
+    consequences:
+      - Sign-off notes name the github-review tickets filed for the PR, or say Codex had not finished; an Override line covers the bus's Codex gate until InterChat changes it.
+      - The lead still feeds Codex findings that arrive before review ends into the current round when they are cheap to fix there (lead skill), so a quick fix isn't pushed to the backlog for no reason.
+      - Main can carry known, ticketed non-P1 defects between merges; the github-review board is the list of them.
+  - id: ci_on_self_hosted_runner
+    date: "2026-10-29"
+    title: Run the required Traceability check on a self-hosted runner on linux-host, and keep GitHub's Codex review on
+    status: accepted
+    context: GitHub stopped starting Actions jobs at 12:22 GMT on 2026-10-29 for lack of paid minutes (private repo; 60 runs and about 670 runner-minutes that day). owner asked why he pays GitHub when a local session could do the same, and asked the lead to decide (wwud). Codex's PR review runs on OpenAI and counts against owner's ChatGPT plan, not GitHub minutes.
+    decision: The Traceability workflow moves to a GitHub self-hosted runner on linux-host (Linux, matching pattern ci_is_linux_python_311), registered to weyaisoft/Capsuleer only, once InterChat (linux-host's owner) agrees where and how it runs. Branch protection and the required check stay unchanged, so every merge is still checked independently of the seats. GitHub's Codex review stays on - on 2026-10-29 it found about 10 real bugs our reviewers missed, and under codex_findings_to_backlog it no longer blocks. Decided by the lead; owner can overturn either part.
+    consequences:
+      - CI stops costing GitHub minutes; linux-host's CPU runs it instead, coordinated with seat turns through InterChat.
+      - If the runner is down, the required check queues rather than fails; the lead watches for queued checks.
+      - Turning Codex review off later only needs the GitHub connector setting; nothing in the repo depends on it.
