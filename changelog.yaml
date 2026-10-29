@@ -1105,3 +1105,23 @@ entries:
       - https://github.com/weyaisoft/Capsuleer/pull/143
     remaining_work:
       - In-app manual display remains outside this ticket's scope.
+  - date: "2026-10-29"
+    task_id: ticket_723_cas_help_text
+    summary: Every CAS frame capsule has Help text, and a test keeps it so
+    status: verified
+    changes:
+      - The 22 frame capsules carry text.help_key (id plus .help) with plain en-GB text; scripts/tests/test_cas_help.py fails on a missing key or entry. Merged as PR 142 (55bd266).
+    verification:
+      - Review and QA passed on 38e83f7; QA showed the test failing with a key or entry removed, a byte-identical re-emitted image, capc accepting 23 CAS documents, 152 app tests and the screen check at both widths. Codex's review was clean.
+    remaining_work:
+      - Showing Help in the app is a later renderer ticket.
+  - date: "2026-10-29"
+    task_id: ticket_740_imp_0013_audit
+    summary: An audit of IMP-0013, TST-0010 and TST-0011 against the code, recorded in PRD/research/imp-0013-audit.md
+    status: verified
+    changes:
+      - All three items stay accepted. Missing - the screen check's keyboard-only pass, coverage of Settings and Help (it draws only the first page), and release enforcement of fixes and passing tests. Merged as PR 144 (dd84dcd).
+    verification:
+      - Review passed; the lead ran QA, re-checking the three gaps in the code. The audit's "unverified" CI clause does hold - GitHub run 40841265703 printed "capc accepted 23 CAS documents".
+    remaining_work:
+      - Ticket 749 (release check) and ticket 793 (every page and a keyboard-only pass) close the gaps.

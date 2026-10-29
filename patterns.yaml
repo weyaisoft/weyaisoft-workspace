@@ -270,3 +270,10 @@ patterns:
     examples:
       - 2026-10-29 - ticket 749 round 1 accepted a skipped Vitest target while another test passed. Round 2 then rejected a uniquely passed nested target because discovery used its leaf title while execution compared its full suite title (8a6e18d, reproduced by lead QA).
       - 2026-10-29 - on round 3 (0be3d9), the lead reproduced --release printing PASS for a plain TestCase coroutine containing unconditional self.fail() on Python 3.14.6. Sign-off failed, and the ticket was escalated to a Sol/Opus developer to reject unsupported coroutine declarations and unawaited-coroutine results.
+  - id: check_only_ticket_writes_a_file
+    name: A ticket that only checks things still writes its findings to a tracked file
+    context: Audit, verification and probe tickets, where a correct outcome may change no product file.
+    approach: Name a tracked file the seat writes its findings to whatever the verdict, and tell it to commit as soon as the first finding is written. The bus fails a turn that changes no files, and that failure loses the seat's findings. When a seat stops on a finding, check the ticket's own rule before treating the finding as an app bug.
+    examples:
+      - 2026-10-29 - ticket 740's first attempt correctly changed no status and ended "changed no files", losing its clause tables. The retry wrote PRD/research/imp-0013-audit.md and passed.
+      - 2026-10-29 - ticket 793's first attempt stopped on "Shift+Tab skips the dock". The lead's rule (reverse walk equals forward order) was wrong for a bar that opens on focus. The rule was corrected and the seat told to commit as it goes.
