@@ -279,6 +279,16 @@ test('Enter and Space open and close a bar that opens by hand, as a click does',
   expect(at('cas.bar.left')!.dataset.state).toBe('closed')
 })
 
+test('Enter closes a manual hidden bar and returns focus to its zone', () => {
+  const { at, container } = draw({ 'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.opens': 'manual', 'behaviour.closed': 'hidden' } })
+  const zone = () => container.querySelector<HTMLElement>('[data-zone-for="cas.bar.left"]')
+  act(() => zone()!.focus())
+  expect(document.activeElement).toBe(at('cas.bar.left'))
+  fireEvent.keyDown(at('cas.bar.left')!, { key: 'Enter' })
+  expect(at('cas.bar.left')).toBeNull()
+  expect(document.activeElement).toBe(zone())
+})
+
 test('page and dock tabs ignore a key a keymap binding already took', () => {
   const { at } = draw()
   // keys.ts consumes a bound key in a capture listener on the document and prevents its default.
