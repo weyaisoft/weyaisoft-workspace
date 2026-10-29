@@ -9767,7 +9767,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 715b2b4d1d9214968d133e4877f66e2ed416132c78b037957c9ca80df27567ff
+  reviewed_sha256: 996eb6920812d6d7a70950cc4e640b3442cb916f903f5eb9f35d20725aedbd48
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -10448,7 +10448,7 @@ files:
     review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
       second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
       app.
-  reviewed_sha256: 052297377ae42c068c72adefd201e4511dbe24e2c8ac1be6c57ea32c0b98ef69
+  reviewed_sha256: 6c0bbbd72e6af9c4c04668767165b05b5e2fce4b1176652603035d95c65bc93e
 - path: app/index.html
   role: implementation
   mode: inline
@@ -11916,7 +11916,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
       and phone value, dock switching and page switching on the fixture image.
-  reviewed_sha256: 61ff32b61ba4d8226fbf4673fd7678be806462cfa21d56b1859b43843bfca310
+  reviewed_sha256: 7f7b3a1798d132316af3ae9381ad746212f5e6ddf7bc0d8ebe0c539fffcba43e
 - path: app/src/frame.tsx
   role: implementation
   mode: inline
@@ -12059,7 +12059,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
       phone settings say, docks with one child in full, and page tabs that switch the shown page.
-  reviewed_sha256: 6b5b4f8548b04e65561190f1e0ec77c6d020b492582fbfbcc910a3cba5cb5ee1
+  reviewed_sha256: 7eefd8c2d2d72563113c5b7ee157e968fa17c31e6ea962d54d2c99d5bbad0a84
 - path: app/src/image.ts
   role: implementation
   mode: inline

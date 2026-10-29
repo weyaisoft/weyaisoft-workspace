@@ -259,7 +259,8 @@ test('a zone is a named button: focus opens its bar and moves focus in; Escape o
   expect(document.activeElement).toBe(at('cas.bar.left'))
   fireEvent.keyDown(at('cas.bar.left')!, { key: 'Escape' })
   expect(at('cas.bar.left')).toBeNull()
-  expect(document.activeElement).toBe(at('cas.app'))
+  // Focus goes back to the zone, and that doesn't reopen the bar.
+  expect(document.activeElement).toBe(zone())
   fireEvent.keyDown(zone()!, { key: 'Enter' })
   expect(document.activeElement).toBe(at('cas.bar.left'))
   act(() => at('cas.pages.home')!.focus())
@@ -336,6 +337,53 @@ test('a completed long press on a bar that opens by hand does not toggle it', ()
     fireEvent.click(heading(at('cas.bar.left')!))
     expect(at('cas.bar.left')!.dataset.state).toBe('open')
   } finally { vi.useRealTimers(); vi.unstubAllGlobals() }
+})
+
+test('a bar closing while it holds focus gives focus back to its opener, which does not reopen it', () => {
+  const hidden = draw({ 'cas.bar.left': { 'behaviour.show': 'hover', 'behaviour.closed': 'hidden' } })
+  const slot = () => hidden.container.querySelector('[data-slot-for="cas.bar.left"]')!
+  fireEvent.pointerEnter(slot())
+  act(() => hidden.at('cas.bar.left')!.focus())
+  // Pointer leaving: the bar goes and focus lands on its zone, not the document body.
+  fireEvent.pointerLeave(slot())
+  expect(hidden.at('cas.bar.left')).toBeNull()
+  expect(document.activeElement).toBe(slot().querySelector('[data-zone-for]'))
+  // The window losing focus closes it the same way.
+  fireEvent.keyDown(document.activeElement!, { key: 'Enter' })
+  expect(document.activeElement).toBe(hidden.at('cas.bar.left'))
+  act(() => { window.dispatchEvent(new Event('blur')) })
+  expect(hidden.at('cas.bar.left')).toBeNull()
+  expect(document.activeElement).toBe(slot().querySelector('[data-zone-for]'))
+  cleanup()
+  // A rail that opens on selection: focus on a child comes back to the rail itself, which stays closed.
+  const rail = draw({ 'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.opens': 'selection' } })
+  act(() => rail.at('cas.bar.left.text')!.focus())
+  expect(rail.at('cas.bar.left')!.dataset.state).toBe('open')
+  fireEvent.pointerLeave(rail.container.querySelector('[data-slot-for="cas.bar.left"]')!)
+  expect(rail.at('cas.bar.left')!.dataset.state).toBe('closed')
+  expect(document.activeElement).toBe(rail.at('cas.bar.left'))
+})
+
+test('a page tab inside a dock is chosen in the dock and shows its page', () => {
+  const image = frameImage()
+  const tab = structuredClone(image.capsules['cas.header.tab2'])
+  tab.declaration.id = 'cas.dock.tab'
+  tab.home = { capsule: 'cas.dock', host: 'tabs', revision: 1 }
+  tab.settings['placement.order'] = { policy: 'on', layers: { own: { value: 9 } } }
+  tab.text = { title_key: 'cas.dock.tab.title' }
+  image.capsules['cas.dock.tab'] = tab
+  image.text['en-GB']['cas.dock.tab.title'] = { text: 'Title cas.dock.tab' }
+  const { container } = render(<ImageView image={image} />)
+  const at = (id: string) => container.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)
+  expect([at('cas.dock.tab')!.dataset.form, at('cas.dock.tab')!.dataset.selected]).toEqual(['compact', 'false'])
+  fireEvent.click(at('cas.dock.tab')!)
+  expect([at('cas.dock.tab')!.dataset.form, at('cas.dock.tab')!.dataset.selected]).toEqual(['full', 'true'])
+  expect(at('cas.dock.notes')!.dataset.form).toBe('compact')
+  expect(at('cas.pages.support')).not.toBeNull()
+  expect(at('cas.dock.tab')!.getAttribute('aria-current')).toBe('page')
+  fireEvent.click(at('cas.dock.notes')!)
+  fireEvent.keyDown(at('cas.dock.tab')!, { key: 'Enter' })
+  expect(at('cas.dock.tab')!.dataset.form).toBe('full')
 })
 
 test('a bar inside a dock is a dock child like any other: chosen in full, otherwise a tab', () => {

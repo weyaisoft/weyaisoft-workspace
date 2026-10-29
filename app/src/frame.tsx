@@ -19,6 +19,8 @@ export interface Frame {
   open: Record<string, boolean>; setOpen: (bar: string, open: boolean) => void
   docked: Record<string, string>; chooseDocked: (dock: string, child: string) => void
   thickness: Record<string, number>; resize: (bar: string, px: number) => void
+  // The bar whose opener just got focus back from a close; its next focus event must not reopen it.
+  quiet: { current?: string }
 }
 export const FrameContext = createContext<Frame | undefined>(undefined)
 export function useFrame(): Frame {
@@ -36,13 +38,11 @@ export function useFrameState(root: string, pages: string[], pageId?: string): F
   const [open, setOpenState] = useState<Record<string, boolean>>({})
   const [docked, setDocked] = useState<Record<string, string>>({})
   const [thickness, setThickness] = useState<Record<string, number>>({})
+  const quiet = useRef<string>()
   useEffect(() => {
     const measure = () => setPhone(window.innerWidth < phoneWidth)
-    // Leaving the window closes every slide and hover bar; bars shown always ignore the open state.
-    const close = () => setOpenState(previous => Object.keys(previous).length ? {} : previous)
     window.addEventListener('resize', measure)
-    window.addEventListener('blur', close)
-    return () => { window.removeEventListener('resize', measure); window.removeEventListener('blur', close) }
+    return () => window.removeEventListener('resize', measure)
   }, [])
   // Stable, so a bar slot's native listeners stay attached across redraws.
   const setOpen = useCallback((bar: string, value: boolean) =>
@@ -53,7 +53,13 @@ export function useFrameState(root: string, pages: string[], pageId?: string): F
     choosePage: next => setChosen({ from: pageId, page: next }),
     open, setOpen,
     docked, chooseDocked: (dock, child) => setDocked(previous => ({ ...previous, [dock]: child })),
-    thickness, resize: (bar, px) => setThickness(previous => ({ ...previous, [bar]: px })) }
+    thickness, resize: (bar, px) => setThickness(previous => ({ ...previous, [bar]: px })), quiet }
+}
+// Takes the quiet mark for this bar, if it is set: the focus event was the one a close gave back to the opener.
+const hushed = (frame: Frame, id: string) => {
+  if (frame.quiet.current !== id) return false
+  frame.quiet.current = undefined
+  return true
 }
 
 function choice<T extends string>(capsule: Capsule, id: string, values: readonly T[], off: T): T {
@@ -142,12 +148,14 @@ const pressed = (run: () => void) => unconsumed((event: ReactKeyboardEvent<HTMLE
 // Extra attributes and handlers for a capsule's outer element: bar edge, size and opening, page tabs and dock tabs.
 export function frameProps(image: AppImage, id: string, form: Form, parent: string | undefined, frame: Frame): HTMLAttributes<HTMLElement> & Record<`data-${string}`, string> {
   const capsule = image.capsules[id]
-  const page = pageTab(capsule, frame)
-  if (page) return { 'data-selected': String(page === frame.page), 'aria-current': page === frame.page ? 'page' : undefined,
-    onClick: clicked(() => frame.choosePage(page)), onKeyDown: pressed(() => frame.choosePage(page)) }
-  if (parent && image.capsules[parent]?.renderer === 'dock')
-    return form === 'full' ? { 'data-selected': 'true' } : { 'data-selected': 'false',
-      onClick: clicked(() => frame.chooseDocked(parent, id)), onKeyDown: pressed(() => frame.chooseDocked(parent, id)) }
+  const page = pageTab(capsule, frame), dock = parent && image.capsules[parent]?.renderer === 'dock' ? parent : undefined
+  // A page tab inside a dock is both: activating it chooses it in the dock, then shows its page.
+  if (page || dock) {
+    const choose = () => { if (dock) frame.chooseDocked(dock, id); if (page) frame.choosePage(page) }
+    return { 'data-selected': String(dock ? form === 'full' : page === frame.page),
+      ...(page ? { 'aria-current': page === frame.page ? 'page' : undefined } : {}),
+      onClick: clicked(choose), onKeyDown: pressed(choose) }
+  }
   if (capsule.renderer !== 'bar') return {}
   const bar = barSettings(capsule, frame.phone), open = isOpen(id, bar, frame)
   const across = bar.edge === 'left' || bar.edge === 'right'
@@ -159,12 +167,8 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
   if (bar.opens === 'manual') {
     props.onClick = clicked(() => frame.setOpen(id, !open))
     props.onKeyDown = pressed(() => frame.setOpen(id, !open))
-  } else props.onFocus = unconsumed(() => frame.setOpen(id, true))
-  // A bar closed to nothing has no handle of its own once open, so it closes when focus leaves it, as a selection
-  // bar does. Escape is the slot's (BarSlot).
-  if (bar.opens === 'selection' || bar.closed === 'hidden') props.onBlur = unconsumed(event => {
-    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) frame.setOpen(id, false)
-  })
+  } else props.onFocus = unconsumed(event => { if (!(event.target === event.currentTarget && hushed(frame, id))) frame.setOpen(id, true) })
+  // Every way of closing it (pointer leaving, focus leaving, Escape, the keymap's close action) is the slot's shut().
   return props
 }
 
@@ -176,52 +180,68 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
 // For the keyboard, the zone is a named button and a focus stop (data-focus-stop, which keys.ts honours). Focus,
 // Enter or Space opens the bar and focus moves into it. Escape inside an open bar closes it: the keymap's close
 // action when a keymap binds Escape (keys.ts takes the key and raises capsule-dispatch), otherwise the key itself.
-// Focus leaving a bar closed to nothing closes it too.
+// Focus leaving a selection bar or a bar closed to nothing closes it, as does the window losing focus.
+// Every close goes through shut(). When focus was inside the bar, it goes back to the bar's opener once the bar has
+// closed: its zone when closed to nothing, otherwise the bar itself (rail or strip). That focus doesn't reopen it.
 export function BarSlot({ image, id, form, label, children }: { image: AppImage; id: string; form: Form; label?: string; children: ReactNode }) {
   const frame = useFrame()
-  const slot = useRef<HTMLDivElement>(null), fromZone = useRef(false)
+  const slot = useRef<HTMLDivElement>(null), refocus = useRef<'bar' | 'opener'>()
   const bar = validBar(image.capsules[id], frame.phone)
-  const show = bar?.show, closed = bar?.closed, setOpen = frame.setOpen
+  const show = bar?.show, closed = bar?.closed, opens = bar?.opens, setOpen = frame.setOpen
   useEffect(() => {
     const element = slot.current
     if (!element || show === undefined || show === 'always') return
-    const enter = unconsumed(() => setOpen(id, true)), leave = unconsumed(() => setOpen(id, false))
-    const shut = () => {
-      const section = [...element.children].find(child => child.getAttribute('data-capsule-id') === id)
-      if (section?.getAttribute('data-state') !== 'open') return false
+    const section = () => [...element.children].find(child => child.getAttribute('data-capsule-id') === id)
+    const shut = (holdsFocus = !!section()?.contains(document.activeElement)) => {
+      if (section()?.getAttribute('data-state') !== 'open') return false
+      if (holdsFocus) refocus.current = 'opener'
       setOpen(id, false)
-      // Closed to nothing, the bar is about to go, so focus moves to the capsule around its slot.
-      if (closed === 'hidden' && section.contains(document.activeElement))
-        element.parentElement?.closest<HTMLElement>('[data-capsule-id]')?.focus()
       return true
     }
+    const enter = unconsumed(() => setOpen(id, true)), leave = unconsumed(() => shut())
     const key = unconsumed((event: KeyboardEvent) => { if (event.key === 'Escape' && shut()) event.preventDefault() })
     // The keymap's close action, raised by keys.ts for the key it consumed.
     const dispatched = unconsumed((event: Event) => {
       const target = (event as CustomEvent<{ target?: Record<string, unknown> }>).detail?.target
       if (target?.kind === 'action' && target.action === 'close') shut()
     })
+    // Focus moving elsewhere in the page stays where it went; focus going nowhere comes back to the opener.
+    const out = unconsumed((event: FocusEvent) => {
+      if (opens !== 'selection' && closed !== 'hidden') return
+      if (!section()?.contains(event.target as Node) || element.contains(event.relatedTarget as Node | null)) return
+      shut(event.relatedTarget === null)
+    })
+    const away = unconsumed(() => shut())
     if (show === 'hover') element.addEventListener('pointerenter', enter)
     element.addEventListener('pointerleave', leave)
     element.addEventListener('keydown', key)
     element.addEventListener('capsule-dispatch', dispatched)
+    element.addEventListener('focusout', out)
+    window.addEventListener('blur', away)
     return () => {
       element.removeEventListener('pointerenter', enter); element.removeEventListener('pointerleave', leave)
       element.removeEventListener('keydown', key); element.removeEventListener('capsule-dispatch', dispatched)
+      element.removeEventListener('focusout', out); window.removeEventListener('blur', away)
     }
-  }, [id, show, closed, setOpen])
+  }, [id, show, closed, opens, setOpen])
+  // After the bar opens from its zone, focus moves into it; after a close that held focus, back to its opener.
   useEffect(() => {
-    if (form === 'hidden' || !fromZone.current) return
-    fromZone.current = false
-    const section = [...slot.current?.children ?? []].find(child => child.getAttribute('data-capsule-id') === id)
-    if (section instanceof HTMLElement) section.focus()
-  }, [form, id])
+    const want = refocus.current, element = slot.current
+    if (!want || !element || (want === 'bar' ? form !== 'full' : form === 'full')) return
+    refocus.current = undefined
+    const target = form === 'hidden' ? element.querySelector('[data-zone-for]')
+      : [...element.children].find(child => child.getAttribute('data-capsule-id') === id)
+    if (!(target instanceof HTMLElement) || document.activeElement === target) return
+    if (want === 'opener') frame.quiet.current = id
+    target.focus()
+  }, [form, id, frame.quiet])
   if (!bar) return children
-  const open = () => { fromZone.current = true; setOpen(id, true) }
+  const open = () => { refocus.current = 'bar'; setOpen(id, true) }
   return <div ref={slot} className={`bar-slot slot-${bar.edge}`} data-slot-for={id}>
     {form === 'hidden'
       ? <div className={`frame-zone zone-${bar.edge}`} data-zone-for={id} data-focus-stop="" role="button" tabIndex={0}
-        aria-label={label} aria-expanded="false" onClick={unconsumed(open)} onFocus={unconsumed(open)} onKeyDown={pressed(open)} />
+        aria-label={label} aria-expanded="false" onClick={unconsumed(open)} onKeyDown={pressed(open)}
+        onFocus={unconsumed(() => { if (!hushed(frame, id)) open() })} />
       : children}
   </div>
 }

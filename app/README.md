@@ -71,6 +71,10 @@ Space on its own outer element, as with a click. Escape inside an open slide or 
 binds Escape (CAS's `keymaps.default` binds it to the `close` action), the bar closes on that action's
 `capsule-dispatch`. Page and dock tabs ignore Enter or Space when a keymap binding or pending sequence has already
 taken the key. A bar placed in a dock is one of the dock's children: shown in full when chosen, otherwise a tab.
+A page tab placed in a dock is chosen in the dock and then shows its page. When a bar closes while focus is inside
+it (pointer leaving, Escape, the close action, or the window losing focus), focus goes back to its zone (closed to
+nothing) or to the bar itself (rail or strip), and that focus doesn't reopen it. Focus that moves elsewhere stays
+where it went.
 - `behaviour.push`: `push` takes space beside the main area; `float` lies over it, open or closed.
 - Below 700 px wide, `placement.phone` applies: `keep` leaves the bar on its edge, `hide` removes it (and its
   edge zone), and `top` or `bottom` moves it to that edge. Widening the window puts it back.

@@ -115,7 +115,9 @@ for (const show of ['slide', 'hover']) test(`Tab reaches a ${show} bar closed to
     expect(await second.getAttribute('data-state')).toBe('open')
     await page.keyboard.press('Escape')
     await expect.poll(() => second.count()).toBe(0)
-    expect(await focused()).toBe('cas.app')
+    // Focus is back on the zone, which stays closed.
+    expect(await focused()).toBe('zone:test.second')
+    expect(await second.count()).toBe(0)
     // Shift+Tab from the next stop comes back to the zone; Enter on a focused zone opens it too.
     await page.locator('[data-capsule-id="test.first"]').focus()
     await page.keyboard.press('Tab')
@@ -124,6 +126,35 @@ for (const show of ['slide', 'hover']) test(`Tab reaches a ${show} bar closed to
     await expect.poll(() => second.count()).toBe(0)
     expect(await focused()).not.toBe('test.second')
     expect(await zone.count()).toBe(1)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)
+
+test('a hover bar closed to nothing gives focus back to its zone when the pointer leaves, and Tab carries on from there', async () => {
+  const page = await browser.newPage({ viewport: { width: 1540, height: 1000 } })
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  try {
+    await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+    await page.route(`${origin}/__frame__.json`, route => route.fulfill({ json: edgeImage('left', 'hidden') }))
+    await page.route(`${origin}/__host__.html`, route => route.fulfill({ contentType: 'text/html',
+      body: '<body style="margin:0"><iframe src="/?image=/__frame__.json" style="border:0;width:1440px;height:900px"></iframe></body>' }))
+    await page.goto(`${origin}/__host__.html`)
+    const app = await (await page.waitForSelector('iframe')).contentFrame()
+    await app.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+    const second = app.locator('[data-capsule-id="test.second"]'), zone = await app.locator('[data-zone-for="test.second"]').boundingBox()
+    await page.mouse.move(zone.x + zone.width / 2, zone.y + zone.height / 2)
+    await expect.poll(() => second.getAttribute('data-state')).toBe('open')
+    await second.focus()
+    await page.mouse.move(1500, 960, { steps: 5 })
+    await expect.poll(() => second.count()).toBe(0)
+    const active = () => app.evaluate(() => document.activeElement?.getAttribute('data-zone-for') ?? document.activeElement?.getAttribute('data-capsule-id') ?? document.activeElement?.tagName)
+    expect(await active()).toBe('test.second')
+    expect(await second.count()).toBe(0)
+    // The next Tab goes on from the zone, not from the top of the document.
+    await page.keyboard.press('Tab')
+    expect(await active()).not.toBe('cas.app')
+    expect(await active()).not.toBe('BODY')
     expect(errors).toEqual([])
   } finally { await page.close() }
 }, 60000)
