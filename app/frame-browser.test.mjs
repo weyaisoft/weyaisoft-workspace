@@ -228,6 +228,56 @@ test('at 375 px CAS\'s navigation, moved to the bottom, lays its tabs in a row a
   } finally { await page.close() }
 }, 60000)
 
+for (const width of [320, 375, 1440]) test(`at ${width} px CAS's header keeps its name on one line and its controls apart, full size and inside it`, async () => {
+  const page = await browser.newPage({ viewport: { width, height: width === 1440 ? 900 : 812 } })
+  try {
+    await page.route(`${origin}/__frame__.json`, route => route.fulfill({ json: cas }))
+    await page.goto(`${origin}/?image=/__frame__.json`)
+    await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+    const layout = await page.evaluate(() => {
+      const bar = document.querySelector('[data-capsule-id="cas.header"]'), name = bar.querySelector(':scope > .capsule-heading')
+      const box = element => { const { left, right, top, bottom, width, height } = element.getBoundingClientRect(); return { left, right, top, bottom, width, height } }
+      // Every line box of the name's text: one distinct top per line.
+      const texts = [], walker = document.createTreeWalker(name, NodeFilter.SHOW_TEXT)
+      while (walker.nextNode()) texts.push(walker.currentNode)
+      const tops = texts.flatMap(node => { const range = document.createRange(); range.selectNodeContents(node); return [...range.getClientRects()] })
+        .map(rect => Math.round(rect.top))
+      const controls = [...bar.querySelectorAll(':scope > .host-body > [data-capsule-id]')].map(element => {
+        const rect = box(element)
+        // Reachable: the pointer at its centre lands on the control itself, not on something drawn over it.
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)?.closest('[data-capsule-id]') === element
+        return { id: element.dataset.capsuleId, ...rect, hit }
+      })
+      return { lines: new Set(tops).size, lineHeight: parseFloat(getComputedStyle(name).lineHeight), name: box(name),
+        clipped: name.scrollWidth > name.clientWidth, bar: box(bar), controls,
+        overflow: [bar.scrollWidth - bar.clientWidth, bar.scrollHeight - bar.clientHeight,
+          document.documentElement.scrollWidth - document.documentElement.clientWidth] }
+    })
+    // The whole name on one line box.
+    expect(layout.lines).toBe(1)
+    expect(layout.name.height).toBeCloseTo(layout.lineHeight, 0)
+    expect(layout.clipped).toBe(false)
+    expect(layout.controls.map(control => control.id)).toEqual(['cas.header.title', 'cas.header.home', 'cas.header.settings', 'cas.header.help'])
+    for (const control of layout.controls) {
+      expect(control.width).toBeGreaterThanOrEqual(24)
+      expect(control.height).toBeGreaterThanOrEqual(24)
+      expect(control.hit).toBe(true)
+      expect(control.left).toBeGreaterThanOrEqual(layout.bar.left)
+      expect(control.right).toBeLessThanOrEqual(layout.bar.right)
+      expect(control.top).toBeGreaterThanOrEqual(layout.bar.top)
+      expect(control.bottom).toBeLessThanOrEqual(layout.bar.bottom)
+    }
+    // Neither the name nor any two controls overlap.
+    const boxes = [layout.name, ...layout.controls]
+    for (const [n, a] of boxes.entries()) for (const b of boxes.slice(n + 1)) {
+      const apart = a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top
+      expect(apart).toBe(true)
+    }
+    // Nothing spills past the header's sides or ends, or past the page's sides.
+    expect(layout.overflow).toEqual([0, 0, 0])
+  } finally { await page.close() }
+}, 60000)
+
 test.skipIf(process.env.CAPSULEER_CAPTURE !== '1')('capture the committed CAS image at desktop and phone widths', async () => {
   for (const [width, height] of [[1440, 900], [375, 812]]) {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
