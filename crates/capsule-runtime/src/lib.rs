@@ -21,7 +21,10 @@
 //! failure ends the script; program evaluation keeps its value/error-port interface. Stateful wired inputs read
 //! previous values, with the snapshot updated when that script frame ends, as in program evaluation.
 //! Rules, cells, variables and program uses are worked out as a program's nodes are, when a step first reads them, and again on
-//! each loop pass when they read a step's outputs, or after a set or script call. A local variable starts at its
+//! each loop pass when they read a step's outputs, or after a set or script call. A rule with no output, an emit, is
+//! worked out once per run of its script, as soon as the steps it reads have been taken (else when the flow ends
+//! without an error), so it raises its event at most once. Every whole-number limit or budget is read by the value
+//! boundary's integer rule: 3 and 3.0 alike, never 3.5. A local variable starts at its
 //! starting value in every run; a shared one keeps the value a run set in the Session, written when the run ends
 //! without an error. An effect step
 //! runs no handler: it hands its action back to the host in the run's result, at most max_effects of them. The run
@@ -126,6 +129,12 @@ pub struct Image {
 fn s(v: &Json) -> &str {
     v.as_str().unwrap_or("")
 }
+/// An op's limit that counts something: a whole number of at least zero. One written as an integer is taken at its
+/// size, however large the schema allows; one written as 3.0 is read by the value boundary's integer rule, so 3 and
+/// 3.0 are alike and 3.5 is none.
+pub(crate) fn natural(v: &Json) -> Option<u64> {
+    v.as_u64().or_else(|| value::integer(v).and_then(|n| u64::try_from(n).ok()))
+}
 fn list(v: &Json) -> &[Json] {
     v.as_array().map(Vec::as_slice).unwrap_or(&[])
 }
@@ -196,7 +205,7 @@ impl Image {
             if d["logic"]["op"].is_object() && op != d["logic"]["op"] {
                 return Err(Refusal::new("R_OP", format!("{id}'s compiled operation differs from its explicit declaration")));
             }
-            if op["name"] == "script" && op["max_effects"].as_u64().is_none() {
+            if op["name"] == "script" && natural(&op["max_effects"]).is_none() {
                 return Err(Refusal::new("R_OP", format!("{id}'s compiled script has no representable max_effects")));
             }
             if !op.is_null() && !op_names.contains(&s(&op["name"])) {
@@ -546,7 +555,7 @@ fn call_arguments(c: &Capsule, component: &Capsule, ins: &Ins) -> Result<Vec<BTr
     if lists.values().any(|l| l.len() != n) {
         return Err(Runtime::error(value::REFUSED, "each's input lists differ in length"));
     }
-    if !c.op["max_items"].as_u64().is_some_and(|max| n as u64 <= max) {
+    if !natural(&c.op["max_items"]).is_some_and(|max| n as u64 <= max) {
         return Err(Runtime::error(value::REFUSED, "each exceeds its declared max_items"));
     }
     Ok((0..n).map(|i| lists.iter().map(|(name, items)| (name.clone(), Runtime::Known(items[i].clone()))).collect()).collect())

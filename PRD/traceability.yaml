@@ -15252,7 +15252,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 486c44474b8619bd420d29b9216371484c5c52643fa578006245622a2d9f0289
+  reviewed_sha256: bbaa0cc47370ff158b8947875bdbea854b8bf5121e22404ee43c6f33c08ba8c2
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -69447,7 +69447,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 071fd781d50118c679bd03a1d632a385cc5a1b1981629738a04c2c679ab7e30a
+  reviewed_sha256: dae76d2e34dfc1a1312710a0db34f1bed889a08c28aebcc51d0743ded7622eff
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -69630,7 +69630,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: d98919fec794a35aedd0b793165d69954fb1fc40032b746df693d40390cbeff1
+  reviewed_sha256: d51953e5e738a2e99dafcfd34c8826045e4408b826c6be97e8adbf1c9dbf4f01
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -70703,7 +70703,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: bf782c76f370ed73931b742c13356bb022acc56838cbacc0644e9d341c2f561a
+  reviewed_sha256: 12481c5a205addffcd65847dbb2496c286c1c609b2b664bafc61269a51348d37
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -70808,7 +70808,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - each program op's results, with unknown and error carried through.
-  reviewed_sha256: dd3a9c5bd15e086cb8fbfc5360e7d04c6df4b7e09be149ae03ef1916d06c6b72
+  reviewed_sha256: e4f62e36f3378d76d77c49fc5d2502582aacec69fe6fe1a6db1e42410401de0e
 - path: crates/capsule-runtime/src/time.rs
   role: implementation
   mode: inline
@@ -71018,7 +71018,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
-  reviewed_sha256: 7aaef98e888265734d84d481d9a1c4a519bf207c71af70fbec8deba85de5bc7b
+  reviewed_sha256: c465ee33f69ba6706c9f9351ece5bcba59f6ca34c0ce3967fb916cadfb93a166
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline
@@ -80349,9 +80349,9 @@ files:
 - path: capsuleer-schemas/examples/app-image/valid/alerts-and-errors.json
   role: support
   mode: manifest
-  reason: JSON has no comments. The second valid example image, emitted by the compiler from the catalogue and core
-    with the valid examples logic-script, error-handling and text.en-GB - script data wires, catch codes
-    and a finally entry.
+  reason: JSON has no comments. The second valid example image, emitted by the compiler from the catalogue
+    and core with the valid examples logic-script, error-handling and text.en-GB - script data wires,
+    catch codes and a finally entry.
   references:
   - id: ARC-0009
     reviewed_revision: 3
@@ -80680,8 +80680,8 @@ files:
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
-  reason: JSON has no comments. The valid example image, emitted by the compiler from the catalogue and core with
-    the valid examples program-damp, rule-gate, rule-minimum, cell-family, cell-humidity, loop-exits-effects
+  reason: JSON has no comments. The valid example image, emitted by the compiler from the catalogue and
+    core with the valid examples program-damp, rule-gate, rule-minimum, cell-family, cell-humidity, loop-exits-effects
     and text.en-GB.
   references:
   - id: ARC-0009
@@ -80872,9 +80872,9 @@ files:
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
-  reason: JSON has no comments. The third valid example image, emitted by the compiler from the catalogue and core
-    with the valid example state-machines - four machines with ordered actions, guarded transitions and
-    wires.
+  reason: JSON has no comments. The third valid example image, emitted by the compiler from the catalogue
+    and core with the valid example state-machines - four machines with ordered actions, guarded transitions
+    and wires.
   references:
   - id: ARC-0009
     reviewed_revision: 3

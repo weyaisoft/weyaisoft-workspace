@@ -540,3 +540,106 @@ fn script_feedback_reads_previous_values_and_retains_them_between_runs() {
     let refused = compiler_support::emit(&feedback_case(false)).err().expect("a cycle without state is refused");
     assert!(compiler_support::reasons(&refused).iter().any(|r| r.starts_with("L_WIRE_CYCLE ")),"{:?}",compiler_support::reasons(&refused));
 }
+
+#[test]
+fn a_feedback_value_through_a_stateful_op_reads_alike_twice_in_a_run_and_moves_on_in_the_next() {
+    // The feedback script's pick, read by a set step and, after the set drops every worked-out value, by return.
+    let mut docs = feedback_case(true);
+    let ty = json!({"kind":"decimal","unit":"count"});
+    let script = compiler_support::capsule_mut(&mut docs, "qa.feedback");
+    script["flow"] = json!([edge("qa.feedback.go","qa.feedback.keep"),edge("qa.feedback.keep","qa.feedback.end")]);
+    script["wires"].as_array_mut().unwrap().push(wire("qa.feedback.pick","out","qa.feedback.keep","value"));
+    let mut seen = probe(&docs,"variable","qa.seen",json!({"name":"variable","value_type":ty,"value":"0","audience":"shared","lifetime":"session"}),None);
+    seen["ports"] = json!([]);
+    let keep = probe(&docs,"step","qa.feedback.keep",json!({"name":"set","variable":"qa.seen"}),Some("qa.feedback"));
+    docs.extend([seen,keep].into_iter().map(|c| (c["id"].as_str().unwrap().to_string(),c)));
+    let image = compiled(&docs);
+    let mut session = Session::new(&image,"en-GB");
+    for expected in ["0","1","2"] {
+        let run = session.run("qa.feedback","qa.feedback.go",&Inputs::new().at(AT)).unwrap();
+        assert_eq!(run.failure,None);
+        assert_eq!(run.steps,steps(&["qa.feedback.go","qa.feedback.keep","qa.feedback.end"]));
+        assert_eq!(session.shared("qa.seen"),Some(&count(expected)));
+        assert_eq!(run.outputs["out"],count(expected));
+    }
+}
+
+/// An emitted script whose repeat_until loop asks for a notify effect on each of its three passes, beside an emit rule
+/// raising state-and-time.json's lifetimes.finished, its when and value given by the host. The compiler counts the emit
+/// against max_effects too: four.
+fn emitter() -> Image {
+    let mut docs = compiler_support::world(&["state-and-time"]);
+    let mut script = probe(&docs,"script","qa.emitter",json!({"name":"script","max_effects":4}),None);
+    script["flow"] = json!([edge("qa.emitter.go","qa.emitter.each"),{"from":"qa.emitter.each","exit":"body","to":"qa.emitter.tell"}]);
+    let mut caps = vec![script];
+    for (ty,id,op,bound) in [("step","go",json!({"name":"trigger","on":"call"}),vec![]),
+        ("step","each",json!({"name":"loop","kind":"repeat_until","max_iterations":3}),vec!["until"]),
+        ("step","tell",json!({"name":"effect","action":"notify","moves_money":false,"needs_approval":false}),vec!["to","message"]),
+        ("rule","raise",json!({"name":"emit","event":"lifetimes.finished","needs_approval":false}),vec!["when","value"])] {
+        let mut c = probe(&docs,ty,&format!("qa.emitter.{id}"),op,Some("qa.emitter"));
+        if !bound.is_empty() { c["bindings"] = json!(bound.into_iter().map(binding).collect::<Vec<_>>()); }
+        caps.push(c);
+    }
+    docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().to_string(),c)));
+    compiled(&docs)
+}
+
+#[test]
+fn an_emit_in_a_script_raises_its_event_once_beside_its_effects_and_only_on_a_known_true() {
+    let image = emitter();
+    let inputs = |when: Option<bool>| {
+        let inputs = Inputs::new().at(AT).json("qa.emitter.each","until",json!(false)).json("qa.emitter.tell","to",json!("ann"))
+            .json("qa.emitter.tell","message",json!("notice")).json("qa.emitter.raise","value",json!(true));
+        match when { Some(when) => inputs.json("qa.emitter.raise","when",json!(when)), None => inputs }
+    };
+    let run = Session::new(&image,"en-GB").run("qa.emitter","qa.emitter.go",&inputs(Some(true))).unwrap();
+    assert_eq!(run.failure,None);
+    assert_eq!(run.effects.len(),3);
+    // Once for the run, though the loop passes three times.
+    let emits: Vec<_> = run.emits.iter().map(|e| (e.capsule.as_str(),e.event.as_str(),e.payload["value"].clone())).collect();
+    assert_eq!(emits,vec![("qa.emitter.raise","lifetimes.finished",Runtime::Known(Value::Bool(true)))]);
+    // A false or an unknown when raises nothing; the effects are the same.
+    for when in [Some(false),None] {
+        let run = Session::new(&image,"en-GB").run("qa.emitter","qa.emitter.go",&inputs(when)).unwrap();
+        assert_eq!(run.failure,None);
+        assert_eq!(run.effects.len(),3);
+        assert!(run.emits.is_empty(),"{when:?}");
+    }
+}
+
+#[test]
+fn whole_number_limits_written_3_0_read_as_3_and_3_5_is_refused() {
+    // Budgets from a setting layer.
+    for (budget, time) in [(json!(3),json!(1000)),(json!(3.0),json!(1000.0))] {
+        let mut session = Session::new(image(),"en-GB");
+        let run = session.run(ON_ALERT,START,&alert(&["ann"]).stored("override",ON_ALERT,"logic.step_budget",budget)).unwrap();
+        assert_eq!(error_code(&run),"step_budget");
+        assert_eq!(run.steps,steps(&[START,"alerts.on_alert.bump","alerts.on_alert.big"]));
+        let run = session.run(ON_ALERT,START,&alert(&["ann"]).clock([AT,AT + 400,AT + 1001]).stored("override",ON_ALERT,"logic.time_budget_ms",time)).unwrap();
+        assert_eq!(error_code(&run),"time_budget");
+    }
+    for setting in ["logic.step_budget","logic.time_budget_ms"] {
+        let refused = Session::new(image(),"en-GB").run(ON_ALERT,START,&alert(&["ann"]).stored("override",ON_ALERT,setting,json!(3.5))).unwrap_err();
+        assert_eq!(refused.code,"R_SETTING","{setting}");
+    }
+    // Limits in the compiled op: max_iterations and max_effects.
+    for (passes, effects) in [(json!(2),json!(3)),(json!(2.0),json!(3.0))] {
+        let image = changed(|json| {
+            json["capsules"]["loopboth.script.each"]["declaration"]["logic"]["op"]["max_iterations"] = passes;
+            json["capsules"]["loopboth.script"]["declaration"]["logic"]["op"]["max_effects"] = effects;
+        });
+        let run = Session::new(&image,"en-GB").run("loopboth.script","loopboth.script.go",&loopboth(false)).unwrap();
+        assert_eq!(run.failure,None);
+        assert_eq!(run.steps,steps(&["loopboth.script.go","loopboth.script.each","loopboth.script.tell","loopboth.script.tell","loopboth.script.tell"]));
+    }
+    let mut json: Json = serde_json::from_slice(emitted()).unwrap();
+    for (capsule, limit) in [("loopboth.script.each","max_iterations"),("loopboth.script","max_effects")] {
+        let mut bad = json.clone();
+        bad["capsules"][capsule]["declaration"]["logic"]["op"][limit] = json!(3.5);
+        bad["capsules"][capsule]["execution"]["op"][limit] = json!(3.5);
+        assert!(Image::load(&serde_json::to_vec(&bad).unwrap()).is_err(),"{limit}");
+    }
+    json["capsules"]["loopboth.script"]["execution"]["op"]["max_effects"] = json!(4.0);
+    json["capsules"]["loopboth.script"]["declaration"]["logic"]["op"]["max_effects"] = json!(4.0);
+    assert!(Image::load(&serde_json::to_vec(&json).unwrap()).is_ok());
+}

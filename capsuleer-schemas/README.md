@@ -313,8 +313,9 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   reaching one notify step through both exits needs `max_effects` of at least four.
   Operation lookup uses a capsule's own `logic.op`, falling back to its type's `logic.op`. A program or
   script can therefore be used by reference without repeating the operation in its instance record.
-  A script recognised through its type with no instance `logic` field has an effect budget of zero. Calls
-  use that same budget; a script containing effects must declare a sufficient `max_effects`.
+  A script recognised through its type with no instance `logic` field takes its type's `logic.max_effects`,
+  which the image records in the capsule's `execution.op`; a script with no `max_effects` on itself or its type is
+  refused. Calls use that same budget; a script containing effects must have a sufficient `max_effects`.
   Rules, cells, variables and uses of programs are its values, wired and checked as in a program. A text
   view of a script is an editor feature over the same capsules, so it needs nothing here.
 - **Op signatures.** `core.json` has an `ops` section with one entry per op the capsule schema allows: its

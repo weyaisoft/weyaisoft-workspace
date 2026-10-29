@@ -1,7 +1,7 @@
 // trace: ARC-0011
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022
 //! Stage two: a script's run from one of its triggers, step by step along its flow (lib.rs says what it covers).
-use crate::{admit, call_arguments, call_outputs, checked_outputs, interface, ops::Outs, recorded_time, s, value::REFUSED, Emit, Image, Ins, Inputs, PortKey, Refusal, Resolved, Runtime, Session, Stats, Value, Writes};
+use crate::{admit, call_arguments, call_outputs, checked_outputs, interface, natural, ops::Outs, recorded_time, s, value::REFUSED, Emit, Image, Ins, Inputs, PortKey, Refusal, Resolved, Runtime, Session, Stats, Value, Writes};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The run-rules codes a run's budgets end it with, and the code for a value a step needed that was unknown.
@@ -82,11 +82,20 @@ struct Frame {
     effects: u64,
     max_effects: u64,
     outputs: BTreeMap<String, Runtime>,
+    /// The steps taken in this frame, and the rules with no output (an emit) not yet worked out, each with the steps
+    /// it reads: no step reads them, so the frame works each out once, when those steps have been taken.
+    entered: BTreeSet<String>,
+    outputless: Vec<(String, BTreeSet<String>)>,
 }
 impl Frame {
     fn new(image: &Image, script: &str, path: String, interface: BTreeMap<String, Runtime>) -> Self {
-        let max_effects = image.capsules[script].op["max_effects"].as_u64().expect("a loaded script has a compiled effect budget");
-        Self { script: script.into(), path, interface, values: BTreeMap::new(), worked: BTreeSet::new(), working: BTreeSet::new(), delayed: BTreeSet::new(), effects: 0, max_effects, outputs: BTreeMap::new() }
+        let max_effects = natural(&image.capsules[script].op["max_effects"]).expect("a loaded script has a compiled effect budget");
+        let sc = &image.scripts[script];
+        let outputless = sc.members.iter()
+            .filter(|m| !sc.steps.contains(*m) && !image.capsules[*m].op.is_null() && image.capsules[*m].ports.iter().all(|p| p.input))
+            .map(|m| (m.clone(), read_steps(image, script, m)))
+            .collect();
+        Self { script: script.into(), path, interface, values: BTreeMap::new(), worked: BTreeSet::new(), working: BTreeSet::new(), delayed: BTreeSet::new(), effects: 0, max_effects, outputs: BTreeMap::new(), entered: BTreeSet::new(), outputless }
     }
     fn effect(&mut self) -> Result<(), Stop> {
         if self.effects > self.max_effects {
@@ -94,6 +103,22 @@ impl Frame {
         }
         Ok(())
     }
+}
+
+/// The steps a value of a script reads, through its wires and the values between them.
+fn read_steps(image: &Image, script: &str, id: &str) -> BTreeSet<String> {
+    let sc = &image.scripts[script];
+    let (mut seen, mut todo, mut steps) = (BTreeSet::new(), vec![id.to_string()], BTreeSet::new());
+    while let Some(to) = todo.pop() {
+        for from in sc.wires.iter().filter(|x| x.to.0 == to && x.from.0 != script).map(|x| &x.from.0) {
+            if sc.steps.contains(from) {
+                steps.insert(from.clone());
+            } else if seen.insert(from.clone()) {
+                todo.push(from.clone());
+            }
+        }
+    }
+    steps
 }
 
 /// What the whole run shares, its calls included.
@@ -135,13 +160,13 @@ impl Session<'_> {
                 Resolved::Value { value, .. } => value,
                 Resolved::Off => image.settings[id]["default"].clone(),
             };
-            value.as_i64().ok_or_else(|| Refusal::new("R_SETTING", format!("{script} {id} is not a whole number")))
+            crate::value::integer(&value).ok_or_else(|| Refusal::new("R_SETTING", format!("{script} {id} is not a whole number")))
         };
         let mut walk = Walk { inputs, taken: vec![], step_budget: limit("logic.step_budget")?, time_budget: limit("logic.time_budget_ms")?, effects: vec![], emits: vec![], stack: vec![script.into()], stats: Stats::default() };
         let mut frame = Frame::new(image, script, format!("{script}/"), interface(image, script, inputs));
         frame.values.extend(payload);
         self.writes = Some(Writes { locals: vec![BTreeMap::new()], shared: BTreeMap::new() });
-        let stopped = self.flow(&mut frame, trigger, &mut walk).err();
+        let stopped = self.frame(&mut frame, trigger, &mut walk).err();
         // Like program evaluation, completed values remain available even when a later step fails.
         self.remember(&frame.path, &frame.values);
         let writes = self.writes.take().unwrap_or_default();
@@ -156,12 +181,36 @@ impl Session<'_> {
         Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure })
     }
 
+    /// Runs a frame's flow from its trigger. When the flow ends without an error, the rules with no output it hasn't
+    /// worked out yet are, so each is worked out once per run of the frame, as a program evaluates each node once.
+    fn frame(&mut self, f: &mut Frame, start: &str, w: &mut Walk) -> Result<(), Stop> {
+        match self.flow(f, start, w) {
+            Ok(()) | Err(Stop::Return) => self.outputless(f, w, true),
+            stopped => stopped,
+        }
+    }
+
+    /// Works out the rules with no output whose steps have all been taken in this frame, or, at its end, every one
+    /// left: an emit raises its event there, in order with the steps and the effects they ask for.
+    fn outputless(&mut self, f: &mut Frame, w: &mut Walk, end: bool) -> Result<(), Stop> {
+        let due: Vec<String> = f.outputless.iter().filter(|(_, reads)| end || reads.is_subset(&f.entered)).map(|(id, _)| id.clone()).collect();
+        f.outputless.retain(|(id, _)| !due.contains(id));
+        for id in due {
+            self.work(f, &id, w)?;
+        }
+        self.delayed(f, w)
+    }
+
     /// Takes steps from one along the flow, each by the exit it leaves through, until a step has no edge for it.
     fn flow(&mut self, f: &mut Frame, from: &str, w: &mut Walk) -> Result<(), Stop> {
         let image = self.image;
         let mut step = from.to_string();
         loop {
-            let exit = self.step(f, &step, w)?;
+            let taken = self.step(f, &step, w);
+            if matches!(taken, Ok(_) | Err(Stop::Return)) {
+                self.outputless(f, w, false)?;
+            }
+            let exit = taken?;
             match image.scripts[&f.script].edges.iter().find(|(a, e, _)| *a == step && e == exit) {
                 Some((_, _, to)) => step = to.clone(),
                 None => return Ok(()),
@@ -182,6 +231,7 @@ impl Session<'_> {
             }
         }
         w.taken.push(id.to_string());
+        f.entered.insert(id.to_string());
         let op = &image.capsules[id].op;
         let ins = self.ins(f, id, w)?;
         self.delayed(f, w)?;
@@ -344,7 +394,7 @@ impl Session<'_> {
     fn repeat(&mut self, f: &mut Frame, id: &str, ins: &Ins, w: &mut Walk) -> Result<(), Stop> {
         let image = self.image;
         let op = &image.capsules[id].op;
-        let max = op["max_iterations"].as_u64().unwrap_or(0);
+        let max = natural(&op["max_iterations"]).unwrap_or(0);
         let body = image.scripts[&f.script].edges.iter().find(|(a, e, _)| a == id && e == "body").map(|e| e.2.as_str());
         match s(&op["kind"]) {
             "for_each" => {
@@ -448,7 +498,7 @@ impl Session<'_> {
         let mut callee = Frame::new(image, component, path, interface);
         w.stack.push(component.into());
         self.writes.as_mut().expect("a script run keeps its writes").locals.push(BTreeMap::new());
-        let stopped = self.flow(&mut callee, start, w);
+        let stopped = self.frame(&mut callee, start, w);
         self.remember(&callee.path, &callee.values);
         self.writes.as_mut().expect("a script run keeps its writes").locals.pop();
         w.stack.pop();

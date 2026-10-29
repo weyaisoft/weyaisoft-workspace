@@ -379,8 +379,9 @@ fn clip(mut text: String) -> String {
 fn kind(vt: &Json) -> &str {
     vt["kind"].as_str().unwrap_or("")
 }
-/// A JSON integer as JavaScript reads it, within the safe range.
-fn integer(v: &Json) -> Option<i64> {
+/// A JSON integer as JavaScript reads it, within the safe range: 3 and 3.0 alike, never 3.5. Every whole number the
+/// runtime reads from an image - a port value, a setting or an op's limit - is read through this.
+pub(crate) fn integer(v: &Json) -> Option<i64> {
     // A range comparison, not abs(): i64::MIN has no absolute value in i64.
     v.as_i64().or_else(|| v.as_f64().filter(|n| n.fract() == 0.0 && n.abs() <= MAX_SAFE as f64).map(|n| n as i64)).filter(|n| (-MAX_SAFE..=MAX_SAFE).contains(n))
 }
