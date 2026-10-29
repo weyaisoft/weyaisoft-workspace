@@ -9883,7 +9883,13 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
-  reviewed_sha256: af47ad895c587ff49ed1589a452bb9158e592a4aae281c849dcbe33fb0ede655
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Documents the keyboard screen check.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Documents the keyboard reachability pass.
+  reviewed_sha256: 731cdcb45d2c307349c64007815b87a323ab090dd6edaa3040cf6b959d33e792
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -11019,7 +11025,13 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
-  reviewed_sha256: c7f77d2150450f635b7921799b6f3a06a195083ee19605a6be8ea79550a34628
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Checks keyboard reachability and focus indicators.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Exercises the keyboard pass and injected faults.
+  reviewed_sha256: 704659b701db4d18a037fa9688f627e04f09b78276041c920b59431e0dc3f2f6
 - path: app/screen-harness.html
   role: test
   mode: inline

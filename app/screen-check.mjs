@@ -1,5 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0028 REQ-0036 ARC-0012 IMP-0013 IMP-0014 TST-0011 TST-0012 TST-0020
-// trace: REQ-0029 IMP-0012 IMP-0015
+// trace: REQ-0029 REQ-0032 IMP-0012 IMP-0015 TST-0016
 // Run from app/: node screen-check.mjs [--faults] [image.json ...]
 import { readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
@@ -57,8 +57,8 @@ try {
     await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
     return { page, errors }
   }
-  async function inspect(page, image, width, errors) {
-    const problem = await page.evaluate(({ image, width, defaults, core }) => {
+  async function inspect(page, image, width, errors, selectedPage) {
+    const problem = await page.evaluate(({ image, width, defaults, core, selectedPage }) => {
       const setting = (capsule, id) => {
         const entry = capsule.settings?.[id]
         if (entry?.policy === 'off') return undefined
@@ -110,7 +110,7 @@ try {
         for (const [key, items] of children) if (key.startsWith(`${id}/`)) {
           items.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id, 'en'))
           const pages = items.filter(item => capsules[item.id].renderer === 'page')
-          const selected = pages[0]?.id
+          const selected = id === root && selectedPage ? selectedPage : pages[0]?.id
           const visible = capsules[id].renderer === 'app' ? items.filter(item => capsules[item.id].renderer !== 'page' || item.id === selected) : items
           visible.forEach((item, index) => {
             const child = capsules[item.id]
@@ -201,9 +201,40 @@ try {
         if (![b.x, b.y, b.width, b.height].every(Number.isFinite) || Math.abs(b.x - rect.left - scrollX) > 0.1 || Math.abs(b.y - rect.top - scrollY) > 0.1 || Math.abs(b.width - rect.width) > 0.1 || Math.abs(b.height - rect.height) > 0.1) return `${id}: incorrect geometry`
       }
       return null
-    }, { image, width, defaults, core })
+    }, { image, width, defaults, core, selectedPage })
     if (errors.length) throw Error(`${width}px: console error: ${errors[0]}`)
     if (problem) throw Error(`${width}px: ${problem}`)
+  }
+  async function walk(page, width, reverse = false, image) {
+    const order = [], required = new Set(), insideDisclosure = new Set()
+    const keyed = Object.entries(image.capsules).filter(([, capsule]) => capsule.settings?.['interaction.keymap']?.policy !== 'off' && Object.values(capsule.settings?.['interaction.keymap']?.layers ?? {}).some(layer => typeof layer.value === 'string')).map(([id]) => id)
+    for (let i = 0; i < 200; i++) {
+      await page.keyboard.press(reverse ? 'Shift+Tab' : 'Tab')
+      const state = await page.evaluate(keyed => {
+        const element = document.activeElement, style = getComputedStyle(element)
+        const identify = e => e.getAttribute('data-capsule-id') ?? (e.hasAttribute('data-zone-for') ? `zone:${e.getAttribute('data-zone-for')}` : null)
+        const id = identify(element)
+        const visible = e => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility === 'visible' && r.width > 0 && r.height > 0 }
+        const controls = [...document.querySelectorAll('[role="button"], [role="tab"], [role="link"], a[href], button, [data-zone-for], [data-capsule-id][data-renderer="tab"], [data-capsule-id][data-renderer="bar"], [data-capsule-id]')]
+          .filter(e => !e.hasAttribute('data-capsule-id') || e.matches('[role="button"], [role="tab"], [role="link"], a[href], button, [data-renderer="tab"], [data-renderer="bar"]') || keyed.includes(e.dataset.capsuleId))
+          .filter(e => visible(e) && !e.matches(':disabled, [aria-disabled="true"]')).map(identify).filter(Boolean)
+        const bar = element.parentElement?.closest('[data-renderer="bar"][data-show]:not([data-show="always"])')
+        const colour = style.outlineColor
+        return { id, controls, disclosure: !!bar, negativeTab: element.tabIndex < 0, indicator: (parseFloat(style.outlineWidth) > 0 && style.outlineStyle !== 'none' && colour !== 'transparent' && !/rgba\([^)]*,\s*0\s*\)$/.test(colour)) || style.boxShadow !== 'none' }
+      }, keyed)
+      if (!state.id) throw Error(`${width}px: keyboard focus escaped the image`)
+      if (state.negativeTab) throw Error(`${width}px: ${state.id} has negative tabindex`)
+      if (!state.indicator) throw Error(`${width}px: ${state.id} has no focus indicator`)
+      if (i && state.id === order[0]) {
+        if (i === 1) throw Error(`${width}px: keyboard focus trap at ${state.id}`)
+        return { order, required, insideDisclosure }
+      }
+      if (order.includes(state.id)) throw Error(`${width}px: keyboard focus trap at ${state.id}`)
+      order.push(state.id)
+      state.controls.forEach(id => required.add(id))
+      if (state.disclosure) insideDisclosure.add(state.id)
+    }
+    throw Error(`${width}px: keyboard focus did not return within 200 presses`)
   }
   for (const file of images) {
     const image = JSON.parse(await readFile(file, 'utf8'))
@@ -214,7 +245,49 @@ try {
       await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
       await inspect(page, image, width, errors)
       console.log(`${file}: ${width}px passed`)
+      const forward = await walk(page, width, false, image)
+      for (const id of forward.required) if (!forward.order.includes(id) && !(id.startsWith('zone:') && forward.order.includes(id.slice(5)))) throw Error(`${width}px: control ${id} is unreachable by keyboard`)
+      await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+      const backward = await walk(page, width, true, image)
+      const expectedReverse = forward.order.filter(id => !forward.insideDisclosure.has(id) || backward.order.includes(id)).reverse()
+      const actualReverse = backward.order
+      const doubled = expectedReverse.concat(expectedReverse)
+      if (actualReverse.length !== expectedReverse.length || !doubled.some((_, i) => expectedReverse.every((id, j) => doubled[i + j] === actualReverse[j])))
+        throw Error(`${width}px: reverse keyboard order differs`)
+      const roots = Object.entries(image.capsules).filter(([, capsule]) => capsule.renderer === 'app' && !capsule.home).map(([id]) => id).sort()
+      const root = roots[0]
+      const pages = Object.entries(image.capsules).filter(([, capsule]) => capsule.renderer === 'page' && capsule.home?.capsule === root).map(([id]) => id).sort()
+      for (const id of pages) {
+        await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+        const tabs = Object.entries(image.capsules).filter(([, capsule]) => capsule.renderer === 'tab' && capsule.family?.binding?.kind === 'record' && capsule.family.binding.key === id).map(([key]) => key)
+        let reached = false
+        for (let i = 0; i < 200; i++) {
+          await page.keyboard.press('Tab')
+          const focused = await page.evaluate(() => document.activeElement?.getAttribute('data-capsule-id'))
+          if (tabs.includes(focused)) { reached = true; await page.keyboard.press('Enter'); break }
+        }
+        if (!reached || !await page.locator(`[data-capsule-id="${id}"]`).count()) throw Error(`${width}px: page ${id} tab cannot be reached or activated`)
+        await inspect(page, image, width, errors, id)
+        console.log(`${file}: ${width}px page ${id} passed`)
+      }
+      await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
       if (faults) {
+        for (const fault of ['unreachable-tab', 'no-focus-indicator', 'focus-trap']) {
+          const target = await page.evaluate(fault => {
+            const element = document.querySelector('[data-renderer="tab"]') ?? document.querySelector('[data-capsule-id]')
+            if (!element) throw Error('no focusable capsule for keyboard fault')
+            if (fault === 'unreachable-tab') element.tabIndex = -1
+            if (fault === 'no-focus-indicator') { element.style.setProperty('outline', 'none', 'important'); element.style.setProperty('box-shadow', 'none', 'important') }
+            if (fault === 'focus-trap') element.addEventListener('keydown', event => { if (event.key === 'Tab') { event.preventDefault(); event.stopImmediatePropagation(); element.focus() } }, true)
+            return element.getAttribute('data-capsule-id')
+          }, fault)
+          let reason = ''
+          try { await walk(page, width, false, image) } catch (error) { reason = error.message }
+          const expected = { 'unreachable-tab': `${target} has negative tabindex`, 'no-focus-indicator': `${target} has no focus indicator`, 'focus-trap': `keyboard focus trap at ${target}` }[fault]
+          if (!reason.includes(expected)) throw Error(`${width}px: failed to catch ${fault} injection: ${reason || 'no error'}`)
+          console.log(`${width}px: caught ${fault} injection`)
+          await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+        }
         for (const fault of ['outside', 'zero-height', 'bare-text', 'hidden', 'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay', ...(width === 375 ? ['overflow'] : [])]) {
           await page.evaluate(fault => {
             if (fault === 'outside') { const e = document.createElement('div'); e.textContent = 'intruder'; e.id = 'injected'; document.body.append(e) }
