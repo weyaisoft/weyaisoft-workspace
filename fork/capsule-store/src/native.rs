@@ -34,7 +34,10 @@ fn order_load(documents: &[(String,String)], batch_capsules: usize) -> Result<Ve
         match value {
             Value::String(name) => if let Some(indices) = providers.get(name) { if let Some(index) = indices.last() { *last = (*last).max(*index); } },
             Value::Array(items) => for item in items { references(item, providers, last); },
-            Value::Object(items) => for item in items.values() { references(item, providers, last); },
+            Value::Object(items) => for (name,item) in items {
+                if let Some(indices) = providers.get(name) { if let Some(index) = indices.last() { *last = (*last).max(*index); } }
+                references(item, providers, last);
+            },
             _ => (),
         }
     }
@@ -59,6 +62,7 @@ fn order_load(documents: &[(String,String)], batch_capsules: usize) -> Result<Ve
 }
 
 #[cfg(test)]
+// trace: TST-0008
 mod ordering_tests {
     use super::*;
     #[test]
@@ -68,6 +72,18 @@ mod ordering_tests {
         let batches = order_load(&docs,1).unwrap();
         assert_eq!(batches, vec![docs[..3].to_vec(),docs[3..].to_vec()]);
         assert_eq!(batches.into_iter().flatten().collect::<Vec<_>>(),docs);
+    }
+
+    #[test]
+    fn setting_keys_at_every_depth_close_over_their_provider() {
+        for keyed in [json!({"values":{"content.later.flag":true}}),
+            json!({"types":[{"defaults":{"content.later.flag":true}}]}),
+            json!({"types":[{"policy":{"content.later.flag":"on"}}]})] {
+            let docs = vec![("setter.json".into(),json!({"schema":"capsuleer/capsule@1","nested":keyed}).to_string()),
+                ("middle.json".into(),json!({"schema":"capsuleer/capsule@1"}).to_string()),
+                ("package.json".into(),json!({"schema":"capsuleer/package@1","settings":[{"id":"content.later.flag"}]}).to_string())];
+            assert_eq!(order_load(&docs,1).unwrap(),vec![docs]);
+        }
     }
 }
 #[derive(Clone, Default, Debug, PartialEq)]

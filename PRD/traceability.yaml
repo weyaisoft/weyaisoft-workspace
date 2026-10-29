@@ -76535,7 +76535,8 @@ files:
   reason: S4 and ticket 721 evidence, retaining earlier attempts and the complete round 3 timing matrix
     with source-hash reconciliation against committed files on the integrated head. Round 4 retains the
     duplicate-name repair regressions and the three-run warm accepted recheck. Round 5 records structured
-    source-identity regressions and a fresh source-bound warm accepted timing check.
+    source-identity regressions and a fresh source-bound warm accepted timing check. Ticket 990 round
+    2 records the key-dependency regression and unchanged measured batch plans.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76617,7 +76618,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
       API gap.
-  reviewed_sha256: a1f1092ef85c82ff1f4e87ac55486e249253926eb9d3a105871564e15a169b3f
+  reviewed_sha256: 43f598c0c4a68da964c0f64b1a05207f02280b5cb633e045ed4a09c669324381
 - path: fork/capsule-store/run-fork.py
   role: implementation
   mode: inline
@@ -76997,7 +76998,8 @@ files:
   role: implementation
   mode: inline
   reason: S4 native table model and injected transaction rollback for the shared reducer logic. Ticket
-    990 plans dependency-closed source ranges outside the module while preserving document order.
+    990 plans dependency-closed source ranges outside the module while preserving document order; round
+    2 covers setting references in object keys at every depth.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -77079,7 +77081,11 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 native table model and injected transaction rollback for the shared reducer
       logic.
-  reviewed_sha256: fdc798e647de84ee65082f797b3195afb21ce413ada16a4300c987643f219a54
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 990 round 2 - nested values, defaults and policy keys pull their setting provider
+      into the same ordered load batch.
+  reviewed_sha256: 98b2af001b91028737287c114de8202ee2290a0d82dcc484c7ce0d0d1e306a2c
 - path: fork/capsule-store/test_probe.py
   role: test
   mode: inline
@@ -77179,7 +77185,8 @@ files:
     table rows and the retained warm session. Round 5 compares alias-shaped source application and restart
     chains against independent table documents and byte-equal full-world checkpoints in both input orders.
     Ticket 990 verifies ordered loading, cycles, missing batches, restart, rollback and per-call load
-    measurements.
+    measurements. Round 2 covers a later package setting referenced as a values key, with an intervening
+    capsule document, full-check acceptance and byte-equal sealed state.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -77265,7 +77272,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 compiler report equivalence, atomic writes, dry runs and isolated native
       measurements.
-  reviewed_sha256: 029d20718cb942376ee953bdc6f40b042a9ce851d877875847f958ba186e7042
+  reviewed_sha256: 3c0d77daca9100b41c2fef12ddce24bb4fe6807cc42188256c667452886a3e46
 - path: fork/vendor
   role: support
   mode: vendored

@@ -70,6 +70,37 @@ fn loaded(world:&Path)->MemoryStore {
 }
 
 #[test]
+fn setting_keys_pull_the_declaring_package_into_the_load_batch() {
+    let mut docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).collect();
+    let template = docs.iter().map(|(_,text)| serde_json::from_str::<Value>(text).unwrap())
+        .flat_map(|d| if d["schema"] == "capsuleer/capsule@1" { vec![d] } else { d["capsules"].as_array().cloned().unwrap_or_default() })
+        .find(|c| c["id"] == "monitor.damp.minimum").unwrap();
+    let mut setter = template.clone(); setter["id"] = json!("loadkeys.setter");
+    setter["values"]["content.loadkeys.enabled"] = json!(true);
+    let mut middle = template; middle["id"] = json!("loadkeys.middle");
+    let package = json!({"schema":"capsuleer/package@1","name":"loadkeys","version":"1.0.0","publisher":"test",
+        "requires":{"schema_versions":{},"renderers":[]},"settings":[{
+            "id":"content.loadkeys.enabled","group":"content","value_type":{"kind":"bool"},"default":false,
+            "scopes":["personal","shared"],"label_key":"setting.observability.confidential.label",
+            "help_key":"setting.observability.confidential.help","since":1}]});
+    docs.extend([("setter.json".into(),setter.to_string()),("middle.json".into(),middle.to_string()),
+        ("package.json".into(),package.to_string())]);
+    let mut full = Session::from_documents(embedded::SCHEMAS,embedded::INDEX,&borrowed(&docs));
+    let verdict = full.check_documents(&[],0);
+    assert!(verdict.accepted(),"{}",report(&verdict));
+    let plan = native::plan_load(&docs,1).unwrap();
+    let mut store = MemoryStore::default();
+    for (sequence,batch) in plan.iter().enumerate() {
+        load_world_batch(&mut store,&json!({"sequence":sequence,"total":plan.len(),"documents":batch}).to_string(),sequence+1==plan.len())
+            .expect("a full-check accepted world must load in dependency-complete batches");
+    }
+    assert!(plan.iter().any(|batch| ["setter.json","middle.json","package.json"].iter()
+        .all(|name| batch.iter().any(|(n,_)| n == name))));
+    assert!(store.metadata.ready);
+    assert_eq!(store.checked.as_ref().unwrap().bytes,full.save_state(0).unwrap());
+}
+
+#[test]
 fn ordered_loads_match_full_state_and_enforce_the_batch_sequence() {
     for size in [500,2000] {
         let world = generated(size);

@@ -624,3 +624,25 @@ The resolved merge retains ticket 918's dependency-closure fix and its regressio
 - All 23 normalized measurement source hashes matched the final checkout in a separate read-only check.
   Traceability validation against `origin/main` passed with 180 items and 1,071 files; `git diff --check`
   passed. The trace-map conflict is resolved in the file; the supervisor stages and commits the merge.
+
+### Ticket 990, round 2: setting dependencies in object keys
+
+The new store regression failed with the unchanged `d7b0e85` planner: a full-check accepted
+world was refused during batching with `R_UNKNOWN_NAME` at
+`setter.json.values.content.loadkeys.enabled`. A capsule-bearing document separates the setter
+from its later setting package, and the target batch size is one capsule.
+
+The planner now inspects object keys as well as string values at every depth. The regression
+passes, keeps the setter, intervening capsule and package together, and seals with checkpoint
+bytes equal to a full load. Ordering unit coverage also checks nested values, defaults and policy keys.
+
+For the 10,000- and 50,000-capsule fixtures, every regenerated input hash matches
+`results-load-round1-final.json`. A native comparison compiled the original `d7b0e85` planner
+and the fixed planner and found identical batches, including source names, contents and order:
+
+- 10,000: 409, 4,096, 4,096 and 1,399 capsules.
+- 50,000: 409, twelve batches of 4,096, then 439 capsules.
+
+The round-1 measurements above are retained under the lead's round-2 instruction; they were
+not rerun or relabelled as measurements of this revision. Its recorded source hashes describe
+the original run. This repair changes planning outside the module; reducer execution is unchanged.
