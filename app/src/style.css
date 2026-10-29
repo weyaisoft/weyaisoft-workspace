@@ -45,6 +45,14 @@ body { margin: 0; }
 [data-renderer="bar"][data-show="slide"] { transition: width 200ms ease, height 200ms ease; }
 [data-edge="top"][data-form="full"], [data-edge="bottom"][data-form="full"] { display: flex; align-items: center; gap: var(--theme-pad); padding: 4px var(--theme-pad); }
 [data-edge="top"] > .host-body, [data-edge="bottom"] > .host-body { grid-auto-flow: column; grid-auto-columns: max-content; margin-top: 0; }
+/* A top or bottom bar's name stays on one line: it never shrinks to break a word, and only a name wider than the bar
+   ends in an ellipsis. On a phone its children wrap to a row of compact controls below the name when they don't fit
+   beside it, so the bar keeps its thickness and nothing spills past its sides. */
+[data-edge="top"][data-form="full"] > .capsule-heading, [data-edge="bottom"][data-form="full"] > .capsule-heading { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 699px) {
+  [data-edge="top"][data-form="full"], [data-edge="bottom"][data-form="full"] { flex-wrap: wrap; align-content: center; row-gap: 4px; }
+  [data-edge="top"] > .host-body > [data-capsule-id], [data-edge="bottom"] > .host-body > [data-capsule-id] { padding: 2px 8px; }
+}
 [data-form="rail"] { overflow: hidden; padding: 4px; }
 [data-form="rail"] .capsule-heading { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 [data-form="strip"] { padding: 0; cursor: pointer; background: var(--theme-line_2); }
