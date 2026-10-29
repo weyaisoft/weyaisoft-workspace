@@ -18,6 +18,17 @@ pub struct Schemas {
     pub files: BTreeMap<String, String>,
     compiled_patterns: Option<Arc<CompiledPatterns>>,
 }
+impl crate::checkpoint::Codec for Schemas {
+    fn encode(&self, out: &mut Vec<u8>) {
+        crate::checkpoint::Codec::encode(&self.docs, out);
+        crate::checkpoint::Codec::encode(&self.files, out);
+    }
+    fn decode(input: &mut crate::checkpoint::Reader<'_>) -> Result<Self, String> {
+        let mut schemas = Self { docs: crate::checkpoint::Codec::decode(input)?, files: crate::checkpoint::Codec::decode(input)?, ..Self::default() };
+        schemas.prepare_patterns();
+        Ok(schemas)
+    }
+}
 pub const DOCUMENT_TYPES: &[&str] = &[
     "capsuleer/setting-catalogue@1",
     "capsuleer/setting-value@1",

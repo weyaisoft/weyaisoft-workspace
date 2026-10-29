@@ -11,6 +11,7 @@ use super::{acceptance, access, confidentiality, evolution, types, World};
 use crate::schema::Schemas;
 use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet};
+use crate::checkpoint::{Codec, Reader};
 
 /// A world-wide check: every check of one capsule in a phase, or one stored value or trace document.
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -19,9 +20,21 @@ enum Unit {
     Value(usize),
     Trace(usize),
 }
+impl Codec for Unit {
+    fn encode(&self, out: &mut Vec<u8>) { match self {
+        Self::Capsule(id) => { 0u64.encode(out); id.encode(out); }
+        Self::Value(i) => { 1u64.encode(out); i.encode(out); }
+        Self::Trace(i) => { 2u64.encode(out); i.encode(out); }
+    } }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> { Ok(match u64::decode(input)? {
+        0 => Self::Capsule(Codec::decode(input)?), 1 => Self::Value(Codec::decode(input)?),
+        2 => Self::Trace(Codec::decode(input)?), _ => return Err("invalid saved reader unit".into()),
+    }) }
+}
 /// Each capsule id or label node a phase's units read, with the units that read it.
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct Readers(BTreeMap<String, Vec<Unit>>);
+checkpoint_tuple!(Readers);
 impl Readers {
     fn add(&mut self, unit: &Unit, reads: BTreeSet<String>) {
         for read in reads {
@@ -36,8 +49,12 @@ impl Readers {
         }
         units
     }
+    fn remove(&mut self, units: &BTreeSet<Unit>) {
+        self.0.retain(|_, readers| { readers.retain(|unit| !units.contains(unit)); !readers.is_empty() });
+    }
 }
 /// What a session keeps of its held world for the world-wide phases, at its world revision.
+#[derive(Clone)]
 pub(super) struct Summary {
     pub(super) revision: u64,
     /// Capsule ids package documents declare, with the packages declaring each: the only capsules the catalogue phase
@@ -50,6 +67,64 @@ pub(super) struct Summary {
     acceptance: Readers,
     confidentiality: Readers,
     labels: confidentiality::LabelBase,
+}
+checkpoint_struct!(Summary { revision, packaged, policy, keymaps, used, acceptance, confidentiality, labels });
+impl Summary {
+    /// Refresh only the units invalidated by the accepted edit. Graph/index
+    /// reconstruction computes no verdicts; unchanged units keep their results.
+    pub(super) fn advance(&mut self, world: &World, typed: &types::Typed, schemas: &Schemas, changed: &BTreeSet<String>, prose: bool) -> bool {
+        self.revision = world.revision;
+        if prose { return true; }
+        let mut w = world.clone(); w.revision += 1;
+        let nodes = self.labels.trial(&w, &typed.ports, changed).1;
+        let policy = self.policy.rerun(changed, &BTreeSet::new());
+        let accept = self.acceptance.rerun(changed, &nodes);
+        let secret = self.confidentiality.rerun(changed, &nodes);
+        self.policy.remove(&policy); self.acceptance.remove(&accept); self.confidentiality.remove(&secret);
+        self.labels = confidentiality::LabelBase::new(&w, &typed.ports);
+        let mut errors = vec![];
+        for unit in policy {
+            w.record();
+            match &unit {
+                Unit::Capsule(id) => {
+                    if let Some(old) = self.keymaps.remove(id) { *self.used.get_mut(&old).unwrap() -= 1; }
+                    if let Some(e) = w.table("capsule").get(id) {
+                        if let Some(keymap) = access::capsule_unit(&w, id, e, &mut errors) {
+                            *self.used.entry(keymap.clone()).or_default() += 1; self.keymaps.insert(id.clone(), keymap);
+                        }
+                        if e.value["trace"].is_object() { access::trace_unit(&w, &e.value["trace"], id, &format!("{}.trace", e.path), &mut errors); }
+                    }
+                }
+                Unit::Value(i) => access::value_unit(&w, &w.values[*i], &mut errors),
+                Unit::Trace(i) => access::trace_unit(&w, &w.traces[*i].value, "", &w.traces[*i].path, &mut errors),
+            }
+            self.policy.add(&unit, w.recorded());
+        }
+        let labels = self.labels.recording();
+        for (units, readers, confidentiality) in [(accept, &mut self.acceptance, false), (secret, &mut self.confidentiality, true)] {
+            for unit in units {
+                w.record(); labels.take_reads();
+                match &unit {
+                    Unit::Capsule(id) => if let Some(e) = w.table("capsule").get(id) {
+                        if confidentiality { confidentiality::effect_unit(&w, typed, id, e, &mut errors); }
+                        else if e.value["test"].is_object() { acceptance::test(&w, &typed.ports, &e.value, &format!("{}.test", e.path), &mut errors); }
+                        if e.value["trace"].is_object() {
+                            if confidentiality { confidentiality::trace(&w, &typed.ports, &labels, &typed.flow, &e.value["trace"], id, &format!("{}.trace", e.path), &mut errors); }
+                            else { acceptance::trace(&w, schemas, &typed.ports, &e.value["trace"], id, &format!("{}.trace", e.path), &mut errors, &mut BTreeMap::new(), Some(&labels)); }
+                        }
+                    },
+                    Unit::Trace(i) => {
+                        let e = &w.traces[*i];
+                        if confidentiality { confidentiality::trace(&w, &typed.ports, &labels, &typed.flow, &e.value, "", &e.path, &mut errors); }
+                        else { acceptance::trace(&w, schemas, &typed.ports, &e.value, "", &e.path, &mut errors, &mut BTreeMap::new(), Some(&labels)); }
+                    }
+                    Unit::Value(_) => {}
+                }
+                let mut reads = w.recorded(); reads.extend(labels.take_reads()); readers.add(&unit, reads);
+            }
+        }
+        errors.is_empty()
+    }
 }
 /// Summarises the held world `held` (accepted at `revision`, with its types) as the trial of an empty change set. None
 /// when that trial isn't accepted by every world-wide phase: then there is no empty result to reuse.

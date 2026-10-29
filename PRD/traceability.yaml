@@ -7430,7 +7430,16 @@ files:
     reviewed_revision: 4
     review_note: Ticket 584 - the failure-log check runs on every event; capc over CAS runs after the
       compiler builds, under the compiled filter.
-  reviewed_sha256: bdfa3e3f78b2ea5ebe793801f821303b42965e0b61b74eaa28fd682f1b006ef1
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  reviewed_sha256: 94ce5fa9a5a5772e7b8b66f5f897d6cd8ba35a156708afec1dde1ab052e8e6f7
 - path: .gitignore
   role: support
   mode: inline
@@ -7845,7 +7854,16 @@ files:
     reviewed_revision: 4
     review_note: Ticket 584 - say what runs where in the CAS pipeline and how to add or close a failure
       entry.
-  reviewed_sha256: 1294ba1f7207451304a7271b565ddf94242f9231ded28b7be44c4436fc61d215
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  reviewed_sha256: 3a389672ab6e826497a69df621486a410c9307cc3c2b9a29dacc94dc6a629545
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -9601,8 +9619,8 @@ files:
 - path: app/README.md
   role: support
   mode: inline
-  reason: Ticket 555 round 3 - Document compatible dependency closures for package settings and default
-    corpus emission.
+  reason: Tickets 581, 593 and 641 - Document focus and keys, screen checks, and the CAS frame and default-image
+    rebuild instructions.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -9749,7 +9767,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: efe4134a6e61c4f57e74e6da38a34760af8947c0c2f83ab6143013896ca0573b
+  reviewed_sha256: 16da0daa2389544c25a0dfa19afada59b2239e92a05b0499c9003c9403d7d447
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -10622,7 +10640,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Screen check verifies placed capsules and injected update responsiveness.
-  reviewed_sha256: db5ffd9698509ad3c8de2492c85ddbf9db65cc18003d414797bf1b253024d0ee
+  reviewed_sha256: 33c41539fd14561e50e95aa4a228e9f609ddf2d054b594c6465b18970db6a6a0
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -11240,108 +11258,109 @@ files:
 - path: app/src/App.tsx
   role: implementation
   mode: inline
-  reason: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled image.
+  reason: Tickets 581 and 641 - Attach the focus and key controller beside the box map, make drawn capsules
+    focusable, and keep CAS as the default image.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Ticket 555 round 2 - Await schema compatibility validation before drawing the compiled
-      image.
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: BRN-0017
     reviewed_revision: 2
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
@@ -11375,7 +11394,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: eaf795d2889db417efb724a98910dbe8fd07d22fb44ca65eca03745a1ef94a2b
+  reviewed_sha256: c3f06620317c13142f23e738069ae954c84b27ae575f8d8997721a1d809a13c9
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -11482,6 +11501,232 @@ files:
     review_note: Ticket 555 round 3 - Check the image digest against compatible closures before drawing
       any capsule.
   reviewed_sha256: 1a80fc671a9673dd6ec589151071895d263b0db914048a5a0e6ab115a10f37ae
+- path: app/src/keys.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 581 round 7 - Verify pointer movement restores hovered bindings after window refocus
+    and refreshes stale hover before routing wheel gestures, alongside scope and cancellation regressions.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
+      kind, clashes, dispatch records and cleanup.
+  reviewed_sha256: 0dea67fffa5960e21525fc637e30a06328ebe0389b156e99c8c9c14aa1cc79dc
+- path: app/src/keys.ts
+  role: implementation
+  mode: inline
+  reason: Ticket 581 round 7 - Restore unset or stale hover scope from pointer movement after window refocus,
+    using the same scope transitions as pointerover.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
+      dispatch point.
+  reviewed_sha256: 1b94e46e17ec03867516232252fe0b181e66bb9fd4e52e3d61ee44b9aee7022d
 - path: app/src/main.tsx
   role: implementation
   mode: inline
@@ -12124,110 +12369,84 @@ files:
 - path: app/src/style.css
   role: implementation
   mode: inline
-  reason: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme or interaction
-    mechanics.
+  reason: Ticket 581 - Mark the focused capsule with a visible outline.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Ticket 555 - Style the capsule host tree for desktop and narrow viewports without theme
-      or interaction mechanics.
-  reviewed_sha256: 8436090e640f92021b894581d8f6c04d31b2b5ab355eb54d093c35c166d9ba6f
+    review_note: Ticket 581 - Mark the focused capsule with a visible outline.
+  reviewed_sha256: 7817dd162bf2fe12b414f13432bae32db5ff4c4121e0806d6b49102e793efa5b
 - path: app/tsconfig.json
   role: support
   mode: manifest
@@ -63584,8 +63803,8 @@ files:
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
-  reason: Tickets 395, 475 and 517 - emission evidence, incremental shortcut boundaries, full-refusal
-    fallback, regression coverage and the enforced whole-check timing target.
+  reason: Ticket 579 - document checked-state bindings, restore fallback, explicit advance and measured
+    costs.
   references:
   - id: TST-0007
     reviewed_revision: 4
@@ -63747,12 +63966,11 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the section documents.
-  reviewed_sha256: 249a948908c48cc76ff7cd656d126ce568df4c5bcde4279b04c42a216a413a91
+  reviewed_sha256: 78dbe2fb695659abdfa6f4f3061c14b0a2c31a9119a05dba5c5a8e47618453f5
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
-  reason: Ticket 339 - declaration-only test expectations and trace acceptance, older shapes, isolation
-    tests and shared typed-value and exit validation; confidentiality stays deferred.
+  reason: Ticket 579 - restore accepted baseline acceptance results without rerunning the phase.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -63869,7 +64087,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental acceptance units.
-  reviewed_sha256: 0fa815bce92fe29e524369516e194fadadf40465810da22b2cc3c007bffe8ef4
+  reviewed_sha256: 0711066aafbd07b735e4c2e00de6a6a2cadf25c4ff2e8cc1307f5b1bd99dbd9d
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -64122,11 +64340,100 @@ files:
     review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
       compilation, layer contracts and deterministic schema-checked output.
   reviewed_sha256: ef52a2be6d68cae7d314974ffe48619328dd5903a571da70ff9243a4580e0d50
+- path: crates/capsule-compiler/src/checkpoint.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 579 - Bind and restore checked state; advance accepted changes without a full recheck.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  reviewed_sha256: 1f9ea49cc64f883c683d7b97d5b13f6c41a08488f1a349f2a22168831ae87f74
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
-  reason: Ticket 353 - the last unported check, confidentiality - program-counter labels, per-use secret
-    effect reachability, trace redaction and older traces' secret records.
+  reason: Ticket 579 - persist label graphs and contributions and restore accepted baseline results.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -64225,7 +64532,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
-  reviewed_sha256: 141119d6431aa7eeb45a9d117a64ab541b8937a19276a3e79374fc088e011013
+  reviewed_sha256: 961fd9a41141715c4c74ad57108c8dec04d5360aca7d99ff913ca0117fd7d01b
 - path: crates/capsule-compiler/src/emit.rs
   role: implementation
   mode: inline
@@ -64339,7 +64646,7 @@ files:
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
-  reason: Ticket 298 - family type bindings, ledger and version history, migrations and package membership.
+  reason: Ticket 579 - restore accepted family and catalogue results for the saved world revision.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -64461,12 +64768,11 @@ files:
     reviewed_revision: 3
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 5f245a533b10f92088fc61a96a282588d3afc3eb20e337cfa2f0bd00e10033f7
+  reviewed_sha256: 93e16f1ed4599d189e371f23146c155899426d04d3c9e6f904c0b2b1d79cf9b2
 - path: crates/capsule-compiler/src/incremental.rs
   role: implementation
   mode: inline
-  reason: Ticket 517 - incremental change-set checking, stage two - the world-wide phases by summarised
-    units.
+  reason: Ticket 579 - persist reader summaries and refresh affected units after accepted changes.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -64531,12 +64837,12 @@ files:
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
-  reviewed_sha256: 22d6454736a5612f1af421014a8d6aaa4fe3a58ad8f79b00be15da480cf88d0b
+  reviewed_sha256: 422a0452a190ec6e322cbd43a93e81e222cdf8de9ed8c3b6d804f00adca76c37
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
-  reason: Tickets 355, 475 and 517 - complete-check image emission, sound-put checking and borrowed immutable
-    baseline documents without a deep JSON copy per trial.
+  reason: Ticket 579 - expose checked-state bindings and opaque accepted tokens while preserving trial
+    APIs.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -64701,12 +65007,11 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the library generates.
-  reviewed_sha256: ea7e0331011f1335e2e6adcdbc63b2bcfd06b3b0998ebe810ef01faab35d2b7a
+  reviewed_sha256: 9d82fdd3075cd84bec348f88fb3174e35298b70868d2ea0affe600377bbcc058
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
-  reason: Ticket 339 - share catalogue-derived exit calculation with acceptance while preserving cached
-    effective operations and existing branch-exit parity tests.
+  reason: Ticket 579 - reconstruct accepted baseline logic results for a restored revision.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -64828,7 +65133,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 70f06250b7629c495fe82abf1a11d23dc1f0ae7544440be3f6208fd1afcc91dc
+  reviewed_sha256: 5ad68fda78a762715b30c1706493a4f27999ed24a3b172ca83ad8efeb8a7d106
 - path: crates/capsule-compiler/src/matrix.rs
   role: implementation
   mode: inline
@@ -65028,8 +65333,7 @@ files:
 - path: crates/capsule-compiler/src/policy.rs
   role: implementation
   mode: inline
-  reason: Ticket 332 - setting policy, contextual menus and keymaps, static trace access, parity and isolation
-    tests.
+  reason: Ticket 579 - reconstruct accepted baseline policy results for a restored revision.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -65146,12 +65450,11 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental policy units.
-  reviewed_sha256: ddbd5ae16d00889b8a1d58a72e12999baa8a00f900b0c406efcc1904071ae89a
+  reviewed_sha256: 2d1fa87041a00257f6de8d6d28979acfd3867a9c64c486ecbc6d4bfa09348be2
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
-  reason: Tickets 355, 475 and 517 - checked emission snapshots, conservative incremental trial fallbacks
-    and borrowed inputs; only image capture retains an owned document snapshot.
+  reason: Ticket 579 - persist resolved indexes and install checked trials by transferring reusable maps.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -65290,12 +65593,11 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: e02967553465f9a59d9c5002fb2a2977addd576ecaeb2424d708c61815cef407
+  reviewed_sha256: ed44af79dc0bd451383e4481b35c19e230421ec338b6632723ad537e6d0ce503
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
-  reason: Tickets 395 and 526 - share prepared checks for runtime admission, bound retained image values,
-    and reuse image reference checks without losing sibling constraints or refusal diagnostics.
+  reason: Ticket 579 - persist schema inputs and prepare patterns once on restore without a world check.
   references:
   - id: ARC-0013
     reviewed_revision: 4
@@ -65486,12 +65788,11 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 39edd034c56a7ae0caefda3f9008d1ce7fd2eddb514c596c77973032a7e40fc2
+  reviewed_sha256: 1f550727d53d78de263fdd6ada45dfaef752a79f041e2a946b1bc1cda2fa05e5
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
-  reason: Ticket 272 - base-locale references, declaration duplicates, trial text updates and capsule
-    prose.
+  reason: Ticket 579 - persist text references and reconstruct accepted baseline text results.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -65621,12 +65922,11 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: ba1adf0d0ea7c51dbe0fdff9fb36a81975ff73a45ca1668ea47de9fa6d799157
+  reviewed_sha256: 61dbbaca51343446e5dc997c28a2a1c1f21ee54e2488d195e14c9476dad1832b
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
-  reason: Tickets 326, 339, 475 and 517 - cached typed values and secret provenance; the existing diagnostic
-    regression uses the shared checker's explicit shape soundness and borrowed documents.
+  reason: Ticket 579 - persist typed ports and provenance and restore their accepted cache at its revision.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -65752,7 +66052,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases and full-check equivalence.
-  reviewed_sha256: 250e1536855679164c46fe1cfb7f76da3760c20bc4ac1db7681b6cecf7717be0
+  reviewed_sha256: 62c55933c6282b3a84e474dc10c53d0da4d02fde95f624002b96d4a332fda930
 - path: crates/capsule-compiler/tests/app_image.rs
   role: test
   mode: inline
@@ -66348,6 +66648,96 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: 1b4f6e48cf42fd43d8d1976a81e5760a10c65814f051d9deb1cd4d55ad524d73
+- path: crates/capsule-compiler/tests/state_memory.rs
+  role: test
+  mode: inline
+  reason: Ticket 579 - Measure restore, first check and advance with per-call native memory peaks.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  reviewed_sha256: 3477440df5cc70e3a4448f36b1d3727f13ba7a250dc517954078dbb9fb211602
 - path: crates/capsule-compiler/tests/support/mod.rs
   role: test
   mode: inline
@@ -66635,8 +67025,7 @@ files:
 - path: crates/capsule-compiler/tests/incremental.rs
   role: test
   mode: inline
-  reason: Ticket 475 - generated equivalence and targeted shortcut-boundary checks, including the four-diagnostic
-    revision regression, invalid baselines, mixed shape refusals and cache revisions.
+  reason: Ticket 579 - compare restored trials and accepted chains with full ordered reports and audits.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -66750,7 +67139,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 23c689ebc48925800d36521b071d2f48675219fda8c3bd0b4f5f8345d7fd73ea
+  reviewed_sha256: 6ff6ec9352d5057ff2dfb8c573dff8bbc5117269165c17da25583cd8fbe14516
 - path: crates/capsule-compiler/tests/matrix.rs
   role: test
   mode: inline
@@ -73167,7 +73556,16 @@ files:
     reviewed_revision: 4
     review_note: Ticket 584 - CAS documents and the capc pipeline select the compiled steps; the failure
       log stays records-only.
-  reviewed_sha256: 2452f0e89f780005a51a6b4bbaff0c49f1c4d2c866b65afe374a030d56d42c23
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  reviewed_sha256: 43ce28ee6b47e24269e142332a71f0ffa0d9325c49ffd8b2868888e7c58a79e7
 - path: scripts/failure_log.py
   role: implementation
   mode: inline
@@ -73256,7 +73654,7 @@ files:
   - id: IMP-0013
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 9128a72fc3fc15555efaba9cc883265ebdb2e3368591f477564aa3fd7b827b96
+  reviewed_sha256: 63da09d9b61a6146b86676f602f23449dfa3f3ec4ba3e027be9b04d42a9d6bdd
 - path: scripts/git_hooks.py
   role: implementation
   mode: inline
@@ -73861,7 +74259,22 @@ files:
     reviewed_revision: 4
     review_note: Ticket 584 - CAS documents and the pipeline select compiled steps, the failure log doesn't;
       both CI steps are placed and gated.
-  reviewed_sha256: 3e945f981cc791186eaee9516173d1860ba8cba39e0f930d9d01bfd3f2cea17c
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
+  reviewed_sha256: 0b5189fc4b066d77bd534240b22484bb6beb96df68f950653eb77d116c360ef5
 - path: scripts/tests/test_failure_log.py
   role: test
   mode: inline
@@ -73947,7 +74360,7 @@ files:
   - id: TST-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 08cc8cb9690c8ec5111cbc09b39568790da38d8baea28cba12b1cf809e2cb6ee
+  reviewed_sha256: c4cd82b9a49cc868a81fdc9febe329b1ac745f9c83241d621db9237e58daa408
 - path: scripts/tests/test_git_hooks.py
   role: test
   mode: inline
@@ -80331,6 +80744,386 @@ files:
     reviewed_revision: 4
     review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
   reviewed_sha256: 0d3d21b00a4b139b3f8d3c92881b3f9e8e8293ec1dbe2324b12e4db2723559b9
+- path: tools/worldgen/state-579-moved.json
+  role: support
+  mode: generated
+  reason: Ticket 579 - Retain map-transfer release observations and source hashes.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  generated_from:
+  - crates/capsule-compiler/tests/state_memory.rs
+  - tools/worldgen/time-state.py
+  - tools/worldgen/generate.mjs
+  - crates/capsule-compiler/src/checkpoint.rs
+  - crates/capsule-compiler/src/resolve.rs
+  - crates/capsule-compiler/src/incremental.rs
+  reviewed_sha256: 40b998de8ce1b46209e1e1e9c06ef0ca17dd1d27fbaab44d6830dc9130b145ef
+- path: tools/worldgen/state-579-moved.md
+  role: support
+  mode: generated
+  reason: Ticket 579 - Report map-transfer medians, checkpoint sizes and native memory limits.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  generated_from:
+  - tools/worldgen/state-579-moved.json
+  - tools/worldgen/time-state.py
+  reviewed_sha256: bda9d63ea11198fa338ef78ef0577a234827ffcb46b0bab8450a2b543b2f280a
+- path: tools/worldgen/state-579.json
+  role: support
+  mode: generated
+  reason: Ticket 579 - Preserve original map-copying observations for comparison.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  generated_from:
+  - crates/capsule-compiler/tests/state_memory.rs
+  - tools/worldgen/time-state.py
+  - tools/worldgen/generate.mjs
+  - crates/capsule-compiler/src/checkpoint.rs
+  - crates/capsule-compiler/src/resolve.rs
+  - crates/capsule-compiler/src/incremental.rs
+  reviewed_sha256: 356b1451555a889e65dae569e7213af96d51bbc7fc11b1b990ccb8a4d09c5667
+- path: tools/worldgen/state-579.md
+  role: support
+  mode: generated
+  reason: Ticket 579 - Preserve the original checkpoint timing and memory report.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  generated_from:
+  - tools/worldgen/state-579.json
+  - tools/worldgen/time-state.py
+  reviewed_sha256: 4cb95ada2248c5ff70a6c5ca51e4cb947e1a34ca1e55fc946a63085cf3f63b93
 - path: tools/worldgen/test-time-changes.py
   role: test
   mode: inline
@@ -80512,6 +81305,96 @@ files:
     reviewed_revision: 4
     review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
   reviewed_sha256: f4357585d9c38a227196d7010132ad755aad252c9914289a300ad83cd51c00b3
+- path: tools/worldgen/time-state.py
+  role: support
+  mode: inline
+  reason: Ticket 579 - Run fresh release observations and retain each completed phase before continuing.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+  reviewed_sha256: 134ede391c8aba33027eaf796a49a02716432d8b0a01557b638f1c9771adb9a4
 - path: tools/worldgen/time.py
   role: implementation
   mode: inline
