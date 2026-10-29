@@ -668,6 +668,30 @@ fn components_run_through_use_and_the_list_ops() {
 }
 
 #[test]
+fn a_context_binding_reads_the_program_interface_it_names() {
+    // t.flip's member t.not takes its input from the interface input flag through a context binding, as the compiler
+    // connects it; t.lamp's context names no interface input, so the host still gives it.
+    let errors = [output("error_code", json!({"kind": "text", "max_bytes": 64, "format": "token"})), output("error_reason", json!({"kind": "text", "max_bytes": 200, "format": "plain"}))];
+    let mut build = Build::new()
+        .rule("t.not", json!({"name": "not"}), &[input("in", boolean()), output("out", boolean())])
+        .rule("t.lamp", json!({"name": "not"}), &[input("in", boolean()), output("out", boolean())])
+        .program("t.flip", &[input("flag", boolean()), output("out", boolean())], &["t.not", "t.lamp"], &[("t.not", "out", "t.flip", "out")], None)
+        .rule("t.call", json!({"name": "use", "component": "t.flip", "revision": 1}), &[input("flag", boolean()), output("out", boolean()), errors[0].clone(), errors[1].clone()])
+        .program("t.p", &[], &["t.call"], &[], None);
+    build.0["capsules"]["t.not"]["declaration"]["bindings"] = json!([{"port": "in", "source": {"kind": "context", "ref": "flag"}}]);
+    build.0["capsules"]["t.lamp"]["declaration"]["bindings"] = json!([{"port": "in", "source": {"kind": "context", "ref": "light.on"}}]);
+    let image = build.image();
+    let e = Session::new(&image, "en-GB").evaluate("t.flip", &Inputs::new().json("t.flip", "flag", json!(true)).json("t.lamp", "in", json!(true))).unwrap();
+    assert_eq!(e.value("t.not", "out").unwrap().to_json(), known(json!(false)));
+    assert_eq!(e.value("t.lamp", "out").unwrap().to_json(), known(json!(false)));
+    let used = Session::new(&image, "en-GB").evaluate("t.p", &Inputs::new().json("t.call", "flag", json!(false))).unwrap();
+    assert_eq!(used.value("t.call", "out").unwrap().to_json(), known(json!(true)));
+    // An interface input that isn't given is unknown through the binding, never the member's own host port.
+    let missing = Session::new(&image, "en-GB").evaluate("t.flip", &Inputs::new().json("t.not", "in", json!(true))).unwrap();
+    assert_eq!(missing.value("t.not", "out").unwrap().to_json()["state"], "unknown");
+}
+
+#[test]
 fn a_fail_rule_ends_the_run_with_its_code() {
     let token = json!({"kind": "text", "max_bytes": 64, "format": "token"});
     let image = Build::new()

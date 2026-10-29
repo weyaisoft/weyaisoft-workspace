@@ -298,7 +298,7 @@ impl Session<'_> {
                 }
             }
             if values.is_empty() || port.many {
-                values.extend(self.bound(c, id, port, w.inputs));
+                values.extend(self.bound(c, id, port, &f.interface, w.inputs));
             }
             if !values.is_empty() {
                 ins.insert(port.name.clone(), values);
@@ -335,7 +335,7 @@ impl Session<'_> {
         let (outs, failure) = if c.op["name"] == "use" {
             (self.call_step(f, id, &ins, w)?, None)
         } else {
-            self.node(id, &ins, w.inputs, &f.path, &mut w.stack, &mut w.stats, &mut w.emits)
+            self.node(id, &ins, &f.interface, w.inputs, &f.path, &mut w.stack, &mut w.stats, &mut w.emits)
         };
         f.working.remove(id);
         f.worked.insert(id.to_string());
