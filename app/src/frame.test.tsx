@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0028 ARC-0012 IMP-0014 TST-0012
+// trace: REQ-0033 REQ-0036 IMP-0012 IMP-0019
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
@@ -178,6 +179,10 @@ test('below 700 px placement.phone keeps, hides or moves a bar to the top or bot
   expect(phone.at('cas.bar.bottom')!.dataset.edge).toBe('top')
   expect(phone.at('cas.bar.bottom')!.style.height).toBe('48px')
   expect(phone.at('cas.navigation')!.dataset.edge).toBe('bottom')
+  // A side bar moved to the bottom fits its contents: its 224 px thickness is a width, never a height, and it has no grip.
+  expect(phone.at('cas.navigation')!.style.height).toBe('')
+  expect(phone.at('cas.navigation')!.style.width).toBe('')
+  expect(phone.at('cas.navigation')!.querySelector(':scope > .bar-grip')).toBeNull()
   expect(allTagged(phone.container)).toBe(true)
   // Widening past 700 px puts them back.
   width = 1440
@@ -185,6 +190,7 @@ test('below 700 px placement.phone keeps, hides or moves a bar to the top or bot
   expect(phone.at('cas.bar.right')!.dataset.edge).toBe('right')
   expect(phone.at('cas.bar.bottom')!.dataset.edge).toBe('bottom')
   expect(phone.at('cas.navigation')!.dataset.edge).toBe('left')
+  expect(phone.at('cas.navigation')!.style.width).toBe('224px')
 })
 
 test('a dock shows one child in full and the others as tabs; choosing another shows that one instead', () => {

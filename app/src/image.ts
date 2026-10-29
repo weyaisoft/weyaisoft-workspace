@@ -1,7 +1,9 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
+// trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0033 IMP-0019
 import core from '../../capsuleer-schemas/catalogue/core.json'
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
 import contracts from '../../capsuleer-schemas/schemas/renderer-contracts.json'
+import { readTheme, type Theme } from './theme'
 
 export type Fields = Record<string, unknown>
 export interface Capsule {
@@ -17,6 +19,7 @@ export interface AppImage {
   schema: 'capsuleer/app-image@1'
   format_version: 1
   built_against: { core: number; setting_catalogue: number; schema_index: string }
+  theme: Theme
   capsules: Record<string, Capsule>
   text: Record<string, Record<string, { text: string }>>
 }
@@ -42,6 +45,7 @@ export async function readImage(value: unknown): Promise<AppImage> {
     throw Error('The image and renderer catalogue versions differ. Recompile the image.')
   if (typeof against.schema_index !== 'string' || !/^[a-f0-9]{64}$/.test(against.schema_index))
     throw Error('The image has no valid schema digest. Recompile the image.')
+  readTheme(value.theme)
   if (!object(value.capsules) || !object(value.text)) throw Error('The image has no capsule or text table.')
   for (const [id, entry] of Object.entries(value.capsules)) {
     if (!object(entry) || !object(entry.declaration) || entry.declaration.id !== id)

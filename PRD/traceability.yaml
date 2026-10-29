@@ -9767,7 +9767,15 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: d6258c3756b44dc6fc6c295d79f88f90000b42586170b04518b5f23bd6eb7039
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  reviewed_sha256: b5a9429a3cc714a641ba95c0e7554f514653dd2f3512295d96f2852af0ad4c26
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -10469,7 +10477,23 @@ files:
     review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
       second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
       app.
-  reviewed_sha256: 21a699c2fb38b55b637c652dcf5deeea62fa1a3f00b129ccbcad4fb94f0b032b
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  reviewed_sha256: b38e23e1ae85989a055e95f40b81848f6e4999edaead8ea84cacd4f7f16570db
 - path: app/index.html
   role: implementation
   mode: inline
@@ -11265,6 +11289,22 @@ files:
   - id: ARC-0012
     reviewed_revision: 3
     review_note: Ticket 693 - capture the renderer's current frame layout.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
   generated_from:
   - app/cas-image.json
   - app/frame-browser.test.mjs
@@ -11273,7 +11313,7 @@ files:
   - app/src/renderers.tsx
   - app/src/image.ts
   - app/src/style.css
-  reviewed_sha256: b4fa6258a760a35c80663a53810eb964abf020740c5aeeef11c6156aceb2fa2f
+  reviewed_sha256: 218b30e5e91faf0d44e48f3b5f93af378a7bc95f682c57ea393a721f7ce57511
 - path: app/screenshots/cas-frame-375x812.png
   role: test
   mode: generated
@@ -11381,6 +11421,22 @@ files:
   - id: ARC-0012
     reviewed_revision: 3
     review_note: Ticket 693 - capture the renderer's current frame layout.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
   generated_from:
   - app/cas-image.json
   - app/frame-browser.test.mjs
@@ -11389,7 +11445,7 @@ files:
   - app/src/renderers.tsx
   - app/src/image.ts
   - app/src/style.css
-  reviewed_sha256: 3fc2068ecb4835c7ed5da8253b4ce381a08444fdf757298af9e11e9a7a87a2b6
+  reviewed_sha256: 2ae35a05c4b8eca68555a5292f05b34a0f5ff6cb84fd635df6b2bd7e9f00d5ce
 - path: app/src/App.test.tsx
   role: test
   mode: inline
@@ -11535,7 +11591,15 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
-  reviewed_sha256: 201a4c847b3700472cc71991f4ee779e258a8d5ba90d9b88d18c756c5baddfb5
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  reviewed_sha256: 3fd427bf35928993485d430dd37d1f6d8964a573ce77abeb8b6bf77796fd8e5d
 - path: app/src/App.tsx
   role: implementation
   mode: inline
@@ -11675,7 +11739,15 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 86d6606c3e0e250d0a174e416174cac04abb46707fbbee47d94f838625c4adbb
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  reviewed_sha256: f281470664bfe1152f2bf55abeaf89aeff60991c5d2960cf7d5c0a3fc311252c
 - path: app/src/fixtures/frame.ts
   role: test
   mode: inline
@@ -11814,7 +11886,23 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
       navigation tabs, three pages, a bar on each edge and a dock.
-  reviewed_sha256: 509f01ffe968151299db90468f73f432e0f6c2020a6e68492270d4e71e52d758
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  reviewed_sha256: a3a8d53264cd6ccb98c7f1accc4de81d72844543ec644bdbeaae9c34741a3d08
 - path: app/src/frame.test.tsx
   role: test
   mode: inline
@@ -11953,7 +12041,23 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
       and phone value, dock switching and page switching on the fixture image.
-  reviewed_sha256: 32b71e3768daa76dc0afe95dba34d745ac8a9d2142d08ea90d535c9672d5eda9
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  reviewed_sha256: d3f66b0f323449071db6e5011a1fc9ee4720cc71b35f45f72cdd052f599a28fe
 - path: app/src/frame.tsx
   role: implementation
   mode: inline
@@ -12096,7 +12200,15 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
       phone settings say, docks with one child in full, and page tabs that switch the shown page.
-  reviewed_sha256: 25e5066bfc977a66ca7cc604a885177bf36a6cce2101a61ca90827f09bb44e4e
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
+      bottom, and target rails and strips.
+  reviewed_sha256: f8b62b5ba315f7bd96bb106c30719b6bfe79b6ae23161489a2fb5f535c26c4c8
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -12202,7 +12314,43 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 round 3 - Check the image digest against compatible closures before drawing
       any capsule.
-  reviewed_sha256: 1a80fc671a9673dd6ec589151071895d263b0db914048a5a0e6ab115a10f37ae
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  reviewed_sha256: abc21b38cf46f3a0bfb9ca900d8763b94b9d85b8a102e3ba2f5482211378cb2f
 - path: app/src/keys.test.tsx
   role: test
   mode: inline
@@ -12321,7 +12469,39 @@ files:
     reviewed_revision: 4
     review_note: Ticket 581 - Verify focus order and skipping, keymap layering, scopes, every trigger
       kind, clashes, dispatch records and cleanup.
-  reviewed_sha256: 0dea67fffa5960e21525fc637e30a06328ebe0389b156e99c8c9c14aa1cc79dc
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  reviewed_sha256: 11ba21a487262bd04d32e75b32874eed6c3f4bb651a9b555ad54a7cc0cacd81d
 - path: app/src/keys.ts
   role: implementation
   mode: inline
@@ -12877,7 +13057,43 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image
       text and compiled host contents.
-  reviewed_sha256: d4800398e3adf02c6f17358592e0a9e0192ecb072b4b988606cbd284551b0d5d
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  reviewed_sha256: 21b72fd86f4051546b081e2b8b0ee84a289d6301f8ce139c94ac5e4886d1f1bc
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -13220,7 +13436,305 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
       icons and bar grips.
-  reviewed_sha256: a208400fd7152db7fab1f77169dff6307f84146aeb5aae56120983f9d5f6e4c8
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  reviewed_sha256: f0b161f2d3ebb0cb9f57709656a7b45f87668888e0880d3c07894c682b4f19a5
+- path: app/src/theme.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value resolution,
+    a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value
+      resolution, a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 707 - the contrast check computes WCAG AA ratios from the dark theme's tokens;
+      switching themes, theme rules and reduced motion are later IMP-0019 work.
+  reviewed_sha256: b77e032ecc41c60bd03ca75588e5a29a06801f830d8da5a869a95f4446bf659a
+- path: app/src/theme.ts
+  role: implementation
+  mode: inline
+  reason: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root, and
+    resolve Design values to the parts they name.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
+      and resolve Design values to the parts they name.
+  reviewed_sha256: 8742ee249a532d480a8ceb05765e4b822aa7373c7eb71e88758313e2c0f8e0d2
 - path: app/tsconfig.json
   role: support
   mode: manifest

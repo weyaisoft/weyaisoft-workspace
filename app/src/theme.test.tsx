@@ -1,0 +1,133 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0033 REQ-0036 ARC-0012 IMP-0012 IMP-0019
+// trace: TST-0017
+import { cleanup, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { ImageView } from './App'
+import { catalogueRenderers, readImage } from './image'
+import { outerParts } from './renderers'
+import { contrast, designSheet, readTheme, themeStyle, type Theme } from './theme'
+import { frameImage } from './fixtures/frame'
+import cas from '../cas-image.json'
+
+// jsdom has Crypto but no SubtleCrypto. Use the host's real SHA-256 implementation.
+beforeEach(async () => vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto))
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
+const dark = readTheme(cas.theme)
+const withTokens = (tokens: Record<string, unknown>) => ({ ...dark, tokens: { ...dark.tokens, ...tokens } }) as Theme
+const quietErrors = () => vi.spyOn(console, 'error').mockImplementation(() => {})
+
+test('every theme token becomes one custom property by its kind, and the colour scheme sets color-scheme', () => {
+  const style = themeStyle(withTokens({ c: { kind: 'colour', value: '#102030' }, p: { kind: 'px', value: 7 },
+    f: { kind: 'font', value: 'mono' }, s: { kind: 'font_size', value: 9 }, h: { kind: 'shadow', value: 'deep' },
+    a: { kind: 'animation', value: 'fade_in' } })) as Record<string, string>
+  expect(style.colorScheme).toBe('dark')
+  expect([style['--theme-c'], style['--theme-p'], style['--theme-f'], style['--theme-s'], style['--theme-h'], style['--theme-a']])
+    .toEqual(['#102030', '7px', 'ui-monospace, Consolas, monospace', '9px', '0 8px 24px rgb(0 0 0 / 0.55)', 'capsule-fade-in 200ms ease-out both'])
+  expect(Object.keys(style).filter(key => key.startsWith('--theme-')).sort())
+    .toEqual(Object.keys(dark.tokens).concat('c', 'p', 'f', 's', 'h', 'a').map(name => `--theme-${name}`).sort())
+})
+
+test('the drawn app root carries the image theme', async () => {
+  const image = await readImage(structuredClone(cas))
+  const { container } = render(<ImageView image={image} appId="cas.app" />)
+  const root = container.querySelector<HTMLElement>('[data-capsule-id="cas.app"]')!
+  for (const [name, token] of Object.entries(dark.tokens).filter(([, token]) => token.kind === 'colour'))
+    expect(root.style.getPropertyValue(`--theme-${name}`)).toBe(token.value)
+  expect(root.style.getPropertyValue('--theme-pad')).toBe('12px')
+  expect(container.querySelectorAll('[style*="--theme-"]')).toHaveLength(1)
+})
+
+test('the reader refuses a missing theme, an unknown token kind and a bad token value', async () => {
+  const { theme: _, ...bare } = structuredClone(cas)
+  await expect(readImage(bare)).rejects.toThrow('The image has no valid theme. Recompile the image.')
+  expect(() => readTheme({ ...cas.theme, colour_scheme: undefined })).toThrow('no colour scheme')
+  expect(() => readTheme({ ...cas.theme, tokens: { glare: { kind: 'gradient', value: 'x' } } })).toThrow('token glare has an unknown kind')
+  expect(() => readTheme({ ...cas.theme, tokens: { surface: { kind: 'colour', value: 'red' } } })).toThrow('token surface has an invalid value')
+})
+
+test('a theme without a token the frame draws with is an error, not a fallback', () => {
+  quietErrors()
+  const { line_2: _, ...tokens } = dark.tokens
+  render(<ImageView image={{ ...frameImage(), theme: { ...dark, tokens } }} />)
+  expect(screen.getByRole('alert').textContent).toBe('The theme dark has no colour token line_2.')
+})
+
+test('Design values resolve tokens to their custom properties and use literals as given, per part and state', () => {
+  const sheet = designSheet('rooms.main', {
+    head: { base: { background: { token: 'surface_2' }, font_weight: 600 } },
+    row: { base: { padding: [6, { token: 'pad' }, 6, 12] }, hover: { background: '#101010' } },
+    title: { selected: { font_size: { token: 'title_size' }, text_transform: 'upper' } },
+  }, dark)
+  expect(sheet.split('\n')).toEqual([
+    '[data-part-of="rooms.main"][data-part="head"] { background: var(--theme-surface_2); font-weight: 600; }',
+    '[data-part-of="rooms.main"][data-part="row"] { padding: 6px var(--theme-pad) 6px 12px; }',
+    '[data-part-of="rooms.main"][data-part="row"]:hover { background: #101010; }',
+    '[data-capsule-id="rooms.main"][data-selected="true"][data-part-of="rooms.main"][data-part="title"], ' +
+      '[data-capsule-id="rooms.main"][data-selected="true"] [data-part-of="rooms.main"][data-part="title"] { font-size: var(--theme-title_size); text-transform: uppercase; }',
+  ])
+  expect(designSheet('x', undefined, dark)).toBe('')
+  expect(() => designSheet('x', { head: { base: { background: { token: 'pad' } } } }, dark))
+    .toThrow('Design head.base.background names token pad, a px, not a colour.')
+  expect(() => designSheet('x', { head: { base: { background: 'red' } } }, dark)).toThrow('Design head.base.background is not a valid colour.')
+  expect(() => designSheet('x', { head: { base: { css: 'color: red' } } }, dark)).toThrow('Design head.base.css is not a Design property.')
+  expect(() => designSheet('x', { head: { glowing: {} } }, dark)).toThrow('Design part head has an unknown state glowing.')
+})
+
+test('a shorthand comes before the longhands that refine it, whatever order the Design value lists them in', () => {
+  const sheet = (values: Record<string, unknown>) => designSheet('x', { node: { base: values } }, dark)
+  const pulse = '[data-part-of="x"][data-part="node"] { animation: capsule-pulse 1.6s ease-in-out infinite; animation-duration: 2500ms; }'
+  expect(sheet({ animation_ms: 2500, animation: 'pulse' })).toBe(pulse)
+  expect(sheet({ animation: 'pulse', animation_ms: 2500 })).toBe(pulse)
+  // Every Design property at once, listed in reverse: no emitted shorthand follows a longhand of its own.
+  const every: [string, unknown][] = [['background', '#000000'], ['text_colour', '#000000'], ['border_width', 1],
+    ['border_style', 'solid'], ['border_colour', '#000000'], ['radius', 1], ['shadow', 'none'], ['font_family', 'mono'],
+    ['font_size', 12], ['font_weight', 400], ['letter_spacing', 1], ['text_transform', 'none'], ['padding', 1],
+    ['opacity', 50], ['blur', 1], ['animation', { token: 'attention' }], ['animation_ms', 2500]]
+  const names = [...sheet(Object.fromEntries(every.reverse())).matchAll(/([a-z-]+): /g)].map(match => match[1])
+  expect(names).toHaveLength(every.length)
+  for (const [at, name] of names.entries())
+    for (const later of names.slice(at + 1)) expect(name.startsWith(`${later}-`), `${later} after ${name}`).toBe(false)
+})
+
+test('a drawn capsule styles the parts it names; a token the theme lacks is that capsule\'s own error', () => {
+  quietErrors()
+  const { container } = render(<ImageView image={frameImage({
+    'cas.pages.home.text': { 'design.parts': { title: { base: { text_colour: { token: 'accent' } } }, frame: { base: { radius: 0 } } } },
+    'cas.dock.notes': { 'design.parts': { head: { base: { background: { token: 'sunset' } } } } },
+  })} />)
+  const text = container.querySelector<HTMLElement>('[data-capsule-id="cas.pages.home.text"]')!
+  expect(text.dataset.part).toBe('frame')
+  expect(text.querySelector('[data-part="title"]')!.getAttribute('data-part-of')).toBe('cas.pages.home.text')
+  expect(text.querySelector('style')!.textContent).toBe([
+    '[data-part-of="cas.pages.home.text"][data-part="title"] { color: var(--theme-accent); }',
+    '[data-part-of="cas.pages.home.text"][data-part="frame"] { border-radius: 0px; }'].join('\n'))
+  const notes = container.querySelector<HTMLElement>('[data-capsule-id="cas.dock.notes"]')!
+  expect(within(notes).getByRole('alert').textContent).toBe('Design head.base.background names token sunset, which the theme dark lacks.')
+  expect(screen.getAllByRole('alert')).toHaveLength(1)
+})
+
+test('a bar closed to a rail or a strip is drawn as that Design part, and its style reaches it', () => {
+  const { container } = render(<ImageView image={frameImage({
+    'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.closed': 'rail',
+      'design.parts': { rail: { base: { background: '#102030' } }, bar: { base: { background: '#405060' } } } },
+    'cas.bar.top': { 'behaviour.show': 'slide', 'behaviour.closed': 'strip', 'design.parts': { strip: { base: { background: '#203040' } } } },
+  })} />)
+  const rail = container.querySelector<HTMLElement>('[data-capsule-id="cas.bar.left"]')!
+  const strip = container.querySelector<HTMLElement>('[data-capsule-id="cas.bar.top"]')!
+  expect([rail.dataset.form, rail.dataset.part, strip.dataset.form, strip.dataset.part]).toEqual(['rail', 'rail', 'strip', 'strip'])
+  expect(getComputedStyle(rail).backgroundColor).toBe('rgb(16, 32, 48)')
+  expect(getComputedStyle(strip).backgroundColor).toBe('rgb(32, 48, 64)')
+  expect(container.querySelector<HTMLElement>('[data-capsule-id="cas.header"]')!.dataset.part).toBe('bar')
+})
+
+test('every renderer names the Design part its outer element is', () => {
+  expect(Object.keys(outerParts).sort()).toEqual(catalogueRenderers.map(renderer => renderer.id).sort())
+})
+
+test('body text, secondary text, the accent and errors meet WCAG AA (4.5:1) on the surfaces they are drawn on', () => {
+  const colour = (name: string) => dark.tokens[name].value as string
+  for (const [text, surface] of [['text', 'surface'], ['text', 'surface_2'], ['text_2', 'surface'], ['text_2', 'surface_2'],
+    ['accent', 'surface_2'], ['loss', 'surface']])
+    expect(contrast(colour(text), colour(surface)), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5)
+  expect(contrast('#ffffff', '#000000')).toBeCloseTo(21)
+})
