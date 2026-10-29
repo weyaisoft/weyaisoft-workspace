@@ -1,0 +1,40 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.bar.right",
+  "type": {
+    "id": "bar",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.bar.right.title",
+    "intent": "Keep workspace tools together.",
+    "description": "The right bar holds the dock for notes, activity and reference."
+  },
+  "home": {
+    "capsule": "cas.app",
+    "host": "contents"
+  },
+  "values": {
+    "placement.order": 5,
+    "layout.edge": "right",
+    "layout.edge_order": 2,
+    "layout.thickness": 264,
+    "behaviour.show": "hover",
+    "behaviour.opens": "selection",
+    "behaviour.closed": "hidden",
+    "behaviour.push": "float",
+    "placement.phone": "hide"
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1793225742201
+  }
+}
