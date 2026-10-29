@@ -3,10 +3,44 @@
 //! theme, subject, part and state. Parts with no effective background are not checked;
 //! no renderer background is guessed. Theme tokens supply values, type defaults are
 //! overlaid by capsule properties, and each state's properties override base.
+// trace: REQ-0024 REQ-0025 ARC-0014 IMP-0010
 use super::World;
 use crate::{entries, integer, s, Diagnostic, Phase};
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
+use std::collections::BTreeSet;
+
+#[derive(Clone, Default)]
+pub(super) struct Selection {
+    capsules: BTreeSet<String>,
+    types: BTreeSet<String>,
+    themes: BTreeSet<String>,
+    all: bool,
+}
+impl Selection {
+    pub(super) fn between(base: &World, trial: &World, touched: &BTreeSet<&str>) -> Self {
+        let mut result = Self {
+            capsules: touched.iter().map(|id| (*id).to_string()).collect(),
+            all: base.get("setting", "design.parts") != trial.get("setting", "design.parts"),
+            ..Self::default()
+        };
+        for (id, entry) in trial.table("type") {
+            if base.get("type", id).map(|v| &v["defaults"]["design.parts"])
+                != Some(&entry.value["defaults"]["design.parts"]) {
+                result.types.insert(id.clone());
+            }
+        }
+        // A type's effective parts are also inherited by its existing instances.
+        if !result.types.is_empty() {
+            result.capsules.extend(trial.table("capsule").iter()
+                .filter(|(_, e)| result.types.contains(s(&e.value["type"]["id"])))
+                .map(|(id, _)| id.clone()));
+        }
+        result.themes.extend(trial.themes.iter().filter(|(id, theme)| base.themes.get(*id) != Some(*theme))
+            .map(|(id, _)| id.clone()));
+        result
+    }
+}
 
 const STATES: &[&str] = &["base", "hover", "focus", "selected"];
 
@@ -54,6 +88,8 @@ fn label(value: &Value) -> String {
 }
 
 pub(super) fn check(world: &World, errors: &mut Vec<Diagnostic>) {
+    let selection = world.selected.as_ref().and(world.contrast.as_ref());
+    let all_subjects = selection.is_none_or(|q| q.all || !q.themes.is_empty());
     let empty = Value::Null;
     let defaults = world
         .get("setting", "design.parts")
@@ -62,12 +98,18 @@ pub(super) fn check(world: &World, errors: &mut Vec<Diagnostic>) {
     // Resolve each subject's layers once, not independently for its colour pairs.
     let mut subjects = vec![];
     for (id, entry) in world.table("type") {
+        if !all_subjects && !selection.unwrap().types.contains(id) { continue; }
         let parts = styles(&[defaults, &entry.value["defaults"]["design.parts"]]);
         if !parts.is_empty() {
             subjects.push(("type", id, &entry.path, parts));
         }
     }
-    for (id, entry) in world.table("capsule") {
+    let capsules: Box<dyn Iterator<Item = (&String, &super::Entry)>> = if all_subjects {
+        Box::new(world.table("capsule").iter())
+    } else {
+        Box::new(selection.unwrap().capsules.iter().filter_map(|id| world.table("capsule").get(id).map(|e| (id, e))))
+    };
+    for (id, entry) in capsules {
         let ty = world
             .get("type", s(&entry.value["type"]["id"]))
             .unwrap_or(&empty);
@@ -82,6 +124,10 @@ pub(super) fn check(world: &World, errors: &mut Vec<Diagnostic>) {
     }
     for (theme_id, theme) in &world.themes {
         for (kind, id, path, parts) in &subjects {
+            if let Some(q) = selection {
+                if !q.all && !q.themes.contains(theme_id)
+                    && !(if *kind == "type" { &q.types } else { &q.capsules }).contains(*id) { continue; }
+            }
             for (part, style) in parts {
                 for state in STATES {
                     let props = effective(style, state);
@@ -220,6 +266,40 @@ fn ratio(front: Colour, back: Colour) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
+    #[test]
+    fn trial_checks_only_changed_capsules_types_and_themes() {
+        let mut base = World::default();
+        for kind in ["capsule", "type", "setting"] { base.tables.insert(kind, super::super::Table::new()); }
+        let mut errors = vec![];
+        for id in ["a", "b"] {
+            base.insert("type", &json!({"id":id,"defaults":{"design.parts":{"body":{"base":{
+                "background":"#ffffff","text_colour":"#ffffff"}}}}}), id.into(), &mut errors);
+            base.insert("capsule", &json!({"id":id,"type":{"id":id}}), id.into(), &mut errors);
+        }
+        base.themes.insert("first".into(),json!({"tokens":{}}));
+        base.themes.insert("second".into(),json!({"tokens":{}}));
+        assert!(errors.is_empty());
+        let mut trial = base.clone();
+        trial.selected = Some(BTreeSet::from(["a".into()]));
+        trial.contrast = Some(Selection::between(&base,&trial,&BTreeSet::from(["a"])));
+        check(&trial,&mut errors);
+        assert_eq!(errors.len(),8,"one capsule's four states in two themes");
+        assert!(errors.iter().all(|e| e.capsule == "a"));
+        errors.clear();
+        trial.tables.get_mut("type").unwrap().get_mut("a").unwrap().value["defaults"]["design.parts"]["body"]["base"]["text_colour"] = json!("#eeeeee");
+        trial.contrast = Some(Selection::between(&base,&trial,&BTreeSet::new()));
+        check(&trial,&mut errors);
+        assert_eq!(errors.len(),16,"the changed type and its instance in both themes");
+        errors.clear();
+        let mut trial = base.clone();
+        trial.selected = Some(BTreeSet::new());
+        trial.themes.get_mut("first").unwrap()["version"] = json!(2);
+        trial.contrast = Some(Selection::between(&base,&trial,&BTreeSet::new()));
+        check(&trial,&mut errors);
+        assert_eq!(errors.len(),16,"all four subjects, only in the changed theme");
+        assert!(errors.iter().all(|e| e.message.contains("theme first")));
+    }
     #[test]
     fn wcag_luminance_ratios_and_alpha_use_unrounded_values() {
         let white = colour("#ffffff").unwrap();

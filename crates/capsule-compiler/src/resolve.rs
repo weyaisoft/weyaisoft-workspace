@@ -75,11 +75,6 @@ pub(crate) struct Accepted {
 }
 impl Accepted { pub(crate) fn base_revision(&self) -> u64 { self.world.revision - 1 } }
 impl CheckCache {
-    pub(crate) fn checked_copy(&self) -> Self {
-        let (revision, world) = self.held.as_ref().unwrap();
-        Self::accepted(world.clone(), self.typed.saved(*revision).unwrap().clone(),
-            self.dependencies.as_ref().unwrap().1.clone(), self.summary.clone())
-    }
     pub(crate) fn document_position(&self, name: &str) -> usize { self.source_documents[name] }
     pub(crate) fn source_position(&self, name: &str) -> Option<usize> { self.source_documents.get(name).copied() }
     pub(crate) fn text_source(&self, locale: &str, key: &str) -> Option<String> {
@@ -332,6 +327,8 @@ impl<'a> IntoIterator for &'a Packages {
 #[derive(Clone, Default)]
 struct World {
     selected: Option<BTreeSet<String>>,
+    // Trial-only work list; checkpoint state contains the complete checked world.
+    contrast: Option<contrast::Selection>,
     tables: Tables,
     // Prepared once for an immutable checked snapshot, never reused across edits.
     component_children: Option<BTreeMap<String, Vec<String>>>,
@@ -2030,6 +2027,7 @@ pub fn check(
             }
             changed = Some(affected.clone());
             trial.selected = Some(affected);
+            trial.contrast = Some(contrast::Selection::between(&w, &trial, &touched));
         }
         for (i, entry) in list(&d["delete"]).iter().enumerate() {
             let id = s(&entry["id"]);

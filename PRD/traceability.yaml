@@ -68734,7 +68734,7 @@ files:
 - path: crates/capsule-compiler/src/contrast.rs
   role: implementation
   mode: inline
-  reason: Ticket 852 - refused contrast pairs and WCAG state/layer/alpha regression coverage.
+  reason: Ticket 852 contrast rules; ticket 990 checks only changed styles or themes in accepted trials.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -68864,7 +68864,19 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 2453849950ca4554b5e670ea3b7c274a2b37eef4fe88fdc5d2086e7f2ae047d0
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 990 - incremental contrast preserves the full compiler's verdict and ordered diagnostics.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 990 - checked batches visit only affected effective styles.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 990 - reuse checked contrast results for unchanged parts during loading.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 990 - select changed capsules, type defaults and themes without a whole-world style scan.
+  reviewed_sha256: null
 - path: crates/capsule-compiler/src/emit.rs
   role: implementation
   mode: inline
@@ -75778,6 +75790,83 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: fda8fec3b6128250c4eec8ba764a2009f6fae04cfef7c348ce157e1c3bd39f12
+- path: fork/capsule-store/results-load-round1-incremental-contrast.json
+  role: support
+  mode: generated
+  reason: Ticket 990 - accepted batch calls and refused full-prefix fallback with incremental contrast.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/Cargo.lock
+  - crates/capsule-compiler/src/checkpoint.rs
+  - crates/capsule-compiler/src/resolve.rs
+  - crates/capsule-compiler/src/incremental.rs
+  - crates/capsule-compiler/src/contrast.rs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+  reviewed_sha256: null
 - path: fork/capsule-store/results-load-round1-matrix.json
   role: support
   mode: generated

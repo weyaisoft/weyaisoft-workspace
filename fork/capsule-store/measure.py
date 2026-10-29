@@ -162,10 +162,11 @@ def main():
     parser.add_argument('--warm-accepted-only', action='store_true',
                         help='Run only three warm accepted calls at 50000 capsules; not a full host-probe input.')
     parser.add_argument('--load-only', action='store_true', help='Time every ordered load batch at 10000 and 50000 capsules.')
+    parser.add_argument('--load-refused-only', action='store_true', help='Measure only the refused final batch and its full-prefix fallback.')
     parser.add_argument('--batch-capsules', type=int, default=4096, help='Target capsule count per indivisible-source load batch.')
     parser.add_argument('--load-capsules', type=int, nargs='+', default=[10000,50000], help='Load sizes; select one when rerunning a failed measurement.')
     args = parser.parse_args()
-    if args.load_only:
+    if args.load_only or args.load_refused_only:
         return measure_loads(args)
     sizes = (50000,) if args.warm_accepted_only else SIZES
     kinds = ('accepted',) if args.warm_accepted_only else ('accepted', 'refused')
@@ -259,7 +260,7 @@ def measure_loads(args):
                 native_harness_sha256=digest(executable), input_sha256={},
                 method='One release process per size; dependency planning and full audits outside call timing; live Rust heap includes retained tables and input batches. Native time is not Fork fuel.',
                 source_normalized_sha256={p.relative_to(ROOT).as_posix(): digest(p, normalize=True) for p in sources},
-                batch_capsules=args.batch_capsules, load_sizes=args.load_capsules, load_calls=[], load_complete=False)
+                batch_capsules=args.batch_capsules, load_sizes=args.load_capsules, load_calls=[], refused_load_calls=[], load_complete=False)
     save(path, data)
     try:
         for size in args.load_capsules:
@@ -268,36 +269,38 @@ def measure_loads(args):
                 command(['node', ROOT / 'tools/worldgen/generate.mjs', size, directory, 'cas-s4'])
             data['input_sha256'][str(size)] = {p.name: digest(p) for p in sorted(directory.glob('*.json')) if p.name != 'fixture.json'}
             save(path, data)
-            env = dict(os.environ, S4_WORLD=str(directory), S4_LOAD_BATCH_CAPSULES=str(args.batch_capsules))
-            child = subprocess.Popen([str(executable), '--exact', 'measure_load_calls', '--ignored', '--nocapture', '--test-threads=1'],
-                                     cwd=HERE, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, creationflags=FLAGS)
-            verified = False
-            try:
-                for line in child.stdout:
-                    print(line, end='', flush=True)
-                    if 'S4_LOAD\t' in line:
-                        row = json.loads(line.split('S4_LOAD\t', 1)[1]); row['size'] = size
-                        data['load_calls'].append(row); save(path, data)
-                    elif line.startswith('S4_LOAD_VERIFIED'):
-                        verified = True
-                    elif 'FAILED' in line or 'panicked at' in line or line.startswith('error:'):
-                        raise RuntimeError(f'load harness failed at {size}: {line.strip()}')
-                if child.wait() or not verified:
-                    raise RuntimeError(f'load harness did not verify {size}')
-                rows = [r for r in data['load_calls'] if r['size'] == size]
-                if not rows or [r['sequence'] for r in rows] != list(range(rows[-1]['total'])) or rows[-1]['loaded_capsules'] != size:
-                    raise RuntimeError(f'incomplete batch-call observations at {size}')
-            finally:
-                if child.poll() is None:
-                    child.terminate(); child.wait()
+            for refused in ([True] if args.load_refused_only else [False, True]):
+                env = dict(os.environ, S4_WORLD=str(directory), S4_LOAD_BATCH_CAPSULES=str(args.batch_capsules), S4_LOAD_REFUSED=str(int(refused)))
+                child = subprocess.Popen([str(executable), '--exact', 'measure_load_calls', '--ignored', '--nocapture', '--test-threads=1'],
+                                         cwd=HERE, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, creationflags=FLAGS)
+                verified = False
+                try:
+                    for line in child.stdout:
+                        print(line, end='', flush=True)
+                        if 'S4_LOAD\t' in line or 'S4_LOAD_REFUSED\t' in line:
+                            marker = 'S4_LOAD_REFUSED\t' if refused else 'S4_LOAD\t'
+                            row = json.loads(line.split(marker, 1)[1]); row['size'] = size
+                            data['refused_load_calls' if refused else 'load_calls'].append(row); save(path, data)
+                        elif line.startswith('S4_LOAD_VERIFIED'):
+                            verified = True
+                        elif 'FAILED' in line or 'panicked at' in line or line.startswith('error:'):
+                            raise RuntimeError(f'load harness failed at {size}: {line.strip()}')
+                    if child.wait() or not verified:
+                        raise RuntimeError(f'load harness did not verify {size}, refused={refused}')
+                    rows = [r for r in data['refused_load_calls' if refused else 'load_calls'] if r['size'] == size]
+                    if not rows or rows[-1]['loaded_capsules'] != size or (not refused and [r['sequence'] for r in rows] != list(range(rows[-1]['total']))):
+                        raise RuntimeError(f'incomplete batch-call observations at {size}')
+                finally:
+                    if child.poll() is None:
+                        child.terminate(); child.wait()
         for source in sources:
             if digest(source, normalize=True) != data['source_normalized_sha256'][source.relative_to(ROOT).as_posix()]:
                 raise RuntimeError(f'Source changed during measurements: {source}')
         data['selected_load_complete'] = True
-        data['load_complete'] = set(args.load_capsules) == {10000,50000}
+        data['load_complete'] = not args.load_refused_only and set(args.load_capsules) == {10000,50000}
         data['load_summary'] = [dict(size=size,
             slowest_seconds=max(r['seconds'] for r in data['load_calls'] if r['size'] == size),
-            peak_live_heap_bytes=max(r['peak_live_heap_bytes'] for r in data['load_calls'] if r['size'] == size)) for size in args.load_capsules]
+            peak_live_heap_bytes=max(r['peak_live_heap_bytes'] for r in data['load_calls'] if r['size'] == size)) for size in args.load_capsules if not args.load_refused_only]
         save(path, data)
     except Exception as error:
         data['load_failure'] = str(error); save(path, data)

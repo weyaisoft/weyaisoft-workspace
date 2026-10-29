@@ -251,7 +251,6 @@ impl crate::Session {
             }
             return full;
         }
-        let previous = self.checks_cache.checked_copy();
         let from = self.documents.len();
         self.documents.extend(parsed.into_iter().map(Result::unwrap));
         let mut delta = Advance { loading: true, edits: BTreeMap::new(), capsules: vec![], capsule_sources: BTreeMap::new(),
@@ -277,7 +276,12 @@ impl crate::Session {
         let audited = self.check_documents(&[], revision);
         if !audited.accepted() {
             self.documents.truncate(from);
-            self.checks_cache = previous;
+            // Recovery is a refused-load path. Rebuild the known-good prefix
+            // here rather than copying every dependency and summary on success.
+            let mut previous = Self::assemble(self.schemas.clone(),self.documents.iter().cloned().map(Ok).collect(),
+                Ok(self.schema_index.clone()),self.errors.clone());
+            assert!(previous.check_documents(&[],revision).accepted(),"previously checked load prefix must remain valid");
+            self.checks_cache = previous.checks_cache;
             self.checks_cache.index_sources(&self.documents);
             return audited;
         }

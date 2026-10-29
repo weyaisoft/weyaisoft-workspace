@@ -501,26 +501,54 @@ fn chunked_loading_preserves_named_documents_and_refuses_bad_continuations() {
 #[ignore]
 fn measure_load_calls() {
     let world = PathBuf::from(std::env::var("S4_WORLD").unwrap());
+    let refused = std::env::var("S4_LOAD_REFUSED").as_deref() == Ok("1");
     let batch_capsules: usize = std::env::var("S4_LOAD_BATCH_CAPSULES").unwrap_or_else(|_| "4096".into()).parse().unwrap();
     let docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
     let plan = native::plan_load(&docs,batch_capsules).unwrap();
     drop(docs);
     let mut store = MemoryStore::default();
     for (sequence,batch) in plan.iter().enumerate() {
-        let wire = json!({"sequence":sequence,"total":plan.len(),"documents":batch}).to_string();
+        let wire = json!({"sequence":sequence,"total":plan.len()+usize::from(refused),"documents":batch}).to_string();
         let prior_capsules = store.capsules.len();
         PEAK.store(LIVE.load(Ordering::Relaxed),Ordering::Relaxed);
         let started = Instant::now();
-        let result = load_world_batch(&mut store,&wire,sequence+1==plan.len());
+        let result = load_world_batch(&mut store,&wire,!refused && sequence+1==plan.len());
         let seconds = started.elapsed().as_secs_f64();
         let peak = PEAK.load(Ordering::Relaxed);
         let row = json!({"sequence":sequence,"total":plan.len(),"batch_capsules_target":batch_capsules,
             "capsules_in_batch":store.capsules.len()-prior_capsules,
             "loaded_capsules":store.capsules.len(),"documents_in_batch":batch.len(),"seconds":seconds,
             "peak_live_heap_bytes":peak,"accepted":result.is_ok()});
-        println!("S4_LOAD\t{row}"); std::io::stdout().flush().unwrap();
+        if !refused { println!("S4_LOAD\t{row}"); std::io::stdout().flush().unwrap(); }
         result.unwrap();
         assert!(seconds < 5.0,"load call {sequence} took {seconds}s, exceeding the 5s native target");
+    }
+    if refused {
+        let mut bad = serde_json::from_str::<Value>(embedded::BASELINE.iter()
+            .find(|(name,_)| name.ends_with("contrast-edges.json")).unwrap().1).unwrap();
+        bad["id"] = json!("load.refused");
+        bad["values"]["design.parts"]["title"]["base"]["text_colour"] = json!("#ffffff");
+        let bad = ("refused-load.json".to_string(),bad.to_string());
+        let wire = json!({"sequence":plan.len(),"total":plan.len()+1,"documents":[bad]}).to_string();
+        let before = fingerprint(&store);
+        let state = store.checked.as_ref().unwrap().bytes.clone();
+        PEAK.store(LIVE.load(Ordering::Relaxed),Ordering::Relaxed);
+        let started = Instant::now();
+        let result = load_world_batch(&mut store,&wire,true);
+        let seconds = started.elapsed().as_secs_f64();
+        let peak = PEAK.load(Ordering::Relaxed);
+        println!("S4_LOAD_REFUSED\t{}",json!({"seconds":seconds,"peak_live_heap_bytes":peak,
+            "loaded_capsules":store.capsules.len(),"accepted":result.is_ok(),"over_60_seconds":seconds>60.0}));
+        std::io::stdout().flush().unwrap();
+        let actual: Value = serde_json::from_str(&result.unwrap_err()).unwrap();
+        let mut docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+        docs.push(bad);
+        let mut full = Session::from_documents(embedded::SCHEMAS,embedded::INDEX,&borrowed(&docs));
+        assert_eq!(actual,serde_json::from_str::<Value>(&report(&full.check_documents(&[],0))).unwrap());
+        assert_eq!(fingerprint(&store),before);
+        assert!(store.checked.as_ref().unwrap().bytes == state);
+        println!("S4_LOAD_VERIFIED"); std::io::stdout().flush().unwrap();
+        return;
     }
     assert!(store.metadata.ready);
     let docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
