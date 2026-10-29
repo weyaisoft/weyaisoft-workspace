@@ -249,7 +249,11 @@ runs validation before the test suites, and stops on the first
 failing check. Update the direct requirements and lock together when changing
 dependencies, then verify them in a clean environment.
 
+<!-- trace: BRN-0007 REQ-0023 REQ-0027 REQ-0036 ARC-0012 IMP-0013 TST-0011 -->
 `Traceability` runs on PR updates and pushes to main. Validation and the Python suite always run.
+For app changes (including `app/vendor/`), workflow or path-filter changes, and main pushes, it also installs
+the vendored npm packages offline, builds the app, runs Vitest and runs the screen check in headless Chrome.
+CI sets `CAPSULEER_CHROME=1` to use the runner's installed Chrome; without it, Linux uses Playwright Chromium.
 On PRs, Cargo and Node run only when the diff from the PR base touches `crates/`, `vendor/`,
 root `Cargo.*` files, `.cargo/`, `capsuleer-schemas/`, `tools/`, `.github/`,
 `scripts/ci_paths.py` or `scripts/tests/test_ci_paths.py`. Deleted paths count,
