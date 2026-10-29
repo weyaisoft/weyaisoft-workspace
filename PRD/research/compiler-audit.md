@@ -181,3 +181,11 @@ TST-0021; transitive dependants have no direct link to a changed revision. File 
 new reviewed revisions. Status/evidence changes do not change the product contracts.
 
 Ticket 809's audit was absent at this main commit; this audit does not alter IMP-0028 or TST-0035.
+
+## Round 2 integration, 2026-10-29
+
+Integrated main at `b943706cb8f23c8ef6c8ced1b576902d4d46aaca`, retaining ticket 809's
+matrix audit and status records alongside this compiler audit. The combined implementation document
+is revision 25. Traceability resolutions retain main's execution-metadata mappings and this audit's
+IMP-0009 and TST-0009 review acknowledgements. The earlier tables describe their recorded main commit;
+their conclusions and report-only gaps are unchanged. This round's validation results are in the stage handoff.
