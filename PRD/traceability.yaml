@@ -10448,7 +10448,7 @@ files:
     review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
       second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
       app.
-  reviewed_sha256: ad512ef87901a235597c139874b2b374b38d41037b7d6b991a6aae0b295d52d9
+  reviewed_sha256: 21a699c2fb38b55b637c652dcf5deeea62fa1a3f00b129ccbcad4fb94f0b032b
 - path: app/index.html
   role: implementation
   mode: inline

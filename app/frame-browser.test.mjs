@@ -175,6 +175,10 @@ for (const width of [1440, 375]) test(`at ${width}px push consumes page width wh
       boxes[mode] = { main: await page.locator('.frame-main').boundingBox(),
         page: await page.locator('[data-capsule-id="cas.pages.home"]').boundingBox(),
         bar: mode === 'none' ? null : await page.locator('[data-capsule-id="test.second"]').boundingBox() }
+      if (mode === 'float') {
+        await page.addStyleTag({ content: '.float-left { top: 100% !important; }' })
+        boxes.displaced = await page.locator('[data-capsule-id="test.second"]').boundingBox()
+      }
       expect(errors).toEqual([])
     } finally { await page.close() }
   }
@@ -187,7 +191,15 @@ for (const width of [1440, 375]) test(`at ${width}px push consumes page width wh
   expect(boxes.none.page.width - boxes.push.page.width).toBeCloseTo(200, 0)
   expect(boxes.float.page.x).toBeCloseTo(boxes.none.page.x, 0)
   expect(boxes.float.page.width).toBeCloseTo(boxes.none.page.width, 0)
-  expect(boxes.float.bar.x + boxes.float.bar.width).toBeGreaterThan(boxes.float.page.x)
+  expect(boxes.float.page.y).toBeCloseTo(boxes.none.page.y, 0)
+  expect(boxes.float.page.height).toBeCloseTo(boxes.none.page.height, 0)
+  const overlap = (a, b) => ({
+    width: Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x),
+    height: Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y),
+  })
+  expect(overlap(boxes.float.bar, boxes.float.page).width).toBeGreaterThan(0)
+  expect(overlap(boxes.float.bar, boxes.float.page).height).toBeGreaterThan(0)
+  expect(overlap(boxes.displaced, boxes.float.page).height).toBeLessThanOrEqual(0)
 }, 60000)
 
 test.skipIf(process.env.CAPSULEER_CAPTURE !== '1')('capture the committed CAS image at desktop and phone widths', async () => {
