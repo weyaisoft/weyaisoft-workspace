@@ -56,6 +56,8 @@ pub(crate) struct CheckCache {
     pub(crate) capture_trial: bool,
     pub(crate) pending: Option<Accepted>,
     source_documents: BTreeMap<String, usize>,
+    // Mutation identity comes from source structure, never from diagnostic paths.
+    source_capsules: BTreeMap<String, (String, Option<usize>)>,
     source_text: BTreeMap<(String, String), String>,
     dependency_literals: BTreeMap<String, BTreeSet<String>>,
     default_literals: BTreeSet<String>,
@@ -75,10 +77,7 @@ impl CheckCache {
         self.source_text.get(&(locale.into(), key.into())).cloned()
     }
     pub(crate) fn capsule_source(&self, id: &str) -> Option<(String, Option<usize>)> {
-        let path = &self.held.as_ref()?.1.table("capsule").get(id)?.path;
-        if self.source_documents.contains_key(path) { return Some((path.clone(), None)); }
-        let (name, slot) = path.rsplit_once(".capsules[")?;
-        Some((name.into(), Some(slot.strip_suffix(']')?.parse().ok()?)))
+        self.source_capsules.get(id).cloned()
     }
     pub(crate) fn trial_sources(&self) -> BTreeSet<String> {
         self.held.as_ref().unwrap().1.changes.iter().map(|entry| entry.path.clone()).collect()
@@ -86,6 +85,16 @@ impl CheckCache {
     pub(crate) fn index_sources<'a>(&mut self, documents: impl IntoIterator<Item = &'a (String, Value)>) {
         let documents: Vec<_> = documents.into_iter().collect();
         self.source_documents = documents.iter().enumerate().map(|(i,(name,_))| (name.clone(),i)).collect();
+        self.source_capsules.clear();
+        for (name, doc) in &documents {
+            if doc["schema"] == "capsuleer/capsule@1" {
+                self.source_capsules.insert(s(&doc["id"]).into(), (name.clone(), None));
+            } else if ["capsuleer/core@1", "capsuleer/package@1"].contains(&s(&doc["schema"])) {
+                for (slot, capsule) in list(&doc["capsules"]).iter().enumerate() {
+                    self.source_capsules.insert(s(&capsule["id"]).into(), (name.clone(), Some(slot)));
+                }
+            }
+        }
         self.source_text.clear();
         for (name, doc) in &documents {
             let (locale, field) = if doc["schema"] == "capsuleer/text@1" { (s(&doc["locale"]), "entries") }
@@ -180,6 +189,7 @@ impl CheckCache {
         let shortcuts = std::mem::take(&mut previous.shortcuts);
         let mut source_text = std::mem::take(&mut previous.source_text);
         let mut source_documents = std::mem::take(&mut previous.source_documents);
+        let mut source_capsules = std::mem::take(&mut previous.source_capsules);
         let dependency_literals = std::mem::take(&mut previous.dependency_literals);
         let default_literals = std::mem::take(&mut previous.default_literals);
         let type_literals = std::mem::take(&mut previous.type_literals);
@@ -210,6 +220,9 @@ impl CheckCache {
             else { source_documents.insert(name.clone(), i); }
         }
         self.source_documents = source_documents;
+        for id in &delta.deleted { source_capsules.remove(id); }
+        for (id, source) in &delta.capsule_sources { source_capsules.insert(id.clone(), source.clone()); }
+        self.source_capsules = source_capsules;
         for (key, source) in &delta.text_sources { source_text.insert(key.clone(), source.clone()); }
         self.source_text = source_text;
         self.dependency_literals = dependency_literals; self.default_literals = default_literals; self.type_literals = type_literals;

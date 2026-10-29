@@ -83,6 +83,64 @@ fn fingerprint(store:&MemoryStore)->u64 {
     store.metadata.revision.hash(&mut h); h.finish()
 }
 #[test]
+fn diagnostic_shaped_source_names_keep_store_and_checkpoint_in_agreement() {
+    for package_name in ["package.json", "outer.capsules[7]"] {
+        for alias_first in [false, true] {
+            let mut sources: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(),t.to_string())).collect();
+            let package = sources.iter().position(|(_, text)| {
+                let doc: Value = serde_json::from_str(text).unwrap();
+                doc["schema"] == "capsuleer/package@1" && doc["capsules"].as_array().unwrap().iter().any(|c| c["id"] == "climate.app")
+            }).unwrap();
+            let mut doc: Value = serde_json::from_str(&sources[package].1).unwrap();
+            let app = doc["capsules"].as_array().unwrap().iter().find(|c| c["id"] == "climate.app").unwrap().clone();
+            let fresh = |id: &str| { let mut c = app.clone(); c["id"] = json!(id); c };
+            doc["capsules"].as_array_mut().unwrap().splice(0..0, [fresh("climate.identity_first"), fresh("climate.identity_second")]);
+            sources[package] = (package_name.into(), doc.to_string());
+            let alias_name = format!("{package_name}.capsules[0]");
+            sources.push((alias_name.clone(), fresh("climate.identity_alias").to_string()));
+            let alias = sources.len() - 1;
+            if alias_first { sources.swap(package, alias); }
+            let mut store = MemoryStore::default();
+            load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
+            // Start the independent model in the table loader's canonical entry order.
+            sources = materialize(store.rows()).unwrap();
+            let untouched = store.capsules["climate.identity_alias"].clone();
+            for (revision, id, remove) in [(0, "climate.identity_first", false), (1, "climate.identity_first", true), (2, "climate.identity_second", false), (3, "climate.identity_alias", false)] {
+                let old: Value = serde_json::from_str(&store.capsules[id].body).unwrap();
+                let mut capsule = old.clone(); capsule["revision"] = json!(old["revision"].as_u64().unwrap() + 1);
+                capsule["text"]["description"] = json!("Describes the independently addressed source capsule after this edit.");
+                let edit = json!({"schema":"capsuleer/change-set@1","id":"identity.edit","made_by":{"kind":"agent","id":"worldgen"},
+                    "intent":"Update only the capsule's actual source document.","base_world_revision":revision,"check_only":false,
+                    "put":if remove { vec![] } else { vec![json!({"capsule":capsule,"replaces_revision":old["revision"]})] },
+                    "delete":if remove { vec![json!({"id":id,"revision":old["revision"]})] } else { vec![] },"text":{}});
+                apply_change_set(&mut store, "identity", &edit.to_string(), &mut NoMeter).unwrap();
+                sources.retain(|(_, text)| serde_json::from_str::<Value>(text).unwrap()["schema"] != "capsuleer/change-set@1");
+                for (_, text) in &mut sources {
+                    let mut doc: Value = serde_json::from_str(text).unwrap();
+                    if doc["schema"] == "capsuleer/capsule@1" && doc["id"] == id { doc = capsule.clone(); }
+                    if let Some(members) = doc.get_mut("capsules").and_then(Value::as_array_mut) {
+                        members.retain_mut(|member| { if member["id"] != id { return true; } if remove { false } else { *member = capsule.clone(); true } });
+                    }
+                    *text = doc.to_string();
+                }
+                assert!(materialize(store.rows()).unwrap() == sources, "store sources differ after revision {revision}");
+                if revision < 3 { assert_eq!(store.capsules["climate.identity_alias"], untouched); }
+                persist_checked_state(&mut store).unwrap();
+                let mut rebuilt = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&sources));
+                let audit = rebuilt.check_documents(&[], revision + 1);
+                assert!(audit.accepted(), "{}", report(&audit));
+                let expected = rebuilt.save_state(revision + 1).unwrap();
+                assert!(store.checked.as_ref().unwrap().bytes == expected, "store checkpoint differs from independent full rebuild");
+                let restored = Session::restore_state(&expected, &rebuilt.state_binding(revision + 1)).unwrap();
+                assert!(restored.world_documents() == sources);
+                // Every following write must reconstruct its mutation index from the saved state.
+                store.cache = SessionCache::default();
+            }
+        }
+    }
+}
+
+#[test]
 fn reports_match_capc_and_refusals_dry_runs_and_faults_write_nothing() {
     let world=generated(500); let mut store=loaded(&world);
     assert_eq!(store.capsules.len(),500);

@@ -66867,7 +66867,8 @@ files:
   mode: inline
   reason: Ticket 721 round 2 - apply indexed source edits and pass removed names and the first shifted
     position to advance so replacement-only writes retain their source index. Round 4 refuses duplicate
-    source names at save/restore and generated-name collisions before mutation.
+    source names at save/restore and generated-name collisions before mutation. Round 5 records actual
+    source documents and member slots separately from rendered diagnostic paths for each touched capsule.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -66953,7 +66954,7 @@ files:
   - id: TST-0007
     reviewed_revision: 4
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
-  reviewed_sha256: ca91182e576281a4368dbec1cee5bb0d09823d1bb339d0d4498339b023a4e545
+  reviewed_sha256: 7eb222f07a63236194469ccdacefa1a97113fe8b1297db6a6f8e0ae819c51314
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -68156,6 +68157,7 @@ files:
   reason: Ticket 721 round 2 - retain the source-document index, add only appended names and update only
     shifted positions after deletion; cold initialization and restore still rebuild ephemeral indexes
     once. Round 4 exposes indexed source positions for collision preflight without scanning the world.
+    Round 5 builds mutation identities from document structure and updates only touched or shifted members.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -68294,7 +68296,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 5d6deb41ab70f86d744e56f24287ec02a69c173cbc9472f390f32f7105eaf246
+  reviewed_sha256: 5906e43a4229d377a9071304c6936983016d75be7514176190af255875059fdb
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -70089,7 +70091,8 @@ files:
   reason: Tickets 579 and 721 - compare restored trials, accepted chains, byte-equal rebuilt state and
     next reports; round 2 verifies flat replacement allocations across 20 and 2,000 standalone documents
     and edits after source positions shift. Round 4 refuses duplicate packages before a replacement and
-    preserves session bytes on generated capsule/text source-name collisions.
+    preserves session bytes on generated capsule/text source-name collisions. Round 5 covers alias-shaped
+    names in both input orders, member deletion and slot shifts, independent rebuilds and byte-equal restores.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -70203,7 +70206,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: d5d900dabcc7cc2bce4e83d1d47aaa416a695f9bef175bd509e23eaa81cb6fcf
+  reviewed_sha256: 22e82bfba00d7bf2b0bf4db4a928dc92cb476a3bb5e28124822a09665c380781
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline
@@ -73411,6 +73414,106 @@ files:
     reviewed_revision: 4
     review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
   reviewed_sha256: ce232a6a802f53627a814e170bf099d03f65e5a6f3741c8bf8b9666d0e208af6
+- path: fork/capsule-store/results-checked-session-round5.json
+  role: support
+  mode: generated
+  reason: Ticket 721 round 5 - three warm accepted calls at 50000 capsules after replacing diagnostic-path
+    mutation lookup with structured source identity. Source hashes bind this targeted check to its code.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/Cargo.lock
+  - crates/capsule-compiler/src/lib.rs
+  - crates/capsule-compiler/src/checkpoint.rs
+  - crates/capsule-compiler/src/resolve.rs
+  - crates/capsule-compiler/src/incremental.rs
+  - crates/capsule-compiler/src/text.rs
+  - crates/capsule-compiler/src/confidentiality.rs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  reviewed_sha256: 49bd11341a7c863674a89228b8ace4111ee516ad162c16f982e1d9ddcf24aace
 - path: fork/capsule-store/results-checked-session.json
   role: support
   mode: generated
@@ -73809,7 +73912,8 @@ files:
   mode: inline
   reason: S4 and ticket 721 evidence, retaining earlier attempts and the complete round 3 timing matrix
     with source-hash reconciliation against committed files on the integrated head. Round 4 retains the
-    duplicate-name repair regressions and the three-run warm accepted recheck.
+    duplicate-name repair regressions and the three-run warm accepted recheck. Round 5 records structured
+    source-identity regressions and a fresh source-bound warm accepted timing check.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -73891,7 +73995,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
       API gap.
-  reviewed_sha256: 5254c6ef85f6d97ece43dc9a37093ef5c82a0c242f060e48f301eaa858911a40
+  reviewed_sha256: dc82c9f9e8766933f02be8a64214c1f5c17ed0845a7af547063b32482d187c55
 - path: fork/capsule-store/run-fork.py
   role: implementation
   mode: inline
@@ -74445,7 +74549,8 @@ files:
   mode: inline
   reason: S4 compiler report equivalence, atomic writes, dry runs and isolated native measurements. Ticket
     721 round 4 covers duplicate names within/across batches and chunks, generated-name collisions, unchanged
-    table rows and the retained warm session.
+    table rows and the retained warm session. Round 5 compares alias-shaped source application and restart
+    chains against independent table documents and byte-equal full-world checkpoints in both input orders.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -74531,7 +74636,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 compiler report equivalence, atomic writes, dry runs and isolated native
       measurements.
-  reviewed_sha256: 88bcde6328e118d7ebe9b9001e1517b9fb5d56ea6f5e044d6f3aa11ddbad7462
+  reviewed_sha256: 260f02c766698a0b9c52b2990b9dd0650db5bd168e7c0d80173b3626e9f94cfa
 - path: fork/vendor
   role: support
   mode: vendored

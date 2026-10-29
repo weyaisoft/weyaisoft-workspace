@@ -406,3 +406,51 @@ saved-state/next-report regression and all new duplicate-name checks. Its differ
 with zero disagreements in 42.05 seconds; two optional timing tests were ignored, not run. All 164 Python
 script tests passed. Traceability results are reported in the round's stage handoff. The previously reported
 host-load fuel and memory findings remain follow-up work.
+
+### Round 5: separate mutation identity from diagnostic paths
+
+Distinct names such as `package.json` and `package.json.capsules[0]` are valid inputs. The old mutation
+lookup confused the second document with the first package's member because both render to the same
+diagnostic path. The new regression fails with that lookup and passes with an index keyed by capsule ID,
+whose value is the actual source document name and an optional member slot. Display paths are no longer
+parsed or compared to choose a mutation target. Exact duplicate document names still refuse.
+
+The index is derived once from the checked source documents on first use or checkpoint restore. Advance
+updates replacements, additions, deletions and members whose slots shift after deletion; replacement-only
+writes retain the rest of the index. This derived index adds no checkpoint payload fields.
+
+Compiler and store regressions cover both input orders, a package source name containing `.capsules[`,
+member replacement and deletion, a replacement after its slot shifts, and an independent edit to the
+alias-shaped standalone document. Each step compares the resulting source documents with an independent
+model, runs a fresh full-world audit and compares checkpoint bytes with the full rebuild. Restores between
+steps exercise reconstruction of the same mutation mapping. The existing duplicate-name, generated-name
+collision, rollback and replacement-allocation checks remain in their suites.
+
+The store suite passed nine ordinary tests, with two measurement/export tests ignored. The compiler's
+incremental suite passed twelve tests, with its optional timing test ignored. All nine host-probe tests
+and all 164 Python script tests passed. The release Wasm build and root `cargo test --offline` passed.
+The root differential reported zero disagreements in 32.71 seconds. Its incremental suite
+also passed twelve tests, with its timing test ignored; the separate state-memory timing test was ignored.
+
+The [round 5 record](results-checked-session-round5.json) contains three fresh warm accepted calls at
+50,000 capsules, measured with no other suite from this seat running. It started at
+`2026-10-29T15:25:49Z` on base `120693dd8320ce99713294552ee2692b71e00940`; its source hashes identify
+the uncommitted identity repair measured on that base. Every call passed report and commit checks:
+
+| Run | Whole call (s) | Checkpoint after commit (s) |
+|---:|---:|---:|
+| 1 | 0.1993284 | 1.5195652 |
+| 2 | 0.1839057 | 1.5300786 |
+| 3 | 0.2058281 | 1.5245376 |
+
+The median is **0.1993284 seconds**, below the **0.5-second** target. The driver and an independent
+hash check matched all 27 normalized source hashes to the final working files. The record has
+`warm_accepted_complete: true` and `native_complete: false`: it is a targeted write-path recheck,
+not a replacement for the earlier full matrices or a host-probe input. Earlier observations remain
+evidence for their recorded sources.
+
+The release Wasm artifact is 4,133,499 bytes, SHA-256
+`b62184053593523519a58cea0e3fa2da532c7a62bd51e688f52339daaccefd5b`.
+Live Fork memory and initial-load fuel remain separate follow-up work; these native measurements and
+regressions do not establish host-capacity compliance. The live probe was not run on this offline seat;
+the lead retains the existing `run-fork.py` path and complete earlier matrix for that follow-up.

@@ -168,11 +168,19 @@ impl SourceEdit {
 pub(crate) struct Advance {
     pub(crate) edits: BTreeMap<String, SourceEdit>,
     pub(crate) capsules: Vec<(String, Value)>,
+    pub(crate) capsule_sources: BTreeMap<String, (String, Option<usize>)>,
     pub(crate) deleted: BTreeSet<String>,
     pub(crate) text: Value,
     pub(crate) text_sources: Vec<((String, String), String)>,
     pub(crate) removed_sources: BTreeSet<String>,
     pub(crate) sources_from: usize,
+}
+impl Advance {
+    fn capsule(&mut self, document: &str, slot: Option<usize>, capsule: &Value) {
+        self.capsule_sources.insert(crate::s(&capsule["id"]).into(), (document.into(), slot));
+        let path = slot.map_or_else(|| document.to_string(), |slot| format!("{document}.capsules[{slot}]"));
+        self.capsules.push((path, capsule.clone()));
+    }
 }
 
 pub(crate) fn compiler() -> String {
@@ -278,7 +286,7 @@ impl crate::Session {
         if self.checks_cache.revision() != Some(change.trial.base_revision()) { return Err("accepted change belongs to another world revision".into()); }
         let (name, change_set) = change.document;
         let name = format!("{name}@{}", change.trial.base_revision() + 1);
-        let mut delta = Advance { edits: BTreeMap::new(), capsules: vec![],
+        let mut delta = Advance { edits: BTreeMap::new(), capsules: vec![], capsule_sources: BTreeMap::new(),
             deleted: crate::list(&change_set["delete"]).iter().map(|p| crate::s(&p["id"]).into()).collect(), text: change_set["text"].clone(), text_sources: vec![],
             removed_sources: BTreeSet::new(), sources_from: self.documents.len() };
         let mut removed = self.checks_cache.trial_sources();
@@ -320,11 +328,15 @@ impl crate::Session {
         for (source, edit) in &delta.edits {
             let doc = &mut self.documents[self.checks_cache.document_position(source)].1;
             edit.apply(doc);
-            if let Some(value) = &edit.replacement { delta.capsules.push((source.clone(), value.clone())); }
+            if let Some(value) = &edit.replacement {
+                delta.capsule_sources.insert(crate::s(&value["id"]).into(), (source.clone(), None));
+                delta.capsules.push((source.clone(), value.clone()));
+            }
             let shifted = edit.slots.iter().find(|(_, value)| value.is_none()).map(|(&slot,_)| slot);
             if let Some(first) = shifted {
                 for (i, capsule) in crate::list(&doc["capsules"]).iter().enumerate().skip(first) {
                     delta.capsules.push((format!("{source}.capsules[{i}]"), capsule.clone()));
+                    delta.capsule_sources.insert(crate::s(&capsule["id"]).into(), (source.clone(), Some(i)));
                 }
             }
             for (&slot, value) in &edit.slots {
@@ -332,6 +344,7 @@ impl crate::Session {
                     let position = slot - edit.slots.range(..slot).filter(|(_,value)| value.is_none()).count();
                     if shifted.is_none_or(|first| position < first) {
                         delta.capsules.push((format!("{source}.capsules[{position}]"), value.clone()));
+                        delta.capsule_sources.insert(crate::s(&value["id"]).into(), (source.clone(), Some(position)));
                     }
                 }
             }
@@ -342,7 +355,7 @@ impl crate::Session {
         delta.removed_sources = removed;
         for position in positions.into_iter().rev() { self.documents.remove(position); }
         for (source, doc) in &appended {
-            if doc["schema"] == "capsuleer/capsule@1" { delta.capsules.push((source.clone(), doc.clone())); }
+            if doc["schema"] == "capsuleer/capsule@1" { delta.capsule(source, None, doc); }
         }
         self.documents.extend(appended);
         let revision = self.checks_cache.advance(change.trial, &self.documents, &self.schemas, &delta);
