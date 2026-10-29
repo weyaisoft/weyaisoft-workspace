@@ -53,6 +53,11 @@ counts stay equal to a full compiler check after additions and deletions. After 
 trial change-set sources are marked inactive, matching `advance` without deleting their historical contents.
 Full-check recovery reconstructs only active sources, so it cannot replay those trials at a newer revision.
 
+Advancing a warm session updates touched source entries, text references and dependency edges. World summaries
+refresh the changed capsules and their readers; unchanged label contributions keep their node numbers.
+Checkpoint serialization emits those summaries in full-rebuild order. The compiler regression compares saved
+bytes and subsequent reports against an independently rebuilt world at 500 and 2,000 capsules.
+
 ## Build and test
 
 From this directory, using the vendored dependencies configured in `../.cargo/config.toml`:
@@ -77,9 +82,10 @@ From the repository root, run native measurements with the validation Python:
 Choose a new output filename when reproducing measurements; the driver refuses to overwrite evidence.
 Round 2 measurements are in `results-native-round2.json`;
 `results-native.json` and `results-native-recheck.json` retain earlier observations.
-Ticket 721's checked-session attempts, missed 0.5 s target and remaining measurement gaps are recorded in
-[results.md](results.md#ticket-721-checked-sessions-2026-10-29). The final raw observations are in
-`results-checked-session-round1.json`; its failure is retained and it is not a completed host-probe input.
+Ticket 721's checked-session attempts and the incremental-advance continuation are recorded in
+[results.md](results.md#ticket-721-checked-sessions-2026-10-29). Current observations are in
+`results-checked-session-incremental.json`; `native_complete: true` marks a completed host-probe input.
+Earlier failed observations, including `results-checked-session-round1.json`, remain as historical evidence.
 It builds the release native test harness, generates deterministic `cas-s4` worlds, and runs the reducer logic
 on 2,000, 10,000 and 50,000 capsules, three accepted and three refused calls each.
 The generator's change-ten has `check_only: true`; the saving measurement changes that flag to false.
@@ -103,7 +109,7 @@ The seat does not run this step. Start the existing local build-94 standalone th
 From the repository root, with an unused prefix:
 
 ```powershell
-& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/run-fork.py fork/capsule-store/results-native-round2.json --server http://127.0.0.1:3299 --prefix capsuleer-s4-check --config-path temp/s4-login/cli.toml
+& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/run-fork.py fork/capsule-store/results-checked-session-incremental.json --server http://127.0.0.1:3299 --prefix capsuleer-s4-check --config-path temp/s4-login/cli.toml
 ```
 
 The CLI defaults to `E:/Fork/releases/v2.7.0-caphost-build94-r1/bin/spacetimedb-cli.exe`;

@@ -65631,7 +65631,8 @@ files:
 - path: crates/capsule-compiler/src/checkpoint.rs
   role: implementation
   mode: inline
-  reason: Ticket 579 - Bind and restore checked state; advance accepted changes without a full recheck.
+  reason: Ticket 721 - apply accepted source edits by indexed document and slot, preserving revision-bound
+    names and the checked-state checkpoint contract from ticket 579.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -65717,11 +65718,12 @@ files:
   - id: TST-0007
     reviewed_revision: 4
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
-  reviewed_sha256: fcfc723b27d5f5fcd265dac9d8329866dc5aedb054d176ec1bf0aaf069e98e4f
+  reviewed_sha256: 246b48b00fbaa129e09d696267fd8d314476b312e0da00598f198e654f820d3a
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
-  reason: Ticket 579 - persist label graphs and contributions and restore accepted baseline results.
+  reason: Ticket 721 - update changed label contributions and their readers, reuse retired nodes, and
+    serialize in full-rebuild order while preserving ticket 579's checkpoint layout.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -65820,7 +65822,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
-  reviewed_sha256: 961fd9a41141715c4c74ad57108c8dec04d5360aca7d99ff913ca0117fd7d01b
+  reviewed_sha256: 298663e8ee362c181fc6fe77d052c51ed017dcd1d0d62fa1859d985f1f4e0878
 - path: crates/capsule-compiler/src/emit.rs
   role: implementation
   mode: inline
@@ -66069,7 +66071,8 @@ files:
 - path: crates/capsule-compiler/src/incremental.rs
   role: implementation
   mode: inline
-  reason: Ticket 579 - persist reader summaries and refresh affected units after accepted changes.
+  reason: Ticket 721 - keep readers in full-rebuild order and update affected units through reverse reader
+    indexes without reconstructing the world's label base.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -66134,7 +66137,7 @@ files:
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
-  reviewed_sha256: 422a0452a190ec6e322cbd43a93e81e222cdf8de9ed8c3b6d804f00adca76c37
+  reviewed_sha256: 8a9f494dbbc850f16093e534bec3b8161a6ad38c7b4ecf6f0843310420c4ef20
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
@@ -66751,7 +66754,8 @@ files:
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
-  reason: Ticket 579 - persist resolved indexes and install checked trials by transferring reusable maps.
+  reason: Ticket 721 - install accepted trials with point source and dependency updates, retaining indexes
+    for unchanged declarations and rebuilding ephemeral indexes only on first use or restore.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -66890,7 +66894,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: ed44af79dc0bd451383e4481b35c19e230421ec338b6632723ad537e6d0ce503
+  reviewed_sha256: 3dcc6eb23069aa782eff6b5d93e667077114fcefa2f5c87b4a17c93b57f7fcec
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -67089,7 +67093,8 @@ files:
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
-  reason: Ticket 579 - persist text references and reconstruct accepted baseline text results.
+  reason: Ticket 721 - replace only touched capsules' text references in source order and update changed
+    locale entries while preserving the flat checkpoint representation.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -67219,7 +67224,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 61dbbaca51343446e5dc997c28a2a1c1f21ee54e2488d195e14c9476dad1832b
+  reviewed_sha256: 117c484db3c8e8606f98aad765e79d85d958a3feafd8bda66a356fb7b6ad421c
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
@@ -70755,7 +70760,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
-  reviewed_sha256: 9e5417e09de17cc81a4b75bd7e02e62bbdac94f5cad244cbe4b1fcd9ac2ec462
+  reviewed_sha256: 0e90ad825da4e515035096b6697804685df9d05d4f3930b2159a00308749feb1
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -70962,6 +70967,85 @@ files:
     reviewed_revision: 4
     review_note: Ticket 721 - retain reproduction inputs and results for the lead's host probe.
   reviewed_sha256: 6dfed148ed3dfe515310f1037e610e5fec7f34597c0ce4439fbab41e369b47b6
+- path: fork/capsule-store/results-checked-session-incremental.json
+  role: support
+  mode: generated
+  reason: Ticket 721 warm and restart measurements after incremental compiler advance; raw observations
+    include source and input hashes, binary identities and checkpoint time after commit.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/Cargo.lock
+  - crates/capsule-compiler/src/checkpoint.rs
+  - crates/capsule-compiler/src/resolve.rs
+  - crates/capsule-compiler/src/incremental.rs
+  - crates/capsule-compiler/src/text.rs
+  - crates/capsule-compiler/src/confidentiality.rs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 721 - compare every measured report with the compiler reference.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 721 - measure accepted commits and refusals with warm and restored state.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 721 - measure foreground writes separately from scheduled checkpoint persistence.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 721 - retain the reproduction evidence for the lead's host probe.
+  reviewed_sha256: d8be7240473028f8b63e39fa47dc70fd2b43d8cbaf748cfcda1ac18f6c001947
 - path: fork/capsule-store/results-checked-session-round1.json
   role: support
   mode: generated
@@ -71515,7 +71599,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
       API gap.
-  reviewed_sha256: 39121749563aa2689844dbc7e5c614730789c728a353966f4c2c0bc1876aa83e
+  reviewed_sha256: 4c31579792289f680320d9140ee1f58062299b6cd0d3107dea6f17e26cef3da0
 - path: fork/capsule-store/run-fork.py
   role: implementation
   mode: inline

@@ -55,6 +55,11 @@ pub(crate) struct CheckCache {
     emit_world: Option<(World, Vec<(String, Value)>)>,
     pub(crate) capture_trial: bool,
     pub(crate) pending: Option<Accepted>,
+    source_documents: BTreeMap<String, usize>,
+    source_text: BTreeMap<(String, String), String>,
+    dependency_literals: BTreeMap<String, BTreeSet<String>>,
+    default_literals: BTreeSet<String>,
+    type_literals: BTreeMap<String, BTreeSet<String>>,
 }
 pub(crate) struct Accepted {
     world: World,
@@ -64,6 +69,43 @@ pub(crate) struct Accepted {
 }
 impl Accepted { pub(crate) fn base_revision(&self) -> u64 { self.world.revision - 1 } }
 impl CheckCache {
+    pub(crate) fn document_position(&self, name: &str) -> usize { self.source_documents[name] }
+    pub(crate) fn text_source(&self, locale: &str, key: &str) -> Option<String> {
+        self.source_text.get(&(locale.into(), key.into())).cloned()
+    }
+    pub(crate) fn capsule_source(&self, id: &str) -> Option<(String, Option<usize>)> {
+        let path = &self.held.as_ref()?.1.table("capsule").get(id)?.path;
+        if self.source_documents.contains_key(path) { return Some((path.clone(), None)); }
+        let (name, slot) = path.rsplit_once(".capsules[")?;
+        Some((name.into(), Some(slot.strip_suffix(']')?.parse().ok()?)))
+    }
+    pub(crate) fn trial_sources(&self) -> BTreeSet<String> {
+        self.held.as_ref().unwrap().1.changes.iter().map(|entry| entry.path.clone()).collect()
+    }
+    pub(crate) fn index_sources<'a>(&mut self, documents: impl IntoIterator<Item = &'a (String, Value)>) {
+        let documents: Vec<_> = documents.into_iter().collect();
+        self.source_documents = documents.iter().enumerate().map(|(i,(name,_))| (name.clone(),i)).collect();
+        self.source_text.clear();
+        for (name, doc) in &documents {
+            let (locale, field) = if doc["schema"] == "capsuleer/text@1" { (s(&doc["locale"]), "entries") }
+                else if doc["schema"] == "capsuleer/package@1" { ("en-GB", "text") } else { continue };
+            for (key,_) in entries(&doc[field]) { self.source_text.insert((locale.into(),key.clone()),name.clone()); }
+        }
+        if let Some((_, world)) = &mut self.held {
+            world.text.index_sources(documents.iter().copied());
+            self.default_literals.clear(); self.type_literals.clear(); self.dependency_literals.clear();
+            for entry in world.table("setting").values() { World::literal_names(&entry.value["default"], &mut self.default_literals); }
+            for (id, entry) in world.table("type") {
+                let mut names = BTreeSet::new(); World::literal_names(&entry.value, &mut names);
+                self.type_literals.insert(id.clone(), names);
+            }
+            for (id, entry) in world.table("capsule") {
+                for name in world.literal_reads(&entry.value, &self.default_literals, &self.type_literals) {
+                    self.dependency_literals.entry(name).or_default().insert(id.clone());
+                }
+            }
+        }
+    }
     pub(crate) fn revision(&self) -> Option<u64> { self.held.as_ref().map(|(r,_)| *r) }
     fn accepted(world: World, typed: Arc<types::Typed>, dependencies: BTreeMap<String, BTreeSet<String>>, summary: Option<incremental::Summary>) -> Self {
         let r = world.revision;
@@ -82,49 +124,86 @@ impl CheckCache {
     pub(crate) fn restore(input: &mut Reader<'_>, revision: u64) -> Result<Self, String> {
         let world = World::decode(input)?;
         if world.revision != revision { return Err("saved world revision differs from its binding".into()); }
-        let typed = Codec::decode(input)?; let dependencies = Codec::decode(input)?; let summary: Option<incremental::Summary> = Codec::decode(input)?;
+        let typed: Arc<types::Typed> = Codec::decode(input)?; let dependencies = Codec::decode(input)?; let mut summary: Option<incremental::Summary> = Codec::decode(input)?;
         if summary.as_ref().is_some_and(|s| s.revision != revision) { return Err("saved summary revision differs".into()); }
+        if let Some(summary) = &mut summary { summary.index_labels(&world, &typed); }
         Ok(Self::accepted(world, typed, dependencies, summary))
     }
-    pub(crate) fn advance(&mut self, mut accepted: Accepted, documents: &[(String, Value)], schemas: &Schemas) -> u64 {
+    pub(crate) fn advance(&mut self, mut accepted: Accepted, documents: &[(String, Value)], schemas: &Schemas, delta: &crate::checkpoint::Advance) -> u64 {
         let revision = accepted.world.revision;
         // The previous baseline is obsolete once its accepted trial is installed.
         // Move reusable maps and release its other indexes before rebasing sources.
         let mut previous = std::mem::take(self);
-        let dependencies = previous.dependencies.take();
+        let mut dependencies = previous.dependencies.take().unwrap().1;
+        // Only a changed declaration, or a string whose capsule appears/disappears,
+        // can change this reverse graph. Index potential names too: stored data may
+        // already contain a string naming a capsule this change is about to add.
+        let old_world = &previous.held.as_ref().unwrap().1;
+        let mut units: BTreeSet<String> = delta.deleted.clone();
+        units.extend(delta.capsules.iter().map(|(_,c)| s(&c["id"]).to_string()));
+        let direct = units.clone();
+        for id in &direct {
+            if old_world.table("capsule").get(id).is_some() != accepted.world.table("capsule").get(id).is_some() {
+                units.extend(previous.dependency_literals.get(id).into_iter().flatten().cloned());
+            }
+        }
+        let reads = |world: &World, id: &str| world.table("capsule").get(id)
+            .map(|entry| world.literal_reads(&entry.value, &previous.default_literals, &previous.type_literals)).unwrap_or_default();
+        let mut affected_edges = BTreeSet::new();
+        let mut new_units = BTreeMap::new();
+        for id in &units {
+            affected_edges.extend(old_world.dependency_unit(id, &reads(old_world,id)));
+            let edges = accepted.world.dependency_unit(id, &reads(&accepted.world,id));
+            affected_edges.extend(edges.iter().cloned()); new_units.insert(id.clone(), edges);
+        }
+        for (from,to) in affected_edges {
+            for id in [&from,&to] {
+                if !new_units.contains_key(id) { new_units.insert(id.clone(), accepted.world.dependency_unit(id, &reads(&accepted.world,id))); }
+            }
+            let edge = (from.clone(),to.clone());
+            if new_units[&from].contains(&edge) || new_units[&to].contains(&edge) {
+                dependencies.entry(from).or_default().insert(to);
+            } else if let Some(readers) = dependencies.get_mut(&from) {
+                readers.remove(&to); if readers.is_empty() { dependencies.remove(&from); }
+            }
+        }
+        for id in &direct {
+            let old = reads(old_world,id); let new = reads(&accepted.world,id);
+            for name in old.difference(&new) {
+                let readers = previous.dependency_literals.get_mut(name).unwrap(); readers.remove(id);
+                if readers.is_empty() { previous.dependency_literals.remove(name); }
+            }
+            for name in new.difference(&old) { previous.dependency_literals.entry(name.clone()).or_default().insert(id.clone()); }
+        }
         let summary = previous.summary.take();
         let shortcuts = std::mem::take(&mut previous.shortcuts);
+        let mut source_text = std::mem::take(&mut previous.source_text);
+        let dependency_literals = std::mem::take(&mut previous.dependency_literals);
+        let default_literals = std::mem::take(&mut previous.default_literals);
+        let type_literals = std::mem::take(&mut previous.type_literals);
+        let mut text = std::mem::take(&mut previous.held.as_mut().unwrap().1.text);
         drop(previous);
         // Source names remain those of the materialised world, rather than the
         // trial envelope; future full and incremental diagnostics then agree.
-        let mut text = text::State::default();
-        let mut package = 0;
-        for (name, doc) in documents {
-            text.add(doc, name);
-            if doc["schema"] == "capsuleer/package@1" {
-                let old = &accepted.world.packages[package];
-                if old.value != *doc { Arc::make_mut(&mut accepted.world.packages.0)[package] = Entry { path: name.clone(), value: doc.clone() }; }
-                package += 1;
-            }
-            if doc["schema"] == "capsuleer/capsule@1" {
-                if let Some(e) = accepted.world.tables.get_mut("capsule").unwrap().0.get_mut(s(&doc["id"])) {
-                    if e.path != *name { Arc::make_mut(e).path = name.clone(); }
-                }
-            }
-            for (i, capsule) in list(&doc["capsules"]).iter().enumerate() {
-                if let Some(e) = accepted.world.tables.get_mut("capsule").unwrap().0.get_mut(s(&capsule["id"])) {
-                    let path = format!("{name}.capsules[{i}]");
-                    if e.path != path { Arc::make_mut(e).path = path; }
-                }
+        text.advance(&delta.capsules, &delta.deleted, &delta.text);
+        for entry in Arc::make_mut(&mut accepted.world.packages.0) {
+            if let Some(edit) = delta.edits.get(&entry.path) { edit.apply(&mut entry.value); }
+        }
+        for (path, capsule) in &delta.capsules {
+            if let Some(entry) = accepted.world.tables.get_mut("capsule").unwrap().0.get_mut(s(&capsule["id"])) {
+                if entry.path != *path { Arc::make_mut(entry).path = path.clone(); }
             }
         }
         accepted.world.text = text; accepted.world.changes.clear();
-        let dependencies = if accepted.prose { dependencies.unwrap().1 } else { accepted.world.dependencies() };
         let summary = summary.and_then(|mut summary| {
-            summary.advance(&accepted.world, &accepted.typed, schemas, &accepted.changed, accepted.prose).then_some(summary)
+            summary.advance(&mut accepted.world, &accepted.typed, schemas, &accepted.changed, accepted.prose).then_some(summary)
         });
         *self = Self::accepted(accepted.world, accepted.typed, dependencies, summary);
         self.shortcuts = shortcuts;
+        self.source_documents = documents.iter().enumerate().map(|(i,(name,_))| (name.clone(),i)).collect();
+        for (key, source) in &delta.text_sources { source_text.insert(key.clone(), source.clone()); }
+        self.source_text = source_text;
+        self.dependency_literals = dependency_literals; self.default_literals = default_literals; self.type_literals = type_literals;
         revision
     }
     pub(crate) fn capture_image(&mut self, enabled: bool) {
@@ -278,6 +357,25 @@ impl World {
             Value::Object(items) => for value in items.values() { self.references(value, out); },
             _ => (),
         }
+    }
+    fn literal_names(value: &Value, out: &mut BTreeSet<String>) {
+        match value {
+            Value::String(name) if !name.is_empty() && name.bytes().all(|c| c.is_ascii_alphanumeric() || b"_.-".contains(&c)) => { out.insert(name.clone()); },
+            Value::Array(items) => for value in items { Self::literal_names(value,out); },
+            Value::Object(items) => for value in items.values() { Self::literal_names(value,out); },
+            _ => (),
+        }
+    }
+    fn literal_reads(&self, capsule: &Value, defaults: &BTreeSet<String>, types: &BTreeMap<String, BTreeSet<String>>) -> BTreeSet<String> {
+        let mut names = defaults.clone(); Self::literal_names(capsule, &mut names);
+        if let Some(inherited) = types.get(s(&capsule["type"]["id"])) { names.extend(inherited.iter().cloned()); }
+        names
+    }
+    fn dependency_unit(&self, id: &str, names: &BTreeSet<String>) -> BTreeSet<(String,String)> {
+        let Some(entry) = self.table("capsule").get(id) else { return BTreeSet::new(); };
+        let mut edges: BTreeSet<_> = names.iter().filter(|name| self.table("capsule").get(name).is_some()).map(|name| (name.clone(),id.into())).collect();
+        for (_,other) in self.capsule_refs(&entry.value) { edges.insert((id.into(),other.clone())); edges.insert((other,id.into())); }
+        edges
     }
     fn dependencies(&self) -> BTreeMap<String, BTreeSet<String>> {
         let mut types = BTreeMap::new();
@@ -1720,6 +1818,7 @@ pub fn check(
                 .map(|(path,value)| Entry { path:path.clone(), value:value.clone() }).collect();
             cache.held = Some((revision, held));
         }
+        if cache.capture_trial && cache.source_documents.is_empty() { cache.index_sources(documents[..baseline_count].iter().copied()); }
         if cache.summary.as_ref().is_none_or(|summary| summary.revision != revision) {
             cache.summary = base_typed.as_ref().and_then(|typed| crate::profiled("summary", || incremental::summarise(&w, revision, typed, schemas)));
             *cache.shortcuts.entry(if cache.summary.is_some() { "summary" } else { "summary.refused" }).or_default() += 1;

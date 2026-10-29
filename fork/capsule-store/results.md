@@ -157,7 +157,7 @@ The deferred attempt also completed these smaller-world controls (seconds):
 
 These are retained observations of that attempt's source hashes, not measurements of a later revision.
 
-The [final foreground path](results-checked-session-round1.json), started at `2026-10-29T08:22:59Z`, also removes
+The [earlier foreground path](results-checked-session-round1.json), started at `2026-10-29T08:22:59Z`, also removes
 the redundant environment fingerprint after `advance`. Change sets cannot change catalogue inputs; persistence
 recomputes that fingerprint after commit. It tests 50,000 capsules first to fail early on the target:
 
@@ -168,17 +168,17 @@ recomputes that fingerprint after commit. It tests 50,000 capsules first to fail
 | 3 | 0.548590 | 0.136403 | 0.412067 |
 
 The whole-call median is **0.560302 s**, above the required **0.5 s** target. The driver stops there, so this
-final source revision has no completed refused or restart measurements and no complete measurement matrix.
+source revision has no completed refused or restart measurements and no complete measurement matrix.
 `Session::advance` still walks every source capsule and text entry, rebases source paths and updates the compiler's
 world summaries (`checkpoint.rs` and `resolve.rs`). The store's warm path does no full-world reconstruction or
 full check. Further compiler performance work is outside this ticket's permission to change only the generated
 document names in `checkpoint.rs`. This result does not satisfy ticket 721 or establish ARC-0014 acceptance.
 
-The final offline Wasm artifact is 3,875,698 bytes, SHA-256
+That attempt's offline Wasm artifact is 3,875,698 bytes, SHA-256
 `b9d9190329c2ca1f1d506ab678e98957aebcee46a7b46bbb0f0a0bc7c645abd6`. A lead host probe remains necessary;
 native requested heap or sampled RSS must not be substituted for Wasm linear memory or reducer fuel.
 
-### Continuation: saved-state equivalence blocker
+### Earlier continuation: saved-state equivalence blocker
 
 The continuation from `8c97e2b`, on checkout `d50be9c`, adds
 `advanced_state_bytes_and_next_reports_match_a_rebuilt_world` in the compiler's incremental tests. It independently
@@ -206,3 +206,50 @@ These paths are relative to `crates/capsule-compiler/`. Changing them is outside
 permission for `checkpoint.rs`, the advance path in `resolve.rs`, and `tests/incremental.rs`. No production
 optimization is left in this continuation and no new timing claim is made. The regression and diagnosis are
 retained for a scope amendment; the earlier store implementation and measurement evidence remain intact.
+
+### Incremental advance continuation
+
+The lead extended the scope to the compiler's summary, text and confidentiality helpers. The continuation
+keeps reader lists in rebuild order, updates source paths and text references only for touched capsules,
+and refreshes dependency edges and label contributions for changed declarations and their readers. Source-array
+deletions also rebase the suffix whose positions move. Label node numbers remain stable while the session is
+warm; checkpoint serialization restores the full rebuild's numbering and ordering. Unused node slots are reused
+so insert/delete chains do not retain every historical capsule name.
+
+The retained regression now passes at 500 and 2,000 capsules. Each accepted step has byte-equal saved state
+to the independently rebuilt world, and the subsequent dry and saving reports agree. This supersedes the
+scope blocker above; the earlier failed observations remain evidence of their recorded source revisions.
+
+Offline verification of this continuation passed: the store's six ordinary tests (two measurement/export tests
+ignored), the release Wasm build, the root `cargo test --offline`, all 147 Python script tests and the nine
+host-probe parser/transport tests. The root differential had zero disagreements and took 34.20 s. The new
+Wasm artifact is 4,109,115 bytes, SHA-256
+`cda8a83fbaa4261188c4502a5b642e9feeef659f294338e2b4f7ea4a3343ff59`.
+
+The [incremental-advance observations](results-checked-session-incremental.json), started at
+`2026-10-29T09:18:40Z`, pass the 50,000-capsule warm accepted target:
+
+| Accepted warm run | Whole call (s) | Write, including advance (s) | Checkpoint after commit (s) |
+|---:|---:|---:|---:|
+| 1 | 0.213326 | 0.027584 | 1.320253 |
+| 2 | 0.194078 | 0.026789 | 1.367502 |
+| 3 | 0.199124 | 0.031815 | 1.408364 |
+
+The whole-call median is **0.199124 s**, below the **0.5 s** target. The three runs' requested live-heap peak
+was 2,224,683,137 bytes; sampled RSS was 2,693,550,080-2,694,250,496 bytes. These native figures do not establish
+that the module fits either Fork memory limit. A live host probe is still needed.
+
+All 24 observations completed; the raw file is marked `native_complete: true`. Every observation's report and
+commit/refusal invariants passed. Warm medians are from three runs; each restart control is one observation:
+
+| Capsules | Outcome | Warm median (s) | Restart (s) |
+|---:|---|---:|---:|
+| 2,000 | accepted | 0.021267 | 0.271067 |
+| 2,000 | refused | 0.054336 | 0.293652 |
+| 10,000 | accepted | 0.059161 | 1.143766 |
+| 10,000 | refused | 0.221011 | 1.295155 |
+| 50,000 | accepted | 0.199124 | 4.507236 |
+| 50,000 | refused | 1.103874 | 8.273274 |
+
+Use this completed raw file for the lead's host probe. Native times, requested heap and sampled RSS remain
+observations of the native harness, not Fork fuel or Wasm linear-memory measurements.
