@@ -379,3 +379,13 @@ decisions:
     consequences:
       - Work the lead does directly runs through InterChat - a ticket the lead offers to cap-fast with --seats - so it is reviewed and QA'd like the rest.
       - Terra stays off review and QA verdicts (decision terra_browser_testing).
+  - id: allow_behind_main_with_full_push_checks
+    date: "2026-10-28"
+    title: Allow behind-main pull requests and run full checks on every main push
+    status: accepted
+    context: Capsuleer recorded owner's change in ticket 512's round-two addition at 13:52 GMT on 2026-10-28. PRD/README.md already documents it. On 2026-10-29 the lead checked GitHub's protection API (strict false, Traceability required, administrators included) and the workflow's main-push trigger; memory.yaml's up-to-date statement was stale.
+    decision: Supersede only the up-to-date-branch clause of enforce_traceability_on_main. Pull requests may merge behind main once their required checks and reviews pass. Keep the push-to-main trigger and run every check on those pushes, without path filtering, to detect failures caused by combining merges.
+    consequences:
+      - Traceability remains the required pull-request check and administrators remain covered.
+      - Preserve explicit conflict resolution and integration checks; a clean textual merge is not proof of semantic correctness.
+      - This records the existing choice and observed configuration; this session changed no GitHub protection settings.
