@@ -7863,7 +7863,7 @@ files:
   - id: TST-0011
     reviewed_revision: 4
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
-  reviewed_sha256: 3a389672ab6e826497a69df621486a410c9307cc3c2b9a29dacc94dc6a629545
+  reviewed_sha256: f4d693795f206206f90c92c7b839fa09d4c9f776dc400a6283b5240b23e0c4a5
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -74993,7 +74993,7 @@ files:
   - id: IMP-0013
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 63da09d9b61a6146b86676f602f23449dfa3f3ec4ba3e027be9b04d42a9d6bdd
+  reviewed_sha256: 1173a1ccffb47bf673b634a5829ef81262f6913b7c795b24a41177d08391991a
 - path: scripts/git_hooks.py
   role: implementation
   mode: inline
@@ -75269,6 +75269,90 @@ files:
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   reviewed_sha256: 8b68930c0c202d3e93f6f627e2dcf2e28ea37bd8757b8b8cf5d7065ad28afb91
+- path: scripts/tests/fixtures/release_fixture.py
+  role: test
+  mode: inline
+  reason: Passing and failing unittest fixtures for the release-only failure-log check.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: TST-0010
+    reviewed_revision: 4
+    review_note: Ticket 749 exercises release test execution and refusal.
+  reviewed_sha256: 4e7186c5603d102a7ce7da5bf8235fcf4e15a492836de8e272353eb0fc8c7972
 - path: scripts/tests/git_test_support.py
   role: test
   mode: inline
@@ -75699,7 +75783,7 @@ files:
   - id: TST-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: c4cd82b9a49cc868a81fdc9febe329b1ac745f9c83241d621db9237e58daa408
+  reviewed_sha256: b5b8fb0f6532957588d9f9e529c41d97e267c2aa68d62a80913440c8d50aadd3
 - path: scripts/tests/test_cas_help.py
   role: test
   mode: inline
@@ -76289,7 +76373,7 @@ files:
   - id: IMP-0013
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 3448a2b5135492dfc3520cb2d44c0239c3174ed501805c3bbc145e134829665e
+  reviewed_sha256: 6d932b53011df4f175756e8178ce7af2cc8738c127849e140cb36fca84efb044
 - path: templates/schemas/planning.schema.json
   role: support
   mode: manifest
