@@ -34,4 +34,4 @@ Date: 2026-10-29. Main commit: b8518f85fa005586f108cd4bfc5f67f83c8032cf.
 
 IMP-0028's delivery clauses hold, including its written handovers. TST-0035 remains accepted because the future filled action columns are not yet verified. The app-map display itself is also not yet demonstrated; it is assigned to IMP-0021. This audit does not add product requirements.
 
-The revision 4 status change could not pass traceability within this ticket's scope: `python -B scripts/validate_traceability.py --base origin/main` reported `IMP-0026: stale review of IMP-0028 (reviewed 3, current 4)`. IMP-0026 is outside the two items this ticket permits changing; its review and any other affected links need to be addressed before the revision can pass the gate.
+The first attempt's `python -B scripts/validate_traceability.py --base origin/main` reported `IMP-0026: stale review of IMP-0028 (reviewed 3, current 4)`. The ticket scope was expanded to review dependent links after the status change.

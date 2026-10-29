@@ -7373,9 +7373,8 @@ files:
     reviewed_revision: 1
     review_note: Ticket 108 - origin of the matrix tests the Node steps run.
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Ticket 108 - CI now runs the check that the committed matrix matches what the schemas
-      produce.
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; CI still checks the committed matrix against the schemas.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 108 - contract errors and a stale matrix now fail the required Traceability check.
@@ -9080,9 +9079,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0028 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; the evidence and implemented status leave this planning document
+      unchanged.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed REQ-0050 revision 2; this document carries it.
@@ -9106,8 +9105,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
-    reviewed_revision: 23
-    review_note: Reviewed IMP-0010's link to ARC-0014 revision 4.
+    reviewed_revision: 24
+    review_note: Reviewed the matrix audit status and dependent acknowledgements in document revision 24.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -9154,7 +9153,7 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Reviewed against the Git hook acceptance test.
-  reviewed_sha256: ea2ef1b83c57746ee080ab6b85fe056566a21fc9228ee6aee7ab3cec741e5960
+  reviewed_sha256: b6288f66c37f87cf724bfd85e3a06efb2224ab54ed76997bcd01ae4f0ecb4af5
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -9660,7 +9659,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Audited the acceptance clauses against commands and source.
-  reviewed_sha256: 7084c75583fe1d8e0f31bef2ef721a8770c8b4b966baf6fb75826706fe04d1ec
+  reviewed_sha256: afd583c96ad24166ecb9063625dce3abd848206b08564c6a330082983feedaf3
 - path: PRD/research/scripting-needs.md
   role: support
   mode: inline
@@ -15232,8 +15231,9 @@ files:
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -58968,8 +58968,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -61986,8 +61987,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -62133,8 +62135,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -62235,8 +62238,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -62412,8 +62416,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -62633,8 +62638,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -62854,8 +62860,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -63075,8 +63082,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -65333,8 +65341,9 @@ files:
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -66214,8 +66223,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 477 - how to regenerate and check the capability matrix with capc matrix.
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Ticket 477 - how to regenerate and check the capability matrix with capc matrix.
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; the documented capc matrix commands remain applicable.
   - id: BRN-0017
     reviewed_revision: 2
     review_note: Ticket 477 - an origin of the capability matrix the section documents.
@@ -66472,9 +66481,8 @@ files:
     review_note: Ticket 477 - capc matrix writes the four matrix files, and --check refuses each differing
       file by name.
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Ticket 477 - capc matrix writes the four matrix files, and --check refuses each differing
-      file by name.
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; capc still writes and checks the four matrix files.
   - id: BRN-0017
     reviewed_revision: 2
     review_note: Ticket 477 - an origin of the capability matrix the command writes.
@@ -67287,9 +67295,8 @@ files:
     review_note: Ticket 477 - the library's matrix entry point, generated after the complete checker accepts,
       and the comparison --check uses.
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Ticket 477 - the library's matrix entry point, generated after the complete checker accepts,
-      and the comparison --check uses.
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; the matrix entry point and check remain applicable.
   - id: BRN-0017
     reviewed_revision: 2
     review_note: Ticket 477 - an origin of the capability matrix the library generates.
@@ -67596,8 +67603,8 @@ files:
     reviewed_revision: 4
     review_note: Ticket 477 - generation moves to the compiler before validate.mjs is retired.
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Ticket 477 - generates the views and dead-end report; action columns stay for IMP-0026.
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; the generator and action-column handover remain unchanged.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix this module generates.
@@ -68967,8 +68974,8 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; the matrix test artifact remains applicable.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
@@ -69685,8 +69692,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 477 - the matrix written beside the catalogue is checked against what capc generates.
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Ticket 477 - the check that the committed matrix matches what the schemas produce.
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; the matrix-current check remains applicable.
   - id: TST-0035
     reviewed_revision: 3
     review_note: Ticket 477 - the byte-for-byte regeneration part, through capc; sampled pairings and
