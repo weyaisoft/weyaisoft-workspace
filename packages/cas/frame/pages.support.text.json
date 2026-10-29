@@ -1,0 +1,29 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.support.text",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.help.text.title",
+    "intent": "Explain the purpose of Help.",
+    "description": "This base-locale text introduces the workspace guidance page."
+  },
+  "home": {
+    "capsule": "cas.pages.support",
+    "host": "main"
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1793225742201
+  }
+}

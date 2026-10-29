@@ -6,7 +6,8 @@ it does not read a raw world, evaluate logic or connect to the store.
 
 ## Load an image
 
-Run `npm run dev` from `app/`, then open the URL Vite prints. The default image is `demo-image.json`.
+Run `npm run dev` from `app/`, then open the URL Vite prints. The default image is `cas-image.json`.
+The climate example remains available in the dev server at `/?image=/demo-image.json`.
 To use another emitted file, put it under `app/` and open `/?image=/your-image.json`. A same-origin URL or a
 URL whose server permits browser CORS also works; URL-encode it as the `image` query parameter. Fetch and format
 errors appear as load errors. The reader refuses unknown image formats, mismatched core/setting catalogue
@@ -25,7 +26,7 @@ there is one exact dependency set. The compiler remains responsible for validati
 `?locale=en-GB` selects the image's locale table (the default is `en-GB`). There is no fallback to another locale
 or to raw key text. Missing text is an error inside the capsule that requested it.
 
-`?app=climate.app` selects a compiled root app; otherwise the first app by id is used. Children follow their
+`?app=cas.app` selects CAS's root app; otherwise the first app by id is used. Children follow their
 compiled homes unless their fixed `placement.target` is `capsule-id/host`. Invalid targets show an error at the
 compiled home. Only existing compiled capsules and hosts are accepted. Fixed `placement.shown: false` removes
 a capsule and its subtree, and `placement.order` orders siblings, with id breaking ties. The first placed page
@@ -65,6 +66,45 @@ Values are page pixels: `getBoundingClientRect()` plus the current scroll offset
 outer elements afresh, including capsule errors and compact dock labels. Hidden/unplaced capsules are absent.
 There is no polling or retained geometry. Every registered outer element has `data-capsule-id` and `data-renderer`;
 host wrappers and renderer markup belong to their enclosing capsule. The function is removed on unmount.
+
+## CAS frame
+<!-- trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0028 ARC-0015 IMP-0014 TST-0012 -->
+
+`packages/cas/frame/` contains 22 capsules and their en-GB text table. All capsules belong under `cas.app`.
+`cas.header` is the top bar: the Capsuleer brand, CAS title and Home, Settings and Help tabs. `cas.navigation`
+is the left bar with the same three page entries. The tabs bind to page records; page selection currently uses
+`?page=cas.pages.home`, `?page=cas.pages.settings` or `?page=cas.pages.support` (Help).
+Pages keep their locked catalogue ordering; Home is first in the renderer's existing ID order.
+
+The right bar contains the Notes, Activity and Reference dock. The bottom bar is the workspace status area.
+Only instance values that differ from catalogue/type defaults are written. The effective bar settings are:
+
+| Bar | Edge | Edge order | Thickness (px) | Show | Opens | Closed | Push | Phone |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Header | top | 1 | 72 | always | manual | strip | push | keep |
+| Navigation | left | 4 | 224 | always | selection | rail | push | bottom |
+| Workspace | right | 2 | 264 | hover | selection | hidden | float | hide |
+| Status | bottom | 3 | 40 | slide | manual | strip | float | top |
+
+This part supplies the checked capsules. The current renderer stacks their surfaces; edge layout, opening,
+closing, phone relocation and interactive page/dock selection follow in later renderer work.
+There is no trading content in the CAS package.
+
+From the repository root, check and rebuild the unedited compiler output:
+
+```text
+python -B scripts/cas_pipeline.py
+node packages/cas/emit.mjs
+```
+
+The emit helper prints and runs `cargo run --offline -p capsule-compiler --bin capc -- emit --output
+app/cas-image.json` followed by every JSON file in `packages/cas/frame/`, sorted by filename.
+The image includes the compiler's installed example world as well as CAS; the renderer selects `cas.app`.
+From `app/`, run `node screen-check.mjs cas-image.json` to check CAS at both widths and run the responsiveness gate.
+The screen-check script's no-argument demo remains the climate fixture.
+
+Headless Chrome captures of the default CAS view are [1440 by 900](screenshots/cas-frame-1440x900.png) and
+[375 by 812](screenshots/cas-frame-375x812.png). These show the current stacked surfaces, before part 2's edge layout.
 
 ## Focus and keys
 
@@ -121,7 +161,7 @@ Not supported yet:
   selection.
 - store-backed keymap layers (shared, personal, override) are descriptors in the image and are not read yet.
 
-## Rebuild the demo
+## Rebuild the climate demo
 
 From the repository root:
 
