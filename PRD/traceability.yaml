@@ -3224,7 +3224,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: ea7d5cc71d3664ffd437fe0ba277d05063f5014b18ca5d8275d67c6cdeed47f7
+  reviewed_sha256: cf5d18320c8bbd224001afb646e048cdab0ab143c57806e3534c680c0ed1e046
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -67235,7 +67235,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: d781762769cc8d1e3e64ed5c98202a7b2bf77ce43685a47bf0bfe18b1865d67b
+  reviewed_sha256: 4b4ee884752cf9f1f22dc4b087d576bc3a8a3c3a771f8d92341d77f16373991a
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -73077,7 +73077,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 9799c3d8e5b3bcfa6a7cbae9e779ebcc49f7fc87b7e97880b1a8605b06d76f41
+  reviewed_sha256: null
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -73687,7 +73687,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: c618da2b1977743f24b98bc0ee1f13699bfcccdd3da0d7e5140f762a88b3ead3
+  reviewed_sha256: null
 - path: crates/capsule-runtime/tests/memory.rs
   role: test
   mode: inline
@@ -76864,7 +76864,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: cd737f9106fe4d7e79f2bc178c0eb8812e8dc22597319ad32c3d12b33d336fad
+  reviewed_sha256: 1df4cb2ecbb32ee99a9c880fe175d088be2da281e69e0ac49e30d6742c605d5f
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
