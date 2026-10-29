@@ -1071,3 +1071,20 @@ entries:
       - .claude/skills/capsuleer-lead/SKILL.md sign-off step 4, and an example under pattern github_pr_head_is_the_contract, after sign-offs on 581 and 643 missed inline findings.
     verification:
       - Read back the saved skill text; the Skill Creator validator passed.
+  - date: "2026-10-29"
+    task_id: ticket_719_display_forms
+    summary: The renderer draws the eight declared display forms and expands their errors into readable alerts
+    status: verified
+    changes:
+      - Forms come from resolved placement.display settings, with named built-in glyphs, icon Design tokens and inline text flow. Merged as PR 141 (8f46568).
+      - Failed capsules draw in full rather than clipping an alert inside an icon, control, line, inline, compact, rail or strip form. This does not implement folds, lifecycles or the rest of IMP-0015.
+    verification:
+      - Independent review and QA passed on 715c4e0. QA ran the app build, app and real-browser tests, screen checks at desktop and phone widths, Python regressions and traceability. The error-expansion regression failed against round 2.
+      - The lead checked current-head CI run 40848783255, all prior inline comments and the clean current-head Codex review; answered the resolved alert-clipping finding, signed off and merged through InterChat. Passing gates were not duplicated locally.
+      - Inspected and showed the merged eight-form screenshot. Rust checks were omitted by CI impact selection because the change was confined to the app.
+    evidence:
+      - app/src/forms.tsx
+      - app/src/forms.test.tsx
+      - app/src/forms-browser.test.mjs
+      - app/screenshots/forms-1440x900.png
+      - https://github.com/weyaisoft/Capsuleer/pull/141

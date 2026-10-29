@@ -20,7 +20,7 @@ interchat:
     - D:/Projects/Capsuleer
   lead: Capsuleer
   relief_lead: cap-lead-gpt
-  relief_note: owner instructed cap-lead-gpt to take over on 2026-10-29 after Capsuleer's Claude limit.
+  relief_note: owner reconfirmed cap-lead-gpt as active lead on 2026-10-29 after stale standby replies missed the current lead work. Check live duty and the predecessor's local transcript when duty changes (pattern live_duty_before_standby).
   lead_note: This repo's own Claude Code session is the team lead (join as /interchat join Capsuleer capsuleer); owner is person and co-lead. It acts as lead without being told.
   # Agreed with owner 2026-10-26 (decision dev_team_roles); models and efforts from decision team_balance (2026-10-28). Each seat's brief points at its role skill.
   # Applied by InterChat's lead 2026-10-26 (workers settings revision 179); fallbacks live since revision 191 (Lobby #17).
@@ -91,6 +91,15 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: lead_duty_pairing
+    outcome: Confirm or repair Capsuleer's primary and relief lead pairing so duty changes identify the current lead and provide the predecessor transcript for local catch-up.
+    status: blocked
+    acceptance_check: InterChat confirms the intended pairing and team duty reports it; duty notifications identify the incoming lead and predecessor transcript. The active lead follows current duty instead of repeating a stale standby acknowledgement.
+    evidence:
+      - On 2026-10-29, team duty capsuleer listed Capsuleer, owner and cap-lead-gpt as on_duty with pairs empty. The relief lead resumed on owner's explicit instruction and read the predecessor's local transcript; no transcript contents were posted to InterChat.
+      - Asked InterChat to check the missing pairing/duty metadata in Lobby message 4176. No pairing or account settings were changed by this session.
+    blockers:
+      - InterChat's confirmation of the intended pairing and any required configuration repair.
   - id: cas_schema_revision
     outcome: The schema set carries the experiment fixes and the scripting model (IMP-0022, ARC-0018) - op, event, effect, error and gesture catalogues, change sets, run rules, errors, new data types and ops, variable lifetimes, state machines, and trace, log and test capsules - each enforced by validate.mjs with a valid and a refused example.
     status: in_progress
