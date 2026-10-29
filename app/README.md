@@ -1,4 +1,4 @@
-<!-- trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0036 ARC-0012 IMP-0012 IMP-0013 TST-0011 TST-0020 -->
+<!-- trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0028 REQ-0036 ARC-0012 IMP-0012 IMP-0013 IMP-0014 TST-0011 TST-0012 TST-0020 -->
 # The CAS app
 
 The React and Vite app draws a compiled app image (ARC-0012, IMP-0012). Stage one loads a complete image once;
@@ -30,8 +30,8 @@ or to raw key text. Missing text is an error inside the capsule that requested i
 compiled homes unless their fixed `placement.target` is `capsule-id/host`. Invalid targets show an error at the
 compiled home. Only existing compiled capsules and hosts are accepted. Fixed `placement.shown: false` removes
 a capsule and its subtree, and `placement.order` orders siblings, with id breaking ties. The first placed page
-is shown; `?page=page-id` selects another placed page at load time. A dock shows its first placed child in full
-and its other children as compact labels. Page/tab interaction and persisted selections come later.
+is shown; `?page=page-id` selects another placed page at load time. Bars, docks and page tabs are below;
+persisted selections come later.
 
 Settings resolve the image's fixed catalogue, type and own layers, respecting the compiled off/closed layers.
 Shared, personal and override descriptors are not invented values; subscription-backed layers come later.
@@ -39,6 +39,72 @@ The components draw static labels and host contents, plus declared ports for log
 menu items. Table/chart data sources and control kinds are undecided in the current contracts; this stage does
 not fabricate rows, series, values or actions. Focus and keys are below; logic, menus, pop-outs, drag and drop,
 resize and theme tokens remain later work.
+
+## Frame: bars, docks and pages
+
+`src/frame.tsx` draws the frame from capsule settings (REQ-0028, IMP-0014). The choices made while the app runs
+(the shown page, open bars, dock choices, dragged thicknesses) live in the view and redraw in place, so focus
+stays where it was. They are not saved yet.
+
+When an app's contents include a bar, the app lays them out as a frame: bars on the edge `layout.edge` names,
+`layout.edge_order` 1 nearest the edge, with pages and other capsules in the main area. A bar's open thickness is
+`layout.thickness` (width on the left and right, height on the top and bottom). With `layout.resizable` an open
+bar has a grip on its inner edge; dragging it changes the thickness between `layout.min_thickness` and
+`layout.max_thickness`.
+
+Each bar sits in a slot (the parent's markup) at its ordered place on its edge. The slot holds the bar, or, for a
+bar closed to nothing, its 8 px edge zone, so the zone is exactly where the bar opens.
+
+- `behaviour.show`: `always` is open and never closes; `slide` starts closed and slides between closed and open;
+  `hover` starts closed and opens when the pointer enters its slot (the rail, strip or zone).
+  A slide or hover bar closes when the pointer leaves its slot (bar and zone together, a native `pointerleave`)
+  and when the window loses focus.
+- `behaviour.opens` (slide and hover bars): `manual` opens and closes when the bar's own markup (its heading, rail
+  or strip, not a child capsule) is clicked; `selection` opens when focus enters the bar and closes when it leaves.
+- `behaviour.closed`: `rail` keeps the bar at `layout.min_thickness` with its children in compact form; `strip` is
+  an 8 px edge with nothing in it; `hidden` draws nothing of the bar, only its edge zone; clicking the zone opens
+  the bar.
+
+From the keyboard, the zone is a Tab stop: a button named by the bar's title. Focus, Enter or Space opens the bar
+and moves focus into it, and focus leaving the bar closes it. A bar that opens by hand opens and closes with Enter or
+Space on its own outer element, as with a click. Escape inside an open slide or hover bar closes it. Where a keymap
+binds Escape (CAS's `keymaps.default` binds it to the `close` action), the bar closes on that action's
+`capsule-dispatch`. Page and dock tabs ignore Enter or Space when a keymap binding or pending sequence has already
+taken the key. A bar placed in a dock is one of the dock's children: shown in full when chosen, otherwise a tab.
+A page tab placed in a dock is chosen in the dock and then shows its page. When a bar closes while focus is inside
+it (pointer leaving, Escape, the close action, or the window losing focus), focus goes back to its zone (closed to
+nothing) or to the bar itself (rail or strip), and that focus doesn't reopen it. Focus that moves elsewhere stays
+where it went.
+- `behaviour.push`: `push` takes space beside the main area; `float` lies over it, open or closed.
+- Below 700 px wide, `placement.phone` applies: `keep` leaves the bar on its edge, `hide` removes it (and its
+  edge zone), and `top` or `bottom` moves it to that edge. Widening the window puts it back.
+
+A dock shows one child in full, the first placed one until another is chosen. With `behaviour.tabs` on (the dock
+type's default), the others are compact tabs; with it off, they are 40 px icons showing the start of their title.
+Clicking one, or Enter or Space on it, shows that one instead.
+
+A tab whose family binds a record whose key is the id of a page placed in the root app switches pages: clicking it
+(or Enter or Space) shows that page, and only the selected page is drawn. Every tab for that page is marked
+selected (`data-selected`, `aria-current="page"`), whether it is in the header or the navigation. A tab bound to any
+other record is a plain tab. A bad bar setting is an error at that bar; the rest of the frame still draws.
+
+Unit tests (`src/frame.test.tsx`) use `src/fixtures/frame.ts`, a small image in the shape of CAS's frame capsules
+built with the same helpers as `App.test.tsx`. `frame-browser.test.mjs` (run by `npm test`) builds the app into a
+temporary folder and drives the headless browser the screen check uses, at 1440 px. On each edge, with CAS's bars
+taken off, a hover bar ordered second and closed to nothing, a rail or a strip opens when the pointer enters its
+trigger. The trigger is where the bar opens. The bar closes when the pointer leaves the app, which runs in a frame
+inside a larger page so the pointer can really leave it. These checks still need a person at a real browser:
+- dragging a grip resizes the bar smoothly, and the bar stops at its min and max thickness;
+- hover bars feel right under a real mouse, and a slide bar animates between its forms;
+- at 375 px wide, bars set to `top` or `bottom` move there, `hide` bars are gone, and the page has no horizontal
+  overflow;
+- floating bars lie over the page without moving it.
+
+The screen check expects bars as they are first drawn. A bar shown always is open. A slide or hover bar closed to a
+rail is expected with its children in compact form, a strip with nothing inside, and one closed to nothing is
+expected absent, with everything in it. Below 700 px a bar that `placement.phone` hides is expected absent too.
+Every other check is unchanged. CAS's `cas.bar.right` (hover, closed to nothing, hidden on phones) is absent at
+both widths.
 
 ## Registry and input contracts
 
@@ -111,7 +177,8 @@ Headless Chrome captures of the default CAS view are [1440 by 900](screenshots/c
 `src/keys.ts` attaches one controller to the drawn app. Every drawn capsule's outer element can take focus and
 nothing else is made focusable. Tab and Shift+Tab move through the drawn capsules in document order, which is
 placement order, wrapping at either end; capsules that are not displayed are skipped. Focus that lands inside a
-capsule's markup moves to the capsule. The focused capsule has a blue outline.
+capsule's markup moves to the capsule. The focused capsule has a blue outline. The one exception is a frame control
+marked `data-focus-stop` (a closed bar's edge zone): it is a Tab stop in document order and keeps its focus.
 
 Bindings come only from keymap capsules in the image: `keymaps.default` is always active, and each drawn capsule
 adds the keymap its `interaction.keymap` resolves to (the fixed layers, as for every setting; `off` adds none).

@@ -1,4 +1,4 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0036 ARC-0012 IMP-0013 TST-0011 TST-0020
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0028 REQ-0036 ARC-0012 IMP-0013 IMP-0014 TST-0011 TST-0012 TST-0020
 // Run from app/: node screen-check.mjs [--faults] [image.json ...]
 import { readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
@@ -90,17 +90,31 @@ try {
         const key = `${where.parent}/${where.host}`, list = children.get(key) ?? []
         list.push({ id, order: where.order }); children.set(key, list)
       }
+      // Bars follow the renderer's first-draw rules (src/frame.tsx): shown always is open; slide and hover start
+      // closed, to a rail (children compact), a strip (nothing inside) or nothing; placement.phone hide removes a bar
+      // below 700 px. A setting the type turns off takes the catalogue default, as there.
+      const barForm = capsule => {
+        if (innerWidth < 700 && setting(capsule, 'placement.phone') === 'hide') return undefined
+        if ((setting(capsule, 'behaviour.show') ?? 'always') === 'always') return 'full'
+        const closed = setting(capsule, 'behaviour.closed') ?? 'rail'
+        return closed === 'hidden' ? undefined : closed
+      }
       const expected = new Set()
-      function visit(id, compact = false) {
+      function visit(id, form = 'full') {
         if (expected.has(id)) throw Error(`${id}: repeated placement or cycle`)
         expected.add(id)
-        if (compact) return
+        if (form === 'compact' || form === 'strip') return
         for (const [key, items] of children) if (key.startsWith(`${id}/`)) {
           items.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id, 'en'))
           const pages = items.filter(item => capsules[item.id].renderer === 'page')
           const selected = pages[0]?.id
           const visible = capsules[id].renderer === 'app' ? items.filter(item => capsules[item.id].renderer !== 'page' || item.id === selected) : items
-          visible.forEach((item, index) => visit(item.id, capsules[id].renderer === 'dock' && index !== 0))
+          visible.forEach((item, index) => {
+            const child = capsules[item.id]
+            const shape = form === 'rail' ? 'compact' : child.renderer === 'bar' ? barForm(child) :
+              capsules[id].renderer === 'dock' && index !== 0 ? 'compact' : 'full'
+            if (shape) visit(item.id, shape)
+          })
         }
       }
       if (setting(capsules[root], 'placement.shown') !== false) visit(root)
