@@ -11,8 +11,10 @@ repository:
   required_checks_enforced: true
   required_check: Traceability
   required_check_app: github-actions
-  enforcement_note: Matches App_Shell. main requires an up-to-date pull request and the Traceability check
-    from GitHub Actions. Rules apply to administrators; force pushes and branch deletion are disabled.
+  up_to_date_branch_required: false
+  enforcement_note: main requires the Traceability check, including for administrators. owner disabled the
+    up-to-date branch requirement on 2026-10-28 (ticket 512, decision allow_behind_main_with_full_push_checks).
+    The workflow runs full checks on pushes to main; PR checks remain selected by impact.
 interchat:
   team: capsuleer
   bus: interchat-capsuleer

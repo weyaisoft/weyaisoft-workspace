@@ -1088,3 +1088,20 @@ entries:
       - app/src/forms-browser.test.mjs
       - app/screenshots/forms-1440x900.png
       - https://github.com/weyaisoft/Capsuleer/pull/141
+  - date: "2026-10-29"
+    task_id: ticket_725_generated_manual
+    summary: capc generates the catalogue and capsule manual and refuses stale output
+    status: verified
+    changes:
+      - Add capc manual, sorted catalogue and capsule sections, family text fallback, unresolved-key refusals and a byte-exact --check. The committed manual is pinned to LF with one final newline. Merged as PR 143 (3fc7828).
+      - Resolve the main integration conflict while preserving the reviewed implementation; CI checks the committed manual beside the capability matrix.
+    verification:
+      - Independent review and QA passed on integrated head 008a3ea. QA covered manual content, stable ordering, family fallback, current/stale checks, unresolved keys, core.autocrlf=true, the full offline Cargo suite, Python regressions and traceability. The differential had zero disagreements in 33.69 seconds.
+      - The lead verified QA handoff 24668, required CI run 40852462559 and current-head Codex review with no inline findings, then signed off and merged through InterChat. Passing stage checks were not duplicated locally.
+    evidence:
+      - crates/capsule-compiler/tests/manual.rs
+      - packages/cas/manual.md
+      - packages/cas/README.md
+      - https://github.com/weyaisoft/Capsuleer/pull/143
+    remaining_work:
+      - In-app manual display remains outside this ticket's scope.

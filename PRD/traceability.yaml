@@ -7439,7 +7439,19 @@ files:
   - id: TST-0011
     reviewed_revision: 4
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
-  reviewed_sha256: 588f530486929568dc9ec8aa88c11b901a3fc32344132701fb8df62248face5d
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  reviewed_sha256: a6c236c829a6f588b0a5678ced60f364e63a7d0674fba9909c56fa91756e510f
 - path: .gitignore
   role: support
   mode: inline
@@ -65268,7 +65280,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: a715d5d9789b6be468e0a822ddd1f2e8db42a6e3c931a4427b93a44cc1ffa3a0
+  reviewed_sha256: a953260b3daba16e28bce6e5a941819f140cb82bd523abfa4ddd0d3c049bddf7
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -66385,7 +66397,31 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the command writes.
-  reviewed_sha256: 01c944735ae017bd99b427fe68651648868eeb0286bd19148a1547231d952939
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  reviewed_sha256: cf070705530690680c465ff29c09df668de7954213823de51b82c0c6fb8f98c6
 - path: crates/capsule-compiler/src/canonical.rs
   role: implementation
   mode: inline
@@ -67173,7 +67209,28 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the library generates.
-  reviewed_sha256: 9d82fdd3075cd84bec348f88fb3174e35298b70868d2ea0affe600377bbcc058
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  reviewed_sha256: 1da4b13f1686da2bb836094539892406d346b410f550033e565a92c3c39d055c
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -67300,6 +67357,105 @@ files:
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
   reviewed_sha256: 5ad68fda78a762715b30c1706493a4f27999ed24a3b172ca83ad8efeb8a7d106
+- path: crates/capsule-compiler/src/manual.rs
+  role: implementation
+  mode: inline
+  reason: Generates the manual from the checked catalogue and capsule files.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  reviewed_sha256: db77778fe9c3d55d80029c7a02f317d570660954b7a316a32414e647bec46d07
 - path: crates/capsule-compiler/src/matrix.rs
   role: implementation
   mode: inline
@@ -69312,6 +69468,108 @@ files:
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
   reviewed_sha256: 6ff6ec9352d5057ff2dfb8c573dff8bbc5117269165c17da25583cd8fbe14516
+- path: crates/capsule-compiler/tests/manual.rs
+  role: test
+  mode: inline
+  reason: Checks manual content, refusals and stale output.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  reviewed_sha256: e9a9ed9ce0fe3ea215226cc563bf56b5af09e8ab72851132b0089f02e50c1c3e
 - path: crates/capsule-compiler/tests/matrix.rs
   role: test
   mode: inline
@@ -71317,7 +71575,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 5f57437c05a1a9bfe8037af7a9b73d892149948a052a9c290ccb2ce1e1921bbd
+  reviewed_sha256: e783c2c1900dea07d39384ce0a2116e764c9e649cf6c8a790e3e285710d998ca
 - path: fork/.cargo/config.toml
   role: implementation
   mode: inline
@@ -72904,7 +73162,208 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 447928571bc637633c03039b0b1f724540fc2e8b490921a685f2a04f38625c93
+  reviewed_sha256: 722553843954f23ca62fea1f7f66e78c6a70f53ba5d7320e7a60a55900836c80
+- path: packages/cas/.gitattributes
+  role: support
+  mode: inline
+  reason: Keep the generated manual byte-identical in every checkout.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  reviewed_sha256: 0e59012494f83c18f229ed30c2e6c9047f133d13b07d693d80dd188768759dd9
+- path: packages/cas/README.md
+  role: support
+  mode: inline
+  reason: Documents the manual generation and check command.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  reviewed_sha256: a73dd8e52da96f683ffe1677525422a2545dabda61bc9619a59a1c5f31427e4a
 - path: packages/cas/emit.mjs
   role: support
   mode: inline
@@ -75442,6 +75901,140 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 2c1b021e0317b8d4c97d86f038375deb0fa357563997387166b217088ca65b56
+- path: packages/cas/manual.md
+  role: support
+  mode: generated
+  reason: Generated with cargo run --offline -p capsule-compiler --bin capc -- manual --output packages/cas/manual.md
+    $(find packages/cas/frame -maxdepth 1 -type f -name '*.json' ! -name 'text.en-GB.json' | LC_ALL=C
+    sort).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  generated_from:
+  - crates/capsule-compiler/src/manual.rs
+  - crates/capsule-compiler/src/bin/capc.rs
+  - crates/capsule-compiler/src/lib.rs
+  - crates/capsule-compiler/src/emit.rs
+  - capsuleer-schemas/catalogue/core.json
+  - capsuleer-schemas/catalogue/text.en-GB.json
+  - packages/cas/frame/app.json
+  - packages/cas/frame/bar.bottom.json
+  - packages/cas/frame/bar.right.json
+  - packages/cas/frame/dock.activity.json
+  - packages/cas/frame/dock.json
+  - packages/cas/frame/dock.notes.json
+  - packages/cas/frame/dock.reference.json
+  - packages/cas/frame/header.help.json
+  - packages/cas/frame/header.home.json
+  - packages/cas/frame/header.json
+  - packages/cas/frame/header.settings.json
+  - packages/cas/frame/header.title.json
+  - packages/cas/frame/navigation.help.json
+  - packages/cas/frame/navigation.home.json
+  - packages/cas/frame/navigation.json
+  - packages/cas/frame/navigation.settings.json
+  - packages/cas/frame/pages.home.json
+  - packages/cas/frame/pages.home.text.json
+  - packages/cas/frame/pages.settings.json
+  - packages/cas/frame/pages.settings.text.json
+  - packages/cas/frame/pages.support.json
+  - packages/cas/frame/pages.support.text.json
+  - packages/cas/frame/text.en-GB.json
+  reviewed_sha256: 0649996e23c3412a8047f44c1bb1c2f05f7b5f1e9b398664a74022bf40cfd1a0
 - path: patterns.yaml
   role: support
   mode: inline
