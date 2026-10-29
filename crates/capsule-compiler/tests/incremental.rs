@@ -35,6 +35,77 @@ fn generated(size: usize) -> (PathBuf, Options) {
 }
 
 #[test]
+fn loaded_catalogue_metadata_keeps_full_refusals() {
+    let mut session = Session::new(&Options::default());
+    assert!(session.check_documents(&[],0).accepted());
+    let before = session.save_state(0).unwrap();
+    let bad = json!({"schema":"capsuleer/package@1","name":"loadprobe","version":"1.0.0","publisher":"Load regression",
+        "requires":{"schema_versions":{},"renderers":[]},"units":[{"id":"outside","dimension":"count","scale":"1"}]}).to_string();
+    let expected = report(rebuild_with(&session,&[("load-metadata".into(),bad.clone())]).check_documents(&[],0));
+    assert_eq!(expected["accepted"],false,"{expected}");
+    assert_eq!(report(session.load_documents(&[("load-metadata",&bad)],0)),expected);
+    assert!(session.save_state(0).unwrap() == before);
+}
+
+#[test]
+fn dependency_complete_loads_match_full_state_and_refusals() {
+    for size in [500, 2000] {
+        let (_, options) = generated(size);
+        let mut batched = Session::new(&options);
+        assert!(batched.check_documents(&[], 0).accepted());
+        for path in &options.inputs {
+            let text = fs::read_to_string(path).unwrap();
+            let name = path.display().to_string();
+            let checked = batched.load_documents(&[(&name, &text)], 0);
+            assert!(checked.accepted(), "N={size}: {}", report(checked));
+            let bytes = batched.save_state(0).unwrap();
+            batched = Session::restore_state(&bytes, &batched.state_binding(0)).unwrap();
+        }
+        let mut full = Session::with_world(&options);
+        assert_eq!(report(batched.check_documents(&[],0)), report(full.check_documents(&[],0)));
+        let a = batched.save_state(0).unwrap();
+        let b = full.save_state(0).unwrap();
+        assert!(a == b, "N={size}: state lengths {} / {}, first difference {:?}", a.len(), b.len(), a.iter().zip(&b).position(|(a,b)| a != b));
+        let mut cycles = vec![];
+        for (id,other) in [("loadcycle.a","loadcycle.b"),("loadcycle.b","loadcycle.a")] {
+            let mut c = example("monitor.damp.minimum");
+            c["id"] = json!(id);
+            c["logic"]["op"] = json!({"name":"const","value_type":{"kind":"ref","to":"capsule"},"value":other});
+            c["ports"][0]["value_type"] = json!({"kind":"ref","to":"capsule"});
+            cycles.push((format!("{id}.json"),c.to_string()));
+        }
+        let checked = batched.load_documents(&document_pairs(&cycles),0);
+        assert!(checked.accepted(),"{}",report(checked));
+        let mut source = full.world_documents(); source.extend(cycles);
+        let schemas: Vec<_> = json_paths(&options.root.join("schemas")).into_iter().filter(|p| p.file_name().unwrap() != "index.json")
+            .map(|p| (p.file_name().unwrap().to_string_lossy().into_owned(),fs::read_to_string(p).unwrap())).collect();
+        let index = fs::read_to_string(options.root.join("schemas/index.json")).unwrap();
+        let mut rebuilt = Session::from_documents(&document_pairs(&schemas),&index,&document_pairs(&source));
+        assert_eq!(report(batched.check_documents(&[],0)),report(rebuilt.check_documents(&[],0)));
+        assert!(batched.save_state(0).unwrap() == rebuilt.save_state(0).unwrap());
+        let mut bad: Value = serde_json::from_str(&fs::read_to_string(&options.inputs[0]).unwrap()).unwrap();
+        bad["capsules"][0]["type"]["id"] = json!("absent_load_type");
+        let mut prefix = Session::new(&options);
+        assert!(prefix.check_documents(&[],0).accepted());
+        let before = prefix.save_state(0).unwrap();
+        let bad = bad.to_string();
+        let expected = report(rebuild_with(&prefix,&[("bad-load".into(),bad.clone())]).check_documents(&[],0));
+        let actual = report(prefix.load_documents(&[("bad-load", &bad)], 0));
+        assert_eq!(actual, expected);
+        assert!(prefix.save_state(0).unwrap() == before);
+    }
+}
+
+fn rebuild_with(session: &Session, extra: &[(String,String)]) -> Session {
+    let root = Options::default().root;
+    let schemas: Vec<_> = json_paths(&root.join("schemas")).into_iter().filter(|p| p.file_name().unwrap() != "index.json")
+        .map(|p| (p.file_name().unwrap().to_string_lossy().into_owned(),fs::read_to_string(p).unwrap())).collect();
+    let index = fs::read_to_string(root.join("schemas/index.json")).unwrap();
+    let mut docs = session.world_documents(); docs.extend_from_slice(extra);
+    Session::from_documents(&document_pairs(&schemas),&index,&document_pairs(&docs))
+}
+
+#[test]
 fn generated_change_sets_match_full_reports_in_order() {
     for size in [500, 2000] {
         let (output, options) = generated(size);

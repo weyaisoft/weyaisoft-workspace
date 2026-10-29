@@ -77,7 +77,12 @@ impl Meter for Timers {
 }
 #[reducer]
 pub fn load_world_batch(ctx: &ReducerContext, batch: String, finish: bool) -> Result<(),String> {
-    super::load_world_batch(&mut Tables(ctx), &batch, finish)
+    log::info!("S4_LOAD_BEGIN {}",json!({"linear_bytes":linear_bytes()}));
+    let total = LogStopwatch::new("s4/load");
+    let outcome = super::load_world_batch(&mut Tables(ctx), &batch, finish);
+    drop(total);
+    log::info!("S4_LOAD_END {}",json!({"accepted":outcome.is_ok(),"linear_bytes":linear_bytes()}));
+    outcome
 }
 #[reducer]
 pub fn apply_change_set(ctx: &ReducerContext, name: String, change_set: String) -> Result<(),String> {

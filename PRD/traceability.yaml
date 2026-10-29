@@ -68491,7 +68491,8 @@ files:
     source names at save/restore and generated-name collisions before mutation. Round 5 records actual
     source documents and member slots separately from rendered diagnostic paths for each touched capsule.
     Ticket 852 includes contrast.rs in the compiler fingerprint so contrast rule changes invalidate saved
-    checked state.
+    checked state. Ticket 990 appends checked dependency batches at the existing revision and preserves
+    refused-prefix bytes.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -68619,7 +68620,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
-  reviewed_sha256: f73b98a8eaa1b0f691eea5a73cb9e3e26285f172876123ec8af2be4e102162d1
+  reviewed_sha256: b72088ee4b58b866ce010b7469f1d232d8daa348284e36caeeceff973972744e
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -69152,7 +69153,8 @@ files:
   role: implementation
   mode: inline
   reason: Ticket 721 - keep readers in full-rebuild order and update affected units through reverse reader
-    indexes without reconstructing the world's label base.
+    indexes without reconstructing the world's label base. Ticket 990 records newly loaded metadata units
+    and reuses catalogue rules for affected capsule units.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -69217,7 +69219,7 @@ files:
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
-  reviewed_sha256: 8a9f494dbbc850f16093e534bec3b8161a6ad38c7b4ecf6f0843310420c4ef20
+  reviewed_sha256: 1762ae76371f35414f095760b2e6848049df341397717751ed490e6ce3984069
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
@@ -69958,7 +69960,8 @@ files:
     shifted positions after deletion; cold initialization and restore still rebuild ephemeral indexes
     once. Round 4 exposes indexed source positions for collision preflight without scanning the world.
     Round 5 builds mutation identities from document structure and updates only touched or shifted members.
-    Ticket 852 registers the shared contrast module.
+    Ticket 852 registers the shared contrast module. Ticket 990 shares incremental trial checking and
+    advance with revision-preserving load batches.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -70154,7 +70157,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 926e61e796afba127c3c0e5d7fecb5a4d8c2572be82de58b83b7cfcaca0143af
+  reviewed_sha256: 64b12d35d0223057777bc21fdd62eb013113429e7b2e6e5d7698187a88e31e1b
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -72201,6 +72204,8 @@ files:
     and edits after source positions shift. Round 4 refuses duplicate packages before a replacement and
     preserves session bytes on generated capsule/text source-name collisions. Round 5 covers alias-shaped
     names in both input orders, member deletion and slot shifts, independent rebuilds and byte-equal restores.
+    Ticket 990 compares loaded prefixes, reference cycles, refused metadata and full checkpoints at 500
+    and 2000 capsules.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -72314,7 +72319,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 22e82bfba00d7bf2b0bf4db4a928dc92cb476a3bb5e28124822a09665c380781
+  reviewed_sha256: affb2069f970c6937dfd2dc8a93c7df4dae5e0a6349c2643f30f2cb331e44332
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline
@@ -74764,7 +74769,8 @@ files:
   mode: inline
   reason: S4 reducer contract, offline commands, checked-session evidence and the lead-only host probe.
     Ticket 721 round 3 points to the complete integrated-source matrix and explains normalized hashes.
-    Round 4 documents source-name uniqueness and the scope of the limited warm accepted recheck.
+    Round 4 documents source-name uniqueness and the scope of the limited warm accepted recheck. Ticket
+    990 documents numbered dependency batches, prefix checkpoints and the build-95 probe.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -74846,7 +74852,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
-  reviewed_sha256: 65864c288d7420043029e82d267ade101ab97b86504e5cd4fb3b5f413bf8e95f
+  reviewed_sha256: 49d256afae97a5b0069e4b988d07bf96890605a25a73125e3d6abf211f4856a9
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -74918,7 +74924,8 @@ files:
   mode: inline
   reason: S4 native call timing, per-phase heap and sampled RSS with retained observations. Ticket 721
     round 3 records CRLF-normalized source hashes and refuses completion if measured sources change. Round
-    4 adds an explicitly limited three-run warm accepted check after write-path repairs.
+    4 adds an explicitly limited three-run warm accepted check after write-path repairs. Ticket 990 retains
+    each completed load-call timing and heap peak with source and input identities.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -74980,7 +74987,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 550 - S4 native call timing, per-phase heap and sampled RSS with retained observations.
-  reviewed_sha256: bd543a6a74376ebf2c20f6b82d333d0dd268b304ac86e994242723d602c5392c
+  reviewed_sha256: 241c536b83af5f75012fbfda2d932871d90423a61f54513c39b8908245253bc3
 - path: fork/capsule-store/results-checked-session-deferred.json
   role: support
   mode: generated
@@ -76110,7 +76117,8 @@ files:
   role: implementation
   mode: inline
   reason: S4 probe with disposable CLI config, bounded UTF-8 source chunks and comparisons against both
-    memory limits.
+    memory limits. Ticket 990 transports dependency batches and defaults to build 95, 2 GiB, with optional
+    one-size probing.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76192,13 +76200,14 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 lead-only build-94 probe, preserved databases and appended timer and
       memory evidence.
-  reviewed_sha256: 553a2c4d0902b12958bc5baf2cb5f39a23d53d423f04490e907bb279fc2b0dfc
+  reviewed_sha256: 92a4e28ee0f0ab52530637ea4372e4fd538388ea1767a476899b33cd0b50d9f8
 - path: fork/capsule-store/src/lib.rs
   role: implementation
   mode: inline
   reason: S4 checked-world tables, sealed/chunked source loading and atomic capsule/text change-set logic.
     Ticket 721 round 4 refuses duplicate loader names before writes and retains the warm session on an
-    advance refusal.
+    advance refusal. Ticket 990 atomically commits checked prefixes, rejects missing batches and seals
+    without a full-world check.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76280,7 +76289,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 550 - S4 checked-world tables, sealed batch loading and atomic capsule/text change-set
       logic.
-  reviewed_sha256: 1fabe5919a01106508dab80d262b862506765c48a7036057d9f95668a17a4653
+  reviewed_sha256: 2c7a382aade238a06989e16c8fa8e07140f1911c215f258211bec05e7cba1fa1
 - path: app/vendor/npm
   role: support
   mode: vendored
@@ -76396,6 +76405,7 @@ files:
   role: implementation
   mode: inline
   reason: S4 Fork tables, transactional reducer adapters, host timers and linear-memory observations.
+    Ticket 990 records load-call spans and linear memory for the lead's build-95 probe.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76477,11 +76487,12 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 Fork tables, transactional reducer adapters, host timers and linear-memory
       observations.
-  reviewed_sha256: f4dab1cf973a57e29b9f8a91a87fb7812b6c447661883af26853f2756f7dcca2
+  reviewed_sha256: 7feb92a53f98b4b68154f3486a5b4fec22db5bfaa414dc246a82de8ff7d280c5
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
-  reason: S4 native table model and injected transaction rollback for the shared reducer logic.
+  reason: S4 native table model and injected transaction rollback for the shared reducer logic. Ticket
+    990 plans dependency-closed source ranges outside the module while preserving document order.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76563,11 +76574,12 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 native table model and injected transaction rollback for the shared reducer
       logic.
-  reviewed_sha256: d69fed7154b44ae0b114742e61c0c2f6cc030fff8b47abd60f3e9cb11a79423e
+  reviewed_sha256: fdc798e647de84ee65082f797b3195afb21ce413ada16a4300c987643f219a54
 - path: fork/capsule-store/test_probe.py
   role: test
   mode: inline
-  reason: S4 host-log parser controls for complete spans, refusals, malformed logs and traps.
+  reason: S4 host-log parser controls for complete spans, refusals, malformed logs and traps. Ticket 990
+    covers numbered Unicode batch transport and final-batch sealing.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76653,7 +76665,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 host-log parser controls for complete spans, refusals, malformed logs
       and traps.
-  reviewed_sha256: 193f3a64b187b9c9d4cc9d5dc50ef82ec7ba1ff767bcb8d6daa2b6b6a52f5def
+  reviewed_sha256: 48587ccb98e20e7d4a9d63ab41196bcbe63484d1167bbd633db061e6a5fc1e43
 - path: fork/capsule-store/tests/spike.rs
   role: test
   mode: inline
@@ -76661,6 +76673,8 @@ files:
     721 round 4 covers duplicate names within/across batches and chunks, generated-name collisions, unchanged
     table rows and the retained warm session. Round 5 compares alias-shaped source application and restart
     chains against independent table documents and byte-equal full-world checkpoints in both input orders.
+    Ticket 990 verifies ordered loading, cycles, missing batches, restart, rollback and per-call load
+    measurements.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76746,7 +76760,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 compiler report equivalence, atomic writes, dry runs and isolated native
       measurements.
-  reviewed_sha256: 260f02c766698a0b9c52b2990b9dd0650db5bd168e7c0d80173b3626e9f94cfa
+  reviewed_sha256: abd78b4d11ef28ef28d2ed99d826c43ef8b1405118f8621a6ac5666366674da7
 - path: fork/vendor
   role: support
   mode: vendored

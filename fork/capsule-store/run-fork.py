@@ -15,7 +15,7 @@ from urllib.request import Request, urlopen
 spec = importlib.util.spec_from_file_location('s4_measure', Path(__file__).with_name('measure.py'))
 native = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(native)
-DEFAULT_CLI = Path('E:/Fork/releases/v2.7.0-caphost-build94-r1/bin/spacetimedb-cli.exe')
+DEFAULT_CLI = Path('E:/Fork/releases/v2.7.0-modmem-build95-r1/bin/spacetimedb-cli.exe')
 # Below build 94's default 1 MiB request-body limit, including JSON escaping.
 DEFAULT_LOAD_BYTES = 512 * 1024
 TIMER = re.compile(r'Timing span "s4/(read|check|write|total)": ([0-9]+(?:\.[0-9]+)?)(ns|µs|μs|us|ms|s)')
@@ -89,6 +89,37 @@ def load_requests(documents, max_bytes=DEFAULT_LOAD_BYTES):
             position += low
 
 
+def ordered_load_requests(batches, max_bytes=DEFAULT_LOAD_BYTES):
+    """Transport the native loader's dependency batches without splitting a checked unit."""
+    for sequence, documents in enumerate(batches):
+        final = sequence + 1 == len(batches)
+        envelope = {'sequence': sequence, 'total': len(batches), 'documents': documents}
+        whole = [json.dumps(envelope), final]
+        if len(request_body(whole)) <= max_bytes:
+            yield whole
+            continue
+        text = json.dumps(documents)
+        position, offset = 0, 0
+        while position < len(text):
+            def arguments(length):
+                last = position + length == len(text)
+                chunk = dict(sequence=sequence, total=len(batches), offset=offset,
+                             text=text[position:position + length], last=last)
+                return [json.dumps(chunk), final and last]
+            low, high = 0, min(len(text) - position, max_bytes)
+            while low < high:
+                middle = (low + high + 1) // 2
+                if len(request_body(arguments(middle))) <= max_bytes:
+                    low = middle
+                else:
+                    high = middle - 1
+            if not low:
+                raise ValueError('load-byte limit cannot fit the numbered chunk header and one character')
+            yield arguments(low)
+            offset += len(text[position:position + low].encode('utf-8'))
+            position += low
+
+
 def request(server, route, args=None):
     payload = None if args is None else request_body(args)
     req = Request(server + route, data=payload, headers={'Content-Type': 'application/json'})
@@ -130,7 +161,7 @@ def run_isolated(args, config_path):
         raise ValueError('prefix must contain lowercase letters, digits and hyphens')
     path = args.results.resolve()
     data = json.loads(path.read_text(encoding='utf-8'))
-    if not data.get('native_complete'):
+    if not (data.get('native_complete') or data.get('load_complete')):
         raise ValueError('complete the native measurements before the host probe')
     native.command(['cargo', 'build', '--release', '--offline', '--target', 'wasm32-unknown-unknown'])
     wasm = native.HERE / 'target/wasm32-unknown-unknown/release/capsule_store.wasm'
@@ -142,7 +173,8 @@ def run_isolated(args, config_path):
                   'server': server, 'linear_memory_limit_bytes': args.memory_limit_gib * 1073741824,
                   'max_load_request_bytes': args.max_load_bytes}
     try:
-        for size in native.SIZES:
+        sizes = (args.capsules,) if getattr(args, 'capsules', None) is not None else native.SIZES
+        for size in sizes:
             directory = native.fixture(executable, size)
             fixture = json.loads((directory / 'fixture.json').read_text(encoding='utf-8'))
             for run in range(1, 4):
@@ -153,14 +185,18 @@ def run_isolated(args, config_path):
                     raise RuntimeError(f'refusing to publish over {database}: identity lookup returned {status}')
                 cli('publish', '--no-config', '--server', server,
                     '--bin-path', wasm, '--yes=skip-login', database)
-                for batch in load_requests(fixture['documents'], args.max_load_bytes):
-                    status, body, _ = request(server, route + '/call/load_world_batch',
+                for batch in ordered_load_requests(fixture['load_batches'], args.max_load_bytes):
+                    started = time.perf_counter()
+                    status, body, headers = request(server, route + '/call/load_world_batch',
                                               batch)
+                    wire = json.loads(batch[0])
+                    data.setdefault('fork_load', []).append(dict(database=database,size=size,run=run,
+                        sequence=wire['sequence'],offset=wire.get('offset'),finish=batch[1],
+                        http_status=status,response_body=body,execution_headers=headers,
+                        client_wall_seconds=time.perf_counter()-started))
+                    native.save(path,data)
                     if status != 200:
                         raise RuntimeError(f'loading {database} failed ({status}): {body}')
-                status, body, _ = request(server, route + '/call/load_world_batch', ['[]', True])
-                if status != 200:
-                    raise RuntimeError(f'final world check failed ({status}): {body}')
                 # The refusal leaves revision zero intact, so both probes see the same held world.
                 for kind in ('refused', 'accepted'):
                     started = time.perf_counter()
@@ -190,7 +226,7 @@ def run_isolated(args, config_path):
                     row['verified'] = True
                     native.save(path, data)
                     print(json.dumps({k: row[k] for k in ('database', 'kind', 'peak_linear_memory_bytes', 'phases_seconds')}), flush=True)
-        data['fork_status'] = 'all prescribed local Fork calls completed; see per-call fuel, memory and timings'
+        data['fork_status'] = 'all selected world sizes completed; see per-call fuel, memory and timings'
         native.save(path, data)
     except Exception as error:
         data['fork_status'] = 'stopped at first failure'
@@ -208,8 +244,9 @@ def main():
                         help='CLI config with a token issued by the selected server; a temporary copy is used')
     parser.add_argument('--max-load-bytes', type=int, default=DEFAULT_LOAD_BYTES,
                         help='maximum serialized HTTP body for a load request (default: 512 KiB)')
-    parser.add_argument('--memory-limit-gib', type=int, choices=(1, 2), default=1,
-                        help='instance limit enforced by the selected build (default: build 94, 1 GiB)')
+    parser.add_argument('--memory-limit-gib', type=int, choices=(1, 2), default=2,
+                        help='instance limit enforced by the selected build (default: build 95, 2 GiB)')
+    parser.add_argument('--capsules', type=int, help='probe only this world size')
     parser.add_argument('--prefix', required=True, help='unused database prefix; prior databases are preserved')
     run(parser.parse_args())
 

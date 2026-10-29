@@ -50,8 +50,16 @@ def build_harness():
     return Path(executable)
 
 
+def fixture_directory(size):
+    schemas = ROOT / 'capsuleer-schemas'
+    baseline = [schemas / 'catalogue/core.json', *sorted((schemas / 'examples/valid').glob('*.json'))]
+    documents = [json.loads(p.read_text(encoding='utf-8')) for p in baseline]
+    count = sum(1 if d['schema'] == 'capsuleer/capsule@1' else len(d.get('capsules', [])) for d in documents)
+    return HERE / 'target' / f's4-world-{size}-baseline-{count}'
+
+
 def fixture(executable, size):
-    directory = HERE / 'target' / f's4-world-{size}'
+    directory = fixture_directory(size)
     if not directory.exists():
         command(['node', ROOT / 'tools/worldgen/generate.mjs', size, directory, 'cas-s4'])
     env = dict(os.environ, S4_WORLD=str(directory))
@@ -153,7 +161,12 @@ def main():
     parser.add_argument('results', type=Path)
     parser.add_argument('--warm-accepted-only', action='store_true',
                         help='Run only three warm accepted calls at 50000 capsules; not a full host-probe input.')
+    parser.add_argument('--load-only', action='store_true', help='Time every ordered load batch at 10000 and 50000 capsules.')
+    parser.add_argument('--batch-capsules', type=int, default=4096, help='Target capsule count per indivisible-source load batch.')
+    parser.add_argument('--load-capsules', type=int, nargs='+', default=[10000,50000], help='Load sizes; select one when rerunning a failed measurement.')
     args = parser.parse_args()
+    if args.load_only:
+        return measure_loads(args)
     sizes = (50000,) if args.warm_accepted_only else SIZES
     kinds = ('accepted',) if args.warm_accepted_only else ('accepted', 'refused')
     path = args.results.resolve()
@@ -231,6 +244,63 @@ def main():
     except Exception as error:
         data['native_failure'] = str(error)
         save(path, data)
+        raise
+
+
+def measure_loads(args):
+    path = args.results.resolve()
+    if path.exists():
+        raise RuntimeError('Preserve prior measurements; choose a new results path')
+    executable = build_harness()
+    sources = sorted((ROOT / 'crates/capsule-compiler/src').glob('*.rs')) + sorted((HERE / 'src').glob('*.rs')) + [Path(__file__), HERE / 'tests/spike.rs']
+    data = dict(base_commit=command(['git', 'rev-parse', 'HEAD']).stdout.strip(),
+                utc=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+                platform=platform.platform(), rustc=command(['rustc', '--version']).stdout.strip(),
+                native_harness_sha256=digest(executable), input_sha256={},
+                method='One release process per size; dependency planning and full audits outside call timing; live Rust heap includes retained tables and input batches. Native time is not Fork fuel.',
+                source_normalized_sha256={p.relative_to(ROOT).as_posix(): digest(p, normalize=True) for p in sources},
+                batch_capsules=args.batch_capsules, load_sizes=args.load_capsules, load_calls=[], load_complete=False)
+    save(path, data)
+    try:
+        for size in args.load_capsules:
+            directory = fixture_directory(size)
+            if not directory.exists():
+                command(['node', ROOT / 'tools/worldgen/generate.mjs', size, directory, 'cas-s4'])
+            data['input_sha256'][str(size)] = {p.name: digest(p) for p in sorted(directory.glob('*.json')) if p.name != 'fixture.json'}
+            save(path, data)
+            env = dict(os.environ, S4_WORLD=str(directory), S4_LOAD_BATCH_CAPSULES=str(args.batch_capsules))
+            child = subprocess.Popen([str(executable), '--exact', 'measure_load_calls', '--ignored', '--nocapture', '--test-threads=1'],
+                                     cwd=HERE, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, creationflags=FLAGS)
+            verified = False
+            try:
+                for line in child.stdout:
+                    print(line, end='', flush=True)
+                    if 'S4_LOAD\t' in line:
+                        row = json.loads(line.split('S4_LOAD\t', 1)[1]); row['size'] = size
+                        data['load_calls'].append(row); save(path, data)
+                    elif line.startswith('S4_LOAD_VERIFIED'):
+                        verified = True
+                    elif 'FAILED' in line or 'panicked at' in line or line.startswith('error:'):
+                        raise RuntimeError(f'load harness failed at {size}: {line.strip()}')
+                if child.wait() or not verified:
+                    raise RuntimeError(f'load harness did not verify {size}')
+                rows = [r for r in data['load_calls'] if r['size'] == size]
+                if not rows or [r['sequence'] for r in rows] != list(range(rows[-1]['total'])) or rows[-1]['loaded_capsules'] != size:
+                    raise RuntimeError(f'incomplete batch-call observations at {size}')
+            finally:
+                if child.poll() is None:
+                    child.terminate(); child.wait()
+        for source in sources:
+            if digest(source, normalize=True) != data['source_normalized_sha256'][source.relative_to(ROOT).as_posix()]:
+                raise RuntimeError(f'Source changed during measurements: {source}')
+        data['selected_load_complete'] = True
+        data['load_complete'] = set(args.load_capsules) == {10000,50000}
+        data['load_summary'] = [dict(size=size,
+            slowest_seconds=max(r['seconds'] for r in data['load_calls'] if r['size'] == size),
+            peak_live_heap_bytes=max(r['peak_live_heap_bytes'] for r in data['load_calls'] if r['size'] == size)) for size in args.load_capsules]
+        save(path, data)
+    except Exception as error:
+        data['load_failure'] = str(error); save(path, data)
         raise
 
 

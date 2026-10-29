@@ -1,0 +1,83 @@
+{
+  "base_commit": "e2864f023f9bc9c9f528f59e4e045173aad8f84e",
+  "utc": "2026-10-29T19:34:19Z",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "rustc": "warn: could not canonicalize path C:\\Users\\owner\nrustc 1.96.0 (ac68faa20 2026-05-25)",
+  "native_harness_sha256": "704e14f55aaf00845005bddd3ce4844a043ff9636c0f6d2f31373ed6c2edce7a",
+  "input_sha256": {
+    "10000": {
+      "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+      "manifest.json": "34e835a60384e3b4ae37d311ce6f5d088733b2685d925925d2f9caf169604a25",
+      "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+      "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+      "package-0002.json": "ffdfa5203e38d4d2672b1230e84edd570c8b2e06be5e70232c345f4d9f00123c"
+    }
+  },
+  "method": "One release process per size; dependency planning and full audits outside call timing; live Rust heap includes retained tables and input batches. Native time is not Fork fuel.",
+  "source_normalized_sha256": {
+    "crates/capsule-compiler/src/acceptance.rs": "0711066aafbd07b735e4c2e00de6a6a2cadf25c4ff2e8cc1307f5b1bd99dbd9d",
+    "crates/capsule-compiler/src/canonical.rs": "ef52a2be6d68cae7d314974ffe48619328dd5903a571da70ff9243a4580e0d50",
+    "crates/capsule-compiler/src/checkpoint.rs": "b72088ee4b58b866ce010b7469f1d232d8daa348284e36caeeceff973972744e",
+    "crates/capsule-compiler/src/confidentiality.rs": "298663e8ee362c181fc6fe77d052c51ed017dcd1d0d62fa1859d985f1f4e0878",
+    "crates/capsule-compiler/src/contrast.rs": "2453849950ca4554b5e670ea3b7c274a2b37eef4fe88fdc5d2086e7f2ae047d0",
+    "crates/capsule-compiler/src/emit.rs": "d78dba95b89eaacda1ca56e2281bdad87c43451c6506b93a27c31aea6118f550",
+    "crates/capsule-compiler/src/evolution.rs": "93e16f1ed4599d189e371f23146c155899426d04d3c9e6f904c0b2b1d79cf9b2",
+    "crates/capsule-compiler/src/incremental.rs": "1762ae76371f35414f095760b2e6848049df341397717751ed490e6ce3984069",
+    "crates/capsule-compiler/src/lib.rs": "b39dcaee38df3be1ec722679dd101b5ccc95a5c97c8144b264c12aac77702e1b",
+    "crates/capsule-compiler/src/logic.rs": "5ad68fda78a762715b30c1706493a4f27999ed24a3b172ca83ad8efeb8a7d106",
+    "crates/capsule-compiler/src/manual.rs": "db77778fe9c3d55d80029c7a02f317d570660954b7a316a32414e647bec46d07",
+    "crates/capsule-compiler/src/matrix.rs": "63a072511769c17aad46d0cf60c55e2ea4384cfa3a36e870a2723ac6e1cb5f68",
+    "crates/capsule-compiler/src/pattern.rs": "295d2c9c8335ae863f3292f85b43785ea7452f9d9431f38d005926cd1c599c49",
+    "crates/capsule-compiler/src/policy.rs": "2d1fa87041a00257f6de8d6d28979acfd3867a9c64c486ecbc6d4bfa09348be2",
+    "crates/capsule-compiler/src/resolve.rs": "64b12d35d0223057777bc21fdd62eb013113429e7b2e6e5d7698187a88e31e1b",
+    "crates/capsule-compiler/src/schema.rs": "1f550727d53d78de263fdd6ada45dfaef752a79f041e2a946b1bc1cda2fa05e5",
+    "crates/capsule-compiler/src/text.rs": "117c484db3c8e8606f98aad765e79d85d958a3feafd8bda66a356fb7b6ad421c",
+    "crates/capsule-compiler/src/types.rs": "bfa3f561aeba75c67e5d1ea3394c66b337c588f363977001c7a4f5b679dbc0c9",
+    "fork/capsule-store/src/lib.rs": "2c7a382aade238a06989e16c8fa8e07140f1911c215f258211bec05e7cba1fa1",
+    "fork/capsule-store/src/module.rs": "7feb92a53f98b4b68154f3486a5b4fec22db5bfaa414dc246a82de8ff7d280c5",
+    "fork/capsule-store/src/native.rs": "fdc798e647de84ee65082f797b3195afb21ce413ada16a4300c987643f219a54",
+    "fork/capsule-store/measure.py": "241c536b83af5f75012fbfda2d932871d90423a61f54513c39b8908245253bc3",
+    "fork/capsule-store/tests/spike.rs": "02113b91ab1e2f1eff3139d765bbb51e16e2cae2b8ff29d54f5a1c57b769035f"
+  },
+  "batch_capsules": 4096,
+  "load_calls": [
+    {
+      "sequence": 1,
+      "total": 4,
+      "batch_capsules_target": 4096,
+      "capsules_in_batch": 4096,
+      "loaded_capsules": 4505,
+      "documents_in_batch": 1,
+      "seconds": 3.2839658,
+      "peak_live_heap_bytes": 252435518,
+      "accepted": true,
+      "size": 10000
+    },
+    {
+      "sequence": 2,
+      "total": 4,
+      "batch_capsules_target": 4096,
+      "capsules_in_batch": 4096,
+      "loaded_capsules": 8601,
+      "documents_in_batch": 1,
+      "seconds": 4.370106,
+      "peak_live_heap_bytes": 483192383,
+      "accepted": true,
+      "size": 10000
+    },
+    {
+      "sequence": 3,
+      "total": 4,
+      "batch_capsules_target": 4096,
+      "capsules_in_batch": 1399,
+      "loaded_capsules": 10000,
+      "documents_in_batch": 1,
+      "seconds": 2.2829387,
+      "peak_live_heap_bytes": 611996931,
+      "accepted": true,
+      "size": 10000
+    }
+  ],
+  "load_complete": false,
+  "load_failure": "load harness failed at 10000: thread 'measure_load_calls' (39604) panicked at tests\\spike.rs:508:5:"
+}

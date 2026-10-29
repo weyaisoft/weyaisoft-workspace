@@ -42,7 +42,9 @@ impl Meter for Timings {
 }
 fn root()->PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 fn generated(size:usize)->PathBuf {
-    let out=Path::new(env!("CARGO_MANIFEST_DIR")).join("target").join(format!("s4-world-{size}"));
+    let baseline: usize = embedded::BASELINE.iter().map(|(_,t)| serde_json::from_str::<Value>(t).unwrap())
+        .map(|v| if v["schema"] == "capsuleer/capsule@1" { 1 } else { v["capsules"].as_array().map_or(0,Vec::len) }).sum();
+    let out=Path::new(env!("CARGO_MANIFEST_DIR")).join("target").join(format!("s4-world-{size}-baseline-{baseline}"));
     if !out.exists() {
         let mut command=Command::new("node");
         command.arg(root().join("tools/worldgen/generate.mjs")).arg(size.to_string()).arg(&out).arg("cas-s4");
@@ -59,12 +61,105 @@ fn inputs(world:&Path)->Vec<(String,String)> {
 }
 fn loaded(world:&Path)->MemoryStore {
     let mut store=MemoryStore::default();
-    load_world_batch(&mut store,&json!(embedded::BASELINE).to_string(),false).unwrap();
-    for (name,body) in inputs(world) {
-        load_world_batch(&mut store,&json!([[name,body]]).to_string(),false).unwrap();
+    let docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(world)).collect();
+    let plan = native::plan_load(&docs,4096).unwrap();
+    for (sequence, batch) in plan.iter().enumerate() {
+        load_world_batch(&mut store,&json!({"sequence":sequence,"total":plan.len(),"documents":batch}).to_string(),sequence+1==plan.len()).unwrap();
     }
-    load_world_batch(&mut store,"[]",true).unwrap();
     store
+}
+
+#[test]
+fn ordered_loads_match_full_state_and_enforce_the_batch_sequence() {
+    for size in [500,2000] {
+        let world = generated(size);
+        let mut docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+        let template = embedded::BASELINE.iter().map(|(_,text)| serde_json::from_str::<Value>(text).unwrap())
+            .flat_map(|d| if d["schema"] == "capsuleer/capsule@1" { vec![d] } else { d["capsules"].as_array().cloned().unwrap_or_default() })
+            .find(|c| c["id"] == "monitor.damp.minimum").unwrap();
+        for (id,other) in [("loadcycle.a","loadcycle.b"),("loadcycle.b","loadcycle.a")] {
+            let mut c = template.clone(); c["id"] = json!(id);
+            c["logic"]["op"] = json!({"name":"const","value_type":{"kind":"ref","to":"capsule"},"value":other});
+            c["ports"][0]["value_type"] = json!({"kind":"ref","to":"capsule"});
+            docs.push((format!("{id}.json"),c.to_string()));
+        }
+        let plan = native::plan_load(&docs,400).unwrap();
+        assert!(plan.len() > 1);
+        assert!(plan.iter().any(|batch| batch.iter().any(|(n,_)| n == "loadcycle.a.json") && batch.iter().any(|(n,_)| n == "loadcycle.b.json")));
+        let mut store = MemoryStore::default();
+        for (sequence,batch) in plan.iter().enumerate() {
+            let before = store.clone();
+            let skipped = json!({"sequence":sequence+1,"total":plan.len(),"documents":batch}).to_string();
+            assert!(load_world_batch(&mut store,&skipped,true).is_err());
+            assert_eq!(store,before);
+            let wire = json!({"sequence":sequence,"total":plan.len(),"documents":batch}).to_string();
+            if sequence + 1 < plan.len() {
+                assert!(load_world_batch(&mut store,&wire,true).is_err());
+                assert_eq!(store,before);
+            }
+            if sequence + 1 == plan.len() {
+                let mut bad_batch = batch.clone();
+                let (name,text) = bad_batch.iter_mut().find(|(_,t)| {
+                    let d: Value = serde_json::from_str(t).unwrap();
+                    d["schema"] == "capsuleer/capsule@1" || d["capsules"].as_array().is_some_and(|caps| !caps.is_empty())
+                }).unwrap();
+                let mut value: Value = serde_json::from_str(text).unwrap();
+                if value["schema"] == "capsuleer/capsule@1" { value["type"]["id"] = json!("missing_load_type"); }
+                else { value["capsules"][0]["type"]["id"] = json!("missing_load_type"); }
+                *text = value.to_string();
+                let mut refused = docs.clone();
+                refused.iter_mut().find(|(n,_)| n.as_str() == name.as_str()).unwrap().1 = text.clone();
+                let mut full = Session::from_documents(embedded::SCHEMAS,embedded::INDEX,&borrowed(&refused));
+                let expected = report(&full.check_documents(&[],0));
+                let bad_wire = json!({"sequence":sequence,"total":plan.len(),"documents":bad_batch}).to_string();
+                assert_eq!(load_world_batch(&mut store,&bad_wire,true).unwrap_err(),expected);
+                assert!(store == before,"refused batch changed its checked prefix at N={size}");
+            }
+            store.fail_after = Some(1);
+            let before = store.clone();
+            assert!(load_world_batch(&mut store,&wire,sequence+1==plan.len()).is_err());
+            assert_eq!(store,before);
+            store.fail_after = None;
+            load_world_batch(&mut store,&wire,sequence+1==plan.len()).unwrap();
+            // The next batch must restore the checked prefix, not recheck it.
+            store.cache = SessionCache::default();
+        }
+        assert!(store.metadata.ready);
+        let mut full = Session::from_documents(embedded::SCHEMAS,embedded::INDEX,&borrowed(&docs));
+        assert!(full.check_documents(&[],0).accepted());
+        let a = &store.checked.as_ref().unwrap().bytes;
+        let b = full.save_state(0).unwrap();
+        if a != &b {
+            fs::write(Path::new(env!("CARGO_MANIFEST_DIR")).join("target/load-actual.bin"), a).unwrap();
+            fs::write(Path::new(env!("CARGO_MANIFEST_DIR")).join("target/load-full.bin"), &b).unwrap();
+        }
+        assert!(a == &b, "N={size}: batch lengths {:?}, state lengths {} / {}, first difference {:?}", plan.iter().map(Vec::len).collect::<Vec<_>>(), a.len(),b.len(),a.iter().zip(&b).position(|(a,b)|a != b));
+        let actual: Vec<_> = materialize(store.rows()).unwrap().into_iter().map(|(n,t)| (n,serde_json::from_str::<Value>(&t).unwrap())).collect();
+        let expected: Vec<_> = docs.iter().map(|(n,t)| (n.clone(),serde_json::from_str::<Value>(t).unwrap())).collect();
+        assert!(actual == expected,"materialized source values differ at N={size}");
+        let before = store.clone();
+        assert!(load_world_batch(&mut store,"[]",true).is_err());
+        assert_eq!(store,before);
+    }
+}
+
+#[test]
+fn refused_ordered_batch_preserves_the_checked_prefix_and_capc_report() {
+    let mut store = MemoryStore::default();
+    load_world_batch(&mut store,&json!({"sequence":0,"total":2,"documents":embedded::BASELINE}).to_string(),false).unwrap();
+    let bad = json!({"schema":"capsuleer/package@1","name":"loadprobe","version":"1.0.0","publisher":"Load regression",
+        "requires":{"schema_versions":{},"renderers":[]},"units":[{"id":"outside","dimension":"count","scale":"1"}]}).to_string();
+    let docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain([("bad-metadata".into(),bad.clone())]).collect();
+    let mut full = Session::from_documents(embedded::SCHEMAS,embedded::INDEX,&borrowed(&docs));
+    let expected = report(&full.check_documents(&[],0));
+    assert_eq!(native::plan_load(&docs,4096).unwrap_err(),expected);
+    let before = store.clone();
+    let error = load_world_batch(&mut store,&json!({"sequence":1,"total":2,"documents":[["bad-metadata",bad]]}).to_string(),true).unwrap_err();
+    assert_eq!(error,expected);
+    assert_eq!(store,before);
+    let good = json!({"schema":"capsuleer/text@1","locale":"en-GB","entries":{"loadprobe.title":"A checked load prefix"}}).to_string();
+    load_world_batch(&mut store,&json!({"sequence":1,"total":2,"documents":[["good-text",good]]}).to_string(),true).unwrap();
+    assert!(store.metadata.ready);
 }
 fn reference(world:&Path,name:&str,change:&str)->String {
     let mut docs=inputs(world); docs.push((name.into(),change.into()));
@@ -102,8 +197,10 @@ fn diagnostic_shaped_source_names_keep_store_and_checkpoint_in_agreement() {
             if alias_first { sources.swap(package, alias); }
             let mut store = MemoryStore::default();
             load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
-            // Start the independent model in the table loader's canonical entry order.
-            sources = materialize(store.rows()).unwrap();
+            // The compiler now retains the original source values during load.
+            // Compare table reconstruction semantically; checkpoint equality below
+            // still requires the independent source model's exact encoded state.
+            sources = sources.into_iter().map(|(n,t)| (n,serde_json::from_str::<Value>(&t).unwrap().to_string())).collect();
             let untouched = store.capsules["climate.identity_alias"].clone();
             for (revision, id, remove) in [(0, "climate.identity_first", false), (1, "climate.identity_first", true), (2, "climate.identity_second", false), (3, "climate.identity_alias", false)] {
                 let old: Value = serde_json::from_str(&store.capsules[id].body).unwrap();
@@ -123,7 +220,8 @@ fn diagnostic_shaped_source_names_keep_store_and_checkpoint_in_agreement() {
                     }
                     *text = doc.to_string();
                 }
-                assert!(materialize(store.rows()).unwrap() == sources, "store sources differ after revision {revision}");
+                let values = |docs: &[(String,String)]| docs.iter().map(|(n,t)| (n.clone(),serde_json::from_str::<Value>(t).unwrap())).collect::<Vec<_>>();
+                assert!(values(&materialize(store.rows()).unwrap()) == values(&sources), "store sources differ after revision {revision}");
                 if revision < 3 { assert_eq!(store.capsules["climate.identity_alias"], untouched); }
                 persist_checked_state(&mut store).unwrap();
                 let mut rebuilt = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&sources));
@@ -225,13 +323,13 @@ fn duplicate_source_names_refuse_loading_without_writes() {
     assert!(error.contains("R_DOCUMENT_NAME") && error.contains("duplicate-package.json"), "{error}");
     assert!(error.contains(&format!("positions {first} and {second}")), "{error}");
     assert_eq!(store, before);
-    load_world_batch(&mut store, &json!([sources[first]]).to_string(), false).unwrap();
+    let clean: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(),t.to_string())).collect();
+    load_world_batch(&mut store, &json!({"sequence":0,"total":2,"documents":clean}).to_string(), false).unwrap();
     let before = store.clone();
-    for batch in [json!([sources[second]]), json!({"name":"duplicate-package.json","offset":0,"text":"{","last":false})] {
-        let error = load_world_batch(&mut store, &batch.to_string(), false).unwrap_err();
-        assert!(error.contains("R_DOCUMENT_NAME") && error.contains("positions 0 and 1"), "{error}");
-        assert_eq!(store, before);
-    }
+    let batch = json!({"sequence":1,"total":2,"documents":[clean[0]]});
+    let error = load_world_batch(&mut store, &batch.to_string(), true).unwrap_err();
+    assert!(error.contains("R_DOCUMENT_NAME") && error.contains(&clean[0].0.replace('\\',"\\\\")), "{error}");
+    assert_eq!(store, before);
 }
 
 #[test]
@@ -263,6 +361,7 @@ fn generated_source_name_collisions_preserve_tables_and_the_warm_session() {
 fn warm_restart_binding_fallback_and_failed_transactions_keep_the_checked_revision() {
     let world = generated(500);
     let mut store = loaded(&world);
+    store.cache = SessionCache::default();
     let mut dry = change(&world,false); dry["check_only"] = json!(true);
     let mut first = Timings::default();
     let expected = apply_change_set(&mut store,"dry",&dry.to_string(),&mut first).unwrap();
@@ -345,42 +444,73 @@ fn chunked_loading_preserves_named_documents_and_refuses_bad_continuations() {
     let mut expected = MemoryStore::default();
     load_world_batch(&mut expected,&json!(sources).to_string(),true).unwrap();
     let mut store = MemoryStore::default();
-    let mut probed = false;
-    for (name, text) in &sources {
-        let characters: Vec<_> = text.chars().collect();
-        let chunks: Vec<String> = characters.chunks(1024).map(|c| c.iter().collect()).collect();
-        let mut offset = 0;
-        for (index, chunk) in chunks.iter().enumerate() {
-            let batch = json!({"name":name,"offset":offset,"text":chunk,"last":index+1==chunks.len()}).to_string();
-            if offset > 0 && !probed {
-                let before = store.clone();
-                for bad in [json!({"name":name,"offset":offset+1,"text":chunk,"last":false}),
-                            json!({"name":"another-source","offset":offset,"text":chunk,"last":false})] {
-                    assert!(load_world_batch(&mut store,&bad.to_string(),false).is_err());
-                    assert_eq!(store,before);
-                }
-                assert!(load_world_batch(&mut store,"[]",true).is_err());
+    let text = json!(sources).to_string();
+    let characters: Vec<_> = text.chars().collect();
+    let chunks: Vec<String> = characters.chunks(16384).map(|c| c.iter().collect()).collect();
+    let mut offset = 0;
+    for (index, chunk) in chunks.iter().enumerate() {
+        let last = index + 1 == chunks.len();
+        let batch = json!({"sequence":0,"total":1,"offset":offset,"text":chunk,"last":last}).to_string();
+        if index == 1 {
+            let before = store.clone();
+            for bad in [json!({"sequence":0,"total":1,"offset":offset+1,"text":chunk,"last":false}),
+                        json!({"sequence":1,"total":1,"offset":offset,"text":chunk,"last":false})] {
+                assert!(load_world_batch(&mut store,&bad.to_string(),false).is_err());
                 assert_eq!(store,before);
-                assert!(apply_change_set(&mut store,"trial","{}",&mut NoMeter).is_err());
-                store.fail_after = Some(1);
-                let failing = store.clone();
-                assert!(load_world_batch(&mut store,&batch,false).unwrap_err().contains("rolled back"));
-                assert_eq!(store,failing);
-                store.fail_after = None;
-                probed = true;
             }
-            load_world_batch(&mut store,&batch,false).unwrap();
-            offset += chunk.len();
+            assert!(load_world_batch(&mut store,"[]",true).is_err());
+            assert!(apply_change_set(&mut store,"trial","{}",&mut NoMeter).is_err());
+            store.fail_after = Some(1);
+            let failing = store.clone();
+            assert!(load_world_batch(&mut store,&batch,false).unwrap_err().contains("rolled back"));
+            assert_eq!(store,failing);
+            store.fail_after = None;
         }
+        load_world_batch(&mut store,&batch,last).unwrap();
+        offset += chunk.len();
     }
-    assert!(probed);
-    load_world_batch(&mut store,"[]",true).unwrap();
-    assert_eq!(store,expected,"chunk transport must preserve every source name, slot and reconstructed document");
+    assert!(store == expected,"chunk transport must preserve every source name, slot and reconstructed document");
     let trial = change(&world,false).to_string();
     assert_eq!(apply_change_set(&mut store,"change-ten",&trial,&mut NoMeter),
                apply_change_set(&mut expected,"change-ten",&trial,&mut NoMeter));
-    assert_eq!(store,expected);
+    assert!(store == expected);
 }
+/// A primed session per observation, or an explicit restart control. The driver retains completed observations.
+#[test]
+#[ignore]
+fn measure_load_calls() {
+    let world = PathBuf::from(std::env::var("S4_WORLD").unwrap());
+    let batch_capsules: usize = std::env::var("S4_LOAD_BATCH_CAPSULES").unwrap_or_else(|_| "4096".into()).parse().unwrap();
+    let docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+    let plan = native::plan_load(&docs,batch_capsules).unwrap();
+    drop(docs);
+    let mut store = MemoryStore::default();
+    for (sequence,batch) in plan.iter().enumerate() {
+        let wire = json!({"sequence":sequence,"total":plan.len(),"documents":batch}).to_string();
+        let prior_capsules = store.capsules.len();
+        PEAK.store(LIVE.load(Ordering::Relaxed),Ordering::Relaxed);
+        let started = Instant::now();
+        let result = load_world_batch(&mut store,&wire,sequence+1==plan.len());
+        let seconds = started.elapsed().as_secs_f64();
+        let peak = PEAK.load(Ordering::Relaxed);
+        let row = json!({"sequence":sequence,"total":plan.len(),"batch_capsules_target":batch_capsules,
+            "capsules_in_batch":store.capsules.len()-prior_capsules,
+            "loaded_capsules":store.capsules.len(),"documents_in_batch":batch.len(),"seconds":seconds,
+            "peak_live_heap_bytes":peak,"accepted":result.is_ok()});
+        println!("S4_LOAD\t{row}"); std::io::stdout().flush().unwrap();
+        result.unwrap();
+        assert!(seconds < 5.0,"load call {sequence} took {seconds}s, exceeding the 5s native target");
+    }
+    assert!(store.metadata.ready);
+    let docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+    let values = |docs: Vec<(String,String)>| docs.into_iter().map(|(n,t)| (n,serde_json::from_str::<Value>(&t).unwrap())).collect::<Vec<_>>();
+    assert!(values(materialize(store.rows()).unwrap()) == values(docs.clone()));
+    let mut full = Session::from_documents(embedded::SCHEMAS,embedded::INDEX,&borrowed(&docs));
+    assert!(full.check_documents(&[],0).accepted());
+    assert!(store.checked.as_ref().unwrap().bytes == full.save_state(0).unwrap());
+    println!("S4_LOAD_VERIFIED"); std::io::stdout().flush().unwrap();
+}
+
 /// A primed session per observation, or an explicit restart control. The driver retains completed observations.
 #[test]
 #[ignore]
@@ -431,7 +561,8 @@ fn export_fixture() {
     let docs:Vec<_>=embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
     let accepted=change(&world,false).to_string();
     let refused=change(&world,true).to_string();
-    let fixture=json!({"documents":docs,"accepted":accepted,"refused":refused,
+    let batches = native::plan_load(&docs,4096).unwrap();
+    let fixture=json!({"documents":docs,"load_batches":batches,"load_batch_capsules":4096,"accepted":accepted,"refused":refused,
         "expected":{"accepted":serde_json::from_str::<Value>(&reference(&world,"change-ten",&accepted)).unwrap(),
                     "refused":serde_json::from_str::<Value>(&reference(&world,"change-ten",&refused)).unwrap()}});
     fs::write(world.join("fixture.json"),fixture.to_string()).unwrap();
