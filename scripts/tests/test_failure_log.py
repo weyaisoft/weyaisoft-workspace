@@ -153,6 +153,65 @@ class FailureLogTests(unittest.TestCase):
         self.assertIn("vitest", js)
         self.assertEqual(js[-3:], ["src/App.test.tsx", "-t", r"(?:^| )a\ \(title\)$"])
 
+    def test_release_requires_the_named_vitest_assertion_to_pass(self):
+        file = "app/src/App.test.tsx"
+        entry = CLOSED.replace(THIS, file).replace("test_a_valid_log_passes", "target")
+        target = {"title": "target", "fullName": "target", "status": "passed"}
+        suite = {"name": str(ROOT / file), "assertionResults": [target]}
+        report = {"numPassedTests": 1, "numFailedTests": 0, "testResults": [suite]}
+        cases = [
+            (report, True),
+            ({**report, "testResults": [{**suite, "assertionResults": [
+                {"title": "target", "fullName": "target", "status": "pending"},
+                {"title": "other target", "fullName": "other target", "status": "passed"}]}]}, False),
+            ({**report, "testResults": [{**suite, "name": str(ROOT / "app/src/other.test.tsx")}]}, False),
+            ({**report, "testResults": [{**suite, "assertionResults": [target, target]}]}, False),
+            ({**report, "testResults": [{**suite, "assertionResults": [target,
+                {"title": "another", "fullName": "another", "status": "passed"}]}]}, False),
+            ({**report, "testResults": [{**suite, "assertionResults": [
+                {"title": "target", "fullName": "suite target", "status": "passed"}]}]}, False),
+            ({**report, "testResults": []}, False),
+        ]
+        for result, expected in cases:
+            with self.subTest(result=result), patch.object(failure_log, "check", return_value=(1, 1)), \
+                 patch.object(failure_log, "test_command", return_value=(["vitest"], ROOT / "app", "vitest")), \
+                 patch.object(Path, "is_file", return_value=True), \
+                 patch.object(failure_log.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, json.dumps(result), "")), \
+                 redirect_stdout(io.StringIO()):
+                if expected:
+                    failure_log.release(ROOT, log(entry))
+                else:
+                    with self.assertRaisesRegex(TraceError, "FAIL-0002: test failed"):
+                        failure_log.release(ROOT, log(entry))
+
+    def test_release_checks_rust_and_python_runner_results(self):
+        rust = CLOSED.replace(THIS, "crates/capsule-compiler/tests/app_image.rs").replace("test_a_valid_log_passes", "example")
+        python = CLOSED
+        cases = [
+            (rust, "rust", "test example ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored;", True),
+            (rust, "rust", "test result: ok. 0 passed; 0 failed; 0 ignored;", False),
+            (rust, "rust", "test example ... ignored\ntest result: ok. 0 passed; 0 failed; 1 ignored;", False),
+            (rust, "rust", "test other ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored;", False),
+            (python, "python", "Ran 1 test in 0.001s\n\nOK", True),
+            (python, "python", "Ran 1 test in 0.001s\n\nOK (skipped=1)", False),
+            (python, "python", "Ran 0 tests in 0.001s\n\nOK", False),
+        ]
+        for entry, runner, output, expected in cases:
+            command = ["cargo", "example", "--", "--exact"] if runner == "rust" else ["python"]
+            result = subprocess.CompletedProcess(command, 0, output, "")
+            listing = subprocess.CompletedProcess(command, 0, "example: test\n", "")
+            with self.subTest(runner=runner, output=output), \
+                 patch.object(failure_log, "check", return_value=(1, 1)), \
+                 patch.object(failure_log, "test_command", return_value=(command, ROOT, runner)), \
+                 patch.object(failure_log, "rust_test_name", return_value="example"), \
+                 patch.object(failure_log.subprocess, "run", side_effect=[listing, result] if runner == "rust" else [result]), \
+                 redirect_stdout(io.StringIO()):
+                if expected:
+                    failure_log.release(ROOT, log(entry))
+                else:
+                    with self.assertRaisesRegex(TraceError, "FAIL-0002: test failed"):
+                        failure_log.release(ROOT, log(entry))
+
     def test_rust_byte_strings_and_chars_do_not_hide_or_invent_tests(self):
         source = r'''\
 const A: &[u8] = br"ends with a backslash \";

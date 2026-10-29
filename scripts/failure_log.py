@@ -241,15 +241,24 @@ def release(root, text):
         output = result.stdout + "\n" + result.stderr
         passed = result.returncode == 0
         if runner == "python":
-            passed = passed and bool(re.search(r"Ran 1 test\b", output)) and "skipped=" not in output and "expected failures=" not in output
+            passed = (passed and bool(re.search(r"Ran 1 test\b", output)) and "skipped=" not in output
+                      and "expected failures=" not in output and "errors=" not in output)
         elif runner == "rust":
-            passed = passed and bool(re.search(r"test result: ok\. 1 passed; 0 failed; 0 ignored;", output))
+            passed = (passed and bool(re.search(r"test result: ok\. 1 passed; 0 failed; 0 ignored;", output))
+                      and bool(re.search(r"^test " + re.escape(command[-3]) + r" \.\.\. ok\s*$", output, re.MULTILINE)))
         else:
             try:
                 import json
                 summary = json.loads(result.stdout)
-                passed = passed and summary.get("numPassedTests") == 1 and summary.get("numFailedTests") == 0
-            except (ValueError, AttributeError):
+                target = safe_path(root, entry["test"]["file"])
+                assertions = [assertion for suite in summary["testResults"] for assertion in suite["assertionResults"]]
+                matches = [assertion for suite in summary["testResults"]
+                           if (cwd / suite["name"]).resolve() == target
+                           for assertion in suite["assertionResults"]
+                           if assertion["fullName"] == entry["test"]["name"]]
+                ran = [assertion for assertion in assertions if assertion["status"] not in ("pending", "skipped", "todo")]
+                passed = passed and len(ran) == 1 and len(matches) == 1 and matches[0]["status"] == "passed"
+            except (ValueError, AttributeError, KeyError, TypeError):
                 passed = False
         if not passed:
             print(output.strip())
