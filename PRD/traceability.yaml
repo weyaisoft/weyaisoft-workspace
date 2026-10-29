@@ -64068,17 +64068,20 @@ files:
       timer tests.
   - id: REQ-0033
     reviewed_revision: 3
-    review_note: Ticket 852 - regenerated report includes the valid normal and large text contrast-edge example.
+    review_note: Ticket 852 - regenerated report includes the valid normal and large text contrast-edge
+      example.
   - id: ARC-0015
     reviewed_revision: 6
-    review_note: Ticket 852 - retain the checked example in the generated source inventory without changing pairings.
+    review_note: Ticket 852 - retain the checked example in the generated source inventory without changing
+      pairings.
   - id: IMP-0019
     reviewed_revision: 5
     review_note: Ticket 852 - regenerate the report after adding the contrast acceptance fixture.
   - id: TST-0017
     reviewed_revision: 5
-    review_note: Ticket 852 - keep the passing WCAG boundary fixture in the matrix generator's source inventory.
-  reviewed_sha256: 3b98924d8b3c928d6f7ba6774bcd3b2ce6dffbd4bab21aeab916a90bf7a3aaf7
+    review_note: Ticket 852 - keep the passing WCAG boundary fixture in the matrix generator's source
+      inventory.
+  reviewed_sha256: 6e97427fd7c6acd9ab68a8dc031f91ba9087b27f979e269d2317de1a26def7b2
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
