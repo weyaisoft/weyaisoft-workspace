@@ -22,7 +22,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: d2527f9a9a87872f9c687f6c20e1a5a0c60275f862d6bd1d00d0a0cda98e3d70
+  reviewed_sha256: d5a8bbd2e91cdf45678c03db2e136f8d711e5a6c58d0a4bcc221407e0f76e4d2
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
@@ -9106,7 +9106,8 @@ files:
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
     reviewed_revision: 24
-    review_note: Reviewed the matrix audit status and dependent acknowledgements in document revision 24.
+    review_note: Reviewed the matrix audit status and dependent acknowledgements in document revision
+      24.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
