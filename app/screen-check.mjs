@@ -207,21 +207,45 @@ try {
   }
   async function walk(page, width, reverse = false, image) {
     const order = [], required = new Set(), insideDisclosure = new Set()
-    const keyed = Object.entries(image.capsules).filter(([, capsule]) => capsule.settings?.['interaction.keymap']?.policy !== 'off' && Object.values(capsule.settings?.['interaction.keymap']?.layers ?? {}).some(layer => typeof layer.value === 'string')).map(([id]) => id)
+    const capsuleIds = Object.keys(image.capsules)
     for (let i = 0; i < 200; i++) {
       await page.keyboard.press(reverse ? 'Shift+Tab' : 'Tab')
-      const state = await page.evaluate(keyed => {
+      const state = await page.evaluate(capsuleIds => {
         const element = document.activeElement, style = getComputedStyle(element)
         const identify = e => e.getAttribute('data-capsule-id') ?? (e.hasAttribute('data-zone-for') ? `zone:${e.getAttribute('data-zone-for')}` : null)
         const id = identify(element)
-        const visible = e => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility === 'visible' && r.width > 0 && r.height > 0 }
-        const controls = [...document.querySelectorAll('[role="button"], [role="tab"], [role="link"], a[href], button, [data-zone-for], [data-capsule-id][data-renderer="tab"], [data-capsule-id][data-renderer="bar"], [data-capsule-id]')]
-          .filter(e => !e.hasAttribute('data-capsule-id') || e.matches('[role="button"], [role="tab"], [role="link"], a[href], button, [data-renderer="tab"], [data-renderer="bar"]') || keyed.includes(e.dataset.capsuleId))
-          .filter(e => visible(e) && !e.matches(':disabled, [aria-disabled="true"]')).map(identify).filter(Boolean)
+        const visible = e => {
+          let r = e.getBoundingClientRect(), left = r.left, right = r.right, top = r.top, bottom = r.bottom, opacity = 1
+          if (!r.width || !r.height || right <= 0 || left >= innerWidth || bottom + scrollY <= 0 || top + scrollY >= document.documentElement.scrollHeight) return false
+          for (let p = e; p; p = p.parentElement) {
+            const s = getComputedStyle(p); opacity *= Number(s.opacity)
+            if (s.display === 'none' || s.visibility !== 'visible' || opacity === 0) return false
+            r = p.getBoundingClientRect()
+            const inset = /^inset\(([^)]*)\)$/.exec(s.clipPath)
+            if (inset) {
+              const parts = inset[1].split(/\s+round\s+/)[0].trim().split(/\s+/)
+              const sides = parts.length === 1 ? [parts[0], parts[0], parts[0], parts[0]] : parts.length === 2 ? [parts[0], parts[1], parts[0], parts[1]] : parts.length === 3 ? [parts[0], parts[1], parts[2], parts[1]] : parts
+              const px = (value, size) => value.endsWith('%') ? parseFloat(value) * size / 100 : parseFloat(value)
+              top = Math.max(top, r.top + px(sides[0], r.height)); right = Math.min(right, r.right - px(sides[1], r.width))
+              bottom = Math.min(bottom, r.bottom - px(sides[2], r.height)); left = Math.max(left, r.left + px(sides[3], r.width))
+            }
+            const legacy = /^rect\(([^)]+)\)$/.exec(s.clip)
+            if (legacy) {
+              const sides = legacy[1].split(/[,\s]+/), px = (value, fallback) => value === 'auto' ? fallback : parseFloat(value)
+              top = Math.max(top, r.top + px(sides[0], 0)); right = Math.min(right, r.left + px(sides[1], r.width))
+              bottom = Math.min(bottom, r.top + px(sides[2], r.height)); left = Math.max(left, r.left + px(sides[3], 0))
+            }
+            if (right <= left || bottom <= top) return false
+            if (p.id === 'root') break
+          }
+          return true
+        }
+        const controls = [...document.querySelectorAll('[data-capsule-id], [data-focus-stop]')]
+          .filter(e => (e.hasAttribute('data-focus-stop') || capsuleIds.includes(e.dataset.capsuleId)) && visible(e)).map(identify).filter(Boolean)
         const bar = element.parentElement?.closest('[data-renderer="bar"][data-show]:not([data-show="always"])')
         const colour = style.outlineColor
         return { id, controls, disclosure: !!bar, indicator: (parseFloat(style.outlineWidth) > 0 && style.outlineStyle !== 'none' && colour !== 'transparent' && !/rgba\([^)]*,\s*0\s*\)$/.test(colour)) || style.boxShadow !== 'none' }
-      }, keyed)
+      }, capsuleIds)
       if (!state.id) throw Error(`${width}px: keyboard focus escaped the image`)
       if (!state.indicator) throw Error(`${width}px: ${state.id} has no focus indicator`)
       if (i && state.id === order[0]) {
@@ -242,7 +266,8 @@ try {
     const image = JSON.parse(await readFile(file, 'utf8'))
     for (const [width, height] of [[1440, 900], [375, 812]]) {
       const { page, errors } = await open(width, height)
-      await page.route(`${origin}/__screen_image__.json`, route => route.fulfill({ json: image }))
+      let servedImage = image
+      await page.route(`${origin}/__screen_image__.json`, route => route.fulfill({ json: servedImage }))
       await page.goto(`${origin}/?image=/__screen_image__.json`)
       await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
       await inspect(page, image, width, errors)
@@ -274,6 +299,31 @@ try {
       }
       await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
       if (faults) {
+        let dockTab = forward.order.find(id => image.capsules[id]?.home && image.capsules[image.capsules[id].home.capsule]?.renderer === 'dock')
+        if (!dockTab && width === 375) {
+          const candidate = Object.entries(image.capsules).find(([, capsule]) => {
+            const dock = image.capsules[capsule.home?.capsule], bar = image.capsules[dock?.home?.capsule]
+            return dock?.renderer === 'dock' && bar?.renderer === 'bar' && bar.home?.capsule === root
+          })
+          if (candidate) {
+            dockTab = candidate[0]
+            servedImage = structuredClone(image)
+            const barId = image.capsules[image.capsules[dockTab].home.capsule].home.capsule
+            const setting = servedImage.capsules[barId].settings['placement.phone']
+            setting.policy = 'on'; setting.layers.own = { value: 'keep' }
+            await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+          }
+        }
+        if (dockTab) {
+          for (let i = 0; i < 200 && !await page.locator(`[data-capsule-id="${dockTab}"]`).count(); i++) await page.keyboard.press('Tab')
+          await page.locator(`[data-capsule-id="${dockTab}"]`).evaluate(element => { element.inert = true })
+          let reason = ''
+          try { reachable(await walk(page, width, false, image), width) } catch (error) { reason = error.message }
+          if (!reason.includes(`control ${dockTab} is unreachable by keyboard`)) throw Error(`${width}px: failed to catch unreachable dock tab ${dockTab}: ${reason || 'no error'}`)
+          console.log(`${width}px: caught unreachable dock tab ${dockTab}: ${reason}`)
+          servedImage = image
+          await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+        }
         for (const fault of ['unreachable-tab', 'no-focus-indicator', 'focus-trap']) {
           const target = await page.evaluate(fault => {
             const element = document.querySelector('[data-renderer="tab"]') ?? [...document.querySelectorAll('[data-capsule-id]')].at(-1)
