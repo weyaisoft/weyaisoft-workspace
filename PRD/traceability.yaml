@@ -68124,6 +68124,327 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: 26cff3229431f10050ec6e31ac433857aef9ab087af6d3f439e7bbe1f391d34c
+- path: crates/capsule-runtime/src/script.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops, sets,
+    calls, returns, effects handed to the host and the step and time budgets.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  reviewed_sha256: 75c58de4e3935e00c23d37c54ed0ae3ef282d89423f5fd6704b57cb53fe987f2
+- path: crates/capsule-runtime/tests/scripts.rs
+  role: test
+  mode: inline
+  reason: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+    a call, a shared variable across runs, effects in order, max_effects, step and time budgets and refused
+    triggers.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  reviewed_sha256: 397842f83a112fee3dfb3c72ddf9131e91a8a22621d6a21110c90966cafe7279
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -69086,7 +69407,11 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
-  reviewed_sha256: 4c9e99b34ac3ccb84a57b538c1d26c51cb729c531472329ed2c47cbb4eb924ca
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
+      handing effects to the host.
+  reviewed_sha256: f24e35420b1527c41c71f0259742db8ff10468f66f1722739c08cf362c5632f8
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -69544,7 +69869,11 @@ files:
     reviewed_revision: 4
     review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
       alike.
-  reviewed_sha256: 2f21f2acc81db583c63051c305b2185ccf1c38b79d0897510f5a50dab9308f1a
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
+      handing effects to the host.
+  reviewed_sha256: ac5de06dc47b1bdbaff592f9a5f82fb207dfd201626b015a3b07b413397464e6
 - path: crates/capsule-runtime/tests/evaluate.rs
   role: test
   mode: inline
