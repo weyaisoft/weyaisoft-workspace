@@ -7863,7 +7863,7 @@ files:
   - id: TST-0011
     reviewed_revision: 4
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
-  reviewed_sha256: f4d693795f206206f90c92c7b839fa09d4c9f776dc400a6283b5240b23e0c4a5
+  reviewed_sha256: 35787aae023243174bc8355bdd3b7d20004c20ad681e50e47e383795fa44f74a
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -75862,7 +75862,7 @@ files:
   - id: IMP-0013
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 66a0e0c73c488814c0c17cb805ecc167d80d1742ad712310d9c92188830d6a42
+  reviewed_sha256: ccf45313f9e703ac21fe1e182638fbf189df8a431309aeec11ed4938dc0890bc
 - path: scripts/git_hooks.py
   role: implementation
   mode: inline
@@ -76138,6 +76138,91 @@ files:
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   reviewed_sha256: 8b68930c0c202d3e93f6f627e2dcf2e28ea37bd8757b8b8cf5d7065ad28afb91
+- path: scripts/tests/fixtures/release_coroutine_fixture.py
+  role: test
+  mode: inline
+  reason: Unsupported coroutine fixtures, aliases, inherited methods and synchronous overrides for release
+    checks.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: TST-0010
+    reviewed_revision: 4
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  reviewed_sha256: 924197e845742e32340b8f798484c2c37dda278010d37d6d492a0f8095976b16
 - path: scripts/tests/fixtures/release_fixture.py
   role: test
   mode: inline
@@ -76652,7 +76737,7 @@ files:
   - id: TST-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 4822549f6551b8b51c05074b958acc3507b3b1d774fd1899a58b6c82ef0a746f
+  reviewed_sha256: 2d7d5fcd307b5192f1d13aa8c81dd64153703753b23342cb337f738f8a61347c
 - path: scripts/tests/test_cas_help.py
   role: test
   mode: inline

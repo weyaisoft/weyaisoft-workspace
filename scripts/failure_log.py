@@ -6,7 +6,7 @@ Usage: python -B scripts/failure_log.py [--release]
 
 The log must match templates/schemas/failure-log.schema.json, with unique ids and real dates. A closed entry must
 name a test that exists: its file in the repository and a test declared in it, read by the file's language:
-- Python (.py): a unittest.TestCase method, `test_name` or `Class.test_name`.
+- Python (.py): a synchronous unittest.TestCase method, `test_name` or `Class.test_name`.
 - Rust (.rs): a `#[test]` function by its name, not one marked `#[ignore]`.
 - Vitest in JavaScript or TypeScript (.js .mjs .cjs .jsx .ts .tsx): a `test(...)` or `it(...)` call by its title.
 A name that appears only in a comment, a string or an ordinary function doesn't count, and any other kind of file
@@ -57,7 +57,7 @@ def python_tests(text):
         for item in node.body:
             if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 methods.discard(item.name)
-                if item.name.startswith("test"):
+                if isinstance(item, ast.FunctionDef) and item.name.startswith("test"):
                     methods.add(item.name)
         classes[node.name] = methods
         for name in methods:
@@ -244,7 +244,8 @@ def release(root, text):
         passed = result.returncode == 0
         if runner == "python":
             passed = (passed and bool(re.search(r"Ran 1 test\b", output)) and "skipped=" not in output
-                      and "expected failures=" not in output and "errors=" not in output)
+                      and "expected failures=" not in output and "errors=" not in output
+                      and not re.search(r"coroutine\b.*\bwas never awaited\b", output, re.IGNORECASE))
         elif runner == "rust":
             passed = (passed and bool(re.search(r"test result: ok\. 1 passed; 0 failed; 0 ignored;", output))
                       and bool(re.search(r"^test " + re.escape(command[-3]) + r" \.\.\. ok\s*$", output, re.MULTILINE)))

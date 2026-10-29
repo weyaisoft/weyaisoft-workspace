@@ -100,6 +100,38 @@ def log(*entries):
 
 
 class FailureLogTests(unittest.TestCase):
+    def test_release_refuses_a_coroutine_with_an_unconditional_failure(self):
+        entry = CLOSED.replace(THIS, "scripts/tests/fixtures/release_coroutine_fixture.py").replace(
+            "test_a_valid_log_passes", "CoroutineFixture.test_must_fail")
+        with redirect_stdout(io.StringIO()) as out:
+            with self.assertRaisesRegex(TraceError, "FAIL-0002: .*declares no test"):
+                failure_log.release(ROOT, log(entry))
+        self.assertNotIn("PASS", out.getvalue())
+
+    def test_python_coroutine_aliases_inheritance_and_overrides_are_not_available(self):
+        file = "scripts/tests/fixtures/release_coroutine_fixture.py"
+        for name in ("CoroutineFixture.test_must_fail", "ModuleAliasFixture.test_must_fail",
+                     "ImportedAliasFixture.test_must_fail", "InheritedCoroutineFixture.test_must_fail",
+                     "AsyncOverrideFixture.test_override"):
+            with self.subTest(name=name):
+                entry = CLOSED.replace(THIS, file).replace("test_a_valid_log_passes", name)
+                with self.assertRaisesRegex(TraceError, "FAIL-0002: .*declares no test"):
+                    failure_log.check(ROOT, log(entry))
+        for name in ("SyncBaseFixture.test_override", "SyncOverrideFixture.test_must_fail"):
+            with self.subTest(name=name), redirect_stdout(io.StringIO()) as out:
+                entry = CLOSED.replace(THIS, file).replace("test_a_valid_log_passes", name)
+                failure_log.release(ROOT, log(entry))
+                self.assertIn("FAIL-0002: PASS", out.getvalue())
+
+    def test_release_refuses_a_runner_reporting_an_unawaited_coroutine(self):
+        entry = CLOSED.replace(THIS, "scripts/tests/fixtures/release_coroutine_fixture.py").replace(
+            "test_a_valid_log_passes", "ReturnedCoroutineFixture.test_returns_coroutine")
+        with redirect_stdout(io.StringIO()) as out:
+            with self.assertRaisesRegex(TraceError, "FAIL-0002: test failed"):
+                failure_log.release(ROOT, log(entry))
+        self.assertIn("was never awaited", out.getvalue())
+        self.assertNotIn("PASS", out.getvalue())
+
     def test_release_refuses_open_entries(self):
         with self.assertRaisesRegex(TraceError, "FAIL-0001: entry is still open"):
             failure_log.release(ROOT, log(OPEN))
@@ -224,6 +256,7 @@ class FailureLogTests(unittest.TestCase):
             (python, "python", "Ran 1 test in 0.001s\n\nOK", True),
             (python, "python", "Ran 1 test in 0.001s\n\nOK (skipped=1)", False),
             (python, "python", "Ran 0 tests in 0.001s\n\nOK", False),
+            (python, "python", "RuntimeWarning: coroutine 'Case.test_target' was never awaited\nRan 1 test in 0.001s\n\nOK", False),
         ]
         for entry, runner, output, expected in cases:
             command = ["cargo", "example", "--", "--exact"] if runner == "rust" else ["python"]
@@ -290,11 +323,11 @@ const H: &[u8] = br##"/* #[test] fn inside_raw_comment_markers() {} */"##;
         for name, text in fixtures.items():
             (folder / name).write_text(text, encoding="utf-8")
         cases = {
-            "case.py": (["test_real", "Cases.test_real", "Cases.test_async", "Alias.test_alias",
+            "case.py": (["test_real", "Cases.test_real", "Alias.test_alias",
                          "Imported.test_imported", "Child.test_imported", "Child.test_child"],
                         ["test_in_comment", "test_in_string", "test_in_docstring", "test_module_level", "helper",
                          "Other.test_real", "test_not_registered", "Helper.test_not_registered",
-                         "NotACase.test_still_not_registered"]),
+                         "NotACase.test_still_not_registered", "test_async", "Cases.test_async"]),
             "case.rs": (["real_test", "generic_test", "after_nested_block", "after_string_marker"],
                         ["in_comment", "in_block", "in_nested_block", "in_string", "in_raw_string", "ignored_test", "not_a_test"]),
             "case.test.ts": (["a real test", "another real one", "quote's here"],

@@ -216,7 +216,7 @@ When building CAS turns up a schema gap or a compiler fault, add an entry to `fa
 
 To close it, set `status: closed`, add `fix` as the full 40-character commit SHA or `PR <number>`, and add
 `test: {file: <repository path>, name: <test name>}` for the test that proves the fix. Open entries have no fix.
-The name is a unittest method (`test_name` or `Class.test_name`) in a `.py` file, a `#[test]`
+The name is a synchronous unittest method (`test_name` or `Class.test_name`) in a `.py` file, a `#[test]`
 function not marked `#[ignore]` in a `.rs` file, or a `test(...)`/`it(...)` title in a JavaScript or TypeScript
 file; a name only in a comment or string doesn't count, and other files are refused. The check also refuses an
 open entry with a test or fix, duplicate ids, impossible dates and anything else the schema doesn't allow. Before
