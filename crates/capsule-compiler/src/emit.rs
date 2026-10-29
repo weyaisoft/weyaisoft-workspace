@@ -30,6 +30,58 @@ fn below(src: &Value, path: &str) -> Value {
     v["path"] = json!(format!("{}{path}", s(&src["path"])));
     v
 }
+/// Where a capsule's entry in the image holds a value-type descriptor, as the schemas type it: a port's value_type
+/// (the image's resolved ports and the declaration's), a state field's value_type, and an op's value_type and
+/// result_type (the declared op and the effective one). `*` is every entry of a list or map. Values (defaults, layer
+/// values, constants) are never descriptors, so nothing below them is read. descriptor_positions_follow_the_schemas
+/// keeps this table in step with capsule.schema.json and app-image.schema.json.
+const DESCRIPTORS: [&str; 7] = [
+    "/ports/*/value_type",
+    "/declaration/ports/*/value_type",
+    "/declaration/state_fields/*/value_type",
+    "/declaration/logic/op/value_type",
+    "/declaration/logic/op/result_type",
+    "/execution/op/value_type",
+    "/execution/op/result_type",
+];
+/// Where a descriptor holds further descriptors (value-types.schema.json): a list's item, a map's value, an optional's
+/// or interval's of, an object's fields and a union's cases.
+const NESTED: [&str; 5] = ["/item", "/value", "/of", "/fields/*", "/cases/*"];
+/// Where a capsule's entry holds an op, whose unit parameters (its type variables' unit_param) name a unit.
+const OPS: [&str; 2] = ["/declaration/logic/op", "/execution/op"];
+
+/// Calls `f` with every value at `path` below `v`, where a `*` step is every entry of a list or map.
+fn each<'a>(v: &'a Value, path: &str, f: &mut dyn FnMut(&'a Value)) {
+    let Some(path) = path.strip_prefix('/') else {
+        return f(v);
+    };
+    let (step, rest) = path.split_once('/').map_or((path, ""), |(step, rest)| (step, rest));
+    let next: Vec<&Value> = match (step, v) {
+        ("*", Value::Object(o)) => o.values().collect(),
+        ("*", Value::Array(a)) => a.iter().collect(),
+        _ => v.get(step).into_iter().collect(),
+    };
+    for n in next {
+        if rest.is_empty() {
+            f(n);
+        } else {
+            each(n, &format!("/{rest}"), f);
+        }
+    }
+}
+
+/// The units a descriptor names: its own, when its kind carries one (`kinds`, from the value-types schema), and those
+/// of the descriptors nested in it.
+fn descriptor_units(vt: &Value, kinds: &BTreeSet<String>, units: &mut BTreeSet<String>) {
+    if kinds.contains(s(&vt["kind"])) {
+        if let Some(unit) = vt["unit"].as_str() {
+            units.insert(unit.to_string());
+        }
+    }
+    for at in NESTED {
+        each(vt, at, &mut |t| descriptor_units(t, kinds, units));
+    }
+}
 fn pin(w: &World, id: &str) -> Result<Value, Diagnostic> {
     let c = w.get("capsule", id).ok_or_else(|| {
         error(
@@ -467,6 +519,8 @@ fn build_inner(
     let mut type_sources = BTreeMap::new();
     let mut op_sources = BTreeMap::new();
     let mut text = json!({});
+    // Package units by id; the image carries those it names.
+    let mut package_units = BTreeMap::new();
     let mut core = 0.0f64;
     let mut catalogue = 0.0f64;
     for (_, doc) in documents {
@@ -506,6 +560,15 @@ fn build_inner(
         }
         if tag == "capsuleer/capsule-type@1" {
             type_sources.insert(s(&doc["id"]).into(), source("type", s(&doc["id"]), ""));
+        }
+        if tag == "capsuleer/package@1" {
+            for u in list(&doc["units"]) {
+                let id = s(&u["id"]);
+                package_units.insert(
+                    id.to_string(),
+                    json!({"dimension":u["dimension"],"scale":u["scale"],"source":source("package",s(&doc["name"]),&format!("/units/{}",esc(id)))}),
+                );
+            }
         }
         let (locale, values, src) = if tag == "capsuleer/text@1" {
             (
@@ -706,6 +769,41 @@ fn build_inner(
         }
     }
     image["capsules"] = Value::Object(capsules.into_iter().collect());
+    // The package units the image references; core units come with the core version the runtime ships.
+    let unit_kinds: BTreeSet<String> = entries(&schemas.docs["urn:capsuleer:value-types:1"]["$defs"])
+        .filter(|(_, d)| d["properties"]["unit"].is_object())
+        .filter_map(|(_, d)| d["properties"]["kind"]["const"].as_str().map(String::from))
+        .collect();
+    let params: BTreeMap<String, Vec<String>> = w
+        .table("op")
+        .values()
+        .map(|e| {
+            let unit_params = entries(&e.value["type_vars"]).filter_map(|(_, t)| t["unit_param"].as_str().map(String::from));
+            (s(&e.value["name"]).to_string(), unit_params.collect())
+        })
+        .collect();
+    let mut referenced = BTreeSet::new();
+    for (_, entry) in entries(&image["capsules"]) {
+        for at in DESCRIPTORS {
+            each(entry, at, &mut |vt| descriptor_units(vt, &unit_kinds, &mut referenced));
+        }
+        for at in OPS {
+            each(entry, at, &mut |op| {
+                for param in params.get(s(&op["name"])).into_iter().flatten() {
+                    if let Some(unit) = op[param].as_str() {
+                        referenced.insert(unit.to_string());
+                    }
+                }
+            });
+        }
+    }
+    let units: serde_json::Map<String, Value> = referenced
+        .iter()
+        .filter_map(|id| package_units.get(id).map(|u| (id.clone(), u.clone())))
+        .collect();
+    if !units.is_empty() {
+        image["units"] = Value::Object(units);
+    }
     image["built_against"]["schema_index"] = json!(digest(schemas, &kinds)?);
     let schema = &schemas.docs["urn:capsuleer:app-image:1"];
     let errors = schemas.check_image(schema, &image);
@@ -877,6 +975,7 @@ mod tests {
                 ],
             ),
             ("machines", vec!["state-machines"]),
+            ("package-units", vec!["package-acme", "text.en-GB"]),
         ] {
             let docs = documents(&names);
             let w = world(&docs);
@@ -894,6 +993,8 @@ mod tests {
                 canonical(&expected["built_against"]),
                 "{fixture}: schema dependency digest"
             );
+            // Only the package units the image references; none for an image that references none.
+            assert_eq!(image.get("units"), expected.get("units"), "{fixture}: package units");
             assert_eq!(
                 image["capsules"].as_object().unwrap().len(),
                 expected["capsules"].as_object().unwrap().len()
@@ -1051,6 +1152,52 @@ mod tests {
         for layer in ["own", "shared", "personal", "global_override"] {
             assert_eq!(setting["layers"][layer]["closed"], "locked");
         }
+    }
+    #[test]
+    fn descriptor_positions_follow_the_schemas() {
+        // Every (definition, property, map entry) whose schema is a value-types descriptor (a *Type definition).
+        // `local` says the schema is value-types itself, whose own references are local.
+        fn positions(v: &Value, local: bool, path: &mut Vec<String>, found: &mut BTreeSet<(String, String)>) {
+            let target = v["$ref"].as_str().and_then(|r| r.strip_prefix("urn:capsuleer:value-types:1").or(Some(r).filter(|_| local)));
+            if let Some(r) = target.and_then(|r| r.strip_prefix("#/$defs/")) {
+                let property = path.iter().rposition(|k| k == "properties").and_then(|i| path.get(i + 1));
+                if let (true, Some(property)) = (r.ends_with("Type"), property) {
+                    let map = path.last().is_some_and(|k| k == "additionalProperties");
+                    found.insert((path[1].clone(), format!("/{property}{}", if map { "/*" } else { "" })));
+                }
+            }
+            let children: Vec<(String, &Value)> = match v {
+                Value::Object(o) => o.iter().map(|(k, c)| (k.clone(), c)).collect(),
+                Value::Array(a) => a.iter().enumerate().map(|(i, c)| (i.to_string(), c)).collect(),
+                _ => vec![],
+            };
+            for (k, child) in children {
+                path.push(k);
+                positions(child, local, path, found);
+                path.pop();
+            }
+        }
+        let schemas = schemas();
+        let found = |id: &str| {
+            let mut found = BTreeSet::new();
+            positions(&schemas.docs[id], id == "urn:capsuleer:value-types:1", &mut vec![], &mut found);
+            found
+        };
+        // In an image's capsule entry: the image's own ports, and the declaration's ports, state fields and op, whose
+        // effective form is the execution's op.
+        let mut image: BTreeSet<String> = BTreeSet::new();
+        for (schema, at) in [("urn:capsuleer:app-image:1", vec![("Port", "/ports/*")]),
+            ("urn:capsuleer:capsule:1", vec![("Port", "/declaration/ports/*"), ("StateField", "/declaration/state_fields/*"), ("Op", OPS[0]), ("Op", OPS[1])])] {
+            for (definition, property) in found(schema) {
+                let places: Vec<_> = at.iter().filter(|(d, _)| *d == definition).map(|(_, p)| p).collect();
+                assert!(!places.is_empty(), "{schema} types {definition}{property} as a descriptor: name its image position");
+                image.extend(places.into_iter().map(|p| format!("{p}{property}")));
+            }
+        }
+        assert_eq!(image, DESCRIPTORS.iter().map(|p| p.to_string()).collect());
+        // Inside a descriptor, the element, value, field and case types (value-types.schema.json).
+        let nested: BTreeSet<String> = found("urn:capsuleer:value-types:1").into_iter().map(|(_, p)| p).collect();
+        assert_eq!(nested, NESTED.iter().map(|p| p.to_string()).collect());
     }
     #[test]
     fn digest_tracks_declared_value_schemas() {
