@@ -1,3 +1,4 @@
+// trace: REQ-0008 REQ-0009 REQ-0010 REQ-0015 ARC-0013 IMP-0011 TST-0022
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0007 REQ-0011 REQ-0012 REQ-0014 REQ-0023 REQ-0024 ARC-0011 IMP-0009 TST-0007
 // trace: ARC-0018 BRN-0008 BRN-0009 BRN-0017 BRN-0020 BRN-0023 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0039 IMP-0022 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 TST-0026
 // Checks the app image schema on its examples: each valid image passes, is canonical, matches the world it was built
@@ -89,6 +90,18 @@ const capsulePort = schemas.get('urn:capsuleer:capsule:1').$defs.Port
 assert.deepEqual(imageSchema.$defs.Port.properties.secret, capsulePort.properties.secret)
 assert.deepEqual(Object.keys(capsulePort.properties).filter(k => !Object.hasOwn(imageSchema.$defs.Port.properties, k)), [])
 const checkImage = (image, label) => { const errs = []; check(imageSchema, image, label, imageSchema, errs); return errs }
+{
+  for (const change of [
+    c => { delete c.execution },
+    c => { delete c.execution.op.max_effects },
+    c => { c.execution.op.max_effects = -1 },
+    c => { delete c.execution.source },
+  ]) {
+    const image = read(join(IMAGES, 'valid', 'alerts-and-errors.json'))
+    change(image.capsules['alerts.on_alert'])
+    assert(checkImage(image, 'execution').length, 'missing or malformed execution metadata is refused')
+  }
+}
 
 // JSON Pointer (RFC 6901), for the refused images' changes and for checking sources.
 const steps = pointer => pointer.split('/').slice(1).map(p => p.replaceAll('~1', '/').replaceAll('~0', '~'))
@@ -323,6 +336,9 @@ for (const [validName, files] of Object.entries(WORLDS)) {
   for (const [id, entry] of Object.entries(image.capsules)) {
     const c = world.capsules.get(id)
     assert.deepEqual(entry.declaration, written.get(id), `${id} declaration is the capsule exactly as written`)
+    const op = effectiveOp(world, c)
+    assert.deepEqual(entry.execution?.op ?? null, op ?? null, `${id} preserves its effective operation and limits`)
+    assert.equal(entry.execution === null, !op, `${id} has no execution only when it has no op`)
     assert.deepEqual([entry.declaration.revision, entry.declaration.type, entry.renderer], [c.revision, c.type, world.types.get(c.type.id).renderer], `${id} identity and renderer`)
     const names = entry.ports.map(p => `${p.direction} ${p.name}`)
     assert.deepEqual(names, [...names].sort(), `${id} ports in order`)

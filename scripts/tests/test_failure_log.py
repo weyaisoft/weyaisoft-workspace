@@ -2,11 +2,13 @@
 """scripts/failure_log.py: the schema, unique ids, real dates and closed entries' tests."""
 import io
 import json
+import subprocess
 from contextlib import redirect_stdout
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -29,6 +31,7 @@ CLOSED = f"""\
   what_failed: capc accepted a page homed in a dock tab.
   concerns: {{capsule: cas.rooms}}
   status: closed
+  fix: PR 123
   test: {{file: {THIS}, name: test_a_valid_log_passes}}
 """
 
@@ -97,6 +100,282 @@ def log(*entries):
 
 
 class FailureLogTests(unittest.TestCase):
+    def test_release_refuses_a_generator_with_an_unconditional_failure(self):
+        file = "scripts/tests/fixtures/release_deferred_fixture.py"
+        for name in ("test_generator", "test_yield_from", "test_async_generator"):
+            entry = CLOSED.replace(THIS, file).replace("test_a_valid_log_passes", f"DeferredFixture.{name}")
+            with self.subTest(name=name), redirect_stdout(io.StringIO()) as out:
+                with self.assertRaisesRegex(TraceError, "FAIL-0002: .*declares no test"):
+                    failure_log.release(ROOT, log(entry))
+                self.assertNotIn("PASS", out.getvalue())
+
+    def test_python_deferred_aliases_inheritance_and_overrides_are_not_available(self):
+        file = "scripts/tests/fixtures/release_deferred_fixture.py"
+        names = ["ModuleAliasFixture.test_generator", "ImportedAliasFixture.test_yield_from"]
+        names += [f"{cls}.{method}" for cls in ("InheritedFixture", "DeferredOverrideFixture")
+                  for method in ("test_generator", "test_yield_from", "test_async_generator")]
+        for name in names:
+            with self.subTest(name=name):
+                entry = CLOSED.replace(THIS, file).replace("test_a_valid_log_passes", name)
+                with self.assertRaisesRegex(TraceError, "FAIL-0002: .*declares no test"):
+                    failure_log.check(ROOT, log(entry))
+                with self.assertRaisesRegex(TraceError, "must identify one TestCase method"):
+                    failure_log.test_command(ROOT, {"file": file, "name": name})
+        for name in ("SyncFixture.test_generator", "SyncOverrideFixture.test_generator",
+                     "InnerHelpersFixture.test_inner_helpers"):
+            with self.subTest(name=name), redirect_stdout(io.StringIO()) as out:
+                entry = CLOSED.replace(THIS, file).replace("test_a_valid_log_passes", name)
+                failure_log.release(ROOT, log(entry))
+                self.assertIn("FAIL-0002: PASS", out.getvalue())
+
+    def test_release_refuses_a_runner_reporting_a_returned_generator(self):
+        entry = CLOSED.replace(THIS, "scripts/tests/fixtures/release_deferred_fixture.py").replace(
+            "test_a_valid_log_passes", "ReturnedGeneratorFixture.test_returns_generator")
+        with redirect_stdout(io.StringIO()) as out:
+            with self.assertRaisesRegex(TraceError, "FAIL-0002: test failed"):
+                failure_log.release(ROOT, log(entry))
+        self.assertIn("DeprecationWarning", out.getvalue())
+        self.assertNotIn("PASS", out.getvalue())
+
+    def test_release_ignores_parent_warning_suppression(self):
+        entries = (
+            ("scripts/tests/fixtures/release_deferred_fixture.py", "ReturnedGeneratorFixture.test_returns_generator", False),
+            ("scripts/tests/fixtures/release_fixture.py", "ReleaseFixture.test_passes", True),
+        )
+        with patch.dict("os.environ", {"PYTHONWARNINGS": "ignore"}):
+            for file, name, should_pass in entries:
+                entry = CLOSED.replace(THIS, file).replace("test_a_valid_log_passes", name)
+                with self.subTest(name=name), redirect_stdout(io.StringIO()) as out:
+                    if should_pass:
+                        failure_log.release(ROOT, log(entry))
+                        self.assertIn("FAIL-0002: PASS", out.getvalue())
+                    else:
+                        with self.assertRaisesRegex(TraceError, "FAIL-0002: test failed"):
+                            failure_log.release(ROOT, log(entry))
+                        self.assertNotIn("PASS", out.getvalue())
+
+    def test_release_refuses_a_coroutine_with_an_unconditional_failure(self):
+        entry = CLOSED.replace(THIS, "scripts/tests/fixtures/release_coroutine_fixture.py").replace(
+            "test_a_valid_log_passes", "CoroutineFixture.test_must_fail")
+        with redirect_stdout(io.StringIO()) as out:
+            with self.assertRaisesRegex(TraceError, "FAIL-0002: .*declares no test"):
+                failure_log.release(ROOT, log(entry))
+        self.assertNotIn("PASS", out.getvalue())
+
+    def test_python_coroutine_aliases_inheritance_and_overrides_are_not_available(self):
+        file = "scripts/tests/fixtures/release_coroutine_fixture.py"
+        for name in ("CoroutineFixture.test_must_fail", "ModuleAliasFixture.test_must_fail",
+                     "ImportedAliasFixture.test_must_fail", "InheritedCoroutineFixture.test_must_fail",
+                     "AsyncOverrideFixture.test_override"):
+            with self.subTest(name=name):
+                entry = CLOSED.replace(THIS, file).replace("test_a_valid_log_passes", name)
+                with self.assertRaisesRegex(TraceError, "FAIL-0002: .*declares no test"):
+                    failure_log.check(ROOT, log(entry))
+        for name in ("SyncBaseFixture.test_override", "SyncOverrideFixture.test_must_fail"):
+            with self.subTest(name=name), redirect_stdout(io.StringIO()) as out:
+                entry = CLOSED.replace(THIS, file).replace("test_a_valid_log_passes", name)
+                failure_log.release(ROOT, log(entry))
+                self.assertIn("FAIL-0002: PASS", out.getvalue())
+
+    def test_release_refuses_a_runner_reporting_an_unawaited_coroutine(self):
+        entry = CLOSED.replace(THIS, "scripts/tests/fixtures/release_coroutine_fixture.py").replace(
+            "test_a_valid_log_passes", "ReturnedCoroutineFixture.test_returns_coroutine")
+        with redirect_stdout(io.StringIO()) as out:
+            with self.assertRaisesRegex(TraceError, "FAIL-0002: test failed"):
+                failure_log.release(ROOT, log(entry))
+        self.assertIn("was never awaited", out.getvalue())
+        self.assertNotIn("PASS", out.getvalue())
+
+    def test_release_refuses_open_entries(self):
+        with self.assertRaisesRegex(TraceError, "FAIL-0001: entry is still open"):
+            failure_log.release(ROOT, log(OPEN))
+
+    def test_plain_check_does_not_start_tests_and_release_flag_dispatches(self):
+        with patch.object(failure_log.subprocess, "run") as run:
+            failure_log.check(ROOT, log(CLOSED))
+            run.assert_not_called()
+        with patch.object(failure_log, "release") as release:
+            self.assertEqual(failure_log.main(["--release"]), 0)
+            release.assert_called_once()
+
+    def test_release_refuses_zero_test_success_and_hides_child(self):
+        result = subprocess.CompletedProcess([], 0, "", "Ran 0 tests\nOK\n")
+        with patch.object(failure_log.subprocess, "run", return_value=result) as run, redirect_stdout(io.StringIO()):
+            with self.assertRaisesRegex(TraceError, "FAIL-0002: test failed"):
+                failure_log.release(ROOT, log(CLOSED))
+        self.assertEqual(run.call_args.kwargs["creationflags"], failure_log.HIDDEN)
+
+    def test_release_runs_passing_and_failing_python_tests(self):
+        fixture = "scripts/tests/fixtures/release_fixture.py"
+        for name, expected in (("ReleaseFixture.test_passes", True), ("ReleaseFixture.test_fails", False)):
+            with self.subTest(name=name), redirect_stdout(io.StringIO()) as out:
+                entry = CLOSED.replace(THIS, fixture).replace("test_a_valid_log_passes", name)
+                if expected:
+                    failure_log.release(ROOT, log(entry))
+                    self.assertIn("FAIL-0002: PASS", out.getvalue())
+                else:
+                    with self.assertRaisesRegex(TraceError, "FAIL-0002: test failed"):
+                        failure_log.release(ROOT, log(entry))
+        failed = CLOSED.replace(THIS, fixture).replace("test_a_valid_log_passes", "ReleaseFixture.test_fails")
+        passed = failed.replace("FAIL-0002", "FAIL-0003").replace("test_fails", "test_passes")
+        with redirect_stdout(io.StringIO()) as out, self.assertRaises(TraceError):
+            failure_log.release(ROOT, log(failed, passed))
+        self.assertNotIn("FAIL-0003: running", out.getvalue())
+
+    def test_release_runner_commands_are_file_scoped_and_offline(self):
+        rust, cwd, kind = failure_log.test_command(ROOT, {"file": "crates/capsule-compiler/tests/app_image.rs", "name": "example"})
+        self.assertEqual(kind, "rust")
+        self.assertEqual(cwd, ROOT)
+        self.assertEqual(rust[:3], ["cargo", "test", "--offline"])
+        self.assertEqual(rust[-5:], ["--test", "app_image", "example", "--", "--exact"])
+        name = "the_image_schema_carries_every_capsule_field"
+        test = {"file": "crates/capsule-compiler/tests/app_image.rs", "name": name}
+        self.assertEqual(failure_log.rust_test_name(ROOT, test, rust, name + ": test\nother: test\n"), name)
+        with self.assertRaisesRegex(TraceError, "exactly one Rust test"):
+            failure_log.rust_test_name(ROOT, test, rust, "other::" + name + ": test\n")
+        js, cwd, kind = failure_log.test_command(ROOT, {"file": "app/src/App.test.tsx", "name": "a (title)"})
+        self.assertEqual(kind, "vitest")
+        self.assertEqual(cwd, ROOT / "app")
+        self.assertIn("--no-install", js)
+        self.assertIn("vitest", js)
+        self.assertEqual(js[-3:], ["src/App.test.tsx", "-t", r"(?:^| )a\ \(title\)$"])
+
+    def test_rust_identity_follows_the_existing_path_modules(self):
+        test = {"file": "crates/capsule-compiler/src/types.rs", "name": "cached_format_compile_errors_are_preserved"}
+        command, _, _ = failure_log.test_command(ROOT, test)
+        name = "resolve::types::tests::cached_format_compile_errors_are_preserved"
+        self.assertEqual(failure_log.rust_test_name(ROOT, test, command, name + ": test\n"), name)
+
+    def test_rust_identity_is_bound_to_source_declarations(self):
+        (ROOT / "temp").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="failure-log-rust-", dir=ROOT / "temp") as folder:
+            crate = Path(folder)
+            sources = {
+                "Cargo.toml": '[package]\nname = "fixture"\nversion = "0.1.0"\n',
+                "src/lib.rs": '#[cfg(test)] /* #[path = "policy.rs"] */ mod normal; '
+                              '#[path = "policy.rs"] mod access; mod other; '
+                              'mod nested { #[path = "renamed.rs"] mod alias; } '
+                              '// #[path = "policy.rs"] mod invented;\n'
+                              'const FAKE: &str = "mod invented;"; ',
+                "src/normal.rs": '#[cfg(test)] mod tests { #[test] fn target() {} }',
+                "src/policy.rs": '#[cfg(test)] mod tests { #[test] fn target() {} }',
+                "src/other.rs": '#[test] fn target() {}',
+                "src/nested/renamed.rs": '#[test] fn target() {}',
+                "tests/direct.rs": '#[test] fn target() {} mod nested { #[test] fn target() {} }',
+                "src/bin/helper.rs": '#[test] fn target() {}',
+            }
+            for file, text in sources.items():
+                path = crate / file
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            for file, name in (("src/normal.rs", "normal::tests::target"),
+                               ("src/policy.rs", "access::tests::target"),
+                               ("src/nested/renamed.rs", "nested::alias::target"),
+                               ("src/bin/helper.rs", "target")):
+                with self.subTest(file=file):
+                    test = {"file": (crate / file).relative_to(ROOT).as_posix(), "name": "target"}
+                    command, _, _ = failure_log.test_command(ROOT, test)
+                    listing = name + ": test\nother::target: test\n"
+                    self.assertEqual(failure_log.rust_test_name(ROOT, test, command, listing), name)
+                    for wrong in ("other::target: test\n", "invented::tests::target: test\n", ""):
+                        with self.assertRaisesRegex(TraceError, "exactly one Rust test"):
+                            failure_log.rust_test_name(ROOT, test, command, wrong)
+            test = {"file": (crate / "tests/direct.rs").relative_to(ROOT).as_posix(), "name": "target"}
+            command, _, _ = failure_log.test_command(ROOT, test)
+            self.assertIn("--test", command)
+            self.assertEqual(failure_log.rust_test_name(ROOT, test, command, "target: test\n"), "target")
+            with self.assertRaisesRegex(TraceError, "exactly one Rust test"):
+                failure_log.rust_test_name(ROOT, test, command, "target: test\nnested::target: test\n")
+
+    def test_release_requires_the_named_vitest_assertion_to_pass(self):
+        file = "app/src/App.test.tsx"
+        entry = CLOSED.replace(THIS, file).replace("test_a_valid_log_passes", "target")
+        target = {"title": "target", "fullName": "target", "status": "passed"}
+        suite = {"name": str(ROOT / file), "assertionResults": [target]}
+        report = {"numPassedTests": 1, "numFailedTests": 0, "testResults": [suite]}
+        cases = [
+            (report, True),
+            ({**report, "testResults": [{**suite, "assertionResults": [
+                {"title": "target", "fullName": "target", "status": "pending"},
+                {"title": "other target", "fullName": "other target", "status": "passed"}]}]}, False),
+            ({**report, "testResults": [{**suite, "name": str(ROOT / "app/src/other.test.tsx")}]}, False),
+            ({**report, "testResults": [{**suite, "assertionResults": [target, target]}]}, False),
+            ({**report, "testResults": [{**suite, "assertionResults": [target,
+                {"title": "another", "fullName": "another", "status": "passed"}]}]}, False),
+            ({**report, "testResults": [{**suite, "assertionResults": [
+                {"title": "target", "fullName": "suite target", "status": "passed"}]}]}, True),
+            ({**report, "testResults": [{**suite, "assertionResults": [
+                {"title": "target", "fullName": "suite target", "status": "passed"},
+                {"title": "target", "fullName": "other target", "status": "pending"}]}]}, False),
+            ({**report, "testResults": []}, False),
+        ]
+        for result, expected in cases:
+            with self.subTest(result=result), patch.object(failure_log, "check", return_value=(1, 1)), \
+                 patch.object(failure_log, "test_command", return_value=(["vitest"], ROOT / "app", "vitest")), \
+                 patch.object(Path, "is_file", return_value=True), \
+                 patch.object(failure_log.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, json.dumps(result), "")), \
+                 redirect_stdout(io.StringIO()):
+                if expected:
+                    failure_log.release(ROOT, log(entry))
+                else:
+                    with self.assertRaisesRegex(TraceError, "FAIL-0002: test failed"):
+                        failure_log.release(ROOT, log(entry))
+
+    def test_release_accepts_unique_nested_vitest_titles_and_refuses_duplicates(self):
+        (ROOT / "temp").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="failure-log-nested-", dir=ROOT / "temp") as folder:
+            path = Path(folder) / "nested.test.ts"
+            file = path.relative_to(ROOT).as_posix()
+            entry = CLOSED.replace(THIS, file).replace("test_a_valid_log_passes", "target")
+            suite = {"name": str(path), "assertionResults": [
+                {"title": "target", "fullName": "suite target", "status": "passed"}]}
+            for source, full_name in (("describe('suite', () => { test('target', () => {}) })", "suite target"),
+                                      ("describe('outer', () => { describe('inner', () => { it('target', () => {}) }) })",
+                                       "outer inner target")):
+                with self.subTest(full_name=full_name):
+                    path.write_text(source, encoding="utf-8")
+                    suite["assertionResults"][0]["fullName"] = full_name
+                    result = subprocess.CompletedProcess([], 0, json.dumps({"testResults": [suite]}), "")
+                    self.assertEqual(failure_log.check(ROOT, log(entry)), (1, 1))
+                    original_is_file = Path.is_file
+                    with patch.object(failure_log, "test_command", return_value=(["vitest"], ROOT / "app", "vitest")), \
+                         patch.object(Path, "is_file", lambda p: True if p == ROOT / "app/node_modules/vitest/vitest.mjs" else original_is_file(p)), \
+                         patch.object(failure_log.subprocess, "run", return_value=result), redirect_stdout(io.StringIO()):
+                        failure_log.release(ROOT, log(entry))
+            path.write_text("describe('one', () => { test('target', () => {}) }); "
+                            "describe('two', () => { test('target', () => {}) })", encoding="utf-8")
+            with self.assertRaisesRegex(TraceError, "FAIL-0002: .*multiple tests target"):
+                failure_log.check(ROOT, log(entry))
+
+    def test_release_checks_rust_and_python_runner_results(self):
+        rust = CLOSED.replace(THIS, "crates/capsule-compiler/tests/app_image.rs").replace("test_a_valid_log_passes", "example")
+        python = CLOSED
+        cases = [
+            (rust, "rust", "test example ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored;", True),
+            (rust, "rust", "test result: ok. 0 passed; 0 failed; 0 ignored;", False),
+            (rust, "rust", "test example ... ignored\ntest result: ok. 0 passed; 0 failed; 1 ignored;", False),
+            (rust, "rust", "test other ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored;", False),
+            (python, "python", "Ran 1 test in 0.001s\n\nOK", True),
+            (python, "python", "Ran 1 test in 0.001s\n\nOK (skipped=1)", False),
+            (python, "python", "Ran 0 tests in 0.001s\n\nOK", False),
+            (python, "python", "RuntimeWarning: coroutine 'Case.test_target' was never awaited\nRan 1 test in 0.001s\n\nOK", False),
+        ]
+        for entry, runner, output, expected in cases:
+            command = ["cargo", "example", "--", "--exact"] if runner == "rust" else ["python"]
+            result = subprocess.CompletedProcess(command, 0, output, "")
+            listing = subprocess.CompletedProcess(command, 0, "example: test\n", "")
+            with self.subTest(runner=runner, output=output), \
+                 patch.object(failure_log, "check", return_value=(1, 1)), \
+                 patch.object(failure_log, "test_command", return_value=(command, ROOT, runner)), \
+                 patch.object(failure_log, "rust_test_name", return_value="example"), \
+                 patch.object(failure_log.subprocess, "run", side_effect=[listing, result] if runner == "rust" else [result]), \
+                 redirect_stdout(io.StringIO()):
+                if expected:
+                    failure_log.release(ROOT, log(entry))
+                else:
+                    with self.assertRaisesRegex(TraceError, "FAIL-0002: test failed"):
+                        failure_log.release(ROOT, log(entry))
+
     def test_rust_byte_strings_and_chars_do_not_hide_or_invent_tests(self):
         source = r'''\
 const A: &[u8] = br"ends with a backslash \";
@@ -117,6 +396,7 @@ const H: &[u8] = br##"/* #[test] fn inside_raw_comment_markers() {} */"##;
     def test_a_valid_log_passes(self):
         self.assertEqual(failure_log.check(ROOT, log()), (0, 0))
         self.assertEqual(failure_log.check(ROOT, log(OPEN, CLOSED)), (2, 1))
+        self.assertEqual(failure_log.check(ROOT, log(CLOSED.replace("PR 123", "a" * 40))), (1, 1))
 
     def test_the_repository_log_passes(self):
         out = io.StringIO()
@@ -145,11 +425,11 @@ const H: &[u8] = br##"/* #[test] fn inside_raw_comment_markers() {} */"##;
         for name, text in fixtures.items():
             (folder / name).write_text(text, encoding="utf-8")
         cases = {
-            "case.py": (["test_real", "Cases.test_real", "Cases.test_async", "Alias.test_alias",
+            "case.py": (["test_real", "Cases.test_real", "Alias.test_alias",
                          "Imported.test_imported", "Child.test_imported", "Child.test_child"],
                         ["test_in_comment", "test_in_string", "test_in_docstring", "test_module_level", "helper",
                          "Other.test_real", "test_not_registered", "Helper.test_not_registered",
-                         "NotACase.test_still_not_registered"]),
+                         "NotACase.test_still_not_registered", "test_async", "Cases.test_async"]),
             "case.rs": (["real_test", "generic_test", "after_nested_block", "after_string_marker"],
                         ["in_comment", "in_block", "in_nested_block", "in_string", "in_raw_string", "ignored_test", "not_a_test"]),
             "case.test.ts": (["a real test", "another real one", "quote's here"],
@@ -173,6 +453,9 @@ const H: &[u8] = br##"/* #[test] fn inside_raw_comment_markers() {} */"##;
 
     def test_malformed_entries_are_refused(self):
         cases = {
+            "closed without a fix": (CLOSED.replace("  fix: PR 123\n", ""), "'fix' is a required property"),
+            "bad fix": (CLOSED.replace("PR 123", "abcdef"), "does not match"),
+            "open with a fix": (OPEN + "  fix: PR 123\n", "failures.0"),
             "closed without a test": (CLOSED.replace(f"  test: {{file: {THIS}, name: test_a_valid_log_passes}}\n", ""), "'test' is a required property"),
             "open with a test": (OPEN + f"  test: {{file: {THIS}, name: test_a_valid_log_passes}}\n", "failures.0"),
             "unknown kind": (OPEN.replace("schema_gap", "flaky"), "'flaky' is not one of"),
@@ -183,7 +466,7 @@ const H: &[u8] = br##"/* #[test] fn inside_raw_comment_markers() {} */"##;
             "unreal date": (OPEN.replace("'2026-10-28'", "'2026-02-30'"), "FAIL-0001: 2026-02-30 is not a real date"),
             "duplicate id": (OPEN + OPEN, "FAIL-0001: duplicate id"),
             "duplicate key": (OPEN.replace("  status: open\n", "  status: open\n  status: closed\n"), "Duplicate YAML key"),
-            "unknown field": (OPEN + "  fix: something\n", "Additional properties"),
+            "unknown field": (OPEN + "  unrelated: something\n", "Additional properties"),
         }
         for name, (entry, message) in cases.items():
             with self.subTest(name):
