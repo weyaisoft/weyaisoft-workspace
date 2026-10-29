@@ -124,7 +124,8 @@ a merge request. Pass only when all of these hold, each checked by you:
    to reproduce an open finding.
 3. **Review and QA passed**, and every earlier finding is addressed or answered.
 4. **On GitHub** (below): the pull request's `Traceability` check is green and Codex's review has no unresolved
-   findings.
+   findings. Read every inline review comment on the PR (`gh api repos/OWNER/REPO/pulls/N/comments`), not only the
+   state block or receipt: Codex's findings on earlier heads sit there, and each needs a fix or an answer.
 
 If any fails, give verdict `fail` with the specific findings; the ticket goes back to the developer as a new round.
 
