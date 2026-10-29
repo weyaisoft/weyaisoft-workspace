@@ -9463,6 +9463,93 @@ files:
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
   reviewed_sha256: eb846b81229a5e66300c75bd8ece3106a56d46d2a856279ee646ca158721e2c8
+- path: PRD/research/imp-0013-audit.md
+  role: support
+  mode: inline
+  reason: Clause-by-clause audit of the CAS pipeline and screen checks.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed the origin of the audited delivery and tests.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Audited the item's clauses against source and commands.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Audited the item's clauses against source and commands.
+  - id: IMP-0013
+    reviewed_revision: 4
+    review_note: Audited the item's clauses against source and commands.
+  - id: TST-0010
+    reviewed_revision: 4
+    review_note: Audited the item's clauses against source and commands.
+  - id: TST-0011
+    reviewed_revision: 4
+    review_note: Audited the item's clauses against source and commands.
+  reviewed_sha256: 71d57731b6a3a47ace540ca51320a2d189cc5e0f8e78ad5f571df56d9df82c29
 - path: PRD/research/scripting-needs.md
   role: support
   mode: inline
