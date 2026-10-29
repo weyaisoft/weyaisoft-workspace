@@ -10875,6 +10875,108 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: f8c12f29e07892ba7de706e5f800036d02f44379901f51b4b4d29a3bf43ef1b0
+- path: app/motion-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Headless browser coverage for reduced motion and normal animations.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Reduced motion suppresses renderer animation and transitions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Exercise the renderer's theme and frame motion.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Check reduced motion with theme keyframes and a sliding bar.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Check both motion preferences in a real browser at both widths.
+  reviewed_sha256: 2d04b7758fdb60b78fd6ca0e9e7dc0e03344f94b3c71e40f7559021d1b1ed6d5
 - path: app/package-lock.json
   role: implementation
   mode: manifest
@@ -14531,7 +14633,13 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
-  reviewed_sha256: 2182134cb1867faf1a77fed6ead127912eccdee2c9ada0ce4fc3d07b98760c62
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 850 - suppress renderer animations and transitions for reduced motion.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 850 - the browser verifies reduced motion and normal motion.
+  reviewed_sha256: 02d29d95cb53b88b7470e822798fe646d531313643e65f79b649a350e1b835ff
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
