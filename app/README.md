@@ -37,8 +37,42 @@ Settings resolve the image's fixed catalogue, type and own layers, respecting th
 Shared, personal and override descriptors are not invented values; subscription-backed layers come later.
 The components draw static labels and host contents, plus declared ports for logic nodes and explicitly labelled
 menu items. Table/chart data sources and control kinds are undecided in the current contracts; this stage does
-not fabricate rows, series, values or actions. Focus and keys are below; logic, menus, pop-outs, drag and drop,
-and theme tokens remain later work.
+not fabricate rows, series, values or actions. Focus and keys and the theme are below; logic, menus, pop-outs and
+drag and drop remain later work.
+
+## Theme and Design values
+<!-- trace: BRN-0007 BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0023 REQ-0033 ARC-0012 IMP-0012 IMP-0019 -->
+
+`src/theme.ts` draws the image's `theme` (capc writes it; see `capsuleer-schemas/README.md`). The reader refuses an
+image without a valid theme: one with no colour scheme, an unknown token kind, or a value outside its kind's range.
+The drawn app root gets `color-scheme` from the theme's colour scheme and one custom property per token,
+`--theme-<name>`, by kind:
+
+| Kind | Custom property value |
+| --- | --- |
+| `colour` | the hex value |
+| `px`, `font_size` | the number in px |
+| `font` | a font stack: `inter`, `system`, `serif` or `mono` (Inter isn't bundled; `inter` falls back to the system UI font) |
+| `shadow` | a box shadow: `none`, `standard`, `deep` or `glow` |
+| `animation` | one of the engine's keyframe animations in `style.css`: `none`, `pulse`, `glow`, `shimmer`, `fade_in`, `slide_in`; reduced motion turns them off |
+
+`style.css` draws every capsule from these properties: backgrounds (`surface`, `surface_2`), text (`text`,
+`text_2`), borders and edge zones (`line_2`), focus and selection (`accent`), errors (`loss`), spacing (`pad`),
+corners (`radius`), type (`body_font`, `title_size`) and floating bars' shadow (`panel_shadow`). A theme without one
+of these tokens, at its kind, is an error in place of the app, never a fallback. A test computes contrast from the
+image's dark tokens: body and secondary text, the accent and error text all meet WCAG AA (4.5:1) on the surfaces
+they're drawn on.
+
+A capsule's `design.parts` (its fixed layers, as for every setting) reaches the parts it names. Each drawn part
+is marked `data-part` with `data-part-of` naming its capsule: the outer element (`frame` for framed renderers,
+otherwise the renderer's own part such as `bar`, `tab` or `page`), the heading (`head`, `bar_head`) and its title text
+(`title`, `bar_name`, `label`), a chart's `chart`, a logic node's `port` and a menu's `item`. The capsule's own
+`<style>` element carries one rule per part and state, scoped to those attributes. `hover`, `active` and `disabled`
+are the part's own state; `focus` and `selected` are its capsule's. A `{"token": name}` value becomes
+`var(--theme-<name>)`, and a literal is used as given. Only the Design properties in `design.schema.json` exist, so
+there is no free-text CSS. A value naming a token the theme lacks or of another kind, an unknown property or state,
+or a value out of range is that capsule's own error. Values for parts a renderer doesn't draw yet (table rows, key
+caps, dock tabs) are still checked, but have no element to style.
 
 ## Frame: bars, docks and pages
 

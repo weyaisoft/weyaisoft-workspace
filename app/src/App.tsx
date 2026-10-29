@@ -1,7 +1,9 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0028 REQ-0036 ARC-0012 IMP-0012 IMP-0014
-import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+// trace: REQ-0033 IMP-0019
+import { Component, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
-import { renderers, type Renderer } from './renderers'
+import { outerParts, renderers, type Renderer } from './renderers'
+import { designSheet, themeStyle } from './theme'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form } from './frame'
 import './style.css'
@@ -90,9 +92,13 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, registry = r
     const detach = attachKeys(image, elements.current, root)
     return () => { detach(); if (window.capsuleBoxes === measure) delete window.capsuleBoxes }
   }, [image, root, locale, pageId, registry, contracts])
+  // The theme's tokens are custom properties on the app root, which every capsule's style reads.
+  const theme = useMemo(() => { try { return { style: themeStyle(image.theme) } } catch (error) { return { error: (error as Error).message } } },
+    [image.theme])
   if (!root || !roots.includes(root)) return <p role="alert">The image has no matching app capsule.</p>
+  if (theme.error) return <p role="alert">{theme.error}</p>
   if (setting(image.capsules[root], 'placement.shown') === false) return null
-  return <FrameContext.Provider value={frame}><Draw id={root} ancestors={[]} /></FrameContext.Provider>
+  return <FrameContext.Provider value={frame}><Draw id={root} ancestors={[]} style={theme.style} /></FrameContext.Provider>
 }
 
 function drawing(image: AppImage, layout: Scene, locale: string, registry: Record<string, Renderer>,
@@ -125,17 +131,20 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         ? <FrameHost image={image} host={host} ids={ids} entries={entries} draw={draw} />
         : <div className={`capsule-host host-${host}`} data-host={host}>{entries.map(child => draw(child.id, child.form))}</div>
     }
-    return <RendererComponent title={title} inputs={inputs} hosts={hosts} compact={form !== 'full' && form !== 'rail'}
-      readSetting={name => setting(capsule, name)} word={key => text(image, locale, key)}
-      op={opName(capsule)} ports={capsule.ports} binding={capsule.family?.binding} />
+    const design = designSheet(id, setting(capsule, 'design.parts'), image.theme)
+    return <>{design && <style>{design}</style>}
+      <RendererComponent title={title} inputs={inputs} hosts={hosts} compact={form !== 'full' && form !== 'rail'}
+        readSetting={name => setting(capsule, name)} word={key => text(image, locale, key)}
+        op={opName(capsule)} ports={capsule.ports} binding={capsule.family?.binding}
+        part={name => ({ 'data-part': name, 'data-part-of': id })} /></>
   }
-  function Draw({ id, ancestors, parent, form = 'full' }: { id: string; ancestors: string[]; parent?: string; form?: Form }) {
+  function Draw({ id, ancestors, parent, form = 'full', style }: { id: string; ancestors: string[]; parent?: string; form?: Form; style?: CSSProperties }) {
     const frame = useFrame()
     const capsule = image.capsules[id]
     let extra = {}
     try { extra = frameProps(image, id, form, parent, frame) } catch { /* Content reports the bad setting in place. */ }
     return <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={form}
-      tabIndex={0} aria-label={image.text[locale]?.[capsule.text?.title_key]?.text} {...extra}
+      data-part={outerParts[capsule.renderer]} data-part-of={id} style={style} tabIndex={0} aria-label={image.text[locale]?.[capsule.text?.title_key]?.text} {...extra}
       ref={element => { if (element) elements.set(id, element); else elements.delete(id) }}>
       <CapsuleBoundary key={locale} reset={capsule}>
         <Content id={id} ancestors={ancestors} form={form} />

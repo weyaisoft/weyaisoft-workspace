@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0028 ARC-0012 IMP-0014 TST-0012
+// trace: REQ-0033 REQ-0036 IMP-0012 IMP-0019
 // A small frame image in the shape of CAS's frame capsules (packages/cas/frame): a header bar on top with one tab per
 // page, navigation on the left with the same tabs, three pages, a bar on each edge and a three-child dock. Built with
 // the same compiled-capsule shape App.test.tsx's helpers use, so the tests don't wait for the CAS package to land.
@@ -43,6 +44,7 @@ export function frameImage(values: Record<string, Values> = {}): AppImage {
   for (const entry of list) for (const [key, value] of Object.entries(values[entry.declaration.id] ?? {}))
     if (!entry.settings[key]?.layers?.own) entry.settings[key] = { policy: 'on', layers: { ...entry.settings[key]?.layers, own: { value } } }
   return { schema: 'capsuleer/app-image@1', format_version: 1, built_against: demo.built_against as AppImage['built_against'],
+    theme: demo.theme as AppImage['theme'],
     capsules: Object.fromEntries(list.map(c => [c.declaration.id, c])),
     text: { 'en-GB': Object.fromEntries(list.map(c => [c.text.title_key, { text: `Title ${c.declaration.id}` }])) } }
 }

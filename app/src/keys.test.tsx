@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
 // trace: BRN-0026 TST-0011 TST-0020
+// trace: BRN-0017 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0033 IMP-0019
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
@@ -24,7 +25,7 @@ function capsule(id: string, renderer = 'text', parent = 'app', host = 'contents
 }
 function image(...entries: Capsule[]): AppImage {
   const root = capsule('app', 'app', '')
-  return { schema: 'capsuleer/app-image@1', format_version: 1, built_against: demo.built_against,
+  return { schema: 'capsuleer/app-image@1', format_version: 1, built_against: demo.built_against, theme: demo.theme as AppImage['theme'],
     capsules: Object.fromEntries([root, ...entries].map(c => [c.declaration.id, c])),
     text: { 'en-GB': Object.fromEntries([root, ...entries].map(c => [c.text.title_key, { text: `Title ${c.declaration.id}` }])) } }
 }

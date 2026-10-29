@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
+// trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0033 IMP-0019
 import type { ComponentType, ReactNode } from 'react'
 import type { Fields } from './image'
 
@@ -13,38 +14,49 @@ export interface RendererView {
   op?: string
   ports: { name: string; direction: string }[]
   binding?: { kind: string; key: string }
+  // Marks an element as one of the capsule's Design parts, so its design.parts styles reach it.
+  part: (name: string) => { 'data-part': string; 'data-part-of': string }
 }
 export type Renderer = ComponentType<RendererView>
 
-function Surface({ view, children }: { view: RendererView; children?: ReactNode }) {
-  return <><header className="capsule-heading">{view.title}</header>{!view.compact && children}</>
+// The Design part each renderer's outer element is; the engine marks it.
+export const outerParts: Record<string, string> = {
+  app: 'page', bar: 'bar', cell: 'cell', chart: 'frame', control: 'control', dock: 'frame', frame: 'frame',
+  group: 'frame', keymap: 'sheet', logic_graph: 'frame', logic_node: 'node', menu: 'menu', page: 'page',
+  setting_field: 'field', tab: 'tab', table: 'frame', text: 'frame',
+}
+
+// head and title name the heading's Design parts: the heading itself and the title text inside it.
+function Surface({ view, head, title, children }: { view: RendererView; head?: string; title?: string; children?: ReactNode }) {
+  return <><header className="capsule-heading" {...(head && view.part(head))}>
+    {title ? <span {...view.part(title)}>{view.title}</span> : view.title}</header>{!view.compact && children}</>
 }
 function AppRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.contents}</Surface> }
 function PageRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.main}</Surface> }
-function BarRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.body}</Surface> }
-function FrameRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.children}</Surface> }
-function GroupRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.members}</Surface> }
-function DockRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.tabs}</Surface> }
-function ControlRenderer(v: RendererView) { return <Surface view={v} /> }
-function TabRenderer(v: RendererView) { return <Surface view={v} /> }
-function TextRenderer(v: RendererView) { return <Surface view={v} /> }
+function BarRenderer(v: RendererView) { return <Surface view={v} head="bar_head" title="bar_name">{v.hosts.body}</Surface> }
+function FrameRenderer(v: RendererView) { return <Surface view={v} head="head" title="title">{v.hosts.children}</Surface> }
+function GroupRenderer(v: RendererView) { return <Surface view={v} head="head" title="title">{v.hosts.members}</Surface> }
+function DockRenderer(v: RendererView) { return <Surface view={v} head="head" title="title">{v.hosts.tabs}</Surface> }
+function ControlRenderer(v: RendererView) { return <Surface view={v} title="label" /> }
+function TabRenderer(v: RendererView) { return <Surface view={v} title="label" /> }
+function TextRenderer(v: RendererView) { return <Surface view={v} head="head" title="title" /> }
 function CellRenderer(v: RendererView) { return <Surface view={v} /> }
-function SettingFieldRenderer(v: RendererView) { return <Surface view={v} /> }
+function SettingFieldRenderer(v: RendererView) { return <Surface view={v} title="label" /> }
 function TableRenderer(v: RendererView) {
-  return <Surface view={v}>{v.hosts.toolbar}{v.hosts.filters}</Surface>
+  return <Surface view={v} head="head" title="title">{v.hosts.toolbar}{v.hosts.filters}</Surface>
 }
 function ChartRenderer(v: RendererView) {
   const height = v.readSetting('content.chart.height')
   if (height !== undefined && (typeof height !== 'number' || !Number.isFinite(height))) throw Error('Chart height must be a number.')
-  return <Surface view={v}>{v.hosts.toolbar}<div className="chart-space" style={{ minHeight: height }} /></Surface>
+  return <Surface view={v} head="head" title="title">{v.hosts.toolbar}<div className="chart-space" {...v.part('chart')} style={{ minHeight: height }} /></Surface>
 }
-function LogicGraphRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.nodes}{v.hosts.steps}</Surface> }
+function LogicGraphRenderer(v: RendererView) { return <Surface view={v} head="head" title="title">{v.hosts.nodes}{v.hosts.steps}</Surface> }
 function LogicNodeRenderer(v: RendererView) {
-  return <Surface view={v}>{v.op && <code>{v.op}</code>}<div className="node-ports">{v.ports.map(p => <code key={`${p.direction}/${p.name}`}>{p.name}</code>)}</div></Surface>
+  return <Surface view={v} title="label">{v.op && <code>{v.op}</code>}<div className="node-ports">{v.ports.map(p => <code key={`${p.direction}/${p.name}`} {...v.part('port')}>{p.name}</code>)}</div></Surface>
 }
 function MenuRenderer(v: RendererView) {
   const menu = v.readSetting('content.menu.items') as { items?: { label_key?: string; kind: string }[] } | undefined
-  return <Surface view={v}><ul>{menu?.items?.filter(i => i.label_key).map((item, n) => <li key={n}>{v.word(item.label_key!)}</li>)}</ul></Surface>
+  return <Surface view={v}><ul>{menu?.items?.filter(i => i.label_key).map((item, n) => <li key={n} {...v.part('item')}>{v.word(item.label_key!)}</li>)}</ul></Surface>
 }
 function KeymapRenderer(v: RendererView) { return <Surface view={v} /> }
 
