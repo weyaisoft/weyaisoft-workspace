@@ -485,6 +485,20 @@ fn descriptor_bounds_past_the_safe_range_still_bound() {
 }
 
 #[test]
+fn prebuilt_integers_and_durations_stay_in_the_safe_range() {
+    let int = json!({"kind": "int", "unit": "count", "min": i64::MIN, "max": i64::MAX});
+    let duration = json!({"kind": "duration", "min_ms": i64::MIN, "max_ms": i64::MAX});
+    let safe = 9_007_199_254_740_991i64;
+    for n in [-safe, safe, -safe - 1, safe + 1, i64::MIN, i64::MAX] {
+        for (vt, value) in [(&int, Value::Int { value: n, unit: Some("count".into()) }), (&duration, Value::Duration(n))] {
+            let expected = (-safe..=safe).contains(&n);
+            assert_eq!(Value::parse(vt, &json!(n)).is_ok(), expected, "JSON {n}");
+            assert_eq!(value.check(vt).is_ok(), expected, "prebuilt {n}");
+        }
+    }
+}
+
+#[test]
 fn records_optionals_and_unions() {
     let date = json!({"kind": "date"});
     let record = json!({"kind": "object", "fields": {"reading": dec(), "note": date}, "required": ["reading"]});
