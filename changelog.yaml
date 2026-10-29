@@ -1125,3 +1125,100 @@ entries:
       - Review passed; the lead ran QA, re-checking the three gaps in the code. The audit's "unverified" CI clause does hold - GitHub run 40841265703 printed "capc accepted 23 CAS documents".
     remaining_work:
       - Ticket 749 (release check) and ticket 793 (every page and a keyboard-only pass) close the gaps.
+  - date: "2026-10-29"
+    task_id: ticket_749_release_check
+    summary: The failure log has a release check that every failure is closed with its fix and a passing test
+    status: verified
+    changes:
+      - scripts/failure_log.py --release refuses a release while any logged failure is open or lacks its fix and passing test. Merged as PR 145 (b8518f8) after six rounds across cap-fast, cap-dev-2 and cap-dev; review found real holes in the early rounds.
+    verification:
+      - Review, QA and the lead's sign-off passed in round 6 (ticket board, sign-off task 807).
+  - date: "2026-10-29"
+    task_id: ticket_733_runtime_scripts
+    summary: Runtime stage two runs a script's flow when its trigger fires
+    status: verified
+    changes:
+      - The logic runtime runs a script's steps when its trigger fires. Merged as PR 146 (e44dd2e) after five rounds.
+    verification:
+      - Review, QA and the lead's sign-off passed in round 5 (sign-off task 825).
+  - date: "2026-10-29"
+    task_id: ticket_795_phone_brand
+    summary: CAS's header brand stays on one line at phone width
+    status: verified
+    changes:
+      - Closes active task cas_phone_header_brand_wrap. At 375 px the brand had read "Capsulee" with the "r" on the next line (app/screenshots/cas-frame-375x812.png after ticket 693). Merged as PR 149 (a4a8e87).
+    verification:
+      - Review, QA and the lead's sign-off passed in round 1 (sign-off task 816).
+  - date: "2026-10-29"
+    task_id: ticket_793_809_screen_check_and_matrix_audit
+    summary: The screen check covers every CAS page at both widths with a keyboard-only pass, and the capability matrix items are audited
+    status: verified
+    changes:
+      - Ticket 793 - app/screen-check.mjs draws every CAS page at both widths and walks it by keyboard alone. Merged as PR 150 (4a12dc1) after four rounds; the first rounds failed on the lead's own ticket text (a wrong reverse-Tab rule, then a tabindex fault fixed with inert).
+      - Ticket 809 - IMP-0028 and TST-0035 checked against the code. Merged as PR 151 (2cd380f).
+    verification:
+      - Review, QA and sign-off passed for each (sign-off tasks 835 and 820).
+  - date: "2026-10-29"
+    task_id: ticket_823_836_record_audits
+    summary: The compiler items and the pipeline items are audited against the code, and the pipeline items are closed
+    status: verified
+    changes:
+      - Ticket 836 - IMP-0013, TST-0010 and TST-0011 closed now their gaps are fixed. Merged as PR 154 (5eeb63f) by cap-lead-gpt.
+      - Ticket 823 - IMP-0009 implemented and TST-0009 verified; IMP-0007, IMP-0008, TST-0007 and TST-0008 stay accepted with their gaps listed in PRD/research/compiler-audit.md. Merged as PR 153 (3623faf) by cap-lead-gpt after three rounds, two of them merges of main.
+    verification:
+      - Review, QA and cap-lead-gpt's sign-off passed on each final head (sign-off tasks 856 and 864).
+  - date: "2026-10-29"
+    task_id: ticket_850_reduced_motion
+    summary: Reduced motion stops every animation and transition in the renderer
+    status: verified
+    changes:
+      - With prefers-reduced-motion set, no CSS animation or transition runs on any element or pseudo-element; app/motion-browser.test.mjs proves it at both widths, with a normal-motion control. Merged as PR 156 (6e10e44) by cap-lead-gpt.
+    verification:
+      - Review, QA and sign-off passed in round 1 (sign-off task 860).
+  - date: "2026-10-29"
+    task_id: ticket_866_trace_note_repeats
+    summary: 116 repeated review-note tails are cut from the trace map, and a test stops new ones
+    status: verified
+    changes:
+      - The repeats came from three lead commits on 2026-10-27, not a tool. scripts/tests/test_trace_review_notes.py fails on any repeated tail. Merged as PR 157 (abfa9f6).
+    verification:
+      - Review and QA passed on efc65ce, including a negative control against the parent map; the lead found no repeats on the head and signed off (task 875).
+  - date: "2026-10-29"
+    task_id: ticket_721_store_checked_world
+    summary: The capsule store keeps its checked world between calls, so a write checks only what it touches
+    status: verified
+    changes:
+      - The store keeps one checked session, saves its state after each accepted change set, restores it after a restart, and advances it in proportion to the change. Duplicate and alias-shaped document names can no longer make a replacement land in the wrong document. Merged as PR 147 (b8e20d4) after five rounds.
+    verification:
+      - QA on 64372e8 - store tests (9 passed), Wasm build, root cargo test with the differential at zero disagreements in 38.68 s, 164 Python tests, 9 probe tests. A fresh warm accepted change-ten at 50,000 capsules took a median of 0.2022539 s, against the 0.5 s target.
+    remaining_work:
+      - Ticket 990 - load a 50,000-capsule world in calls that fit the Fork's budget. Memory at 50,000 still needs its own ticket. The live host probe on build 95 follows them.
+  - date: "2026-10-29"
+    task_id: ticket_821_help_panel
+    summary: F1 on a capsule opens a Help panel with its title and help text
+    status: verified
+    changes:
+      - app/src/help.tsx opens an accessible dialog from the help action, with an intent fallback and a missing-key error, never a raw key. The core default keymap's focused F1 binding drives it; a CAS-wide F1 would clash, so none was added. Merged as PR 158 (38c3d35).
+    verification:
+      - QA - build, 181 app tests, help browser tests at 1440, 375 and 320 px, screen check with faults on both images, cas_pipeline, validator and 165 Python tests. The lead inspected app/screenshots/cas-help-1440x900.png.
+    remaining_work:
+      - Ticket 988 replaces the text Close button with a compact icon whose name comes from the text table.
+  - date: "2026-10-29"
+    task_id: ticket_852_contrast_check
+    summary: Both checkers refuse a theme whose text, border or background colours fail WCAG 2.2 contrast
+    status: verified
+    changes:
+      - validate.mjs and capc work out each part's effective style in base, hover, focus and selected, and refuse failing pairs with T_CONTRAST - 4.5:1 for text, 3:1 for large text and drawn borders, unrounded, with alpha composited. Five invalid fixtures and an edge-case valid world. Merged as PR 159 (e2864f0).
+    verification:
+      - QA on 9696f61 - validate.mjs, cargo test 175 passed, the differential at zero disagreements over 625 cases in 45.99 s (budget 50 s), matrix current, cas_pipeline, validator and 165 Python tests.
+    remaining_work:
+      - Ticket 986 re-emits app/demo-image.json, which the new example made one capsule out of date, and adds a CI check so it can't drift again.
+  - date: "2026-10-29"
+    task_id: lead_codex_findings_to_backlog
+    summary: Sign-off and merge no longer wait for Codex; its findings go to the github-review board
+    status: verified
+    changes:
+      - Decisions codex_findings_to_backlog and ci_on_self_hosted_runner, with the lead skill's sign-off rules, merged as PR 152 (b943706). The Override line was dropped once InterChat #1819 turned the Codex gate off and began filing findings itself (PR 155, 70f95ff). Review is no longer held for Codex - Capsuleer's pr_review_wait_minutes is 0 (InterChat #1794).
+      - Closes active task lead_duty_pairing - team duty capsuleer shows the pair (Capsuleer, relief cap-lead-gpt), and duty mail names the predecessor's transcript.
+    verification:
+      - validate_traceability.py --base origin/main passed on each records branch; `chat.py settings get --kind rules --scope project:capsuleer` shows pr_review_wait_minutes 0 and the other teams still at 20.
