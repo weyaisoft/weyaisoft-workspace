@@ -69606,7 +69606,25 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - generated Rust types; reviewed against revision 1.
-  reviewed_sha256: 9f0b6f9da550e2c140296198dc14f43408e6dad7fccc6d1f445612d214dd5326
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 689 - origin of the image-only renderer and generated app-image bindings.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 689 - origin of the image-only renderer and generated app-image bindings.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 689 - origin of the image-only renderer and generated app-image bindings.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 689 - origin of the image-only renderer and generated app-image bindings.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 689 - regenerate the Rust app-image type with its embedded theme.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 689 - retain the emitted theme in schema-generated Rust bindings.
+  reviewed_sha256: f2bc7f966de6c32ce32cb233da522b059e31b090625d3aa9d9083974d21b077b
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -69880,7 +69898,25 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - generated TypeScript types; reviewed against revision 1.
-  reviewed_sha256: b097697df9de4ab62b9d7a7c89406f5d863d2637845711dea453166457819f90
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 689 - origin of the image-only renderer and generated app-image bindings.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 689 - origin of the image-only renderer and generated app-image bindings.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 689 - origin of the image-only renderer and generated app-image bindings.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 689 - origin of the image-only renderer and generated app-image bindings.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 689 - regenerate the TypeScript app-image type with its embedded theme.
+  - id: IMP-0009
+    reviewed_revision: 4
+    review_note: Ticket 689 - retain the emitted theme in schema-generated TypeScript bindings.
+  reviewed_sha256: 8091f79a67829bd42aea431f2a4df7506b8016e17bf5c4d1713d71eda08ff780
 - path: decisions.yaml
   role: support
   mode: inline
