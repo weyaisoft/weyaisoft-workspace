@@ -4,6 +4,7 @@
 //! checker, is canonical, and holds exactly its world as the compiler compiles it (built_against, pins, capsules,
 //! renderers and sections from the compiler's own image of that world), with every source resolvable; each refused image
 //! fails for its stated reason. Schema dependencies and residual references are checked through emission.
+// trace: ARC-0009 ARC-0012
 mod support;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -133,6 +134,24 @@ fn pin_errors(image: &Value, docs: &[(String, Value)], original: &Value) -> Vec<
 }
 
 #[test]
+fn the_image_carries_the_checked_theme_without_resolving_design_values() {
+    let mut docs = world(files("confidential-ports.json"));
+    let id = "rooms.main";
+    capsule_mut(&mut docs, id)["values"]["design.parts"] = json!({"head":{"base":{"background":{"token":"surface"},"radius":7}}});
+    let image = compiled(&docs);
+    assert_eq!(image["theme"], read("themes/dark.json"));
+    assert_eq!(image["capsules"][id]["declaration"]["values"]["design.parts"], capsule_mut(&mut docs, id)["values"]["design.parts"]);
+    assert_eq!(image_errors(&schema_set(), &image), Vec::<String>::new());
+    let mut invalid = image.clone();
+    invalid["theme"]["tokens"]["surface"]["kind"] = json!("unknown");
+    let errors = image_errors(&schema_set(), &invalid);
+    assert!(errors.iter().any(|e| e.contains("theme.tokens.surface")), "{errors:?}");
+    let mut missing = image;
+    missing.as_object_mut().unwrap().remove("theme");
+    assert!(!image_errors(&schema_set(), &missing).is_empty());
+}
+
+#[test]
 fn the_image_schema_carries_every_capsule_field() {
     let set = schema_set();
     let (image, capsule) = (&set.docs[IMAGE], &set.docs[CAPSULE]);
@@ -182,6 +201,7 @@ fn each_valid_image_holds_exactly_its_world() {
         let docs = world(examples);
         assert_eq!(reasons(&check(&docs, &[])), Vec::<String>::new(), "{name}: its world is valid on its own");
         let compiled = compiled(&docs);
+        assert_eq!(image["theme"], compiled["theme"], "{name} carries the checked theme");
         assert_eq!(image["built_against"], compiled["built_against"], "{name} records the catalogue, core and schema index it was built against");
         assert_eq!(pin_errors(&image, &docs, &compiled), Vec::<String>::new(), "{name} pins every residual capsule reference");
         let w = world_of(&docs);

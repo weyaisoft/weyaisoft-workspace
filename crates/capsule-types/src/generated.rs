@@ -467,6 +467,9 @@ pub mod app_image {
         /// The image format. A reader refuses a format it doesn't know.
         #[serde(rename = "format_version")]
         pub format_version: AppImageFormatVersion,
+        /// The app's theme, including its identity, version, colour scheme and tokens keyed by name with their kinds and values. Design values keep their token references or literals; the renderer applies the theme.
+        #[serde(rename = "theme")]
+        pub theme: super::theme::Theme,
         /// What the image was compiled against. The runtime refuses an image whose catalogue or core version differs from its own.
         #[serde(rename = "built_against")]
         pub built_against: AppImageBuiltAgainst,

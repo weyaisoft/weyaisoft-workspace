@@ -276,6 +276,10 @@ export namespace app_image {
      */
     format_version: AppImageFormatVersion;
     /**
+     * The app's theme, including its identity, version, colour scheme and tokens keyed by name with their kinds and values. Design values keep their token references or literals; the renderer applies the theme.
+     */
+    theme: theme.Theme;
+    /**
      * What the image was compiled against. The runtime refuses an image whose catalogue or core version differs from its own.
      */
     built_against: AppImageBuiltAgainst;

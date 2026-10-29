@@ -3,6 +3,7 @@
 // Checks the app image schema on its examples: each valid image passes, is canonical, matches the world it was built
 // from and every source it names exists there; each refused image fails for its stated reason.
 //   node capsuleer-schemas/app-image.test.mjs
+// trace: ARC-0009 ARC-0012
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
@@ -293,6 +294,13 @@ const summary = [], worlds = new Map()
 for (const [validName, files] of Object.entries(WORLDS)) {
   const bytes = readFileSync(join(IMAGES, 'valid', validName), 'utf8'), image = JSON.parse(bytes)
   assert.deepEqual(checkImage(image, validName), [], `${validName} is a valid image`)
+  assert.deepEqual(image.theme, read(join(ROOT, 'themes/dark.json')), `${validName} carries every checked theme token`)
+  const badTheme = structuredClone(image)
+  badTheme.theme.tokens.surface.kind = 'unknown'
+  assert(checkImage(badTheme, validName).some(e => e.includes('.theme.tokens.surface')), 'unknown theme token kinds are refused')
+  const missingTheme = structuredClone(image)
+  delete missingTheme.theme
+  assert(checkImage(missingTheme, validName).some(e => e.includes('missing "theme"')), 'an image needs its theme')
   assert.equal(bytes, canonical(image) + '\n', `${validName} is canonical JSON with one closing line feed`)
 
   const world = newWorld(), loadErrors = []
