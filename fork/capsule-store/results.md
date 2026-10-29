@@ -177,3 +177,32 @@ document names in `checkpoint.rs`. This result does not satisfy ticket 721 or es
 The final offline Wasm artifact is 3,875,698 bytes, SHA-256
 `b9d9190329c2ca1f1d506ab678e98957aebcee46a7b46bbb0f0a0bc7c645abd6`. A lead host probe remains necessary;
 native requested heap or sampled RSS must not be substituted for Wasm linear memory or reducer fuel.
+
+### Continuation: saved-state equivalence blocker
+
+The continuation from `8c97e2b`, on checkout `d50be9c`, adds
+`advanced_state_bytes_and_next_reports_match_a_rebuilt_world` in the compiler's incremental tests. It independently
+materializes a chain at 500 and 2,000 capsules, including a mixed add/replace/delete set, added and replaced text,
+and a semantic edit. Each step compares source documents, saved bytes and the next dry/saving check reports.
+Text deletion has no change-set representation today; the test does not invent one.
+
+The retained implementation already fails the first byte comparison at 500 capsules, after adding two capsules
+and their titles. Both snapshots are 2,994,524 bytes; the first differing byte is at offset 2,418,651. Temporary
+section instrumentation located it after the identical world, type and dependency sections, inside the saved
+world summary. That instrumentation was removed after diagnosis. The test stops at this first failure, so it
+does not establish the remaining chain or the 2,000-capsule case.
+
+The amended file scope does not include the helpers needed for the requested incremental advance:
+
+- `src/incremental.rs`: `Summary` and its private `Readers` lists own the saved summary. `Readers::add` appends
+  refreshed units, whereas rebuilding traverses capsules in sorted order; the observed difference is in that
+  ordering. `Readers::remove` scans all reader lists, and `Summary::advance` reconstructs the label base.
+- `src/text.rs`: the private reference list and locale tables need source rebasing and updates for only touched
+  entries. Its current `apply` scans the reference list; `add` cannot remove or rebase existing references.
+- `src/confidentiality.rs`: `LabelBase::new`, called by summary advance, reconstructs every contribution and the
+  graph. An incremental label-base update needs access to its private internals.
+
+These paths are relative to `crates/capsule-compiler/`. Changing them is outside the continuation's explicit
+permission for `checkpoint.rs`, the advance path in `resolve.rs`, and `tests/incremental.rs`. No production
+optimization is left in this continuation and no new timing claim is made. The regression and diagnosis are
+retained for a scope amendment; the earlier store implementation and measurement evidence remain intact.

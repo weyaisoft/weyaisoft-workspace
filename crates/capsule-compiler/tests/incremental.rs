@@ -376,6 +376,101 @@ fn advanced_labels_and_component_readers_match_full_reports() {
     }
 }
 
+#[test]
+fn advanced_state_bytes_and_next_reports_match_a_rebuilt_world() {
+    let schema_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas");
+    let schema_text: Vec<_> = json_paths(&schema_root.join("schemas")).into_iter().filter(|p| p.file_name().unwrap() != "index.json")
+        .map(|p| (p.file_name().unwrap().to_string_lossy().into_owned(), fs::read_to_string(p).unwrap())).collect();
+    let index = fs::read_to_string(schema_root.join("schemas/index.json")).unwrap();
+    for size in [500, 2000] {
+        let (output, options) = generated(size);
+        let mut session = Session::with_world(&options);
+        assert!(session.check_documents(&[], 0).accepted());
+        let trials: Vec<Value> = serde_json::from_slice(&fs::read(output.join("trials.json")).unwrap()).unwrap();
+        let new = trials.iter().find(|trial| trial["kind"] == "new").unwrap()["change"]["put"][0]["capsule"].clone();
+        let mut documents: Vec<(String, Value)> = session.world_documents().into_iter()
+            .map(|(name, text)| (name, serde_json::from_str(&text).unwrap())).collect();
+        for revision in 0..3u64 {
+            let fresh = |suffix: &str| {
+                let mut capsule = new.clone();
+                capsule["id"] = json!(format!("checkpoint.{suffix}"));
+                capsule["text"]["title_key"] = json!(format!("checkpoint.{suffix}.title"));
+                capsule
+            };
+            let mut first = fresh("first");
+            let mut edit: Value = serde_json::from_str(&change(vec![], revision)).unwrap();
+            edit["check_only"] = json!(false);
+            match revision {
+                0 => {
+                    edit["put"] = json!([{"capsule":first,"replaces_revision":null}, {"capsule":fresh("second"),"replaces_revision":null}]);
+                    edit["text"] = json!({"en-GB":{"checkpoint.first.title":"First inserted capsule","checkpoint.second.title":"Second inserted capsule"}});
+                }
+                1 => {
+                    first["revision"] = json!(2);
+                    edit["put"] = json!([{"capsule":first,"replaces_revision":1}, {"capsule":fresh("third"),"replaces_revision":null}]);
+                    edit["delete"] = json!([{"id":"checkpoint.second","revision":1}]);
+                    edit["text"] = json!({"en-GB":{"checkpoint.first.title":"First replaced capsule","checkpoint.third.title":"Third inserted capsule"}});
+                }
+                _ => {
+                    first["revision"] = json!(3);
+                    first["secret"] = json!(false);
+                    edit["put"] = json!([{"capsule":first,"replaces_revision":2}]);
+                    edit["delete"] = json!([{"id":"checkpoint.third","revision":1}]);
+                    edit["text"] = json!({"en-GB":{"checkpoint.first.title":"First remaining capsule"}});
+                }
+            }
+            let (checked, token) = session.check_change_set("reused", &edit.to_string(), revision);
+            assert!(checked.accepted(), "N={size}, r={revision}: {}", report(checked));
+            session.advance(token.unwrap()).unwrap();
+            // Independent, deliberately full traversal: apply to the authoritative source documents.
+            documents.retain_mut(|(_, doc)| {
+                if doc["schema"] == "capsuleer/change-set@1" { return false; }
+                let deleted = |id: &Value| edit["delete"].as_array().unwrap().iter().any(|entry| entry["id"] == *id);
+                let replace = |capsule: &mut Value| {
+                    if let Some(put) = edit["put"].as_array().unwrap().iter().find(|put| put["capsule"]["id"] == capsule["id"]) { *capsule = put["capsule"].clone(); }
+                };
+                if doc["schema"] == "capsuleer/capsule@1" { if deleted(&doc["id"]) { return false; } replace(doc); }
+                if let Some(capsules) = doc.get_mut("capsules").and_then(Value::as_array_mut) { capsules.retain_mut(|capsule| { if deleted(&capsule["id"]) { false } else { replace(capsule); true } }); }
+                true
+            });
+            for (i, put) in edit["put"].as_array().unwrap().iter().enumerate() {
+                if put["replaces_revision"].is_null() { documents.push((format!("reused@{}.put[{i}].capsule", revision + 1), put["capsule"].clone())); }
+            }
+            for (locale, entries) in edit["text"].as_object().unwrap() {
+                let mut remaining = entries.as_object().unwrap().clone();
+                for (_, doc) in &mut documents {
+                    let field = if doc["schema"] == "capsuleer/text@1" && doc["locale"] == *locale { "entries" }
+                        else if doc["schema"] == "capsuleer/package@1" && locale == "en-GB" { "text" } else { continue };
+                    if let Some(table) = doc.get_mut(field).and_then(Value::as_object_mut) {
+                        for (key, value) in table { if let Some(new) = remaining.remove(key) { *value = new; } }
+                    }
+                }
+                if !remaining.is_empty() { documents.push((format!("reused@{}.text.{locale}", revision + 1), json!({"schema":"capsuleer/text@1","locale":locale,"entries":remaining}))); }
+            }
+            let source: Vec<_> = documents.iter().map(|(name, value)| (name.clone(), value.to_string())).collect();
+            assert!(session.world_documents() == source, "N={size}, r={revision}: materialised sources differ");
+            let mut rebuilt = Session::from_documents(&document_pairs(&schema_text), &index, &document_pairs(&source));
+            assert!(rebuilt.check_documents(&[], revision + 1).accepted());
+            let saved = session.save_state(revision + 1).unwrap();
+            let expected = rebuilt.save_state(revision + 1).unwrap();
+            let mismatch = saved.iter().zip(&expected).position(|(a,b)| a != b);
+            assert!(saved == expected, "N={size}, r={revision}: saved state differs at {mismatch:?}; lengths {} vs {}", saved.len(), expected.len());
+            let mut next = current_capsules(&session)["checkpoint.first"].clone();
+            let old = next["revision"].as_u64().unwrap(); next["revision"] = json!(old + 1);
+            next["text"]["description"] = json!("Describes the capsule after the next accepted edit.");
+            let valid: Value = serde_json::from_str(&change(vec![json!({"capsule":next,"replaces_revision":old})], revision + 1)).unwrap();
+            for check_only in [true, false] {
+                for (mut probe, accepted) in [(valid.clone(), true), (edit.clone(), false)] {
+                    probe["base_world_revision"] = json!(revision + 1); probe["check_only"] = json!(check_only);
+                    let actual = report(session.check_change_set("next", &probe.to_string(), revision + 1).0);
+                    assert_eq!(actual["accepted"], accepted);
+                    assert_eq!(actual, report(rebuilt.check_change_set("next", &probe.to_string(), revision + 1).0));
+                }
+            }
+        }
+    }
+}
+
 // Stage two: each world-wide shortcut, on the side of its condition where it holds and just outside it, where the phase
 // raises something and falls back to the full check. Each case must give the full check's report exactly and take the
 // path named: `prose` skips every phase; `units` reruns units, each phase either holding (its name) or falling back

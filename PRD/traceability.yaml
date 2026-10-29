@@ -68328,7 +68328,8 @@ files:
 - path: crates/capsule-compiler/tests/incremental.rs
   role: test
   mode: inline
-  reason: Ticket 579 - compare restored trials and accepted chains with full ordered reports and audits.
+  reason: Tickets 579 and 721 - compare restored trials, accepted chains, byte-equal rebuilt state and
+    next reports.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -68442,7 +68443,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 6ff6ec9352d5057ff2dfb8c573dff8bbc5117269165c17da25583cd8fbe14516
+  reviewed_sha256: a92cd321f7e2a3c1f622425bf60ab774031f1cab56f2f79135fad84c1f19b08d
 - path: crates/capsule-compiler/tests/matrix.rs
   role: test
   mode: inline
@@ -71431,7 +71432,8 @@ files:
 - path: fork/capsule-store/results.md
   role: support
   mode: inline
-  reason: S4 module size, native medians, unverified host limits and persisted-summary API gap.
+  reason: S4 and ticket 721 evidence, retained timing attempts, and the continuation's saved-summary scope
+    blocker.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -71513,7 +71515,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
       API gap.
-  reviewed_sha256: de3c8874e920aa37d50dd8e1c3472155faf272ba7122afd7f97d802fa52e3b3b
+  reviewed_sha256: 39121749563aa2689844dbc7e5c614730789c728a353966f4c2c0bc1876aa83e
 - path: fork/capsule-store/run-fork.py
   role: implementation
   mode: inline
