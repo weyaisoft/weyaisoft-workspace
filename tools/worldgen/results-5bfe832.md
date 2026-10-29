@@ -32,8 +32,10 @@ includes base-world loading/checking and the private trial; it is not the cost o
 
 Thirty completed trials survived the supervisor restart. The three 10,000-capsule emits were completed afterward
 using the same executable; the restored generator reproduced every retained input and change set byte-for-byte.
-This table preserves the saved `temp/worldgen-s4-native/results.md` aggregates and their `results.json` metadata.
-Those ignored files, logs and images are supplementary local material; this tracked report is the durable table.
+This table preserves aggregates and metadata from the saved `temp/worldgen-s4-native/results.md` and `results.json`.
+The original `results.json` was not found in the cited scratch location or accessible local checkouts on 2026-10-29.
+The individual trials, input hashes and detailed restart record cannot be verified from this table. The raw evidence
+must be recovered before it can be retained here; do not reconstruct it from the aggregates.
 
 Emit dominates native cost. For S4, start with check/change-set measurements at 500 and 2,000 capsules and keep
 large-image emission as an explicit capacity test. These native wall times and resident working sets do not
