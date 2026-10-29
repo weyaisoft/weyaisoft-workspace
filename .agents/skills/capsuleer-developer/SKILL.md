@@ -65,6 +65,11 @@ hosted turns refuse chained commands (`a && b`), so `cd capsuleer-schemas` and `
 <python> -B -m unittest discover -s scripts/tests -f
 ```
 
+If the validator reports "revision decreased", or a stale review, on a planning file your ticket doesn't change, your
+branch is behind main: other tickets merged after it was cut. That isn't a reason to stop. Merge main into your
+branch (`git merge main`; `PRD/traceability.yaml` merges entry by entry through the repo's driver), resolve any
+conflict without changing behaviour, and rerun the checks.
+
 Add or change tests with the code: a behaviour change without a test is a QA failure. Stop at the first failure,
 fix it, rerun that check, then the rest. If your seat can't run commands (a Claude seat on this PC has no shell), say so in
 `tests` and list the exact commands above as **not run**, so QA and the lead run them. Never write "passed" for
