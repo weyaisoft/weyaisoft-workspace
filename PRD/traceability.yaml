@@ -73173,7 +73173,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - each program op's results, with unknown and error carried through.
-  reviewed_sha256: e4f62e36f3378d76d77c49fc5d2502582aacec69fe6fe1a6db1e42410401de0e
+  reviewed_sha256: 3cf6352382d29e7764e3af05be9003915e5179ddd3287fdede3bea8e9243a73a
 - path: crates/capsule-runtime/src/time.rs
   role: implementation
   mode: inline
@@ -73678,7 +73678,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: f3ef4eaaad63b5acdb8ef212426687ceab3f8f762cfa240fadcac1984cf03e1a
+  reviewed_sha256: 98b64acc6ee53d5165c2658d671bae85523dfe0f5ee46ef2d45f07c934cf7e7a
 - path: crates/capsule-runtime/tests/memory.rs
   role: test
   mode: inline

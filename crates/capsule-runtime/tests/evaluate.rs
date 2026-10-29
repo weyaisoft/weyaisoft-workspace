@@ -817,6 +817,19 @@ fn timers_fire_on_the_recorded_clock() {
 }
 
 #[test]
+fn one_shot_reset_at_or_after_due_restarts_the_timer() {
+    let ports = [input("start", signal()), input("stop", signal()), input("reset", signal()), output("due", signal())];
+    let fire = |port: &str| Inputs::new().value("t.r", port, Runtime::Known(Value::Signal));
+    for at in [10, 12] {
+        let results = over_time(json!({"name": "timer", "duration_ms": 10, "repeat": false}), &ports,
+            &[(Some(0), fire("start")), (Some(at), fire("reset")), (Some(at + 9), Inputs::new()), (Some(at + 10), Inputs::new())], "due");
+        assert_eq!(results[1], known(json!({"signal": true})));
+        assert_eq!(results[2]["state"], "unknown");
+        assert_eq!(results[3], known(json!({"signal": true})));
+    }
+}
+
+#[test]
 fn cycles_step_their_levels_on_the_recorded_clock() {
     let level = json!({"kind": "decimal", "unit": "percent"});
     let cycle = |extra: Json, times: &[Option<i64>]| {
