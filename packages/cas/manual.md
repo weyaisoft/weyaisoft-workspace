@@ -307,4 +307,3 @@
 - Title: Help explains capsules, navigation and how to use the workspace.
 - Intent: Explain the purpose of Help.
 - Description: This base-locale text introduces the workspace guidance page.
-

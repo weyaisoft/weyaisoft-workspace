@@ -31,11 +31,20 @@ fn manual_covers_catalogue_capsules_and_family_and_checks_bytes() {
     assert!(capc(&out, &paths, true).status.success());
     assert!(capc(&out, &paths, false).status.success());
     assert_eq!(fs::read_to_string(&out).unwrap(), manual);
+    assert!(manual.ends_with('\n') && !manual.ends_with("\n\n"));
     fs::write(&out, "stale\n").unwrap();
     let stale = capc(&out, &paths, true);
     assert_eq!(stale.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&stale.stderr).contains("manual differs:"));
     fs::remove_file(out).unwrap();
+}
+
+#[test]
+fn committed_manual_is_current() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let manual = root.join("packages/cas/manual.md");
+    let run = capc(&manual, &inputs(&root.join("packages/cas/frame")), true);
+    assert!(run.status.success(), "{} {}", String::from_utf8_lossy(&run.stdout), String::from_utf8_lossy(&run.stderr));
 }
 
 #[test]

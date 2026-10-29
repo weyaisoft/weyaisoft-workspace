@@ -55,5 +55,6 @@ pub fn generate(options: &Options) -> Result<String, Report> {
             .ok_or_else(|| refusal(id, &format!("text.{name}"), format!("missing {name} and family value")));
         out.push_str(&format!("### {id}\n\n- Type: {}\n- Title: {title}\n- Intent: {}\n- Description: {}\n\n", s(&capsule["type"]["id"]), field("intent")?, field("description")?));
     }
+    if out.ends_with("\n\n") { out.pop(); }
     Ok(out)
 }
