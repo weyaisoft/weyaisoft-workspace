@@ -3,6 +3,20 @@ use capsule_compiler::{Options, Report, Session};
 use serde_json::{json, Value};
 use std::{collections::BTreeSet, fs, path::{Path, PathBuf}, process::Command};
 
+struct Allocator;
+thread_local! { static ALLOCATIONS: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) }; }
+fn allocation(p: *mut u8) -> *mut u8 {
+    if !p.is_null() { let _ = ALLOCATIONS.try_with(|n| { if let Some(count) = n.get() { n.set(Some(count + 1)); } }); }
+    p
+}
+unsafe impl std::alloc::GlobalAlloc for Allocator {
+    unsafe fn alloc(&self, l: std::alloc::Layout) -> *mut u8 { allocation(std::alloc::GlobalAlloc::alloc(&std::alloc::System, l)) }
+    unsafe fn alloc_zeroed(&self, l: std::alloc::Layout) -> *mut u8 { allocation(std::alloc::GlobalAlloc::alloc_zeroed(&std::alloc::System, l)) }
+    unsafe fn realloc(&self, p: *mut u8, l: std::alloc::Layout, n: usize) -> *mut u8 { allocation(std::alloc::GlobalAlloc::realloc(&std::alloc::System, p, l, n)) }
+    unsafe fn dealloc(&self, p: *mut u8, l: std::alloc::Layout) { std::alloc::GlobalAlloc::dealloc(&std::alloc::System, p, l); }
+}
+#[global_allocator] static ALLOCATOR: Allocator = Allocator;
+
 fn report(r: Report) -> Value {
     json!({"accepted": r.accepted(), "refusals": r.refusals.iter().map(|d| d.json()).collect::<Vec<_>>(), "skipped":r.skipped,"documents":r.documents})
 }
@@ -374,6 +388,49 @@ fn advanced_labels_and_component_readers_match_full_reports() {
         assert_eq!(report(session.check_change_set("probe", &probe, revision + 1).0), expected);
         assert_eq!(session.save_state(revision + 1).unwrap(), before);
     }
+}
+
+#[test]
+fn a_replacement_does_not_reallocate_all_standalone_source_names() {
+    let (output, options) = generated(500);
+    let trials: Vec<Value> = serde_json::from_slice(&fs::read(output.join("trials.json")).unwrap()).unwrap();
+    let template = trials.iter().find(|t| t["kind"] == "new").unwrap()["change"]["put"][0]["capsule"].clone();
+    let mut counts = vec![];
+    for size in [20, 2000] {
+        let mut session = Session::with_world(&options);
+        assert!(session.check_documents(&[], 0).accepted());
+        let fresh = |i: usize| {
+            let mut capsule = template.clone(); capsule["id"] = json!(format!("allocation.extra_{i:04}")); capsule
+        };
+        let puts = (0..size).map(|i| json!({"capsule":fresh(i),"replaces_revision":null})).collect();
+        let mut insert: Value = serde_json::from_str(&change(puts, 0)).unwrap(); insert["check_only"] = json!(false);
+        let (checked, token) = session.check_change_set("standalone", &insert.to_string(), 0);
+        assert!(checked.accepted(), "{}", report(checked)); session.advance(token.unwrap()).unwrap();
+        let mut capsule = fresh(0); capsule["revision"] = json!(2);
+        capsule["text"]["description"] = json!("Describes the one standalone capsule changed by this call.");
+        let mut edit: Value = serde_json::from_str(&change(vec![json!({"capsule":capsule,"replaces_revision":1})], 1)).unwrap();
+        edit["check_only"] = json!(false);
+        let (checked, token) = session.check_change_set("one", &edit.to_string(), 1);
+        assert!(checked.accepted(), "{}", report(checked));
+        ALLOCATIONS.with(|n| n.set(Some(0)));
+        let advanced = session.advance(token.unwrap());
+        let count = ALLOCATIONS.with(|n| n.replace(None).unwrap());
+        advanced.unwrap(); counts.push(count);
+        eprintln!("standalone sources={size}, replacement advance allocations={count}");
+        // Remove both ends, then replace a surviving document after its index moved.
+        let mut remove: Value = serde_json::from_str(&change(vec![], 2)).unwrap(); remove["check_only"] = json!(false);
+        remove["delete"] = json!([{"id":fresh(0)["id"],"revision":2},{"id":fresh(size-1)["id"],"revision":1}]);
+        let (checked, token) = session.check_change_set("remove", &remove.to_string(), 2);
+        assert!(checked.accepted(), "{}", report(checked)); session.advance(token.unwrap()).unwrap();
+        let mut middle = fresh(size/2); middle["revision"] = json!(2);
+        let mut edit: Value = serde_json::from_str(&change(vec![json!({"capsule":middle,"replaces_revision":1})], 3)).unwrap();
+        edit["check_only"] = json!(false);
+        let (checked, token) = session.check_change_set("shifted", &edit.to_string(), 3);
+        assert!(checked.accepted(), "{}", report(checked)); session.advance(token.unwrap()).unwrap();
+        assert!(session.check_full_documents(&[], 4).accepted());
+    }
+    assert!(counts[0] > 0);
+    assert!(counts[1] < counts[0] * 2, "100x more standalone documents must not cause linear allocation growth: {counts:?}");
 }
 
 #[test]

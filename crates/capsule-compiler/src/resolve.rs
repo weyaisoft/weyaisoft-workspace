@@ -178,6 +178,7 @@ impl CheckCache {
         let summary = previous.summary.take();
         let shortcuts = std::mem::take(&mut previous.shortcuts);
         let mut source_text = std::mem::take(&mut previous.source_text);
+        let mut source_documents = std::mem::take(&mut previous.source_documents);
         let dependency_literals = std::mem::take(&mut previous.dependency_literals);
         let default_literals = std::mem::take(&mut previous.default_literals);
         let type_literals = std::mem::take(&mut previous.type_literals);
@@ -200,7 +201,14 @@ impl CheckCache {
         });
         *self = Self::accepted(accepted.world, accepted.typed, dependencies, summary);
         self.shortcuts = shortcuts;
-        self.source_documents = documents.iter().enumerate().map(|(i,(name,_))| (name.clone(),i)).collect();
+        for name in &delta.removed_sources { source_documents.remove(name); }
+        // A replacement moves no documents. Appends index only the new tail;
+        // deletion updates the suffix whose positions shifted, retaining its keys.
+        for (i, (name, _)) in documents.iter().enumerate().skip(delta.sources_from) {
+            if let Some(position) = source_documents.get_mut(name) { *position = i; }
+            else { source_documents.insert(name.clone(), i); }
+        }
+        self.source_documents = source_documents;
         for (key, source) in &delta.text_sources { source_text.insert(key.clone(), source.clone()); }
         self.source_text = source_text;
         self.dependency_literals = dependency_literals; self.default_literals = default_literals; self.type_literals = type_literals;

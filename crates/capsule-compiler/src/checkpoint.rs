@@ -153,6 +153,8 @@ pub(crate) struct Advance {
     pub(crate) deleted: BTreeSet<String>,
     pub(crate) text: Value,
     pub(crate) text_sources: Vec<((String, String), String)>,
+    pub(crate) removed_sources: BTreeSet<String>,
+    pub(crate) sources_from: usize,
 }
 
 pub(crate) fn compiler() -> String {
@@ -257,7 +259,8 @@ impl crate::Session {
         let (name, change_set) = change.document;
         let name = format!("{name}@{}", change.trial.base_revision() + 1);
         let mut delta = Advance { edits: BTreeMap::new(), capsules: vec![],
-            deleted: crate::list(&change_set["delete"]).iter().map(|p| crate::s(&p["id"]).into()).collect(), text: change_set["text"].clone(), text_sources: vec![] };
+            deleted: crate::list(&change_set["delete"]).iter().map(|p| crate::s(&p["id"]).into()).collect(), text: change_set["text"].clone(), text_sources: vec![],
+            removed_sources: BTreeSet::new(), sources_from: self.documents.len() };
         let mut removed = self.checks_cache.trial_sources();
         let mut appended = vec![];
         for (i, put) in crate::list(&change_set["put"]).iter().enumerate() {
@@ -308,6 +311,8 @@ impl crate::Session {
         }
         let mut positions: Vec<_> = removed.iter().map(|name| self.checks_cache.document_position(name)).collect();
         positions.sort_unstable();
+        if let Some(&first) = positions.first() { delta.sources_from = first; }
+        delta.removed_sources = removed;
         for position in positions.into_iter().rev() { self.documents.remove(position); }
         for (source, doc) in &appended {
             if doc["schema"] == "capsuleer/capsule@1" { delta.capsules.push((source.clone(), doc.clone())); }

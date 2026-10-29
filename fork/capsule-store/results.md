@@ -251,5 +251,45 @@ commit/refusal invariants passed. Warm medians are from three runs; each restart
 | 50,000 | accepted | 0.199124 | 4.507236 |
 | 50,000 | refused | 1.103874 | 8.273274 |
 
-Use this completed raw file for the lead's host probe. Native times, requested heap and sampled RSS remain
+This completed raw file retains that revision's observations. Native times, requested heap and sampled RSS remain
 observations of the native harness, not Fork fuel or Wasm linear-memory measurements.
+
+### Round 2: retain the source-document index
+
+Review found that advance still recreated the source-name index on every call. That made a single replacement
+allocate in proportion to the number of standalone source documents, even though the packaged-world target
+passed. The index now moves forward with the session. A replacement does not visit it; additions index only
+the new tail; removals discard their names and update the positions in the suffix that shifted, retaining
+the remaining name allocations.
+
+The compiler regression `a_replacement_does_not_reallocate_all_standalone_source_names` measures only
+`Session::advance`, after checking the trial outside the allocation
+counter. A one-capsule description replacement used 896 allocations with 20 standalone documents and 896
+with 2,000. It then deletes the first and last inserted sources and replaces a surviving middle source after
+its position moves; the full audit passes. Counts are thread-local so concurrent tests cannot affect them.
+The earlier timing records above remain observations of their recorded source revisions.
+
+Round 2 verification passed: the root `cargo test --offline` (differential: zero disagreements, 34.86 s),
+the store's six ordinary tests (two measurement/export tests ignored), the offline release Wasm build,
+all 147 Python script tests and all nine host-probe parser/transport tests. The Wasm artifact is 4,105,348 bytes,
+SHA-256 `68c81f7b362c014ab1797607377422ee2e85b555e0a79a3235642bec6ed5efff`.
+
+The [round 2 measurements](results-checked-session-round2.json), started at `2026-10-29T09:51:11Z`, completed
+all 24 observations and are marked `native_complete: true`. The 50,000-capsule warm accepted calls took
+0.232935, 0.276127 and 0.239229 s, giving a median of **0.239229 s**, below the **0.5 s** target.
+Each observation passed its compiler-report and commit/refusal checks. Warm medians use three runs; each
+restart control is one observation:
+
+| Capsules | Outcome | Warm median (s) | Restart (s) |
+|---:|---|---:|---:|
+| 2,000 | accepted | 0.011678 | 0.160154 |
+| 2,000 | refused | 0.038608 | 0.209284 |
+| 10,000 | accepted | 0.027750 | 0.939282 |
+| 10,000 | refused | 0.180876 | 1.226503 |
+| 50,000 | accepted | 0.239229 | 5.481796 |
+| 50,000 | refused | 1.183282 | 6.294687 |
+
+For the warm accepted 50,000-capsule calls, checkpoint persistence after commit took 1.630860-1.928915 s.
+Requested live heap peaked at 2,224,683,137 bytes; sampled RSS ranged from 2,693,140,480 to 2,694,627,328 bytes.
+Use this round's completed raw file for the lead's host probe. These native measurements establish neither
+Wasm linear-memory use nor Fork reducer fuel compliance.
