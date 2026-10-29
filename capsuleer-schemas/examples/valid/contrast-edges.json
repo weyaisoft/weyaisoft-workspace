@@ -1,0 +1,75 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "contrast.edges",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.rooms.main.title",
+  "intent": "Keeps text and interface boundaries distinguishable in each interaction state.",
+  "description": "A table whose named parts demonstrate the compiler contrast thresholds and alpha compositing."
+ },
+ "values": {
+  "design.parts": {
+   "title": {
+    "base": {
+     "background": "#ffffff",
+     "text_colour": "#767676",
+     "font_size": 18,
+     "font_weight": 700
+    }
+   },
+   "head": {
+    "base": {
+     "background": "#ffffff",
+     "text_colour": "#949494",
+     "font_size": 24
+    },
+    "hover": {
+     "font_size": 19,
+     "font_weight": 700
+    }
+   },
+   "row": {
+    "base": {
+     "background": "#ffffff",
+     "text_colour": "#000000",
+     "border_colour": "#949494",
+     "border_style": "solid",
+     "border_width": [
+      0,
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   "cell": {
+    "base": {
+     "background": {
+      "token": "surface"
+     },
+     "text_colour": {
+      "token": "text"
+     },
+     "font_size": {
+      "token": "title_size"
+     }
+    }
+   }
+  }
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
+ }
+}

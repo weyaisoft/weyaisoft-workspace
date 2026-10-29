@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0033 ARC-0015 IMP-0019 TST-0017
 // trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0015 BRN-0016 REQ-0012 BRN-0019 REQ-0014 BRN-0020 REQ-0015
 // Capsuleer schema validator. No dependencies (Node 18+).
 // trace: ARC-0023 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 IMP-0028 REQ-0050 TST-0035
@@ -318,6 +319,82 @@ function nearest(name, names) {
 }
 const listed = names => names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names.join('')
 
+// ---------- theme contrast ----------
+// T_CONTRAST: one refusal per failing colour pair, theme, subject, part and state.
+// A part without an effective background is not checked; renderer backgrounds are not guessed.
+const CONTRAST_STATES = ['base', 'hover', 'focus', 'selected']
+function contrastStyles(layers) {
+  const result = new Map()
+  for (const layer of layers) for (const [part, style] of Object.entries(layer ?? {})) {
+    // Shape errors belong to checkStyle; contrast must not turn a refusal into an exception.
+    if (!style || typeof style !== 'object' || Array.isArray(style)) continue
+    if (!result.has(part)) result.set(part, {})
+    const merged = result.get(part)
+    for (const state of CONTRAST_STATES) if (style[state]) merged[state] = { ...merged[state], ...style[state] }
+  }
+  return new Map([...result].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))
+}
+const contrastProperties = (style, state) => ({ ...style.base, ...(state === 'base' ? {} : style[state]) })
+const contrastValue = (theme, value) => value?.token ? ownField(theme.tokens, value.token)?.value : value
+const contrastLabel = value => value?.token ? `token(${value.token})` : value
+function contrastColour(hex) {
+  if (typeof hex !== 'string' || !/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(hex)) return
+  return { rgb: [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255), alpha: hex.length === 9 ? parseInt(hex.slice(7), 16) / 255 : 1 }
+}
+function contrastRatio(front, back) {
+  const composite = (front, back) => front.rgb.map((v, i) => v * front.alpha + back[i] * (1 - front.alpha))
+  const luminance = rgb => rgb.map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+  return Math.min(...[0, 1].map(underlay => {
+    const background = composite(back, [underlay, underlay, underlay])
+    const a = luminance(composite(front, background)), b = luminance(background)
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+  }))
+}
+export function checkContrast(world) {
+  const errors = [], subjects = [], defaults = world.settings.get('design.parts')?.default
+  const sorted = map => [...map].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+  for (const [id, type] of sorted(world.types)) {
+    const styles = contrastStyles([defaults, type.defaults?.['design.parts']])
+    if (styles.size) subjects.push(['type', id, styles])
+  }
+  for (const [id, capsule] of sorted(world.capsules)) {
+    const styles = contrastStyles([defaults, world.types.get(capsule.type?.id)?.defaults?.['design.parts'], capsule.values?.['design.parts']])
+    if (styles.size) subjects.push(['capsule', id, styles])
+  }
+  for (const [themeId, theme] of sorted(world.themes)) for (const [kind, id, styles] of subjects) {
+    for (const [part, style] of styles) for (const state of CONTRAST_STATES) {
+      const props = contrastProperties(style, state)
+      if (props.background === undefined) continue
+      const where = `theme ${themeId} ${kind} ${id} part ${part} state ${state}`
+      const read = property => {
+        const original = props[property], resolved = []
+        for (const value of Array.isArray(original) ? original : [original]) {
+          const result = contrastValue(theme, value)
+          if (value?.token && result === undefined) {
+            errors.push(`${kind} ${id}: T_TOKEN: ${where}: ${property} ${contrastLabel(value)} is absent from this theme`)
+            return
+          }
+          resolved.push(result)
+        }
+        return Array.isArray(original) ? resolved : resolved[0]
+      }
+      const background = contrastColour(read('background'))
+      if (!background) continue
+      const size = read('font_size') ?? 0, weight = props.font_weight ?? 400
+      const threshold = size >= 24 || size >= 19 && weight >= 700 ? 3 : 4.5
+      const width = read('border_width'), positive = v => (v ?? 0) > 0
+      const border = props.border_style !== undefined && props.border_style !== 'none' && (Array.isArray(width) ? width.some(positive) : positive(width))
+      for (const [property, value, minimum] of [['text_colour', read('text_colour'), threshold], ['border_colour', border ? read('border_colour') : undefined, 3]]) {
+        const foreground = contrastColour(value)
+        if (!foreground) continue
+        const ratio = contrastRatio(foreground, background)
+        if (ratio < minimum) errors.push(`${kind} ${id}: T_CONTRAST: ${where}: ${property} ${contrastLabel(props[property])} against background ${contrastLabel(props.background)} is ${ratio.toFixed(2)}:1; requires ${minimum}:1`)
+      }
+    }
+  }
+  return errors
+}
 // ---------- values against value types ----------
 const utf8 = s => Buffer.byteLength(s, 'utf8')
 const TOKEN = /^[a-z][a-z0-9_-]{0,63}$/, DOTTED = /^[a-z][a-z0-9_-]*(\.[a-z0-9_-]+)*$/, DECIMAL = /^-?(0|[1-9][0-9]{0,26})(\.[0-9]{1,9})?$/
@@ -798,7 +875,7 @@ function accessOf(world, root) {
 // Every trace a world stores: trace documents and trace capsules.
 const recordedTraces = world => [...world.traces, ...[...world.capsules.values()].filter(c => c.trace).map(c => ({ doc: c.trace, label: c.id }))]
 function meaning(world, resolvedPorts) {
-  const errs = []
+  const errs = checkContrast(world)
   const E = (label, msg) => errs.push(`${label}: ${msg}`)
   for (const code of ['step_budget', 'time_budget', 'memory_budget', 'value_size', 'chain_budget', 'queue_full',
     'unknown_input', 'div_by_zero', 'overflow', 'timeout', 'refused', 'cancelled', 'not_approved', 'parse_failed', 'approval_expired'])
@@ -2046,6 +2123,53 @@ if (args.length) {
   failed = errs.length > 0
   if (!failed) console.log(`PASS ${args.length} document(s)`)
 } else {
+  // WCAG edges and style layering are checked before the wider reference corpus.
+  const white = contrastColour('#ffffff')
+  assert(contrastRatio(contrastColour('#777777'), white) < 4.5)
+  assert(contrastRatio(contrastColour('#767676'), white) > 4.5)
+  assert.equal(contrastRatio(contrastColour('#000000'), white), 21)
+  const contrastWorld = newWorld(), darkTheme = read(join(ROOT, 'themes/dark.json'))
+  contrastWorld.themes.set(darkTheme.id, darkTheme)
+  const styleType = { defaults: { 'design.parts': { title: {
+    base: { background: '#ffffff', text_colour: '#000000' },
+    hover: { background: '#000000', text_colour: '#ffffff' },
+    disabled: { background: '#ffffff', text_colour: '#ffffff' },
+    active: { background: '#ffffff', text_colour: '#ffffff' },
+  } } } }
+  contrastWorld.types.set('probe', styleType)
+  const styled = { type: { id: 'probe' }, values: { 'design.parts': { title: { hover: { background: '#ffffff' } } } } }
+  contrastWorld.capsules.set('probe.part', styled)
+  assert.equal(checkContrast(contrastWorld).length, 1)
+  assert(checkContrast(contrastWorld)[0].includes('capsule probe.part part title state hover'))
+  styled.values['design.parts'].title.hover.text_colour = '#000000'
+  assert.deepEqual(checkContrast(contrastWorld), [])
+  contrastWorld.capsules.set('probe.malformed', { type: { id: 'none' }, values: { 'design.parts': { title: null } } })
+  assert.deepEqual(checkContrast(contrastWorld), [])
+  contrastWorld.capsules.delete('probe.malformed')
+  delete styleType.defaults['design.parts'].title.base.background
+  delete styleType.defaults['design.parts'].title.hover
+  styled.values['design.parts'] = { title: { base: { text_colour: '#777777' } } }
+  assert.deepEqual(checkContrast(contrastWorld), [])
+  for (const [size, weight, passes] of [[24, 400, true], [23, 400, false], [19, 700, true], [19, 600, false], [18, 700, false]]) {
+    styled.values['design.parts'] = { title: { base: { background: '#ffffff', text_colour: '#949494', font_size: size, font_weight: weight } } }
+    assert.equal(checkContrast(contrastWorld).length === 0, passes)
+  }
+  for (const [style, width, passes] of [['none', 1, true], ['solid', 0, true], ['solid', [0, 1, 0, 0], false]]) {
+    styled.values['design.parts'] = { title: { base: { background: '#ffffff', border_colour: '#aaaaaa', border_style: style, border_width: width } } }
+    assert.equal(checkContrast(contrastWorld).length === 0, passes)
+  }
+  for (const [front, back, passes] of [['#00000080', '#ffffff', false], ['#000000c0', '#ffffff', true], ['#000000', '#ffffff00', false]]) {
+    styled.values['design.parts'] = { title: { base: { background: back, text_colour: front } } }
+    assert.equal(checkContrast(contrastWorld).length === 0, passes)
+  }
+  styled.values['design.parts'] = { title: { base: { background: { token: 'surface' }, text_colour: { token: 'text' } } } }
+  const otherTheme = structuredClone(darkTheme); otherTheme.id = 'other'; otherTheme.tokens.text.value = otherTheme.tokens.surface.value
+  contrastWorld.themes.set('other', otherTheme)
+  assert.equal(checkContrast(contrastWorld).length, 4)
+  assert(checkContrast(contrastWorld).every(e => e.includes('theme other')))
+  delete otherTheme.tokens.text
+  assert(checkContrast(contrastWorld).every(e => e.includes('T_TOKEN:') && e.includes('token(text)')))
+  console.log('PASS WCAG contrast maths, layered states, font and border boundaries, alpha, absent backgrounds and independent theme tokens')
   // Regression checks cover the shared comparator's structural and value-validation callers.
   const descriptorLikeRecords = [{ kind: 'list', unique: false }, { kind: 'list' }]
   const openInterval = { kind: 'interval', of: { kind: 'decimal', unit: 'percent', min: '0', max: '100' }, with_best: true }

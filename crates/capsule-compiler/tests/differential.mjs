@@ -135,7 +135,9 @@ const baselineFiles = [...BASE, ...VALID]
 // Type rules are projected from the reference diagnostics, independently of Rust.
 // Access, wire compatibility, execution graphs and text remain later phases.
 function isTypes(error, world) {
+  // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0033 ARC-0015 IMP-0019 TST-0017
   const separator = error.indexOf(': '), label = error.slice(0, separator), message = error.slice(separator + 2)
+  if (/^T_CONTRAST:|^T_TOKEN: theme /.test(message)) return true
   if (/^unit ".*" is not declared|uses undeclared type variable/.test(message)) return true
   if (/^setting /.test(label) && / default| depends_on /.test(label)) return true
   if (/^type /.test(label) && / default /.test(label)) return true
@@ -368,6 +370,11 @@ const suggestions = { corpus: 0, probes: 0 }
 function compareSuggestions(label, expected, actual) {
   const phase = SEMANTIC.find(p => expected[p] === false)
   if (!phase) return
+  if (phase === 'types') {
+    const pairs = expected.errors.types.filter(e => e.includes(': T_CONTRAST:')).map(e => e.slice(e.indexOf('T_CONTRAST:')))
+    assert.deepEqual(actual.errors.filter(e => e.code === 'T_CONTRAST').map(e => e.message), pairs,
+      `${label}: identical contrast code, pairs, order, ratios and thresholds`)
+  }
   for (const error of expected.errors[phase]) {
     const listed = /\(nearest: ([^)]*)\)/.exec(error)?.[1]
     if (listed === undefined) continue

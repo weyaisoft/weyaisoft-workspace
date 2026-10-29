@@ -1,4 +1,9 @@
 {
+ "contrast-normal.json": "T_CONTRAST: theme dark capsule contrast.normal part title state base",
+ "contrast-large.json": "T_CONTRAST: theme dark capsule contrast.large part title state base",
+ "contrast-border.json": "T_CONTRAST: theme dark capsule contrast.border part title state base",
+ "contrast-hover.json": "T_CONTRAST: theme dark capsule contrast.hover part title state hover",
+ "contrast-alpha.json": "T_CONTRAST: theme dark capsule contrast.alpha part title state base",
  "observe-event-context-secret.json": "trace must redact a secret or derived value",
  "observe-state-write-secret.json": "trace must redact a secret or derived value",
  "observe-variable-write-secret.json": "trace must redact a secret or derived value",
