@@ -140,6 +140,15 @@ active_tasks:
     acceptance_check: Each of the 51 tickets InterChat's filer backfilled at 16:26 on 2026-10-29 (878-978) is cancelled with the ticket that fixed it, or kept; the board is active again.
     evidence:
       - The filer posted every Codex inline comment from all past PRs (Lobby 6040 and 6042). Old comments now have receipts, so they won't be filed again. The lead parked the board under owner's ticket freeze; while it's parked, new findings aren't filed.
+      - 2026-10-29 18:45 - three QA-role sub-agents checked each finding against main (e2864f0) - 43 already fixed, 1 duplicate (916 of 908), 7 still real. The 44 were cancelled with the fixing ticket named and moved to the parked board github-review-closed, because InterChat has no ticket close action yet (Lobby 6173; on owner's list after the freeze). The board is active again.
+      - The 7 real findings - 886, 908, 914, 894, 910 and 918 merged the same evening (PRs 163, 162, 164, 165, 166, 168); 906 (package units) is in QA.
+    blockers: []
+  - id: spec_stage_trial
+    outcome: Find out whether InterChat's spec stage (a reviewer writes failing acceptance tests before implementation, #1842) cuts Capsuleer's rounds per ticket.
+    status: in_progress
+    acceptance_check: Over the next ~10 Capsuleer tickets, compare first-round review passes and rounds per ticket against tickets before 2026-10-29 21:50; keep it if it wins, otherwise switch tickets.spec_stage off (memory rule measured-ab-before-adopting).
+    evidence:
+      - 2026-10-29 21:50 - tickets.spec_stage switched on for project capsuleer (rules revision 818), as InterChat offered in Lobby 6190. Ticket 1051 was opened before it and doesn't count.
     blockers: []
   - id: terra_efficiency_header_ab
     outcome: Find out whether the efficiency header in a Terra seat's brief (cap-fast-h) beats the same seat without it (cap-fast) on small, tightly specified tickets.
