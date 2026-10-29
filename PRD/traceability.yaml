@@ -76842,7 +76842,8 @@ files:
     with source-hash reconciliation against committed files on the integrated head. Round 4 retains the
     duplicate-name repair regressions and the three-run warm accepted recheck. Round 5 records structured
     source-identity regressions and a fresh source-bound warm accepted timing check. Ticket 990 round
-    2 records the key-dependency regression and unchanged measured batch plans.
+    2 records the key-dependency regression and unchanged measured batch plans. Round 3 records the lead-reported
+    busy-host observations and isolated, best-of-two timing policy.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76924,7 +76925,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
       API gap.
-  reviewed_sha256: 43f598c0c4a68da964c0f64b1a05207f02280b5cb633e045ed4a09c669324381
+  reviewed_sha256: 6a3967c5891992ebb399839701b4b682de8146685ba98de13351de4a34dc5fc1
 - path: fork/capsule-store/run-fork.py
   role: implementation
   mode: inline

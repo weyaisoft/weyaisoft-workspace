@@ -646,3 +646,29 @@ and the fixed planner and found identical batches, including source names, conte
 The round-1 measurements above are retained under the lead's round-2 instruction; they were
 not rerun or relabelled as measurements of this revision. Its recorded source hashes describe
 the original run. This repair changes planning outside the module; reducer execution is unchanged.
+
+### Ticket 990, round 3: busy-host observations and timing policy
+
+The lead reported two fresh 50,000-capsule runs on the normal working host, with
+other seats using the CPU. These observations were not isolated; this seat did
+not run them. Both used a target batch size of 4,096 and stopped at the first
+call exceeding the five-second assertion, so neither is a completed load run.
+
+| Lead-reported run | Host CPU load | Stopped call (sequence) | Loaded capsules | Call (s) | Same call in the retained run (s) |
+|---|---:|---:|---:|---:|---:|
+| 1 | About 68% | 8 | 33,177 | 5.090 | 3.5100003 |
+| 2 | 49% | 10 | 41,369 | 5.040 | 4.0624854 |
+
+The lead described the overall slowdown as 1.1–1.3 times the recorded durations.
+For the two named stopped calls, the ratios calculated from the table are about
+1.45 and 1.24 respectively; that overall range does not bound every call.
+
+The lead withdrew the timing failure and specified that the five-second target
+is judged on an isolated run, best of two, applying the measurement approach in
+decision `differential_budget_isolated` to this load benchmark. Busy-host results
+remain observations of contention, rather than the budget acceptance check.
+The retained completed run's slowest accepted call was 4.7838288 seconds; its
+original inputs, source hashes and per-call observations above remain unchanged.
+No code or batch-size change was made for this round. The lead will run the
+50,000-capsule accepted-load QA on a quiet host, best of two with CPU load
+recorded; this seat has not recorded a new isolated run or a live Fork probe.
