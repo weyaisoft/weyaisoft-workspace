@@ -521,6 +521,8 @@ pub mod app_image {
         /// The capsule as written at the revision the image was built from. References inside it resolve through the compiled forms and pins, never by its bare ids.
         #[serde(rename = "declaration")]
         pub declaration: super::capsule::Capsule,
+        #[serde(rename = "execution")]
+        pub execution: Execution,
         /// The catalogue renderer id that draws it, from its type. The renderer binds to exactly this id (REQ-0023).
         #[serde(rename = "renderer")]
         pub renderer: super::value_types::Token,
@@ -548,71 +550,16 @@ pub mod app_image {
         pub source: Source,
     }
 
-    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
-    #[serde(deny_unknown_fields)]
-    pub struct CapsuleHome {
-        #[serde(rename = "capsule")]
-        pub capsule: CapsuleId,
-        #[serde(rename = "revision")]
-        pub revision: crate::Integer,
-        #[serde(rename = "host")]
-        pub host: super::value_types::Token,
-    }
-
-    pub type CapsuleId = String;
-
-    /// A family member, expanded: the fields it takes from its family capsule are copied into it and listed in provides, each found at the same path in the family capsule.
-    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
-    #[serde(deny_unknown_fields)]
-    pub struct CapsuleFamily {
-        #[serde(rename = "of")]
-        pub of: Pin,
-        #[serde(rename = "binding")]
-        pub binding: super::capsule::CapsuleFamilyBinding,
-        /// Sorted.
-        #[serde(rename = "provides")]
-        pub provides: Vec<Pointer>,
-    }
-
-    /// A reference resolved to the revision the image was built from. A bare id can't be expressed.
-    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
-    #[serde(deny_unknown_fields)]
-    pub struct Pin {
-        #[serde(rename = "capsule")]
-        pub capsule: CapsuleId,
-        #[serde(rename = "revision")]
-        pub revision: crate::Integer,
-    }
-
-    /// A JSON Pointer (RFC 6901) to a field of the source document as written; empty for the whole document.
-    pub type Pointer = String;
+    /// The effective operation and its execution limits, resolved from the capsule's own logic.op or its type's logic. Null for a capsule with no operation. The source names the authored op or the type's logic object, including inherited max_effects; the declaration is preserved unchanged.
+    pub type Execution = Option<ExecutionOp>;
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
-    pub struct Port {
-        /// Confidential port data is redacted in records and propagates through computation.
-        #[serde(rename = "secret", default, deserialize_with = "crate::present")]
-        pub secret: Option<bool>,
-        #[serde(rename = "name")]
-        pub name: super::value_types::Token,
-        #[serde(rename = "direction")]
-        pub direction: PortDirection,
-        #[serde(rename = "value_type")]
-        pub value_type: super::value_types::PortType,
-        #[serde(rename = "required", default, deserialize_with = "crate::present")]
-        pub required: Option<bool>,
-        #[serde(rename = "many", default, deserialize_with = "crate::present")]
-        pub many: Option<bool>,
+    pub struct ExecutionOp {
+        #[serde(rename = "op")]
+        pub op: super::capsule::Op,
         #[serde(rename = "source")]
         pub source: Source,
-    }
-
-    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
-    pub enum PortDirection {
-        #[serde(rename = "in")]
-        In,
-        #[serde(rename = "out")]
-        Out,
     }
 
     /// The source map entry of a compiled part: the one document it came from and the field path inside it. A capsule is named by id at the revision the image pins, and its path may use positions within that revision. A type is named by id, the catalogue by part (settings or core) at the version in built_against, a package by name: their paths name entries rather than count them (NamedPointer). A text document is named by locale.
@@ -634,6 +581,11 @@ pub mod app_image {
         #[serde(rename = "path")]
         pub path: Pointer,
     }
+
+    pub type CapsuleId = String;
+
+    /// A JSON Pointer (RFC 6901) to a field of the source document as written; empty for the whole document.
+    pub type Pointer = String;
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -683,6 +635,68 @@ pub mod app_image {
     }
 
     pub type Locale = String;
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct CapsuleHome {
+        #[serde(rename = "capsule")]
+        pub capsule: CapsuleId,
+        #[serde(rename = "revision")]
+        pub revision: crate::Integer,
+        #[serde(rename = "host")]
+        pub host: super::value_types::Token,
+    }
+
+    /// A family member, expanded: the fields it takes from its family capsule are copied into it and listed in provides, each found at the same path in the family capsule.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct CapsuleFamily {
+        #[serde(rename = "of")]
+        pub of: Pin,
+        #[serde(rename = "binding")]
+        pub binding: super::capsule::CapsuleFamilyBinding,
+        /// Sorted.
+        #[serde(rename = "provides")]
+        pub provides: Vec<Pointer>,
+    }
+
+    /// A reference resolved to the revision the image was built from. A bare id can't be expressed.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Pin {
+        #[serde(rename = "capsule")]
+        pub capsule: CapsuleId,
+        #[serde(rename = "revision")]
+        pub revision: crate::Integer,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Port {
+        /// Confidential port data is redacted in records and propagates through computation.
+        #[serde(rename = "secret", default, deserialize_with = "crate::present")]
+        pub secret: Option<bool>,
+        #[serde(rename = "name")]
+        pub name: super::value_types::Token,
+        #[serde(rename = "direction")]
+        pub direction: PortDirection,
+        #[serde(rename = "value_type")]
+        pub value_type: super::value_types::PortType,
+        #[serde(rename = "required", default, deserialize_with = "crate::present")]
+        pub required: Option<bool>,
+        #[serde(rename = "many", default, deserialize_with = "crate::present")]
+        pub many: Option<bool>,
+        #[serde(rename = "source")]
+        pub source: Source,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum PortDirection {
+        #[serde(rename = "in")]
+        In,
+        #[serde(rename = "out")]
+        Out,
+    }
 
     /// One setting for one capsule: the type's policy and, unless off, its six layers. Resolution goes catalogue_default, type_default, own, shared, personal, global_override; each later layer that holds a value replaces the one below.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -1177,7 +1191,7 @@ pub mod app_image {
         /// As declared; fixed inputs, expected results and stub effect declarations remain isolated test data.
         #[serde(rename = "test", default, deserialize_with = "crate::present")]
         pub test: Option<serde_json::Value>,
-        /// As declared; capsule references inside it are pinned in capsules.*.pins.
+        /// As declared; execution carries the effective op and inherited execution limits with their source. Capsule references inside the declaration are pinned in capsules.*.pins.
         #[serde(rename = "logic", default, deserialize_with = "crate::present")]
         pub logic: Option<serde_json::Value>,
         /// As declared; compiled to machines, with pinned actions and guards and sourced states and transitions.

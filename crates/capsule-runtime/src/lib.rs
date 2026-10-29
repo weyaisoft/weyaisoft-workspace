@@ -1,5 +1,7 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011
-//! The logic runtime, stage one (ARC-0013): reads an app image - its only input - and evaluates its programs.
+// trace: ARC-0011
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022
+//! The logic runtime, stages one and two (ARC-0013): reads an app image - its only input - evaluates its programs and
+//! runs its scripts.
 //!
 //! [`Image::load`] refuses an image that isn't the app-image shape, was built against another core or setting
 //! catalogue, or whose schema-index digest differs from the one this runtime works out from the schemas it ships.
@@ -11,17 +13,38 @@
 //!
 //! The time-keeping ops (cache, count_in_window, timer, cycle) read only the run's recorded time: a timer is due on
 //! the first evaluation at or after its due time, and a cycle shows the level for the time since its first evaluation.
-//! Left for later stages: scripts, triggers, effects, budgets (a program's max_effects included) and traces; waking a
-//! program when a timer or cycle comes due, which is the run queue's; and zone rules beyond UTC and fixed Etc/GMT
-//! offsets, which the image doesn't pin yet.
+//!
+//! Stage two, [`Session::run`]: a script runs from one of its triggers, step by step along its flow (src/script.rs).
+//! A boolean branch takes then only on a known true; a loop makes at most max_iterations passes; set writes a
+//! variable; a use of a script calls it through its call trigger; return gives the outputs. Uses expand `each`
+//! over aligned input lists, collecting list outputs. An uncaught program or script call
+//! failure ends the script; program evaluation keeps its value/error-port interface. Stateful wired inputs read
+//! previous values, with the snapshot updated when that script frame ends, as in program evaluation.
+//! Rules, cells, variables and program uses are worked out as a program's nodes are, when a step first reads them, and again on
+//! each loop pass when they read a step's outputs, or after a set or script call. A rule with no output, an emit, is
+//! worked out once per run of its script, as soon as the steps it reads have been taken (else when the flow ends
+//! without an error), so it raises its event at most once. Every whole-number limit or budget is read by the value
+//! boundary's integer rule: 3 and 3.0 alike, never 3.5. A local variable starts at its
+//! starting value in every run; a shared one keeps the value a run set in the Session, written when the run ends
+//! without an error. An effect step
+//! runs no handler: it hands its action back to the host in the run's result, at most max_effects of them. The run
+//! counts its steps against logic.step_budget and reads its recorded clock (the run's start, `Inputs::at`, and one
+//! reading per step, `Inputs::clock`) against logic.time_budget_ms; overrunning either ends it with that code.
+//! Left for later stages: catch, finally and compensation (an uncaught failure ends the run), waits, union and
+//! ranges branches and package effect actions (each ends the run with refused); run queues, snapshots taken at a
+//! run's start, causal chains, the store write of shared variables, memory and value-size budgets, a program's
+//! max_effects and traces; waking a program when a timer or cycle comes due, which is the run queue's; and zone rules
+//! beyond UTC and fixed Etc/GMT offsets, which the image doesn't pin yet.
 mod digest;
 mod ops;
+mod script;
 mod time;
 pub mod value;
 
 use ops::{Ctx, Effects, Ins, Node, Outs, State};
 use serde_json::{json, Value as Json};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+pub use script::{Effect, ScriptRun};
 pub use value::{Date, Decimal, Interval, Rounding, Runtime, Value};
 
 /// The catalogues this runtime ships; an image must be built against the same versions.
@@ -61,7 +84,7 @@ pub struct Port {
 }
 struct Capsule {
     revision: i64,
-    /// The effective op: the capsule's own logic op, else its type's (one rule, as the compiler's).
+    /// The compiler-resolved operation and limits from the image's execution metadata.
     op: Json,
     ports: Vec<Port>,
     /// Port name to (source kind, ref).
@@ -79,12 +102,24 @@ struct Program {
     wires: Vec<Wire>,
     verdict: Option<PortKey>,
 }
+struct Script {
+    /// Every capsule in it: its steps and the rules, cells, variables and uses its steps read.
+    members: Vec<String>,
+    /// The ones in its flow: triggers and every step a flow edge leaves or enters.
+    steps: BTreeSet<String>,
+    /// Flow edges: from step, exit, to step.
+    edges: Vec<(String, String, String)>,
+    wires: Vec<Wire>,
+}
 
 /// A loaded, checked app image.
 pub struct Image {
     json: Json,
     capsules: BTreeMap<String, Capsule>,
     programs: BTreeMap<String, Program>,
+    scripts: BTreeMap<String, Script>,
+    /// The shipped effect actions: id to (handler, needs_approval).
+    actions: BTreeMap<String, (String, bool)>,
     /// Core units: id to (dimension, scale).
     pub(crate) units: BTreeMap<String, (String, Decimal)>,
     /// Shipped setting definitions by id.
@@ -94,6 +129,12 @@ pub struct Image {
 fn s(v: &Json) -> &str {
     v.as_str().unwrap_or("")
 }
+/// An op's limit that counts something: a whole number of at least zero. One written as an integer is taken at its
+/// size, however large the schema allows; one written as 3.0 is read by the value boundary's integer rule, so 3 and
+/// 3.0 are alike and 3.5 is none.
+pub(crate) fn natural(v: &Json) -> Option<u64> {
+    v.as_u64().or_else(|| value::integer(v).and_then(|n| u64::try_from(n).ok()))
+}
 fn list(v: &Json) -> &[Json] {
     v.as_array().map(Vec::as_slice).unwrap_or(&[])
 }
@@ -102,6 +143,22 @@ fn entries(v: &Json) -> impl Iterator<Item = (&String, &Json)> {
 }
 fn pin(v: &Json) -> PortKey {
     (s(&v["capsule"]).into(), s(&v["port"]).into())
+}
+/// One end of a program's or script's wire: it leaves an output of a member (or an interface input) and enters an
+/// input of a member (or an interface output); a verdict is a member's output. Each end must name a port the image
+/// resolved.
+fn wire_end(capsules: &BTreeMap<String, Capsule>, owner: &str, members: &[String], v: &Json, member_input: bool, interface_input: bool) -> Result<PortKey, String> {
+    let key = pin(v);
+    let interface = key.0 == owner;
+    let c = capsules.get(&key.0).ok_or_else(|| format!("wires {} that isn't in the image", key.0))?;
+    let input = if interface { interface_input } else { member_input };
+    if !interface && !members.contains(&key.0) {
+        return Err(format!("wires {}, which isn't one of its own", key.0));
+    }
+    if !c.ports.iter().any(|p| p.name == key.1 && p.input == input) {
+        return Err(format!("{}.{} isn't a resolved {} port", key.0, key.1, if input { "input" } else { "output" }));
+    }
+    Ok(key)
 }
 
 impl Image {
@@ -144,11 +201,13 @@ impl Image {
         let mut capsules = BTreeMap::new();
         for (id, c) in entries(&json["capsules"]) {
             let d = &c["declaration"];
-            let op = if d["logic"]["op"].is_object() {
-                d["logic"]["op"].clone()
-            } else {
-                list(&core["types"]).iter().find(|t| t["id"] == d["type"]["id"]).and_then(|t| t["logic"]["op"].as_str()).map_or(Json::Null, |name| json!({"name": name}))
-            };
+            let op = c["execution"]["op"].clone();
+            if d["logic"]["op"].is_object() && op != d["logic"]["op"] {
+                return Err(Refusal::new("R_OP", format!("{id}'s compiled operation differs from its explicit declaration")));
+            }
+            if op["name"] == "script" && natural(&op["max_effects"]).is_none() {
+                return Err(Refusal::new("R_OP", format!("{id}'s compiled script has no representable max_effects")));
+            }
             if !op.is_null() && !op_names.contains(&s(&op["name"])) {
                 return Err(Refusal::new("R_OP", format!("{id} runs op {}, which the shipped core catalogue doesn't list", op["name"])));
             }
@@ -163,7 +222,9 @@ impl Image {
         let mut programs = BTreeMap::new();
         for (id, p) in entries(&json["programs"]) {
             let bad = |m: String| Refusal::new("R_PROGRAM", format!("program {id}: {m}"));
-            let own = capsules.get(id).ok_or_else(|| bad("has no capsule entry".into()))?;
+            if !capsules.get(id).is_some_and(|c| c.op["name"] == "program") {
+                return Err(bad("has no capsule entry".into()));
+            }
             let mut order = vec![];
             for n in list(&p["order"]) {
                 let node = s(&n["capsule"]);
@@ -172,30 +233,56 @@ impl Image {
                 }
                 order.push(node.to_string());
             }
-            // A wire leaves an output of a node (or an interface input) and enters an input of a node (or an
-            // interface output); the verdict is an output. Each end must name a port the image resolved.
-            let end = |v: &Json, node_input: bool, interface_input: bool| -> Result<PortKey, Refusal> {
-                let key = pin(v);
-                let interface = key.0 == *id;
-                let c = if interface { own } else { capsules.get(&key.0).ok_or_else(|| bad(format!("wires {} that isn't in the image", key.0)))? };
-                let input = if interface { interface_input } else { node_input };
-                if !interface && !order.contains(&key.0) {
-                    return Err(bad(format!("wires {}, which isn't in its order", key.0)));
-                }
-                if !c.ports.iter().any(|p| p.name == key.1 && p.input == input) {
-                    return Err(bad(format!("{}.{} isn't a resolved {} port", key.0, key.1, if input { "input" } else { "output" })));
-                }
-                Ok(key)
-            };
+            let end = |v: &Json, node_input: bool, interface_input: bool| wire_end(&capsules, id, &order, v, node_input, interface_input).map_err(bad);
             let wires = list(&p["wires"]).iter().map(|w| Ok(Wire { from: end(&w["from"], false, true)?, to: end(&w["to"], true, false)? })).collect::<Result<Vec<_>, Refusal>>()?;
             let verdict = if p["verdict"].is_object() { Some(end(&p["verdict"], false, false)?) } else { None };
             programs.insert(id.clone(), Program { order, wires, verdict });
         }
-        Ok(Self { json, capsules, programs, units, settings: settings.clone() })
+        let mut scripts = BTreeMap::new();
+        for (id, sc) in entries(&json["scripts"]) {
+            let bad = |m: String| Refusal::new("R_SCRIPT", format!("script {id}: {m}"));
+            if !capsules.get(id).is_some_and(|c| c.op["name"] == "script") {
+                return Err(bad("has no capsule entry".into()));
+            }
+            let mut members = vec![];
+            for st in list(&sc["steps"]) {
+                let member = s(&st["capsule"]);
+                if capsules.get(member).map(|c| c.revision) != st["revision"].as_i64() {
+                    return Err(bad(format!("has {member} at revision {}, which the image doesn't hold", st["revision"])));
+                }
+                members.push(member.to_string());
+            }
+            let mut steps: BTreeSet<String> = members.iter().filter(|m| capsules[*m].op["name"] == "trigger").cloned().collect();
+            let mut edges = vec![];
+            for e in list(&sc["edges"]) {
+                let (from, to) = (s(&e["from"]["capsule"]).to_string(), s(&e["to"]["capsule"]).to_string());
+                if let Some(stray) = [&from, &to].into_iter().find(|x| !members.contains(x)) {
+                    return Err(bad(format!("its flow leads through {stray}, which isn't one of its steps")));
+                }
+                steps.extend([from.clone(), to.clone()]);
+                edges.push((from, s(&e["exit"]).to_string(), to));
+            }
+            let end = |v: &Json, member_input: bool, interface_input: bool| wire_end(&capsules, id, &members, v, member_input, interface_input).map_err(bad);
+            let wires = list(&sc["wires"]).iter().map(|w| Ok(Wire { from: end(&w["from"], false, true)?, to: end(&w["to"], true, false)? })).collect::<Result<Vec<_>, Refusal>>()?;
+            scripts.insert(id.clone(), Script { members, steps, edges, wires });
+        }
+        let actions = list(&core["effects"]).iter().map(|a| (s(&a["id"]).to_string(), (s(&a["handler"]).to_string(), a["needs_approval"] == true))).collect();
+        Ok(Self { json, capsules, programs, scripts, actions, units, settings: settings.clone() })
     }
 
     pub fn programs(&self) -> impl Iterator<Item = &str> {
         self.programs.keys().map(String::as_str)
+    }
+    pub fn scripts(&self) -> impl Iterator<Item = &str> {
+        self.scripts.keys().map(String::as_str)
+    }
+    /// A script's trigger steps, by id.
+    pub fn triggers(&self, script: &str) -> Vec<&str> {
+        self.scripts.get(script).map_or(vec![], |sc| sc.members.iter().filter(|m| self.capsules[*m].op["name"] == "trigger").map(String::as_str).collect())
+    }
+    /// The ports the image resolved for a capsule.
+    pub fn ports(&self, capsule: &str) -> &[Port] {
+        self.capsules.get(capsule).map_or(&[], |c| c.ports.as_slice())
     }
     pub fn capsules(&self) -> impl Iterator<Item = &str> {
         self.capsules.keys().map(String::as_str)
@@ -285,6 +372,7 @@ pub enum Input {
 #[derive(Clone, Debug, Default)]
 pub struct Inputs {
     at: Option<i64>,
+    clock: Vec<i64>,
     ports: BTreeMap<PortKey, Input>,
     state: BTreeMap<PortKey, Json>,
     stored: BTreeMap<(String, String, String), Json>,
@@ -296,6 +384,13 @@ impl Inputs {
     /// The run's recorded time, in ms since 1970; without one, clock and the time-keeping ops give unknown.
     pub fn at(mut self, ms: i64) -> Self {
         self.at = Some(ms);
+        self
+    }
+    /// A script run's recorded clock after its start (`at`): the time each executed step reads, in order; once they
+    /// run out, the last. A host records them as the run goes, and a replay passes the same readings back, so a time
+    /// budget overruns in the same place. Without them every step reads the start.
+    pub fn clock(mut self, readings: impl IntoIterator<Item = i64>) -> Self {
+        self.clock = readings.into_iter().collect();
         self
     }
     /// A value for a bound port, an input op's out, a variable's value or a program's interface input.
@@ -347,6 +442,36 @@ fn admit(vt: &Json, input: &Input) -> Runtime {
             Err(e) => Runtime::error(value::PARSE_FAILED, format!("not a run-time value: {e}")),
         },
     }
+}
+
+/// The recorded time crosses the boundary as a timestamp (0 to 2^53 - 1 ms since 1970), so the time-keeping ops'
+/// differences between recorded times can't overflow; without a valid one nothing runs. A script run's clock readings
+/// are timestamps too, and none is before the start or the reading before it: a recorded clock doesn't go back.
+fn recorded_time(inputs: &Inputs) -> Result<(), Refusal> {
+    let mut last = inputs.at;
+    if last.is_none() && !inputs.clock.is_empty() {
+        return Err(Refusal::new("R_TIME", "clock readings need the run's start time (at)"));
+    }
+    for t in inputs.at.iter().chain(&inputs.clock) {
+        if let Runtime::Error { reason, .. } | Runtime::Unknown(reason) = admit(&json!({"kind": "timestamp"}), &Input::Json(json!(t))) {
+            return Err(Refusal::new("R_TIME", format!("recorded time {t} is not a timestamp: {reason}")));
+        }
+        if last.is_some_and(|l| *t < l) {
+            return Err(Refusal::new("R_TIME", format!("recorded time {t} is before the one recorded before it")));
+        }
+        last = Some(*t);
+    }
+    Ok(())
+}
+
+/// A program's or script's interface inputs from the host, each checked against its port; unknown when not given.
+fn interface(image: &Image, owner: &str, inputs: &Inputs) -> BTreeMap<String, Runtime> {
+    image.capsules[owner]
+        .ports
+        .iter()
+        .filter(|port| port.input)
+        .map(|port| (port.name.clone(), inputs.port(owner, &port.name).map_or_else(|| Runtime::unknown(format!("interface input {} not given", port.name)), |i| admit(&port.value_type, i))))
+        .collect()
 }
 
 /// An event an emit rule raised, with its payload inputs.
@@ -405,36 +530,108 @@ struct Stats {
     wires: usize,
 }
 
-/// Evaluates programs of one image; stateful ops and stateful destinations keep their values between evaluations.
+/// The same argument expansion for a value use and a use in a script's flow.
+fn call_arguments(c: &Capsule, component: &Capsule, ins: &Ins) -> Result<Vec<BTreeMap<String, Runtime>>, Runtime> {
+    let ports: Vec<_> = component.ports.iter().filter(|p| p.input).collect();
+    let one = |name: &str| ins.get(name).and_then(|v| v.first()).cloned();
+    if c.op["each"] != true {
+        return Ok(vec![ports.iter().filter_map(|p| Some((p.name.clone(), one(&p.name)?))).collect()]);
+    }
+    let mut lists = BTreeMap::new();
+    for p in ports {
+        match one(&p.name) {
+            Some(Runtime::Known(Value::List(items))) => {
+                for item in &items {
+                    item.held(&p.value_type).map_err(|e| Runtime::error(e.code, format!("{}.{}: {}", s(&c.op["component"]), p.name, e.reason)))?;
+                }
+                lists.insert(p.name.clone(), items);
+            }
+            Some(Runtime::Known(v)) => return Err(Runtime::error(value::REFUSED, format!("{} must be a list with each, not {}", p.name, v.kind()))),
+            Some(other) => return Err(other),
+            None => {}
+        }
+    }
+    let n = lists.values().next().map_or(0, Vec::len);
+    if lists.values().any(|l| l.len() != n) {
+        return Err(Runtime::error(value::REFUSED, "each's input lists differ in length"));
+    }
+    if !natural(&c.op["max_items"]).is_some_and(|max| n as u64 <= max) {
+        return Err(Runtime::error(value::REFUSED, "each exceeds its declared max_items"));
+    }
+    Ok((0..n).map(|i| lists.iter().map(|(name, items)| (name.clone(), Runtime::Known(items[i].clone()))).collect()).collect())
+}
+
+fn call_outputs(c: &Capsule, component: &Capsule, runs: Vec<Outs>, failure: Option<(String, String)>) -> Outs {
+    let mut outs = Outs::new();
+    for (port, part) in [("error_code", 0), ("error_reason", 1)] {
+        outs.insert(port.into(), failure.as_ref().map_or_else(|| Runtime::unknown("the component didn't fail"),
+            |f| Runtime::Known(Value::Text(if part == 0 { f.0.clone() } else { f.1.clone() }))));
+    }
+    for p in component.ports.iter().filter(|p| !p.input) {
+        let missing = || Runtime::unknown(format!("{} gave no {}", s(&c.op["component"]), p.name));
+        let result = if c.op["each"] == true {
+            runs.iter().map(|r| match r.get(&p.name) {
+                Some(Runtime::Known(v)) => Ok(v.clone()),
+                Some(other) => Err(other.clone()),
+                None => Err(missing()),
+            }).collect::<Result<Vec<_>, _>>().map_or_else(|r| r, |v| Runtime::Known(Value::List(v)))
+        } else {
+            runs.first().and_then(|r| r.get(&p.name)).cloned().unwrap_or_else(missing)
+        };
+        outs.insert(p.name.clone(), result);
+    }
+    outs
+}
+
+fn checked_outputs(c: &Capsule, id: &str, outs: &Outs) -> Outs {
+    c.ports.iter().filter(|p| !p.input).map(|port| {
+        let r = match outs.get(&port.name) {
+            Some(Runtime::Known(v)) => match v.conforms(&port.value_type) {
+                Ok(()) => Runtime::Known(v.clone()),
+                Err(e) => Runtime::error(value::REFUSED, format!("{id}.{}: {e}", port.name)),
+            },
+            Some(other) => other.clone(),
+            None => Runtime::unknown(format!("{id} gave no value on {}", port.name)),
+        };
+        (port.name.clone(), r)
+    }).collect()
+}
+
+/// The variables a script run has set: each running script's locals (the innermost call last) and the shared ones,
+/// which reach the Session only when the run ends without an error.
+#[derive(Default)]
+struct Writes {
+    locals: Vec<BTreeMap<String, Runtime>>,
+    shared: BTreeMap<String, Runtime>,
+}
+
+/// Evaluates programs and runs scripts of one image; stateful ops and stateful destinations keep their values between
+/// evaluations, and shared variables the values script runs set.
 pub struct Session<'a> {
     image: &'a Image,
     locale: String,
     state: BTreeMap<String, State>,
     previous: BTreeMap<String, Runtime>,
+    shared: BTreeMap<String, Runtime>,
+    writes: Option<Writes>,
 }
 impl<'a> Session<'a> {
     pub fn new(image: &'a Image, locale: &str) -> Self {
-        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new() }
+        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), writes: None }
+    }
+
+    /// The value a script run of this Session last set on a shared variable.
+    pub fn shared(&self, variable: &str) -> Option<&Runtime> {
+        self.shared.get(variable)
     }
 
     pub fn evaluate(&mut self, program: &str, inputs: &Inputs) -> Result<Evaluation, Refusal> {
         let image = self.image;
         let p = image.programs.get(program).ok_or_else(|| Refusal::new("R_PROGRAM", format!("no program {program} in the image")))?;
-        // The recorded time crosses the boundary as a timestamp (0 to 2^53 - 1 ms since 1970), so the time-keeping ops'
-        // differences between recorded times can't overflow; without a valid one nothing runs.
-        if let Some(at) = inputs.at {
-            if let Runtime::Error { reason, .. } | Runtime::Unknown(reason) = admit(&json!({"kind": "timestamp"}), &Input::Json(json!(at))) {
-                return Err(Refusal::new("R_TIME", format!("recorded time {at} is not a timestamp: {reason}")));
-            }
-        }
-        let interface: BTreeMap<String, Runtime> = image.capsules[program]
-            .ports
-            .iter()
-            .filter(|port| port.input)
-            .map(|port| (port.name.clone(), inputs.port(program, &port.name).map_or_else(|| Runtime::unknown(format!("interface input {} not given", port.name)), |i| admit(&port.value_type, i))))
-            .collect();
+        recorded_time(inputs)?;
+        let interface = interface(image, program, inputs);
         let mut stats = Stats::default();
-        let run = self.run(program, &format!("{program}/"), &interface, inputs, &mut vec![program.to_string()], &mut stats);
+        let run = self.program(program, &format!("{program}/"), &interface, inputs, &mut vec![program.to_string()], &mut stats);
         let failure = run.failure.map(|(code, reason)| Runtime::error(&code, reason));
         let verdict = p.verdict.as_ref().map(|key| {
             failure.clone().or_else(|| run.ports.get(key).or_else(|| (key.0 == program).then(|| run.outputs.get(&key.1)).flatten()).cloned()).unwrap_or_else(|| Runtime::unknown("the verdict port has no value"))
@@ -442,7 +639,7 @@ impl<'a> Session<'a> {
         Ok(Evaluation { program: program.into(), values: run.ports, outputs: run.outputs, verdict, emits: run.emits, failure, nodes: stats.nodes, wires: stats.wires })
     }
 
-    fn run(&mut self, program: &str, path: &str, interface: &BTreeMap<String, Runtime>, inputs: &Inputs, stack: &mut Vec<String>, stats: &mut Stats) -> Run {
+    fn program(&mut self, program: &str, path: &str, interface: &BTreeMap<String, Runtime>, inputs: &Inputs, stack: &mut Vec<String>, stats: &mut Stats) -> Run {
         let image = self.image;
         let p = &image.programs[program];
         let mut run = Run::default();
@@ -476,42 +673,11 @@ impl<'a> Session<'a> {
                 }
             }
             stats.nodes += 1;
-            let name = s(&c.op["name"]);
-            let mut fx = Effects::default();
-            let node = Node { id, revision: c.revision, op: &c.op, ports: &c.ports };
-            let outs: Outs = match name {
-                "" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), self.bound(c, id, port, inputs).unwrap_or_else(|| Runtime::unknown(format!("{id}.{} has no bound value", port.name))))).collect(),
-                "input" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), inputs.port(id, &port.name).map_or_else(|| Runtime::unknown(format!("input {id} not given")), |i| admit(&port.value_type, i)))).collect(),
-                "variable" => Outs::from([("value".to_string(), self.variable(id, inputs))]),
-                "state_get" => Outs::from([("out".to_string(), self.state_field(s(&c.op["capsule"]), s(&c.op["field"]), inputs))]),
-                "use" => self.call(c, id, &ins, inputs, path, stack, stats, &mut run.emits),
-                "map" | "filter" | "reduce" | "group" => self.list_op(c, id, &ins, inputs, path, stack, stats, &mut run.emits),
-                "program" | "script" | "state_machine" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), Runtime::unknown(format!("a {name} runs only through a use")))).collect(),
-                _ => {
-                    let cx = Ctx { image, locale: &self.locale, at: inputs.at };
-                    let mut state = self.state.remove(&format!("{path}{id}"));
-                    let outs = ops::apply(&node, &ins, &mut state, &cx, &mut fx);
-                    if let Some(state) = state {
-                        self.state.insert(format!("{path}{id}"), state);
-                    }
-                    outs
-                }
-            };
-            for port in c.ports.iter().filter(|p| !p.input) {
-                let r = match outs.get(&port.name) {
-                    Some(Runtime::Known(v)) => match v.conforms(&port.value_type) {
-                        Ok(()) => Runtime::Known(v.clone()),
-                        Err(e) => Runtime::error(value::REFUSED, format!("{id}.{}: {e}", port.name)),
-                    },
-                    Some(other) => other.clone(),
-                    None => Runtime::unknown(format!("{id} gave no value on {}", port.name)),
-                };
-                run.ports.insert((id.clone(), port.name.clone()), r);
-            }
-            run.emits.extend(fx.emit);
-            if fx.failure.is_some() {
+            let (outs, failure) = self.node(id, &ins, inputs, path, stack, stats, &mut run.emits);
+            run.ports.extend(outs.into_iter().map(|(port, r)| ((id.clone(), port), r)));
+            if failure.is_some() {
                 // A fail rule ends the run; nothing after it is evaluated.
-                run.failure = fx.failure;
+                run.failure = failure;
                 break;
             }
         }
@@ -523,10 +689,45 @@ impl<'a> Session<'a> {
             };
             run.outputs.insert(w.to.1.clone(), r);
         }
-        for ((c, port), v) in &run.ports {
+        self.remember(path, &run.ports);
+        run
+    }
+
+    fn remember(&mut self, path: &str, ports: &BTreeMap<PortKey, Runtime>) {
+        for ((c, port), v) in ports {
             self.previous.insert(format!("{path}{c}#{port}"), v.clone());
         }
-        run
+    }
+
+    /// Works out one node of a program or script from its inputs, by its op (the capsule's own logic.op, else its
+    /// type's, as Image::load resolved it): every output checked against its port, and the failure a fail rule raised.
+    #[allow(clippy::too_many_arguments)]
+    fn node(&mut self, id: &str, ins: &Ins, inputs: &Inputs, path: &str, stack: &mut Vec<String>, stats: &mut Stats, emits: &mut Vec<Emit>) -> (Outs, Option<(String, String)>) {
+        let image = self.image;
+        let c = &image.capsules[id];
+        let name = s(&c.op["name"]);
+        let mut fx = Effects::default();
+        let node = Node { id, revision: c.revision, op: &c.op, ports: &c.ports };
+        let outs: Outs = match name {
+            "" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), self.bound(c, id, port, inputs).unwrap_or_else(|| Runtime::unknown(format!("{id}.{} has no bound value", port.name))))).collect(),
+            "input" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), inputs.port(id, &port.name).map_or_else(|| Runtime::unknown(format!("input {id} not given")), |i| admit(&port.value_type, i)))).collect(),
+            "variable" => Outs::from([("value".to_string(), self.variable(id, inputs))]),
+            "state_get" => Outs::from([("out".to_string(), self.state_field(s(&c.op["capsule"]), s(&c.op["field"]), inputs))]),
+            "use" => self.call(c, id, ins, inputs, path, stack, stats, emits),
+            "map" | "filter" | "reduce" | "group" => self.list_op(c, id, ins, inputs, path, stack, stats, emits),
+            "program" | "script" | "state_machine" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), Runtime::unknown(format!("a {name} runs only through a use")))).collect(),
+            _ => {
+                let cx = Ctx { image, locale: &self.locale, at: inputs.at };
+                let mut state = self.state.remove(&format!("{path}{id}"));
+                let outs = ops::apply(&node, ins, &mut state, &cx, &mut fx);
+                if let Some(state) = state {
+                    self.state.insert(format!("{path}{id}"), state);
+                }
+                outs
+            }
+        };
+        emits.extend(fx.emit);
+        (checked_outputs(c, id, &outs), fx.failure)
     }
 
     /// A port's value from its binding, or from the host when it has none.
@@ -553,14 +754,30 @@ impl<'a> Session<'a> {
         })
     }
 
-    /// A variable's current value: the host's, else its starting value.
+    /// A variable's current value. In a script run, what the run has set; a local variable otherwise starts from its
+    /// starting value in every run. A shared one then holds what an earlier run of this Session set, else the host's
+    /// value, else its starting value; outside a script run a local one is the host's, else its starting value.
     fn variable(&self, id: &str, inputs: &Inputs) -> Runtime {
         let Some(c) = self.image.capsules.get(id).filter(|c| c.op["name"] == "variable") else {
             return Runtime::error(value::REFUSED, format!("{id} is not a variable in the image"));
         };
+        let starting = || Value::parse(&c.op["value_type"], &c.op["value"]).map_or_else(|e| Runtime::error(value::PARSE_FAILED, e), Runtime::Known);
+        let shared = c.op["audience"] == "shared";
+        if let Some(writes) = &self.writes {
+            let set = if shared { writes.shared.get(id) } else { writes.locals.last().and_then(|l| l.get(id)) };
+            if let Some(v) = set {
+                return v.clone();
+            }
+            if !shared {
+                return starting();
+            }
+        }
+        if let Some(v) = self.shared.get(id).filter(|_| shared) {
+            return v.clone();
+        }
         match inputs.port(id, "value") {
             Some(i) => admit(&c.op["value_type"], i),
-            None => Value::parse(&c.op["value_type"], &c.op["value"]).map_or_else(|e| Runtime::error(value::PARSE_FAILED, e), Runtime::Known),
+            None => starting(),
         }
     }
 
@@ -578,7 +795,7 @@ impl<'a> Session<'a> {
     fn component(&self, c: &Capsule, stack: &[String]) -> Result<String, Runtime> {
         let component = s(&c.op["component"]);
         if !self.image.programs.contains_key(component) {
-            return Err(Runtime::error(value::REFUSED, format!("{component} is not a program in the image; script calls run in a later stage")));
+            return Err(Runtime::error(value::REFUSED, format!("{component} is not a program in the image; a script is called by a use step in its caller's flow")));
         }
         if stack.iter().any(|x| x == component) {
             return Err(Runtime::error(value::REFUSED, format!("{component} would run inside itself")));
@@ -589,7 +806,7 @@ impl<'a> Session<'a> {
     #[allow(clippy::too_many_arguments)]
     fn enter(&mut self, component: &str, path: String, interface: &BTreeMap<String, Runtime>, inputs: &Inputs, stack: &mut Vec<String>, stats: &mut Stats, emits: &mut Vec<Emit>) -> Run {
         stack.push(component.into());
-        let mut run = self.run(component, &path, interface, inputs, stack, stats);
+        let mut run = self.program(component, &path, interface, inputs, stack, stats);
         stack.pop();
         emits.append(&mut run.emits);
         run
@@ -603,62 +820,19 @@ impl<'a> Session<'a> {
             Err(r) => return every(r),
         };
         let image = self.image;
-        let one = |ins: &Ins, port: &str| ins.get(port).and_then(|v| v.first()).cloned();
-        let interface_ins: Vec<&Port> = image.capsules[&component].ports.iter().filter(|p| p.input).collect();
-        let interface_outs: Vec<String> = image.capsules[&component].ports.iter().filter(|p| !p.input).map(|p| p.name.clone()).collect();
-        let failed = |failure: &Option<(String, String)>| -> Outs {
-            let mut outs = Outs::new();
-            for (port, part) in [("error_code", 0), ("error_reason", 1)] {
-                outs.insert(port.into(), failure.as_ref().map_or_else(|| Runtime::unknown("the component didn't fail"), |f| Runtime::Known(Value::Text(if part == 0 { f.0.clone() } else { f.1.clone() }))));
-            }
-            outs
+        let arguments = match call_arguments(c, &image.capsules[&component], ins) {
+            Ok(args) => args,
+            Err(r) => return every(r),
         };
-        if c.op["each"] != true {
-            let interface: BTreeMap<String, Runtime> = interface_ins.iter().filter_map(|p| Some((p.name.clone(), one(ins, &p.name)?))).collect();
-            let run = self.enter(&component, format!("{path}{id}/"), &interface, inputs, stack, stats, emits);
-            let mut outs = failed(&run.failure);
-            for port in &interface_outs {
-                outs.insert(port.clone(), run.outputs.get(port).cloned().unwrap_or_else(|| Runtime::unknown(format!("{component} gave no {port}"))));
-            }
-            return outs;
-        }
-        // each: every interface port is a list, and the component runs once per position.
-        let mut lists = BTreeMap::new();
-        for p in &interface_ins {
-            match one(ins, &p.name) {
-                Some(Runtime::Known(Value::List(items))) => {
-                    lists.insert(p.name.clone(), items);
-                }
-                Some(Runtime::Known(v)) => return every(Runtime::error(value::REFUSED, format!("{} must be a list with each, not {}", p.name, v.kind()))),
-                Some(other) => return every(other),
-                None => {}
-            }
-        }
-        let n = lists.values().next().map_or(0, Vec::len);
-        if lists.values().any(|l| l.len() != n) {
-            return every(Runtime::error(value::REFUSED, "each's input lists differ in length"));
-        }
-        let mut results: BTreeMap<String, Result<Vec<Value>, Runtime>> = interface_outs.iter().map(|p| (p.clone(), Ok(vec![]))).collect();
+        let mut results = vec![];
         let mut failure = None;
-        for i in 0..n {
-            let interface: BTreeMap<String, Runtime> = lists.iter().map(|(k, l)| (k.clone(), Runtime::Known(l[i].clone()))).collect();
-            let run = self.enter(&component, format!("{path}{id}#{i}/"), &interface, inputs, stack, stats, emits);
+        for (i, interface) in arguments.into_iter().enumerate() {
+            let path = if c.op["each"] == true { format!("{path}{id}#{i}/") } else { format!("{path}{id}/") };
+            let run = self.enter(&component, path, &interface, inputs, stack, stats, emits);
             failure = failure.or(run.failure);
-            for (port, acc) in results.iter_mut() {
-                if let Ok(items) = acc {
-                    match run.outputs.get(port) {
-                        Some(Runtime::Known(v)) => items.push(v.clone()),
-                        Some(other) => *acc = Err(other.clone()),
-                        None => *acc = Err(Runtime::unknown(format!("{component} gave no {port}"))),
-                    }
-                }
-            }
+            results.push(run.outputs);
         }
-        let mut outs = failed(&failure);
-        for (port, r) in results {
-            outs.insert(port, r.map_or_else(|r| r, |items| Runtime::Known(Value::List(items))));
-        }
-        outs
+        call_outputs(c, &image.capsules[&component], results, failure)
     }
 
     /// map, filter, reduce and group: the component runs once per item, in order, through item (and accumulator) to out.
