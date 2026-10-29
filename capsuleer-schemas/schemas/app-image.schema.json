@@ -5,10 +5,15 @@
   "description": "The compiler's output for a world that passes, and the only thing the renderer and runtime read (ARC-0011). It is written as canonical JSON, so the same world always gives the same bytes: UTF-8; object keys sorted by UTF-16 code unit; no insignificant whitespace; strings escaped only where JSON requires it (quote, backslash, control characters), every other character written as itself; numbers in ECMAScript's shortest round-trip form (no plus sign, no leading zeros, no trailing fractional zeros, no exponent between 1e-6 and 1e21, -0 written as 0), and exact decimals stay strings as in the world; the file ends with one line feed. Order inside arrays is fixed by the rules on each array, and anything without a meaningful order is an object keyed by id, so key sorting orders it. Every compiled part carries its source (capsule, type, catalogue, package or text document, and a JSON Pointer to the field), so a part with no source in the world can't be expressed; a catalogue, type or package path names entries by name or id, never by position, so it survives the catalogue growing. A setting the setting catalogue defines resolves through the catalogue and core versions in built_against, which the runtime ships.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "format_version", "built_against", "capsules", "programs", "scripts", "machines", "text"],
+  "required": ["schema", "format_version", "built_against", "theme", "capsules", "programs", "scripts", "machines", "text"],
   "properties": {
     "schema": { "const": "capsuleer/app-image@1" },
     "format_version": { "description": "The image format. A reader refuses a format it doesn't know.", "const": 1 },
+    "theme": {
+      "description": "The app's theme, including its identity, version, colour scheme and tokens keyed by name with their kinds and values. Design values keep their token references or literals; the renderer applies the theme.",
+      "$ref": "urn:capsuleer:theme:1",
+      "required": ["colour_scheme"]
+    },
     "built_against": {
       "description": "What the image was compiled against. The runtime refuses an image whose catalogue or core version differs from its own.",
       "type": "object", "additionalProperties": false, "required": ["setting_catalogue", "core", "schema_index"],
