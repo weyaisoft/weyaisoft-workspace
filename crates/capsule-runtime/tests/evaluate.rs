@@ -708,6 +708,27 @@ fn data_variables_state_secrets_and_emits() {
 }
 
 #[test]
+fn an_input_rule_output_bound_to_a_setting_or_variable_reads_its_binding() {
+    // As observability.program.setting does: the input op's output takes its declared binding, not a host port value.
+    let mut build = Build::new()
+        .rule("t.shown", json!({"name": "input", "value_type": boolean()}), &[output("out", boolean())])
+        .rule("t.level", json!({"name": "variable", "value_type": dec(), "value": "5", "lifetime": "session", "audience": "local"}), &[output("value", dec())])
+        .rule("t.held", json!({"name": "input", "value_type": dec()}), &[output("out", dec())])
+        .rule("t.given", json!({"name": "input", "value_type": dec()}), &[output("out", dec())]);
+    build.0["capsules"]["t.shown"]["declaration"]["bindings"] = json!([{"port": "out", "source": {"kind": "setting", "ref": "appearance.show_title"}}]);
+    build.0["capsules"]["t.held"]["declaration"]["bindings"] = json!([{"port": "out", "source": {"kind": "variable", "ref": "t.level"}}]);
+    let image = build.program("t.p", &[], &["t.shown", "t.level", "t.held", "t.given"], &[], None).image();
+    let out = |inputs: &Inputs, id: &str| Session::new(image, "en-GB").evaluate("t.p", inputs).unwrap().value(id, "out").unwrap().to_json();
+    let stored = Inputs::new().stored("personal", "t.shown", "appearance.show_title", json!(true));
+    assert_eq!(image.setting("t.shown", "appearance.show_title", &stored).unwrap(), Resolved::Value { value: json!(true), layer: "personal" });
+    assert_eq!(out(&stored, "t.shown"), known(json!(true)));
+    assert_eq!(out(&Inputs::new(), "t.held"), known(json!("5")));
+    // Without a binding the host still gives the value, and nothing given is unknown.
+    assert_eq!(out(&Inputs::new().json("t.given", "out", json!("3")), "t.given"), known(json!("3")));
+    assert_eq!(out(&Inputs::new(), "t.given")["state"], "unknown");
+}
+
+#[test]
 fn settings_resolve_through_their_ordered_layers() {
     let image = load(&fixture()).unwrap();
     let none = Inputs::new();

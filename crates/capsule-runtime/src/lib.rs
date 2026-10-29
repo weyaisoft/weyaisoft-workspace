@@ -710,7 +710,8 @@ impl<'a> Session<'a> {
         let node = Node { id, revision: c.revision, op: &c.op, ports: &c.ports };
         let outs: Outs = match name {
             "" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), self.bound(c, id, port, inputs).unwrap_or_else(|| Runtime::unknown(format!("{id}.{} has no bound value", port.name))))).collect(),
-            "input" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), inputs.port(id, &port.name).map_or_else(|| Runtime::unknown(format!("input {id} not given")), |i| admit(&port.value_type, i)))).collect(),
+            // An input's output takes its declared setting or variable binding; the host gives it only when it has none.
+            "input" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), self.bound(c, id, port, inputs).unwrap_or_else(|| Runtime::unknown(format!("input {id} not given"))))).collect(),
             "variable" => Outs::from([("value".to_string(), self.variable(id, inputs))]),
             "state_get" => Outs::from([("out".to_string(), self.state_field(s(&c.op["capsule"]), s(&c.op["field"]), inputs))]),
             "use" => self.call(c, id, ins, inputs, path, stack, stats, emits),
