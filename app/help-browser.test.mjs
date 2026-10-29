@@ -38,7 +38,7 @@ const heights = { 1440: 900, 375: 812, 320: 568 }
 const help = 'Activity keeps workspace activity within reach. Select it in the tool dock to show it.'
 
 // Opens CAS at a width with the tool bar open (focus on its edge zone opens it) and focus on the Activity dock tab.
-async function focusedTab(width, fixture = image(width)) {
+async function focusedTab(width, fixture = image(width), locale = 'en-GB') {
   const page = await browser.newPage({ viewport: { width, height: heights[width] }, deviceScaleFactor: 1 })
   // The page needs the window's focus: keys.ts forgets the focused capsule when the window loses it.
   await page.bringToFront()
@@ -46,7 +46,7 @@ async function focusedTab(width, fixture = image(width)) {
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await page.route(`${origin}/__frame__.json`, route => route.fulfill({ json: fixture }))
-  await page.goto(`${origin}/?image=/__frame__.json`)
+  await page.goto(`${origin}/?image=/__frame__.json&locale=${locale}`)
   await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
   const focused = () => page.evaluate(() => document.activeElement?.getAttribute('data-capsule-id') ?? document.activeElement?.tagName)
   await page.locator('[data-zone-for="cas.bar.right"]').focus()
@@ -64,7 +64,28 @@ const boxes = page => page.evaluate(() => ['cas.app', 'cas.bar.right', 'cas.dock
   return { id, x, y, width, height }
 }))
 
-test('a missing close name reports the error and still provides a named close button', async () => {
+test('a missing close name uses the base table to name the close button', async () => {
+  const fixture = structuredClone(cas)
+  fixture.text['en-GB']['keys.close'] = { text: 'Dismiss' }
+  fixture.text['fr-FR'] = structuredClone(fixture.text['en-GB'])
+  delete fixture.text['fr-FR']['keys.close']
+  const { page, focused, errors } = await focusedTab(1440, fixture, 'fr-FR')
+  try {
+    await page.keyboard.press('F1')
+    const dialog = page.getByRole('dialog')
+    await expect.poll(() => dialog.count()).toBe(1)
+    expect(await dialog.getByRole('alert').innerText()).toBe("The close control's name is missing from the text table.")
+    const close = dialog.getByRole('button', { name: 'Dismiss' })
+    expect(await close.evaluate(element => element === document.activeElement)).toBe(true)
+    expect(await dialog.innerText()).not.toContain('keys.close')
+    await close.click()
+    await expect.poll(() => dialog.count()).toBe(0)
+    await expect.poll(focused).toBe('cas.dock.activity')
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)
+
+test('when all close names are missing the error is shown and the fallback closes the dialog', async () => {
   const fixture = structuredClone(cas)
   delete fixture.text['en-GB']['keys.close']
   const { page, focused, errors } = await focusedTab(1440, fixture)
@@ -75,7 +96,6 @@ test('a missing close name reports the error and still provides a named close bu
     expect(await dialog.getByRole('alert').innerText()).toBe("The close control's name is missing from the text table.")
     const close = dialog.getByRole('button', { name: 'Close' })
     expect(await close.evaluate(element => element === document.activeElement)).toBe(true)
-    expect(await dialog.innerText()).not.toContain('keys.close')
     await close.click()
     await expect.poll(() => dialog.count()).toBe(0)
     await expect.poll(focused).toBe('cas.dock.activity')

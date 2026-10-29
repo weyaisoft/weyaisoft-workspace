@@ -49,6 +49,20 @@ test('the close control is named by keys.close, and a table without it is an err
   expect(helpText(unnamed, 'en-GB', 'a.helped').errors).toContain("The close control's name is missing from the text table.")
 })
 
+test('a missing or blank locale close name falls back to the base text table', () => {
+  const localized = structuredClone(image)
+  localized.text['en-GB']['keys.close'] = { text: 'Dismiss' }
+  localized.text['fr-FR'] = { ...localized.text['en-GB'] }
+  delete localized.text['fr-FR']['keys.close']
+  expect(helpText(localized, 'fr-FR', 'a.helped').close).toBe('Dismiss')
+  localized.text['fr-FR']['keys.close'] = { text: '  ' }
+  expect(helpText(localized, 'fr-FR', 'a.helped').close).toBe('Dismiss')
+  localized.text['fr-FR']['keys.close'] = { text: 'Fermer' }
+  expect(helpText(localized, 'fr-FR', 'a.helped').close).toBe('Fermer')
+  delete localized.text['en-GB']['keys.close']
+  expect(helpText(localized, 'de-DE', 'a.helped').close).toBe('Fermer')
+})
+
 test('a capsule with neither help nor intent says so', () => {
   expect(helpText(image, 'en-GB', 'a.bare')).toEqual({ title: 'Notes', close: 'Close', label: 'Help', errors: ['It has no help text or intent.'] })
 })

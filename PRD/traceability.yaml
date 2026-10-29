@@ -11051,7 +11051,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: 236291cb833b3a461d65001117e6732adaaae933f226d15b1e5e096ca2367a6c
+  reviewed_sha256: bf96912e1ca97b5565a136738c3bb40cb1bfb41e5ae61e3deed68a694494730a
 - path: app/index.html
   role: implementation
   mode: inline
@@ -14024,7 +14024,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: d3b877b5f17ade9099928445006a0eb010b45456314567b435f2264a204bfad0
+  reviewed_sha256: 68b2fe2f0394a811ea74b7512a0dbe1eaefd9f49ac0a11e3e63abc52e4d50566
 - path: app/src/help.tsx
   role: implementation
   mode: inline
@@ -14139,7 +14139,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: df395f5d7dad8e1039ebc434b7caee20e368d12f6bfe4f1d84c38a54fdeba24a
+  reviewed_sha256: 20abea3d44f274ac79d60f714acd63808db8c1c91ca1c5163c4ba7f00c2c9c3a
 - path: app/src/image.ts
   role: implementation
   mode: inline

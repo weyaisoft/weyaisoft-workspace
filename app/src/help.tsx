@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0034 REQ-0036 ARC-0012 IMP-0012 IMP-0020
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
-import type { AppImage } from './image'
+import { text, type AppImage } from './image'
 import type { Raised } from './keys'
 import './help.css'
 
@@ -14,9 +14,14 @@ export function helpText(image: AppImage, locale: string, id: string): HelpText 
     const entry = typeof key === 'string' && Object.hasOwn(image.text[locale] ?? {}, key) ? image.text[locale][key] : undefined
     return typeof entry?.text === 'string' ? entry.text : undefined
   }
-  const title = word(fields?.title_key), closeName = word('keys.close'), close = closeName?.trim() ? closeName : undefined, errors = [
+  const closeWord = (language: string) => {
+    try { const value = text(image, language, 'keys.close'); return value.trim() ? value : undefined }
+    catch { return undefined }
+  }
+  const title = word(fields?.title_key), closeName = closeWord(locale)
+  const close = closeName ?? closeWord('en-GB') ?? Object.keys(image.text).map(closeWord).find(value => value !== undefined), errors = [
     ...title === undefined ? ['Its title is missing from the text table.'] : [],
-    ...close === undefined ? ['The close control\'s name is missing from the text table.'] : []]
+    ...closeName === undefined ? ['The close control\'s name is missing from the text table.'] : []]
   if (fields?.help_key !== undefined) {
     const text = word(fields.help_key)
     return text === undefined ? { title, close, label: 'Help', errors: [...errors, 'Its help text is missing from the text table.'] }
