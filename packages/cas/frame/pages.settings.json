@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.pages.settings.title",
+    "help_key": "cas.pages.settings.help",
     "intent": "Configure the capsule workspace.",
     "description": "Settings is the page for workspace preferences."
   },

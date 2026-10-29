@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.pages.help.text.title",
+    "help_key": "cas.pages.support.text.help",
     "intent": "Explain the purpose of Help.",
     "description": "This base-locale text introduces the workspace guidance page."
   },

@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.pages.home.text.title",
+    "help_key": "cas.pages.home.text.help",
     "intent": "Explain the purpose of Home.",
     "description": "This base-locale text introduces the workspace without trading content."
   },

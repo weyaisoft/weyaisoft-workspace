@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.app.title",
+    "help_key": "cas.header.title.help",
     "intent": "Name the application in its header.",
     "description": "The app title is shared with the root capsule through the base text table."
   },
