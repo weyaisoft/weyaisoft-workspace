@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.navigation.title",
+    "help_key": "cas.navigation.help",
     "intent": "Find the three CAS pages.",
     "description": "The left bar lists Home, Settings and Help."
   },

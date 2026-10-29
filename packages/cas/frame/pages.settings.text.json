@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.pages.settings.text.title",
+    "help_key": "cas.pages.settings.text.help",
     "intent": "Explain the purpose of Settings.",
     "description": "This base-locale text describes the workspace preferences page."
   },
