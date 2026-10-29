@@ -75,6 +75,46 @@ there is no free-text CSS. A value naming a token the theme lacks or of another 
 or a value out of range is that capsule's own error. Values for parts a renderer doesn't draw yet (table rows, key
 caps, dock tabs) are still checked, but have no element to style.
 
+## Forms
+<!-- trace: BRN-0007 REQ-0023 REQ-0029 ARC-0012 IMP-0012 IMP-0015 TST-0013 -->
+
+`src/forms.tsx` draws each capsule in the form its resolved `placement.display` chooses (REQ-0029): the fixed
+layers, type default then the capsule's own value, as for every setting. Nothing about a capsule's id or key enters
+into it. Where the frame decides a form (a dock's unchosen tab is compact or an icon, a rail's children are compact,
+a closed bar is a rail, strip or nothing), the frame's form comes first. Otherwise the capsule takes its own.
+`data-form` on its outer element names the form it is drawn in. Every form keeps the capsule's id tag, its error
+boundary, its focus stop and the theme's tokens.
+
+| Form | What it draws |
+| --- | --- |
+| `full` | the framed panel: heading and whole body (its hosts and the renderer's content) |
+| `compact` | the framed heading only; the status line comes with the status line ticket |
+| `icon` | a 40 px square with the capsule's icon, named by its title (`role="img"`, `aria-label`); no heading or body |
+| `plain` | heading and body with no frame: no border, background or padding |
+| `inline` | the title as text, with no frame, so it reads as part of the text around it |
+| `control` | a single control: the title in a small framed chip as wide as its text |
+| `line` | one line: the title, cut off with an ellipsis, over a rule |
+| `toolbar` | the heading and the body's children laid out in a row that wraps |
+
+Choices where `capsule-type.schema.json` says more than this stage draws:
+- `icon`: no icon set exists yet. Every `appearance.icon` name (`capsule` by default) draws the same capsule
+  glyph and is kept in `data-icon`; a bad name is the capsule's error. Opening as a pop-out comes later.
+- `compact` and `line`: there is no status line yet, so both show the title.
+- `inline` and `control`: the capsule stays the one focus stop, with no button inside it. A host lays out its
+  children in a grid, so an inline capsule takes its own row until a text host exists to flow it into.
+- `toolbar`: the schema mounts a toolbar in its parent's heading row. This stage lays the toolbar's own children
+  in a row where it is placed; moving it into the parent's heading is a placement change for later.
+
+A value set by the capsule's type or the capsule itself must be one of its type's forms (a package type's forms
+are bounded by its renderer's), or it is that capsule's own error and it draws in full. The same goes for a value
+outside the eight. The catalogue's default, `full`, also applies to types that don't list `full` and set no default
+of their own (tab, control and cell today); they keep drawing as their renderer draws full.
+
+`src/forms.test.tsx` checks each form on `src/fixtures/forms.ts`: one capsule per form, with two children each,
+under its own app `forms.app`. `src/forms-browser.test.mjs` (run by `npm test`) draws them in the real browser at
+1440 px and checks each one is visible, themed and shaped as its form says. With `CAPSULEER_CAPTURE=1` it saves
+[forms-1440x900.png](screenshots/forms-1440x900.png).
+
 ## Frame: bars, docks and pages
 
 `src/frame.tsx` draws the frame from capsule settings (REQ-0028, IMP-0014). The choices made while the app runs
@@ -117,7 +157,8 @@ where it went.
   it takes no `layout.thickness` height and has no grip. Closed, it keeps its rail or strip size.
 
 A dock shows one child in full, the first placed one until another is chosen. With `behaviour.tabs` on (the dock
-type's default), the others are compact tabs; with it off, they are 40 px icons showing the start of their title.
+type's default), the others are compact tabs; with it off, they are 40 px icons (the icon form below), named by
+their title.
 Clicking one, or Enter or Space on it, shows that one instead.
 
 A tab whose family binds a record whose key is the id of a page placed in the root app switches pages: clicking it
@@ -138,7 +179,8 @@ Hover feel under a physical mouse and slide animation still need a person's chec
 The screen check expects bars as they are first drawn. A bar shown always is open. A slide or hover bar closed to a
 rail is expected with its children in compact form, a strip with nothing inside, and one closed to nothing is
 expected absent, with everything in it. Below 700 px a bar that `placement.phone` hides is expected absent too.
-Every other check is unchanged. CAS's `cas.bar.right` (hover, closed to nothing, hidden on phones) is absent at
+A capsule the frame draws in full is expected in its `placement.display` form, and with its children only when that
+form draws a body (full, plain, toolbar). Every other check is unchanged. CAS's `cas.bar.right` (hover, closed to nothing, hidden on phones) is absent at
 both widths.
 
 ## Registry and input contracts

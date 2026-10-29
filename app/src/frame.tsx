@@ -1,11 +1,14 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0028 REQ-0036 ARC-0012 IMP-0012 IMP-0014
 // trace: REQ-0033 IMP-0019
+// trace: REQ-0029 IMP-0015
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react'
 import { setting, type AppImage, type Capsule } from './image'
+import { drawsBody, type Display } from './forms'
 
-// How a drawn capsule appears. Rail, strip and hidden are a closed bar's forms (hidden draws only the bar's edge
-// zone); icon is a dock's unchosen child without tabs.
-export type Form = 'full' | 'compact' | 'icon' | 'rail' | 'strip' | 'hidden'
+// How a drawn capsule appears: one of the display forms (src/forms.tsx), or a closed bar's rail, strip or hidden
+// (hidden draws only the bar's edge zone). The frame chooses compact for a dock's unchosen tab and a rail's children,
+// and icon for a dock's unchosen child without tabs; otherwise a capsule takes its own placement.display.
+export type Form = Display | 'rail' | 'strip' | 'hidden'
 export type Edge = 'top' | 'bottom' | 'left' | 'right'
 export interface Bar {
   edge: Edge; order: number; thickness: number; min: number; max: number; resizable: boolean
@@ -108,9 +111,10 @@ function barForm(id: string, bar: Bar, frame: Frame): Form | undefined {
 }
 
 // The children a host draws and the form of each. Only the selected page, bars the phone rule keeps, and a dock's
-// chosen child in full; everything inside a compact, icon, strip or hidden capsule is left out.
+// chosen child in full; everything inside a capsule whose form draws no body (compact, icon, inline, control, line,
+// strip, hidden) is left out.
 export function arrange(image: AppImage, parent: string, form: Form, ids: string[], frame: Frame): { id: string; form: Form }[] {
-  if (form !== 'full' && form !== 'rail') return []
+  if (!drawsBody(form)) return []
   const renderer = image.capsules[parent].renderer
   let shown = ids
   if (renderer === 'app') {

@@ -1,14 +1,18 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0033 IMP-0019
+// trace: REQ-0029 IMP-0015
 import type { ComponentType, ReactNode } from 'react'
 import type { Fields } from './image'
+import type { Form } from './frame'
+import { drawsBody, Icon } from './forms'
 
 // A renderer never receives the declaration's content.props. Only the contract reader can supply inputs.
 export interface RendererView {
   title: string
   inputs: Readonly<Fields>
   hosts: Record<string, ReactNode>
-  compact: boolean
+  // The form it is drawn in (src/forms.tsx); Surface draws each form, so renderers stay the same in all of them.
+  form: Form
   readSetting: (id: string) => unknown
   word: (key: string) => string
   op?: string
@@ -29,10 +33,12 @@ export const outerParts: Record<string, string> = {
 export const outerPart = (renderer: string, form: string) =>
   renderer === 'bar' && (form === 'rail' || form === 'strip') ? form : outerParts[renderer]
 
-// head and title name the heading's Design parts: the heading itself and the title text inside it.
+// head and title name the heading's Design parts: the heading itself and the title text inside it. An icon draws only
+// the capsule's icon, named by its title; the other forms draw the heading, and the body only where the form has one.
 function Surface({ view, head, title, children }: { view: RendererView; head?: string; title?: string; children?: ReactNode }) {
+  if (view.form === 'icon') return <Icon name={view.readSetting('appearance.icon')} title={view.title} />
   return <><header className="capsule-heading" {...(head && view.part(head))}>
-    {title ? <span {...view.part(title)}>{view.title}</span> : view.title}</header>{!view.compact && children}</>
+    {title ? <span {...view.part(title)}>{view.title}</span> : view.title}</header>{drawsBody(view.form) && children}</>
 }
 function AppRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.contents}</Surface> }
 function PageRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.main}</Surface> }

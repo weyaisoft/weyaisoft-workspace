@@ -9775,7 +9775,16 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
-  reviewed_sha256: b5a9429a3cc714a641ba95c0e7554f514653dd2f3512295d96f2852af0ad4c26
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  reviewed_sha256: a0ad301c497d7d9404058dbf95254161aff306d547d1df911a5ac0b55e7de4a6
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -10902,7 +10911,16 @@ files:
     review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
       or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
       present.
-  reviewed_sha256: 25a37f5c02d995451429210f3b451502cd82b31a1ec55a58dd792a67ff67f858
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  reviewed_sha256: c7f77d2150450f635b7921799b6f3a06a195083ee19605a6be8ea79550a34628
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -11446,6 +11464,162 @@ files:
   - app/src/image.ts
   - app/src/style.css
   reviewed_sha256: 2ae35a05c4b8eca68555a5292f05b34a0f5ff6cb84fd635df6b2bd7e9f00d5ce
+- path: app/screenshots/forms-1440x900.png
+  role: test
+  mode: generated
+  reason: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+    with CAPSULEER_CAPTURE=1).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  generated_from:
+  - app/cas-image.json
+  - app/src/fixtures/forms.ts
+  - app/src/forms-browser.test.mjs
+  - app/src/forms.tsx
+  - app/src/App.tsx
+  - app/src/frame.tsx
+  - app/src/renderers.tsx
+  - app/src/style.css
+  reviewed_sha256: ce87e556f36d69fe83fde9837d6e40670ceed687511907447821dfc0dcfb4b86
 - path: app/src/App.test.tsx
   role: test
   mode: inline
@@ -11747,7 +11921,160 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
-  reviewed_sha256: f281470664bfe1152f2bf55abeaf89aeff60991c5d2960cf7d5c0a3fc311252c
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  reviewed_sha256: c0c43aabb6046cca8803eac3ef302d91248aea8b499db1d85d765989dcf52eb6
+- path: app/src/fixtures/forms.ts
+  role: test
+  mode: inline
+  reason: Ticket 719 - one capsule per display form, with two children each, under its own app on a copy
+    of a compiled image.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  reviewed_sha256: 5cce833c0a32b2ecfa3aa167f7626d81bdf5883d2f607b8c53bad3495056b582
 - path: app/src/fixtures/frame.ts
   role: test
   mode: inline
@@ -11903,6 +12230,443 @@ files:
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
   reviewed_sha256: a3a8d53264cd6ccb98c7f1accc4de81d72844543ec644bdbeaae9c34741a3d08
+- path: app/src/forms-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible, themed
+    and shaped as each form says.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  reviewed_sha256: eeb157bb41aa38dc9f17332bdc36dfbf0a06cd95d06ea17e7ed1bc4a59c522e6
+- path: app/src/forms.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 719 - what each display form draws, the icon, the resolved setting as the only source,
+    form errors in the capsule and the frame's forms first.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  reviewed_sha256: cb692f214b8f8b70f8dd07f2ef023cb51909188b8a9a93d20b025390fa8af46c
+- path: app/src/forms.tsx
+  role: implementation
+  mode: inline
+  reason: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against its
+    type and draw the icon form.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  reviewed_sha256: 8be93b4c6371188d7fc591b9ff62ef3a310d864d575d8bcb5342dfff5989b4dd
 - path: app/src/frame.test.tsx
   role: test
   mode: inline
@@ -12208,7 +12972,13 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
-  reviewed_sha256: f8b62b5ba315f7bd96bb106c30719b6bfe79b6ae23161489a2fb5f535c26c4c8
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  reviewed_sha256: fe3a5051779d24da04da02ac7554f3a97c2210ce725cd2bbf78e2092d0c2894b
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -13093,7 +13863,13 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
-  reviewed_sha256: 21b72fd86f4051546b081e2b8b0ee84a289d6301f8ce139c94ac5e4886d1f1bc
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  reviewed_sha256: 9e10ab4c03924aa83c10325ed6610866f1b0d1332a228030e46b220e2baac913
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -13444,7 +14220,13 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
-  reviewed_sha256: f0b161f2d3ebb0cb9f57709656a7b45f87668888e0880d3c07894c682b4f19a5
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  reviewed_sha256: 2343a0060477fc623244ca43328d2642772ea99a38ac8ed0753b424064a2eadd
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
