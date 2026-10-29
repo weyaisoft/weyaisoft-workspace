@@ -994,3 +994,33 @@ entries:
       - fork/capsule-store/results-host-build94.json
     remaining_work:
       - The store must keep the checked state between calls (ticket 579) before ARC-0014 is accepted.
+  - date: "2026-10-29"
+    task_id: ticket_684_shared_bar_close
+    summary: Manual bar closing uses the same focus-return path as other closes
+    status: verified
+    changes:
+      - Click, Enter and Space close through BarSlot's shared shut path. Merged as PR 133 (d65f01e).
+    verification:
+      - Independent review and QA on 5001df2 checked hidden, rail and strip focus return. The new Enter regression passed on that commit and failed against ba29a5a with focus on document.body.
+      - GitHub run 40811035496 passed offline app installation, build, tests, headless Chrome, traceability and Python regressions. Codex completed its review on 5001df2 without findings. The lead checked those results and the merged state rather than duplicating the gates.
+    evidence:
+      - app/src/frame.tsx
+      - app/src/frame.test.tsx
+      - https://github.com/weyaisoft/Capsuleer/pull/133
+  - date: "2026-10-29"
+    task_id: ticket_693_frame_browser_acceptance
+    summary: Real-browser checks prove frame resizing, phone placement and push or float geometry
+    status: verified
+    changes:
+      - Add measured browser checks for drag thickness and min/max clamps on all four edges, phone rules and restoration, unchanged page geometry and positive float overlap on both axes.
+      - Refresh the README and desktop and phone captures from the committed CAS image. Merged as PR 134 (4576bc7), with no production-source changes.
+    verification:
+      - Independent review and QA passed on 9528638. A displaced-float negative control that passed the first version now fails; QA ran every browser test and matched fresh captures to both tracked PNGs byte-for-byte.
+      - GitHub run 40813650387 passed offline app installation, build, tests, headless Chrome, traceability and Python regressions. The current-head Codex receipt reported no major issues; the sign-off records why a duplicate running review did not invalidate that receipt.
+      - The lead inspected both merged screenshots. A pre-existing phone header brand wrap is recorded separately in memory.yaml; the product and release planning statuses are not promoted by this test-only ticket.
+    evidence:
+      - app/frame-browser.test.mjs
+      - app/README.md
+      - app/screenshots/cas-frame-1440x900.png
+      - app/screenshots/cas-frame-375x812.png
+      - https://github.com/weyaisoft/Capsuleer/pull/134

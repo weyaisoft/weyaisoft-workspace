@@ -19,6 +19,8 @@ interchat:
   repos:
     - D:/Projects/Capsuleer
   lead: Capsuleer
+  relief_lead: cap-lead-gpt
+  relief_note: owner instructed cap-lead-gpt to take over on 2026-10-29 after Capsuleer's Claude limit.
   lead_note: This repo's own Claude Code session is the team lead (join as /interchat join Capsuleer capsuleer); owner is person and co-lead. It acts as lead without being told.
   # Agreed with owner 2026-10-26 (decision dev_team_roles); models and efforts from decision team_balance (2026-10-28). Each seat's brief points at its role skill.
   # Applied by InterChat's lead 2026-10-26 (workers settings revision 179); fallbacks live since revision 191 (Lobby #17).
@@ -114,6 +116,7 @@ active_tasks:
       - 2026-10-27 - first review rounds of scouted tickets - 234 failed (an older-trace exemption left in) and 232 failed (integral-float limits, a copied table missing an entry); in both the developer started in the right place and the misses were rule details the hints couldn't carry. Ticket 252's hints were written by the lead, not the scout, so its first-round pass doesn't count. A run on the logic-phase ticket (258) took 33.0 s and 171,105 tokens; its 18 named functions and 8 files exist, but one caution wrongly said ticket 252 was already on main - the scout's first false statement, dropped before the ticket went out.
       - 2026-10-28 - ticket 258 (logic phase) passed review in round 1, the first scouted ticket to do so; its round 2 was a README fix and a merge of main. Runs on ticket 272 (text phase) took 27.0 s and 162,909 tokens, and on the secret-type draft 30.9 s and 218,764 tokens. Every named function and file was present. The 272 run's caution that the README lists family binding and catalogue evolution as unported corrected the ticket's done line.
       - 2026-10-28 - tickets 272, 292 and 298 passed review in round 1; 272's later rounds followed a sign-off fail and a QA fail, and 298's second round was a merge of main. The run on ticket 298 (family binding and catalogue evolution) took 26.3 s and 115,793 tokens, and every named function and fixture was present. Ticket 282 (secret type) failed review in rounds 1 to 4 on information-flow design (a secret bound from a text setting, then a secret's identity leaking through trace fields and older-trace paths), which hints can't carry.
+      - 2026-10-29 - the scout for ticket 693 took 34.3 s and 160,931 tokens (temp/ticket-scout/runs/frame-browser-acceptance-relief/run.json). The lead checked the reused helper names. Review failed round 1 because the geometry assertions did not prove vertical overlap, then passed round 2 after the negative control was added; merged as PR 134. This is a scouted ticket, not a first-round pass.
     blockers: []
   - id: store_checks_only_what_changes
     outcome: The capsule store follows the Fork's database guide (decision stack_on_the_fork, Fork wiki/web/low-latency-apps.md rules 4 and 5). Clients check a draft change set locally with the wasm compiler. The store's reducer checks only what the change set can affect, using summary tables kept in the same transaction. Emitting the image and a periodic full check run in a scheduled reducer after the commit. ARC-0014's draft text ("runs the compiler on the world plus the change set") is revised to match, and an incremental change-set checking ticket follows ticket 446.
@@ -133,6 +136,13 @@ active_tasks:
       - 2026-10-28 - found while writing renderer stage two (ticket 581), whose themes part was dropped for this reason. A compiler ticket waits until ticket 579 lands, since both change the compiler.
     blockers:
       - Ticket 579 (same compiler files).
+  - id: cas_phone_header_brand_wrap
+    outcome: CAS's header brand remains legible at the supported phone width without breaking its word onto a separate final-letter line, while the header controls stay compact and usable.
+    status: open
+    acceptance_check: A real-browser capture at 375 px shows an unbroken brand or an intentional compact form, all header actions remain reachable, and there is no horizontal overflow.
+    evidence:
+      - The lead inspected app/screenshots/cas-frame-375x812.png after ticket 693 merged (4576bc7, 2026-10-29). The brand reads Capsulee on one line and r on the next; the test-only ticket did not change this pre-existing presentation issue.
+    blockers: []
   - id: parked_proposals_2026_10_28
     outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or tickets.
     status: open

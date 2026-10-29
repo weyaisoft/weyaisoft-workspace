@@ -243,3 +243,9 @@ patterns:
     approach: When a seat moves host, gains a shell or changes engine, read its live charter (chat.py settings get --kind workers) and ask InterChat to drop lines that no longer hold. Until it changes, a ticket_amend telling the seat what it may now do unblocks the ticket. Keep host-specific limits in the role skill, where they can say which host they apply to.
     examples:
       - 2026-10-28 - cap-dev-2 kept "You can't run commands; list the checks as not run" after moving to linux-host with a sandboxed shell. On both Claude and its GPT-6.1 Sol fallback it refused to use the shell to read files, and four implement attempts on tickets 517 and 526 failed with no change (tasks 527, 540, 543, 544).
+  - id: geometry_assertions_prove_relationships
+    name: Test the complete spatial relationship, not one coordinate
+    context: Real-browser assertions intended to prove a floating bar overlays a page without moving it.
+    approach: Compare the page's full rectangle with its no-bar baseline and require positive bar/page intersection on both axes. Check the assertion against a deliberately displaced bar; matching x and width alone cannot prove an overlay.
+    examples:
+      - 2026-10-29 - ticket 693 round 1 passed its float tests with the bar entirely below the page. Review's displaced-bar probe exposed the missing vertical assertion. Round 2 compared full rectangles and overlap on both axes, and independent review and QA confirmed the same probe now fails (PR 134, 9528638).
