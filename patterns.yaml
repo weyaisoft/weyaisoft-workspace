@@ -257,3 +257,23 @@ patterns:
     approach: Follow the schema's generated outputs before setting the ticket's allowed files. Include crates/capsule-types/src/generated.rs and crates/capsule-types/ts/capsuleer-types.ts when the generated shape changes, regenerate with node crates/capsule-types/generate.mjs, then run its --check and the affected type tests before the wider gates. Do not hand-edit the outputs.
     examples:
       - 2026-10-29 - ticket 689 added the app-image theme field but omitted the generated bindings from scope. The developer saved unfinished work as 6a5c590 and reported the bindings rejecting the new field. After checking generate.mjs and its README, the lead added its two outputs to scope and retried from that saved work as task 700.
+  - id: live_duty_before_standby
+    name: Check current duty before repeating an old standby acknowledgement
+    context: A relief lead receives new lead work or provider-limit notices after an earlier standby instruction.
+    approach: Check live duty, the predecessor's local transcript and current claims before deciding whether standby still applies. Follow the current duty or explicit user instruction, preserve healthy claims and keep authorised work moving. Missing pairing metadata goes to InterChat's owner; it is not a reason to keep answering fresh lead work with an unchecked standby reply.
+    examples:
+      - 2026-10-29 - cap-lead-gpt repeatedly left lead offers unclaimed under an old standby instruction without checking the current duty state. owner corrected it. The lead resumed, read the predecessor transcript locally, checked the live queue and took QA and sign-off work; team duty showed no configured pairs (memory task lead_duty_pairing).
+  - id: verify_named_test_execution
+    name: A runner's success count is not proof that the named test executed
+    context: The failure-log release gate certifies a logged failure's named regression.
+    approach: Resolve the declaration and runner report to the same unique test in the same file, and verify its individual passing result. Include positive nested-name cases as well as skipped, absent and ambiguous targets. Reject unsupported execution semantics rather than certifying an unexecuted body; plain unittest.TestCase does not await coroutine methods.
+    examples:
+      - 2026-10-29 - ticket 749 round 1 accepted a skipped Vitest target while another test passed. Round 2 then rejected a uniquely passed nested target because discovery used its leaf title while execution compared its full suite title (8a6e18d, reproduced by lead QA).
+      - 2026-10-29 - on round 3 (0be3d9), the lead reproduced --release printing PASS for a plain TestCase coroutine containing unconditional self.fail() on Python 3.14.6. Sign-off failed, and the ticket was escalated to a Sol/Opus developer to reject unsupported coroutine declarations and unawaited-coroutine results.
+  - id: check_only_ticket_writes_a_file
+    name: A ticket that only checks things still writes its findings to a tracked file
+    context: Audit, verification and probe tickets, where a correct outcome may change no product file.
+    approach: Name a tracked file the seat writes its findings to whatever the verdict, and tell it to commit as soon as the first finding is written. The bus fails a turn that changes no files, and that failure loses the seat's findings. When a seat stops on a finding, check the ticket's own rule before treating the finding as an app bug.
+    examples:
+      - 2026-10-29 - ticket 740's first attempt correctly changed no status and ended "changed no files", losing its clause tables. The retry wrote PRD/research/imp-0013-audit.md and passed.
+      - 2026-10-29 - ticket 793's first attempt stopped on "Shift+Tab skips the dock". The lead's rule (reverse walk equals forward order) was wrong for a bar that opens on focus. The rule was corrected and the seat told to commit as it goes.
