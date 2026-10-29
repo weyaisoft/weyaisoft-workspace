@@ -65717,7 +65717,7 @@ files:
   - id: TST-0007
     reviewed_revision: 4
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
-  reviewed_sha256: 1f9ea49cc64f883c683d7b97d5b13f6c41a08488f1a349f2a22168831ae87f74
+  reviewed_sha256: fcfc723b27d5f5fcd265dac9d8329866dc5aedb054d176ec1bf0aaf069e98e4f
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -70754,7 +70754,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
-  reviewed_sha256: ba4b73f0b02764aaf842415a95615eff93af3922606c695e93793e8460d50600
+  reviewed_sha256: 9e5417e09de17cc81a4b75bd7e02e62bbdac94f5cad244cbe4b1fcd9ac2ec462
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -70886,7 +70886,230 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 550 - S4 native call timing, per-phase heap and sampled RSS with retained observations.
-  reviewed_sha256: d18d3f6ca8067ce1d738ad43ff259f4d57ee02a4594c2d097b76448281958eb2
+  reviewed_sha256: ab44cc5112ef771a5a607417ac8dc02004be6ae26e3af934e7c000ddf1320b45
+- path: fork/capsule-store/results-checked-session-deferred.json
+  role: support
+  mode: generated
+  reason: Ticket 721 warm and restart observations with checkpoint persistence measured after commit.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/Cargo.lock
+  - crates/capsule-compiler/src/checkpoint.rs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 721 - preserve native compiler verdicts and diagnostics.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 721 - measure atomic writes and recovery from accepted checkpoints.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 721 - keep the warm write path bounded and move serialization after commit.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 721 - retain reproduction inputs and results for the lead's host probe.
+  reviewed_sha256: 6dfed148ed3dfe515310f1037e610e5fec7f34597c0ce4439fbab41e369b47b6
+- path: fork/capsule-store/results-checked-session-round1.json
+  role: support
+  mode: generated
+  reason: Ticket 721 final warm and restart observations after removing the redundant foreground fingerprint.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/Cargo.lock
+  - crates/capsule-compiler/src/checkpoint.rs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 721 - preserve native compiler verdicts and diagnostics.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 721 - measure atomic writes and recovery from accepted checkpoints.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 721 - keep the warm write path bounded and move serialization after commit.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 721 - retain reproduction inputs and results for the lead's host probe.
+  reviewed_sha256: 5c40f24317dcc4c8aa592a7bce8eba639c87862c5eae9d47d87fb2a791b6fb7c
+- path: fork/capsule-store/results-checked-session.json
+  role: support
+  mode: generated
+  reason: Ticket 721 synchronous-checkpoint attempt, stopped after missing the warm-write target; retained
+    evidence.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/Cargo.lock
+  - crates/capsule-compiler/src/checkpoint.rs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 721 - retain full compiler report equivalence in measurements.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 721 - verify accepted, refused and restart calls against atomic rows.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 721 - observe session reuse and checkpoint restoration.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 721 - measure the table-backed store before the lead's host probe.
+  reviewed_sha256: c686b102480530efc98be415e5e818ff2d5a331dee2dbd2b25657ce4726241b9
 - path: fork/capsule-store/results-host-build94.json
   role: support
   mode: manifest
@@ -71290,7 +71513,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
       API gap.
-  reviewed_sha256: a345cc39f37d4187047da427a52033fb1970aa2952916b76c87060dd94353639
+  reviewed_sha256: de3c8874e920aa37d50dd8e1c3472155faf272ba7122afd7f97d802fa52e3b3b
 - path: fork/capsule-store/run-fork.py
   role: implementation
   mode: inline
@@ -71377,7 +71600,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 lead-only build-94 probe, preserved databases and appended timer and
       memory evidence.
-  reviewed_sha256: 141a6c22419a47834815e0db3a70de355d137e0cadd51a8fa632187158dd8b2e
+  reviewed_sha256: 553a2c4d0902b12958bc5baf2cb5f39a23d53d423f04490e907bb279fc2b0dfc
 - path: fork/capsule-store/src/lib.rs
   role: implementation
   mode: inline
@@ -71463,7 +71686,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 550 - S4 checked-world tables, sealed batch loading and atomic capsule/text change-set
       logic.
-  reviewed_sha256: f37baac8eb6c90831b7b3296d4852ec4bf2c58bad7fa3f1fe6c5bba4a090aae0
+  reviewed_sha256: df2a75e01669ad491deed4af2481b395fca61c6e424a9a8d48177d6330a7891e
 - path: app/vendor/npm
   role: support
   mode: vendored
@@ -71660,7 +71883,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 Fork tables, transactional reducer adapters, host timers and linear-memory
       observations.
-  reviewed_sha256: 97f36a38d9c0ebf4b665a66dd32e46a24fb118c253122b1e3c43ba494ceff1c9
+  reviewed_sha256: f4dab1cf973a57e29b9f8a91a87fb7812b6c447661883af26853f2756f7dcca2
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
@@ -71746,7 +71969,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 native table model and injected transaction rollback for the shared reducer
       logic.
-  reviewed_sha256: 65c3f0f931ad750d03a60ca06679a4f938db6457afc8b867513572ba42e4a539
+  reviewed_sha256: d69fed7154b44ae0b114742e61c0c2f6cc030fff8b47abd60f3e9cb11a79423e
 - path: fork/capsule-store/test_probe.py
   role: test
   mode: inline
@@ -71836,7 +72059,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 host-log parser controls for complete spans, refusals, malformed logs
       and traps.
-  reviewed_sha256: 49352dcbf59494b2744c433d81351fbcfde20377776eb2e37be1ebb666cfc137
+  reviewed_sha256: 193f3a64b187b9c9d4cc9d5dc50ef82ec7ba1ff767bcb8d6daa2b6b6a52f5def
 - path: fork/capsule-store/tests/spike.rs
   role: test
   mode: inline
@@ -71926,7 +72149,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 compiler report equivalence, atomic writes, dry runs and isolated native
       measurements.
-  reviewed_sha256: 931d59293654668566d239823ff529bcdf1dcfb92df0faabf8040f84d62003c5
+  reviewed_sha256: 64caf2ba84bb46454af0b483fcb12a50aa6f66bfd1223ec5f0fba3aafd6a5a58
 - path: fork/vendor
   role: support
   mode: vendored

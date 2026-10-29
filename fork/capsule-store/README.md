@@ -6,7 +6,7 @@ It stores capsule declarations and locale text, with source-document templates/o
 Schemas are embedded at build time. Scoped setting values, overrides, personal state, image emission and
 production caller authorization belong to later store work.
 
-The two reducers are:
+The load and write reducers are:
 
 - `load_world_batch(batch, finish)`: `batch` is JSON `[[source_name, document_text], ...]`.
   Batches stage the generated world. The final batch checks the complete reconstructed world before sealing it.
@@ -25,26 +25,33 @@ The two reducers are:
 The table adapter and native harness call the same Rust functions. They do not mirror compiler rules.
 Document reconstruction keeps original source names, capsule-array order and locale declarations, so the
 report matches `capc` on the same named world and trial. New standalone capsules and new locale-entry documents
-receive stable `stored/...` source names. Capsules and text are stored once; document templates omit those bodies.
+receive source names containing the change label and accepted world revision, matching `Session::advance`.
+Capsules and text are stored once in the authoritative rows; document templates omit those bodies.
 
 ## State and the current compiler API
 
-Only declarations, text, document placement, revision and the loading/sealed state carry between calls.
-During loading, a pending document can also hold unfinished source text; it is replaced by the ordinary rows
-when its last chunk arrives and cannot be used by `apply_change_set`.
-There is no process-global checked session. Every call reads all rows, reconstructs the named JSON documents,
-parses the embedded schemas, creates `Session::from_documents`, and calls `Session::check_documents`.
-That session rebuilds its baseline checks, dependency closure, ports, provenance and phase caches.
-Its trial uses the available stage-one shortcuts; world-wide phases still run in full in this checkout.
-It drops all compiler state before the reducer finishes. Resolved setting values are never copied into tables
-(decision `capsule_caches`).
+The module holds one checked compiler session in memory, keyed by the authoritative world revision. A warm call
+uses `check_change_set`; an accepted saving call prepares row writes, advances the session, and commits the rows,
+world metadata and a checkpoint request in one transaction. One scheduled reducer persists the latest session
+after commit, coalescing pending revisions. The checkpoint includes the store's separate Cargo.lock. This stores
+compiler checking state, not a second implementation of validation or resolved renderer settings.
 
-ARC-0014 revision 4 calls for summaries maintained in the same transaction. The available public compiler API
-cannot serialize, restore or advance a checked session and its summaries. This spike therefore measures the
-full reconstruction cost rather than claiming that design is implemented. Before accepting ARC-0014, the compiler
-needs a versioned persisted-summary API keyed by world revision, schema set and compiler version, with an atomic
-accepted-change update and a full-check fallback. Alternatively the architecture must explicitly accept rebuilding
-the entire session under the write lock at the measured cost. The compiler is outside this ticket's edit scope.
+After a restart, the first call restores the checkpoint. Expected schema and compiler identities come from the
+running binary; the catalogue identity and revision come from the checked world record, never from the blob.
+A changed lockfile, environment mismatch or damaged blob causes one full check from authoritative rows. Its
+fresh checkpoint is persisted after the next accepted write; refused sets and dry runs never alter tables.
+The fallback session remains warm in memory even when its first trial is refused.
+
+A failed write discards the advanced memory cache; the next call restores the previous committed state, or
+fully checks authoritative rows if the checkpoint predates that state. The revision guard also discards a cache
+ahead of the database if the host aborts the reducer transaction. Native
+transaction snapshots copy only database state and start with an empty memory cache, matching a restart.
+During loading a pending document can still hold unfinished source text. Sealing checks the complete world
+and saves the initial checkpoint atomically. Repeated change labels remain safe: new capsule and locale source
+names include `@<accepted-world-revision>`. The store tracks source-document count alongside revision so report
+counts stay equal to a full compiler check after additions and deletions. After the first saving change, baseline
+trial change-set sources are marked inactive, matching `advance` without deleting their historical contents.
+Full-check recovery reconstructs only active sources, so it cannot replay those trials at a newer revision.
 
 ## Build and test
 
@@ -70,14 +77,21 @@ From the repository root, run native measurements with the validation Python:
 Choose a new output filename when reproducing measurements; the driver refuses to overwrite evidence.
 Round 2 measurements are in `results-native-round2.json`;
 `results-native.json` and `results-native-recheck.json` retain earlier observations.
+Ticket 721's checked-session attempts, missed 0.5 s target and remaining measurement gaps are recorded in
+[results.md](results.md#ticket-721-checked-sessions-2026-10-29). The final raw observations are in
+`results-checked-session-round1.json`; its failure is retained and it is not a completed host-probe input.
 It builds the release native test harness, generates deterministic `cas-s4` worlds, and runs the reducer logic
 on 2,000, 10,000 and 50,000 capsules, three accepted and three refused calls each.
 The generator's change-ten has `check_only: true`; the saving measurement changes that flag to false.
 The refused variant also makes the first `replaces_revision` stale. All other generated data is unchanged.
 The report reference is the compiler's native path API with the same named documents and trial.
 
-Each call has a fresh process and freshly loaded, checked tables. Loading and the independent report reference
-are outside timing. Reading, checking and writing have separate wall-time and live-heap peaks; whole-call time
+Each observation has a fresh process and freshly loaded, checked tables. A dry run primes the checked session
+outside timing. Three warm accepted and refused observations per size reuse it; one restart control for each
+outcome discards only that memory cache before timing. Loading and the independent report reference
+are outside timing. Checkpoint persistence runs after the call marker and its seconds are recorded separately,
+matching the scheduled reducer rather than hiding its cost in the check/write call. Reading/restoring, checking
+and writing have separate wall-time and live-heap peaks; whole-call time
 also includes cleanup. Live heap counts requested Rust allocations, including retained table rows, but excludes
 allocator overhead and stacks. A separate 1 ms RSS sampler covers only the call markers and can miss shorter peaks.
 RSS includes native allocator overhead and stacks. Neither is Wasm linear memory or Fork fuel.

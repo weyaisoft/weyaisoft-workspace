@@ -225,6 +225,7 @@ impl crate::Session {
         if !Arc::ptr_eq(&change.owner, &self.owner) { return Err("accepted change belongs to another session generation".into()); }
         if self.checks_cache.revision() != Some(change.trial.base_revision()) { return Err("accepted change belongs to another world revision".into()); }
         let (name, change_set) = change.document;
+        let name = format!("{name}@{}", change.trial.base_revision() + 1);
         let mut replacements: BTreeMap<String, Value> = crate::list(&change_set["put"]).iter().map(|p| (crate::s(&p["capsule"]["id"]).to_string(), p["capsule"].clone())).collect();
         let deleted: BTreeSet<&str> = crate::list(&change_set["delete"]).iter().map(|p| crate::s(&p["id"])).collect();
         self.documents.retain_mut(|(_,doc)| {

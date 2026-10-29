@@ -123,3 +123,57 @@ At 50,000 capsules the load's final full-world check failed with HTTP 402 "Modul
 full check of that world doesn't fit a reducer call's fuel on build 94. Rebuilding and re-checking the whole world
 per call therefore fits up to about 10,000 capsules, at seconds per write, and fails outright by 50,000. The store
 needs the persisted checked state that ticket 579 builds; ARC-0014 stays draft until the store uses it.
+
+## Ticket 721: checked sessions (2026-10-29)
+
+The observations above describe S4 before checked-session integration. Ticket 721 now keeps the compiler's
+session by world revision, restores its bound checkpoint after a restart, and advances it after an accepted
+change set. A scheduled reducer serializes the latest accepted state after commit. Native measurements exercise
+that same persistence function after the foreground call and record its duration separately. The seat has not
+run the revised module on a Fork host; these measurements establish neither fuel nor linear-memory compliance.
+
+Each observation starts in a new native process with checked tables and primes the session outside timing.
+Warm measurements reuse it. Restart controls discard only the memory cache before the measured call, retaining
+the saved state. Every completed observation compares the full report with the compiler reference and checks
+the accepted rows or refused-world fingerprint. Raw records include source/input hashes and the binary identities.
+
+Two earlier attempts remain as evidence:
+
+- [Synchronous checkpoints](results-checked-session.json), started at `2026-10-29T08:09:23Z`, put serialization
+  inside the write. Its 50,000-capsule accepted median was 1.833155 s. It was interrupted after that missed target;
+  some observations overlapped other checks, so it is diagnostic evidence rather than an isolated timing gate.
+- [Deferred checkpoints](results-checked-session-deferred.json), started at `2026-10-29T08:17:12Z`, moved
+  persistence after commit. Its 50,000-capsule accepted median was 0.579559 s; the driver stopped at the failed
+  0.5 s target. Checkpoint serialization for those three calls took 1.180579-1.317647 s after commit.
+
+The deferred attempt also completed these smaller-world controls (seconds):
+
+| Capsules | Outcome | Warm median, three runs | Restart, one run |
+|---:|---|---:|---:|
+| 2,000 | accepted | 0.048495 | 0.141367 |
+| 2,000 | refused | 0.039891 | 0.141150 |
+| 10,000 | accepted | 0.146622 | 0.581066 |
+| 10,000 | refused | 0.166747 | 0.612727 |
+
+These are retained observations of that attempt's source hashes, not measurements of a later revision.
+
+The [final foreground path](results-checked-session-round1.json), started at `2026-10-29T08:22:59Z`, also removes
+the redundant environment fingerprint after `advance`. Change sets cannot change catalogue inputs; persistence
+recomputes that fingerprint after commit. It tests 50,000 capsules first to fail early on the target:
+
+| Accepted warm run | Whole call (s) | Check (s) | Write, including advance (s) |
+|---:|---:|---:|---:|
+| 1 | 0.647463 | 0.179488 | 0.467807 |
+| 2 | 0.560302 | 0.123087 | 0.437103 |
+| 3 | 0.548590 | 0.136403 | 0.412067 |
+
+The whole-call median is **0.560302 s**, above the required **0.5 s** target. The driver stops there, so this
+final source revision has no completed refused or restart measurements and no complete measurement matrix.
+`Session::advance` still walks every source capsule and text entry, rebases source paths and updates the compiler's
+world summaries (`checkpoint.rs` and `resolve.rs`). The store's warm path does no full-world reconstruction or
+full check. Further compiler performance work is outside this ticket's permission to change only the generated
+document names in `checkpoint.rs`. This result does not satisfy ticket 721 or establish ARC-0014 acceptance.
+
+The final offline Wasm artifact is 3,875,698 bytes, SHA-256
+`b9d9190329c2ca1f1d506ab678e98957aebcee46a7b46bbb0f0a0bc7c645abd6`. A lead host probe remains necessary;
+native requested heap or sampled RSS must not be substituted for Wasm linear memory or reducer fuel.

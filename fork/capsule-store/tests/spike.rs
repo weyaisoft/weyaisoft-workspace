@@ -154,6 +154,84 @@ fn incomplete_and_refused_loads_cannot_be_applied() {
     assert_eq!(store,before);
 }
 #[test]
+fn warm_restart_binding_fallback_and_failed_transactions_keep_the_checked_revision() {
+    let world = generated(500);
+    let mut store = loaded(&world);
+    let mut dry = change(&world,false); dry["check_only"] = json!(true);
+    let mut first = Timings::default();
+    let expected = apply_change_set(&mut store,"dry",&dry.to_string(),&mut first).unwrap();
+    assert!(first.phases.contains_key("read"));
+    assert_eq!(store.cache.revision(),Some(0));
+    let saved = store.checked.clone();
+    let mut warm = Timings::default();
+    assert_eq!(apply_change_set(&mut store,"dry",&dry.to_string(),&mut warm).unwrap(),expected);
+    assert!(!warm.phases.contains_key("read"),"warm calls must not read or restore the world");
+    store.cache = SessionCache::default();
+    assert_eq!(apply_change_set(&mut store,"dry",&dry.to_string(),&mut NoMeter).unwrap(),expected);
+    assert_eq!(store.checked,saved,"a dry run never rewrites the checkpoint");
+    for damage in ["lock", "blob", "catalogues"] {
+        let mut stale = store.clone();
+        match damage {
+            "lock" => stale.checked.as_mut().unwrap().store_lock.push('x'),
+            "blob" => stale.checked.as_mut().unwrap().bytes[100] ^= 1,
+            _ => stale.metadata.catalogues.push('x'),
+        }
+        apply_change_set(&mut stale,"save",&change(&world,false).to_string(),&mut NoMeter).unwrap();
+        persist_checked_state(&mut stale).unwrap();
+        assert_eq!(stale.cache.revision(),Some(1));
+        let refreshed = stale.checked.clone();
+        stale.cache = SessionCache::default();
+        let mut next = dry.clone(); next["base_world_revision"] = json!(1);
+        // A stale capsule revision is a compiler refusal, even after checkpoint restoration.
+        assert!(apply_change_set(&mut stale,"next",&next.to_string(),&mut NoMeter).unwrap_err().contains("R_REPLACES_REVISION"));
+        assert_eq!(stale.checked,refreshed);
+    }
+    // Fail after all capsule writes: tables roll back and the next call restores revision zero.
+    store.fail_after = Some(11);
+    assert!(apply_change_set(&mut store,"save",&change(&world,false).to_string(),&mut NoMeter).is_err());
+    assert_eq!(store.metadata.revision,0);
+    assert_eq!(store.checked,saved);
+    store.fail_after = None;
+    assert_eq!(apply_change_set(&mut store,"dry",&dry.to_string(),&mut NoMeter).unwrap(),expected);
+    apply_change_set(&mut store,"save",&change(&world,false).to_string(),&mut NoMeter).unwrap();
+    store.fail_after = Some(1);
+    assert!(persist_checked_state(&mut store).is_err());
+    assert_eq!(store.checked,saved);
+    assert!(store.metadata.checkpoint_pending);
+    store.fail_after = None;
+    persist_checked_state(&mut store).unwrap();
+    assert!(!store.metadata.checkpoint_pending);
+}
+
+#[test]
+fn reused_change_names_keep_new_capsule_and_text_documents_unique_after_restart() {
+    let world = generated(500);
+    let mut store = loaded(&world);
+    for revision in 0..2 {
+        let mut capsule: Value = serde_json::from_str(&store.capsules["climate.app"].body).unwrap();
+        capsule["id"] = json!(format!("spike.new{revision}"));
+        capsule["revision"] = json!(1);
+        capsule.as_object_mut().unwrap().remove("home");
+        let title = format!("spike.new{revision}.title");
+        capsule["text"]["title_key"] = json!(title);
+        let mut set = change(&world,false);
+        set["base_world_revision"] = json!(revision);
+        set["put"] = json!([{"capsule":capsule,"replaces_revision":null}]);
+        set["text"] = json!({"en-GB":{title:"New title"}});
+        apply_change_set(&mut store,"reused",&set.to_string(),&mut NoMeter).unwrap();
+    }
+    let docs = materialize(store.rows()).unwrap();
+    let names: std::collections::BTreeSet<_> = docs.iter().map(|(name,_)| name).collect();
+    assert_eq!(names.len(),docs.len());
+    assert!(names.contains(&"reused@1.put[0].capsule".to_string()));
+    assert!(names.contains(&"reused@2.put[0].capsule".to_string()));
+    store.cache = SessionCache::default();
+    let mut dry = change(&world,false); dry["base_world_revision"] = json!(2); dry["check_only"] = json!(true);
+    let actual = apply_change_set(&mut store,"audit",&dry.to_string(),&mut NoMeter).unwrap();
+    let expected = report(&Session::from_documents(embedded::SCHEMAS,embedded::INDEX,&borrowed(&docs)).check_documents(&[("audit",&dry.to_string())],2));
+    assert_eq!(actual,expected);
+}
+#[test]
 fn chunked_loading_preserves_named_documents_and_refuses_bad_continuations() {
     let world = generated(500);
     let mut sources: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(),t.to_string())).chain(inputs(&world)).collect();
@@ -197,13 +275,17 @@ fn chunked_loading_preserves_named_documents_and_refuses_bad_continuations() {
                apply_change_set(&mut expected,"change-ten",&trial,&mut NoMeter));
     assert_eq!(store,expected);
 }
-/// One fresh process and held table baseline per call. The Python driver retains every completed observation.
+/// A primed session per observation, or an explicit restart control. The driver retains completed observations.
 #[test]
 #[ignore]
 fn measure_call() {
     let world=PathBuf::from(std::env::var("S4_WORLD").unwrap());
     let refused=std::env::var("S4_KIND").unwrap()=="refused";
     let mut store=loaded(&world);
+    // Prime the checked session outside the measurement; a restart control clears only module memory.
+    let mut dry=change(&world,false); dry["check_only"]=json!(true);
+    apply_change_set(&mut store,"warm",&dry.to_string(),&mut NoMeter).unwrap();
+    if std::env::var("S4_RESTART").as_deref() == Ok("1") { store.cache=SessionCache::default(); }
     let c=change(&world,refused); let text=c.to_string();
     let before=fingerprint(&store);
     let mut meter=Timings::default();
@@ -218,6 +300,12 @@ fn measure_call() {
     let phases:f64=meter.phases.values().map(|p|p["seconds"].as_f64().unwrap()).sum();
     println!("S4_END\t{}",json!({"accepted":accepted,"report":serde_json::from_str::<Value>(&payload).unwrap(),"wall_seconds":wall,"cleanup_seconds":(wall-phases).max(0.0),"phases":meter.phases,"peak_live_heap_bytes":peak,"capsules":store.capsules.len()}));
     std::io::stdout().flush().unwrap();
+    if accepted {
+        let started = Instant::now();
+        persist_checked_state(&mut store).unwrap();
+        println!("S4_CHECKPOINT\t{}",started.elapsed().as_secs_f64());
+        std::io::stdout().flush().unwrap();
+    }
     // Verification follows the end marker so the driver's call-only RSS samples exclude it.
     assert_eq!(payload,reference(&world,"change-ten",&text));
     assert_eq!(accepted,!refused);
