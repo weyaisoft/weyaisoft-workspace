@@ -268,6 +268,30 @@ fn units_combine_only_within_one_dimension() {
 }
 
 #[test]
+fn package_units_convert_through_the_images_unit_table() {
+    // package-acme's acme.kilolux rule: the image carries its two units as the package defines them.
+    let unit = |dimension: &str, scale: &str, id: &str| json!({"dimension": dimension, "scale": scale, "source": {"package": "acme", "path": format!("/units/{id}")}});
+    let ports = [input("value", json!({"kind": "decimal", "unit": "acme-lux"})), output("out", json!({"kind": "decimal", "unit": "acme-kilolux"}))];
+    let mut build = Build::new().rule("t.r", json!({"name": "convert", "unit": "acme-kilolux"}), &ports).program("t.p", &[], &["t.r"], &[], None);
+    build.0["units"] = json!({"acme-lux": unit("illuminance", "1", "acme-lux"), "acme-kilolux": unit("illuminance", "1000", "acme-kilolux")});
+    let converted = |image: &Image| Session::new(image, "en-GB").evaluate("t.p", &Inputs::new().json("t.r", "value", json!("2000"))).unwrap().value("t.r", "out").unwrap().to_json();
+    assert_eq!(converted(build.image()), known(json!("2")));
+    // A unit in neither the core nor the image's table is still refused.
+    let mut bare = build.0.clone();
+    bare.as_object_mut().unwrap().remove("units");
+    assert_eq!(code(&converted(load(&bare).unwrap())), "refused");
+    // An image unit with a core unit's id, and a malformed one, refuse the image.
+    let mut core = build.0.clone();
+    core["units"]["percent"] = unit("ratio", "0.01", "percent");
+    assert_eq!(load(&core).err().map(|r| r.code), Some("R_CATALOGUE"));
+    for (field, value) in [("scale", json!("0")), ("dimension", json!("Illuminance")), ("source", json!({"capsule": "t.r", "path": ""}))] {
+        let mut bad = build.0.clone();
+        bad["units"]["acme-lux"][field] = value;
+        assert_eq!(load(&bad).err().map(|r| r.code), Some("R_SHAPE"), "{field}");
+    }
+}
+
+#[test]
 fn comparisons_ranges_and_members() {
     let compare = |cmp: &str, a: &str, b: &str| rule(json!({"name": "compare", "cmp": cmp}), &[input("a", dec()), input("b", dec()), output("out", boolean())], &[("a", json!(a)), ("b", json!(b))])["out"].clone();
     assert_eq!(compare("eq", "1.50", "1.5"), known(json!(true)));
