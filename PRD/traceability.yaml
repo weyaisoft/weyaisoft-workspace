@@ -76456,7 +76456,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 749 round 5 rejects deferred Python bodies and resolves Rust identities through
       source modules.
-  reviewed_sha256: 41ca86e26a6253cd3d687836990e51b8bcd9ed55fa562aec9f4a69374f434fc0
+  reviewed_sha256: f97887b8015ea55bbd6ae106a8b5c00d851161224a9b4148f0996ccdc32b5471
 - path: scripts/git_hooks.py
   role: implementation
   mode: inline
@@ -77410,7 +77410,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 749 round 5 covers deferred Python bodies and Rust path aliases, wrong-file identities
       and ambiguity.
-  reviewed_sha256: 4ca502e8363ca7edc4d62ca47daf4770c355240bd740abd12162dbaea0df53c2
+  reviewed_sha256: 14334b0d00e1b3b15ad59f18987cad70541315b06603ce3b15a3b06ab26e5e19
 - path: scripts/tests/test_cas_help.py
   role: test
   mode: inline

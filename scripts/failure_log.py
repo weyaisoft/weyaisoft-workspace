@@ -182,7 +182,8 @@ def test_command(root, test):
         require(len(qualified) == 1, f"{test['file']}: test {name} must identify one TestCase method")
         parts = path.relative_to(root).with_suffix("").parts
         require(all(p.isidentifier() for p in parts), f"{test['file']}: not an importable Python module")
-        return [sys.executable, "-B", "-m", "unittest", ".".join((*parts, qualified[0]))], root, "python"
+        return [sys.executable, "-B", "-W", "error::RuntimeWarning", "-W", "error::DeprecationWarning",
+                "-m", "unittest", ".".join((*parts, qualified[0]))], root, "python"
     if path.suffix == ".rs":
         crate = next((p for p in path.parents if (p / "Cargo.toml").is_file()), None)
         require(crate is not None and (crate == root or root in crate.parents), f"{test['file']}: no crate manifest")
@@ -308,9 +309,11 @@ def release(root, text):
                                          encoding="utf-8", errors="replace", creationflags=HIDDEN)
                 require(listing.returncode == 0, f"cannot list Rust tests: {listing.stderr.strip()}")
                 command[-3] = rust_test_name(root, entry["test"], command, listing.stdout)
+            child_env = {**os.environ, "npm_config_offline": "true"}
+            if runner == "python":
+                child_env.pop("PYTHONWARNINGS", None)
             result = subprocess.run(command, cwd=cwd, capture_output=True, text=True, encoding="utf-8",
-                                    errors="replace", creationflags=HIDDEN,
-                                    env={**os.environ, "npm_config_offline": "true"})
+                                    errors="replace", creationflags=HIDDEN, env=child_env)
         except (OSError, TraceError, SyntaxError, UnicodeDecodeError) as exc:
             raise TraceError(f"{label}: cannot run test: {exc}") from None
         output = result.stdout + "\n" + result.stderr

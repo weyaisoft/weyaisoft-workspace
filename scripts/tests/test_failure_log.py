@@ -137,6 +137,23 @@ class FailureLogTests(unittest.TestCase):
         self.assertIn("DeprecationWarning", out.getvalue())
         self.assertNotIn("PASS", out.getvalue())
 
+    def test_release_ignores_parent_warning_suppression(self):
+        entries = (
+            ("scripts/tests/fixtures/release_deferred_fixture.py", "ReturnedGeneratorFixture.test_returns_generator", False),
+            ("scripts/tests/fixtures/release_fixture.py", "ReleaseFixture.test_passes", True),
+        )
+        with patch.dict("os.environ", {"PYTHONWARNINGS": "ignore"}):
+            for file, name, should_pass in entries:
+                entry = CLOSED.replace(THIS, file).replace("test_a_valid_log_passes", name)
+                with self.subTest(name=name), redirect_stdout(io.StringIO()) as out:
+                    if should_pass:
+                        failure_log.release(ROOT, log(entry))
+                        self.assertIn("FAIL-0002: PASS", out.getvalue())
+                    else:
+                        with self.assertRaisesRegex(TraceError, "FAIL-0002: test failed"):
+                            failure_log.release(ROOT, log(entry))
+                        self.assertNotIn("PASS", out.getvalue())
+
     def test_release_refuses_a_coroutine_with_an_unconditional_failure(self):
         entry = CLOSED.replace(THIS, "scripts/tests/fixtures/release_coroutine_fixture.py").replace(
             "test_a_valid_log_passes", "CoroutineFixture.test_must_fail")
