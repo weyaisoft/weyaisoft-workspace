@@ -130,12 +130,14 @@ active_tasks:
     blockers: []
   - id: theme_in_app_image
     outcome: The app image carries the theme its capsules' Design tokens refer to, so the renderer can apply themes as tokens (ARC-0012). The merged image has no theme, though Design values name tokens.
-    status: in_progress
+    status: blocked
     acceptance_check: capc emit writes the theme's kinded tokens into the image, app-image.schema.json describes them, and the renderer stage that applies themes can read them from the image alone.
     evidence:
       - 2026-10-28 - found while writing renderer stage two (ticket 581), whose themes part was dropped for this reason. The compiler-file dependency, ticket 579, is merged as PR 125.
-      - 2026-10-29 - ticket 689's first attempt saved theme emission and fixtures as unfinished commit 6a5c590, but its scope omitted the generated Rust and TypeScript bindings. The lead checked the generator's declared outputs, amended the ticket to include them and their drift check, and retried it as task 700. cap-dev claimed the saved attempt; the theme work is not yet verified.
-    blockers: []
+      - 2026-10-29 - ticket 689's first attempt saved theme emission and fixtures as unfinished commit 6a5c590, but its scope omitted the generated Rust and TypeScript bindings. The lead checked the generator's declared outputs, amended the ticket to include them and their drift check, and retried it as task 700. cap-dev continued that work as 3d6a1e9 in PR 136, with the required checks reported passing; the lead verified its handoff packet 24616, not the implementation's acceptance.
+      - Review tasks 701 and 702 were both claimed by cap-dev-2, which authored the retained 6a5c590 implementation. Both ended failed without a verdict; no self-review was accepted. The lead amended the ticket with the existing independence rule and asked InterChat to correct eligibility (Lobby thread 3161, updates 3162 and 3163). Repeated retries route back to the same ineligible author, so another independent review is required.
+    blockers:
+      - InterChat must repair the review assignment to an independent reviewer; cap-dev and cap-dev-2 both contributed implementation and cannot review, QA or sign off this ticket.
   - id: cas_phone_header_brand_wrap
     outcome: CAS's header brand remains legible at the supported phone width without breaking its word onto a separate final-letter line, while the header controls stay compact and usable.
     status: open
