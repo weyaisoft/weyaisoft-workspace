@@ -101,6 +101,10 @@ jobs:
       - name: Check the capability matrix is current
         if: steps.paths.outputs.compiled == 'true'
         run: node capsuleer-schemas/matrix.mjs --check
+      # trace: BRN-0007 REQ-0034 ARC-0015 IMP-0020 TST-0018
+      - name: Check the CAS manual is current
+        if: steps.paths.outputs.compiled == 'true'
+        run: cargo run --offline -p capsule-compiler --bin capc -- manual --check --output packages/cas/manual.md $(find packages/cas/frame -maxdepth 1 -type f -name '*.json' ! -name 'text.en-GB.json' | LC_ALL=C sort)
       - name: Run capability matrix regression tests
         if: steps.paths.outputs.compiled == 'true'
         run: node capsuleer-schemas/matrix.test.mjs
