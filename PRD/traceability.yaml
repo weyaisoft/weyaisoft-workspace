@@ -69305,7 +69305,8 @@ files:
   reason: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops, sets,
     calls, returns, effects handed to the host and the step and time budgets. Round 2 clears cached values
     after sets and script calls so variable bindings and transitive wire readers see current local and
-    shared values.
+    shared values. Round 4 shares scalar/each call boundaries, propagates callee failures and reads stateful
+    wires from previous frame values.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -69446,14 +69447,15 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 0333586866bee8b0ee9f9b081e8a3d22ca00e8969d09ee1c887a93db7e10226e
+  reviewed_sha256: 071fd781d50118c679bd03a1d632a385cc5a1b1981629738a04c2c679ab7e30a
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
   reason: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
     a call, a shared variable across runs, effects in order, max_effects, step and time budgets and refused
     triggers. Round 2 covers repeated increments, variable bindings, transitive wires, branch changes,
-    local resets and shared writes by called scripts.
+    local resets and shared writes by called scripts. Round 4 adds emitted each-call, failure rollback,
+    preserved program error-port API and accepted stateful feedback regressions.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -69628,7 +69630,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 58a99ed0d549d6df44cb5a02ef7acaf15b84081e3f6d1082da727c3cd5915190
+  reviewed_sha256: d98919fec794a35aedd0b793165d69954fb1fc40032b746df693d40390cbeff1
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -70592,7 +70594,8 @@ files:
 - path: crates/capsule-runtime/src/lib.rs
   role: implementation
   mode: inline
-  reason: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  reason: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation. Ticket
+    733 round 4 shares use argument/output handling and previous-value updates with script evaluation.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -70700,7 +70703,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 59b7efd170b33f4a7fdc1e178aa8c59e0b26d8de3d280e84776543f9412e48e2
+  reviewed_sha256: bf782c76f370ed73931b742c13356bb022acc56838cbacc0644e9d341c2f561a
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline

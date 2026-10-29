@@ -358,3 +358,185 @@ fn programs_evaluate_as_before_beside_script_runs() {
     // climate.max_humidity is shared but no script sets it: it reads its starting value, 50.
     assert_eq!(after.value("climate.guard.limit", "out"), Some(&Runtime::Known(Value::Decimal { value: Decimal::parse("50").unwrap(), unit: "percent".into() })));
 }
+
+fn port(name: &str, direction: &str, value_type: Json) -> Json {
+    json!({"name":name,"direction":direction,"value_type":value_type})
+}
+fn wire(from: &str, output: &str, to: &str, input: &str) -> Json {
+    json!({"from":{"capsule":from,"port":output},"to":{"capsule":to,"port":input}})
+}
+fn edge(from: &str, to: &str) -> Json {
+    json!({"from":from,"exit":"next","to":to})
+}
+fn binding(port: &str) -> Json {
+    json!({"port":port,"source":{"kind":"context","ref":format!("qa.{port}")}})
+}
+fn probe(docs: &[(String, Json)], ty: &str, id: &str, op: Json, home: Option<&str>) -> Json {
+    compiler_support::probe_capsule(docs, ty, id, Some(op), home.map(|h| json!({"capsule":h,"host":if h == "qa.program" {"nodes"} else {"steps"}})))
+}
+fn compiled(docs: &[(String, Json)]) -> Image {
+    let bytes = compiler_support::emit(docs).unwrap_or_else(|r| panic!("{:?}", compiler_support::reasons(&r)));
+    Image::load(&bytes).unwrap()
+}
+
+/// An emitted flow with a pending shared write, a scalar/each call, then a notify step.
+fn flow_call_case(script: bool, each: bool, fails: bool) -> Image {
+    let mut docs = compiler_support::base();
+    let token = json!({"kind":"text","max_bytes":64,"format":"token"});
+    let count = json!({"kind":"decimal","unit":"count"});
+    let result_type = if each { json!({"kind":"list","item":token,"max_items":3}) } else { token.clone() };
+    let mut outer = probe(&docs, "script", "qa.outer", json!({"name":"script","max_effects":4}), None);
+    outer["ports"] = json!([port("out", "out", result_type)]);
+    outer["flow"] = json!([edge("qa.outer.go","qa.outer.set"), edge("qa.outer.set","qa.outer.call"),
+        edge("qa.outer.call","qa.outer.after"), edge("qa.outer.after","qa.outer.end")]);
+    outer["wires"] = json!([wire("qa.outer.call","out","qa.outer.end","out")]);
+    let mut variable = probe(&docs, "variable", "qa.count", json!({"name":"variable","value_type":count,"value":"0","audience":"shared","lifetime":"session"}), None);
+    variable["ports"] = json!([]);
+    let trigger = probe(&docs, "step", "qa.outer.go", json!({"name":"trigger","on":"call"}), Some("qa.outer"));
+    let mut set = probe(&docs, "step", "qa.outer.set", json!({"name":"set","variable":"qa.count"}), Some("qa.outer"));
+    set["bindings"] = json!([binding("value")]);
+    let mut call = probe(&docs, "use", "qa.outer.call", json!({"name":"use","component":"qa.callee","revision":1}), Some("qa.outer"));
+    if each { call["logic"]["op"]["each"] = json!(true); call["logic"]["op"]["max_items"] = json!(3.0); }
+    call["bindings"] = json!([binding("item"),binding("tag")]);
+    let mut after = probe(&docs, "step", "qa.outer.after", json!({"name":"effect","action":"notify","moves_money":false,"needs_approval":false}), Some("qa.outer"));
+    after["bindings"] = json!([binding("to"),binding("message")]);
+    let end = probe(&docs, "step", "qa.outer.end", json!({"name":"return"}), Some("qa.outer"));
+    let mut callee = probe(&docs, "script", "qa.callee", json!({"name":"script","max_effects":1}), None);
+    callee["ports"] = json!([port("item","in",token.clone()),port("tag","in",token.clone()),port("out","out",token.clone())]);
+    let mut capsules = vec![outer,variable,trigger,set,call,after,end];
+    if script {
+        callee["flow"] = json!([edge("qa.callee.go","qa.callee.tell"),edge("qa.callee.tell","qa.callee.end")]);
+        callee["wires"] = json!([wire("qa.callee","item","qa.callee.tell","to"),wire("qa.callee","item","qa.callee.end","out")]);
+        for (id, op) in [("qa.callee.go", json!({"name":"trigger","on":"call"})),
+                         ("qa.callee.tell", json!({"name":"effect","action":"notify","moves_money":false,"needs_approval":false})),
+                         ("qa.callee.end", json!({"name":"return"}))] {
+            let mut step = probe(&docs,"step",id,op,None);
+            step["home"] = json!({"capsule":"qa.callee","host":"steps"});
+            if id.ends_with("tell") { step["bindings"] = json!([binding("message")]); }
+            capsules.push(step);
+        }
+    } else {
+        callee["flow"] = json!([edge("qa.callee.go","qa.callee.end")]);
+        callee["wires"] = json!([wire("qa.callee","item","qa.callee.invoke","item"),wire("qa.callee.invoke","out","qa.callee.end","out")]);
+        capsules.push(probe(&docs,"step","qa.callee.go",json!({"name":"trigger","on":"call"}),Some("qa.callee")));
+        capsules.push(probe(&docs,"step","qa.callee.end",json!({"name":"return"}),Some("qa.callee")));
+        capsules.push(probe(&docs,"use","qa.callee.invoke",json!({"name":"use","component":"qa.program","revision":1}),Some("qa.callee")));
+        let mut program = probe(&docs,"program","qa.program",json!({"name":"program","max_effects":0}),None);
+        program["ports"] = json!([port("item","in",token.clone()),port("out","out",token)]);
+        program["wires"] = json!([wire("qa.program","item","qa.program","out")]);
+        capsules.push(program);
+        if fails {
+            capsules.push(probe(&docs,"rule","qa.program.fail",json!({"name":"fail","code":"refused","reason_key":"capsule.menus.default.title"}),Some("qa.program")));
+        }
+        let mut reader = probe(&docs,"program","qa.reader",json!({"name":"program","max_effects":0}),None);
+        reader["ports"] = json!([port("item","in",json!({"kind":"text","max_bytes":64,"format":"token"})),
+            port("out","out",json!({"kind":"text","max_bytes":64,"format":"token"}))]);
+        reader["wires"] = json!([wire("qa.reader","item","qa.reader.use","item"),wire("qa.reader.use","out","qa.reader","out")]);
+        let mut read_use = probe(&docs,"use","qa.reader.use",json!({"name":"use","component":"qa.program","revision":1}),None);
+        read_use["home"] = json!({"capsule":"qa.reader","host":"nodes"});
+        capsules.extend([reader,read_use]);
+    }
+    capsules.push(callee);
+    docs.extend(capsules.into_iter().map(|c| (c["id"].as_str().unwrap().to_string(),c)));
+    compiled(&docs)
+}
+fn call_inputs(items: Json) -> Inputs {
+    Inputs::new().at(AT).json("qa.outer.set","value",json!("1")).json("qa.outer.call","tag",items.clone()).json("qa.outer.call","item",items)
+        .json("qa.outer.after","to",json!("after")).json("qa.outer.after","message",json!("notice"))
+        .json("qa.callee.tell","message",json!("notice"))
+}
+
+#[test]
+fn a_failed_program_flow_call_stops_scalar_and_each_runs_without_shared_writes_or_later_effects() {
+    for each in [false,true] {
+        let image = flow_call_case(false,each,true);
+        let mut session = Session::new(&image,"en-GB");
+        let run = session.run("qa.outer","qa.outer.go",&call_inputs(if each {json!(["ann","bob"])} else {json!("ann")})).unwrap();
+        assert_eq!(error_code(&run),"refused");
+        assert_eq!(session.shared("qa.count"),None);
+        assert!(run.effects.is_empty());
+        assert!(!run.steps.iter().any(|id| id == "qa.outer.after"));
+        let e = Session::new(&image,"en-GB").evaluate("qa.reader",&Inputs::new().at(AT).json("qa.reader","item",json!("ann"))).unwrap();
+        assert_eq!(e.failure,None,"a program use retains its value/error-port API");
+        assert_eq!(e.value("qa.reader.use","error_code"),Some(&text("refused")));
+        assert!(matches!(e.outputs["out"],Runtime::Error { .. }));
+    }
+}
+
+#[test]
+fn each_script_calls_collect_lists_and_keep_effect_order_and_budgets() {
+    let image = flow_call_case(true,true,false);
+    let mut session = Session::new(&image,"en-GB");
+    let inputs = call_inputs(json!(["ann","bob","cy"]));
+    let run = session.run("qa.outer","qa.outer.go",&inputs).unwrap();
+    assert_eq!(run.failure,None);
+    assert_eq!(run.outputs["out"],Runtime::Known(Value::List(vec![Value::Text("ann".into()),Value::Text("bob".into()),Value::Text("cy".into())])));
+    assert_eq!(run.effects.iter().map(|e| e.ports["to"].clone()).collect::<Vec<_>>(),vec![text("ann"),text("bob"),text("cy"),text("after")]);
+    let mut fresh = Session::new(&image,"en-GB");
+    let run = fresh.run("qa.outer","qa.outer.go",&inputs.clone().stored("override","qa.outer","logic.step_budget",json!(8))).unwrap();
+    assert_eq!(error_code(&run),"step_budget");
+    assert_eq!(fresh.shared("qa.count"),None);
+    assert!(!run.steps.iter().any(|id| id == "qa.outer.after"));
+    let run = session.run("qa.outer","qa.outer.go",&call_inputs(json!(["ann","bob","cy","dan"]))).unwrap();
+    assert!(run.failure.is_some());
+    assert!(run.effects.is_empty());
+    for inputs in [call_inputs(json!(["ann","bob"])).json("qa.outer.call","tag",json!(["ann"])),
+                   call_inputs(json!(["ann",true]))] {
+        let run = Session::new(&image,"en-GB").run("qa.outer","qa.outer.go",&inputs).unwrap();
+        assert!(run.failure.is_some());
+        assert!(run.effects.is_empty());
+    }
+}
+
+#[test]
+fn successful_program_calls_keep_scalar_and_each_outputs() {
+    for each in [false,true] {
+        let image = flow_call_case(false,each,false);
+        let run = Session::new(&image,"en-GB").run("qa.outer","qa.outer.go",&call_inputs(if each {json!(["ann","bob"])} else {json!("ann")})).unwrap();
+        assert_eq!(run.failure,None);
+        assert_eq!(run.outputs["out"],if each {Runtime::Known(Value::List(vec![Value::Text("ann".into()),Value::Text("bob".into())]))} else {text("ann")});
+        assert_eq!(run.effects.len(),1);
+    }
+}
+
+fn feedback_case(stateful: bool) -> Vec<(String, Json)> {
+    let mut docs = compiler_support::base();
+    let count = json!({"kind":"decimal","unit":"count"});
+    let mut script = probe(&docs,"script","qa.feedback",json!({"name":"script","max_effects":0}),None);
+    script["ports"] = json!([port("out","out",count.clone())]);
+    script["flow"] = json!([edge("qa.feedback.go","qa.feedback.end")]);
+    script["wires"] = json!([wire("qa.feedback.cache","out","qa.feedback.pick","value"),
+        wire("qa.feedback.zero","out","qa.feedback.pick","otherwise"),wire("qa.feedback.pick","out","qa.feedback.add","a"),
+        wire("qa.feedback.one","out","qa.feedback.add","b"),wire("qa.feedback.add","out","qa.feedback.cache","value"),
+        wire("qa.feedback.pick","out","qa.feedback.end","out")]);
+    if !stateful { script["wires"].as_array_mut().unwrap().push(wire("qa.feedback.zero","out","qa.feedback.cache","otherwise")); }
+    let mut caps = vec![script];
+    for (ty,id,op) in [("step","go",json!({"name":"trigger","on":"call"})),("step","end",json!({"name":"return"})),
+        ("rule","zero",json!({"name":"const","value_type":count,"value":"0"})),
+        ("rule","one",json!({"name":"const","value_type":count,"value":"1"})),
+        ("rule","pick",json!({"name":"fallback"})),("rule","add",json!({"name":"math","fn":"add"})),
+        ("rule","cache",if stateful {json!({"name":"cache","max_age_ms":1000})} else {json!({"name":"fallback"})})] {
+        let mut c = probe(&docs,ty,&format!("qa.feedback.{id}"),op,Some("qa.feedback"));
+        if id == "pick" || id == "cache" {
+            let mut ports = vec![port("value","in",count.clone()),port("out","out",count.clone())];
+            if id == "pick" || !stateful { ports.push(port("otherwise","in",count.clone())); }
+            c["ports"] = json!(ports);
+        } else if id == "add" { c["ports"] = json!([port("a","in",count.clone()),port("b","in",count.clone()),port("out","out",count.clone())]); }
+        caps.push(c);
+    }
+    docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().to_string(),c)));
+    docs
+}
+
+#[test]
+fn script_feedback_reads_previous_values_and_retains_them_between_runs() {
+    let image = compiled(&feedback_case(true));
+    let mut session = Session::new(&image,"en-GB");
+    for expected in ["0","1","2"] {
+        let run = session.run("qa.feedback","qa.feedback.go",&Inputs::new().at(AT)).unwrap();
+        assert_eq!(run.failure,None);
+        assert_eq!(run.outputs["out"],count(expected));
+    }
+    let refused = compiler_support::emit(&feedback_case(false)).err().expect("a cycle without state is refused");
+    assert!(compiler_support::reasons(&refused).iter().any(|r| r.starts_with("L_WIRE_CYCLE ")),"{:?}",compiler_support::reasons(&refused));
+}

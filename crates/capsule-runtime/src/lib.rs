@@ -16,8 +16,11 @@
 //!
 //! Stage two, [`Session::run`]: a script runs from one of its triggers, step by step along its flow (src/script.rs).
 //! A boolean branch takes then only on a known true; a loop makes at most max_iterations passes; set writes a
-//! variable; a use of a script calls it through its call trigger; return gives the outputs. Rules, cells, variables
-//! and program uses in a script are worked out as a program's nodes are, when a step first reads them, and again on
+//! variable; a use of a script calls it through its call trigger; return gives the outputs. Uses expand `each`
+//! over aligned input lists, collecting list outputs. An uncaught program or script call
+//! failure ends the script; program evaluation keeps its value/error-port interface. Stateful wired inputs read
+//! previous values, with the snapshot updated when that script frame ends, as in program evaluation.
+//! Rules, cells, variables and program uses are worked out as a program's nodes are, when a step first reads them, and again on
 //! each loop pass when they read a step's outputs, or after a set or script call. A local variable starts at its
 //! starting value in every run; a shared one keeps the value a run set in the Session, written when the run ends
 //! without an error. An effect step
@@ -518,6 +521,73 @@ struct Stats {
     wires: usize,
 }
 
+/// The same argument expansion for a value use and a use in a script's flow.
+fn call_arguments(c: &Capsule, component: &Capsule, ins: &Ins) -> Result<Vec<BTreeMap<String, Runtime>>, Runtime> {
+    let ports: Vec<_> = component.ports.iter().filter(|p| p.input).collect();
+    let one = |name: &str| ins.get(name).and_then(|v| v.first()).cloned();
+    if c.op["each"] != true {
+        return Ok(vec![ports.iter().filter_map(|p| Some((p.name.clone(), one(&p.name)?))).collect()]);
+    }
+    let mut lists = BTreeMap::new();
+    for p in ports {
+        match one(&p.name) {
+            Some(Runtime::Known(Value::List(items))) => {
+                for item in &items {
+                    item.held(&p.value_type).map_err(|e| Runtime::error(e.code, format!("{}.{}: {}", s(&c.op["component"]), p.name, e.reason)))?;
+                }
+                lists.insert(p.name.clone(), items);
+            }
+            Some(Runtime::Known(v)) => return Err(Runtime::error(value::REFUSED, format!("{} must be a list with each, not {}", p.name, v.kind()))),
+            Some(other) => return Err(other),
+            None => {}
+        }
+    }
+    let n = lists.values().next().map_or(0, Vec::len);
+    if lists.values().any(|l| l.len() != n) {
+        return Err(Runtime::error(value::REFUSED, "each's input lists differ in length"));
+    }
+    if !c.op["max_items"].as_u64().is_some_and(|max| n as u64 <= max) {
+        return Err(Runtime::error(value::REFUSED, "each exceeds its declared max_items"));
+    }
+    Ok((0..n).map(|i| lists.iter().map(|(name, items)| (name.clone(), Runtime::Known(items[i].clone()))).collect()).collect())
+}
+
+fn call_outputs(c: &Capsule, component: &Capsule, runs: Vec<Outs>, failure: Option<(String, String)>) -> Outs {
+    let mut outs = Outs::new();
+    for (port, part) in [("error_code", 0), ("error_reason", 1)] {
+        outs.insert(port.into(), failure.as_ref().map_or_else(|| Runtime::unknown("the component didn't fail"),
+            |f| Runtime::Known(Value::Text(if part == 0 { f.0.clone() } else { f.1.clone() }))));
+    }
+    for p in component.ports.iter().filter(|p| !p.input) {
+        let missing = || Runtime::unknown(format!("{} gave no {}", s(&c.op["component"]), p.name));
+        let result = if c.op["each"] == true {
+            runs.iter().map(|r| match r.get(&p.name) {
+                Some(Runtime::Known(v)) => Ok(v.clone()),
+                Some(other) => Err(other.clone()),
+                None => Err(missing()),
+            }).collect::<Result<Vec<_>, _>>().map_or_else(|r| r, |v| Runtime::Known(Value::List(v)))
+        } else {
+            runs.first().and_then(|r| r.get(&p.name)).cloned().unwrap_or_else(missing)
+        };
+        outs.insert(p.name.clone(), result);
+    }
+    outs
+}
+
+fn checked_outputs(c: &Capsule, id: &str, outs: &Outs) -> Outs {
+    c.ports.iter().filter(|p| !p.input).map(|port| {
+        let r = match outs.get(&port.name) {
+            Some(Runtime::Known(v)) => match v.conforms(&port.value_type) {
+                Ok(()) => Runtime::Known(v.clone()),
+                Err(e) => Runtime::error(value::REFUSED, format!("{id}.{}: {e}", port.name)),
+            },
+            Some(other) => other.clone(),
+            None => Runtime::unknown(format!("{id} gave no value on {}", port.name)),
+        };
+        (port.name.clone(), r)
+    }).collect()
+}
+
 /// The variables a script run has set: each running script's locals (the innermost call last) and the shared ones,
 /// which reach the Session only when the run ends without an error.
 #[derive(Default)]
@@ -610,10 +680,14 @@ impl<'a> Session<'a> {
             };
             run.outputs.insert(w.to.1.clone(), r);
         }
-        for ((c, port), v) in &run.ports {
+        self.remember(path, &run.ports);
+        run
+    }
+
+    fn remember(&mut self, path: &str, ports: &BTreeMap<PortKey, Runtime>) {
+        for ((c, port), v) in ports {
             self.previous.insert(format!("{path}{c}#{port}"), v.clone());
         }
-        run
     }
 
     /// Works out one node of a program or script from its inputs, by its op (the capsule's own logic.op, else its
@@ -643,24 +717,8 @@ impl<'a> Session<'a> {
                 outs
             }
         };
-        let checked = c
-            .ports
-            .iter()
-            .filter(|p| !p.input)
-            .map(|port| {
-                let r = match outs.get(&port.name) {
-                    Some(Runtime::Known(v)) => match v.conforms(&port.value_type) {
-                        Ok(()) => Runtime::Known(v.clone()),
-                        Err(e) => Runtime::error(value::REFUSED, format!("{id}.{}: {e}", port.name)),
-                    },
-                    Some(other) => other.clone(),
-                    None => Runtime::unknown(format!("{id} gave no value on {}", port.name)),
-                };
-                (port.name.clone(), r)
-            })
-            .collect();
         emits.extend(fx.emit);
-        (checked, fx.failure)
+        (checked_outputs(c, id, &outs), fx.failure)
     }
 
     /// A port's value from its binding, or from the host when it has none.
@@ -753,62 +811,19 @@ impl<'a> Session<'a> {
             Err(r) => return every(r),
         };
         let image = self.image;
-        let one = |ins: &Ins, port: &str| ins.get(port).and_then(|v| v.first()).cloned();
-        let interface_ins: Vec<&Port> = image.capsules[&component].ports.iter().filter(|p| p.input).collect();
-        let interface_outs: Vec<String> = image.capsules[&component].ports.iter().filter(|p| !p.input).map(|p| p.name.clone()).collect();
-        let failed = |failure: &Option<(String, String)>| -> Outs {
-            let mut outs = Outs::new();
-            for (port, part) in [("error_code", 0), ("error_reason", 1)] {
-                outs.insert(port.into(), failure.as_ref().map_or_else(|| Runtime::unknown("the component didn't fail"), |f| Runtime::Known(Value::Text(if part == 0 { f.0.clone() } else { f.1.clone() }))));
-            }
-            outs
+        let arguments = match call_arguments(c, &image.capsules[&component], ins) {
+            Ok(args) => args,
+            Err(r) => return every(r),
         };
-        if c.op["each"] != true {
-            let interface: BTreeMap<String, Runtime> = interface_ins.iter().filter_map(|p| Some((p.name.clone(), one(ins, &p.name)?))).collect();
-            let run = self.enter(&component, format!("{path}{id}/"), &interface, inputs, stack, stats, emits);
-            let mut outs = failed(&run.failure);
-            for port in &interface_outs {
-                outs.insert(port.clone(), run.outputs.get(port).cloned().unwrap_or_else(|| Runtime::unknown(format!("{component} gave no {port}"))));
-            }
-            return outs;
-        }
-        // each: every interface port is a list, and the component runs once per position.
-        let mut lists = BTreeMap::new();
-        for p in &interface_ins {
-            match one(ins, &p.name) {
-                Some(Runtime::Known(Value::List(items))) => {
-                    lists.insert(p.name.clone(), items);
-                }
-                Some(Runtime::Known(v)) => return every(Runtime::error(value::REFUSED, format!("{} must be a list with each, not {}", p.name, v.kind()))),
-                Some(other) => return every(other),
-                None => {}
-            }
-        }
-        let n = lists.values().next().map_or(0, Vec::len);
-        if lists.values().any(|l| l.len() != n) {
-            return every(Runtime::error(value::REFUSED, "each's input lists differ in length"));
-        }
-        let mut results: BTreeMap<String, Result<Vec<Value>, Runtime>> = interface_outs.iter().map(|p| (p.clone(), Ok(vec![]))).collect();
+        let mut results = vec![];
         let mut failure = None;
-        for i in 0..n {
-            let interface: BTreeMap<String, Runtime> = lists.iter().map(|(k, l)| (k.clone(), Runtime::Known(l[i].clone()))).collect();
-            let run = self.enter(&component, format!("{path}{id}#{i}/"), &interface, inputs, stack, stats, emits);
+        for (i, interface) in arguments.into_iter().enumerate() {
+            let path = if c.op["each"] == true { format!("{path}{id}#{i}/") } else { format!("{path}{id}/") };
+            let run = self.enter(&component, path, &interface, inputs, stack, stats, emits);
             failure = failure.or(run.failure);
-            for (port, acc) in results.iter_mut() {
-                if let Ok(items) = acc {
-                    match run.outputs.get(port) {
-                        Some(Runtime::Known(v)) => items.push(v.clone()),
-                        Some(other) => *acc = Err(other.clone()),
-                        None => *acc = Err(Runtime::unknown(format!("{component} gave no {port}"))),
-                    }
-                }
-            }
+            results.push(run.outputs);
         }
-        let mut outs = failed(&failure);
-        for (port, r) in results {
-            outs.insert(port, r.map_or_else(|r| r, |items| Runtime::Known(Value::List(items))));
-        }
-        outs
+        call_outputs(c, &image.capsules[&component], results, failure)
     }
 
     /// map, filter, reduce and group: the component runs once per item, in order, through item (and accumulator) to out.
