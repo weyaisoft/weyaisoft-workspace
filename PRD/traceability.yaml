@@ -7439,7 +7439,19 @@ files:
   - id: TST-0011
     reviewed_revision: 4
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
-  reviewed_sha256: 588f530486929568dc9ec8aa88c11b901a3fc32344132701fb8df62248face5d
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  reviewed_sha256: a6c236c829a6f588b0a5678ced60f364e63a7d0674fba9909c56fa91756e510f
 - path: .gitignore
   role: support
   mode: inline
@@ -9862,7 +9874,16 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
-  reviewed_sha256: b5a9429a3cc714a641ba95c0e7554f514653dd2f3512295d96f2852af0ad4c26
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  reviewed_sha256: af47ad895c587ff49ed1589a452bb9158e592a4aae281c849dcbe33fb0ede655
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -10989,7 +11010,16 @@ files:
     review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
       or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
       present.
-  reviewed_sha256: 25a37f5c02d995451429210f3b451502cd82b31a1ec55a58dd792a67ff67f858
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  reviewed_sha256: c7f77d2150450f635b7921799b6f3a06a195083ee19605a6be8ea79550a34628
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -11533,6 +11563,162 @@ files:
   - app/src/image.ts
   - app/src/style.css
   reviewed_sha256: 2ae35a05c4b8eca68555a5292f05b34a0f5ff6cb84fd635df6b2bd7e9f00d5ce
+- path: app/screenshots/forms-1440x900.png
+  role: test
+  mode: generated
+  reason: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+    with CAPSULEER_CAPTURE=1).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 719 - headless Chromium capture of the eight display forms at 1440 by 900 (src/forms-browser.test.mjs
+      with CAPSULEER_CAPTURE=1).
+  generated_from:
+  - app/cas-image.json
+  - app/src/fixtures/forms.ts
+  - app/src/forms-browser.test.mjs
+  - app/src/forms.tsx
+  - app/src/App.tsx
+  - app/src/frame.tsx
+  - app/src/renderers.tsx
+  - app/src/style.css
+  reviewed_sha256: 3763a1a4c2fe3ebdd1a2199075197c306a3da10ae8335bd920f211bffc0c3ff4
 - path: app/src/App.test.tsx
   role: test
   mode: inline
@@ -11834,7 +12020,160 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
-  reviewed_sha256: f281470664bfe1152f2bf55abeaf89aeff60991c5d2960cf7d5c0a3fc311252c
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  reviewed_sha256: f968e5082484d99f8e51cc62dd3bdb3a4fe29b742d747519d9d8474f03b1d2d8
+- path: app/src/fixtures/forms.ts
+  role: test
+  mode: inline
+  reason: Ticket 719 - one capsule per display form, with two children each, under its own app on a copy
+    of a compiled image.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
+      on a copy of a compiled image.
+  reviewed_sha256: d2cebd9d09e112543de87ccfd04aa3c5c9524bfaa307b2d08b678a32f6949f4e
 - path: app/src/fixtures/frame.ts
   role: test
   mode: inline
@@ -11990,6 +12329,443 @@ files:
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
   reviewed_sha256: a3a8d53264cd6ccb98c7f1accc4de81d72844543ec644bdbeaae9c34741a3d08
+- path: app/src/forms-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible, themed
+    and shaped as each form says.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
+      themed and shaped as each form says.
+  reviewed_sha256: 1831b0fea247cec3c2e9e4d0ab8208cc58c6912efd8d6ea244342b263708ae20
+- path: app/src/forms.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 719 - what each display form draws, the icon, the resolved setting as the only source,
+    form errors in the capsule and the frame's forms first.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
+      source, form errors in the capsule and the frame's forms first.
+  reviewed_sha256: 717c6781933cb40fe23ed7083bfdffc1c855105fb7055a35f99b025bf7c683ff
+- path: app/src/forms.tsx
+  role: implementation
+  mode: inline
+  reason: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against its
+    type and draw the icon form.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
+      its type and draw the icon form.
+  reviewed_sha256: 689d556e4303a2a19843638154ea9d03c2f36369adfbae4b7c4fab59bf6cd08f
 - path: app/src/frame.test.tsx
   role: test
   mode: inline
@@ -12295,7 +13071,13 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
-  reviewed_sha256: f8b62b5ba315f7bd96bb106c30719b6bfe79b6ae23161489a2fb5f535c26c4c8
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  reviewed_sha256: 2acf1da202e0c18d49e6a4c0a34d51f70fc0d5f5417030c68e20d44b97c572c9
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -13180,7 +13962,13 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
-  reviewed_sha256: 21b72fd86f4051546b081e2b8b0ee84a289d6301f8ce139c94ac5e4886d1f1bc
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  reviewed_sha256: 97a2ef1df426dbee54bf17e0e6cdb1d79b371926a7fc5f154b2026784f56ade7
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -13531,7 +14319,13 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
-  reviewed_sha256: f0b161f2d3ebb0cb9f57709656a7b45f87668888e0880d3c07894c682b4f19a5
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  reviewed_sha256: b10f3b83fc6e765b34755b31273dd3c265955119bdc5b8857516a3c224fa282d
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
@@ -65603,7 +66397,31 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the command writes.
-  reviewed_sha256: 01c944735ae017bd99b427fe68651648868eeb0286bd19148a1547231d952939
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  reviewed_sha256: cf070705530690680c465ff29c09df668de7954213823de51b82c0c6fb8f98c6
 - path: crates/capsule-compiler/src/canonical.rs
   role: implementation
   mode: inline
@@ -66394,7 +67212,28 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the library generates.
-  reviewed_sha256: 9d82fdd3075cd84bec348f88fb3174e35298b70868d2ea0affe600377bbcc058
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  reviewed_sha256: 1da4b13f1686da2bb836094539892406d346b410f550033e565a92c3c39d055c
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -66521,6 +67360,105 @@ files:
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
   reviewed_sha256: 5ad68fda78a762715b30c1706493a4f27999ed24a3b172ca83ad8efeb8a7d106
+- path: crates/capsule-compiler/src/manual.rs
+  role: implementation
+  mode: inline
+  reason: Generates the manual from the checked catalogue and capsule files.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  reviewed_sha256: db77778fe9c3d55d80029c7a02f317d570660954b7a316a32414e647bec46d07
 - path: crates/capsule-compiler/src/matrix.rs
   role: implementation
   mode: inline
@@ -68538,6 +69476,108 @@ files:
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
   reviewed_sha256: 746d2ceb97edd0b50e42b327c25dddf68a8e2a6dba3f3cdada902b4e59af71cd
+- path: crates/capsule-compiler/tests/manual.rs
+  role: test
+  mode: inline
+  reason: Checks manual content, refusals and stale output.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  reviewed_sha256: e9a9ed9ce0fe3ea215226cc563bf56b5af09e8ab72851132b0089f02e50c1c3e
 - path: crates/capsule-compiler/tests/matrix.rs
   role: test
   mode: inline
@@ -72512,6 +73552,207 @@ files:
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
   reviewed_sha256: 452c4f72103d456337553ae7cc3beca499713984cbee0c8d70bed29810190f70
+- path: packages/cas/.gitattributes
+  role: support
+  mode: inline
+  reason: Keep the generated manual byte-identical in every checkout.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+  reviewed_sha256: 0e59012494f83c18f229ed30c2e6c9047f133d13b07d693d80dd188768759dd9
+- path: packages/cas/README.md
+  role: support
+  mode: inline
+  reason: Documents the manual generation and check command.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  reviewed_sha256: a73dd8e52da96f683ffe1677525422a2545dabda61bc9619a59a1c5f31427e4a
 - path: packages/cas/emit.mjs
   role: support
   mode: inline
@@ -75049,6 +76290,140 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 2c1b021e0317b8d4c97d86f038375deb0fa357563997387166b217088ca65b56
+- path: packages/cas/manual.md
+  role: support
+  mode: generated
+  reason: Generated with cargo run --offline -p capsule-compiler --bin capc -- manual --output packages/cas/manual.md
+    $(find packages/cas/frame -maxdepth 1 -type f -name '*.json' ! -name 'text.en-GB.json' | LC_ALL=C
+    sort).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  generated_from:
+  - crates/capsule-compiler/src/manual.rs
+  - crates/capsule-compiler/src/bin/capc.rs
+  - crates/capsule-compiler/src/lib.rs
+  - crates/capsule-compiler/src/emit.rs
+  - capsuleer-schemas/catalogue/core.json
+  - capsuleer-schemas/catalogue/text.en-GB.json
+  - packages/cas/frame/app.json
+  - packages/cas/frame/bar.bottom.json
+  - packages/cas/frame/bar.right.json
+  - packages/cas/frame/dock.activity.json
+  - packages/cas/frame/dock.json
+  - packages/cas/frame/dock.notes.json
+  - packages/cas/frame/dock.reference.json
+  - packages/cas/frame/header.help.json
+  - packages/cas/frame/header.home.json
+  - packages/cas/frame/header.json
+  - packages/cas/frame/header.settings.json
+  - packages/cas/frame/header.title.json
+  - packages/cas/frame/navigation.help.json
+  - packages/cas/frame/navigation.home.json
+  - packages/cas/frame/navigation.json
+  - packages/cas/frame/navigation.settings.json
+  - packages/cas/frame/pages.home.json
+  - packages/cas/frame/pages.home.text.json
+  - packages/cas/frame/pages.settings.json
+  - packages/cas/frame/pages.settings.text.json
+  - packages/cas/frame/pages.support.json
+  - packages/cas/frame/pages.support.text.json
+  - packages/cas/frame/text.en-GB.json
+  reviewed_sha256: 0649996e23c3412a8047f44c1bb1c2f05f7b5f1e9b398664a74022bf40cfd1a0
 - path: patterns.yaml
   role: support
   mode: inline
