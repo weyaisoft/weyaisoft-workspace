@@ -1,25 +1,34 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0034 REQ-0036 ARC-0012 IMP-0012 IMP-0020
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
-import type { AppImage } from './image'
+import { text, type AppImage } from './image'
 import type { Raised } from './keys'
 import './help.css'
 
 // What the Help panel shows for a capsule: its title and its help text, both through their keys in the image's text
 // table, or its intent when it has no help key. A key the table lacks is the capsule's own error; no key or id is shown.
-export interface HelpText { title?: string; label: 'Help' | 'Intent'; text?: string; errors: string[] }
+// close names the close control: the catalogue's keys.close, the label of the keymap's close action.
+export interface HelpText { title?: string; close?: string; label: 'Help' | 'Intent'; text?: string; errors: string[] }
 export function helpText(image: AppImage, locale: string, id: string): HelpText {
   const fields = image.capsules[id]?.text as { title_key?: unknown; help_key?: unknown; intent?: unknown } | undefined
   const word = (key: unknown) => {
     const entry = typeof key === 'string' && Object.hasOwn(image.text[locale] ?? {}, key) ? image.text[locale][key] : undefined
     return typeof entry?.text === 'string' ? entry.text : undefined
   }
-  const title = word(fields?.title_key), errors = title === undefined ? ['Its title is missing from the text table.'] : []
+  const closeWord = (language: string) => {
+    try { const value = text(image, language, 'keys.close'); return value.trim() ? value : undefined }
+    catch { return undefined }
+  }
+  const title = word(fields?.title_key), closeName = closeWord(locale)
+  const close = closeName ?? closeWord('en-GB') ?? Object.keys(image.text).map(closeWord).find(value => value !== undefined), errors = [
+    ...title === undefined ? ['Its title is missing from the text table.'] : [],
+    ...closeName === undefined ? ['The close control\'s name is missing from the text table.'] : []]
   if (fields?.help_key !== undefined) {
     const text = word(fields.help_key)
-    return text === undefined ? { title, label: 'Help', errors: [...errors, 'Its help text is missing from the text table.'] } : { title, label: 'Help', text, errors }
+    return text === undefined ? { title, close, label: 'Help', errors: [...errors, 'Its help text is missing from the text table.'] }
+      : { title, close, label: 'Help', text, errors }
   }
-  if (typeof fields?.intent === 'string' && fields.intent) return { title, label: 'Intent', text: fields.intent, errors }
-  return { title, label: 'Help', errors: [...errors, 'It has no help text or intent.'] }
+  if (typeof fields?.intent === 'string' && fields.intent) return { title, close, label: 'Intent', text: fields.intent, errors }
+  return { title, close, label: 'Help', errors: [...errors, 'It has no help text or intent.'] }
 }
 
 // The capsule whose Help panel is open. The keymap's help action (keys.ts raises capsule-dispatch on its target: the
@@ -59,7 +68,9 @@ export function HelpPanel({ image, locale, capsule, style, close }: {
     onCancel={event => { event.preventDefault(); shut() }}>
     <header className="help-head">
       <h2 id="capsule-help-title">{help.title ?? 'Help'}</h2>
-      <button type="button" className="help-close" autoFocus onClick={shut}>Close</button>
+      <button type="button" className="help-close" autoFocus aria-label={help.close ?? 'Close'} onClick={shut}>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+      </button>
     </header>
     <div className="help-body">
       {help.text !== undefined && <><h3>{help.label}</h3><p>{help.text}</p></>}
