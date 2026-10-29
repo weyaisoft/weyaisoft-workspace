@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.app.title",
+    "help_key": "cas.app.help",
     "intent": "The capsule application shell.",
     "description": "The CAS frame holds navigation, pages, edge bars and the workspace dock."
   },
