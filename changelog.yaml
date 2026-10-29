@@ -1222,3 +1222,44 @@ entries:
       - Closes active task lead_duty_pairing - team duty capsuleer shows the pair (Capsuleer, relief cap-lead-gpt), and duty mail names the predecessor's transcript.
     verification:
       - validate_traceability.py --base origin/main passed on each records branch; `chat.py settings get --kind rules --scope project:capsuleer` shows pr_review_wait_minutes 0 and the other teams still at 20.
+  - date: "2026-10-29"
+    task_id: ticket_986_demo_image_check
+    summary: The demo image is re-emitted, and CI fails when it falls out of date
+    status: verified
+    changes:
+      - app/demo-image.json gains the contrast.edges capsule ticket 852's example added; .github/workflows/traceability.yml has a "Check the demo image is current" step beside the manual check. Merged as PR 160 (543ab0d).
+    verification:
+      - QA showed the step's emit byte-identical to the committed image and different for a copy missing the capsule; the step passed on GitHub's Linux runner.
+    remaining_work:
+      - The step runs only when compiled checks run, so a pull request touching only app/ skips it until the main push. app/cas-image.json has no such check yet (ticket 1051 found it one capsule stale).
+  - date: "2026-10-29"
+    task_id: codex_backlog_runtime_fixes
+    summary: Six real Codex findings from older PRs are fixed in the runtime and compiler
+    status: verified
+    changes:
+      - Ticket 908 - prebuilt host integers and durations are held to the safe-integer range (PR 162, b83bac7).
+      - Ticket 914 - a one-shot timer reset at its due time restarts it (PR 164, f4b9fd1).
+      - Ticket 910 - a context binding naming an interface input reads the program's interface (PR 166, ed6d9a6).
+      - Ticket 894 - an input rule's output bound to a setting or variable reads that binding (PR 165, c3ab9f7).
+      - Ticket 918 - text readers join the dependency closure before secret provenance is recomputed (PR 168, 62ac640).
+      - Ticket 886 - the 5bfe832 benchmark's lost raw trials are stated plainly in tools/worldgen; later runs keep raw JSON (PR 163, 3d1ec00).
+    verification:
+      - Each fix has a regression test shown failing on the code before it; review and QA passed on each final head, and the differential stayed at zero disagreements. The lead ran QA for 908 and 914 when the QA seats were busy.
+    remaining_work:
+      - The runtime tickets all touch tests/evaluate.rs, so 894 and 910 took three merge rounds each; InterChat #1999 will merge main into overlapping tickets before review.
+  - date: "2026-10-29"
+    task_id: ticket_988_help_close_icon
+    summary: The Help panel closes with a compact icon whose name comes from the text table
+    status: verified
+    changes:
+      - The close control is a 24 px icon named by keys.close in the selected locale, then en-GB; "Close" is a last resort for a broken image. Merged as PR 167 (7bc2232) after three rounds - review found an unnamed button when the key was missing, then a hard-coded fallback.
+    verification:
+      - QA - build, 185 app tests, Help keyboard, focus-return, target-size and 320 px checks, screen check with faults at both widths. The lead inspected app/screenshots/cas-help-1440x900.png.
+  - date: "2026-10-29"
+    task_id: lead_skill_ticket_checks
+    summary: The lead skill adds three checks before a ticket goes out - derived scope, checked claims, one turn's size
+    status: verified
+    changes:
+      - .claude/skills/capsuleer-lead/SKILL.md (Opening a ticket) - scope includes every generated file CI checks for staleness; every factual claim in the Goal carries its evidence; one implement stage is one behaviour and one audit at most two planning items. Each check cites the 2026-10-29 ticket whose round it cost (852, 906, 990, 866, 1059).
+    verification:
+      - Skill text only; validate_traceability.py --base origin/main passed.

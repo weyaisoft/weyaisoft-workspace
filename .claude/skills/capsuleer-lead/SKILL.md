@@ -35,10 +35,24 @@ Write the body in this shape:
 Goal: <one or two sentences on the outcome>
 Planning IDs: <BRN-, REQ-, ARC-, IMP-, TST- the work serves>
 Done when: <checkable statements; each one something QA can run or see>
-Scope: <files or areas it may change>; out of scope: <what it must not touch>
+Scope: <files or areas it may change>, plus any generated file the change makes stale; out of scope: <what it must not touch>
 Tests: <the tests to add or change, and the commands that must pass>
 Traceability: map every new or changed file in PRD/traceability.yaml with those IDs, refresh hashes, validator passes
 ```
+
+Three checks before it goes out. Each one cost a whole round on 2026-10-29 when it was skipped:
+
+- **Scope follows the change, not your guess.** Anything CI checks for staleness belongs in scope whenever the change
+  can make it stale: the capability matrix report (examples, catalogue), the CAS manual, `app/demo-image.json` and
+  `app/cas-image.json` (anything emit reads), and the generated type bindings (`crates/capsule-types`, any schema).
+  So does a file another ticket merged that the work must pass through. Ticket 852 missed the matrix report, 906
+  the bindings, and 990 the contrast phase that 852 had just added.
+- **Every factual claim in the Goal is checked.** A claim like "X keeps happening" or "Y is missing" needs its evidence
+  in the ticket: a command's output, file:line, or a count over the full history. Ticket 866 sent a seat hunting for a
+  tool that didn't exist because "keeps adding" came from two data points.
+- **One turn's work.** A seat turn is about an hour, and restarts cut long ones. An audit covers at most two planning
+  items, and an implement stage covers one behaviour. Split anything bigger before sending it. Ticket 1059's
+  six-item audit ran out of time.
 
 If a `patterns.yaml` entry or a decision bears on the work, cite its `id` in the ticket: the stages see only the
 ticket, so that's how a recorded lesson reaches them. Keep one ticket to one reviewable change. Split anything a reviewer couldn't hold in their head. Add a requirement
