@@ -454,3 +454,20 @@ The release Wasm artifact is 4,133,499 bytes, SHA-256
 Live Fork memory and initial-load fuel remain separate follow-up work; these native measurements and
 regressions do not establish host-capacity compliance. The live probe was not run on this offline seat;
 the lead retains the existing `run-fork.py` path and complete earlier matrix for that follow-up.
+
+#### Verification after merging main
+
+The merge at `6d5e69a` preserves the saved repair in `3af6b46`: their `crates/` and `fork/` trees are
+identical. All 27 normalized source hashes in the round 5 measurement record match this checkout.
+The 0.1993284-second warm accepted median therefore remains evidence for the same source; no new
+native timing run was needed. The original measurement JSON is retained unchanged.
+
+The fresh release Wasm build passed, including its Wasm v1 header check. Its artifact is 4,133,573 bytes,
+SHA-256 `b79c055ab6c11c9bd68d8debbacc999846184bf1eeffa676b4a7f2d6dc9b9c2e`.
+It differs byte-for-byte from the earlier artifact recorded above; the normalized source match does
+not assert binary identity. The checkout's raw-byte differences from the measurement record are limited
+to the Rust source files whose CRLF/LF-normalized hashes still match.
+
+The fresh store suite passed nine tests, with two measurement/export tests ignored, and all nine
+host-probe parser/transport tests passed. The root differential reported zero disagreements in
+40.14 seconds. The remaining root and repository gate results are recorded in the stage handoff.
