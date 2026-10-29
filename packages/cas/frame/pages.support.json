@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.pages.help.title",
+    "help_key": "cas.pages.support.help",
     "intent": "Find guidance for using CAS.",
     "description": "Help is the page for guidance about capsules, navigation and the workspace."
   },

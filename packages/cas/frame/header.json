@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.header.title",
+    "help_key": "cas.header.help",
     "intent": "Brand, title and page tabs for CAS.",
     "description": "The top bar holds the app title and one tab for each page."
   },

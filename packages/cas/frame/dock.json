@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.dock.title",
+    "help_key": "cas.dock.help",
     "intent": "Choose a workspace tool.",
     "description": "The dock contains Notes, Activity and Reference; its first child is shown in full."
   },
