@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.dock.notes.title",
+    "help_key": "cas.dock.notes.help",
     "intent": "Keep workspace notes within reach.",
     "description": "Notes is a workspace tool in the three-child dock."
   },

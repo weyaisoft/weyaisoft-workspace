@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.pages.home.title",
+    "help_key": "cas.pages.home.help",
     "intent": "The starting page for the workspace.",
     "description": "Home introduces the shell and its navigation."
   },
