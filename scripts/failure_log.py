@@ -6,7 +6,7 @@ Usage: python -B scripts/failure_log.py [--release]
 
 The log must match templates/schemas/failure-log.schema.json, with unique ids and real dates. A closed entry must
 name a test that exists: its file in the repository and a test declared in it, read by the file's language:
-- Python (.py): a synchronous unittest.TestCase method, `test_name` or `Class.test_name`.
+- Python (.py): a synchronous, non-generator unittest.TestCase method, `test_name` or `Class.test_name`.
 - Rust (.rs): a `#[test]` function by its name, not one marked `#[ignore]`.
 - Vitest in JavaScript or TypeScript (.js .mjs .cjs .jsx .ts .tsx): a `test(...)` or `it(...)` call by its title.
 A name that appears only in a comment, a string or an ordinary function doesn't count, and any other kind of file
@@ -29,9 +29,30 @@ LOG = "packages/cas/failures.yaml"
 # Rust comments and string literals are blanked before attributes and functions are read.
 RUST_HIDDEN = re.compile(r"""\bb?r(#*)".*?"\1|(?:\bb)?"(?:\\.|[^"\\])*"|(?:\bb)?'(?:\\.|[^'\\\n])'|//[^\n]*|/\*""", re.S)
 RUST_FN = re.compile(r"((?:#\[[^\]]*\]\s*)+)(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+([A-Za-z_]\w*)\s*[(<]")
+RUST_ITEM = re.compile(
+    r"(?P<module>(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+"
+    r"(?P<module_name>[A-Za-z_]\w*)\s*(?P<module_end>[;{]))|"
+    r"(?P<function>" + RUST_FN.pattern + r")|(?P<brace>[{}])")
 JS_TOKEN = re.compile(r"""//[^\n]*|/\*.*?\*/|`(?:\\.|[^`\\])*`|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|[A-Za-z_$][\w$]*|\S""", re.S)
 JS_SUFFIXES = {".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx"}
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
+def is_generator_method(method):
+    """Find yields in this method's scope, excluding nested function and class bodies."""
+    pending = list(method.body)
+    while pending:
+        node = pending.pop()
+        if isinstance(node, (ast.Yield, ast.YieldFrom)):
+            return True
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            # Defaults, decorators and bases execute in the enclosing scope; bodies do not.
+            pending.extend(child for child in ast.iter_child_nodes(node) if child not in node.body)
+        elif isinstance(node, ast.Lambda):
+            pending.append(node.args)
+        else:
+            pending.extend(ast.iter_child_nodes(node))
+    return False
 
 
 def python_tests(text):
@@ -57,7 +78,7 @@ def python_tests(text):
         for item in node.body:
             if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 methods.discard(item.name)
-                if isinstance(item, ast.FunctionDef) and item.name.startswith("test"):
+                if isinstance(item, ast.FunctionDef) and item.name.startswith("test") and not is_generator_method(item):
                     methods.add(item.name)
         classes[node.name] = methods
         for name in methods:
@@ -65,7 +86,8 @@ def python_tests(text):
     return names
 
 
-def rust_tests(text):
+def rust_code(text):
+    """Blank comments and literals without changing source offsets or line breaks."""
     parts = []
     pos = 0
     while match := RUST_HIDDEN.search(text, pos):
@@ -82,10 +104,13 @@ def rust_tests(text):
                     pos += 2
                 else:
                     pos += 1
-        parts.append(" ")
+        parts.append(re.sub(r"[^\n]", " ", text[match.start():pos]))
     parts.append(text[pos:])
-    text = "".join(parts)
-    return {name for attributes, name in RUST_FN.findall(text)
+    return "".join(parts)
+
+
+def rust_tests(text):
+    return {name for attributes, name in RUST_FN.findall(rust_code(text))
             if re.search(r"#\[test\]", attributes) and not re.search(r"#\[ignore\b", attributes)}
 
 
@@ -194,26 +219,74 @@ def test_command(root, test):
     raise TraceError(f"{test['file']}: unsupported test file")
 
 
+def rust_source_tests(root, source, target, prefix=(), directory=None, ancestors=()):
+    """Map a source file's declared tests through actual mod declarations, including #[path]."""
+    source = source.resolve()
+    require(source == root or root in source.parents, f"Rust module is outside the repository: {source}")
+    require(source not in ancestors, f"Rust module cycle at {source}")
+    text = source.read_text(encoding="utf-8")
+    stack = [(prefix, directory or source.parent)]
+    names = set()
+    for match in RUST_ITEM.finditer(rust_code(text)):
+        if match.group("brace"):
+            if match.group() == "{":
+                stack.append(None)
+            else:
+                stack.pop()
+        elif match.group("module"):
+            scope = stack[-1]
+            if scope is None:
+                if match.group("module_end") == "{":
+                    stack.append(None)
+                continue
+            module, module_dir = scope
+            name = match.group("module_name")
+            path = re.search(r'#\[\s*path\s*=', match.group("module"))
+            if path:
+                literal = re.match(r'\s*("(?:\\.|[^"\\])*")\s*\]', text[match.start() + path.end():])
+                require(literal is not None, f"unsupported Rust path attribute in {source}")
+            # #[path] is relative to this source for file modules, and to the inline module directory otherwise.
+            base = source.parent if len(stack) == 1 else module_dir
+            explicit = base / ast.literal_eval(literal[1]) if path else None
+            if match.group("module_end") == "{":
+                stack.append(((*module, name), explicit or module_dir / name))
+                continue
+            candidates = [explicit] if explicit else [module_dir / f"{name}.rs", module_dir / name / "mod.rs"]
+            candidates = [p for p in candidates if p.is_file()]
+            require(len(candidates) <= 1, f"ambiguous Rust module {name} in {source}")
+            if candidates:
+                child = candidates[0]
+                child_dir = child.parent if explicit or child.name == "mod.rs" else child.with_suffix("")
+                names.update(rust_source_tests(root, child, target, (*module, name), child_dir, (*ancestors, source)))
+        elif source == target and stack[-1] is not None:
+            attributes, name = RUST_FN.fullmatch(match.group("function")).groups()
+            if re.search(r"#\[test\]", attributes) and not re.search(r"#\[ignore\b", attributes):
+                names.add("::".join((*stack[-1][0], name)))
+    return names
+
+
 def rust_test_name(root, test, command, listing):
-    """Resolve an exact libtest name from the selected target's listing."""
+    """Intersect libtest's listing with tests declared in the requested source file."""
     path = safe_path(root, test["file"])
     crate = Path(command[command.index("--manifest-path") + 1]).parent
-    relative = path.relative_to(crate)
-    parts = list(relative.parts)
-    if parts[0] == "tests":
-        module = parts[2:] if len(parts) > 2 else []
-    elif parts[:2] == ["src", "bin"] or relative.as_posix() in ("src/lib.rs", "src/main.rs"):
-        module = []
+    with (crate / "Cargo.toml").open("rb") as source:
+        manifest = tomllib.load(source)
+    if "--lib" in command:
+        entry = crate / manifest.get("lib", {}).get("path", "src/lib.rs")
     else:
-        module = parts[1:]
-    if module:
-        module[-1] = Path(module[-1]).stem
-        if module[-1] == "mod":
-            module.pop()
-    prefix = "::".join(module)
+        kind = "test" if "--test" in command else "bin"
+        name = command[command.index("--" + kind) + 1]
+        configured = [t["path"] for t in manifest.get(kind, []) if t.get("name") == name and "path" in t]
+        defaults = (["src/main.rs"] if kind == "bin" and name == manifest["package"]["name"] else
+                    [f"tests/{name}.rs", f"tests/{name}/main.rs"] if kind == "test" else
+                    [f"src/bin/{name}.rs", f"src/bin/{name}/main.rs"])
+        candidates = [crate / p for p in configured or defaults if (crate / p).is_file()]
+        require(len(candidates) == 1, f"{test['file']}: cannot resolve Rust {kind} target {name}")
+        entry = candidates[0]
+    declared = rust_source_tests(root, entry, path)
     matches = {line.removesuffix(": test") for line in listing.splitlines() if line.endswith(": test")}
     matches = sorted(name for name in matches if name.split("::")[-1] == test["name"] and
-                     (not prefix or name.startswith(prefix + "::")))
+                     name in declared)
     require(len(matches) == 1, f"{test['file']}: test {test['name']} must resolve to exactly one Rust test")
     return matches[0]
 
@@ -245,7 +318,8 @@ def release(root, text):
         if runner == "python":
             passed = (passed and bool(re.search(r"Ran 1 test\b", output)) and "skipped=" not in output
                       and "expected failures=" not in output and "errors=" not in output
-                      and not re.search(r"coroutine\b.*\bwas never awaited\b", output, re.IGNORECASE))
+                      and not re.search(r"coroutine\b.*\bwas never awaited\b", output, re.IGNORECASE)
+                      and not re.search(r"DeprecationWarning:.*return a value that is not None", output, re.IGNORECASE))
         elif runner == "rust":
             passed = (passed and bool(re.search(r"test result: ok\. 1 passed; 0 failed; 0 ignored;", output))
                       and bool(re.search(r"^test " + re.escape(command[-3]) + r" \.\.\. ok\s*$", output, re.MULTILINE)))

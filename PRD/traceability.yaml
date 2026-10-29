@@ -7863,7 +7863,7 @@ files:
   - id: TST-0011
     reviewed_revision: 4
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
-  reviewed_sha256: 35787aae023243174bc8355bdd3b7d20004c20ad681e50e47e383795fa44f74a
+  reviewed_sha256: 97fa74327eb8776ac118b44ffcee54dff35573d6990b0261c845557d1f3e1408
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -75861,8 +75861,9 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: IMP-0013
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: ccf45313f9e703ac21fe1e182638fbf189df8a431309aeec11ed4938dc0890bc
+    review_note: Ticket 749 round 5 rejects deferred Python bodies and resolves Rust identities through
+      source modules.
+  reviewed_sha256: 41ca86e26a6253cd3d687836990e51b8bcd9ed55fa562aec9f4a69374f434fc0
 - path: scripts/git_hooks.py
   role: implementation
   mode: inline
@@ -76223,6 +76224,84 @@ files:
     reviewed_revision: 4
     review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
   reviewed_sha256: 924197e845742e32340b8f798484c2c37dda278010d37d6d492a0f8095976b16
+- path: scripts/tests/fixtures/release_deferred_fixture.py
+  role: test
+  mode: inline
+  reason: Deferred Python bodies, aliases, inheritance, overrides and executable inner-helper fixtures.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: TST-0010
+    reviewed_revision: 4
+    review_note: Ticket 749 round 5 covers unconditional deferred failures and passing synchronous helpers.
+  reviewed_sha256: 83fa94f95e2d223ab826bb3f1be025a80284f420020b1bf0ba214269c0ad77ef
 - path: scripts/tests/fixtures/release_fixture.py
   role: test
   mode: inline
@@ -76736,8 +76815,9 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: TST-0010
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 2d7d5fcd307b5192f1d13aa8c81dd64153703753b23342cb337f738f8a61347c
+    review_note: Ticket 749 round 5 covers deferred Python bodies and Rust path aliases, wrong-file identities
+      and ambiguity.
+  reviewed_sha256: 4ca502e8363ca7edc4d62ca47daf4770c355240bd740abd12162dbaea0df53c2
 - path: scripts/tests/test_cas_help.py
   role: test
   mode: inline

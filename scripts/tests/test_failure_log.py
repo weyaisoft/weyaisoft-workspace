@@ -100,6 +100,43 @@ def log(*entries):
 
 
 class FailureLogTests(unittest.TestCase):
+    def test_release_refuses_a_generator_with_an_unconditional_failure(self):
+        file = "scripts/tests/fixtures/release_deferred_fixture.py"
+        for name in ("test_generator", "test_yield_from", "test_async_generator"):
+            entry = CLOSED.replace(THIS, file).replace("test_a_valid_log_passes", f"DeferredFixture.{name}")
+            with self.subTest(name=name), redirect_stdout(io.StringIO()) as out:
+                with self.assertRaisesRegex(TraceError, "FAIL-0002: .*declares no test"):
+                    failure_log.release(ROOT, log(entry))
+                self.assertNotIn("PASS", out.getvalue())
+
+    def test_python_deferred_aliases_inheritance_and_overrides_are_not_available(self):
+        file = "scripts/tests/fixtures/release_deferred_fixture.py"
+        names = ["ModuleAliasFixture.test_generator", "ImportedAliasFixture.test_yield_from"]
+        names += [f"{cls}.{method}" for cls in ("InheritedFixture", "DeferredOverrideFixture")
+                  for method in ("test_generator", "test_yield_from", "test_async_generator")]
+        for name in names:
+            with self.subTest(name=name):
+                entry = CLOSED.replace(THIS, file).replace("test_a_valid_log_passes", name)
+                with self.assertRaisesRegex(TraceError, "FAIL-0002: .*declares no test"):
+                    failure_log.check(ROOT, log(entry))
+                with self.assertRaisesRegex(TraceError, "must identify one TestCase method"):
+                    failure_log.test_command(ROOT, {"file": file, "name": name})
+        for name in ("SyncFixture.test_generator", "SyncOverrideFixture.test_generator",
+                     "InnerHelpersFixture.test_inner_helpers"):
+            with self.subTest(name=name), redirect_stdout(io.StringIO()) as out:
+                entry = CLOSED.replace(THIS, file).replace("test_a_valid_log_passes", name)
+                failure_log.release(ROOT, log(entry))
+                self.assertIn("FAIL-0002: PASS", out.getvalue())
+
+    def test_release_refuses_a_runner_reporting_a_returned_generator(self):
+        entry = CLOSED.replace(THIS, "scripts/tests/fixtures/release_deferred_fixture.py").replace(
+            "test_a_valid_log_passes", "ReturnedGeneratorFixture.test_returns_generator")
+        with redirect_stdout(io.StringIO()) as out:
+            with self.assertRaisesRegex(TraceError, "FAIL-0002: test failed"):
+                failure_log.release(ROOT, log(entry))
+        self.assertIn("DeprecationWarning", out.getvalue())
+        self.assertNotIn("PASS", out.getvalue())
+
     def test_release_refuses_a_coroutine_with_an_unconditional_failure(self):
         entry = CLOSED.replace(THIS, "scripts/tests/fixtures/release_coroutine_fixture.py").replace(
             "test_a_valid_log_passes", "CoroutineFixture.test_must_fail")
@@ -174,16 +211,64 @@ class FailureLogTests(unittest.TestCase):
         self.assertEqual(cwd, ROOT)
         self.assertEqual(rust[:3], ["cargo", "test", "--offline"])
         self.assertEqual(rust[-5:], ["--test", "app_image", "example", "--", "--exact"])
-        test = {"file": "crates/capsule-compiler/tests/app_image.rs", "name": "example"}
-        self.assertEqual(failure_log.rust_test_name(ROOT, test, rust, "nested::example: test\nother: test\n"), "nested::example")
+        name = "the_image_schema_carries_every_capsule_field"
+        test = {"file": "crates/capsule-compiler/tests/app_image.rs", "name": name}
+        self.assertEqual(failure_log.rust_test_name(ROOT, test, rust, name + ": test\nother: test\n"), name)
         with self.assertRaisesRegex(TraceError, "exactly one Rust test"):
-            failure_log.rust_test_name(ROOT, test, rust, "one::example: test\ntwo::example: test\n")
+            failure_log.rust_test_name(ROOT, test, rust, "other::" + name + ": test\n")
         js, cwd, kind = failure_log.test_command(ROOT, {"file": "app/src/App.test.tsx", "name": "a (title)"})
         self.assertEqual(kind, "vitest")
         self.assertEqual(cwd, ROOT / "app")
         self.assertIn("--no-install", js)
         self.assertIn("vitest", js)
         self.assertEqual(js[-3:], ["src/App.test.tsx", "-t", r"(?:^| )a\ \(title\)$"])
+
+    def test_rust_identity_follows_the_existing_path_modules(self):
+        test = {"file": "crates/capsule-compiler/src/types.rs", "name": "cached_format_compile_errors_are_preserved"}
+        command, _, _ = failure_log.test_command(ROOT, test)
+        name = "resolve::types::tests::cached_format_compile_errors_are_preserved"
+        self.assertEqual(failure_log.rust_test_name(ROOT, test, command, name + ": test\n"), name)
+
+    def test_rust_identity_is_bound_to_source_declarations(self):
+        (ROOT / "temp").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="failure-log-rust-", dir=ROOT / "temp") as folder:
+            crate = Path(folder)
+            sources = {
+                "Cargo.toml": '[package]\nname = "fixture"\nversion = "0.1.0"\n',
+                "src/lib.rs": '#[cfg(test)] /* #[path = "policy.rs"] */ mod normal; '
+                              '#[path = "policy.rs"] mod access; mod other; '
+                              'mod nested { #[path = "renamed.rs"] mod alias; } '
+                              '// #[path = "policy.rs"] mod invented;\n'
+                              'const FAKE: &str = "mod invented;"; ',
+                "src/normal.rs": '#[cfg(test)] mod tests { #[test] fn target() {} }',
+                "src/policy.rs": '#[cfg(test)] mod tests { #[test] fn target() {} }',
+                "src/other.rs": '#[test] fn target() {}',
+                "src/nested/renamed.rs": '#[test] fn target() {}',
+                "tests/direct.rs": '#[test] fn target() {} mod nested { #[test] fn target() {} }',
+                "src/bin/helper.rs": '#[test] fn target() {}',
+            }
+            for file, text in sources.items():
+                path = crate / file
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            for file, name in (("src/normal.rs", "normal::tests::target"),
+                               ("src/policy.rs", "access::tests::target"),
+                               ("src/nested/renamed.rs", "nested::alias::target"),
+                               ("src/bin/helper.rs", "target")):
+                with self.subTest(file=file):
+                    test = {"file": (crate / file).relative_to(ROOT).as_posix(), "name": "target"}
+                    command, _, _ = failure_log.test_command(ROOT, test)
+                    listing = name + ": test\nother::target: test\n"
+                    self.assertEqual(failure_log.rust_test_name(ROOT, test, command, listing), name)
+                    for wrong in ("other::target: test\n", "invented::tests::target: test\n", ""):
+                        with self.assertRaisesRegex(TraceError, "exactly one Rust test"):
+                            failure_log.rust_test_name(ROOT, test, command, wrong)
+            test = {"file": (crate / "tests/direct.rs").relative_to(ROOT).as_posix(), "name": "target"}
+            command, _, _ = failure_log.test_command(ROOT, test)
+            self.assertIn("--test", command)
+            self.assertEqual(failure_log.rust_test_name(ROOT, test, command, "target: test\n"), "target")
+            with self.assertRaisesRegex(TraceError, "exactly one Rust test"):
+                failure_log.rust_test_name(ROOT, test, command, "target: test\nnested::target: test\n")
 
     def test_release_requires_the_named_vitest_assertion_to_pass(self):
         file = "app/src/App.test.tsx"
