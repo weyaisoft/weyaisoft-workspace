@@ -9912,6 +9912,177 @@ files:
     reviewed_revision: 3
     review_note: Audited the acceptance clauses against commands and source.
   reviewed_sha256: afd583c96ad24166ecb9063625dce3abd848206b08564c6a330082983feedaf3
+- path: PRD/research/runtime-renderer-audit.md
+  role: support
+  mode: inline
+  reason: Clause-by-clause audit of runtime and renderer delivery and their linked tests.
+  references:
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: TST-0011
+    reviewed_revision: 5
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: TST-0023
+    reviewed_revision: 5
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: TST-0034
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  reviewed_sha256: d596da8f192025ecb2c23f844c7ec37abce4024cff25b7b706b96abc741f628e
 - path: PRD/research/scripting-needs.md
   role: support
   mode: inline
