@@ -249,3 +249,63 @@ test.each([
   const { container } = draw(values)
   expect(allTagged(container)).toBe(true)
 })
+
+test('a zone is a named button: focus opens its bar and moves focus in; Escape or focus leaving closes it', () => {
+  const { at, container } = draw({ 'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.closed': 'hidden' } })
+  const zone = () => container.querySelector<HTMLElement>('[data-zone-for="cas.bar.left"]')
+  expect([zone()!.getAttribute('role'), zone()!.tabIndex, zone()!.getAttribute('aria-label')]).toEqual(['button', 0, 'Title cas.bar.left'])
+  act(() => zone()!.focus())
+  expect(at('cas.bar.left')!.dataset.state).toBe('open')
+  expect(document.activeElement).toBe(at('cas.bar.left'))
+  fireEvent.keyDown(at('cas.bar.left')!, { key: 'Escape' })
+  expect(at('cas.bar.left')).toBeNull()
+  expect(document.activeElement).toBe(at('cas.app'))
+  fireEvent.keyDown(zone()!, { key: 'Enter' })
+  expect(document.activeElement).toBe(at('cas.bar.left'))
+  act(() => at('cas.pages.home')!.focus())
+  expect(at('cas.bar.left')).toBeNull()
+  expect(zone()).not.toBeNull()
+})
+
+test('Enter and Space open and close a bar that opens by hand, as a click does', () => {
+  const { at } = draw({ 'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.opens': 'manual' } })
+  fireEvent.keyDown(at('cas.bar.left')!, { key: 'Enter' })
+  expect(at('cas.bar.left')!.dataset.state).toBe('open')
+  fireEvent.keyDown(at('cas.bar.left')!, { key: ' ' })
+  expect(at('cas.bar.left')!.dataset.state).toBe('closed')
+  // A key on a child capsule is the child's, not the bar's.
+  fireEvent.keyDown(at('cas.bar.left.text')!, { key: 'Enter' })
+  expect(at('cas.bar.left')!.dataset.state).toBe('closed')
+})
+
+test('page and dock tabs ignore a key a keymap binding already took', () => {
+  const { at } = draw()
+  // keys.ts consumes a bound key in a capture listener on the document and prevents its default.
+  const consume = (event: KeyboardEvent) => { if (event.key === 'Enter') event.preventDefault() }
+  document.addEventListener('keydown', consume, true)
+  try {
+    fireEvent.keyDown(at('cas.header.tab1')!, { key: 'Enter' })
+    fireEvent.keyDown(at('cas.dock.activity')!, { key: 'Enter' })
+    expect(at('cas.pages.home')).not.toBeNull()
+    expect(at('cas.dock.notes')!.dataset.form).toBe('full')
+  } finally { document.removeEventListener('keydown', consume, true) }
+  fireEvent.keyDown(at('cas.header.tab1')!, { key: 'Enter' })
+  expect(at('cas.pages.settings')).not.toBeNull()
+})
+
+test('a bar inside a dock is a dock child like any other: chosen in full, otherwise a tab', () => {
+  const image = frameImage()
+  const bar = structuredClone(image.capsules['cas.bar.top'])
+  bar.declaration.id = 'cas.dock.bar'
+  bar.home = { capsule: 'cas.dock', host: 'tabs', revision: 1 }
+  bar.settings['placement.order'] = { policy: 'on', layers: { own: { value: 9 } } }
+  bar.text = { title_key: 'cas.dock.bar.title' }
+  image.capsules['cas.dock.bar'] = bar
+  image.text['en-GB']['cas.dock.bar.title'] = { text: 'Title cas.dock.bar' }
+  const { container } = render(<ImageView image={image} />)
+  const at = (id: string) => container.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)!
+  const forms = () => ['notes', 'activity', 'reference', 'bar'].map(name => at(`cas.dock.${name}`).dataset.form)
+  expect(forms()).toEqual(['full', 'compact', 'compact', 'compact'])
+  fireEvent.click(at('cas.dock.bar'))
+  expect(forms()).toEqual(['compact', 'compact', 'compact', 'full'])
+})

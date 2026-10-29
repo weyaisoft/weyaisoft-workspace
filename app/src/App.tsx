@@ -117,7 +117,8 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       const entries = arrange(image, id, form, ids, frame)
       if (entries.some(child => child.id === id || ancestors.includes(child.id))) throw Error('Placement contains a cycle.')
       const draw = (child: string, childForm: Form) => image.capsules[child].renderer === 'bar'
-        ? <BarSlot key={child} image={image} id={child} form={childForm}>
+        ? <BarSlot key={child} image={image} id={child} form={childForm}
+          label={image.text[locale]?.[image.capsules[child].text?.title_key]?.text}>
           <Draw id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} /></BarSlot>
         : <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} />
       hosts[host] = capsule.renderer === 'app' && ids.some(child => image.capsules[child].renderer === 'bar')

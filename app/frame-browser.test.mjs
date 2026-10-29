@@ -28,7 +28,7 @@ afterAll(async () => {
 
 // CAS's compiled image with its own bars taken off and two bars cloned from cas.bar.bottom on one edge: one shown
 // always (edge order 1) and the hover bar under test (edge order 2).
-function edgeImage(edge, closed) {
+function edgeImage(edge, closed, show = 'hover') {
   const image = structuredClone(cas)
   const own = (capsule, key, value) => {
     const entry = capsule.settings[key]
@@ -45,7 +45,7 @@ function edgeImage(edge, closed) {
     image.capsules[id] = capsule
   }
   bar('test.first', { 'layout.edge_order': 1, 'layout.thickness': 96, 'behaviour.show': 'always' })
-  bar('test.second', { 'layout.edge_order': 2, 'layout.thickness': 200, 'layout.min_thickness': 52, 'behaviour.show': 'hover',
+  bar('test.second', { 'layout.edge_order': 2, 'layout.thickness': 200, 'layout.min_thickness': 52, 'behaviour.show': show,
     'behaviour.closed': closed })
   return image
 }
@@ -87,3 +87,62 @@ for (const closed of ['hidden', 'rail', 'strip']) for (const edge of ['top', 'le
     } finally { await page.close() }
   }, 60000)
 }
+
+// Keyboard access at 1440 px: the app's own page, driven by key presses only after the first focus.
+async function keyboardPage(image) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+  await page.route(`${origin}/__frame__.json`, route => route.fulfill({ json: image }))
+  await page.goto(`${origin}/?image=/__frame__.json`)
+  await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+  const focused = () => page.evaluate(() => document.activeElement?.getAttribute('data-capsule-id') ??
+    (document.activeElement?.hasAttribute('data-zone-for') ? `zone:${document.activeElement.getAttribute('data-zone-for')}` : document.activeElement?.tagName))
+  return { page, errors, focused }
+}
+
+for (const show of ['slide', 'hover']) test(`Tab reaches a ${show} bar closed to nothing: its zone opens it, Escape and Tab close it`, async () => {
+  const { page, errors, focused } = await keyboardPage(edgeImage('left', 'hidden', show))
+  try {
+    const second = page.locator('[data-capsule-id="test.second"]'), zone = page.locator('[data-zone-for="test.second"]')
+    expect([await zone.getAttribute('role'), await zone.getAttribute('aria-label'), await zone.getAttribute('tabindex')])
+      .toEqual(['button', 'test.second', '0'])
+    await page.locator('[data-capsule-id="test.first"]').focus()
+    // Tab from the bar before it lands on the zone, which opens the bar and moves focus into it.
+    await page.keyboard.press('Tab')
+    await expect.poll(focused).toBe('test.second')
+    expect(await second.getAttribute('data-state')).toBe('open')
+    await page.keyboard.press('Escape')
+    await expect.poll(() => second.count()).toBe(0)
+    expect(await focused()).toBe('cas.app')
+    // Shift+Tab from the next stop comes back to the zone; Enter on a focused zone opens it too.
+    await page.locator('[data-capsule-id="test.first"]').focus()
+    await page.keyboard.press('Tab')
+    await expect.poll(focused).toBe('test.second')
+    await page.keyboard.press('Tab')
+    await expect.poll(() => second.count()).toBe(0)
+    expect(await focused()).not.toBe('test.second')
+    expect(await zone.count()).toBe(1)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)
+
+test('Enter and Space open and close CAS\'s bottom bar, a slide bar that opens by hand', async () => {
+  const { page, errors, focused } = await keyboardPage(cas)
+  try {
+    const bar = page.locator('[data-capsule-id="cas.bar.bottom"]')
+    expect([await bar.getAttribute('data-show'), await bar.getAttribute('data-state')]).toEqual(['slide', 'closed'])
+    await bar.focus()
+    await page.keyboard.press('Enter')
+    await expect.poll(() => bar.getAttribute('data-state')).toBe('open')
+    expect(await focused()).toBe('cas.bar.bottom')
+    await page.keyboard.press('Enter')
+    await expect.poll(() => bar.getAttribute('data-state')).toBe('closed')
+    await page.keyboard.press(' ')
+    await expect.poll(() => bar.getAttribute('data-state')).toBe('open')
+    await page.keyboard.press(' ')
+    await expect.poll(() => bar.getAttribute('data-state')).toBe('closed')
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)

@@ -9767,7 +9767,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: a574c4c182c149ac49e0d6ee56d943bea540ec3254a19cc8a5f2380f6cfdb060
+  reviewed_sha256: 715b2b4d1d9214968d133e4877f66e2ed416132c78b037957c9ca80df27567ff
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -10448,7 +10448,7 @@ files:
     review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
       second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
       app.
-  reviewed_sha256: d2c3aa1ce0a88b7f26d50a44562539336a5484b8b1d2107c17ffe51546dd5621
+  reviewed_sha256: 052297377ae42c068c72adefd201e4511dbe24e2c8ac1be6c57ea32c0b98ef69
 - path: app/index.html
   role: implementation
   mode: inline
@@ -11638,7 +11638,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 23b6e4a5563fbb199b3fcfbbb50523024031c17310c665eb8b80a6d17f6c3829
+  reviewed_sha256: 86d6606c3e0e250d0a174e416174cac04abb46707fbbee47d94f838625c4adbb
 - path: app/src/fixtures/frame.ts
   role: test
   mode: inline
@@ -11916,7 +11916,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
       and phone value, dock switching and page switching on the fixture image.
-  reviewed_sha256: e6beef7a8aa723e6f146bae2fd35528847c9aef935975e47a9b9faed042e1d1c
+  reviewed_sha256: 9a9fbbef3e8994a1a92ca70d4a19686eedf6f716b3471b95b7a19653119cbc45
 - path: app/src/frame.tsx
   role: implementation
   mode: inline
@@ -12059,7 +12059,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
       phone settings say, docks with one child in full, and page tabs that switch the shown page.
-  reviewed_sha256: 76ff1d1d904f52dbb6b790ed7d4b4dfe9f827bb5e4ebb47b4aaa8e64e68747ae
+  reviewed_sha256: 18a0e9cb970051914c4eea7c09379d6082b9fe8f68caf90caccb795f7312a959
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -12391,7 +12391,43 @@ files:
     reviewed_revision: 4
     review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
       dispatch point.
-  reviewed_sha256: 1b94e46e17ec03867516232252fe0b181e66bb9fd4e52e3d61ee44b9aee7022d
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 643 round 5 - Honour data-focus-stop so a closed bar's edge zone is a Tab stop
+      that keeps its focus.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 643 round 5 - Honour data-focus-stop so a closed bar's edge zone is a Tab stop
+      that keeps its focus.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 643 round 5 - Honour data-focus-stop so a closed bar's edge zone is a Tab stop
+      that keeps its focus.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 643 round 5 - Honour data-focus-stop so a closed bar's edge zone is a Tab stop
+      that keeps its focus.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 643 round 5 - Honour data-focus-stop so a closed bar's edge zone is a Tab stop
+      that keeps its focus.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 643 round 5 - Honour data-focus-stop so a closed bar's edge zone is a Tab stop
+      that keeps its focus.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 643 round 5 - Honour data-focus-stop so a closed bar's edge zone is a Tab stop
+      that keeps its focus.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 round 5 - Honour data-focus-stop so a closed bar's edge zone is a Tab stop
+      that keeps its focus.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 643 round 5 - Honour data-focus-stop so a closed bar's edge zone is a Tab stop
+      that keeps its focus.
+  reviewed_sha256: 6114e820bfb4018191b0462c93777685b8aeac893904a3004af1bfd476e4b914
 - path: app/src/main.tsx
   role: implementation
   mode: inline

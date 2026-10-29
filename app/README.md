@@ -64,6 +64,13 @@ bar closed to nothing, its 8 px edge zone, so the zone is exactly where the bar 
 - `behaviour.closed`: `rail` keeps the bar at `layout.min_thickness` with its children in compact form; `strip` is
   an 8 px edge with nothing in it; `hidden` draws nothing of the bar, only its edge zone; clicking the zone opens
   the bar.
+
+From the keyboard, the zone is a Tab stop: a button named by the bar's title. Focus, Enter or Space opens the bar
+and moves focus into it, and focus leaving the bar closes it. A bar that opens by hand opens and closes with Enter or
+Space on its own outer element, as with a click. Escape inside an open slide or hover bar closes it. Where a keymap
+binds Escape (CAS's `keymaps.default` binds it to the `close` action), the bar closes on that action's
+`capsule-dispatch`. Page and dock tabs ignore Enter or Space when a keymap binding or pending sequence has already
+taken the key. A bar placed in a dock is one of the dock's children: shown in full when chosen, otherwise a tab.
 - `behaviour.push`: `push` takes space beside the main area; `float` lies over it, open or closed.
 - Below 700 px wide, `placement.phone` applies: `keep` leaves the bar on its edge, `hide` removes it (and its
   edge zone), and `top` or `bottom` moves it to that edge. Widening the window puts it back.
@@ -166,7 +173,8 @@ Headless Chrome captures of the default CAS view are [1440 by 900](screenshots/c
 `src/keys.ts` attaches one controller to the drawn app. Every drawn capsule's outer element can take focus and
 nothing else is made focusable. Tab and Shift+Tab move through the drawn capsules in document order, which is
 placement order, wrapping at either end; capsules that are not displayed are skipped. Focus that lands inside a
-capsule's markup moves to the capsule. The focused capsule has a blue outline.
+capsule's markup moves to the capsule. The focused capsule has a blue outline. The one exception is a frame control
+marked `data-focus-stop` (a closed bar's edge zone): it is a Tab stop in document order and keeps its focus.
 
 Bindings come only from keymap capsules in the image: `keymaps.default` is always active, and each drawn capsule
 adds the keymap its `interaction.keymap` resolves to (the fixed layers, as for every setting; `off` adds none).

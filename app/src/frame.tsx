@@ -109,7 +109,8 @@ export function arrange(image: AppImage, parent: string, form: Form, ids: string
   const chosen = renderer === 'dock' ? (ids.includes(frame.docked[parent]) ? frame.docked[parent] : ids[0]) : undefined
   const unchosen: Form = renderer === 'dock' && setting(image.capsules[parent], 'behaviour.tabs') === false ? 'icon' : 'compact'
   return shown.flatMap(id => {
-    if (image.capsules[id].renderer === 'bar') {
+    // A bar inside a dock is one of its children like any other: chosen in full, otherwise a tab.
+    if (image.capsules[id].renderer === 'bar' && chosen === undefined) {
       // A bar with a bad setting draws in full, so its own boundary reports the setting.
       const bar = validBar(image.capsules[id], frame.phone), shape = bar ? barForm(id, bar, frame) : 'full'
       return shape ? [{ id, form: shape }] : []
@@ -126,8 +127,10 @@ export function pageTab(capsule: Capsule, frame: Frame): string | undefined {
 
 const owns = (event: { target: EventTarget; currentTarget: Element }) =>
   event.target instanceof Element && event.target.closest('[data-capsule-id]') === event.currentTarget && !event.target.closest('.bar-grip')
+// Enter or Space on the element itself, unless a keymap binding or a pending sequence in keys.ts already took the key.
 const activate = (event: ReactKeyboardEvent, run: () => void) => {
-  if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); run() }
+  if (event.defaultPrevented || event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
+  event.preventDefault(); run()
 }
 
 // Extra attributes and handlers for a capsule's outer element: bar edge, size and opening, page tabs and dock tabs.
@@ -148,10 +151,12 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
     'data-state': open ? 'open' : 'closed', 'data-show': bar.show, 'data-push': bar.push }
   if (bar.show === 'always') return props
   if (bar.opens === 'manual') props.onClick = event => { if (owns(event)) frame.setOpen(id, !open) }
-  else {
-    props.onFocus = () => frame.setOpen(id, true)
+  else props.onFocus = () => frame.setOpen(id, true)
+  // A bar closed to nothing has no handle of its own once open, so it closes when focus leaves it, as a selection
+  // bar does. Escape is the slot's (BarSlot).
+  if (bar.opens === 'selection' || bar.closed === 'hidden')
     props.onBlur = event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) frame.setOpen(id, false) }
-  }
+  if (bar.opens === 'manual') props.onKeyDown = event => activate(event, () => frame.setOpen(id, !open))
   return props
 }
 
@@ -160,23 +165,54 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
 // (bar and zone together) closes a slide or hover bar. The slot and zone are the parent's markup.
 // The listeners are native: when the zone is swapped for the bar under the pointer, Chrome sends the slot its
 // pointerleave without the pointerout that React's synthetic onPointerLeave is built from.
-export function BarSlot({ image, id, form, children }: { image: AppImage; id: string; form: Form; children: ReactNode }) {
+// For the keyboard, the zone is a named button and a focus stop (data-focus-stop, which keys.ts honours). Focus,
+// Enter or Space opens the bar and focus moves into it. Escape inside an open bar closes it: the keymap's close
+// action when a keymap binds Escape (keys.ts takes the key and raises capsule-dispatch), otherwise the key itself.
+// Focus leaving a bar closed to nothing closes it too.
+export function BarSlot({ image, id, form, label, children }: { image: AppImage; id: string; form: Form; label?: string; children: ReactNode }) {
   const frame = useFrame()
-  const slot = useRef<HTMLDivElement>(null)
+  const slot = useRef<HTMLDivElement>(null), fromZone = useRef(false)
   const bar = validBar(image.capsules[id], frame.phone)
-  const show = bar?.show, setOpen = frame.setOpen
+  const show = bar?.show, closed = bar?.closed, setOpen = frame.setOpen
   useEffect(() => {
     const element = slot.current
     if (!element || show === undefined || show === 'always') return
     const enter = () => setOpen(id, true), leave = () => setOpen(id, false)
+    const shut = () => {
+      const section = [...element.children].find(child => child.getAttribute('data-capsule-id') === id)
+      if (section?.getAttribute('data-state') !== 'open') return false
+      setOpen(id, false)
+      // Closed to nothing, the bar is about to go, so focus moves to the capsule around its slot.
+      if (closed === 'hidden' && section.contains(document.activeElement))
+        element.parentElement?.closest<HTMLElement>('[data-capsule-id]')?.focus()
+      return true
+    }
+    const key = (event: KeyboardEvent) => { if (event.key === 'Escape' && !event.defaultPrevented && shut()) event.preventDefault() }
+    const dispatched = (event: Event) => {
+      const target = (event as CustomEvent<{ target?: Record<string, unknown> }>).detail?.target
+      if (target?.kind === 'action' && target.action === 'close') shut()
+    }
     if (show === 'hover') element.addEventListener('pointerenter', enter)
     element.addEventListener('pointerleave', leave)
-    return () => { element.removeEventListener('pointerenter', enter); element.removeEventListener('pointerleave', leave) }
-  }, [id, show, setOpen])
+    element.addEventListener('keydown', key)
+    element.addEventListener('capsule-dispatch', dispatched)
+    return () => {
+      element.removeEventListener('pointerenter', enter); element.removeEventListener('pointerleave', leave)
+      element.removeEventListener('keydown', key); element.removeEventListener('capsule-dispatch', dispatched)
+    }
+  }, [id, show, closed, setOpen])
+  useEffect(() => {
+    if (form === 'hidden' || !fromZone.current) return
+    fromZone.current = false
+    const section = [...slot.current?.children ?? []].find(child => child.getAttribute('data-capsule-id') === id)
+    if (section instanceof HTMLElement) section.focus()
+  }, [form, id])
   if (!bar) return children
+  const open = () => { fromZone.current = true; setOpen(id, true) }
   return <div ref={slot} className={`bar-slot slot-${bar.edge}`} data-slot-for={id}>
     {form === 'hidden'
-      ? <div className={`frame-zone zone-${bar.edge}`} data-zone-for={id} aria-hidden="true" onClick={() => frame.setOpen(id, true)} />
+      ? <div className={`frame-zone zone-${bar.edge}`} data-zone-for={id} data-focus-stop="" role="button" tabIndex={0}
+        aria-label={label} aria-expanded="false" onClick={open} onFocus={open} onKeyDown={event => activate(event, open)} />
       : children}
   </div>
 }
