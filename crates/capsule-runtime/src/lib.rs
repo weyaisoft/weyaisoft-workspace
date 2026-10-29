@@ -666,14 +666,14 @@ impl<'a> Session<'a> {
                     values.push(read(&run, &self.previous, &w.from, c.stateful));
                 }
                 if values.is_empty() || port.many {
-                    values.extend(self.bound(c, id, port, inputs));
+                    values.extend(self.bound(c, id, port, interface, inputs));
                 }
                 if !values.is_empty() {
                     ins.insert(port.name.clone(), values);
                 }
             }
             stats.nodes += 1;
-            let (outs, failure) = self.node(id, &ins, inputs, path, stack, stats, &mut run.emits);
+            let (outs, failure) = self.node(id, &ins, interface, inputs, path, stack, stats, &mut run.emits);
             run.ports.extend(outs.into_iter().map(|(port, r)| ((id.clone(), port), r)));
             if failure.is_some() {
                 // A fail rule ends the run; nothing after it is evaluated.
@@ -702,16 +702,16 @@ impl<'a> Session<'a> {
     /// Works out one node of a program or script from its inputs, by its op (the capsule's own logic.op, else its
     /// type's, as Image::load resolved it): every output checked against its port, and the failure a fail rule raised.
     #[allow(clippy::too_many_arguments)]
-    fn node(&mut self, id: &str, ins: &Ins, inputs: &Inputs, path: &str, stack: &mut Vec<String>, stats: &mut Stats, emits: &mut Vec<Emit>) -> (Outs, Option<(String, String)>) {
+    fn node(&mut self, id: &str, ins: &Ins, interface: &BTreeMap<String, Runtime>, inputs: &Inputs, path: &str, stack: &mut Vec<String>, stats: &mut Stats, emits: &mut Vec<Emit>) -> (Outs, Option<(String, String)>) {
         let image = self.image;
         let c = &image.capsules[id];
         let name = s(&c.op["name"]);
         let mut fx = Effects::default();
         let node = Node { id, revision: c.revision, op: &c.op, ports: &c.ports };
         let outs: Outs = match name {
-            "" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), self.bound(c, id, port, inputs).unwrap_or_else(|| Runtime::unknown(format!("{id}.{} has no bound value", port.name))))).collect(),
+            "" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), self.bound(c, id, port, interface, inputs).unwrap_or_else(|| Runtime::unknown(format!("{id}.{} has no bound value", port.name))))).collect(),
             // An input's output takes its declared setting or variable binding; the host gives it only when it has none.
-            "input" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), self.bound(c, id, port, inputs).unwrap_or_else(|| Runtime::unknown(format!("input {id} not given"))))).collect(),
+            "input" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), self.bound(c, id, port, interface, inputs).unwrap_or_else(|| Runtime::unknown(format!("input {id} not given"))))).collect(),
             "variable" => Outs::from([("value".to_string(), self.variable(id, inputs))]),
             "state_get" => Outs::from([("out".to_string(), self.state_field(s(&c.op["capsule"]), s(&c.op["field"]), inputs))]),
             "use" => self.call(c, id, ins, inputs, path, stack, stats, emits),
@@ -731,12 +731,20 @@ impl<'a> Session<'a> {
         (checked_outputs(c, id, &outs), fx.failure)
     }
 
-    /// A port's value from its binding, or from the host when it has none.
-    fn bound(&self, c: &Capsule, id: &str, port: &Port, inputs: &Inputs) -> Option<Runtime> {
+    /// A port's value from its binding, or from the host when it has none. A context binding naming an input of the
+    /// program's or script's interface reads it there, as the compiler connects it; other context comes from the host.
+    fn bound(&self, c: &Capsule, id: &str, port: &Port, interface: &BTreeMap<String, Runtime>, inputs: &Inputs) -> Option<Runtime> {
         let Some((kind, target)) = c.bindings.get(&port.name) else {
             return inputs.port(id, &port.name).map(|i| admit(&port.value_type, i));
         };
         Some(match kind.as_str() {
+            "context" if interface.contains_key(target) => match &interface[target] {
+                Runtime::Known(v) => match v.held(&port.value_type) {
+                    Ok(()) => Runtime::Known(v.clone()),
+                    Err(f) => Runtime::error(f.code, format!("doesn't match the declared type: {}", f.reason)),
+                },
+                other => other.clone(),
+            },
             "setting" => match self.image.setting(id, target, inputs) {
                 Ok(Resolved::Value { value, .. }) => admit(&port.value_type, &Input::Json(value)),
                 Ok(Resolved::Off) => Runtime::unknown(format!("setting {target} is off for {id}")),

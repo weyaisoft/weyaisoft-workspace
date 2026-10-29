@@ -69964,7 +69964,8 @@ files:
     shifted positions after deletion; cold initialization and restore still rebuild ephemeral indexes
     once. Round 4 exposes indexed source positions for collision preflight without scanning the world.
     Round 5 builds mutation identities from document structure and updates only touched or shifted members.
-    Ticket 852 registers the shared contrast module.
+    Ticket 852 registers the shared contrast module. Ticket 918 includes text readers in dependency closure
+    before recomputing semantic provenance.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -70160,7 +70161,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 926e61e796afba127c3c0e5d7fecb5a4d8c2572be82de58b83b7cfcaca0143af
+  reviewed_sha256: 6a2860981d5bbb0dc4ebec8f4b676b4dddc085a4a56055a4da389a5978e3f763
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -71814,7 +71815,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: dae76d2e34dfc1a1312710a0db34f1bed889a08c28aebcc51d0743ded7622eff
+  reviewed_sha256: 9b413578764619d1805d99a231888614b9b562923601e1df3c8908b22c8d3e85
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -72207,6 +72208,8 @@ files:
     and edits after source positions shift. Round 4 refuses duplicate packages before a replacement and
     preserves session bytes on generated capsule/text source-name collisions. Round 5 covers alias-shaped
     names in both input orders, member deletion and slot shifts, independent rebuilds and byte-equal restores.
+    Ticket 918 compares text-only and mixed semantic/text edits of a single-secret relay with full reports
+    and verifies that trials preserve the held state.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -72320,7 +72323,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 22e82bfba00d7bf2b0bf4db4a928dc92cb476a3bb5e28124822a09665c380781
+  reviewed_sha256: 8010003244c305e23f78abc2e0faf3f218b6c544211bf1c31c9b9822e3b64122
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline
@@ -73074,7 +73077,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: fbeb8b75164b26db286735795074953bab0957e13f94b2f28a9d2f15f9306603
+  reviewed_sha256: 3f7ed4ab4372e88a464644bb68047070571e3ef36ee1eb2fb7d495866ab2024e
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -73684,7 +73687,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: e748cccce020e8ab453fa7e82628e4e8dd53dc82ee096a1ff5f60b7a9c9e2f93
+  reviewed_sha256: 6bba031c0d3b44ce9b00f0d5244a0ed73955537c4d07c5d0644086f79c2c9232
 - path: crates/capsule-runtime/tests/memory.rs
   role: test
   mode: inline
