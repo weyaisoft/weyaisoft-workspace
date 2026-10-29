@@ -7939,7 +7939,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Reviewed ARC-0015 revision 6 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. needed here. needed here.
+      needed here.
   - id: ARC-0016
     reviewed_revision: 3
     review_note: Reviewed ARC-0016 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
@@ -8039,7 +8039,7 @@ files:
   - id: ARC-0020
     reviewed_revision: 3
     review_note: Reviewed ARC-0020 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0033
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
@@ -8707,7 +8707,7 @@ files:
   - id: IMP-0008
     reviewed_revision: 4
     review_note: Reviewed IMP-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: IMP-0009
     reviewed_revision: 5
     review_note: Ticket 823 reviewed revision 5 - emission status and evidence changed; the image contract
@@ -8715,7 +8715,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Reviewed IMP-0010 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Reviewed IMP-0011 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -8723,42 +8723,42 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Reviewed IMP-0012 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: IMP-0013
     reviewed_revision: 5
     review_note: Reviewed IMP-0013 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. Revision 5 records status and evidence; the mapped coverage is unchanged.
+      needed here. Revision 5 records status and evidence; the mapped coverage is unchanged.
   - id: IMP-0014
     reviewed_revision: 5
     review_note: Reviewed IMP-0014 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. needed here.
+      needed here.
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Reviewed IMP-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. needed here.
+      needed here.
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Reviewed IMP-0016 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Reviewed IMP-0017 revision 6; this document carries it.
   - id: IMP-0018
     reviewed_revision: 5
     review_note: Reviewed IMP-0018 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. needed here.
+      needed here.
   - id: IMP-0019
     reviewed_revision: 5
     review_note: Reviewed IMP-0019 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. needed here.
+      needed here.
   - id: IMP-0020
     reviewed_revision: 5
     review_note: Reviewed IMP-0020 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. needed here.
+      needed here.
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Reviewed IMP-0021 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0007
     reviewed_revision: 4
     review_note: Reviewed TST-0007 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -8774,42 +8774,42 @@ files:
   - id: TST-0010
     reviewed_revision: 5
     review_note: Reviewed TST-0010 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. Revision 5 records status and evidence; the mapped coverage is unchanged.
+      needed here. Revision 5 records status and evidence; the mapped coverage is unchanged.
   - id: TST-0011
     reviewed_revision: 5
     review_note: Reviewed TST-0011 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. Revision 5 records status and evidence; the mapped coverage is unchanged.
+      needed here. Revision 5 records status and evidence; the mapped coverage is unchanged.
   - id: TST-0012
     reviewed_revision: 5
     review_note: Reviewed TST-0012 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0013
     reviewed_revision: 5
     review_note: Reviewed TST-0013 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0014
     reviewed_revision: 6
     review_note: Reviewed TST-0014 revision 6; this document carries it.
   - id: TST-0015
     reviewed_revision: 5
     review_note: Reviewed TST-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0016
     reviewed_revision: 5
     review_note: Reviewed TST-0016 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0017
     reviewed_revision: 5
     review_note: Reviewed TST-0017 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0018
     reviewed_revision: 5
     review_note: Reviewed TST-0018 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0019
     reviewed_revision: 5
     review_note: Reviewed TST-0019 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0020
     reviewed_revision: 4
     review_note: Reviewed TST-0020 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -8817,7 +8817,7 @@ files:
   - id: TST-0021
     reviewed_revision: 9
     review_note: Reviewed TST-0021 revision 9 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
@@ -8927,7 +8927,7 @@ files:
   - id: IMP-0023
     reviewed_revision: 4
     review_note: Reviewed IMP-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0031
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
@@ -8941,7 +8941,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0024
     reviewed_revision: 4
     review_note: Reviewed TST-0024 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -8949,15 +8949,15 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0027
     reviewed_revision: 4
     review_note: Reviewed TST-0027 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0032
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
@@ -8967,21 +8967,21 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Reviewed IMP-0024 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: REQ-0043
     reviewed_revision: 2
     review_note: Reviewed REQ-0043 revision 2; this document carries it.
   - id: TST-0028
     reviewed_revision: 3
     review_note: Reviewed TST-0028 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0034
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Reviewed IMP-0025 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: REQ-0044
     reviewed_revision: 2
     review_note: Reviewed REQ-0044 revision 2; this document carries it.
@@ -9020,11 +9020,11 @@ files:
   - id: TST-0032
     reviewed_revision: 5
     review_note: Reviewed TST-0032 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. needed here.
+      needed here.
   - id: TST-0033
     reviewed_revision: 5
     review_note: Reviewed TST-0033 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. needed here.
+      needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
@@ -9077,7 +9077,7 @@ files:
   - id: IMP-0027
     reviewed_revision: 4
     review_note: Reviewed IMP-0027 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
@@ -16188,7 +16188,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
@@ -17611,11 +17611,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -21582,11 +21582,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -21738,11 +21738,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -21879,11 +21879,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -22009,11 +22009,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -22139,11 +22139,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -22357,7 +22357,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -22488,7 +22488,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -22619,7 +22619,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -22750,7 +22750,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -22881,7 +22881,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -23012,7 +23012,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -23143,7 +23143,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -23274,7 +23274,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -23405,7 +23405,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -23536,7 +23536,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -23667,7 +23667,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -23798,7 +23798,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -23929,7 +23929,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -24067,7 +24067,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -24198,7 +24198,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -24329,7 +24329,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -24460,7 +24460,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -24591,7 +24591,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -24722,7 +24722,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -24853,7 +24853,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -24984,7 +24984,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -25115,7 +25115,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -25246,7 +25246,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -25377,7 +25377,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -25508,7 +25508,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -25639,7 +25639,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -25777,7 +25777,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -25908,7 +25908,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -26039,7 +26039,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -26170,7 +26170,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -26311,7 +26311,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: ARC-0012
     reviewed_revision: 3
     review_note: Reviewed ARC-0012 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
@@ -26372,7 +26372,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
@@ -26498,11 +26498,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here. count.
+      needed here. the record in line with this file; no change needed here. count.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -26780,11 +26780,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -26921,11 +26921,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -38746,11 +38746,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -46033,11 +46033,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -49854,11 +49854,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -50671,11 +50671,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -56739,11 +56739,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -57711,11 +57711,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -57867,11 +57867,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -58392,11 +58392,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -59278,7 +59278,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -59418,7 +59418,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Reviewed REQ-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
@@ -59782,11 +59782,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -60598,11 +60598,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -62324,11 +62324,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -62649,7 +62649,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -62800,11 +62800,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -64704,7 +64704,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -64887,11 +64887,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here. look up.
+      needed here. the record in line with this file; no change needed here. look up.
   - id: TST-0008
     reviewed_revision: 4
     review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -66301,7 +66301,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
@@ -67630,7 +67630,10 @@ files:
 - path: crates/capsule-compiler/src/checkpoint.rs
   role: implementation
   mode: inline
-  reason: Ticket 579 - Bind and restore checked state; advance accepted changes without a full recheck.
+  reason: Ticket 721 round 2 - apply indexed source edits and pass removed names and the first shifted
+    position to advance so replacement-only writes retain their source index. Round 4 refuses duplicate
+    source names at save/restore and generated-name collisions before mutation. Round 5 records actual
+    source documents and member slots separately from rendered diagnostic paths for each touched capsule.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -67716,11 +67719,12 @@ files:
   - id: TST-0007
     reviewed_revision: 4
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
-  reviewed_sha256: 1f9ea49cc64f883c683d7b97d5b13f6c41a08488f1a349f2a22168831ae87f74
+  reviewed_sha256: 7eb222f07a63236194469ccdacefa1a97113fe8b1297db6a6f8e0ae819c51314
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
-  reason: Ticket 579 - persist label graphs and contributions and restore accepted baseline results.
+  reason: Ticket 721 - update changed label contributions and their readers, reuse retired nodes, and
+    serialize in full-rebuild order while preserving ticket 579's checkpoint layout.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -67819,7 +67823,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
-  reviewed_sha256: 961fd9a41141715c4c74ad57108c8dec04d5360aca7d99ff913ca0117fd7d01b
+  reviewed_sha256: 298663e8ee362c181fc6fe77d052c51ed017dcd1d0d62fa1859d985f1f4e0878
 - path: crates/capsule-compiler/src/emit.rs
   role: implementation
   mode: inline
@@ -68113,7 +68117,8 @@ files:
 - path: crates/capsule-compiler/src/incremental.rs
   role: implementation
   mode: inline
-  reason: Ticket 579 - persist reader summaries and refresh affected units after accepted changes.
+  reason: Ticket 721 - keep readers in full-rebuild order and update affected units through reverse reader
+    indexes without reconstructing the world's label base.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -68178,12 +68183,12 @@ files:
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
-  reviewed_sha256: 422a0452a190ec6e322cbd43a93e81e222cdf8de9ed8c3b6d804f00adca76c37
+  reviewed_sha256: 8a9f494dbbc850f16093e534bec3b8161a6ad38c7b4ecf6f0843310420c4ef20
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
   reason: Ticket 579 - expose checked-state bindings and opaque accepted tokens while preserving trial
-    APIs.
+    APIs. Ticket 721 round 4 checks constructor source names and exposes the shared uniqueness check.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -68369,7 +68374,7 @@ files:
   - id: BRN-0026
     reviewed_revision: 1
     review_note: Ticket 725 documents the catalogue and capsule manual.
-  reviewed_sha256: 1da4b13f1686da2bb836094539892406d346b410f550033e565a92c3c39d055c
+  reviewed_sha256: b39dcaee38df3be1ec722679dd101b5ccc95a5c97c8144b264c12aac77702e1b
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -68915,7 +68920,10 @@ files:
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
-  reason: Ticket 579 - persist resolved indexes and install checked trials by transferring reusable maps.
+  reason: Ticket 721 round 2 - retain the source-document index, add only appended names and update only
+    shifted positions after deletion; cold initialization and restore still rebuild ephemeral indexes
+    once. Round 4 exposes indexed source positions for collision preflight without scanning the world.
+    Round 5 builds mutation identities from document structure and updates only touched or shifted members.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -69055,7 +69063,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: ed44af79dc0bd451383e4481b35c19e230421ec338b6632723ad537e6d0ce503
+  reviewed_sha256: 5906e43a4229d377a9071304c6936983016d75be7514176190af255875059fdb
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -69255,7 +69263,8 @@ files:
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
-  reason: Ticket 579 - persist text references and reconstruct accepted baseline text results.
+  reason: Ticket 721 - replace only touched capsules' text references in source order and update changed
+    locale entries while preserving the flat checkpoint representation.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -69385,7 +69394,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 61dbbaca51343446e5dc997c28a2a1c1f21ee54e2488d195e14c9476dad1832b
+  reviewed_sha256: 117c484db3c8e8606f98aad765e79d85d958a3feafd8bda66a356fb7b6ad421c
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
@@ -70850,7 +70859,11 @@ files:
 - path: crates/capsule-compiler/tests/incremental.rs
   role: test
   mode: inline
-  reason: Ticket 579 - compare restored trials and accepted chains with full ordered reports and audits.
+  reason: Tickets 579 and 721 - compare restored trials, accepted chains, byte-equal rebuilt state and
+    next reports; round 2 verifies flat replacement allocations across 20 and 2,000 standalone documents
+    and edits after source positions shift. Round 4 refuses duplicate packages before a replacement and
+    preserves session bytes on generated capsule/text source-name collisions. Round 5 covers alias-shaped
+    names in both input orders, member deletion and slot shifts, independent rebuilds and byte-equal restores.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -70964,7 +70977,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 6ff6ec9352d5057ff2dfb8c573dff8bbc5117269165c17da25583cd8fbe14516
+  reviewed_sha256: 22e82bfba00d7bf2b0bf4db4a928dc92cb476a3bb5e28124822a09665c380781
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline
@@ -73412,7 +73425,9 @@ files:
 - path: fork/capsule-store/README.md
   role: support
   mode: inline
-  reason: S4 reducer contract, offline commands, state rebuild and lead-only host probe.
+  reason: S4 reducer contract, offline commands, checked-session evidence and the lead-only host probe.
+    Ticket 721 round 3 points to the complete integrated-source matrix and explains normalized hashes.
+    Round 4 documents source-name uniqueness and the scope of the limited warm accepted recheck.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -73494,7 +73509,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
-  reviewed_sha256: ba4b73f0b02764aaf842415a95615eff93af3922606c695e93793e8460d50600
+  reviewed_sha256: 65864c288d7420043029e82d267ade101ab97b86504e5cd4fb3b5f413bf8e95f
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -73564,7 +73579,9 @@ files:
 - path: fork/capsule-store/measure.py
   role: implementation
   mode: inline
-  reason: S4 native call timing, per-phase heap and sampled RSS with retained observations.
+  reason: S4 native call timing, per-phase heap and sampled RSS with retained observations. Ticket 721
+    round 3 records CRLF-normalized source hashes and refuses completion if measured sources change. Round
+    4 adds an explicitly limited three-run warm accepted check after write-path repairs.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -73626,7 +73643,725 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 550 - S4 native call timing, per-phase heap and sampled RSS with retained observations.
-  reviewed_sha256: d18d3f6ca8067ce1d738ad43ff259f4d57ee02a4594c2d097b76448281958eb2
+  reviewed_sha256: bd543a6a74376ebf2c20f6b82d333d0dd268b304ac86e994242723d602c5392c
+- path: fork/capsule-store/results-checked-session-deferred.json
+  role: support
+  mode: generated
+  reason: Ticket 721 warm and restart observations with checkpoint persistence measured after commit.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/Cargo.lock
+  - crates/capsule-compiler/src/checkpoint.rs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 721 - preserve native compiler verdicts and diagnostics.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 721 - measure atomic writes and recovery from accepted checkpoints.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 721 - keep the warm write path bounded and move serialization after commit.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 721 - retain reproduction inputs and results for the lead's host probe.
+  reviewed_sha256: 6dfed148ed3dfe515310f1037e610e5fec7f34597c0ce4439fbab41e369b47b6
+- path: fork/capsule-store/results-checked-session-incremental.json
+  role: support
+  mode: generated
+  reason: Ticket 721 warm and restart measurements after incremental compiler advance; raw observations
+    include source and input hashes, binary identities and checkpoint time after commit.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/Cargo.lock
+  - crates/capsule-compiler/src/checkpoint.rs
+  - crates/capsule-compiler/src/resolve.rs
+  - crates/capsule-compiler/src/incremental.rs
+  - crates/capsule-compiler/src/text.rs
+  - crates/capsule-compiler/src/confidentiality.rs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 721 - compare every measured report with the compiler reference.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 721 - measure accepted commits and refusals with warm and restored state.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 721 - measure foreground writes separately from scheduled checkpoint persistence.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 721 - retain the reproduction evidence for the lead's host probe.
+  reviewed_sha256: d8be7240473028f8b63e39fa47dc70fd2b43d8cbaf748cfcda1ac18f6c001947
+- path: fork/capsule-store/results-checked-session-round1.json
+  role: support
+  mode: generated
+  reason: Ticket 721 final warm and restart observations after removing the redundant foreground fingerprint.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/Cargo.lock
+  - crates/capsule-compiler/src/checkpoint.rs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure checked-session persistence after commit and restart recovery.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 721 - preserve native compiler verdicts and diagnostics.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 721 - measure atomic writes and recovery from accepted checkpoints.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 721 - keep the warm write path bounded and move serialization after commit.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 721 - retain reproduction inputs and results for the lead's host probe.
+  reviewed_sha256: 5c40f24317dcc4c8aa592a7bce8eba639c87862c5eae9d47d87fb2a791b6fb7c
+- path: fork/capsule-store/results-checked-session-round2.json
+  role: support
+  mode: generated
+  reason: Ticket 721 round 2 warm and restart measurements with the retained source-document index.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/Cargo.lock
+  - crates/capsule-compiler/src/checkpoint.rs
+  - crates/capsule-compiler/src/resolve.rs
+  - crates/capsule-compiler/src/incremental.rs
+  - crates/capsule-compiler/src/text.rs
+  - crates/capsule-compiler/src/confidentiality.rs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure warm checked-session writes and restart recovery.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 721 - compare every measured report with the compiler reference.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 721 - measure accepted commits and refusals with warm and restored state.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 721 - measure foreground writes separately from scheduled checkpoint persistence.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 721 - retain the reproduction evidence for the lead's host probe.
+  reviewed_sha256: 08eede290e8e1f4093fada6b9f08177abcf7c7f40e5f7b76da812e481524a051
+- path: fork/capsule-store/results-checked-session-round3-complete.json
+  role: support
+  mode: generated
+  reason: Ticket 721 round 3 complete warm and restart matrix on the integrated source, bound to raw and
+    CRLF-normalized source hashes; earlier and interrupted observations remain separate evidence.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/Cargo.lock
+  - crates/capsule-compiler/src/checkpoint.rs
+  - crates/capsule-compiler/src/resolve.rs
+  - crates/capsule-compiler/src/incremental.rs
+  - crates/capsule-compiler/src/text.rs
+  - crates/capsule-compiler/src/confidentiality.rs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 721 round 3 - compare every measured report with the compiler reference.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 721 round 3 - measure accepted commits and refusals with warm and restored state.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 721 round 3 - measure foreground writes separately from scheduled checkpoint persistence.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 721 round 3 - retain reproducible evidence for the lead's host probe.
+  reviewed_sha256: f148c8b99e1a8c7f61d63e97c82cff65abfbb04d32722f209290fed9d9aa79a2
+- path: fork/capsule-store/results-checked-session-round3.json
+  role: support
+  mode: generated
+  reason: Ticket 721 round 3 interrupted warm and restart matrix on the integrated source, bound to raw
+    and CRLF-normalized source hashes; seven observations retained pending a complete retry.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/Cargo.lock
+  - crates/capsule-compiler/src/checkpoint.rs
+  - crates/capsule-compiler/src/resolve.rs
+  - crates/capsule-compiler/src/incremental.rs
+  - crates/capsule-compiler/src/text.rs
+  - crates/capsule-compiler/src/confidentiality.rs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 721 round 3 - compare every measured report with the compiler reference.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 721 round 3 - measure accepted commits and refusals with warm and restored state.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 721 round 3 - measure foreground writes separately from scheduled checkpoint persistence.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 721 round 3 - retain reproducible evidence for the lead's host probe.
+  reviewed_sha256: 75b1908623800606f4a9d04fce80087265280827e8f633b151d49667fd83883d
+- path: fork/capsule-store/results-checked-session-round4.json
+  role: support
+  mode: generated
+  reason: Ticket 721 round 4 - three warm accepted calls at 50000 capsules after the source-name collision
+    repair, with source hashes. This is deliberately not a complete matrix or host-probe input.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/Cargo.lock
+  - crates/capsule-compiler/src/lib.rs
+  - crates/capsule-compiler/src/checkpoint.rs
+  - crates/capsule-compiler/src/resolve.rs
+  - crates/capsule-compiler/src/incremental.rs
+  - crates/capsule-compiler/src/text.rs
+  - crates/capsule-compiler/src/confidentiality.rs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  reviewed_sha256: ce232a6a802f53627a814e170bf099d03f65e5a6f3741c8bf8b9666d0e208af6
+- path: fork/capsule-store/results-checked-session-round5.json
+  role: support
+  mode: generated
+  reason: Ticket 721 round 5 - three warm accepted calls at 50000 capsules after replacing diagnostic-path
+    mutation lookup with structured source identity. Source hashes bind this targeted check to its code.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/Cargo.lock
+  - crates/capsule-compiler/src/lib.rs
+  - crates/capsule-compiler/src/checkpoint.rs
+  - crates/capsule-compiler/src/resolve.rs
+  - crates/capsule-compiler/src/incremental.rs
+  - crates/capsule-compiler/src/text.rs
+  - crates/capsule-compiler/src/confidentiality.rs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
+      repair.
+  reviewed_sha256: 49bd11341a7c863674a89228b8ace4111ee516ad162c16f982e1d9ddcf24aace
+- path: fork/capsule-store/results-checked-session.json
+  role: support
+  mode: generated
+  reason: Ticket 721 synchronous-checkpoint attempt, stopped after missing the warm-write target; retained
+    evidence.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/Cargo.lock
+  - crates/capsule-compiler/src/checkpoint.rs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 721 - measure the checked store session and recovery path.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 721 - retain full compiler report equivalence in measurements.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 721 - verify accepted, refused and restart calls against atomic rows.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 721 - observe session reuse and checkpoint restoration.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 721 - measure the table-backed store before the lead's host probe.
+  reviewed_sha256: c686b102480530efc98be415e5e818ff2d5a331dee2dbd2b25657ce4726241b9
 - path: fork/capsule-store/results-host-build94.json
   role: support
   mode: manifest
@@ -73948,7 +74683,10 @@ files:
 - path: fork/capsule-store/results.md
   role: support
   mode: inline
-  reason: S4 module size, native medians, unverified host limits and persisted-summary API gap.
+  reason: S4 and ticket 721 evidence, retaining earlier attempts and the complete round 3 timing matrix
+    with source-hash reconciliation against committed files on the integrated head. Round 4 retains the
+    duplicate-name repair regressions and the three-run warm accepted recheck. Round 5 records structured
+    source-identity regressions and a fresh source-bound warm accepted timing check.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -74030,7 +74768,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
       API gap.
-  reviewed_sha256: a345cc39f37d4187047da427a52033fb1970aa2952916b76c87060dd94353639
+  reviewed_sha256: 8d4ab20d690e0812a9f5a305a8f2efa96691aab912f90df60a86a8cdba368787
 - path: fork/capsule-store/run-fork.py
   role: implementation
   mode: inline
@@ -74117,11 +74855,13 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 lead-only build-94 probe, preserved databases and appended timer and
       memory evidence.
-  reviewed_sha256: 141a6c22419a47834815e0db3a70de355d137e0cadd51a8fa632187158dd8b2e
+  reviewed_sha256: 553a2c4d0902b12958bc5baf2cb5f39a23d53d423f04490e907bb279fc2b0dfc
 - path: fork/capsule-store/src/lib.rs
   role: implementation
   mode: inline
   reason: S4 checked-world tables, sealed/chunked source loading and atomic capsule/text change-set logic.
+    Ticket 721 round 4 refuses duplicate loader names before writes and retains the warm session on an
+    advance refusal.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -74203,7 +74943,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 550 - S4 checked-world tables, sealed batch loading and atomic capsule/text change-set
       logic.
-  reviewed_sha256: f37baac8eb6c90831b7b3296d4852ec4bf2c58bad7fa3f1fe6c5bba4a090aae0
+  reviewed_sha256: 1fabe5919a01106508dab80d262b862506765c48a7036057d9f95668a17a4653
 - path: app/vendor/npm
   role: support
   mode: vendored
@@ -74400,7 +75140,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 Fork tables, transactional reducer adapters, host timers and linear-memory
       observations.
-  reviewed_sha256: 97f36a38d9c0ebf4b665a66dd32e46a24fb118c253122b1e3c43ba494ceff1c9
+  reviewed_sha256: f4dab1cf973a57e29b9f8a91a87fb7812b6c447661883af26853f2756f7dcca2
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
@@ -74486,7 +75226,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 native table model and injected transaction rollback for the shared reducer
       logic.
-  reviewed_sha256: 65c3f0f931ad750d03a60ca06679a4f938db6457afc8b867513572ba42e4a539
+  reviewed_sha256: d69fed7154b44ae0b114742e61c0c2f6cc030fff8b47abd60f3e9cb11a79423e
 - path: fork/capsule-store/test_probe.py
   role: test
   mode: inline
@@ -74576,11 +75316,14 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 host-log parser controls for complete spans, refusals, malformed logs
       and traps.
-  reviewed_sha256: 49352dcbf59494b2744c433d81351fbcfde20377776eb2e37be1ebb666cfc137
+  reviewed_sha256: 193f3a64b187b9c9d4cc9d5dc50ef82ec7ba1ff767bcb8d6daa2b6b6a52f5def
 - path: fork/capsule-store/tests/spike.rs
   role: test
   mode: inline
-  reason: S4 compiler report equivalence, atomic writes, dry runs and isolated native measurements.
+  reason: S4 compiler report equivalence, atomic writes, dry runs and isolated native measurements. Ticket
+    721 round 4 covers duplicate names within/across batches and chunks, generated-name collisions, unchanged
+    table rows and the retained warm session. Round 5 compares alias-shaped source application and restart
+    chains against independent table documents and byte-equal full-world checkpoints in both input orders.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -74666,7 +75409,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 compiler report equivalence, atomic writes, dry runs and isolated native
       measurements.
-  reviewed_sha256: 931d59293654668566d239823ff529bcdf1dcfb92df0faabf8040f84d62003c5
+  reviewed_sha256: 260f02c766698a0b9c52b2990b9dd0650db5bd168e7c0d80173b3626e9f94cfa
 - path: fork/vendor
   role: support
   mode: vendored
@@ -79381,6 +80124,27 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: cb22d07d4bdd223ab73eef7091ccce09fe700a67ad994a731245b301d943be98
+- path: scripts/tests/test_trace_review_notes.py
+  role: test
+  mode: inline
+  reason: Checks trace map review notes for repeated text.
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Checks the records workflow for repeated review text.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Checks traceability records for repeated review text.
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Checks the records workflow for repeated review text.
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Checks trace map review notes for repeated text.
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: Checks review notes in the trace map.
+  reviewed_sha256: a69e2e5b16cfebb42732662a9c5ff4dba47cd6ed21369e1d77e2348ddcedf512
 - path: scripts/tests/test_traceability.py
   role: test
   mode: inline

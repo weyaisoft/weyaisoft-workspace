@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 ARC-0014 IMP-0010
 //! S4's table-backed write path. The compiler alone decides whether a change set is sound.
-use capsule_compiler::{Report, Session};
+use capsule_compiler::{Report, Session, StateBinding};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use spacetimedb::table;
@@ -18,6 +18,7 @@ pub struct Document {
     pub ordinal: u64,
     pub name: String,
     pub template: String,
+    pub active: bool,
 }
 #[table(accessor = capsule)]
 #[derive(Clone, Debug, PartialEq)]
@@ -47,9 +48,45 @@ pub struct World {
     pub revision: u64,
     pub next_document: u64,
     pub ready: bool,
+    pub catalogues: String,
+    pub documents: u64,
+    pub checkpoint_pending: bool,
+    pub trials: Vec<u64>,
 }
 impl Default for World {
-    fn default() -> Self { Self { singleton: 0, revision: 0, next_document: 0, ready: false } }
+    fn default() -> Self { Self { singleton: 0, revision: 0, next_document: 0, ready: false, catalogues: String::new(), documents: 0, checkpoint_pending: false, trials: vec![] } }
+}
+#[table(accessor = checked_state)]
+#[derive(Clone, Debug, PartialEq)]
+pub struct CheckedState {
+    #[primary_key]
+    pub singleton: u8,
+    pub store_lock: String,
+    pub bytes: Vec<u8>,
+}
+/// Only database rows are copied for native transaction snapshots; a copied store restores its own session.
+#[derive(Default)]
+pub struct SessionCache(Option<(u64, Session)>);
+impl Clone for SessionCache { fn clone(&self) -> Self { Self::default() } }
+impl std::fmt::Debug for SessionCache {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { f.debug_tuple("SessionCache").field(&self.revision()).finish() }
+}
+impl PartialEq for SessionCache { fn eq(&self, _: &Self) -> bool { true } }
+impl SessionCache {
+    pub fn revision(&self) -> Option<u64> { self.0.as_ref().map(|(revision,_)| *revision) }
+}
+fn store_lock() -> String { include_str!("../Cargo.lock").replace("\r\n", "\n") }
+fn expected_binding(world: &World) -> StateBinding {
+    // Schema and compiler identities come from this binary; catalogue identity is the trusted world record,
+    // never metadata extracted from the saved blob. Change sets cannot edit schema/catalogue documents.
+    static ENVIRONMENT: std::sync::OnceLock<StateBinding> = std::sync::OnceLock::new();
+    let mut binding = ENVIRONMENT.get_or_init(|| Session::from_documents(embedded::SCHEMAS, embedded::INDEX, embedded::BASELINE).state_binding(0)).clone();
+    binding.world_revision = world.revision;
+    binding.catalogues = world.catalogues.clone();
+    binding
+}
+fn checkpoint(session: &Session, revision: u64) -> Result<CheckedState,String> {
+    Ok(CheckedState { singleton:0, store_lock:store_lock(), bytes:session.save_state(revision)? })
 }
 #[derive(Default)]
 pub struct Rows { pub documents: Vec<Document>, pub capsules: Vec<Capsule>, pub text: Vec<TextEntry> }
@@ -59,6 +96,7 @@ pub struct Patch {
     pub delete_documents: Vec<u64>,
     pub delete_capsules: Vec<String>,
     pub world: World,
+    pub checkpoint: Option<CheckedState>,
 }
 /// commit must be one transaction, including the world revision, or leave all rows unchanged on error.
 pub trait Backend {
@@ -67,6 +105,9 @@ pub trait Backend {
     fn rows(&self) -> Rows;
     fn capsule(&self, id: &str) -> Option<Capsule>;
     fn text(&self, id: &str) -> Option<TextEntry>;
+    fn checkpoint(&self) -> Option<CheckedState>;
+    fn take_cache(&mut self) -> SessionCache;
+    fn put_cache(&mut self, cache: SessionCache);
     fn commit(&mut self, patch: Patch) -> Result<(), String>;
 }
 /// Timers are observational. A refusal never records anything in a database table.
@@ -83,7 +124,7 @@ pub fn text_id(locale: &str, key: &str) -> String { json!([locale,key]).to_strin
 
 /// Recreate named compiler inputs in their original order, keeping capsules and locale entries in their tables.
 pub fn materialize(rows: Rows) -> Result<Vec<(String, String)>, String> {
-    let mut docs: BTreeMap<u64, (String, Value)> = rows.documents.into_iter().map(|d| {
+    let mut docs: BTreeMap<u64, (String, Value)> = rows.documents.into_iter().filter(|d| d.active).map(|d| {
         serde_json::from_str(&d.template).map(|v| (d.ordinal,(d.name,v))).map_err(|e| e.to_string())
     }).collect::<Result<_,_>>()?;
     let mut capsules = rows.capsules;
@@ -94,7 +135,9 @@ pub fn materialize(rows: Rows) -> Result<Vec<(String, String)>, String> {
         if c.standalone { *doc = value; }
         else { doc["capsules"].as_array_mut().ok_or("capsule's document is not a package or core catalogue")?.push(value); }
     }
-    for t in rows.text {
+    let mut text = rows.text;
+    text.sort_by(|a,b| a.id.cmp(&b.id));
+    for t in text {
         let (_, doc) = docs.get_mut(&t.document).ok_or("text has no source document")?;
         let field = if doc["schema"] == "capsuleer/text@1" { "entries" } else { "text" };
         doc[field][&t.key] = json!(t.value);
@@ -123,7 +166,7 @@ fn split(ordinal: u64, name: String, text: String, out: &mut Rows) -> Result<(),
             }
         }
     }
-    out.documents.push(Document { ordinal, name, template:doc.to_string() });
+    out.documents.push(Document { ordinal, name, template:doc.to_string(), active:true });
     Ok(())
 }
 /// Staging is unavailable to apply_change_set until the final batch's complete compiler check accepts it.
@@ -141,7 +184,7 @@ pub fn load_world_batch(store: &mut impl Backend, batch: &str, finish: bool) -> 
         let last = chunk.get("last").and_then(Value::as_bool).ok_or("chunk last must be a boolean")?;
         if text.is_empty() { return Err("chunk text is empty".into()); }
         let mut document = pending.clone().unwrap_or(Document {
-            ordinal:world.next_document, name:name.into(), template:String::new(),
+            ordinal:world.next_document, name:name.into(), template:String::new(), active:true,
         });
         if document.name != name || document.template.len() as u64 != offset {
             return Err("chunk does not continue the pending source at its byte offset".into());
@@ -163,29 +206,51 @@ pub fn load_world_batch(store: &mut impl Backend, batch: &str, finish: bool) -> 
             world.next_document += 1;
         }
     }
+    let names: Vec<_> = (0..=store.world().next_document)
+        .filter(|ordinal| !patch.delete_documents.contains(ordinal))
+        .filter_map(|ordinal| store.document(ordinal)).map(|doc| doc.name)
+        .chain(patch.rows.documents.iter().map(|doc| doc.name.clone())).collect();
+    capsule_compiler::check_document_names(names.iter().map(String::as_str)).map_err(|e| e.json().to_string())?;
     if finish {
         let mut rows = store.rows();
         rows.documents.retain(|d| !patch.delete_documents.contains(&d.ordinal));
         rows.documents.extend(patch.rows.documents.iter().cloned());
         rows.capsules.extend(patch.rows.capsules.iter().cloned());
         rows.text.extend(patch.rows.text.iter().cloned());
+        world.trials = rows.documents.iter().filter(|d| serde_json::from_str::<Value>(&d.template)
+            .is_ok_and(|value| value["schema"] == "capsuleer/change-set@1")).map(|d| d.ordinal).collect();
         let docs = materialize(rows)?;
-        let checked = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&docs)).check_documents(&[],world.revision);
+        let mut session = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&docs));
+        let checked = session.check_documents(&[],world.revision);
         if !checked.accepted() { return Err(report(&checked)); }
+        world.catalogues = session.state_binding(world.revision).catalogues;
+        world.documents = world.next_document;
+        patch.checkpoint = Some(checkpoint(&session, world.revision)?);
         world.ready = true;
     }
     patch.world = world;
     store.commit(patch)
 }
-fn prepare(store: &impl Backend, change: &Value) -> Patch {
+fn prepare(store: &impl Backend, name: &str, change: &Value) -> Patch {
     let mut patch = Patch { world:store.world(), ..Patch::default() };
-    for entry in change["put"].as_array().unwrap() {
+    let revision = patch.world.revision + 1;
+    // Session::advance drops baseline trial documents. Retain their original evidence as inactive rows,
+    // so a restart's full check does not replay old change sets at the new world revision.
+    for ordinal in std::mem::take(&mut patch.world.trials) {
+        if let Some(mut document) = store.document(ordinal) {
+            document.active = false;
+            patch.delete_documents.push(ordinal);
+            patch.rows.documents.push(document);
+            patch.world.documents -= 1;
+        }
+    }
+    for (index, entry) in change["put"].as_array().unwrap().iter().enumerate() {
         let c = &entry["capsule"];
         let id = c["id"].as_str().unwrap();
         let mut row = store.capsule(id).unwrap_or_else(|| {
             let ordinal = patch.world.next_document;
             patch.world.next_document += 1;
-            patch.rows.documents.push(Document { ordinal, name:format!("stored/{id}.json"), template:"null".into() });
+            patch.rows.documents.push(Document { ordinal, name:format!("{name}@{revision}.put[{index}].capsule"), template:"null".into(), active:true });
             Capsule { id:id.into(), document:ordinal, slot:0, standalone:true, body:String::new() }
         });
         row.body = c.to_string(); patch.rows.capsules.push(row);
@@ -205,7 +270,7 @@ fn prepare(store: &impl Backend, change: &Value) -> Patch {
                 let document = *added.entry(locale.clone()).or_insert_with(|| {
                     let ordinal = patch.world.next_document;
                     patch.world.next_document += 1;
-                    patch.rows.documents.push(Document { ordinal, name:format!("stored/text-{locale}-{ordinal}.json"), template:json!({"schema":"capsuleer/text@1","locale":locale,"entries":{}}).to_string() });
+                    patch.rows.documents.push(Document { ordinal, name:format!("{name}@{revision}.text.{locale}"), template:json!({"schema":"capsuleer/text@1","locale":locale,"entries":{}}).to_string(), active:true });
                     ordinal
                 });
                 TextEntry { id, document, locale:locale.clone(), key:key.clone(), value:String::new() }
@@ -213,19 +278,59 @@ fn prepare(store: &impl Backend, change: &Value) -> Patch {
             row.value = value.as_str().unwrap().into(); patch.rows.text.push(row);
         }
     }
+    patch.world.documents += patch.rows.documents.len() as u64;
+    patch.world.documents -= patch.delete_documents.len() as u64;
     patch.world.revision += 1;
     patch
 }
 /// Check first, then write one prepared transaction. No compiler rules are reimplemented here.
 pub fn apply_change_set(store: &mut impl Backend, name: &str, text: &str, meter: &mut impl Meter) -> Result<String,String> {
+    let mut cache = store.take_cache();
+    let result = apply_cached(store, name, text, meter, &mut cache);
+    store.put_cache(cache);
+    result
+}
+fn ensure_cached(store: &mut impl Backend, meter: &mut impl Meter, cache: &mut SessionCache) -> Result<World,String> {
     if !store.world().ready { return Err("world loading is not complete".into()); }
-    meter.start("read");
-    let docs = materialize(store.rows());
-    meter.end();
-    let docs = docs?;
+    let world = store.world();
+    if cache.revision() != Some(world.revision) {
+        cache.0 = None;
+        meter.start("read");
+        let restored = store.checkpoint().filter(|state| state.store_lock == store_lock())
+            .and_then(|state| Session::restore_state(&state.bytes, &expected_binding(&world)).ok());
+        let session = match restored {
+            Some(session) => Ok(session),
+            None => materialize(store.rows()).and_then(|docs| {
+                let mut session = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&docs));
+                let checked = session.check_documents(&[], world.revision);
+                if checked.accepted() { Ok(session) } else { Err(report(&checked)) }
+            }),
+        };
+        meter.end();
+        cache.0 = Some((world.revision, session?));
+    }
+    Ok(world)
+}
+/// The scheduled reducer's work, also exercised by the native harness after the measured write returns.
+pub fn persist_checked_state(store: &mut impl Backend) -> Result<(),String> {
+    let mut cache = store.take_cache();
+    let result = (|| {
+        let mut world = ensure_cached(store, &mut NoMeter, &mut cache)?;
+        world.catalogues = cache.0.as_ref().unwrap().1.state_binding(world.revision).catalogues;
+        let state = checkpoint(&cache.0.as_ref().unwrap().1, world.revision)?;
+        world.checkpoint_pending = false;
+        store.commit(Patch { world, checkpoint:Some(state), ..Patch::default() })
+    })();
+    store.put_cache(cache);
+    result
+}
+fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut impl Meter, cache: &mut SessionCache) -> Result<String,String> {
+    let world = ensure_cached(store, meter, cache)?;
     meter.start("check");
-    let mut compiler = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&docs));
-    let result = compiler.check_documents(&[(name,text)],store.world().revision);
+    let (mut result, accepted) = cache.0.as_mut().unwrap().1.check_change_set(name, text, world.revision);
+    // The compiler's incremental report retains its original baseline count after advance. The store owns
+    // the current source-document count, including new locale documents and deletions.
+    result.documents = world.documents as usize + usize::from(!result.refusals.iter().any(|d| d.phase == capsule_compiler::Phase::Parse));
     let payload = report(&result);
     meter.end();
     if !result.accepted() { return Err(payload); }
@@ -234,8 +339,22 @@ pub fn apply_change_set(store: &mut impl Backend, name: &str, text: &str, meter:
     if change["schema"] != "capsuleer/change-set@1" { return Err("apply_change_set requires capsuleer/change-set@1".into()); }
     if change["check_only"] == true { return Ok(payload); }
     meter.start("write");
-    let patch = prepare(store,&change);
-    let committed = store.commit(patch);
+    let mut patch = prepare(store,name,&change);
+    // Restore the unchanged session on an advance refusal. Discard an advanced session if the database
+    // commit fails, so the next call restores the old committed checkpoint.
+    let (_, mut session) = cache.0.take().unwrap();
+    let committed = (|| {
+        let revision = match accepted.ok_or_else(|| "saving change has no accepted token".to_string()).and_then(|token| session.advance(token)) {
+            Ok(revision) => revision,
+            Err(error) => { cache.0 = Some((world.revision, session)); return Err(error); }
+        };
+        // Change sets cannot edit catalogue inputs. Their trusted identity is unchanged;
+        // checkpoint persistence recomputes it outside the foreground write.
+        patch.world.checkpoint_pending = true;
+        store.commit(patch)?;
+        cache.0 = Some((revision, session));
+        Ok::<_,String>(())
+    })();
     meter.end();
     committed?;
     Ok(payload)
