@@ -9773,7 +9773,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 - Document how bars, docks and page tabs follow their settings, and the real-browser
       checks the lead runs.
-  reviewed_sha256: 810fdf93678240a24b9c84dce4a459acc098af278038156971939dbbcdafbbea
+  reviewed_sha256: d10550229516caaf574cde9ac45b987e323f4045141535bc97fca6fa33da942a
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -10436,7 +10436,52 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Screen check verifies placed capsules and injected update responsiveness.
-  reviewed_sha256: 33c41539fd14561e50e95aa4a228e9f609ddf2d054b594c6465b18970db6a6a0
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
+      or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
+      present.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
+      or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
+      present.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
+      or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
+      present.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
+      or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
+      present.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
+      or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
+      present.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
+      or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
+      present.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
+      or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
+      present.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
+      or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
+      present.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
+      or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
+      present.
+  reviewed_sha256: 25a37f5c02d995451429210f3b451502cd82b31a1ec55a58dd792a67ff67f858
 - path: app/screen-harness.html
   role: test
   mode: inline

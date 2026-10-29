@@ -80,8 +80,11 @@ built with the same helpers as `App.test.tsx`. jsdom has no layout, so these che
   overflow;
 - floating bars lie over the page without moving it.
 
-The screen check works out its expected capsules without reading bar settings, so an image whose bars start closed,
-hidden or hidden on phones (CAS's `cas.bar.right`) fails it as "expected once, found 0". The demo has no bars.
+The screen check expects bars as they are first drawn. A bar shown always is open. A slide or hover bar closed to a
+rail is expected with its children in compact form, a strip with nothing inside, and one closed to nothing is
+expected absent, with everything in it. Below 700 px a bar that `placement.phone` hides is expected absent too.
+Every other check is unchanged. CAS's `cas.bar.right` (hover, closed to nothing, hidden on phones) is absent at
+both widths.
 
 ## Registry and input contracts
 
