@@ -3224,7 +3224,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: ea7d5cc71d3664ffd437fe0ba277d05063f5014b18ca5d8275d67c6cdeed47f7
+  reviewed_sha256: cf5d18320c8bbd224001afb646e048cdab0ab143c57806e3534c680c0ed1e046
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -67235,7 +67235,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 17c7ef34908bed8f558515006ae5192c049bf598b910fbfcfbb4214a77150045
+  reviewed_sha256: 4b4ee884752cf9f1f22dc4b087d576bc3a8a3c3a771f8d92341d77f16373991a
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
