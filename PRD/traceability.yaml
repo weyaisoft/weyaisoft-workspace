@@ -7373,9 +7373,8 @@ files:
     reviewed_revision: 1
     review_note: Ticket 108 - origin of the matrix tests the Node steps run.
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Ticket 108 - CI now runs the check that the committed matrix matches what the schemas
-      produce.
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; CI still checks the committed matrix against the schemas.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 108 - contract errors and a stale matrix now fail the required Traceability check.
@@ -9080,9 +9079,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0028 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; the evidence and implemented status leave this planning document
+      unchanged.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed REQ-0050 revision 2; this document carries it.
@@ -9106,8 +9105,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
-    reviewed_revision: 23
-    review_note: Reviewed IMP-0010's link to ARC-0014 revision 4.
+    reviewed_revision: 24
+    review_note: Reviewed the matrix audit status and dependent acknowledgements in document revision 24.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -9154,7 +9153,7 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Reviewed against the Git hook acceptance test.
-  reviewed_sha256: 4babc7ecdaa3eb391fa59c5db14321905b5d6a48fd1f761c82573cf279ef59f8
+  reviewed_sha256: b6288f66c37f87cf724bfd85e3a06efb2224ab54ed76997bcd01ae4f0ecb4af5
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -9562,6 +9561,105 @@ files:
     reviewed_revision: 4
     review_note: Audited the item's clauses against source and commands.
   reviewed_sha256: 71d57731b6a3a47ace540ca51320a2d189cc5e0f8e78ad5f571df56d9df82c29
+- path: PRD/research/imp-0028-audit.md
+  role: support
+  mode: inline
+  reason: Clause-by-clause audit of the matrix delivery and acceptance test.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the audited items.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the audited items.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the audited items.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the audited items.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Audited the matrix delivery and acceptance test.
+  - id: IMP-0028
+    reviewed_revision: 4
+    review_note: Audited the delivery clauses against commands and source.
+  - id: TST-0035
+    reviewed_revision: 3
+    review_note: Audited the acceptance clauses against commands and source.
+  reviewed_sha256: afd583c96ad24166ecb9063625dce3abd848206b08564c6a330082983feedaf3
 - path: PRD/research/scripting-needs.md
   role: support
   mode: inline
@@ -9883,7 +9981,13 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
-  reviewed_sha256: af47ad895c587ff49ed1589a452bb9158e592a4aae281c849dcbe33fb0ede655
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Documents the keyboard screen check.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Documents the keyboard reachability pass.
+  reviewed_sha256: 731cdcb45d2c307349c64007815b87a323ab090dd6edaa3040cf6b959d33e792
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -9997,6 +10101,45 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   generated_from:
   - packages/cas/emit.mjs
   - crates/capsule-compiler/src/emit.rs
@@ -10105,7 +10248,7 @@ files:
   - packages/cas/frame/pages.settings.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 80e0b8707766c07b8c7d12f59f0e4bdae29e498d9321121b9eb3c473d8621f53
+  reviewed_sha256: 2a8c989dc8c118c5b6115f2f748d3ae5932442782261fb3bf8e5663598a29636
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -10221,6 +10364,45 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
       core climate app.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   generated_from:
   - app/emit-demo.mjs
   - crates/capsule-compiler/src/emit.rs
@@ -10306,7 +10488,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 84ee1b39198d766f5fe6f24d639f0327e59d9a2e3e9accd72ffa495d06bb9cf5
+  reviewed_sha256: 05db65a3f0cfb97e6c8ce8617b05f06de030fc7b656de585fbc2dafdf8c2f135
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -11019,7 +11201,13 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
-  reviewed_sha256: c7f77d2150450f635b7921799b6f3a06a195083ee19605a6be8ea79550a34628
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Checks keyboard reachability and focus indicators.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Exercises the keyboard pass and injected faults.
+  reviewed_sha256: ce3754c9faa750eb52f51ac1d89e60ec27bb310c2eb9298f031e6072143e9477
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -15133,8 +15321,9 @@ files:
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -15168,7 +15357,13 @@ files:
     reviewed_revision: 4
     review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
       and regenerated digests preserve main's trace and test schema dependencies.
-  reviewed_sha256: 498f6e8a91adb99ddbd78cc60707a038948ca7e509689d911fb7866b50ce6b9e
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: bbaa0cc47370ff158b8947875bdbea854b8bf5121e22404ee43c6f33c08ba8c2
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -58869,8 +59064,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -61887,8 +62083,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -62034,8 +62231,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -62136,8 +62334,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -62313,8 +62512,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -62534,8 +62734,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -62755,8 +62956,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -62976,8 +63178,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -65234,8 +65437,9 @@ files:
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
+      this artifact.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -66115,8 +66319,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 477 - how to regenerate and check the capability matrix with capc matrix.
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Ticket 477 - how to regenerate and check the capability matrix with capc matrix.
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; the documented capc matrix commands remain applicable.
   - id: BRN-0017
     reviewed_revision: 2
     review_note: Ticket 477 - an origin of the capability matrix the section documents.
@@ -66373,9 +66577,8 @@ files:
     review_note: Ticket 477 - capc matrix writes the four matrix files, and --check refuses each differing
       file by name.
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Ticket 477 - capc matrix writes the four matrix files, and --check refuses each differing
-      file by name.
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; capc still writes and checks the four matrix files.
   - id: BRN-0017
     reviewed_revision: 2
     review_note: Ticket 477 - an origin of the capability matrix the command writes.
@@ -66844,7 +67047,52 @@ files:
     reviewed_revision: 2
     review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
       compilation, layer contracts and deterministic schema-checked output.
-  reviewed_sha256: 19f241bad3f94cc02ef44e5f5b6ee1f98461634cd8c1698651ab3c9b4d4d0409
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: d78dba95b89eaacda1ca56e2281bdad87c43451c6506b93a27c31aea6118f550
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -67188,9 +67436,8 @@ files:
     review_note: Ticket 477 - the library's matrix entry point, generated after the complete checker accepts,
       and the comparison --check uses.
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Ticket 477 - the library's matrix entry point, generated after the complete checker accepts,
-      and the comparison --check uses.
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; the matrix entry point and check remain applicable.
   - id: BRN-0017
     reviewed_revision: 2
     review_note: Ticket 477 - an origin of the capability matrix the library generates.
@@ -67497,8 +67744,8 @@ files:
     reviewed_revision: 4
     review_note: Ticket 477 - generation moves to the compiler before validate.mjs is retired.
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Ticket 477 - generates the views and dead-end report; action columns stay for IMP-0026.
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; the generator and action-column handover remain unchanged.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix this module generates.
@@ -68534,7 +68781,28 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 55a262ef3d30818370f16b0ab6d248b13b691277dc6320cfddd9eb5529329fed
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: 29eb1ec3c1abff8096a66609d499c803c8cdf4c22014bf54c5ec5bcb114e1df6
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
@@ -68868,8 +69136,8 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; the matrix test artifact remains applicable.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
@@ -69149,6 +69417,338 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: 26cff3229431f10050ec6e31ac433857aef9ab087af6d3f439e7bbe1f391d34c
+- path: crates/capsule-runtime/src/script.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops, sets,
+    calls, returns, effects handed to the host and the step and time budgets. Round 2 clears cached values
+    after sets and script calls so variable bindings and transitive wire readers see current local and
+    shared values. Round 4 shares scalar/each call boundaries, propagates callee failures and reads stateful
+    wires from previous frame values.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: dae76d2e34dfc1a1312710a0db34f1bed889a08c28aebcc51d0743ded7622eff
+- path: crates/capsule-runtime/tests/scripts.rs
+  role: test
+  mode: inline
+  reason: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+    a call, a shared variable across runs, effects in order, max_effects, step and time budgets and refused
+    triggers. Round 2 covers repeated increments, variable bindings, transitive wires, branch changes,
+    local resets and shared writes by called scripts. Round 4 adds emitted each-call, failure rollback,
+    preserved program error-port API and accepted stateful feedback regressions.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: d51953e5e738a2e99dafcfd34c8826045e4408b826c6be97e8adbf1c9dbf4f01
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -69586,8 +70186,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 477 - the matrix written beside the catalogue is checked against what capc generates.
   - id: IMP-0028
-    reviewed_revision: 3
-    review_note: Ticket 477 - the check that the committed matrix matches what the schemas produce.
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; the matrix-current check remains applicable.
   - id: TST-0035
     reviewed_revision: 3
     review_note: Ticket 477 - the byte-for-byte regeneration part, through capc; sampled pairings and
@@ -70112,7 +70712,8 @@ files:
 - path: crates/capsule-runtime/src/lib.rs
   role: implementation
   mode: inline
-  reason: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  reason: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation. Ticket
+    733 round 4 shares use argument/output handling and previous-value updates with script evaluation.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -70213,7 +70814,14 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
-  reviewed_sha256: 4c9e99b34ac3ccb84a57b538c1d26c51cb729c531472329ed2c47cbb4eb924ca
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
+      handing effects to the host.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: 12481c5a205addffcd65847dbb2496c286c1c609b2b664bafc61269a51348d37
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -70318,7 +70926,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - each program op's results, with unknown and error carried through.
-  reviewed_sha256: dd3a9c5bd15e086cb8fbfc5360e7d04c6df4b7e09be149ae03ef1916d06c6b72
+  reviewed_sha256: e4f62e36f3378d76d77c49fc5d2502582aacec69fe6fe1a6db1e42410401de0e
 - path: crates/capsule-runtime/src/time.rs
   role: implementation
   mode: inline
@@ -70528,7 +71136,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
-  reviewed_sha256: 7aaef98e888265734d84d481d9a1c4a519bf207c71af70fbec8deba85de5bc7b
+  reviewed_sha256: c465ee33f69ba6706c9f9351ece5bcba59f6ca34c0ce3967fb916cadfb93a166
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline
@@ -70671,7 +71279,11 @@ files:
     reviewed_revision: 4
     review_note: Ticket 379 - the emitted valid corpus image loads and every program evaluates, twice,
       alike.
-  reviewed_sha256: 2f21f2acc81db583c63051c305b2185ccf1c38b79d0897510f5a50dab9308f1a
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
+      handing effects to the host.
+  reviewed_sha256: ac5de06dc47b1bdbaff592f9a5f82fb207dfd201626b015a3b07b413397464e6
 - path: crates/capsule-runtime/tests/evaluate.rs
   role: test
   mode: inline
@@ -70813,7 +71425,13 @@ files:
     reviewed_revision: 4
     review_note: Ticket 379 - TST-0024's run-time part, each op's results on fixed inputs and refused
       mismatches.
-  reviewed_sha256: 44eeceed4f748e950c7902c759ee578bac7c9320cb8c267da211a42324de3f69
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: f3ef4eaaad63b5acdb8ef212426687ceab3f8f762cfa240fadcac1984cf03e1a
 - path: crates/capsule-runtime/tests/memory.rs
   role: test
   mode: inline
@@ -71265,7 +71883,55 @@ files:
   - id: IMP-0009
     reviewed_revision: 4
     review_note: Ticket 689 - retain the emitted theme in schema-generated Rust bindings.
-  reviewed_sha256: f2bc7f966de6c32ce32cb233da522b059e31b090625d3aa9d9083974d21b077b
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: ad307d433ca669f6245a2ac420b80c837609ed9024bcb39c5bbfcf4ee97d2e9e
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -71557,7 +72223,55 @@ files:
   - id: IMP-0009
     reviewed_revision: 4
     review_note: Ticket 689 - retain the emitted theme in schema-generated TypeScript bindings.
-  reviewed_sha256: 8091f79a67829bd42aea431f2a4df7506b8016e17bf5c4d1713d71eda08ff780
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: 30e6263d88469b109a8f17fe68a74ea972c03cb08be442749c550b5685286d2a
 - path: decisions.yaml
   role: support
   mode: inline
@@ -79055,7 +79769,28 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: ef68e6205007a87e7d1d65910225451958bc9721582571c57d9838b99c40dce4
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: 2458a62f8582319d14b174d991d6794682bc597d11ed1126841e3341ff75a07c
 - path: capsuleer-schemas/examples/app-image/.gitattributes
   role: support
   mode: inline
@@ -79981,9 +80716,9 @@ files:
 - path: capsuleer-schemas/examples/app-image/valid/alerts-and-errors.json
   role: support
   mode: manifest
-  reason: JSON has no comments. The second valid example image, built by hand from the catalogue and core
-    with the valid examples logic-script, error-handling and text.en-GB - script data wires, catch codes
-    and a finally entry.
+  reason: JSON has no comments. The second valid example image, emitted by the compiler from the catalogue
+    and core with the valid examples logic-script, error-handling and text.en-GB - script data wires,
+    catch codes and a finally entry.
   references:
   - id: ARC-0009
     reviewed_revision: 3
@@ -80148,7 +80883,28 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: dff452581a9619d0578a47b2177856881f5bdee154731a1645b4ab5c0cc7bd7e
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: f34d647ec6f10eadbd7d2119b224819a621453156ffb903472e3a7c6560b9b39
 - path: capsuleer-schemas/examples/app-image/valid/confidential-ports.json
   role: support
   mode: manifest
@@ -80239,12 +80995,60 @@ files:
   - id: TST-0007
     reviewed_revision: 4
     review_note: Ticket 364 - confidential port shape and deterministic emission regressions.
-  reviewed_sha256: 335687d53be983976ad06b3322dff6c0f051e9889da4d1c7969a199f6467ce9c
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: eafe01d9ea664f90b28045969c9f1086fae52a9621bdc7dfbb1b7307d8c3d37e
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
-  reason: JSON has no comments. The valid example image, built by hand from the catalogue and core with
-    the valid examples program-damp, rule-gate, rule-minimum, cell-family, cell-humidity, loop-exits-effects
+  reason: JSON has no comments. The valid example image, emitted by the compiler from the catalogue and
+    core with the valid examples program-damp, rule-gate, rule-minimum, cell-family, cell-humidity, loop-exits-effects
     and text.en-GB.
   references:
   - id: ARC-0009
@@ -80410,13 +81214,34 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: aab751c8fa863070cd1f2dad70e2c35d92f7f93b5dad780b381545006fb434d2
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: 690d861033d82643e00b434071908b65a64cb33a03d829554c0bae427cf8c3f8
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
-  reason: JSON has no comments. The third valid example image, built by hand from the catalogue and core
-    with the valid example state-machines - four machines with ordered actions, guarded transitions and
-    wires.
+  reason: JSON has no comments. The third valid example image, emitted by the compiler from the catalogue
+    and core with the valid example state-machines - four machines with ordered actions, guarded transitions
+    and wires.
   references:
   - id: ARC-0009
     reviewed_revision: 3
@@ -80581,7 +81406,28 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: 653822ea0f1c0f2edc0fc7fa5d8ec7a08ccdd0dd76bca4e1971152b3d6d8b05a
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: 3ac8bb26d9397d170942ad1e66c27b4ab8af5a1a0e9da10d5b8b4b396f54b0b9
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest
@@ -80750,7 +81596,28 @@ files:
     reviewed_revision: 5
     review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
       (ticket 103 round 5).
-  reviewed_sha256: c557e8ada4cae50bce59968093bd573091f24f76e981fbd4fd4add50bdd80938
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  reviewed_sha256: 4200fc35ea98568a5a9d71732d5ca4c6a3953e63d7339ce1d7aa8a3fbf077577
 - path: tools/worldgen/README.md
   role: support
   mode: inline

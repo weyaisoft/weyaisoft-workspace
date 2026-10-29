@@ -338,6 +338,7 @@ export namespace app_image {
      * The capsule as written at the revision the image was built from. References inside it resolve through the compiled forms and pins, never by its bare ids.
      */
     declaration: capsule.Capsule;
+    execution: Execution;
     /**
      * The catalogue renderer id that draws it, from its type. The renderer binds to exactly this id (REQ-0023).
      */
@@ -370,53 +371,15 @@ export namespace app_image {
     source: Source;
   }
 
-  export interface CapsuleHome {
-    capsule: CapsuleId;
-    revision: number;
-    host: value_types.Token;
-  }
-
-  export type CapsuleId = string;
-
   /**
-   * A family member, expanded: the fields it takes from its family capsule are copied into it and listed in provides, each found at the same path in the family capsule.
+   * The effective operation and its execution limits, resolved from the capsule's own logic.op or its type's logic. Null for a capsule with no operation. The source names the authored op or the type's logic object, including inherited max_effects; the declaration is preserved unchanged.
    */
-  export interface CapsuleFamily {
-    of: Pin;
-    binding: capsule.CapsuleFamilyBinding;
-    /**
-     * Sorted.
-     */
-    provides: Array<Pointer>;
-  }
+  export type Execution = ExecutionOp | null;
 
-  /**
-   * A reference resolved to the revision the image was built from. A bare id can't be expressed.
-   */
-  export interface Pin {
-    capsule: CapsuleId;
-    revision: number;
-  }
-
-  /**
-   * A JSON Pointer (RFC 6901) to a field of the source document as written; empty for the whole document.
-   */
-  export type Pointer = string;
-
-  export interface Port {
-    /**
-     * Confidential port data is redacted in records and propagates through computation.
-     */
-    secret?: boolean;
-    name: value_types.Token;
-    direction: PortDirection;
-    value_type: value_types.PortType;
-    required?: boolean;
-    many?: boolean;
+  export interface ExecutionOp {
+    op: capsule.Op;
     source: Source;
   }
-
-  export type PortDirection = "in" | "out";
 
   /**
    * The source map entry of a compiled part: the one document it came from and the field path inside it. A capsule is named by id at the revision the image pins, and its path may use positions within that revision. A type is named by id, the catalogue by part (settings or core) at the version in built_against, a package by name: their paths name entries rather than count them (NamedPointer). A text document is named by locale.
@@ -427,6 +390,13 @@ export namespace app_image {
     capsule: CapsuleId;
     path: Pointer;
   }
+
+  export type CapsuleId = string;
+
+  /**
+   * A JSON Pointer (RFC 6901) to a field of the source document as written; empty for the whole document.
+   */
+  export type Pointer = string;
 
   export interface SourceType {
     type: string;
@@ -456,6 +426,47 @@ export namespace app_image {
   }
 
   export type Locale = string;
+
+  export interface CapsuleHome {
+    capsule: CapsuleId;
+    revision: number;
+    host: value_types.Token;
+  }
+
+  /**
+   * A family member, expanded: the fields it takes from its family capsule are copied into it and listed in provides, each found at the same path in the family capsule.
+   */
+  export interface CapsuleFamily {
+    of: Pin;
+    binding: capsule.CapsuleFamilyBinding;
+    /**
+     * Sorted.
+     */
+    provides: Array<Pointer>;
+  }
+
+  /**
+   * A reference resolved to the revision the image was built from. A bare id can't be expressed.
+   */
+  export interface Pin {
+    capsule: CapsuleId;
+    revision: number;
+  }
+
+  export interface Port {
+    /**
+     * Confidential port data is redacted in records and propagates through computation.
+     */
+    secret?: boolean;
+    name: value_types.Token;
+    direction: PortDirection;
+    value_type: value_types.PortType;
+    required?: boolean;
+    many?: boolean;
+    source: Source;
+  }
+
+  export type PortDirection = "in" | "out";
 
   /**
    * One setting for one capsule: the type's policy and, unless off, its six layers. Resolution goes catalogue_default, type_default, own, shared, personal, global_override; each later layer that holds a value replaces the one below.
@@ -874,7 +885,7 @@ export namespace app_image {
      */
     test?: unknown;
     /**
-     * As declared; capsule references inside it are pinned in capsules.*.pins.
+     * As declared; execution carries the effective op and inherited execution limits with their source. Capsule references inside the declaration are pinned in capsules.*.pins.
      */
     logic?: unknown;
     /**

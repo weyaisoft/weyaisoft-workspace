@@ -1,3 +1,4 @@
+// trace: TST-0022 ARC-0011
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0024
 //! The run-time part of TST-0024: each program op computes its expected results on fixed inputs, unknown and error
 //! values travel as REQ-0009 says, and mismatches the compiler can't rule out are refused. Images are built from the
@@ -72,7 +73,8 @@ impl Build {
     fn capsule(mut self, template: &str, id: &str, op: Json, ports: &[Json]) -> Self {
         let mut c = self.0["capsules"][template].clone();
         c["declaration"]["id"] = json!(id);
-        c["declaration"]["logic"]["op"] = op;
+        c["declaration"]["logic"]["op"] = op.clone();
+        c["execution"] = json!({"op": op, "source": {"capsule": id, "path": "/logic/op"}});
         c["declaration"]["ports"] = json!(ports);
         c["ports"] = json!(ports.iter().map(|p| {
             let mut p = p.clone();
