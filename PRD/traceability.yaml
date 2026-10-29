@@ -81605,6 +81605,32 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: cb22d07d4bdd223ab73eef7091ccce09fe700a67ad994a731245b301d943be98
+- path: scripts/tests/test_ticket_check.py
+  role: test
+  mode: inline
+  reason: Ticket 1070 acceptance tests for the lead's draft-ticket checker - stale generated files against
+    the workflow's freshness steps, audit size, linked planning items, the command and the lead skill's
+    sentence.
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Ticket 1070 - the lead's own ticket briefs are checked before they reach a stage.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Ticket 1070 - a draft's missing scope, size and linked items are found before `ticket
+      add`.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Ticket 1070 - one table of generated files kept equal to the CI workflow's freshness
+      steps.
+  - id: IMP-0002
+    reviewed_revision: 2
+    review_note: Ticket 1070 - the lead skill's opening checklist runs the checker on every draft.
+  - id: TST-0002
+    reviewed_revision: 2
+    review_note: Ticket 1070 - the test artifact for the lead's checker sits under the lead skill's test
+      item.
+  reviewed_sha256: 46068893b10ae1058623b33c9f73cc33f8e5dd28cde6f6ceb60883a6bf9d6126
 - path: scripts/tests/test_trace_review_notes.py
   role: test
   mode: inline
