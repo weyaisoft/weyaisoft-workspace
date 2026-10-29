@@ -497,6 +497,9 @@ impl Value {
         match (k, self) {
             ("bool", Self::Bool(_)) | ("signal", Self::Signal) => Ok(()),
             ("int", Self::Int { value, unit }) => {
+                if !(-MAX_SAFE..=MAX_SAFE).contains(value) {
+                    return Err(format!("{value} is outside the safe integer range").into());
+                }
                 if unit.as_deref() != vt["unit"].as_str() {
                     return Err(format!("unit {} where {} is declared", unit.as_deref().unwrap_or("none"), vt["unit"].as_str().unwrap_or("none")).into());
                 }
@@ -517,6 +520,9 @@ impl Value {
                 Ok(())
             }
             ("duration", Self::Duration(ms)) => {
+                if !(-MAX_SAFE..=MAX_SAFE).contains(ms) {
+                    return Err(format!("{ms} ms is outside the safe integer range").into());
+                }
                 let (lo, hi) = (int_bound("min_ms")?, int_bound("max_ms")?);
                 if lo.is_some_and(|m| i128::from(*ms) < m) || hi.is_some_and(|m| i128::from(*ms) > m) {
                     return Err(format!("{ms} ms is outside the declared bounds").into());
