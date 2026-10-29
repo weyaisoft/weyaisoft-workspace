@@ -13,29 +13,39 @@ const image = {
   },
   text: { 'en-GB': {
     'a.helped.title': { text: 'Notes' }, 'a.helped.help': { text: 'Notes keeps workspace notes within reach.' },
-    'a.intent.title': { text: 'Activity' }, 'a.missing.title': { text: 'Reference' },
+    'a.intent.title': { text: 'Activity' }, 'a.missing.title': { text: 'Reference' }, 'keys.close': { text: 'Close' },
   } },
 } as unknown as AppImage
 
 test('help shows the title and help text from the text table, not the intent', () => {
-  expect(helpText(image, 'en-GB', 'a.helped')).toEqual({ title: 'Notes', label: 'Help', text: 'Notes keeps workspace notes within reach.', errors: [] })
+  expect(helpText(image, 'en-GB', 'a.helped')).toEqual({ title: 'Notes', close: 'Close', label: 'Help', text: 'Notes keeps workspace notes within reach.', errors: [] })
 })
 
 test('a capsule with no help key shows its intent, labelled as the intent', () => {
-  expect(helpText(image, 'en-GB', 'a.intent')).toEqual({ title: 'Activity', label: 'Intent', text: 'Keep notes within reach.', errors: [] })
+  expect(helpText(image, 'en-GB', 'a.intent')).toEqual({ title: 'Activity', close: 'Close', label: 'Intent', text: 'Keep notes within reach.', errors: [] })
 })
 
 test('a key the text table lacks is the capsule\'s own error, and no key or id is shown', () => {
   const missing = helpText(image, 'en-GB', 'a.missing')
-  expect(missing).toEqual({ title: 'Reference', label: 'Help', errors: ['Its help text is missing from the text table.'] })
+  expect(missing).toEqual({ title: 'Reference', close: 'Close', label: 'Help', errors: ['Its help text is missing from the text table.'] })
   const untitled = helpText(image, 'en-GB', 'a.untitled')
-  expect(untitled).toEqual({ title: undefined, label: 'Help', text: 'Notes keeps workspace notes within reach.', errors: ['Its title is missing from the text table.'] })
+  expect(untitled).toEqual({ title: undefined, close: 'Close', label: 'Help', text: 'Notes keeps workspace notes within reach.', errors: ['Its title is missing from the text table.'] })
   // Another locale has no entries at all.
-  expect(helpText(image, 'fr-FR', 'a.helped').errors).toEqual(['Its title is missing from the text table.', 'Its help text is missing from the text table.'])
+  expect(helpText(image, 'fr-FR', 'a.helped').errors).toEqual(['Its title is missing from the text table.',
+    'The close control\'s name is missing from the text table.', 'Its help text is missing from the text table.'])
   for (const shown of [missing, untitled].flatMap(h => [h.title, h.text, ...h.errors]))
     expect(String(shown)).not.toMatch(/a\.(missing|untitled|helped)/)
 })
 
+test('the close control is named by keys.close, and a table without it is an error, never the key', () => {
+  const unnamed = structuredClone(image)
+  delete unnamed.text['en-GB']['keys.close']
+  const shown = helpText(unnamed, 'en-GB', 'a.helped')
+  expect(shown).toEqual({ title: 'Notes', close: undefined, label: 'Help', text: 'Notes keeps workspace notes within reach.',
+    errors: ['The close control\'s name is missing from the text table.'] })
+  expect(JSON.stringify(shown)).not.toContain('keys.close')
+})
+
 test('a capsule with neither help nor intent says so', () => {
-  expect(helpText(image, 'en-GB', 'a.bare')).toEqual({ title: 'Notes', label: 'Help', errors: ['It has no help text or intent.'] })
+  expect(helpText(image, 'en-GB', 'a.bare')).toEqual({ title: 'Notes', close: 'Close', label: 'Help', errors: ['It has no help text or intent.'] })
 })

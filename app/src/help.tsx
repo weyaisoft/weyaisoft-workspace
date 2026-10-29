@@ -6,20 +6,24 @@ import './help.css'
 
 // What the Help panel shows for a capsule: its title and its help text, both through their keys in the image's text
 // table, or its intent when it has no help key. A key the table lacks is the capsule's own error; no key or id is shown.
-export interface HelpText { title?: string; label: 'Help' | 'Intent'; text?: string; errors: string[] }
+// close names the close control: the catalogue's keys.close, the label of the keymap's close action.
+export interface HelpText { title?: string; close?: string; label: 'Help' | 'Intent'; text?: string; errors: string[] }
 export function helpText(image: AppImage, locale: string, id: string): HelpText {
   const fields = image.capsules[id]?.text as { title_key?: unknown; help_key?: unknown; intent?: unknown } | undefined
   const word = (key: unknown) => {
     const entry = typeof key === 'string' && Object.hasOwn(image.text[locale] ?? {}, key) ? image.text[locale][key] : undefined
     return typeof entry?.text === 'string' ? entry.text : undefined
   }
-  const title = word(fields?.title_key), errors = title === undefined ? ['Its title is missing from the text table.'] : []
+  const title = word(fields?.title_key), close = word('keys.close'), errors = [
+    ...title === undefined ? ['Its title is missing from the text table.'] : [],
+    ...close === undefined ? ['The close control\'s name is missing from the text table.'] : []]
   if (fields?.help_key !== undefined) {
     const text = word(fields.help_key)
-    return text === undefined ? { title, label: 'Help', errors: [...errors, 'Its help text is missing from the text table.'] } : { title, label: 'Help', text, errors }
+    return text === undefined ? { title, close, label: 'Help', errors: [...errors, 'Its help text is missing from the text table.'] }
+      : { title, close, label: 'Help', text, errors }
   }
-  if (typeof fields?.intent === 'string' && fields.intent) return { title, label: 'Intent', text: fields.intent, errors }
-  return { title, label: 'Help', errors: [...errors, 'It has no help text or intent.'] }
+  if (typeof fields?.intent === 'string' && fields.intent) return { title, close, label: 'Intent', text: fields.intent, errors }
+  return { title, close, label: 'Help', errors: [...errors, 'It has no help text or intent.'] }
 }
 
 // The capsule whose Help panel is open. The keymap's help action (keys.ts raises capsule-dispatch on its target: the
@@ -59,7 +63,9 @@ export function HelpPanel({ image, locale, capsule, style, close }: {
     onCancel={event => { event.preventDefault(); shut() }}>
     <header className="help-head">
       <h2 id="capsule-help-title">{help.title ?? 'Help'}</h2>
-      <button type="button" className="help-close" autoFocus onClick={shut}>Close</button>
+      <button type="button" className="help-close" autoFocus aria-label={help.close} onClick={shut}>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+      </button>
     </header>
     <div className="help-body">
       {help.text !== undefined && <><h3>{help.label}</h3><p>{help.text}</p></>}
